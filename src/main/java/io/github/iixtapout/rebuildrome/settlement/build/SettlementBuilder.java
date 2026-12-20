@@ -42,12 +42,26 @@ public final class SettlementBuilder {
     public record Placed(SettlementPlan.Plot plot, Blueprint blueprint, Rotation rotation, int level,
                          BlueprintPlacer.Placement placement) {}
 
-    public record Built(SettlementPlan plan, BlockPos origin, PlacementQueue.Ticket ticket, List<Placed> placed) {}
+    /**
+     * @param plazaFloor world Y of the plaza floor, known once the plaza step has run (-1 before)
+     */
+    public record Built(SettlementPlan plan, BlockPos origin, PlacementQueue.Ticket ticket, List<Placed> placed,
+                        java.util.concurrent.atomic.AtomicInteger plazaFloor) {}
 
     private SettlementBuilder() {}
 
     public static Optional<Built> build(ServerLevel level, BlockPos center, String cultureId, int tier, long seed,
                                         GridPlanner.Params params) {
+        return build(level, center, cultureId, tier, seed, params, 0, null);
+    }
+
+    /**
+     * @param minBuildings abort (nothing is built) if the site allows fewer buildings – used by world generation
+     * @param onComplete   runs on the server thread after the last block was placed (garrison, bookkeeping); may be null
+     */
+    public static Optional<Built> build(ServerLevel level, BlockPos center, String cultureId, int tier, long seed,
+                                        GridPlanner.Params params, int minBuildings,
+                                        java.util.function.BiConsumer<ServerLevel, Built> onComplete) {
         BlueprintPool pool = BlueprintPoolRegistry.INSTANCE.get(cultureId).orElse(null);
         if (pool == null) {
             RebuildRome.LOGGER.error("No blueprint pool for culture {}", cultureId);
@@ -64,8 +78,14 @@ public final class SettlementBuilder {
         BlockPos origin = new BlockPos(center.getX() - half, center.getY() + 48, center.getZ() - half);
         int minY = Math.max(level.getMinBuildHeight(), center.getY() - 48);
         HeightGrid grid = TerrainSampler.sample(level, origin, size, size, minY);
-        SettlementPlan plan = GridPlanner.plan(grid, half, half, landmarks, buildings, fillers, params, seed);
-        RebuildRome.LOGGER.info("Settlement plan ({}): {} plots, tier {}", cultureId, plan.plots().size(), tier);
+        boolean[] water = waterMask(level, origin, grid);
+        SettlementPlan plan = GridPlanner.plan(grid, half, half, landmarks, buildings, fillers, params, seed, water);
+        long buildingCount = plan.plotsForTier(tier).stream().filter(p -> !p.spec().role().equals("decor")).count();
+        RebuildRome.LOGGER.info("Settlement plan ({}): {} plots, {} buildings at tier {}", cultureId, plan.plots().size(), buildingCount, tier);
+        if (buildingCount < minBuildings || water[half * size + half]) {
+            RebuildRome.LOGGER.info("Site rejected (buildings {} < {} or centre in water)", buildingCount, minBuildings);
+            return Optional.empty();
+        }
 
         List<PlacementQueue.Job> jobs = new ArrayList<>();
         List<Placed> placed = Collections.synchronizedList(new ArrayList<>());
@@ -73,8 +93,9 @@ public final class SettlementBuilder {
         // Finished footprints (grid coords): later earthworks must never dig under or fill into them.
         List<Rect> protectedRects = Collections.synchronizedList(new ArrayList<>());
 
+        java.util.concurrent.atomic.AtomicInteger plazaFloor = new java.util.concurrent.atomic.AtomicInteger(-1);
         jobs.add(PlacementQueue.lazy("plaza", () -> {
-            PlacementQueue.Job j = plazaJob(level, base, plan.plaza(), pool, minY, origin.getY(), cache);
+            PlacementQueue.Job j = plazaJob(level, base, plan.plaza(), pool, minY, origin.getY(), cache, plazaFloor);
             protectedRects.add(plan.plaza());
             return j;
         }));
@@ -88,9 +109,12 @@ public final class SettlementBuilder {
             }));
         }
         jobs.add(PlacementQueue.lazy("streets", () -> roadJob(level, base, plan, pool, minY, origin.getY())));
+        Built[] self = new Built[1];
+        if (onComplete != null) jobs.add(PlacementQueue.once("settlement complete", lvl -> onComplete.accept(lvl, self[0])));
 
         PlacementQueue.Ticket ticket = PlacementQueue.submit(level, PlacementQueue.sequence(jobs));
-        return Optional.of(new Built(plan, origin, ticket, placed));
+        self[0] = new Built(plan, origin, ticket, placed, plazaFloor);
+        return Optional.of(self[0]);
     }
 
     // ------------------------------------------------------------------ specs
@@ -154,10 +178,11 @@ public final class SettlementBuilder {
     }
 
     private static PlacementQueue.Job plazaJob(ServerLevel level, BlockPos base, Rect plaza, BlueprintPool pool, int minY, int top,
-                                               Map<String, Blueprint> cache) {
+                                               Map<String, Blueprint> cache, java.util.concurrent.atomic.AtomicInteger plazaFloor) {
         BlockPos[] sub = new BlockPos[1];
         TerrainPlan terrain = fitRect(level, base, plaza, minY, top, sub);
         int floor = terrain.floorY();
+        plazaFloor.set(floor);
         List<BlockState> paving = resolve(pool.plazaBlocks(), Blocks.SMOOTH_SANDSTONE);
         List<PlacementQueue.Job> jobs = new ArrayList<>();
         jobs.add(PlacementQueue.terrain(sub[0], terrain, Blocks.STONE_BRICKS.defaultBlockState()));
@@ -237,6 +262,18 @@ public final class SettlementBuilder {
             }
             @Override public String describe() { return "streets"; }
         };
+    }
+
+    /** Columns whose ground lies under water (sea, lakes, rivers) – never built on. */
+    private static boolean[] waterMask(ServerLevel level, BlockPos origin, HeightGrid grid) {
+        boolean[] m = new boolean[grid.width() * grid.depth()];
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+        for (int z = 0; z < grid.depth(); z++)
+            for (int x = 0; x < grid.width(); x++) {
+                p.set(origin.getX() + x, grid.get(x, z) + 1, origin.getZ() + z);
+                m[z * grid.width() + x] = !level.getFluidState(p).isEmpty();
+            }
+        return m;
     }
 
     private static boolean isProtected(List<Rect> rects, int gx, int gz) {

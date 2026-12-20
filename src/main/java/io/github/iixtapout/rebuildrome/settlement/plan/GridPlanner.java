@@ -33,9 +33,15 @@ public final class GridPlanner {
      */
     public static SettlementPlan plan(HeightGrid grid, int cx, int cz, List<PlotSpec> landmarks, List<PlotSpec> buildings,
                                       List<PlotSpec> fillers, Params p, long seed) {
+        return plan(grid, cx, cz, landmarks, buildings, fillers, p, seed, null);
+    }
+
+    /** @param unusable optional mask of cells that must stay free (water, cliffs); may be null */
+    public static SettlementPlan plan(HeightGrid grid, int cx, int cz, List<PlotSpec> landmarks, List<PlotSpec> buildings,
+                                      List<PlotSpec> fillers, Params p, long seed, boolean[] unusable) {
         int w = grid.width(), d = grid.depth();
         boolean[] road = new boolean[w * d];
-        boolean[] blocked = new boolean[w * d]; // road, plaza or plot (incl. margin)
+        boolean[] blocked = unusable != null ? unusable.clone() : new boolean[w * d]; // road, plaza, plot (incl. margin), water
         Random rnd = new Random(seed);
 
         int half = p.plazaSize() / 2;
@@ -46,6 +52,7 @@ public final class GridPlanner {
         for (int z = 0; z < d; z++) {
             for (int x = 0; x < w; x++) {
                 if (plaza.contains(x, z) || dist(x, z, cx, cz) > p.radius()) continue;
+                if (unusable != null && unusable[z * w + x]) continue;
                 int dx = x - cx, dz = z - cz;
                 boolean main = Math.abs(dx) <= p.mainRoadWidth() / 2 || Math.abs(dz) <= p.mainRoadWidth() / 2;
                 boolean side = onSideRoad(dx, half, p) || onSideRoad(dz, half, p);

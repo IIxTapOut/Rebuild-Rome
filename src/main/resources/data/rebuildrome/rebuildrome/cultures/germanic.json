@@ -2,7 +2,7 @@
   "display_name": "rebuildrome.culture.germanic",
   "preferred_biome_tags": [
     "minecraft:is_taiga",
-    "minecraft:is_forest"
+    "natures_spirit:is_cold"
   ],
   "coastal_bias": 0.2,
   "hill_bias": 0.2,
@@ -13,17 +13,36 @@
     {
       "id": "spearman",
       "role": "infantry",
-      "min_tier": 1
+      "min_tier": 1,
+      "entity": "recruits:recruit_shieldman",
+      "loadout": [
+        "antiquelegacy:celtic_tunic",
+        "antiquelegacy:black_celtic_pants",
+        "antiquelegacy:iron_antique_spear",
+        "antiquelegacy:bronze_tureos"
+      ]
     },
     {
       "id": "javelineer",
       "role": "skirmisher",
-      "min_tier": 1
+      "min_tier": 1,
+      "entity": "recruits:recruit",
+      "loadout": [
+        "antiquelegacy:celtic_tunic",
+        "antiquelegacy:green_celtic_pants",
+        "antiquelegacy:iron_antique_spear"
+      ]
     },
     {
       "id": "berserker",
       "role": "heavy_infantry",
-      "min_tier": 3
+      "min_tier": 3,
+      "entity": "recruits:recruit",
+      "loadout": [
+        "antiquelegacy:bronze_horns_decoration",
+        "antiquelegacy:celtic_tunic",
+        "antiquelegacy:iron_single_edged_sword"
+      ]
     }
   ],
   "trade_offers": {
@@ -37,5 +56,17 @@
     "aggression": 0.9,
     "trade": 0.3,
     "pride": 0.6
-  }
+  },
+  "settlement_names": [
+    "Marobudum",
+    "Lupfurdum",
+    "Mattium",
+    "Siatutanda",
+    "Arbalo",
+    "Mediolanium",
+    "Treva",
+    "Asciburgium",
+    "Alisokon",
+    "Navalia"
+  ]
 }

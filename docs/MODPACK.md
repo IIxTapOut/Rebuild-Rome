@@ -38,6 +38,8 @@ Legende Lizenz: ARR = All Rights Reserved (nur als Abhängigkeit nutzen, nie Cod
 ## Welt, Terrain, Erkundung
 | Mod | Rolle | Anmerkung |
 |---|---|---|
+| **Nature's Spirit** (2.4.3) | **K** | Mediterrane Biome: Zypressenfelder, Chaparral, Strauchland, trockene Ebenen, weiße Klippen, Oliven, Travertin. Braucht Lithostitched. Kulturen nutzen seine Biom-Tags (`natures_spirit:is_cypress`, `is_warm_lush_field`, `is_xeric`) |
+| **Tectonic** (3.0.28) | O (empfohlen) | Schönere Täler/Küsten/Gebirge. **Eigenes Profil `pack/config/tectonic.json`**: kompaktere Gebirgszüge (erosion 0.4), etwas niedriger (vertical 1.0), mehr Ebenen (flat skew 0.35), Kontinente nicht zu groß (0.16), weniger Ozean (offset −0.65), Biome näher beieinander (0.35). Vergleich: `./gradlew runGameTestServer -PworldgenPreview` + `tools/render_worldgen.py` |
 | Lithostitched (1.8.1) | E | Worldgen-Bibliothek (MIT), erleichtert eigene Strukturen |
 | StructBlend | E | Glättet Terrain um *worldgen*-Strukturen (ARR) – unser eigener TerrainFitter deckt zusätzlich nachträgliches Bauen ab |
 | Countered's Settlement Roads (3.1.0-beta) | O | Straßen zwischen Siedlungen; Alternative: eigene Römerstraßen |
@@ -61,6 +63,8 @@ Legende Lizenz: ARR = All Rights Reserved (nur als Abhängigkeit nutzen, nie Cod
 | Warhost / Ancient Warfare Reforged | Interessante All-in-one-Alternative (Fraktionen, NPC-Armeen, Belagerung), aber Beta mit vielen Fremdabhängigkeiten und überschneidet sich komplett mit MineColonies + Recruits. Als Plan B notiert (ADR-0002). |
 | Frontier Cohorts | Inoffizieller Recruits-Nachbau – überflüssig, da Recruits selbst auf NeoForge 1.21.1 existiert |
 | Weapons of Rome | Nur für Minecraft 26.x verfügbar |
+| Terralith | Viel Fantasy (Lavendel-/Kirschblütentäler), sehr schroffe Gebirge, überschneidet sich mit Nature's Spirit |
+| Vanilla-Dörfer & Plünderer-Außenposten | Später per Datapack/Structurify abschalten (passen nicht ins Szenario) |
 
 ## Paketverteilung
 - Das Paket wird mit **packwiz** im Ordner `pack/` definiert.

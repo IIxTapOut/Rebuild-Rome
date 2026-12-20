@@ -2,6 +2,19 @@
 
 Neueste Einträge oben. Format: `## JJJJ-MM-TT – Kurztitel` + Stichpunkte.
 
+## 2026-12-20 – M3 (Teil 2): Gründung, Garnison, Weltgenerierung, Biome
+- `SettlementState`/`SettlementManager` (SavedData): Siedlungen inkl. Masterplan, Stufe, Fraktion; bearbeitete Weltzellen.
+- `SettlementService`: Gründung = Name (Namensliste der Kultur) + Recruits-Fraktion + Bau + Garnison + Speicherung.
+- `Garrison`: Soldaten nach Kultur-Einheitenrollen mit Loadouts aus Antique Legacy (Hoplit, Peltast, Toxotes …).
+- Kultur-JSONs: Einheiten mit Entity-Typ und Ausrüstung, Stadtnamen, Biom-Tags inkl. Nature's Spirit.
+- `SettlementSpawner` + `SettlementCells`: Siedlungen entstehen beim Erkunden (eine pro 800er-Zelle, Kultur nach
+  spezifischstem Biom-Tag, nicht auf Wasser, nicht nahe Spawn). Config `settlements.*`.
+- Befehle `/rebuildrome settlement found|list`.
+- PlacementQueue verteilt das Budget jetzt reihum auf bis zu 4 Aufträge (große Dörfer blockieren nichts mehr).
+- Nature's Spirit, Lithostitched, Tectonic, Epic Knights, Antique Legacy, Architectury, Cloth Config im Testserver.
+- Tectonic-Profil `pack/config/tectonic.json`; Weltgen-Vorschau (`-PworldgenPreview`, `tools/render_worldgen.py`).
+- 17 GameTests + 18 Unit-Tests grün.
+
 ## 2026-12-20 – M3 (Teil 1): Griechisches Dorf
 - Bauplan-Pools als JSON (`blueprint_pools/greek.json`) mit Landmarken, Gebäuden, Füllern, Agora-Deko, Straßen-/Pflasterblöcken.
 - `GridPlanner`: hippodamisches Raster – Agora (25×25), zwei Hauptachsen, Seitenstraßen ab Agora-Rand alle 38 Blöcke,

@@ -23,18 +23,25 @@ public record CultureDefinition(
         List<UnitRole> unitRoles,
         Map<String, Integer> tradeOffers,
         Map<String, Integer> tradeDemands,
-        Personality personality
+        Personality personality,
+        List<String> settlementNames
 ) {
     public enum Layout {
         GRID, HILL_FORT, SCATTERED;
         public static final Codec<Layout> CODEC = Codec.STRING.xmap(s -> valueOf(s.toUpperCase()), l -> l.name().toLowerCase());
     }
 
-    public record UnitRole(String id, String role, int minTier) {
+    /**
+     * @param entity  entity type of the soldier (Recruits: recruits:recruit, recruits:bowman, recruits:recruit_shieldman ...)
+     * @param loadout items to equip; the slot is chosen automatically (armour → armour slot, shield → offhand, weapon → hand)
+     */
+    public record UnitRole(String id, String role, int minTier, ResourceLocation entity, List<ResourceLocation> loadout) {
         public static final Codec<UnitRole> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.STRING.fieldOf("id").forGetter(UnitRole::id),
                 Codec.STRING.fieldOf("role").forGetter(UnitRole::role),
-                Codec.INT.optionalFieldOf("min_tier", 1).forGetter(UnitRole::minTier)
+                Codec.INT.optionalFieldOf("min_tier", 1).forGetter(UnitRole::minTier),
+                ResourceLocation.CODEC.optionalFieldOf("entity", ResourceLocation.fromNamespaceAndPath("recruits", "recruit")).forGetter(UnitRole::entity),
+                ResourceLocation.CODEC.listOf().optionalFieldOf("loadout", List.of()).forGetter(UnitRole::loadout)
         ).apply(i, UnitRole::new));
     }
 
@@ -58,6 +65,7 @@ public record CultureDefinition(
             UnitRole.CODEC.listOf().fieldOf("unit_roles").forGetter(CultureDefinition::unitRoles),
             Codec.unboundedMap(Codec.STRING, Codec.INT).optionalFieldOf("trade_offers", Map.of()).forGetter(CultureDefinition::tradeOffers),
             Codec.unboundedMap(Codec.STRING, Codec.INT).optionalFieldOf("trade_demands", Map.of()).forGetter(CultureDefinition::tradeDemands),
-            Personality.CODEC.fieldOf("personality").forGetter(CultureDefinition::personality)
+            Personality.CODEC.fieldOf("personality").forGetter(CultureDefinition::personality),
+            Codec.STRING.listOf().optionalFieldOf("settlement_names", List.of()).forGetter(CultureDefinition::settlementNames)
     ).apply(i, CultureDefinition::new));
 }

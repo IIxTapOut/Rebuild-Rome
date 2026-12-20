@@ -45,6 +45,8 @@ neoForge {
         gameTestServer {
             type = 'gameTestServer'
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            // ./gradlew runGameTestServer -PworldgenPreview  → also renders a 4x4 km terrain/biome sample
+            systemProperty 'rebuildrome.worldgenPreview', project.hasProperty('worldgenPreview').toString()
         }
         configureEach {
             systemProperty 'forge.logging.markers', 'REGISTRIES'
@@ -77,6 +79,13 @@ dependencies {
     localRuntime("com.ldtteam:multipiston:${multipiston_version}") { transitive = false }
     localRuntime("maven.modrinth:villager-recruits:${recruits_modrinth_version}")
     localRuntime("maven.modrinth:byzantine-styles-pack-for-minecolonies:${byzantine_modrinth_version}")
+    localRuntime("maven.modrinth:architectury-api:${architectury_modrinth_version}")
+    localRuntime("maven.modrinth:cloth-config:${clothconfig_modrinth_version}")
+    localRuntime("maven.modrinth:epic-knights-shields-armor-and-weapons:${epicknights_modrinth_version}")
+    localRuntime("maven.modrinth:epic-knights-antique-legacy:${antiquelegacy_modrinth_version}")
+    localRuntime("maven.modrinth:lithostitched:${lithostitched_modrinth_version}")
+    localRuntime("maven.modrinth:natures-spirit:${naturesspirit_modrinth_version}")
+    localRuntime("maven.modrinth:tectonic:${tectonic_modrinth_version}")
 
     // --- Unit-Tests fuer reine Logik ---
     testImplementation platform('org.junit:junit-bom:5.11.3')

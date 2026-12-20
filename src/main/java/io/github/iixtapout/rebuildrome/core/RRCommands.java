@@ -1,0 +1,65 @@
+package io.github.iixtapout.rebuildrome.core;
+
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.context.CommandContext;
+import io.github.iixtapout.rebuildrome.culture.CultureRegistry;
+import io.github.iixtapout.rebuildrome.settlement.SettlementService;
+import io.github.iixtapout.rebuildrome.settlement.sim.SettlementManager;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
+
+/**
+ * /rebuildrome settlement found <culture> [tier]   – founds a settlement ~90 blocks in front of you
+ * /rebuildrome settlement list                     – lists known settlements
+ */
+public final class RRCommands {
+    private RRCommands() {}
+
+    public static void register(RegisterCommandsEvent event) {
+        event.getDispatcher().register(Commands.literal("rebuildrome").requires(s -> s.hasPermission(2))
+                .then(Commands.literal("settlement")
+                        .then(Commands.literal("found")
+                                .then(Commands.argument("culture", StringArgumentType.word())
+                                        .suggests((c, b) -> SharedSuggestionProvider.suggest(
+                                                CultureRegistry.INSTANCE.all().keySet().stream().map(k -> k.getPath()), b))
+                                        .executes(c -> found(c, 1))
+                                        .then(Commands.argument("tier", IntegerArgumentType.integer(1, 5))
+                                                .executes(c -> found(c, IntegerArgumentType.getInteger(c, "tier"))))))
+                        .then(Commands.literal("list").executes(RRCommands::list))));
+    }
+
+    private static int found(CommandContext<CommandSourceStack> ctx, int tier) {
+        CommandSourceStack src = ctx.getSource();
+        ServerLevel level = src.getLevel();
+        String culture = StringArgumentType.getString(ctx, "culture");
+        Vec3 look = src.getRotation() != null ? Vec3.directionFromRotation(0, src.getRotation().y) : new Vec3(1, 0, 0);
+        BlockPos here = BlockPos.containing(src.getPosition().add(look.scale(90)));
+        BlockPos center = new BlockPos(here.getX(), level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, here.getX(), here.getZ()), here.getZ());
+        var founded = SettlementService.found(level, center, culture, tier, level.getRandom().nextLong(), 0);
+        if (founded.isEmpty()) {
+            src.sendFailure(Component.translatable("rebuildrome.command.found_failed", culture));
+            return 0;
+        }
+        src.sendSuccess(() -> Component.translatable("rebuildrome.command.found_started", founded.get().state().name(),
+                center.getX(), center.getY(), center.getZ()), true);
+        return 1;
+    }
+
+    private static int list(CommandContext<CommandSourceStack> ctx) {
+        var all = SettlementManager.get(ctx.getSource().getLevel()).all();
+        ctx.getSource().sendSuccess(() -> Component.literal(all.size() + " settlements"), false);
+        for (var s : all) {
+            ctx.getSource().sendSuccess(() -> Component.literal(" - " + s.name() + " (" + s.culture() + ", tier " + s.tier() + ") @ "
+                    + s.center().toShortString()), false);
+        }
+        return all.size();
+    }
+}

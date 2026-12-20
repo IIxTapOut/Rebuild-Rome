@@ -1,8 +1,9 @@
 {
   "display_name": "rebuildrome.culture.gallic",
   "preferred_biome_tags": [
+    "c:is_plains",
     "minecraft:is_forest",
-    "minecraft:is_hill"
+    "c:is_hill"
   ],
   "coastal_bias": 0.1,
   "hill_bias": 0.9,
@@ -13,22 +14,39 @@
     {
       "id": "warrior",
       "role": "infantry",
-      "min_tier": 1
+      "min_tier": 1,
+      "entity": "recruits:recruit",
+      "loadout": [
+        "antiquelegacy:celtic_montefortino_helmet",
+        "antiquelegacy:celtic_tunic",
+        "antiquelegacy:celtic_pants",
+        "antiquelegacy:celtic_tunic_boots",
+        "antiquelegacy:iron_celtic_sword",
+        "antiquelegacy:bronze_tureos"
+      ]
     },
     {
       "id": "slinger",
       "role": "archer",
-      "min_tier": 1
+      "min_tier": 1,
+      "entity": "recruits:bowman",
+      "loadout": [
+        "antiquelegacy:celtic_tunic",
+        "antiquelegacy:brown_celtic_pants",
+        "minecraft:bow"
+      ]
     },
     {
       "id": "noble_rider",
       "role": "cavalry",
-      "min_tier": 2
-    },
-    {
-      "id": "chariot",
-      "role": "cavalry",
-      "min_tier": 3
+      "min_tier": 2,
+      "entity": "recruits:horseman",
+      "loadout": [
+        "antiquelegacy:agen_port_helmet",
+        "antiquelegacy:hamata",
+        "antiquelegacy:red_celtic_pants",
+        "antiquelegacy:iron_celtic_sword"
+      ]
     }
   ],
   "trade_offers": {
@@ -42,5 +60,19 @@
     "aggression": 0.8,
     "trade": 0.4,
     "pride": 0.8
-  }
+  },
+  "settlement_names": [
+    "Avaricon",
+    "Gergovia",
+    "Bibracte",
+    "Alesia",
+    "Lutetia",
+    "Cenabum",
+    "Uxellodunum",
+    "Durocortorum",
+    "Vesontio",
+    "Decetia",
+    "Gesoriacum",
+    "Samarobriva"
+  ]
 }

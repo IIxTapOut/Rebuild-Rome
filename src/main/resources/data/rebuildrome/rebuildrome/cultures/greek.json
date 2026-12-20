@@ -1,9 +1,12 @@
 {
   "display_name": "rebuildrome.culture.greek",
   "preferred_biome_tags": [
+    "natures_spirit:is_cypress",
+    "natures_spirit:is_warm_lush_field",
+    "natures_spirit:is_xeric",
     "minecraft:is_beach",
-    "minecraft:is_hill",
-    "minecraft:is_ocean"
+    "c:is_coast",
+    "minecraft:is_savanna"
   ],
   "coastal_bias": 0.8,
   "hill_bias": 0.5,
@@ -12,24 +15,55 @@
   "foundation_block": "minecraft:smooth_quartz",
   "unit_roles": [
     {
-      "id": "peltast",
-      "role": "skirmisher",
-      "min_tier": 1
-    },
-    {
       "id": "hoplite",
       "role": "infantry",
-      "min_tier": 1
+      "min_tier": 1,
+      "entity": "recruits:recruit_shieldman",
+      "loadout": [
+        "antiquelegacy:corinthian_helmet",
+        "antiquelegacy:bronze_muscle_cuirass",
+        "antiquelegacy:greek_greaves",
+        "antiquelegacy:sandals",
+        "antiquelegacy:iron_doru",
+        "antiquelegacy:bronze_hoplon"
+      ]
+    },
+    {
+      "id": "peltast",
+      "role": "skirmisher",
+      "min_tier": 1,
+      "entity": "recruits:recruit",
+      "loadout": [
+        "antiquelegacy:thracian_helmet",
+        "antiquelegacy:linothorax",
+        "antiquelegacy:sandals",
+        "antiquelegacy:iron_kopis",
+        "antiquelegacy:pelta"
+      ]
     },
     {
       "id": "toxotes",
       "role": "archer",
-      "min_tier": 2
+      "min_tier": 2,
+      "entity": "recruits:bowman",
+      "loadout": [
+        "antiquelegacy:bronze_pilos",
+        "antiquelegacy:linothorax",
+        "antiquelegacy:sandals",
+        "minecraft:bow"
+      ]
     },
     {
       "id": "hippeis",
       "role": "cavalry",
-      "min_tier": 3
+      "min_tier": 3,
+      "entity": "recruits:horseman",
+      "loadout": [
+        "antiquelegacy:beotian_helmet",
+        "antiquelegacy:bronze_muscle_cuirass",
+        "antiquelegacy:sandals",
+        "antiquelegacy:iron_xiphos"
+      ]
     }
   ],
   "trade_offers": {
@@ -44,5 +78,31 @@
     "aggression": 0.4,
     "trade": 0.9,
     "pride": 0.7
-  }
+  },
+  "settlement_names": [
+    "Athenai",
+    "Korinthos",
+    "Argos",
+    "Megara",
+    "Thebai",
+    "Delphoi",
+    "Elis",
+    "Sikyon",
+    "Chalkis",
+    "Eretria",
+    "Naxos",
+    "Milos",
+    "Rhodos",
+    "Kos",
+    "Samos",
+    "Chios",
+    "Mytilene",
+    "Thasos",
+    "Abdera",
+    "Olynthos",
+    "Massalia",
+    "Syrakusai",
+    "Taras",
+    "Kroton"
+  ]
 }

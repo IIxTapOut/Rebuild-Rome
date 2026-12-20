@@ -1,0 +1,94 @@
+package io.github.iixtapout.rebuildrome.gametest;
+
+import io.github.iixtapout.rebuildrome.RebuildRome;
+import io.github.iixtapout.rebuildrome.integration.Integrations;
+import io.github.iixtapout.rebuildrome.settlement.SettlementService;
+import io.github.iixtapout.rebuildrome.settlement.plan.Rect;
+import io.github.iixtapout.rebuildrome.settlement.sim.SettlementManager;
+import io.github.iixtapout.rebuildrome.settlement.sim.SettlementState;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.AABB;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+import java.util.UUID;
+
+/** M3: founding = faction + garrison + persistence. */
+@GameTestHolder(RebuildRome.MOD_ID)
+@PrefixGameTestTemplate(false)
+public final class SettlementLifecycleTests {
+
+    @GameTest(template = "empty_small")
+    public static void settlement_state_persists(GameTestHelper helper) {
+        SettlementState s = new SettlementState(UUID.randomUUID(), "greek", "Testos", new BlockPos(10, 70, -20),
+                new BlockPos(-64, 0, -94), 2, "rr_testos", 1234L);
+        s.plots().add(new SettlementState.PlotState(new Rect(1, 2, 18, 20), "fundamentals/residence", 3, 2, false));
+        SettlementManager m = new SettlementManager();
+        m.add(s);
+        m.markCellProcessed(42L);
+        var tag = m.save(new net.minecraft.nbt.CompoundTag(), helper.getLevel().registryAccess());
+        SettlementManager back = SettlementManager.load(tag, helper.getLevel().registryAccess());
+        SettlementState t = back.get(s.id()).orElseThrow();
+        helper.assertTrue(t.name().equals("Testos") && t.tier() == 2 && t.factionId().equals("rr_testos"), "fields lost");
+        helper.assertTrue(t.plots().size() == 1 && t.plots().get(0).equals(s.plots().get(0)), "plots lost");
+        helper.assertTrue(back.isCellProcessed(42L), "processed cells lost");
+        helper.succeed();
+    }
+
+    /** World generation picks the culture from the biome (incl. Nature's Spirit biomes). */
+    @GameTest(template = "empty_small")
+    public static void spawner_chooses_culture_by_biome(GameTestHelper helper) {
+        var biomes = helper.getLevel().registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.BIOME);
+        java.util.function.Function<String, net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome>> b = id ->
+                biomes.getHolderOrThrow(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.BIOME,
+                        net.minecraft.resources.ResourceLocation.parse(id)));
+        String cypress = io.github.iixtapout.rebuildrome.settlement.gen.SettlementSpawner.chooseCulture(biomes, b.apply("natures_spirit:cypress_fields"), 0.0);
+        String chaparral = io.github.iixtapout.rebuildrome.settlement.gen.SettlementSpawner.chooseCulture(biomes, b.apply("natures_spirit:chaparral"), 0.0);
+        String taiga = io.github.iixtapout.rebuildrome.settlement.gen.SettlementSpawner.chooseCulture(biomes, b.apply("minecraft:taiga"), 0.0);
+        String ocean = io.github.iixtapout.rebuildrome.settlement.gen.SettlementSpawner.chooseCulture(biomes, b.apply("minecraft:deep_ocean"), 0.0);
+        helper.assertTrue("greek".equals(cypress), "cypress fields -> " + cypress);
+        helper.assertTrue("greek".equals(chaparral), "chaparral -> " + chaparral);
+        helper.assertTrue("germanic".equals(taiga), "taiga -> " + taiga);
+        helper.assertTrue(ocean == null, "ocean -> " + ocean);
+        helper.succeed();
+    }
+
+    @GameTest(template = "village", timeoutTicks = 12000)
+    public static void founded_settlement_has_faction_and_garrison(GameTestHelper helper) {
+        for (int z = 0; z < 150; z++)
+            for (int x = 0; x < 150; x++) {
+                int h = (int) Math.round(8 + 2 * Math.sin(x / 15.0) + 2 * Math.cos(z / 19.0));
+                for (int y = 1; y <= h; y++)
+                    helper.getLevel().setBlock(helper.absolutePos(new BlockPos(x, y, z)),
+                            (y == h ? Blocks.GRASS_BLOCK : y >= h - 3 ? Blocks.DIRT : Blocks.STONE).defaultBlockState(), 2);
+            }
+        BlockPos center = helper.absolutePos(new BlockPos(75, 8, 75));
+        var founded = SettlementService.found(helper.getLevel(), center, "greek", 1, 777L, 4).orElseThrow();
+        SettlementState state = founded.state();
+        helper.assertTrue(state.factionId() != null && Integrations.factions().factionExists(state.factionId()),
+                "no Recruits faction for " + state.name());
+        helper.assertTrue(SettlementManager.get(helper.getLevel()).get(state.id()).isPresent(), "settlement not persisted");
+
+        helper.succeedWhen(() -> {
+            helper.assertTrue(founded.built().ticket().isDone(), "still building");
+            var area = new AABB(helper.absolutePos(BlockPos.ZERO)).expandTowards(150, 48, 150);
+            var soldiers = helper.getLevel().getEntitiesOfClass(Mob.class, area,
+                    m -> BuiltInRegistries.ENTITY_TYPE.getKey(m.getType()).getNamespace().equals("recruits"));
+            helper.assertTrue(soldiers.size() >= 4, "garrison too small: " + soldiers.size());
+            for (Mob m : soldiers) {
+                helper.assertTrue(m.getTeam() != null && m.getTeam().getName().equals(state.factionId()), "soldier not in faction");
+                var chest = BuiltInRegistries.ITEM.getKey(m.getItemBySlot(EquipmentSlot.CHEST).getItem());
+                var head = BuiltInRegistries.ITEM.getKey(m.getItemBySlot(EquipmentSlot.HEAD).getItem());
+                helper.assertTrue(chest.getNamespace().equals("antiquelegacy") || head.getNamespace().equals("antiquelegacy"),
+                        "soldier without antique gear: head=" + head + " chest=" + chest);
+            }
+            RebuildRome.LOGGER.info("[GameTest] {} founded with {} soldiers, faction {}", state.name(), soldiers.size(), state.factionId());
+        });
+    }
+}

@@ -4,6 +4,8 @@
 
 ## Zuletzt erledigt
 - M0: Recherche, ADRs, Doku, Gradle-Gerüst, Kulturen, TerrainFitter.
+- M3 (Teil 2): Persistenz, Gründung mit Name/Fraktion/Garnison (Antique-Legacy-Ausrüstung), Laufzeit-Weltgenerierung
+  mit Biom-Kulturwahl, Debug-Befehl, Nature's Spirit + Tectonic (Profil) integriert, Weltgen-Vorschau.
 - M3 (Teil 1): Bauplan-Pools, GridPlanner (Agora, Straßenraster, Parzellen, Füller), SettlementBuilder; komplettes
   griechisches Dorf auf Hügeln gebaut und gerendert.
 - M2: PlacementQueue, schrittweises Platzieren, Terrain-Pass für Spieler-Gebäude (MineColonies-Bauevent), Stilpfade.
@@ -11,22 +13,20 @@
   Recruits-KI-Fraktionen (Krieg/Bündnis bewiesen), TerrainSampler/Applier, eigener Blueprint-Leser/-Platzierer,
   SceneExporter + `tools/render_scene.py` (Bilder von Szenen und Bauplänen).
 
-## Nächste Aufgaben (Rest von M3), in dieser Reihenfolge
-1. **Siedlungs-Persistenz:** `SettlementState` + `SettlementManager` (SavedData): Kultur, Masterplan (Rects), Bauzustand je
-   Parzelle, Stufe, Recruits-Fraktions-ID. GameTest: speichern/laden.
-2. **Fraktion je Siedlung:** beim Bau `FactionAccess.createAiFaction` (griechischer Stadtname aus Namensliste);
-   Garnison: Recruits-Soldaten spawnen, ausgerüstet mit Antique-Legacy-Hoplitenausrüstung (Epic Knights + Antique Legacy
-   als `localRuntime` hinzufügen, Item-IDs aus der Jar lesen). GameTest: Soldaten tragen Ausrüstung und gehören zur Fraktion.
-3. **Weltgenerierung:** Standortwahl (SiteScorer: Biom-Präferenz aus Kultur-JSON, Hangneigung, Wasser, Abstand
-   `settlements.spacing`), Auslösen beim ersten Laden eines passenden Gebiets → `SettlementBuilder` mit Tier 1.
-4. **Eingangsseite:** Bauplan-Ausrichtung bestimmen (Tür-/Treppenseite) und Gebäude zur Straße drehen.
-5. Debug-Befehl `/rebuildrome settlement build <culture> <tier>` für Finns Probespiel.
-6. Vor dem ersten Probespielen: `pack/` mit packwiz füllen und `.mrpack` für die Modrinth App bauen.
+## Nächste Aufgaben, in dieser Reihenfolge
+1. **Erstes Probespiel vorbereiten:** `pack/` mit packwiz füllen (alle Mods aus MODPACK.md inkl. Nature's Spirit,
+   Tectonic + `pack/config/tectonic.json`), `.mrpack` für die Modrinth App bauen; Mod-Jar als Override.
+   Kurze Spielanleitung für Finn (Befehl `/rebuildrome settlement found greek 2`, worauf achten).
+2. **Eingangsseite** der Gebäude zur Straße drehen (Tür im Bauplan finden).
+3. **Garnison verbessern:** Wachposten/Patrouille um die Agora (Recruits-Befehle ohne Spieler), Reiter mit Pferden.
+4. **Vanilla-Dörfer/Außenposten abschalten** (Datapack-Override der Structure-Sets).
+5. Danach **M4: Stadtstufen & Armee-Brücke** (siehe ROADMAP).
 
 ## Was Finn sich ansehen soll (nur Optik/Spielen)
 - ✅ Byzantine-Galerie: gefällt Finn (20.12.2026).
 - ✅ Ancient Athens für die Griechen: gefällt Finn.
-- `Griechisches-Dorf.png` / `Griechisches-Dorf-Nah.png` (im Chat geschickt): erstes generiertes Dorf → Feedback _offen_
+- ✅ Erstes griechisches Dorf: Größe passt für ein Dorf (Finn, 20.12.).
+- `Tectonic-Vergleich.png` (im Chat geschickt): Standard vs. Rebuild-Rome-Profil → Feedback _offen_
 - Später: Renders der ersten griechischen Siedlung (M3).
 
 ## Entscheidungen von Finn (20.12.2026)
@@ -39,6 +39,8 @@
   Meldungen/Chronik; Folgen (Besitzerwechsel, Ruinen, Grenzen) sieht man beim Besuch (ADR-0005).
 
 - **Römer nutzen zunächst den Byzantine-Stil**; eigener Roma-Stil frühestens M5.
+- **Biome:** Nature's Spirit fest im Paket; **Tectonic optional** mit kompaktem Profil (Finn: Gelände schöner, aber
+  nicht so weitläufig, dass man stundenlang zwischen Bergen läuft).
 - **Finn testet nicht selbst** – die KI testet alles Prüfbare (GameTests, Renders); Finn schaut nur Optik/Menüs an und spielt.
 
 ## Offene Fragen an Finn

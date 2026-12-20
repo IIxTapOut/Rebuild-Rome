@@ -17,7 +17,8 @@ import java.util.List;
 
 /**
  * Spreads world edits (terrain + buildings) over server ticks so large constructions never freeze the game.
- * Budget per tick: {@code build.blocksPerTick} (config). Jobs run in submission order.
+ * Budget per tick: {@code build.blocksPerTick} (config), shared round-robin between up to {@link #MAX_ACTIVE}
+ * jobs so a large settlement never blocks small jobs (e.g. the terrain pass after a player's building).
  */
 public final class PlacementQueue {
 
@@ -37,6 +38,7 @@ public final class PlacementQueue {
     private record Entry(ServerLevel level, Job job, Ticket ticket) {}
 
     private static final Deque<Entry> QUEUE = new ArrayDeque<>();
+    static final int MAX_ACTIVE = 4;
 
     private PlacementQueue() {}
 
@@ -49,10 +51,12 @@ public final class PlacementQueue {
     public static int pending() { return QUEUE.size(); }
 
     public static void onServerTick(ServerTickEvent.Post event) {
-        int budget = RRConfig.BLOCKS_PER_TICK.get();
-        while (budget > 0 && !QUEUE.isEmpty()) {
-            Entry e = QUEUE.peekFirst();
-            int slice = budget;
+        if (QUEUE.isEmpty()) return;
+        int active = Math.min(MAX_ACTIVE, QUEUE.size());
+        int slice = Math.max(64, RRConfig.BLOCKS_PER_TICK.get() / active);
+        var it = QUEUE.iterator();
+        for (int n = 0; n < active && it.hasNext(); n++) {
+            Entry e = it.next();
             boolean finished;
             try {
                 finished = e.job().step(e.level(), slice);
@@ -60,9 +64,8 @@ public final class PlacementQueue {
                 RebuildRome.LOGGER.error("Placement job failed: {}", e.job().describe(), ex);
                 finished = true;
             }
-            budget -= slice;
             if (finished) {
-                QUEUE.pollFirst();
+                it.remove();
                 e.ticket().done = true;
             }
         }

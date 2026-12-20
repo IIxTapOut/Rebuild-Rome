@@ -66,6 +66,7 @@ python3 tools/render_scene.py "run/rr_exports/*.scene" --out renders   # Bilder 
   oder `empty_small` (9×5×9) aus `data/rebuildrome/structure/`.
 - Optische Ergebnisse (Terrain, Gebäude) zusätzlich als Szene exportieren (`SceneExporter`) und das gerenderte
   Bild selbst anschauen, bevor etwas als „fertig“ gilt.
+- Weltgen-Einstellungen (Tectonic) prüfen: `./gradlew runGameTestServer -PworldgenPreview` + `tools/render_worldgen.py`.
 - `./gradlew runClient` nur, wenn Finn etwas ansehen/spielen soll.
 - Kern-Mods + Byzantine-Stilpaket werden als `localRuntime` in `build.gradle` geladen (Versionen in `gradle.properties`).
 

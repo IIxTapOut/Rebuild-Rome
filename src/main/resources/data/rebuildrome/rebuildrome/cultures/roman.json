@@ -13,32 +13,81 @@
     {
       "id": "velites",
       "role": "skirmisher",
-      "min_tier": 1
+      "min_tier": 1,
+      "entity": "recruits:recruit",
+      "loadout": [
+        "antiquelegacy:bronze_montefortino_helmet",
+        "antiquelegacy:linothorax",
+        "antiquelegacy:sandals",
+        "antiquelegacy:iron_republic_gladius",
+        "antiquelegacy:pelta"
+      ]
     },
     {
       "id": "hastati",
       "role": "infantry",
-      "min_tier": 2
+      "min_tier": 2,
+      "entity": "recruits:recruit_shieldman",
+      "loadout": [
+        "antiquelegacy:bronze_coolus",
+        "antiquelegacy:hamata",
+        "antiquelegacy:iron_roman_greaves",
+        "antiquelegacy:sandals",
+        "antiquelegacy:iron_gladius",
+        "antiquelegacy:bronze_republic_scutum"
+      ]
     },
     {
       "id": "principes",
       "role": "infantry",
-      "min_tier": 3
+      "min_tier": 3,
+      "entity": "recruits:recruit_shieldman",
+      "loadout": [
+        "antiquelegacy:gallea",
+        "antiquelegacy:segmentata",
+        "antiquelegacy:iron_roman_greaves",
+        "antiquelegacy:sandals",
+        "antiquelegacy:iron_gladius",
+        "antiquelegacy:bronze_imperial_scutum"
+      ]
     },
     {
       "id": "triarii",
       "role": "heavy_infantry",
-      "min_tier": 4
+      "min_tier": 4,
+      "entity": "recruits:recruit_shieldman",
+      "loadout": [
+        "antiquelegacy:bronze_ridge_helmet",
+        "antiquelegacy:iron_squamata",
+        "antiquelegacy:iron_roman_greaves",
+        "antiquelegacy:sandals",
+        "antiquelegacy:iron_triarii_spear",
+        "antiquelegacy:bronze_imperial_scutum"
+      ]
     },
     {
       "id": "equites",
       "role": "cavalry",
-      "min_tier": 3
+      "min_tier": 3,
+      "entity": "recruits:horseman",
+      "loadout": [
+        "antiquelegacy:bronzed_gallea",
+        "antiquelegacy:hamata_optio",
+        "antiquelegacy:sandals",
+        "antiquelegacy:iron_spatha"
+      ]
     },
     {
-      "id": "ballistarii",
-      "role": "siege",
-      "min_tier": 4
+      "id": "sagittarii",
+      "role": "archer",
+      "min_tier": 2,
+      "entity": "recruits:bowman",
+      "loadout": [
+        "antiquelegacy:iron_pilos",
+        "antiquelegacy:hamata",
+        "antiquelegacy:sandals",
+        "minecraft:bow"
+      ]
     }
   ],
   "trade_offers": {
@@ -52,5 +101,17 @@
     "aggression": 0.6,
     "trade": 0.6,
     "pride": 0.9
-  }
+  },
+  "settlement_names": [
+    "Aquae Sextiae",
+    "Nova Castra",
+    "Colonia Agrippina",
+    "Castra Vetera",
+    "Forum Iulii",
+    "Aquileia",
+    "Mogontiacum",
+    "Augusta Treverorum",
+    "Lugdunum",
+    "Narbo Martius"
+  ]
 }

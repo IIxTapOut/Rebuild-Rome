@@ -1,12 +1,12 @@
 # Entwicklungsstand
 
-**Letzte Aktualisierung:** 2026-12-20 · **Meilenstein:** M3 (Griechen) 🟡 – Dorfgenerator fertig, Weltgenerierung/Fraktion/Soldaten offen · **Mod-Version:** 0.0.1-M0
+**Letzte Aktualisierung:** 2026-12-20 · **Meilenstein:** M3 (Griechen) ✅ im Testserver – Probespiel durch Finn offen · **Mod-Version:** 0.0.1-M0
 
 ## Kurzfassung
 Alle drei riskanten Integrationspunkte sind **im echten Spiel (kopfloser Testserver) bewiesen**:
 KI-Fraktionen in Recruits ohne Spieler-Anführer inkl. Krieg/Bündnis, Terrain-Anpassung in der Welt,
 Byzantine-Baupläne per Code platzieren (ohne Kolonie, auch gedreht, ohne Schweben).
-**13 GameTests + 13 Unit-Tests grün.** Ein komplettes griechisches Dorf (19 Gebäude, 47 Parzellen) entsteht auf Hügelgelände. Bau-Warteschlange (über Ticks verteilt) und Terrain-Pass für die Spieler-Stadt fertig. Bild-Renderer für Szenen und Baupläne vorhanden.
+**17 GameTests + 18 Unit-Tests grün.** Griechische Dörfer entstehen beim Erkunden (biomabhängig), mit Namen, Recruits-Fraktion und Hopliten-Garnison; alles wird gespeichert. Nature's Spirit + Tectonic (eigenes Profil) laufen konfliktfrei mit. Bau-Warteschlange (über Ticks verteilt) und Terrain-Pass für die Spieler-Stadt fertig. Bild-Renderer für Szenen und Baupläne vorhanden.
 Rahmen: Einzelspieler, Römer/Griechen/Barbaren, Griechen zuerst, Mythologie später, Byzantine als Römer-Stil,
 KI-gegen-KI-Kriege als Hintergrundsimulation (ADR-0005).
 
@@ -28,7 +28,11 @@ KI-gegen-KI-Kriege als Hintergrundsimulation (ADR-0005).
 | Bauplan-Pools | `settlement/plan/BlueprintPool*` | ✅ JSON + Loader; Pool `greek` | GameTest `greek_village_on_hills` |
 | Stadtplaner (Raster) | `settlement/plan/GridPlanner` | ✅ Agora, Hauptachsen, Seitenstraßen, Parzellen, Landmarken, Füller (Gärten/Brunnen) | 6 Unit-Tests + `PlanAsciiDump` (ASCII-Karte) |
 | Siedlungsbau | `settlement/build/SettlementBuilder` | ✅ Agora (Pflaster, Brunnen, Marktstände), Gebäude mit Terrain, Straßen geglättet, Schutzbereiche | GameTest `greek_village_on_hills` + Render |
-| Weltgenerierung / SavedData / Fraktion je Siedlung | `settlement/gen`, `settlement/sim` | ⬜ | nächster Schritt |
+| Siedlungs-Persistenz | `settlement/sim/SettlementState/-Manager` | ✅ SavedData (Masterplan als Rechtecke, Stufe, Fraktion, bearbeitete Zellen) | GameTest `settlement_state_persists` |
+| Gründung (Name, Fraktion, Bau, Garnison) | `settlement/SettlementService`, `military/Garrison` | ✅ | GameTest `founded_settlement_has_faction_and_garrison` |
+| Weltgenerierung (Zellen + Biom-Wahl) | `settlement/gen/SettlementCells/-Spawner` | ✅ Laufzeit-Spawner (Zellen 800 Blöcke, Chance 0.7, ≥400 vom Spawn, Wasser-Maske) | Unit-Tests `SettlementCellsTest`, GameTest `spawner_chooses_culture_by_biome`; echte Welt: Probespiel offen |
+| Debug-Befehl | `core/RRCommands` | ✅ `/rebuildrome settlement found <kultur> [stufe]`, `/rebuildrome settlement list` | – |
+| Weltgen-Vorschau | `gametest/WorldgenPreviewTests`, `tools/render_worldgen.py` | ✅ 4×4-km-Karte (Höhe + Biome inkl. Nature's Spirit) | nur mit `-PworldgenPreview` |
 | Hill-Fort/Streusiedlung (Barbaren) | – | ⬜ | M7 |
 | Diplomatie/Handel/Krieg | `diplomacy/` | ⬜ | M6 |
 | Militär/Loadouts | `military/` | ⬜ | M4 |
@@ -43,9 +47,12 @@ Legende: ✅ fertig · 🟡 begonnen · ⬜ offen · 🔴 kaputt
 - Terrain-Pass an Gebäudegrenzen: Mauern/Zäune passen ihre Form an das neue Gelände an (gewollt).
 - Gebäude im Dorf haben noch keine Ausrichtung zur Straße (Eingang kann zur Rückseite zeigen) – Eingangsseite aus Bauplan ermitteln.
 - Stadtrand wirkt noch locker; ggf. Felder/Weiden als Füller am Rand.
+- Siedlungen entstehen zur Laufzeit, sobald man ~150 Blöcke herankommt → Bau kann man in der Ferne „wachsen“ sehen.
+  Später: Kern schon bei der Chunk-Generierung (eigene Struktur).
+- Garnison: Recruits ohne Besitzer – stehen am Platz, keine Patrouillen/Wachrouten; Reiter vorerst ausgelassen (Pferde fehlen).
 - Natürliche Klippen innerhalb der Böschungszone bleiben bestehen (gewollt, aber noch nicht feinjustiert).
 - Im GameTest-Server erscheint eine harmlose MineColonies-Fehlermeldung „Missing loot table cavalry_horse“.
 - Fremd-Mods sind im `neoforge.mods.toml` noch `optional`.
 
 ## Letzter Testlauf
-2026-12-20 16:58: `runGameTestServer` → **All 13 required tests passed**; `build` → 13/13 Unit-Tests grün.
+2026-12-20 17:26: `runGameTestServer` → **All 17 required tests passed**; `build` → 18/18 Unit-Tests grün.
