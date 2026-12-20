@@ -159,16 +159,22 @@ public final class SettlementBuilder {
         protectedRects.add(plaza);
         List<SettlementPlan.Plot> all = new ArrayList<>();
         List<SettlementPlan.Plot> todo = new ArrayList<>();
+        List<SettlementPlan.Plot> upgrades = new ArrayList<>();
         for (int i = 0; i < state.plots().size(); i++) {
             var ps = state.plots().get(i);
             PlotSpec spec = specById.get(ps.blueprintId());
             if (spec == null) continue;
             var plot = new SettlementPlan.Plot(i, ps.footprint(), spec, ps.rotation(), ps.landmark());
             all.add(plot);
-            if (ps.builtLevel() > 0) protectedRects.add(ps.footprint());
-            else if (SettlementPlan.requiredTier(plot, ps.ring()) <= state.tier()) todo.add(plot);
+            if (ps.builtLevel() > 0) {
+                protectedRects.add(ps.footprint());
+                BlueprintPool.Entry entry = entries.get(spec.id());
+                int[] lvl = new int[1];
+                if (entry != null && entry.leveled() && ps.floor() != io.github.iixtapout.rebuildrome.settlement.sim.SettlementState.PlotState.UNKNOWN_FLOOR
+                        && blueprintFor(plot, entry, pool, state.tier(), cache, lvl) != null && lvl[0] > ps.builtLevel()) upgrades.add(plot);
+            } else if (SettlementPlan.requiredTier(plot, ps.ring()) <= state.tier()) todo.add(plot);
         }
-        if (todo.isEmpty()) return Optional.empty();
+        if (todo.isEmpty() && upgrades.isEmpty()) return Optional.empty();
 
         List<PlacementQueue.Job> jobs = new ArrayList<>();
         List<Placed> placed = Collections.synchronizedList(new ArrayList<>());
@@ -188,15 +194,59 @@ public final class SettlementBuilder {
                 return j;
             }));
         }
-        if (state.roads() != null) {
-            SettlementPlan plan = new SettlementPlan(state.gridWidth(), state.gridDepth(), half, half, plaza, state.roadMask(), all);
+        boolean[] roadMask = state.roads() != null ? state.roadMask() : null;
+        int upgraded = 0;
+        for (SettlementPlan.Plot plot : upgrades) {
+            var ps = state.plots().get(plot.index());
+            BlueprintPool.Entry entry = entries.get(plot.spec().id());
+            int[] lvl = new int[1];
+            Blueprint bp = blueprintFor(plot, entry, pool, state.tier(), cache, lvl);
+            // keep the footprint orientation; pick the half turn that lets the (possibly moved) door face the street
+            int turns = ps.rotation() & 3;
+            int side = bp.entranceSide();
+            if (side >= 0 && roadMask != null) {
+                boolean a = GridPlanner.facesAccess(plot.footprint(), (side + turns) % 4, roadMask, plaza, state.gridWidth(), state.gridDepth(), params);
+                boolean b = GridPlanner.facesAccess(plot.footprint(), (side + turns + 2) % 4, roadMask, plaza, state.gridWidth(), state.gridDepth(), params);
+                if (!a && b) turns = (turns + 2) & 3;
+            }
+            Rotation rot = Rotation.values()[turns];
+            Rect r = plot.footprint();
+            BlockPos anchor = new BlockPos(base.getX() + r.minX(), ps.floor(), base.getZ() + r.minZ());
+            int height = bp.sizeY() - bp.groundLevel() + 4;
+            var upgradedPlot = new SettlementPlan.Plot(plot.index(), r, plot.spec(), turns, plot.landmark());
+            int finalLevel = lvl[0];
+            jobs.add(PlacementQueue.lazy("upgrade plot " + plot.index(), () -> {
+                BlueprintPlacer.Placement placement = BlueprintPlacer.prepare(level, bp, anchor, rot);
+                placed.add(new Placed(upgradedPlot, bp, rot, finalLevel, placement));
+                return PlacementQueue.sequence(List.of(
+                        PlacementQueue.clearBox(new BlockPos(base.getX() + r.minX(), ps.floor() + 1, base.getZ() + r.minZ()),
+                                new BlockPos(base.getX() + r.maxX(), ps.floor() + height, base.getZ() + r.maxZ())),
+                        PlacementQueue.blueprint(placement)));
+            }));
+            upgraded++;
+        }
+        if (roadMask != null) {
+            SettlementPlan plan = new SettlementPlan(state.gridWidth(), state.gridDepth(), half, half, plaza, roadMask, all);
             jobs.add(PlacementQueue.lazy("streets (growth)", () -> roadJob(level, base, plan, pool, minY, top)));
         }
+        jobs.add(PlacementQueue.once("record floors", lvl2 -> recordFloors(state, placed)));
         jobs.add(floatingLeavesCleanup(base, 2 * half + 1, minY, top));
         if (onComplete != null) jobs.add(PlacementQueue.once("growth complete", onComplete::accept));
         PlacementQueue.Ticket ticket = PlacementQueue.submit(level, PlacementQueue.sequence(jobs));
-        RebuildRome.LOGGER.info("Settlement {} grows to tier {}: {} new plots", state.name(), state.tier(), indices.size());
+        RebuildRome.LOGGER.info("Settlement {} grows to tier {}: {} new plots, {} upgrades", state.name(), state.tier(), indices.size(), upgraded);
         return Optional.of(new Expansion(indices, placed, ticket));
+    }
+
+    /** Stores level, rotation and floor height of finished buildings in the settlement state (needed for upgrades). */
+    public static void recordFloors(io.github.iixtapout.rebuildrome.settlement.sim.SettlementState state, List<Placed> placed) {
+        synchronized (placed) {
+            for (Placed p : placed) {
+                int i = p.plot().index();
+                if (i < 0 || i >= state.plots().size()) continue;
+                int floor = p.placement().origin().getY() + p.blueprint().groundLevel();
+                state.plots().set(i, state.plots().get(i).withBuilt(p.rotation().ordinal(), Math.max(1, p.level()), floor));
+            }
+        }
     }
 
     /** Result of {@link #expand}: new plot indices, their placements (filled while building) and the ticket. */

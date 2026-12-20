@@ -182,11 +182,17 @@ public final class SettlementLifecycleTests {
         SettlementState state = founded.state();
         int[] stage = {0};
         int[] builtBefore = {0}, garrisonBefore = {0};
+        java.util.Map<Integer, Integer> levelsBefore = new java.util.HashMap<>();
         java.util.List<io.github.iixtapout.rebuildrome.settlement.build.SettlementBuilder.Expansion> expansions = new java.util.ArrayList<>();
         helper.succeedWhen(() -> {
             if (stage[0] == 0) {
                 helper.assertTrue(founded.built().ticket().isDone(), "founding");
                 builtBefore[0] = (int) state.plots().stream().filter(p -> p.builtLevel() > 0).count();
+                for (int i = 0; i < state.plots().size(); i++)
+                    if (state.plots().get(i).builtLevel() > 0) levelsBefore.put(i, state.plots().get(i).builtLevel());
+                helper.assertTrue(state.plots().stream().filter(p -> p.builtLevel() > 0)
+                        .allMatch(p -> p.floor() != io.github.iixtapout.rebuildrome.settlement.sim.SettlementState.PlotState.UNKNOWN_FLOOR),
+                        "floors not recorded after founding");
                 var g = io.github.iixtapout.rebuildrome.military.Garrison.count(level, state.center(), state.id());
                 garrisonBefore[0] = g[0] + g[1];
                 io.github.iixtapout.rebuildrome.settlement.SettlementGrowthService.growNow(level, state).ifPresent(expansions::add);
@@ -216,8 +222,11 @@ public final class SettlementLifecycleTests {
                             if (level.getBlockState(res.origin().offset(r[0], bp.groundLevel(), r[1])).isAir()) floating++;
                         }
                 }
-            RebuildRome.LOGGER.info("[GameTest] growth: plots built {} -> {} ({} new buildings placed), garrison {} -> {} foot + {} riders, floating {}",
-                    builtBefore[0], builtAfter, newBuildings, garrisonBefore[0], g[0], g[1], floating);
+            int upgradedPlots = 0;
+            for (var e2 : levelsBefore.entrySet()) if (state.plots().get(e2.getKey()).builtLevel() > e2.getValue()) upgradedPlots++;
+            RebuildRome.LOGGER.info("[GameTest] growth: plots built {} -> {} ({} buildings placed incl. upgrades, {} upgraded), garrison {} -> {} foot + {} riders, floating {}",
+                    builtBefore[0], builtAfter, newBuildings, upgradedPlots, garrisonBefore[0], g[0], g[1], floating);
+            helper.assertTrue(upgradedPlots >= 2, "existing buildings were not upgraded: " + upgradedPlots);
             helper.assertTrue(newBuildings >= 3, "too few new buildings (not decoration): " + newBuildings);
             helper.assertTrue(floating == 0, floating + " floating columns in new buildings");
             helper.assertTrue(g[0] == io.github.iixtapout.rebuildrome.military.Garrison.footSoldiers(3), "foot soldiers " + g[0]);

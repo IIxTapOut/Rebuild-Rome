@@ -65,6 +65,7 @@
   eigene passende Rüstungen/Waffen mit guten Texturen (z. B. Hopliten mit langen Speeren), ggf. weitere Waffen-/Rüstungsmods.
   Details: `docs/systeme/militaer.md`.
 - **Probespiel:** Finn hat sich notiert, was er testen will; er möchte vorher noch mehr Features.
+- **Straßennetz** wird bei der Gründung komplett angelegt (auch wenn Parzellen erst später bebaut werden) – Finn: „gut so“ (20.12.).
 - **Finn testet nicht selbst** – die KI testet alles Prüfbare (GameTests, Renders); Finn schaut nur Optik/Menüs an und spielt.
 
 ## Offene Fragen an Finn

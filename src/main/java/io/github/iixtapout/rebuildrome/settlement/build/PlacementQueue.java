@@ -145,6 +145,37 @@ public final class PlacementQueue {
     }
 
     /** A small one-shot action. */
+    /** Clears a box to air (no drops), e.g. before rebuilding a building at a higher level. Inclusive corners. */
+    public static Job clearBox(BlockPos min, BlockPos max) {
+        return new Job() {
+            final int sx = max.getX() - min.getX() + 1, sz = max.getZ() - min.getZ() + 1, sy = max.getY() - min.getY() + 1;
+            final long total = (long) sx * sy * sz;
+            long cursor = 0;
+            final BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+
+            @Override
+            public boolean step(ServerLevel level, int budget) {
+                for (int n = 0; n < budget && cursor < total; n++, cursor++) {
+                    long i = cursor;
+                    int x = (int) (i % sx);
+                    i /= sx;
+                    int z = (int) (i % sz);
+                    int y = (int) (i / sz);
+                    // top down, so nothing above loses its support while we work
+                    p.set(min.getX() + x, max.getY() - y, min.getZ() + z);
+                    if (!level.getBlockState(p).isAir())
+                        level.setBlock(p, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
+                }
+                return cursor >= total;
+            }
+
+            @Override
+            public String describe() {
+                return "clear " + min + " .. " + max;
+            }
+        };
+    }
+
     public static Job once(String name, java.util.function.Consumer<ServerLevel> action) {
         return new Job() {
             @Override public boolean step(ServerLevel level, int budget) { action.accept(level); return true; }

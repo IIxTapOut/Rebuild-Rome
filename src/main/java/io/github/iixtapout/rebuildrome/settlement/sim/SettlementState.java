@@ -17,8 +17,21 @@ import java.util.UUID;
  */
 public final class SettlementState {
 
-    /** A reserved plot of the masterplan. builtLevel 0 = not built yet; ring = growth tier of its position. */
-    public record PlotState(Rect footprint, String blueprintId, int rotation, int builtLevel, boolean landmark, int ring) {
+    /**
+     * A reserved plot of the masterplan. builtLevel 0 = not built yet; ring = growth tier of its position;
+     * floor = world y of the building's ground layer ({@link #UNKNOWN_FLOOR} until built), needed for upgrades.
+     */
+    public record PlotState(Rect footprint, String blueprintId, int rotation, int builtLevel, boolean landmark, int ring, int floor) {
+        public static final int UNKNOWN_FLOOR = Integer.MIN_VALUE;
+
+        public PlotState(Rect footprint, String blueprintId, int rotation, int builtLevel, boolean landmark, int ring) {
+            this(footprint, blueprintId, rotation, builtLevel, landmark, ring, UNKNOWN_FLOOR);
+        }
+
+        public PlotState withBuilt(int rotation, int level, int floor) {
+            return new PlotState(footprint, blueprintId, rotation, level, landmark, ring, floor);
+        }
+
         CompoundTag save() {
             CompoundTag t = new CompoundTag();
             t.putIntArray("r", new int[]{footprint.minX(), footprint.minZ(), footprint.maxX(), footprint.maxZ()});
@@ -27,13 +40,14 @@ public final class SettlementState {
             t.putInt("lvl", builtLevel);
             t.putBoolean("lm", landmark);
             t.putInt("ring", ring);
+            if (floor != UNKNOWN_FLOOR) t.putInt("floor", floor);
             return t;
         }
 
         static PlotState load(CompoundTag t) {
             int[] r = t.getIntArray("r");
             return new PlotState(new Rect(r[0], r[1], r[2], r[3]), t.getString("bp"), t.getInt("rot"), t.getInt("lvl"), t.getBoolean("lm"),
-                    t.contains("ring") ? t.getInt("ring") : 1);
+                    t.contains("ring") ? t.getInt("ring") : 1, t.contains("floor") ? t.getInt("floor") : UNKNOWN_FLOOR);
         }
     }
 

@@ -65,6 +65,8 @@ public final class SettlementService {
     private static void onComplete(ServerLevel level, SettlementBuilder.Built built, CultureDefinition culture,
                                    SettlementState state, long seed) {
         if (state == null) return;
+        SettlementBuilder.recordFloors(state, built.placed());
+        SettlementManager.get(level).setDirty();
         var guards = io.github.iixtapout.rebuildrome.military.GuardPlan.of(built.plan());
         var soldiers = Garrison.deploy(level, built.origin(), guards, culture, state.tier(), state.factionId(), seed, state.id(), 0, 0);
         RebuildRome.LOGGER.info("Garrison of {}: {} soldiers, {} gates guarded", state.name(), soldiers.size(), guards.gates().size());
