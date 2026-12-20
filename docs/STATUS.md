@@ -1,12 +1,12 @@
 # Entwicklungsstand
 
-**Letzte Aktualisierung:** 2026-12-20 · **Meilenstein:** M3 (Griechen) ✅ im Testserver – Probespiel durch Finn offen · **Mod-Version:** 0.0.1-M0
+**Letzte Aktualisierung:** 2026-12-20 · **Meilenstein:** M3 (Griechen) ✅ im Testserver – Probespiel durch Finn offen · **Mod-Version:** 0.1.0 (erstes Probespiel-Paket)
 
 ## Kurzfassung
 Alle drei riskanten Integrationspunkte sind **im echten Spiel (kopfloser Testserver) bewiesen**:
 KI-Fraktionen in Recruits ohne Spieler-Anführer inkl. Krieg/Bündnis, Terrain-Anpassung in der Welt,
 Byzantine-Baupläne per Code platzieren (ohne Kolonie, auch gedreht, ohne Schweben).
-**17 GameTests + 18 Unit-Tests grün.** Griechische Dörfer entstehen beim Erkunden (biomabhängig), mit Namen, Recruits-Fraktion und Hopliten-Garnison; alles wird gespeichert. Nature's Spirit + Tectonic (eigenes Profil) laufen konfliktfrei mit. Bau-Warteschlange (über Ticks verteilt) und Terrain-Pass für die Spieler-Stadt fertig. Bild-Renderer für Szenen und Baupläne vorhanden.
+**18 GameTests + 18 Unit-Tests grün; echter Client-Autotest mit Screenshots grün.** Griechische Dörfer entstehen beim Erkunden (biomabhängig), mit Namen, Recruits-Fraktion und Hopliten-Garnison; alles wird gespeichert. Nature's Spirit + Tectonic (eigenes Profil) laufen konfliktfrei mit. Bau-Warteschlange (über Ticks verteilt) und Terrain-Pass für die Spieler-Stadt fertig. Bild-Renderer für Szenen und Baupläne vorhanden.
 Rahmen: Einzelspieler, Römer/Griechen/Barbaren, Griechen zuerst, Mythologie später, Byzantine als Römer-Stil,
 KI-gegen-KI-Kriege als Hintergrundsimulation (ADR-0005).
 
@@ -32,12 +32,16 @@ KI-gegen-KI-Kriege als Hintergrundsimulation (ADR-0005).
 | Gründung (Name, Fraktion, Bau, Garnison) | `settlement/SettlementService`, `military/Garrison` | ✅ | GameTest `founded_settlement_has_faction_and_garrison` |
 | Weltgenerierung (Zellen + Biom-Wahl) | `settlement/gen/SettlementCells/-Spawner` | ✅ Laufzeit-Spawner (Zellen 800 Blöcke, Chance 0.7, ≥400 vom Spawn, Wasser-Maske) | Unit-Tests `SettlementCellsTest`, GameTest `spawner_chooses_culture_by_biome`; echte Welt: Probespiel offen |
 | Debug-Befehl | `core/RRCommands` | ✅ `/rebuildrome settlement found <kultur> [stufe]`, `/rebuildrome settlement list` | – |
+| Client-Autotest (echter Client, Screenshots) | `client/dev/ClientAutotest` | ✅ kopflos mit Xvfb + Software-GL | `runClient -Pautotest` |
+| Vanilla-Dörfer/Außenposten aus | `data/minecraft/worldgen/structure_set/` | ✅ frequency 0 (lädt nach Nature's Spirit) | GameTest `vanilla_villages_disabled` |
+| Retaining walls / Landmarken auf Agora-Höhe / Laub-Aufräumen | `SettlementBuilder` | ✅ (gefunden durch Client-Screenshots) | Autotest-Screenshots |
+| Modpack `.mrpack` | `tools/build_mrpack.py`, `pack/modlist.json` | ✅ 14 Modrinth-Mods + MineColonies-Jars als Overrides + Tectonic-Profil | Hash-Prüfung aller Downloads |
 | Weltgen-Vorschau | `gametest/WorldgenPreviewTests`, `tools/render_worldgen.py` | ✅ 4×4-km-Karte (Höhe + Biome inkl. Nature's Spirit) | nur mit `-PworldgenPreview` |
 | Hill-Fort/Streusiedlung (Barbaren) | – | ⬜ | M7 |
 | Diplomatie/Handel/Krieg | `diplomacy/` | ⬜ | M6 |
 | Militär/Loadouts | `military/` | ⬜ | M4 |
 | Loot/Gegner | `loot/` | ⬜ | M7 |
-| Modpack-Definition | `pack/` | ⬜ nur README | vor erstem Probespielen |
+
 
 Legende: ✅ fertig · 🟡 begonnen · ⬜ offen · 🔴 kaputt
 
@@ -55,4 +59,4 @@ Legende: ✅ fertig · 🟡 begonnen · ⬜ offen · 🔴 kaputt
 - Fremd-Mods sind im `neoforge.mods.toml` noch `optional`.
 
 ## Letzter Testlauf
-2026-12-20 17:26: `runGameTestServer` → **All 17 required tests passed**; `build` → 18/18 Unit-Tests grün.
+2026-12-20 18:01: `runGameTestServer` → **All 18 required tests passed**; `build` → 18/18 Unit-Tests; Client-Autotest (griechisches Dorf, 4 Screenshots) ok; Paket-Kombination inkl. Sodium/JEI startet.

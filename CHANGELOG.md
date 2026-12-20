@@ -2,6 +2,16 @@
 
 Neueste Einträge oben. Format: `## JJJJ-MM-TT – Kurztitel` + Stichpunkte.
 
+## 2026-12-20 – 0.1.0: Erstes Probespiel-Paket
+- Client-Autotest (`runClient -Pautotest`): echter Minecraft-Client kopflos (Xvfb + Software-GL) erstellt Welt, gründet
+  Siedlung, macht Screenshots aus 4 Blickwinkeln.
+- Dadurch gefunden & behoben: Erdwand zwischen Agora und Tempel (Landmarken übernehmen Agora-Höhe, Stufen ≥2 bekommen
+  Stützmauern aus dem Kultur-Fundamentblock), schwebende Baumkronen nach Planierung (Laub-Aufräumen).
+- Vanilla- und Nature's-Spirit-Dörfer sowie Plünderer-Außenposten abgeschaltet (Structure-Set-Overrides, Ladereihenfolge nach NS).
+- Griechisches Fundament: geglätteter Sandstein.
+- `tools/build_mrpack.py` + `pack/modlist.json`: `.mrpack` mit 14 Modrinth-Mods (inkl. JEI, Sodium, ModernFix, FerriteCore),
+  MineColonies-Jars als Overrides, Tectonic-Profil. Anleitung `docs/PROBESPIEL.md`. Version 0.1.0.
+
 ## 2026-12-20 – M3 (Teil 2): Gründung, Garnison, Weltgenerierung, Biome
 - `SettlementState`/`SettlementManager` (SavedData): Siedlungen inkl. Masterplan, Stufe, Fraktion; bearbeitete Weltzellen.
 - `SettlementService`: Gründung = Name (Namensliste der Kultur) + Recruits-Fraktion + Bau + Garnison + Speicherung.

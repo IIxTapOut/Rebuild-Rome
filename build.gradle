@@ -36,6 +36,11 @@ neoForge {
         client {
             client()
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            // ./gradlew runClient -Pautotest [-Pculture=greek -Ptier=2]  → creates a world, founds a settlement, takes screenshots
+            systemProperty 'rebuildrome.autotest', project.hasProperty('autotest').toString()
+            systemProperty 'rebuildrome.autotest.culture', project.findProperty('culture') ?: 'greek'
+            systemProperty 'rebuildrome.autotest.tier', (project.findProperty('tier') ?: '2').toString()
+            programArguments.addAll('--width', '1600', '--height', '900')
         }
         server {
             server()
@@ -86,6 +91,15 @@ dependencies {
     localRuntime("maven.modrinth:lithostitched:${lithostitched_modrinth_version}")
     localRuntime("maven.modrinth:natures-spirit:${naturesspirit_modrinth_version}")
     localRuntime("maven.modrinth:tectonic:${tectonic_modrinth_version}")
+
+    // --- Modpack-Extras nur zum Testen der kompletten Paket-Kombination im Client ---
+    if (project.hasProperty('packTest')) {
+        localRuntime("maven.modrinth:jei:${jei_modrinth_version}")
+        localRuntime("maven.modrinth:mezzconfig:${mezzconfig_modrinth_version}")
+        localRuntime("maven.modrinth:ferrite-core:${ferritecore_modrinth_version}")
+        localRuntime("maven.modrinth:modernfix:${modernfix_modrinth_version}")
+        localRuntime("maven.modrinth:sodium:${sodium_modrinth_version}")
+    }
 
     // --- Unit-Tests fuer reine Logik ---
     testImplementation platform('org.junit:junit-bom:5.11.3')

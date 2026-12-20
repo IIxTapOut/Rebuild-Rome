@@ -66,6 +66,13 @@ Legende Lizenz: ARR = All Rights Reserved (nur als Abhängigkeit nutzen, nie Cod
 | Terralith | Viel Fantasy (Lavendel-/Kirschblütentäler), sehr schroffe Gebirge, überschneidet sich mit Nature's Spirit |
 | Vanilla-Dörfer & Plünderer-Außenposten | Später per Datapack/Structurify abschalten (passen nicht ins Szenario) |
 
+## Komfort & Performance (im Paket)
+| Mod | Anmerkung |
+|---|---|
+| JEI (+ mezzconfig) | Rezepte; MineColonies unterstützt es |
+| Sodium | Bessere FPS (Client); mit MineColonies/Recruits im Client-Autotest gestartet |
+| ModernFix, FerriteCore | Ladezeit/RAM |
+
 ## Paketverteilung
 - Das Paket wird mit **packwiz** im Ordner `pack/` definiert.
 - Achtung: MineColonies (und seine LDTTeam-Abhängigkeiten) sind für 1.21.1 nur auf CurseForge.

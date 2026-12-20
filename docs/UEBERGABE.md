@@ -4,6 +4,8 @@
 
 ## Zuletzt erledigt
 - M0: Recherche, ADRs, Doku, Gradle-Gerüst, Kulturen, TerrainFitter.
+- Probespiel-Vorbereitung: Client-Autotest mit echten Screenshots (fand Erdwand an der Agora und schwebendes Laub → behoben:
+  Stützmauern, Landmarken auf Agora-Höhe, Laub-Aufräumen), Vanilla-Dörfer aus, `.mrpack`-Builder, Anleitung.
 - M3 (Teil 2): Persistenz, Gründung mit Name/Fraktion/Garnison (Antique-Legacy-Ausrüstung), Laufzeit-Weltgenerierung
   mit Biom-Kulturwahl, Debug-Befehl, Nature's Spirit + Tectonic (Profil) integriert, Weltgen-Vorschau.
 - M3 (Teil 1): Bauplan-Pools, GridPlanner (Agora, Straßenraster, Parzellen, Füller), SettlementBuilder; komplettes
@@ -14,19 +16,19 @@
   SceneExporter + `tools/render_scene.py` (Bilder von Szenen und Bauplänen).
 
 ## Nächste Aufgaben, in dieser Reihenfolge
-1. **Erstes Probespiel vorbereiten:** `pack/` mit packwiz füllen (alle Mods aus MODPACK.md inkl. Nature's Spirit,
-   Tectonic + `pack/config/tectonic.json`), `.mrpack` für die Modrinth App bauen; Mod-Jar als Override.
-   Kurze Spielanleitung für Finn (Befehl `/rebuildrome settlement found greek 2`, worauf achten).
+1. ✅ Probespiel-Paket 0.1.0 + `docs/PROBESPIEL.md` – **warten auf Finns Feedback**, dann Fehler zuerst beheben.
 2. **Eingangsseite** der Gebäude zur Straße drehen (Tür im Bauplan finden).
 3. **Garnison verbessern:** Wachposten/Patrouille um die Agora (Recruits-Befehle ohne Spieler), Reiter mit Pferden.
-4. **Vanilla-Dörfer/Außenposten abschalten** (Datapack-Override der Structure-Sets).
-5. Danach **M4: Stadtstufen & Armee-Brücke** (siehe ROADMAP).
+4. ✅ Vanilla-Dörfer/Außenposten abgeschaltet.
+5. Siedlungen: Mindestabstand zu Spieler-Kolonien (ColonyAccess: Kolonie-Positionen) im Spawner prüfen.
+6. Danach **M4: Stadtstufen & Armee-Brücke** (siehe ROADMAP).
 
 ## Was Finn sich ansehen soll (nur Optik/Spielen)
 - ✅ Byzantine-Galerie: gefällt Finn (20.12.2026).
 - ✅ Ancient Athens für die Griechen: gefällt Finn.
 - ✅ Erstes griechisches Dorf: Größe passt für ein Dorf (Finn, 20.12.).
 - `Tectonic-Vergleich.png` (im Chat geschickt): Standard vs. Rebuild-Rome-Profil → Feedback _offen_
+- **Probespiel 0.1.0** (`RebuildRome-0.1.0.mrpack`, Anleitung `docs/PROBESPIEL.md`) → Feedback _offen_
 - Später: Renders der ersten griechischen Siedlung (M3).
 
 ## Entscheidungen von Finn (20.12.2026)

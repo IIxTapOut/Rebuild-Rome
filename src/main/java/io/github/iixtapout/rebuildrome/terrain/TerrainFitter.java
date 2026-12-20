@@ -26,6 +26,11 @@ public final class TerrainFitter {
      * Variant for buildings that already exist (player city, MineColonies builder): the floor height is given and
      * the footprint itself is left untouched – only the surroundings are blended to the building's ground level.
      */
+    /** Like {@link #fit} but with a given floor height (e.g. to align a temple with the plaza). */
+    public static TerrainPlan fitWithFloor(HeightGrid grid, Footprint fp, int floorY, Params p) {
+        return fit(grid, fp, p, floorY, true);
+    }
+
     public static TerrainPlan fitAroundExisting(HeightGrid grid, Footprint fp, int floorY, Params p) {
         return fit(grid, fp, p, floorY, false);
     }

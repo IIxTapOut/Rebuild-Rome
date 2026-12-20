@@ -67,6 +67,10 @@ public final class SettlementBuilder {
             RebuildRome.LOGGER.error("No blueprint pool for culture {}", cultureId);
             return Optional.empty();
         }
+        BlockState wall = io.github.iixtapout.rebuildrome.culture.CultureRegistry.INSTANCE
+                .get(ResourceLocation.fromNamespaceAndPath(RebuildRome.MOD_ID, cultureId))
+                .flatMap(c -> BuiltInRegistries.BLOCK.getOptional(c.foundationBlock()))
+                .map(Block::defaultBlockState).orElse(Blocks.STONE_BRICKS.defaultBlockState());
         Map<String, Blueprint> cache = new HashMap<>();
         Map<String, BlueprintPool.Entry> entries = new HashMap<>();
         List<PlotSpec> landmarks = specs(pool, pool.landmarks(), cache, entries);
@@ -103,12 +107,13 @@ public final class SettlementBuilder {
             BlueprintPool.Entry entry = entries.get(plot.spec().id());
             jobs.add(PlacementQueue.lazy("plot " + plot.index(), () -> {
                 PlacementQueue.Job j = plotJob(level, base, plot, entry, pool, tier, minY, origin.getY(), cache, placed,
-                        protectedRects);
+                        protectedRects, plot.landmark() ? plazaFloor.get() : Integer.MIN_VALUE, wall);
                 protectedRects.add(plot.footprint());
                 return j;
             }));
         }
         jobs.add(PlacementQueue.lazy("streets", () -> roadJob(level, base, plan, pool, minY, origin.getY())));
+        jobs.add(floatingLeavesCleanup(base, size, minY, origin.getY()));
         Built[] self = new Built[1];
         if (onComplete != null) jobs.add(PlacementQueue.once("settlement complete", lvl -> onComplete.accept(lvl, self[0])));
 
@@ -147,16 +152,55 @@ public final class SettlementBuilder {
 
     /** Samples the terrain around {@code rect} now and returns the plan and the world origin of the sub-grid. */
     private static TerrainPlan fitRect(ServerLevel level, BlockPos base, Rect rect, int minY, int top, BlockPos[] subOrigin) {
+        return fitRect(level, base, rect, minY, top, subOrigin, Integer.MIN_VALUE);
+    }
+
+    /** @param alignTo preferred floor height (plaza level) used if it is within 4 blocks of the natural floor */
+    private static TerrainPlan fitRect(ServerLevel level, BlockPos base, Rect rect, int minY, int top, BlockPos[] subOrigin,
+                                       int alignTo) {
         Rect area = rect.expand(MARGIN);
         BlockPos o = new BlockPos(base.getX() + area.minX(), top, base.getZ() + area.minZ());
         HeightGrid g = TerrainSampler.sample(level, o, area.sizeX(), area.sizeZ(), minY);
         subOrigin[0] = new BlockPos(o.getX(), 0, o.getZ());
-        return TerrainFitter.fit(g, new Footprint(MARGIN, MARGIN, MARGIN + rect.sizeX() - 1, MARGIN + rect.sizeZ() - 1), TERRAIN);
+        Footprint fp = new Footprint(MARGIN, MARGIN, MARGIN + rect.sizeX() - 1, MARGIN + rect.sizeZ() - 1);
+        TerrainPlan natural = TerrainFitter.fit(g, fp, TERRAIN);
+        if (alignTo != Integer.MIN_VALUE && Math.abs(natural.floorY() - alignTo) <= 4) {
+            return TerrainFitter.fitWithFloor(g, fp, alignTo, TERRAIN);
+        }
+        return natural;
+    }
+
+    /**
+     * Where earthworks leave a step of 2+ blocks next to soil (e.g. a terrace meeting the plaza), the exposed
+     * soil face becomes a retaining wall of the culture's foundation block instead of a bare dirt wall.
+     */
+    private static PlacementQueue.Job retainingWalls(BlockPos base, Rect area, int minY, int top, BlockState wall,
+                                                     List<Rect> protectedRects) {
+        return PlacementQueue.once("retaining walls", lvl -> {
+            BlockPos o = new BlockPos(base.getX() + area.minX(), top, base.getZ() + area.minZ());
+            HeightGrid g = TerrainSampler.sample(lvl, o, area.sizeX(), area.sizeZ(), minY);
+            BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+            int[][] nb = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+            for (int z = 0; z < g.depth(); z++)
+                for (int x = 0; x < g.width(); x++) {
+                    int gx = area.minX() + x, gz = area.minZ() + z;
+                    if (isProtected(protectedRects, gx, gz)) continue;
+                    int h = g.get(x, z), lowest = h;
+                    for (int[] n : nb) if (g.contains(x + n[0], z + n[1])) lowest = Math.min(lowest, g.get(x + n[0], z + n[1]));
+                    if (h - lowest < 2) continue;
+                    for (int y = lowest + 1; y < h; y++) {
+                        p.set(o.getX() + x, y, o.getZ() + z);
+                        BlockState s = lvl.getBlockState(p);
+                        if (s.is(BlockTags.DIRT) || s.is(Blocks.GRAVEL) || s.is(BlockTags.SAND)) lvl.setBlock(p, wall, Block.UPDATE_CLIENTS);
+                    }
+                }
+        });
     }
 
     private static PlacementQueue.Job plotJob(ServerLevel level, BlockPos base, SettlementPlan.Plot plot,
                                               BlueprintPool.Entry entry, BlueprintPool pool, int tier, int minY, int top,
-                                              Map<String, Blueprint> cache, List<Placed> placed, List<Rect> protectedRects) {
+                                              Map<String, Blueprint> cache, List<Placed> placed, List<Rect> protectedRects,
+                                              int alignTo, BlockState wall) {
         int lvl = entry.leveled() ? Math.max(1, Math.min(5, tier + (plot.landmark() ? 1 : 0) - (plot.index() % 3 == 0 ? 1 : 0))) : 0;
         Blueprint bp = null;
         for (int l = Math.max(lvl, 1); l >= 1 && bp == null; l--) {
@@ -166,14 +210,15 @@ public final class SettlementBuilder {
         if (bp == null) return PlacementQueue.noop();
 
         BlockPos[] sub = new BlockPos[1];
-        TerrainPlan terrain = fitRect(level, base, plot.footprint(), minY, top, sub);
+        TerrainPlan terrain = fitRect(level, base, plot.footprint(), minY, top, sub, alignTo);
         Rotation rot = Rotation.values()[plot.rotationQuarterTurns() & 3];
         BlockPos anchor = new BlockPos(base.getX() + plot.footprint().minX(), terrain.floorY(), base.getZ() + plot.footprint().minZ());
         BlueprintPlacer.Placement placement = BlueprintPlacer.prepare(level, bp, anchor, rot);
         placed.add(new Placed(plot, bp, rot, lvl, placement));
         return PlacementQueue.sequence(List.of(
-                PlacementQueue.terrain(sub[0], terrain, Blocks.STONE_BRICKS.defaultBlockState(),
+                PlacementQueue.terrain(sub[0], terrain, wall,
                         (wx, wz) -> !isProtected(protectedRects, wx - base.getX(), wz - base.getZ())),
+                retainingWalls(base, plot.footprint().expand(MARGIN), minY, top, wall, protectedRects),
                 PlacementQueue.blueprint(placement)));
     }
 
@@ -274,6 +319,32 @@ public final class SettlementBuilder {
                 m[z * grid.width() + x] = !level.getFluidState(p).isEmpty();
             }
         return m;
+    }
+
+    /**
+     * Earthworks remove tree trunks without neighbour updates, so natural leaves would keep floating.
+     * Removes natural (non-persistent) leaves without any log within 5 blocks.
+     */
+    private static PlacementQueue.Job floatingLeavesCleanup(BlockPos base, int size, int minY, int top) {
+        return PlacementQueue.once("floating leaves cleanup", lvl -> {
+            BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos(), q = new BlockPos.MutableBlockPos();
+            int removed = 0;
+            for (int y = minY; y <= top; y++)
+                for (int z = 0; z < size; z++)
+                    for (int x = 0; x < size; x++) {
+                        p.set(base.getX() + x, y, base.getZ() + z);
+                        BlockState s = lvl.getBlockState(p);
+                        if (!s.is(BlockTags.LEAVES) || !s.hasProperty(net.minecraft.world.level.block.LeavesBlock.PERSISTENT)
+                                || s.getValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT)) continue;
+                        boolean supported = false;
+                        for (int dy = -5; dy <= 5 && !supported; dy++)
+                            for (int dz = -5; dz <= 5 && !supported; dz++)
+                                for (int dx = -5; dx <= 5 && !supported; dx++)
+                                    if (lvl.getBlockState(q.set(p.getX() + dx, y + dy, p.getZ() + dz)).is(BlockTags.LOGS)) supported = true;
+                        if (!supported) { lvl.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS); removed++; }
+                    }
+            RebuildRome.LOGGER.debug("Removed {} floating leaves", removed);
+        });
     }
 
     private static boolean isProtected(List<Rect> rects, int gx, int gz) {

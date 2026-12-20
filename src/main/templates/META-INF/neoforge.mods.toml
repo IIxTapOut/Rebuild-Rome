@@ -38,3 +38,11 @@ type = "optional"
 versionRange = "[1.15.2,)"
 ordering = "AFTER"
 side = "BOTH"
+
+# Load after Nature's Spirit so our structure-set overrides (no vanilla villages/outposts) win.
+[[dependencies.${mod_id}]]
+modId = "natures_spirit"
+type = "optional"
+versionRange = "[2.4,)"
+ordering = "AFTER"
+side = "BOTH"

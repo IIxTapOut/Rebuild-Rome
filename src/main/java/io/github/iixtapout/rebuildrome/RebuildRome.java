@@ -28,6 +28,9 @@ public final class RebuildRome {
         container.registerConfig(ModConfig.Type.COMMON, RRConfig.SPEC);
 
         modBus.addListener(this::onCommonSetup);
+        if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
+            io.github.iixtapout.rebuildrome.client.dev.ClientAutotest.init();
+        }
         NeoForge.EVENT_BUS.addListener(this::onAddReloadListeners);
         NeoForge.EVENT_BUS.addListener(PlacementQueue::onServerTick);
         NeoForge.EVENT_BUS.addListener(PlacementQueue::onServerStopped);

@@ -1,14 +1,12 @@
-# Modpack-Definition (packwiz)
+# Modpack-Definition
 
-Wird in M1 initialisiert:
+- `modlist.json` – welche Mods ins Paket kommen (Versionen in `gradle.properties`)
+- `config/` – Konfigurationen, die ins Paket kopiert werden (z. B. Tectonic-Profil)
+
+Bauen:
 ```bash
-packwiz init --name "Rebuild Rome" --mc-version 1.21.1 --modloader neoforge
-packwiz modrinth add villager-recruits
-packwiz modrinth add epic-knights-shields-armor-and-weapons
-packwiz modrinth add epic-knights-antique-legacy
-packwiz curseforge add minecolonies   # nur CurseForge
-# … weitere laut docs/MODPACK.md
+./gradlew build
+python3 tools/build_mrpack.py   # → build/pack/RebuildRome-<version>.mrpack
 ```
-Export für die Modrinth App: `packwiz modrinth export` → `.mrpack`.
-CurseForge-only-Jars (MineColonies & Abhängigkeiten) kommen für den privaten Gebrauch als `overrides` hinein.
-Die eigene Mod-Jar (`build/libs/rebuildrome-*.jar`) ebenfalls als Override.
+MineColonies & LDTTeam-Bibliotheken sind für 1.21.1 nur auf CurseForge und liegen deshalb als `overrides` im Paket –
+**nur für den privaten Gebrauch**, nicht weiterverteilen.

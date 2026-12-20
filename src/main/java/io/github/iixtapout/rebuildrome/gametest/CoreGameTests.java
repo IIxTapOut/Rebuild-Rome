@@ -28,6 +28,21 @@ public final class CoreGameTests {
         helper.succeed();
     }
 
+    /** Vanilla/Nature's Spirit villages and pillager outposts are switched off (they do not fit the setting). */
+    @GameTest(template = "empty_small")
+    public static void vanilla_villages_disabled(GameTestHelper helper) {
+        var sets = helper.getLevel().registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE_SET);
+        for (String id : new String[]{"villages", "pillager_outposts"}) {
+            var set = sets.get(ResourceLocation.withDefaultNamespace(id));
+            helper.assertTrue(set != null, "structure set missing: " + id);
+            var json = net.minecraft.world.level.levelgen.structure.placement.StructurePlacement.CODEC
+                    .encodeStart(com.mojang.serialization.JsonOps.INSTANCE, set.placement()).getOrThrow().getAsJsonObject();
+            float freq = json.has("frequency") ? json.get("frequency").getAsFloat() : 1f;
+            helper.assertTrue(freq == 0f, id + " still generates (frequency " + freq + ")");
+        }
+        helper.succeed();
+    }
+
     @GameTest(template = "empty_small")
     public static void integrations_active(GameTestHelper helper) {
         helper.assertTrue(Integrations.colonies() != ColonyAccess.NONE, "MineColonies integration not active");

@@ -67,7 +67,10 @@ python3 tools/render_scene.py "run/rr_exports/*.scene" --out renders   # Bilder 
 - Optische Ergebnisse (Terrain, Gebäude) zusätzlich als Szene exportieren (`SceneExporter`) und das gerenderte
   Bild selbst anschauen, bevor etwas als „fertig“ gilt.
 - Weltgen-Einstellungen (Tectonic) prüfen: `./gradlew runGameTestServer -PworldgenPreview` + `tools/render_worldgen.py`.
-- `./gradlew runClient` nur, wenn Finn etwas ansehen/spielen soll.
+- **Echter Client, kopflos:** `Xvfb :99 &` dann `DISPLAY=:99 LIBGL_ALWAYS_SOFTWARE=1 ./gradlew runClient -Pautotest [-Pculture=greek -Ptier=2] [-PpackTest]`
+  → erstellt eine Welt, gründet eine Siedlung, macht Screenshots aus 4 Blickwinkeln nach `run/screenshots/autotest_*.png`
+  und beendet sich (~5 min). Screenshots selbst ansehen! `-PpackTest` lädt zusätzlich JEI/Sodium/ModernFix/FerriteCore.
+- Modpack bauen: `./gradlew build && python3 tools/build_mrpack.py` → `build/pack/RebuildRome-<version>.mrpack` (nicht committen).
 - Kern-Mods + Byzantine-Stilpaket werden als `localRuntime` in `build.gradle` geladen (Versionen in `gradle.properties`).
 
 ## Wo was liegt

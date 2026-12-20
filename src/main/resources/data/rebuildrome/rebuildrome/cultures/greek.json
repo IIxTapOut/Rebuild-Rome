@@ -12,7 +12,7 @@
   "hill_bias": 0.5,
   "layout": "grid",
   "blueprint_style": "minecolonies/ancientathens",
-  "foundation_block": "minecraft:smooth_quartz",
+  "foundation_block": "minecraft:smooth_sandstone",
   "unit_roles": [
     {
       "id": "hoplite",
