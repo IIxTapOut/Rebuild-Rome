@@ -3,6 +3,11 @@
 **Stand:** 2026-12-20 (21:30) · zuletzt bearbeitet von: Claude (Opus 5.5)
 
 ## Zuletzt erledigt
+- **M7 Teil 1 (0.5.0):** Gallier = MineColonies-Stil `caledonia`, Germanen = `nordic`. Neuer `OrganicPlanner`: Dorfplatz
+  (15×15 bzw. 13×13), vier gerade Hauptwege N/O/S/W (damit Tore/Wachen wie bei Rasterstädten funktionieren), Häuser in
+  Ringen mit Tür zur Mitte + Trampelpfad, Germanen mit mehr Abstand (Gehöfte). Gallier: Palisade aus Fichtenstämmen
+  mit Toren an den Hauptwegen. Dorfplatz wird im SettlementState gespeichert. Garnison-Reiterrunden beginnen am
+  Platzrand (vorher standen Reiter auf dem Laternenmast in der Mitte).
 - **M6 Teil 1 (0.4.0):** Ruf −100…100 je Fraktionspaar, Status Krieg/feindselig/neutral/Handel/Bündnis, gekoppelt an
   Recruits (Krieg = ENEMY, Bündnis = ALLY). Eigene Spieler-Fraktion „Imperium <Name>“ (oder vorhandene Recruits-Fraktion).
   Aktionen im Reiter „Reiche“: Geschenk (10 D, +8, 3/Tag), Handelsvertrag (≥25), Bündnis (≥60), Krieg (−60, gleiche Kultur
@@ -61,7 +66,9 @@
 
 8. 🟡 **M6 Diplomatie/Handel/Krieg** – Teil 1 ✅. Rest: KI-Eroberungen (Besitzwechsel inkl. Garnison), echte Überfälle
    feindlicher Reiche auf die Kolonie (Recruits-Trupps marschieren), Karawanen, Sold in Denaren, Kriegsdauer speichern.
-9. Danach M7 Barbaren (Gallier/Germanen-Pools + Layouts), Ideen aus `docs/IDEEN.md` nach Finns Wahl.
+9. 🟡 M7 Barbaren – Teil 1 ✅ (Siedlungen). Rest: eigene Barbaren-Einheiten/Loot, Banditenlager, Überfälle auf die
+   Kolonie; prüfen ob Caledonia „gallisch“ genug wirkt (Finn fragen), sonst eigene Gallier-Baupläne generieren.
+10. Ideen aus `docs/IDEEN.md` nach Finns Wahl.
 
 ## Was Finn sich ansehen soll (nur Optik/Spielen)
 - `Screenshot-Reiche.png` (Reiter „Reiche“) und `docs/IDEEN.md` → Auswahl der nächsten Bauwerke/Features/Mods _offen_

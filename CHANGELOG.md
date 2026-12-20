@@ -2,6 +2,13 @@
 
 Neueste Einträge oben. Format: `## JJJJ-MM-TT – Kurztitel` + Stichpunkte.
 
+## 2026-12-21 – 0.5.0: M7 Teil 1 – Gallier und Germanen
+- Bauplan-Pools `gallic.json` (MineColonies „caledonia“) und `germanic.json` („nordic“): Rathaus, Wohnhäuser, Handwerk,
+  Bauernhof, Schäferei, Taverne/Kaserne/Friedhof für höhere Stufen; Dorfplatz mit Laternenplatz bzw. Steinkreis.
+- `OrganicPlanner` (reine Logik, getestet) für Layout `hill_fort`/`scattered`; Gallier mit Palisade.
+- Dorfplatz im Spielstand; Reiter-Patrouillen starten am Platzrand. Vorher entstanden in Ebenen/Wäldern/Taiga gar keine
+  Siedlungen (fehlende Pools) – jetzt schon.
+
 ## 2026-12-20 – 0.4.0: M6 Teil 1 – Diplomatie, Handel, Krieg
 - `diplomacy/`: `Relation`, `DiplomacyRules` (rein, getestet), `DiplomacyState` (SavedData: Beziehungen, Spieler-Fraktionen,
   Chronik, Tribut), `DiplomacyService` (Aktionen + Kosten + Recruits-Sync + täglicher Ruf-Drift), `ConquestService`,

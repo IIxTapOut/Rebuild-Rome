@@ -13,7 +13,7 @@ import java.util.List;
  *   <li><b>gate posts</b>: two per gate, left and right of the street, a few blocks inside the settlement;</li>
  *   <li><b>plaza posts</b>: the four corners of the agora/forum, one block inside;</li>
  *   <li><b>plaza round</b>: a walk around the plaza edge;</li>
- *   <li><b>street round</b>: centre → gate → centre → next gate … (walks every main street).</li>
+ *   <li><b>street round</b>: plaza edge → gate → next plaza edge → gate … (walks every main street).</li>
  * </ul>
  */
 public record GuardPlan(List<int[]> gates, List<int[]> gatePosts, List<int[]> plazaPosts, List<int[]> plazaRound,
@@ -54,9 +54,11 @@ public record GuardPlan(List<int[]> gates, List<int[]> gatePosts, List<int[]> pl
         List<int[]> plazaRound = List.of(
                 new int[]{cx, pz.minZ() + 1}, posts.get(1), new int[]{pz.maxX() - 1, cz}, posts.get(2),
                 new int[]{cx, pz.maxZ() - 1}, posts.get(3), new int[]{pz.minX() + 1, cz}, posts.get(0));
+        // street round: plaza edge → gate for every gate (never the plaza centre: fountains, lamps or stones stand there)
         List<int[]> streetRound = new ArrayList<>();
         for (int[] g : gates) {
-            streetRound.add(new int[]{cx, cz});
+            int sx = Integer.signum(g[0] - cx), sz = Integer.signum(g[1] - cz);
+            streetRound.add(new int[]{cx + sx * (pz.sizeX() / 2 + 1), cz + sz * (pz.sizeZ() / 2 + 1)});
             streetRound.add(g);
         }
         return new GuardPlan(List.copyOf(gates), List.copyOf(gatePosts), posts, plazaRound, List.copyOf(streetRound));

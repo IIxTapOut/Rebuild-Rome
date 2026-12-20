@@ -1,12 +1,12 @@
 # Entwicklungsstand
 
-**Letzte Aktualisierung:** 2026-12-20 · **Meilenstein:** M6 (Diplomatie, Handel, Krieg) Teil 1 ✅ – Probespiel durch Finn offen · **Mod-Version:** 0.4.0
+**Letzte Aktualisierung:** 2026-12-20 · **Meilenstein:** M7 (Barbaren) Teil 1 ✅ – Probespiel durch Finn offen · **Mod-Version:** 0.5.0
 
 ## Kurzfassung
 Alle drei riskanten Integrationspunkte sind **im echten Spiel (kopfloser Testserver) bewiesen**:
 KI-Fraktionen in Recruits ohne Spieler-Anführer inkl. Krieg/Bündnis, Terrain-Anpassung in der Welt,
 Byzantine-Baupläne per Code platzieren (ohne Kolonie, auch gedreht, ohne Schweben).
-**27 GameTests + 43 Unit-Tests grün; echter Client-Autotest mit Screenshots grün.** Griechische Dörfer entstehen beim Erkunden (biomabhängig), mit Namen, Recruits-Fraktion und Garnison (Torwachen, Wachen auf der Agora, Patrouillen, Reiter zu Pferd); alles wird gespeichert. Nature's Spirit + Tectonic (eigenes Profil) laufen konfliktfrei mit. Bau-Warteschlange (über Ticks verteilt) und Terrain-Pass für die Spieler-Stadt fertig. Bild-Renderer für Szenen und Baupläne vorhanden. **M4:** Spieler-Kolonien steigen in Stadtstufen auf (Vicus → Caput Imperii, aus JSON), Denar als Währung, Rekrutierungstafel mit eigenem Menü: Einheiten je Stufe/Kaserne, Kosten aus Lager + Inventar, Armeelimit.
+**29 GameTests + 45 Unit-Tests grün; echter Client-Autotest mit Screenshots grün.** Griechische Dörfer entstehen beim Erkunden (biomabhängig), mit Namen, Recruits-Fraktion und Garnison (Torwachen, Wachen auf der Agora, Patrouillen, Reiter zu Pferd); alles wird gespeichert. Nature's Spirit + Tectonic (eigenes Profil) laufen konfliktfrei mit. Bau-Warteschlange (über Ticks verteilt) und Terrain-Pass für die Spieler-Stadt fertig. Bild-Renderer für Szenen und Baupläne vorhanden. **M4:** Spieler-Kolonien steigen in Stadtstufen auf (Vicus → Caput Imperii, aus JSON), Denar als Währung, Rekrutierungstafel mit eigenem Menü: Einheiten je Stufe/Kaserne, Kosten aus Lager + Inventar, Armeelimit.
 Rahmen: Einzelspieler, Römer/Griechen/Barbaren, Griechen zuerst, Mythologie später, Byzantine als Römer-Stil,
 KI-gegen-KI-Kriege als Hintergrundsimulation (ADR-0005).
 
@@ -28,6 +28,7 @@ KI-gegen-KI-Kriege als Hintergrundsimulation (ADR-0005).
 | Denar (Währung) | `core/RRRegistries` | ✅ Item + Textur + Rezept (vorläufig: Eisenbarren + Goldnugget → 4) | – |
 | Wachstum KI-Siedlungen (Ringe, Wohlstand, Ausbau, Garnison-Nachschub) | `settlement/sim/SettlementGrowth`, `settlement/SettlementGrowthService`, `SettlementBuilder.expand` | ✅ | Unit `SettlementGrowthTest`, `GridPlannerTest.settlementsGrowOutwardsTierByTier`; GameTest `settlement_grows_and_builds`; Client-Autotest `-Pscene=growth` (vorher/nachher) |
 | Roma-Prachtbauten (Structurize-Paket „Roma“) | `tools/roma/`, `blueprints/rebuildrome/roma/` | 🟡 Entwurf v2, wartet auf Finns Urteil | GameTest `roma_pack_readable_by_structurize`; Galerie `tools/autotest.sh -Pscene=gallery` |
+| Barbaren-Siedlungen: Gallier (Caledonia, Hügelfestung + Palisade), Germanen (Nordic, verstreute Gehöfte) | `settlement/plan/OrganicPlanner`, `blueprint_pools/gallic|germanic.json` | ✅ | Unit `OrganicPlannerTest`; GameTests `gallic_village_on_hills`, `germanic_village_on_hills`; Client-Autotest |
 | Diplomatie (Ruf, Verträge, Krieg/Frieden, Recruits-Sync, Spieler-Fraktion) | `diplomacy/` | ✅ | Unit `DiplomacyRulesTest`; GameTest `diplomacy_actions_sync_with_recruits` |
 | Händler auf der Agora (Preise nach Status) | `trade/SettlementMarket` | ✅ | GameTest `merchant_prices_follow_diplomacy` |
 | Eroberung + Tribut | `diplomacy/ConquestService` | ✅ | GameTest `conquest_makes_a_province_that_pays_tribute` |
