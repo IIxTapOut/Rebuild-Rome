@@ -2,6 +2,17 @@
 
 Neueste Einträge oben. Format: `## JJJJ-MM-TT – Kurztitel` + Stichpunkte.
 
+## 2026-12-20 – M1: Technik-Spikes, selbst getestet
+- GameTest-Infrastruktur: `./gradlew runGameTestServer` startet kopflos mit MineColonies, Structurize, BlockUI,
+  Domum Ornamentum, MultiPiston, Recruits und Byzantine Styles Pack (alle als `localRuntime`).
+- Recruits-Brücke implementiert: KI-Fraktionen ohne Spieler-Anführer, Diplomatie beidseitig, Entities zuordnen.
+  Bewiesen: verfeindete Soldaten kämpfen, verbündete bleiben friedlich.
+- TerrainSampler + TerrainApplier: Terrain-Plan wird in der Welt umgesetzt (3 Gelände-Szenarien getestet).
+- Eigener Leser/Platzierer für Structurize-`.blueprint`-Dateien (Rotation, Hüttenblöcke ersetzt, Domum-Texturdaten).
+  Byzantine-Häuser auf Hang und Wiese ohne Schweben platziert.
+- SceneExporter + `tools/render_scene.py`: isometrische Bilder aus Test-Szenen und direkt aus Bauplänen.
+- Entscheidung: Römer nutzen zunächst den Byzantine-Stil.
+
 ## 2026-12-20 – Rahmen festgelegt
 - Finns Entscheidungen eingetragen: Einzelspieler, Kulturen Römer/Griechen/Barbaren, Griechen zuerst, Mythologie später (M9).
 - ADR-0005: Einzelspieler-Fokus und KI-gegen-KI-Kriege als Hintergrundsimulation mit Meldungen/Chronik.

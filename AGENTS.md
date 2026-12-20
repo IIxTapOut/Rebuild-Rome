@@ -54,14 +54,20 @@ einfach nach `main` gepusht. Gespielt wird über die Modrinth App.
   `PlacementQueue` (verteilt auf Ticks), nie in einem Tick tausende Blöcke setzen.
 - **Kleine Commits**, Build muss nach jedem Commit grün sein: `./gradlew build`.
 
-## Build & Test
+## Build & Test – die KI testet selbst!
+Finn will **nicht** selbst testen. Er schaut sich nur Optik (Gebäude, Menüs) an und spielt Meilensteine an.
+Alles, was ohne Bildschirm prüfbar ist, prüft die KI selbst – in jeder Sitzung, vor jedem Push:
 ```bash
-./gradlew build          # kompilieren + Unit-Tests
-./gradlew test           # nur Unit-Tests
-./gradlew runClient      # Testclient (lokal beim Spieler, nicht in Cloud-Sitzungen)
-./gradlew runServer
+./gradlew build              # kompilieren + Unit-Tests (reine Logik)
+./gradlew runGameTestServer  # kopfloser Minecraft-Server mit allen Kern-Mods, führt alle GameTests aus
+python3 tools/render_scene.py "run/rr_exports/*.scene" --out renders   # Bilder der Test-Szenen ansehen
 ```
-Fremd-Mods für den Testclient werden als `localRuntime`-Abhängigkeiten in `build.gradle` gezogen.
+- **Jedes neue Feature bekommt einen GameTest** (`src/main/java/.../gametest/`), Template `empty` (44×24×44)
+  oder `empty_small` (9×5×9) aus `data/rebuildrome/structure/`.
+- Optische Ergebnisse (Terrain, Gebäude) zusätzlich als Szene exportieren (`SceneExporter`) und das gerenderte
+  Bild selbst anschauen, bevor etwas als „fertig“ gilt.
+- `./gradlew runClient` nur, wenn Finn etwas ansehen/spielen soll.
+- Kern-Mods + Byzantine-Stilpaket werden als `localRuntime` in `build.gradle` geladen (Versionen in `gradle.properties`).
 
 ## Wo was liegt
 ```

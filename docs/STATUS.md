@@ -1,40 +1,43 @@
 # Entwicklungsstand
 
-**Letzte Aktualisierung:** 2026-12-20 · **Meilenstein:** M0 (Fundament) · **Mod-Version:** 0.0.1-M0
+**Letzte Aktualisierung:** 2026-12-20 · **Meilenstein:** M1 (Technik-Spikes) ✅ abgeschlossen · **Mod-Version:** 0.0.1-M0
 
 ## Kurzfassung
-Projekt neu aufgesetzt. Doku-System, Architektur und Machbarkeitsanalyse stehen. Gradle-Build
-(NeoForge 21.1.268, ModDevGradle 2.0.151) kompiliert **gegen echte MineColonies- und Recruits-Jars**.
-Erster Algorithmus (TerrainFitter) ist mit 6 Unit-Tests abgesichert. **Im Spiel noch nicht getestet.**
-Rahmen von Finn festgelegt: Einzelspieler, Römer/Griechen/Barbaren, Griechen zuerst, Mythologie später,
+Alle drei riskanten Integrationspunkte sind **im echten Spiel (kopfloser Testserver) bewiesen**:
+KI-Fraktionen in Recruits ohne Spieler-Anführer inkl. Krieg/Bündnis, Terrain-Anpassung in der Welt,
+Byzantine-Baupläne per Code platzieren (ohne Kolonie, auch gedreht, ohne Schweben).
+**10 GameTests + 6 Unit-Tests grün.** Bild-Renderer für Szenen und Baupläne vorhanden.
+Rahmen: Einzelspieler, Römer/Griechen/Barbaren, Griechen zuerst, Mythologie später, Byzantine als Römer-Stil,
 KI-gegen-KI-Kriege als Hintergrundsimulation (ADR-0005).
 
 ## Stand je System
-| System | Paket | Stand | Hinweise |
+| System | Paket | Stand | Getestet durch |
 |---|---|---|---|
-| Build / Gradle | – | ✅ grün (`./gradlew build`) | Wrapper Gradle 8.14.3 |
-| Doku-System | `docs/` | ✅ | AGENTS.md ist Einstieg für alle Modelle |
-| Config | `core/RRConfig` | 🟡 Grundwerte | Terrain- und Siedlungswerte, noch ungenutzt |
-| Kulturen (JSON + Loader) | `culture/` | 🟡 geschrieben, nicht im Spiel getestet | Römer, Griechen, Barbaren (gallic + germanic als Varianten) |
-| TerrainFitter (Planung) | `terrain/` | 🟡 Prototyp + Tests | Plan wird berechnet, aber noch nicht in der Welt angewendet (TerrainApplier = M2) |
-| MineColonies-Brücke | `integration/minecolonies` | 🟡 Event-Abo auf `BuildingConstructionModEvent` | Kompiliert; Laufzeit ungetestet |
-| Recruits-Brücke | `integration/recruits` | ⬜ Gerüst (TODO M1) | Manager-Klassen identifiziert |
+| Build / Gradle | – | ✅ | `./gradlew build` |
+| GameTest-Infrastruktur | `gametest/` | ✅ | `./gradlew runGameTestServer` (MineColonies, Recruits, Byzantine geladen) |
+| Bild-Renderer | `tools/render_scene.py` | ✅ | Szenen + Baupläne, Texturfarben aus Client- und Domum-Jar |
+| Kulturen (JSON + Loader) | `culture/` | ✅ lädt im Spiel | GameTest `cultures_loaded` |
+| TerrainFitter (Planung) | `terrain/` | ✅ Prototyp | 6 Unit-Tests |
+| TerrainSampler/Applier (Welt) | `terrain/` | ✅ synchron | GameTests `terrain_hillside`, `terrain_plateau_edge`, `terrain_bumpy_meadow` |
+| Blueprint lesen/platzieren | `settlement/build/` | ✅ eigener Leser für .blueprint, Rotation, Hütten-Ersatz, Domum-Texturdaten | GameTests `byzantine_house_*` |
+| MineColonies-Brücke | `integration/minecolonies` | 🟡 Event-Abo aktiv | GameTest `integrations_active`; Bau-Event selbst noch ungetestet (braucht echte Kolonie) |
+| Recruits-Brücke | `integration/recruits` | ✅ KI-Fraktion anlegen, Diplomatie, Entity zuordnen | GameTests `recruits_ai_factions`, `recruits_enemy_soldiers_fight`, `recruits_allied_soldiers_stay_peaceful` |
 | Stadtstufen | `empire/` | ⬜ nur Enum | M4 |
-| Siedlungen (Plan/Gen/Sim/Bau) | `settlement/*` | ⬜ nur Paketbeschreibungen | M3/M5 |
+| Siedlungen Plan/Gen/Sim | `settlement/*` | ⬜ | M3/M5 |
 | Diplomatie/Handel/Krieg | `diplomacy/` | ⬜ | M6 |
 | Militär/Loadouts | `military/` | ⬜ | M4 |
 | Loot/Gegner | `loot/` | ⬜ | M7 |
-| Modpack-Definition | `pack/` | ⬜ nur README | M1 |
+| Modpack-Definition | `pack/` | ⬜ nur README | vor erstem Probespielen |
 
 Legende: ✅ fertig · 🟡 begonnen · ⬜ offen · 🔴 kaputt
 
 ## Bekannte Probleme / Einschränkungen
-- `blueprint_style`-IDs in den Kultur-JSONs (`byzantine`, `ancientathens`, `gaulish`, `nordic`) sind Platzhalter –
-  die echten Stil-IDs der Stilpakete müssen im Spiel nachgeschlagen werden.
-- TerrainFitter behandelt natürliche Klippen innerhalb der Übergangszone noch nicht gesondert (bleiben bestehen).
+- `blueprint_style`-IDs in den Kultur-JSONs: `byzantine` stimmt (Pfad `byzantine/Byzantine_for_1.20/...`),
+  `ancientathens`, `gaulish`, `nordic` sind noch Platzhalter.
+- TerrainApplier arbeitet synchron (für Worldgen/Wachstum später über PlacementQueue verteilen).
+- Natürliche Klippen innerhalb der Böschungszone bleiben bestehen (gewollt, aber noch nicht feinjustiert).
+- Im GameTest-Server erscheint eine harmlose MineColonies-Fehlermeldung „Missing loot table cavalry_horse“.
 - Fremd-Mods sind im `neoforge.mods.toml` noch `optional`.
 
-## Spieltest-Checkliste M0 (noch offen)
-- [ ] `./gradlew runClient` startet mit MineColonies + Recruits (localRuntime einkommentieren)
-- [ ] Log zeigt „Loaded 4 cultures“
-- [ ] Log zeigt „MineColonies integration active“ / „Recruits integration active“
+## Letzter Testlauf
+2026-12-20: `runGameTestServer` → **All 10 required tests passed**; `build` → 6/6 Unit-Tests grün.

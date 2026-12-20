@@ -29,6 +29,7 @@ io.github.iixtapout.rebuildrome
 ├── military/                     Einheiten-Rollen je Kultur, Loadouts, Armee-Obergrenzen
 ├── loot/                         Kultur-Loot, Anführer/Elite-Gegner, einzigartige Gegenstände
 ├── client/                       „Imperium“-Bildschirm, Karten-Overlays
+├── gametest/                     Automatische In-Game-Tests (headless) + SceneExporter für Bild-Renders
 └── integration/
     ├── minecolonies/             Events → Stadtstufen, Terrain-Pass nach Bau, Lager-Zugriff
     ├── recruits/                 KI-Fraktionen, Diplomatie-Sync, Anwerbe-Angebote
@@ -78,5 +79,7 @@ Krieg → Armee-Gruppe (Recruits) marschiert → Belagerung → Sieg: Siedlung w
 
 ## Test-Strategie
 - **Unit-Tests** (JUnit 5, `src/test`): TerrainFitter, SiteScorer, SettlementPlanner, Simulation, Codecs.
-- **GameTests** (NeoForge, ab M2): Platzierung eines Gebäudes auf Hang → keine Luftlöcher unter dem Boden.
+- **GameTests** (`./gradlew runGameTestServer`, kopflos, mit allen Kern-Mods): echte Blöcke/Entities in einer Testwelt,
+  z. B. Gebäude auf Hang → keine Luftlöcher; verfeindete Recruits-Fraktionen kämpfen.
+- **Bild-Renders** (`tools/render_scene.py`) der Test-Szenen zur optischen Selbstkontrolle.
 - **Spieltest-Checkliste** in `docs/STATUS.md` je Meilenstein.

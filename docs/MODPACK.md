@@ -19,7 +19,7 @@ Legende Lizenz: ARR = All Rights Reserved (nur als Abhängigkeit nutzen, nie Cod
 ## Baustile (Blueprints für Spieler-Stadt **und** KI-Siedlungen)
 | Mod | Rolle | Nutzung |
 |---|---|---|
-| Byzantine Styles Pack (v37) | E | Spätrömisch/byzantinisch – Startstil für Römer, bis eigener „Roma“-Stil fertig ist |
+| Byzantine Styles Pack (v37) | **K** (entschieden) | Spätrömisch/byzantinisch – Startstil für Römer, bis eigener „Roma“-Stil fertig ist |
 | MineColonies-Stil „Ancient Athens“ (im Kern enthalten) | E | Griechische Siedlungen |
 | Stylecolonies (offiziell, enthält „Antique“) | E | Zusätzliche antike Gebäude |
 | GAB's Styles Pack (Gaulish Village) | O | Gallische Siedlungen – noch in Entwicklung, prüfen |

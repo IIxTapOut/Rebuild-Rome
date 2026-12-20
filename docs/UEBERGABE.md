@@ -3,22 +3,26 @@
 **Stand:** 2026-12-20 · zuletzt bearbeitet von: Claude (Opus 5.5)
 
 ## Zuletzt erledigt
-- Recherche Basis-Mods + Versionsentscheidung (ADR-0001 bis 0004).
-- Doku-Struktur, Architektur, Machbarkeit, Roadmap.
-- Gradle-Gerüst, Kultur-JSONs + Loader, TerrainFitter mit Tests, MineColonies-Event-Abo.
+- M0: Recherche, ADRs, Doku, Gradle-Gerüst, Kulturen, TerrainFitter.
+- M1 komplett von der KI selbst getestet: kopfloser GameTest-Server mit MineColonies + Recruits + Byzantine,
+  Recruits-KI-Fraktionen (Krieg/Bündnis bewiesen), TerrainSampler/Applier, eigener Blueprint-Leser/-Platzierer,
+  SceneExporter + `tools/render_scene.py` (Bilder von Szenen und Bauplänen).
 
-## Nächste Aufgaben (M1 – Technik-Spikes), in dieser Reihenfolge
-1. **Testclient einrichten:** in `build.gradle` die `localRuntime`-Zeilen aktivieren und Abhängigkeiten
-   ergänzen (Structurize, BlockUI, Domum Ornamentum, MultiPiston, Epic Knights, Antique Legacy).
-   Finn startet `./gradlew runClient` lokal und meldet Ergebnis der M0-Checkliste.
-2. **Spike Recruits-KI-Fraktion:** per Debug-Befehl `/rebuildrome debug faction <name>` eine Fraktion ohne Spieler-
-   Anführer anlegen, Diplomatie-Status setzen, Recruits patrouillieren lassen. Ergebnis als ADR festhalten.
-3. **Spike Structurize:** per Debug-Befehl einen Blueprint aus einem installierten Stilpaket an Position X platzieren
-   (ohne MineColonies-Kolonie). Hüttenblöcke durch Deko ersetzen.
-4. **Spike Terrain:** `TerrainSampler` (Welt → HeightGrid) + einfacher `TerrainApplier`, Debug-Befehl
-   `/rebuildrome debug fit <x1 z1 x2 z2>` zeigt Plan als Partikel / wendet ihn an.
-5. Stil-IDs der Stilpakete herausfinden und in `cultures/*.json` eintragen.
-6. `pack/` mit packwiz initialisieren (Kern-Mods aus MODPACK.md).
+## Nächste Aufgaben (M2 → M3), in dieser Reihenfolge
+1. **PlacementQueue** (`settlement/build`): Terrain + Blueprint über mehrere Ticks verteilen; GameTest.
+2. **Spieler-Stadt-Terrain-Pass:** auf `BuildingConstructionModEvent` nur die Böschung *um* das fertige Gebäude
+   anwenden (Fußabdruck nicht anfassen). Für den Test eine echte MineColonies-Kolonie im GameTest anlegen
+   (Kolonie per API erstellen, Gebäude per Build-Tool-Logik platzieren) – Machbarkeit zuerst prüfen.
+3. **Griechische Stil-IDs** finden (MineColonies-Kern-Jar: Ordner `blueprints/minecolonies/...` nach „athens“ durchsuchen)
+   und in `cultures/greek.json` eintragen; Bauplan-Pools `blueprint_pools/greek/*.json` anlegen.
+4. **SiteScorer + SettlementPlanner (M3):** Raster-Layout mit Agora, Straßen, Parzellen; Unit-Tests + GameTest,
+   der ein ganzes Dorf auf Hügelgelände baut; Szene rendern und selbst prüfen.
+5. **Worldgen-Einstieg** für griechische Siedlungen (Struktur-Typ, der den Kern beim Generieren baut).
+6. Vor dem ersten Probespielen: `pack/` mit packwiz füllen und `.mrpack` für die Modrinth App bauen.
+
+## Was Finn sich ansehen soll (nur Optik/Spielen)
+- `Byzantine-Galerie.png` (im Chat geschickt): Gefallen die Gebäude als Römer-Stil? → _offen_
+- Später: Renders der ersten griechischen Siedlung (M3).
 
 ## Entscheidungen von Finn (20.12.2026)
 - **Nur Einzelspieler.** Kein Multiplayer-Aufwand (siehe ADR-0005).
@@ -29,8 +33,11 @@
 - **KI-Fraktionen bekriegen sich auch untereinander**, aber als **Hintergrundsimulation**: nicht sichtbar, nur
   Meldungen/Chronik; Folgen (Besitzerwechsel, Ruinen, Grenzen) sieht man beim Besuch (ADR-0005).
 
+- **Römer nutzen zunächst den Byzantine-Stil**; eigener Roma-Stil frühestens M5.
+- **Finn testet nicht selbst** – die KI testet alles Prüfbare (GameTests, Renders); Finn schaut nur Optik/Menüs an und spielt.
+
 ## Offene Fragen an Finn
-- Eigener Roma-Stil früh (mehr Bauarbeit) oder erst Byzantine nutzen? → _offen, Vorschlag: erst Byzantine, Roma-Stil in M5_
+- Keine.
 
 ## Blocker
 Keine.

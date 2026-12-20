@@ -5,8 +5,8 @@ Reihenfolge bewusst so gewählt, dass die riskanten Kernsysteme (Terrain, Siedlu
 
 | M | Titel | Inhalt | Ergebnis |
 |---|---|---|---|
-| **M0** | Fundament | Repo-Struktur, Doku-System, Gradle-Build mit MineColonies/Recruits als Abhängigkeit, Kultur-JSON + Loader, TerrainFitter-Prototyp mit Tests, Paket-Grundstock | ✅ Build grün, Paket startet *(Spieltest offen)* |
-| **M1** | Technik-Spikes | Testclient mit allen Kern-Mods; prüfen: KI-Fraktion in Recruits ohne Spieler-Anführer, MineColonies-Bau-Event, Structurize-Blueprint aus Code platzieren | Gewissheit über die 3 Integrationspunkte |
+| **M0** | Fundament | Repo-Struktur, Doku-System, Gradle-Build mit MineColonies/Recruits als Abhängigkeit, Kultur-JSON + Loader, TerrainFitter-Prototyp mit Tests, Paket-Grundstock | ✅ |
+| **M1** | Technik-Spikes | ✅ GameTest-Server mit allen Kern-Mods; KI-Fraktionen in Recruits, Terrain in der Welt, Blueprints aus Code platzieren, Bild-Renderer | Gewissheit über die Integrationspunkte |
 | **M2** | Terrain in der Welt | TerrainApplier + PlacementQueue; Spieler-Stadt: Böschungs-Pass nach jedem MineColonies-Bau; GameTest „Hang“ | Spieler-Gebäude sehen natürlich aus |
 | **M3** | Erste Fremdkultur | Griechen: Standortwahl, Masterplan, Kern bei Worldgen, Recruits-Fraktion, Soldaten mit Antique-Legacy-Ausrüstung | Griechische Dörfer in der Welt |
 | **M4** | Stadtstufen & Armee-Brücke | Vicus→Caput Imperii, Anwerbung aus Kaserne, Kosten aus Lager, Armee-Limits, Denar | Aufbau hat spürbare Belohnungen |

@@ -1,18 +1,35 @@
 package io.github.iixtapout.rebuildrome.integration.recruits;
 
+import com.talhanation.recruits.FactionEvents;
+import com.talhanation.recruits.world.RecruitsDiplomacyManager.DiplomacyStatus;
+import com.talhanation.recruits.world.RecruitsFactionManager;
+import io.github.iixtapout.rebuildrome.RebuildRome;
 import io.github.iixtapout.rebuildrome.api.FactionAccess;
+import net.minecraft.ChatFormatting;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.scores.PlayerTeam;
+import net.minecraft.world.scores.Scoreboard;
+import net.neoforged.neoforge.server.ServerLifecycleHooks;
 
+import java.nio.charset.StandardCharsets;
+import java.util.Locale;
 import java.util.Optional;
+import java.util.UUID;
 
 /**
  * Adapter Villager Recruits → {@link FactionAccess}. Only class-loaded when Recruits is present.
  *
- * M1 spike: Recruits exposes RecruitsFactionManager, RecruitsDiplomacyManager, RecruitsTreatyManager and
- * RecruitsClaimManager (com.talhanation.recruits.world). Verify that factions without a real player leader
- * work, then implement the methods below against those managers. Recruits is "All Rights Reserved":
- * use its classes as a dependency only, never copy code.
+ * Recruits factions = vanilla scoreboard team + an entry in RecruitsFactionManager; diplomacy lives in
+ * RecruitsDiplomacyManager. Both managers are static fields of FactionEvents, set on server start.
+ * AI factions get a deterministic fake leader UUID (no real player). Verified by GameTest
+ * {@code recruits_ai_factions}. Recruits is "All Rights Reserved": dependency use only, no copied code.
  */
 public final class RecruitsIntegration implements FactionAccess {
+    private static final String PREFIX = "rr_";
 
     private RecruitsIntegration() {}
 
@@ -22,16 +39,71 @@ public final class RecruitsIntegration implements FactionAccess {
 
     @Override
     public Optional<String> createAiFaction(String name, String cultureId) {
-        return Optional.empty(); // TODO(M1)
+        MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
+        RecruitsFactionManager factions = FactionEvents.recruitsFactionManager;
+        if (server == null || factions == null) return Optional.empty();
+
+        String id = PREFIX + name.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9_]", "_");
+        Scoreboard scoreboard = server.getScoreboard();
+        PlayerTeam team = scoreboard.getPlayerTeam(id);
+        if (team == null) {
+            team = scoreboard.addPlayerTeam(id);
+            team.setDisplayName(Component.literal(name));
+            team.setColor(colorFor(cultureId));
+        }
+        if (factions.getFactionByStringID(id) == null) {
+            UUID fakeLeader = UUID.nameUUIDFromBytes(("rebuildrome:" + id).getBytes(StandardCharsets.UTF_8));
+            factions.addTeam(id, name, fakeLeader, "AI (" + cultureId + ")", new CompoundTag(), (byte) 0, colorFor(cultureId));
+            factions.broadcastFactionsToAll(server.overworld());
+            RebuildRome.LOGGER.info("Created AI faction {} ({})", id, cultureId);
+        }
+        return Optional.of(id);
     }
 
     @Override
-    public void setRelation(String factionA, String factionB, Relation relation) {
-        // TODO(M1)
+    public boolean factionExists(String factionId) {
+        return FactionEvents.recruitsFactionManager != null
+                && FactionEvents.recruitsFactionManager.getFactionByStringID(factionId) != null;
     }
 
     @Override
-    public Relation getRelation(String factionA, String factionB) {
-        return Relation.NEUTRAL; // TODO(M1)
+    public void setRelation(String a, String b, Relation relation) {
+        MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
+        if (server == null || FactionEvents.recruitsDiplomacyManager == null) return;
+        ServerLevel level = server.overworld();
+        DiplomacyStatus status = switch (relation) {
+            case ALLY -> DiplomacyStatus.ALLY;
+            case NEUTRAL -> DiplomacyStatus.NEUTRAL;
+            case ENEMY -> DiplomacyStatus.ENEMY;
+        };
+        FactionEvents.recruitsDiplomacyManager.setRelation(a, b, status, level);
+        FactionEvents.recruitsDiplomacyManager.setRelation(b, a, status, level);
+    }
+
+    @Override
+    public Relation getRelation(String a, String b) {
+        if (FactionEvents.recruitsDiplomacyManager == null) return Relation.NEUTRAL;
+        DiplomacyStatus s = FactionEvents.recruitsDiplomacyManager.getRelation(a, b);
+        if (s == DiplomacyStatus.ALLY) return Relation.ALLY;
+        if (s == DiplomacyStatus.ENEMY) return Relation.ENEMY;
+        return Relation.NEUTRAL;
+    }
+
+    @Override
+    public void assignToFaction(Entity entity, String factionId) {
+        Scoreboard scoreboard = entity.level().getScoreboard();
+        PlayerTeam team = scoreboard.getPlayerTeam(factionId);
+        if (team != null) {
+            scoreboard.addPlayerToTeam(entity.getScoreboardName(), team);
+        }
+    }
+
+    private static ChatFormatting colorFor(String cultureId) {
+        return switch (cultureId) {
+            case "greek" -> ChatFormatting.AQUA;
+            case "gallic", "germanic" -> ChatFormatting.DARK_GREEN;
+            case "roman" -> ChatFormatting.DARK_RED;
+            default -> ChatFormatting.GRAY;
+        };
     }
 }
