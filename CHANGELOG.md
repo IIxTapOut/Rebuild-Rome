@@ -2,6 +2,18 @@
 
 Neueste Einträge oben. Format: `## JJJJ-MM-TT – Kurztitel` + Stichpunkte.
 
+## 2026-12-20 – 0.2.0: M4 Teil 1 – Stadtstufen, Denar, Anwerbung
+- Stadtstufen der Spieler-Kolonie aus `data/rebuildrome/rebuildrome/city_tiers/*.json` (Vicus, Oppidum, Municipium,
+  Colonia, Urbs, Caput Imperii): Bürger, Rathaus-Stufe, Gebäudezahl, Pflichtgebäude; Armeelimit je Stufe.
+  `CityTierService` wertet alle 10 s aus, Aufstieg mit Titel, Chat und Sound; `EmpireState` speichert Stufe + Armee.
+- Denar (`rebuildrome:denarius`) mit eigener Textur (Silbermünze mit „X“), vorläufiges Rezept, Kreativ-Tab.
+- Rekrutierungstafel (Block mit eigenem Modell + Textur, Rezept) öffnet das Menü „Tabula Conscriptionis“: Einheiten der
+  Spielerkultur (Römer) mit Kosten aus der Kultur-JSON; Freischaltung über Stadtstufe + Kaserne, Armeelimit.
+  Waren aus dem Lager zuerst, Denare aus dem Inventar zuerst. Recruits-`hire()` übernimmt Besitz/Team/Einheitenlimit.
+- `ColonyAccess` erweitert (Kolonie-Infos, Mitgliedschaft, Lagerbestand/Entnahme) + Test-Helfer für echte Hütten.
+- GameTest `recruitment_board_recruits_and_pays`; Client-Autotest `-Pscene=recruit` macht Screenshots von Menü und Tafel.
+- Regel geändert: Decompilieren erlaubt; fremden Code nur übernehmen, wenn das Repo privat ist (AGENTS.md).
+
 ## 2026-12-20 – Garnisonsdienst: Torwachen, Patrouillen, Reiter
 - `military/GuardPlan` (reine Logik): Ortseingänge = Enden der Hauptstraßen, Wachposten links/rechts der Straße,
   Agora-Ecken, Runde um die Agora, Runde über alle Hauptstraßen. Unit-Tests inkl. Küstendorf (kein Tor zum Meer).

@@ -1,0 +1,5 @@
+{ "type": "minecraft:crafting_shaped", "category": "misc",
+  "pattern": ["SDS", "PRP", "L L"],
+  "key": { "S": {"item": "minecraft:dark_oak_slab"}, "D": {"item": "minecraft:red_dye"}, "P": {"item": "minecraft:paper"},
+           "R": {"tag": "minecraft:planks"}, "L": {"item": "minecraft:stick"} },
+  "result": { "id": "rebuildrome:recruitment_board", "count": 1 } }

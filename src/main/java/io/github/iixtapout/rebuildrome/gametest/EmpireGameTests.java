@@ -1,0 +1,89 @@
+package io.github.iixtapout.rebuildrome.gametest;
+
+import io.github.iixtapout.rebuildrome.RebuildRome;
+import io.github.iixtapout.rebuildrome.core.RRRegistries;
+import io.github.iixtapout.rebuildrome.empire.CityTierService;
+import io.github.iixtapout.rebuildrome.empire.EmpireState;
+import io.github.iixtapout.rebuildrome.integration.Integrations;
+import io.github.iixtapout.rebuildrome.military.recruit.RecruitmentService;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.neoforged.neoforge.common.util.FakePlayerFactory;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+/** M4: city tiers and recruitment with a real MineColonies colony (town hall, barracks, warehouse). */
+@GameTestHolder(RebuildRome.MOD_ID)
+@PrefixGameTestTemplate(false)
+public final class EmpireGameTests {
+
+    @GameTest(template = "empty", timeoutTicks = 400)
+    public static void recruitment_board_recruits_and_pays(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var colonies = Integrations.colonies();
+        var player = FakePlayerFactory.getMinecraft(level);
+        BlockPos center = helper.absolutePos(new BlockPos(22, 1, 22));
+        int id = colonies.createColonyForTest(level, center, player, "Roma Probata");
+        helper.assertTrue(id >= 0, "colony not created");
+        EmpireState.get(level).forgetColony(id); // the test world keeps saved data between runs; ids get reused
+        try {
+            helper.assertTrue(colonies.addBuildingForTest(level, center.offset(-6, 0, 0), "townhall", 2, player), "town hall");
+            helper.assertTrue(colonies.addBuildingForTest(level, center.offset(6, 0, 0), "barracks", 1, player), "barracks");
+            helper.assertTrue(colonies.addBuildingForTest(level, center.offset(0, 0, 6), "warehouse", 1, player), "warehouse");
+            helper.assertTrue(colonies.putInStorageForTest(level, id, new ItemStack(Items.BREAD, 10)) == 10, "bread not stored");
+            helper.assertTrue(colonies.putInStorageForTest(level, id, new ItemStack(Items.LEATHER, 4)) == 4, "leather not stored");
+            player.getInventory().clearContent();
+            player.getInventory().add(new ItemStack(RRRegistries.DENARIUS.get(), 10));
+
+            var info = colonies.colonyAt(level, center).orElseThrow();
+            helper.assertTrue(info.stats().level("barracks") == 1, "barracks level " + info.stats().buildingLevels());
+            CityTierService.update(level);
+            helper.assertTrue(EmpireState.get(level).tierOrder(id) == 0, "new colony should be a vicus");
+
+            BlockPos board = center.offset(0, 0, -4);
+            level.setBlockAndUpdate(board, RRRegistries.RECRUITMENT_BOARD.get().defaultBlockState());
+            CompoundTag offer = RecruitmentService.offer(player, board).orElseThrow();
+            String velites = status(offer, "velites"), hastati = status(offer, "hastati");
+            RebuildRome.LOGGER.info("[GameTest] offer in vicus: velites={} hastati={} army {}/{} denarii {}", velites, hastati,
+                    offer.getInt("army"), offer.getInt("armyLimit"), offer.getInt("denarii"));
+            helper.assertTrue(velites.equals("OK"), "velites should be recruitable, got " + velites);
+            helper.assertTrue(hastati.equals("CITY_TIER"), "hastati need an oppidum, got " + hastati);
+
+            var soldier = RecruitmentService.recruit(player, board, "velites").orElseThrow();
+            helper.assertTrue(BuiltInRegistries.ITEM.getKey(soldier.getItemBySlot(EquipmentSlot.HEAD).getItem()).getNamespace().equals("antiquelegacy"),
+                    "velites without helmet");
+            helper.assertTrue(colonies.countInStorage(level, id, Items.BREAD) == 6, "bread not paid from the warehouse: " + colonies.countInStorage(level, id, Items.BREAD));
+            helper.assertTrue(colonies.countInStorage(level, id, Items.LEATHER) == 2, "leather not paid");
+            helper.assertTrue(player.getInventory().countItem(RRRegistries.DENARIUS.get()) == 6, "denarii not paid");
+            helper.assertTrue(EmpireState.get(level).army(id).size() == 1, "soldier not in the army");
+
+            // second velites: enough goods once more; third: leather is gone → COST
+            RecruitmentService.recruit(player, board, "velites").orElseThrow();
+            CompoundTag after = RecruitmentService.offer(player, board).orElseThrow();
+            helper.assertTrue(status(after, "velites").equals("COST"), "expected COST, got " + status(after, "velites"));
+
+            soldier.kill();
+            helper.assertTrue(EmpireState.get(level).army(id).size() == 1, "fallen soldier still counted");
+            RebuildRome.LOGGER.info("[GameTest] recruitment ok: paid from warehouse + purse, army tracked");
+        } finally {
+            colonies.deleteColonyForTest(level, id);
+            EmpireState.get(level).forgetColony(id);
+        }
+        helper.succeed();
+    }
+
+    private static String status(CompoundTag offer, String id) {
+        for (Tag t : offer.getList("units", Tag.TAG_COMPOUND)) {
+            CompoundTag u = (CompoundTag) t;
+            if (u.getString("id").equals(id)) return u.getString("status");
+        }
+        return "missing";
+    }
+}

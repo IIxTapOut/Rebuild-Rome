@@ -40,6 +40,8 @@ neoForge {
             systemProperty 'rebuildrome.autotest', project.hasProperty('autotest').toString()
             systemProperty 'rebuildrome.autotest.culture', project.findProperty('culture') ?: 'greek'
             systemProperty 'rebuildrome.autotest.tier', (project.findProperty('tier') ?: '2').toString()
+            // -Pscene=recruit → instead of a settlement: test colony + recruitment board, screenshot of the menu
+            systemProperty 'rebuildrome.autotest.scene', (project.findProperty('scene') ?: 'settlement').toString()
             programArguments.addAll('--width', '1600', '--height', '900')
         }
         server {
@@ -74,6 +76,7 @@ dependencies {
     // --- Soft-Dependencies: nur zum Kompilieren der integration/-Adapter ---
     compileOnly("com.ldtteam:minecolonies:${minecolonies_version}") { transitive = false }
     compileOnly("com.ldtteam:structurize:${structurize_version}") { transitive = false }
+    compileOnly("com.ldtteam:domum-ornamentum:${domum_version}") { transitive = false } // MineColonies racks implement a Domum interface
     compileOnly("maven.modrinth:villager-recruits:${recruits_modrinth_version}")
 
     // --- Kern-Mods zur Laufzeit fuer runClient / runServer / runGameTestServer ---

@@ -1,0 +1,52 @@
+package io.github.iixtapout.rebuildrome.core;
+
+import io.github.iixtapout.rebuildrome.RebuildRome;
+import io.github.iixtapout.rebuildrome.military.recruit.RecruitmentBoardBlock;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Rarity;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.MapColor;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.registries.DeferredBlock;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredItem;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+/** All own blocks, items and the creative tab. */
+public final class RRRegistries {
+    public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(RebuildRome.MOD_ID);
+    public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(RebuildRome.MOD_ID);
+    public static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, RebuildRome.MOD_ID);
+
+    /** The one currency of all systems (recruitment, trade, tribute). */
+    public static final DeferredItem<Item> DENARIUS = ITEMS.registerSimpleItem("denarius", new Item.Properties().stacksTo(64));
+
+    public static final DeferredBlock<RecruitmentBoardBlock> RECRUITMENT_BOARD = BLOCKS.register("recruitment_board",
+            () -> new RecruitmentBoardBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.0f)
+                    .sound(SoundType.WOOD).noOcclusion()));
+    public static final DeferredItem<BlockItem> RECRUITMENT_BOARD_ITEM = ITEMS.registerSimpleBlockItem(RECRUITMENT_BOARD,
+            new Item.Properties().rarity(Rarity.UNCOMMON));
+
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = TABS.register("main", () -> CreativeModeTab.builder()
+            .title(Component.translatable("itemGroup.rebuildrome"))
+            .icon(() -> DENARIUS.get().getDefaultInstance())
+            .displayItems((params, out) -> {
+                out.accept(DENARIUS.get());
+                out.accept(RECRUITMENT_BOARD_ITEM.get());
+            })
+            .build());
+
+    private RRRegistries() {}
+
+    public static void register(IEventBus modBus) {
+        BLOCKS.register(modBus);
+        ITEMS.register(modBus);
+        TABS.register(modBus);
+    }
+}

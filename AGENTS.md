@@ -39,9 +39,11 @@ einfach nach `main` gepusht. Gespielt wird über die Modrinth App.
 ## Arbeitsregeln
 - **Sprache:** Code, Bezeichner, Kommentare in Code → Englisch. Doku, Commit-Beschreibungen,
   Spieltexte (de_de) → Deutsch. en_us-Lang-Datei immer mitpflegen.
-- **Fremd-Mods nie forken oder Code kopieren.** Recruits und Epic Knights sind „All Rights Reserved“.
-  Nur als Abhängigkeit über deren öffentliche Klassen/Events nutzen. MineColonies ist GPL –
-  trotzdem nur über API/Events, nicht über Copy-Paste.
+- **Fremd-Mods: Decompilieren erlaubt, Kopieren nur bei privatem Repo.** Finn hat am 20.12.2026 erlaubt,
+  Fremd-Mods zu decompilieren (z. B. CFR) und guten Code zu übernehmen – das Projekt ist reiner Eigengebrauch.
+  **Aber:** Das GitHub-Repo ist derzeit **öffentlich**. Solange das so ist, keinen fremden Code wörtlich ins Repo
+  übernehmen (Recruits/Epic Knights sind „All Rights Reserved“, MineColonies GPL) – stattdessen deren Klassen als
+  Abhängigkeit aufrufen oder eigenen Code schreiben. Decompilierte Quellen nur außerhalb des Repos ablegen (/tmp).
 - **Soft-Dependencies kapseln:** Jeder Zugriff auf MineColonies, Recruits, Epic Knights usw. läuft
   ausschließlich über `integration/<mod>/`. Kernlogik (`settlement`, `terrain`, `culture`, `empire`)
   kennt nur eigene Interfaces. So bricht beim Update eines Fremd-Mods nur eine Stelle.

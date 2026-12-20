@@ -26,6 +26,8 @@ public final class RebuildRome {
 
     public RebuildRome(IEventBus modBus, ModContainer container) {
         container.registerConfig(ModConfig.Type.COMMON, RRConfig.SPEC);
+        io.github.iixtapout.rebuildrome.core.RRRegistries.register(modBus);
+        modBus.addListener(io.github.iixtapout.rebuildrome.military.recruit.RecruitmentNetwork::register);
 
         modBus.addListener(this::onCommonSetup);
         if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
@@ -36,6 +38,8 @@ public final class RebuildRome {
         NeoForge.EVENT_BUS.addListener(PlacementQueue::onServerStopped);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.settlement.gen.SettlementSpawner::onServerTick);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.military.Duty::onServerTick);
+        NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.empire.CityTierService::onServerTick);
+        NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.military.recruit.RecruitmentService::onDeath);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.core.RRCommands::register);
     }
 
@@ -46,5 +50,6 @@ public final class RebuildRome {
     private void onAddReloadListeners(AddReloadListenerEvent event) {
         event.addListener(CultureRegistry.INSTANCE);
         event.addListener(BlueprintPoolRegistry.INSTANCE);
+        event.addListener(io.github.iixtapout.rebuildrome.empire.CityTierRegistry.INSTANCE);
     }
 }

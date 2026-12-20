@@ -17,5 +17,10 @@ public interface UnitAccess {
         return soldier.getTarget() != null && soldier.getTarget().isAlive();
     }
 
+    /** Makes the soldier the player's own unit (Recruits: hire, owner, team). False if refused (e.g. unit limit). */
+    default boolean hire(Mob soldier, net.minecraft.server.level.ServerPlayer player) {
+        return true;
+    }
+
     UnitAccess NONE = (soldier, pos) -> soldier.getNavigation().moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 1.0);
 }

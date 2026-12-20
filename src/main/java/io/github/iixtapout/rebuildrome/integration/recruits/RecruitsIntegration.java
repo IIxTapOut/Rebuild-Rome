@@ -121,4 +121,11 @@ public final class RecruitsIntegration implements FactionAccess, io.github.iixta
             io.github.iixtapout.rebuildrome.api.UnitAccess.NONE.holdPosition(soldier, pos);
         }
     }
+
+    /** Uses Recruits' own hiring (owner, unit limit, player team), so recruited soldiers behave like hired ones. */
+    @Override
+    public boolean hire(net.minecraft.world.entity.Mob soldier, net.minecraft.server.level.ServerPlayer player) {
+        if (soldier instanceof com.talhanation.recruits.entities.AbstractRecruitEntity r) return r.hire(player, null, false);
+        return true;
+    }
 }

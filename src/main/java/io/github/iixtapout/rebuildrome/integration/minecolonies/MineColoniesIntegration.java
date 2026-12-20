@@ -63,12 +63,102 @@ public final class MineColoniesIntegration implements ColonyAccess {
     @Override
     public int createColonyForTest(net.minecraft.server.level.ServerLevel level, net.minecraft.core.BlockPos pos,
                                    net.minecraft.world.entity.player.Player owner, String name) {
-        IColony c = IColonyManager.getInstance().createColony(level, pos, owner, name, "ancientathens");
+        // Structurize pack *name* (pack.json "name"), here the Roman pack of the player
+        IColony c = IColonyManager.getInstance().createColony(level, pos, owner, name, "Byzantine_for_1.20");
         return c == null ? -1 : c.getID();
     }
 
     @Override
     public void deleteColonyForTest(net.minecraft.server.level.ServerLevel level, int colonyId) {
         IColonyManager.getInstance().deleteColonyByWorld(colonyId, false, level);
+    }
+
+    private static ColonyInfo info(IColony c) {
+        java.util.Map<String, Integer> levels = new java.util.HashMap<>();
+        int count = 0;
+        for (var b : c.getServerBuildingManager().getBuildings().values()) {
+            if (b.getBuildingLevel() <= 0) continue; // placed hut, not built yet
+            count++;
+            String type = b.getBuildingType().getRegistryName().getPath();
+            levels.merge(type, b.getBuildingLevel(), Math::max);
+        }
+        var th = c.getServerBuildingManager().getTownHall();
+        int townHall = th == null ? 0 : th.getBuildingLevel();
+        return new ColonyInfo(c.getID(), c.getName(), c.getCenter(),
+                new io.github.iixtapout.rebuildrome.empire.ColonyStats(c.getCitizenManager().getCurrentCitizenCount(), townHall, count, levels));
+    }
+
+    @Override
+    public java.util.Optional<ColonyInfo> colonyAt(net.minecraft.server.level.ServerLevel level, net.minecraft.core.BlockPos pos) {
+        IColony c = IColonyManager.getInstance().getColonyByPosFromWorld(level, pos);
+        return c == null ? java.util.Optional.empty() : java.util.Optional.of(info(c));
+    }
+
+    @Override
+    public java.util.List<ColonyInfo> colonies(net.minecraft.server.level.ServerLevel level) {
+        return IColonyManager.getInstance().getColonies(level).stream().map(MineColoniesIntegration::info).toList();
+    }
+
+    @Override
+    public boolean isMember(net.minecraft.server.level.ServerLevel level, int colonyId, net.minecraft.world.entity.player.Player player) {
+        IColony c = IColonyManager.getInstance().getColonyByWorld(colonyId, level);
+        return c != null && c.getPermissions().isColonyMember(player);
+    }
+
+    private static java.util.List<net.neoforged.neoforge.items.IItemHandler> storages(net.minecraft.server.level.ServerLevel level, int colonyId) {
+        IColony c = IColonyManager.getInstance().getColonyByWorld(colonyId, level);
+        if (c == null) return java.util.List.of();
+        java.util.List<net.neoforged.neoforge.items.IItemHandler> out = new java.util.ArrayList<>();
+        for (var wh : c.getServerBuildingManager().getWareHouses()) {
+            var h = wh.getItemHandlerCap();
+            if (h != null) out.add(h);
+        }
+        return out;
+    }
+
+    @Override
+    public int countInStorage(net.minecraft.server.level.ServerLevel level, int colonyId, net.minecraft.world.item.Item item) {
+        int n = 0;
+        for (var h : storages(level, colonyId))
+            for (int s = 0; s < h.getSlots(); s++) if (h.getStackInSlot(s).is(item)) n += h.getStackInSlot(s).getCount();
+        return n;
+    }
+
+    @Override
+    public int takeFromStorage(net.minecraft.server.level.ServerLevel level, int colonyId, net.minecraft.world.item.Item item, int count) {
+        int taken = 0;
+        for (var h : storages(level, colonyId))
+            for (int s = 0; s < h.getSlots() && taken < count; s++)
+                if (h.getStackInSlot(s).is(item)) taken += h.extractItem(s, count - taken, false).getCount();
+        return taken;
+    }
+
+    @Override
+    public boolean addBuildingForTest(net.minecraft.server.level.ServerLevel level, net.minecraft.core.BlockPos pos, String hut,
+                                      int buildingLevel, net.minecraft.world.entity.player.Player placer) {
+        var block = net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("minecolonies", "blockhut" + hut));
+        level.setBlockAndUpdate(pos, block.defaultBlockState());
+        IColony colony = IColonyManager.getInstance().getColonyByPosFromWorld(level, pos);
+        // same path as MineColonies' build tool: pack + blueprint on the hut, then setPlacedBy registers the building
+        if (level.getBlockEntity(pos) instanceof com.minecolonies.api.tileentities.AbstractTileEntityColonyBuilding te) {
+            te.setPackName(colony != null ? colony.getStructurePack() : "Byzantine_for_1.20");
+            te.setBlueprintPath(hut + "1.blueprint");
+            te.setRotationMirror(com.ldtteam.structurize.api.RotationMirror.NONE);
+        }
+        block.setPlacedBy(level, pos, level.getBlockState(pos), placer, new net.minecraft.world.item.ItemStack(block));
+        var building = IColonyManager.getInstance().getBuilding(level, pos);
+        if (building == null) return false;
+        building.setBuildingLevel(buildingLevel);
+        return true;
+    }
+
+    @Override
+    public int putInStorageForTest(net.minecraft.server.level.ServerLevel level, int colonyId, net.minecraft.world.item.ItemStack stack) {
+        var hs = storages(level, colonyId);
+        if (hs.isEmpty()) return 0;
+        int before = stack.getCount();
+        var rest = net.neoforged.neoforge.items.ItemHandlerHelper.insertItem(hs.get(0), stack.copy(), false);
+        return before - rest.getCount();
     }
 }

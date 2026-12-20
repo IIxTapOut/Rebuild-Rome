@@ -1,0 +1,41 @@
+package io.github.iixtapout.rebuildrome.military.recruit;
+
+import io.github.iixtapout.rebuildrome.RebuildRome;
+import io.netty.buffer.ByteBuf;
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+
+/** Packets of the recruitment menu: server → client offer, client → server "recruit this role". */
+public final class RecruitmentNetwork {
+    private RecruitmentNetwork() {}
+
+    /** Full menu content (see {@link RecruitmentService#offer}). */
+    public record Offer(CompoundTag data) implements CustomPacketPayload {
+        public static final Type<Offer> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(RebuildRome.MOD_ID, "recruitment_offer"));
+        public static final StreamCodec<ByteBuf, Offer> CODEC = ByteBufCodecs.COMPOUND_TAG.map(Offer::new, Offer::data);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    public record Recruit(BlockPos board, String roleId) implements CustomPacketPayload {
+        public static final Type<Recruit> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(RebuildRome.MOD_ID, "recruit"));
+        public static final StreamCodec<ByteBuf, Recruit> CODEC = StreamCodec.composite(
+                BlockPos.STREAM_CODEC, Recruit::board, ByteBufCodecs.STRING_UTF8, Recruit::roleId, Recruit::new);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    public static void register(RegisterPayloadHandlersEvent event) {
+        var r = event.registrar("1");
+        // the lambda body only touches client classes when a packet actually arrives on the client
+        r.playToClient(Offer.TYPE, Offer.CODEC, (payload, ctx) -> ctx.enqueueWork(
+                () -> io.github.iixtapout.rebuildrome.client.RecruitmentScreen.show(payload.data())));
+        r.playToServer(Recruit.TYPE, Recruit.CODEC, (payload, ctx) -> ctx.enqueueWork(() -> {
+            if (ctx.player() instanceof ServerPlayer sp) RecruitmentService.recruit(sp, payload.board(), payload.roleId());
+        }));
+    }
+}

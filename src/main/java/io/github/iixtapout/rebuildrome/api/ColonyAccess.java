@@ -22,11 +22,36 @@ public interface ColonyAccess {
 
     int citizenCount(int colonyId);
 
+    /** A player colony as seen by the core. */
+    record ColonyInfo(int id, String name, BlockPos center, io.github.iixtapout.rebuildrome.empire.ColonyStats stats) {}
+
+    /** The colony whose territory contains {@code pos}. */
+    java.util.Optional<ColonyInfo> colonyAt(ServerLevel level, BlockPos pos);
+
+    /** All player colonies in this level. */
+    java.util.List<ColonyInfo> colonies(ServerLevel level);
+
+    /** True if the player belongs to the colony (owner, officer, friend). */
+    boolean isMember(ServerLevel level, int colonyId, net.minecraft.world.entity.player.Player player);
+
+    /** Items of this kind in the colony's warehouses. */
+    int countInStorage(ServerLevel level, int colonyId, net.minecraft.world.item.Item item);
+
+    /** Takes up to {@code count} items from the warehouses; returns how many were taken. */
+    int takeFromStorage(ServerLevel level, int colonyId, net.minecraft.world.item.Item item, int count);
+
     /** Centres of all player colonies in this level (AI settlements keep their distance). */
     java.util.List<BlockPos> colonyCenters(ServerLevel level);
 
     /** Dev/test helper: founds a real colony (GameTests only); returns its id or -1. */
     int createColonyForTest(ServerLevel level, BlockPos pos, net.minecraft.world.entity.player.Player owner, String name);
+
+    /** Dev/test helper: places a hut ("barracks", "warehouse", "townhall" …) and registers it with the given level. */
+    default boolean addBuildingForTest(ServerLevel level, BlockPos pos, String hut, int buildingLevel,
+                                       net.minecraft.world.entity.player.Player placer) { return false; }
+
+    /** Dev/test helper: puts items into the colony's first warehouse; returns how many fit. */
+    default int putInStorageForTest(ServerLevel level, int colonyId, net.minecraft.world.item.ItemStack stack) { return 0; }
 
     /** Dev/test helper: removes a colony created by {@link #createColonyForTest}. */
     void deleteColonyForTest(ServerLevel level, int colonyId);
@@ -36,6 +61,11 @@ public interface ColonyAccess {
         @Override public void onBuildingFinished(Consumer<BuildingFinished> listener) {}
         @Override public int citizenCount(int colonyId) { return 0; }
         @Override public java.util.List<BlockPos> colonyCenters(ServerLevel level) { return java.util.List.of(); }
+        @Override public java.util.Optional<ColonyInfo> colonyAt(ServerLevel level, BlockPos pos) { return java.util.Optional.empty(); }
+        @Override public java.util.List<ColonyInfo> colonies(ServerLevel level) { return java.util.List.of(); }
+        @Override public boolean isMember(ServerLevel level, int colonyId, net.minecraft.world.entity.player.Player player) { return false; }
+        @Override public int countInStorage(ServerLevel level, int colonyId, net.minecraft.world.item.Item item) { return 0; }
+        @Override public int takeFromStorage(ServerLevel level, int colonyId, net.minecraft.world.item.Item item, int count) { return 0; }
         @Override public int createColonyForTest(ServerLevel level, BlockPos pos, net.minecraft.world.entity.player.Player owner, String name) { return -1; }
         @Override public void deleteColonyForTest(ServerLevel level, int colonyId) {}
     };

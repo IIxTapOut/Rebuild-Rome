@@ -35,13 +35,31 @@ public record CultureDefinition(
      * @param entity  entity type of the soldier (Recruits: recruits:recruit, recruits:bowman, recruits:recruit_shieldman ...)
      * @param loadout items to equip; the slot is chosen automatically (armour → armour slot, shield → offhand, weapon → hand)
      */
-    public record UnitRole(String id, String role, int minTier, ResourceLocation entity, List<ResourceLocation> loadout) {
+    /** Recruitment price for the player: denarii plus goods taken from the colony warehouse (or the player). */
+    public record Cost(int denarii, Map<ResourceLocation, Integer> items) {
+        public static final Cost FREE = new Cost(0, Map.of());
+        public static final Codec<Cost> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.INT.optionalFieldOf("denarii", 0).forGetter(Cost::denarii),
+                Codec.unboundedMap(ResourceLocation.CODEC, Codec.INT).optionalFieldOf("items", Map.of()).forGetter(Cost::items)
+        ).apply(i, Cost::new));
+    }
+
+    /**
+     * @param minTier AI settlements: settlement tier 1–5; player: available from city tier with order minTier-1
+     *                (velites in a vicus, hastati from oppidum …)
+     */
+    public record UnitRole(String id, String role, int minTier, ResourceLocation entity, List<ResourceLocation> loadout, Cost cost) {
+        public UnitRole(String id, String role, int minTier, ResourceLocation entity, List<ResourceLocation> loadout) {
+            this(id, role, minTier, entity, loadout, Cost.FREE);
+        }
+
         public static final Codec<UnitRole> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.STRING.fieldOf("id").forGetter(UnitRole::id),
                 Codec.STRING.fieldOf("role").forGetter(UnitRole::role),
                 Codec.INT.optionalFieldOf("min_tier", 1).forGetter(UnitRole::minTier),
                 ResourceLocation.CODEC.optionalFieldOf("entity", ResourceLocation.fromNamespaceAndPath("recruits", "recruit")).forGetter(UnitRole::entity),
-                ResourceLocation.CODEC.listOf().optionalFieldOf("loadout", List.of()).forGetter(UnitRole::loadout)
+                ResourceLocation.CODEC.listOf().optionalFieldOf("loadout", List.of()).forGetter(UnitRole::loadout),
+                Cost.CODEC.optionalFieldOf("cost", Cost.FREE).forGetter(UnitRole::cost)
         ).apply(i, UnitRole::new));
     }
 

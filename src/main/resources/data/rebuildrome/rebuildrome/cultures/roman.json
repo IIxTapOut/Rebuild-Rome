@@ -21,7 +21,14 @@
         "antiquelegacy:sandals",
         "antiquelegacy:iron_republic_gladius",
         "antiquelegacy:pelta"
-      ]
+      ],
+      "cost": {
+        "denarii": 4,
+        "items": {
+          "minecraft:bread": 4,
+          "minecraft:leather": 2
+        }
+      }
     },
     {
       "id": "hastati",
@@ -35,7 +42,14 @@
         "antiquelegacy:sandals",
         "antiquelegacy:iron_gladius",
         "antiquelegacy:bronze_republic_scutum"
-      ]
+      ],
+      "cost": {
+        "denarii": 8,
+        "items": {
+          "minecraft:bread": 6,
+          "minecraft:iron_ingot": 3
+        }
+      }
     },
     {
       "id": "principes",
@@ -49,7 +63,14 @@
         "antiquelegacy:sandals",
         "antiquelegacy:iron_gladius",
         "antiquelegacy:bronze_imperial_scutum"
-      ]
+      ],
+      "cost": {
+        "denarii": 14,
+        "items": {
+          "minecraft:bread": 8,
+          "minecraft:iron_ingot": 6
+        }
+      }
     },
     {
       "id": "triarii",
@@ -63,7 +84,14 @@
         "antiquelegacy:sandals",
         "antiquelegacy:iron_triarii_spear",
         "antiquelegacy:bronze_imperial_scutum"
-      ]
+      ],
+      "cost": {
+        "denarii": 24,
+        "items": {
+          "minecraft:bread": 10,
+          "minecraft:iron_ingot": 8
+        }
+      }
     },
     {
       "id": "equites",
@@ -75,7 +103,15 @@
         "antiquelegacy:hamata_optio",
         "antiquelegacy:sandals",
         "antiquelegacy:iron_spatha"
-      ]
+      ],
+      "cost": {
+        "denarii": 20,
+        "items": {
+          "minecraft:bread": 8,
+          "minecraft:iron_ingot": 4,
+          "minecraft:saddle": 1
+        }
+      }
     },
     {
       "id": "sagittarii",
@@ -87,7 +123,15 @@
         "antiquelegacy:hamata",
         "antiquelegacy:sandals",
         "minecraft:bow"
-      ]
+      ],
+      "cost": {
+        "denarii": 8,
+        "items": {
+          "minecraft:bread": 6,
+          "minecraft:arrow": 16,
+          "minecraft:string": 2
+        }
+      }
     }
   ],
   "trade_offers": {

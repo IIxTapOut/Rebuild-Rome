@@ -112,7 +112,7 @@ public final class Garrison {
     }
 
     /** Tamed, saddled horse next to a rider; Recruits horsemen mount a free saddled horse nearby on their own. */
-    private static void spawnHorse(ServerLevel level, BlockPos at, Random rnd) {
+    public static void spawnHorse(ServerLevel level, BlockPos at, Random rnd) {
         var horse = EntityType.HORSE.spawn(level, at, MobSpawnType.STRUCTURE);
         if (horse == null) return;
         horse.setTamed(true);
@@ -120,6 +120,14 @@ public final class Garrison {
         horse.setPersistenceRequired();
         var variants = net.minecraft.world.entity.animal.horse.Variant.values();
         horse.setVariant(variants[rnd.nextInt(variants.length)]);
+    }
+
+    /** Armor goes to its slot, everything else to the main hand (second hand item to the off hand in {@link #equip}). */
+    public static EquipmentSlot slotOf(ItemStack stack) {
+        var equippable = stack.getItem() instanceof net.minecraft.world.item.ArmorItem armor ? armor.getEquipmentSlot() : null;
+        if (equippable != null) return equippable;
+        if (stack.getItem() instanceof net.minecraft.world.item.ShieldItem) return EquipmentSlot.OFFHAND;
+        return EquipmentSlot.MAINHAND;
     }
 
     public static void equip(Mob mob, List<ResourceLocation> loadout) {

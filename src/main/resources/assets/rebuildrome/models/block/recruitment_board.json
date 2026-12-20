@@ -1,0 +1,27 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "minecraft:block/spruce_planks",
+    "post": "minecraft:block/dark_oak_log",
+    "wood": "minecraft:block/spruce_planks",
+    "front": "rebuildrome:block/recruitment_board_front",
+    "cap": "minecraft:block/dark_oak_planks"
+  },
+  "elements": [
+    { "from": [1, 0, 7], "to": [3, 15, 9], "faces": {
+      "north": {"uv": [7, 1, 9, 16], "texture": "#post"}, "south": {"uv": [7, 1, 9, 16], "texture": "#post"},
+      "east": {"uv": [7, 1, 9, 16], "texture": "#post"}, "west": {"uv": [7, 1, 9, 16], "texture": "#post"},
+      "down": {"uv": [7, 7, 9, 9], "texture": "#post"} } },
+    { "from": [13, 0, 7], "to": [15, 15, 9], "faces": {
+      "north": {"uv": [7, 1, 9, 16], "texture": "#post"}, "south": {"uv": [7, 1, 9, 16], "texture": "#post"},
+      "east": {"uv": [7, 1, 9, 16], "texture": "#post"}, "west": {"uv": [7, 1, 9, 16], "texture": "#post"},
+      "down": {"uv": [7, 7, 9, 9], "texture": "#post"} } },
+    { "from": [2, 4, 7.5], "to": [14, 14, 8.5], "faces": {
+      "north": {"uv": [2, 2, 14, 12], "texture": "#front"}, "south": {"uv": [2, 2, 14, 12], "texture": "#wood"},
+      "up": {"uv": [2, 7, 14, 8], "texture": "#wood"}, "down": {"uv": [2, 7, 14, 8], "texture": "#wood"} } },
+    { "from": [0, 14, 6.5], "to": [16, 16, 9.5], "faces": {
+      "north": {"uv": [0, 0, 16, 2], "texture": "#cap"}, "south": {"uv": [0, 0, 16, 2], "texture": "#cap"},
+      "east": {"uv": [0, 0, 3, 2], "texture": "#cap"}, "west": {"uv": [0, 0, 3, 2], "texture": "#cap"},
+      "up": {"uv": [0, 6, 16, 9], "texture": "#cap"}, "down": {"uv": [0, 6, 16, 9], "texture": "#cap"} } }
+  ]
+}

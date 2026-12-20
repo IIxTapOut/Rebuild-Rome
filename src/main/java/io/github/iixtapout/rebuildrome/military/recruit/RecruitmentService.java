@@ -1,0 +1,225 @@
+package io.github.iixtapout.rebuildrome.military.recruit;
+
+import io.github.iixtapout.rebuildrome.RebuildRome;
+import io.github.iixtapout.rebuildrome.api.ColonyAccess;
+import io.github.iixtapout.rebuildrome.core.RRRegistries;
+import io.github.iixtapout.rebuildrome.culture.CultureDefinition;
+import io.github.iixtapout.rebuildrome.culture.CultureRegistry;
+import io.github.iixtapout.rebuildrome.empire.CityTierDefinition;
+import io.github.iixtapout.rebuildrome.empire.CityTierRegistry;
+import io.github.iixtapout.rebuildrome.empire.CityTierService;
+import io.github.iixtapout.rebuildrome.empire.CityTiers;
+import io.github.iixtapout.rebuildrome.empire.EmpireState;
+import io.github.iixtapout.rebuildrome.integration.Integrations;
+import io.github.iixtapout.rebuildrome.military.Duty;
+import io.github.iixtapout.rebuildrome.military.Garrison;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Optional;
+
+/**
+ * Recruiting soldiers for the player's colony at a recruitment board: the reached city tier unlocks unit roles of the
+ * player's culture, the barracks level gates them, the city tier caps the army size. Goods come from the colony
+ * warehouse first, then from the player; denarii from the player first, then from the warehouse.
+ */
+public final class RecruitmentService {
+    public static final String ARMY_KEY = "rebuildrome_army";
+
+    private RecruitmentService() {}
+
+    /** The culture the player builds with (first playable culture, i.e. the Romans). */
+    public static Optional<CultureDefinition> playerCulture() {
+        return CultureRegistry.INSTANCE.all().values().stream().filter(CultureDefinition::playable).findFirst();
+    }
+
+    public static void open(ServerPlayer player, BlockPos board) {
+        offer(player, board).ifPresent(tag -> PacketDistributor.sendToPlayer(player, new RecruitmentNetwork.Offer(tag)));
+    }
+
+    /** Context shared by the menu and the actual recruitment. */
+    private record Context(ServerLevel level, ColonyAccess.ColonyInfo colony, CityTierDefinition tier, CultureDefinition culture,
+                           int armySize) {}
+
+    private static Optional<Context> context(ServerPlayer player, BlockPos board, boolean tell) {
+        ServerLevel level = player.serverLevel();
+        var colony = Integrations.colonies().colonyAt(level, board);
+        if (colony.isEmpty()) {
+            if (tell) player.displayClientMessage(Component.translatable("rebuildrome.recruit.no_colony").withStyle(ChatFormatting.RED), true);
+            return Optional.empty();
+        }
+        if (!Integrations.colonies().isMember(level, colony.get().id(), player)) {
+            if (tell) player.displayClientMessage(Component.translatable("rebuildrome.recruit.not_member").withStyle(ChatFormatting.RED), true);
+            return Optional.empty();
+        }
+        var tier = CityTierService.tierOf(colony.get());
+        var culture = playerCulture();
+        if (tier.isEmpty() || culture.isEmpty()) return Optional.empty();
+        int army = EmpireState.get(level).army(colony.get().id()).size();
+        return Optional.of(new Context(level, colony.get(), tier.get(), culture.get(), army));
+    }
+
+    /** Menu content: colony, tier, army, and every unit role with status and costs (have/need). */
+    public static Optional<CompoundTag> offer(ServerPlayer player, BlockPos board) {
+        var ctx = context(player, board, true);
+        if (ctx.isEmpty()) return Optional.empty();
+        Context c = ctx.get();
+        CompoundTag t = new CompoundTag();
+        t.putLong("board", board.asLong());
+        t.putString("colony", c.colony().name());
+        t.putString("tier", c.tier().translationKey());
+        var next = CityTiers.next(CityTierRegistry.INSTANCE.all(), c.tier());
+        t.putString("next", next == null ? "" : next.translationKey());
+        if (next != null) {
+            t.putInt("nextCitizens", next.minCitizens());
+            t.putInt("nextTownHall", next.minTownHall());
+        }
+        t.putInt("citizens", c.colony().stats().citizens());
+        t.putInt("army", c.armySize());
+        t.putInt("armyLimit", c.tier().armyLimit());
+        t.putInt("barracks", c.colony().stats().level("barracks"));
+        t.putInt("denarii", have(c, player, RRRegistries.DENARIUS.get()));
+        ListTag units = new ListTag();
+        for (CultureDefinition.UnitRole role : c.culture().unitRoles()) {
+            CompoundTag u = new CompoundTag();
+            u.putString("id", role.id());
+            u.putString("role", role.role());
+            u.putString("icon", role.loadout().isEmpty() ? "minecraft:iron_sword" : role.loadout().get(0).toString());
+            u.putString("weapon", role.loadout().stream().filter(id -> {
+                var it = BuiltInRegistries.ITEM.get(id).getDefaultInstance();
+                return Garrison.slotOf(it) == net.minecraft.world.entity.EquipmentSlot.MAINHAND;
+            }).findFirst().map(ResourceLocation::toString).orElse(""));
+            u.putInt("denarii", role.cost().denarii());
+            u.putString("needTier", CityTierRegistry.INSTANCE.byOrder(RecruitmentRules.requiredTierOrder(role.minTier()))
+                    .map(CityTierDefinition::translationKey).orElse(""));
+            u.putInt("needBarracks", RecruitmentRules.requiredBarracks(role.minTier()));
+            ListTag items = new ListTag();
+            for (var e : role.cost().items().entrySet()) {
+                CompoundTag it = new CompoundTag();
+                it.putString("id", e.getKey().toString());
+                it.putInt("count", e.getValue());
+                it.putInt("have", BuiltInRegistries.ITEM.getOptional(e.getKey()).map(item -> have(c, player, item)).orElse(0));
+                items.add(it);
+            }
+            u.put("items", items);
+            u.putString("status", status(c, player, role).name());
+            units.add(u);
+        }
+        t.put("units", units);
+        return Optional.of(t);
+    }
+
+    private static RecruitmentRules.Status status(Context c, ServerPlayer player, CultureDefinition.UnitRole role) {
+        var s = RecruitmentRules.check(role.minTier(), c.tier().order(), c.colony().stats().level("barracks"), c.armySize(), c.tier().armyLimit());
+        if (s != RecruitmentRules.Status.OK) return s;
+        return affordable(c, player, role.cost()) ? s : RecruitmentRules.Status.COST;
+    }
+
+    private static int have(Context c, ServerPlayer player, Item item) {
+        return player.getInventory().countItem(item) + Integrations.colonies().countInStorage(c.level(), c.colony().id(), item);
+    }
+
+    private static Map<Item, Integer> needs(CultureDefinition.Cost cost) {
+        Map<Item, Integer> m = new LinkedHashMap<>();
+        if (cost.denarii() > 0) m.put(RRRegistries.DENARIUS.get(), cost.denarii());
+        cost.items().forEach((id, n) -> BuiltInRegistries.ITEM.getOptional(id).ifPresent(item -> m.merge(item, n, Integer::sum)));
+        return m;
+    }
+
+    private static boolean affordable(Context c, ServerPlayer player, CultureDefinition.Cost cost) {
+        for (var e : needs(cost).entrySet()) if (have(c, player, e.getKey()) < e.getValue()) return false;
+        return true;
+    }
+
+    /** Pays the cost; denarii from the player first, goods from the warehouse first. */
+    private static void pay(Context c, ServerPlayer player, CultureDefinition.Cost cost) {
+        for (var e : needs(cost).entrySet()) {
+            Item item = e.getKey();
+            int left = e.getValue();
+            boolean playerFirst = item == RRRegistries.DENARIUS.get();
+            if (!playerFirst) left -= Integrations.colonies().takeFromStorage(c.level(), c.colony().id(), item, left);
+            left -= takeFromPlayer(player, item, left);
+            if (left > 0) left -= Integrations.colonies().takeFromStorage(c.level(), c.colony().id(), item, left);
+        }
+    }
+
+    private static int takeFromPlayer(ServerPlayer player, Item item, int count) {
+        int taken = 0;
+        var inv = player.getInventory();
+        for (int s = 0; s < inv.getContainerSize() && taken < count; s++) {
+            ItemStack st = inv.getItem(s);
+            if (st.is(item)) {
+                int n = Math.min(count - taken, st.getCount());
+                st.shrink(n);
+                taken += n;
+            }
+        }
+        return taken;
+    }
+
+    /** Recruits one soldier of the role; returns the soldier or empty (reason told to the player). */
+    public static Optional<Mob> recruit(ServerPlayer player, BlockPos board, String roleId) {
+        var ctx = context(player, board, true);
+        if (ctx.isEmpty()) return Optional.empty();
+        Context c = ctx.get();
+        var role = c.culture().unitRoles().stream().filter(r -> r.id().equals(roleId)).findFirst();
+        if (role.isEmpty()) return Optional.empty();
+        var status = status(c, player, role.get());
+        if (status != RecruitmentRules.Status.OK) {
+            player.displayClientMessage(Component.translatable("rebuildrome.recruit.status." + status.name().toLowerCase()).withStyle(ChatFormatting.RED), true);
+            return Optional.empty();
+        }
+        var type = BuiltInRegistries.ENTITY_TYPE.getOptional(role.get().entity());
+        if (type.isEmpty()) return Optional.empty();
+        var state = c.level().getBlockState(board);
+        var facing = state.hasProperty(HorizontalDirectionalBlock.FACING) ? state.getValue(HorizontalDirectionalBlock.FACING)
+                : net.minecraft.core.Direction.NORTH;
+        BlockPos at = Duty.surface(c.level(), board.getX() + facing.getStepX() * 2, board.getZ() + facing.getStepZ() * 2);
+        Entity e = type.get().spawn(c.level(), at, MobSpawnType.MOB_SUMMONED);
+        if (!(e instanceof Mob mob)) return Optional.empty();
+        if (!Integrations.units().hire(mob, player)) {
+            mob.discard();
+            player.displayClientMessage(Component.translatable("rebuildrome.recruit.recruits_limit").withStyle(ChatFormatting.RED), true);
+            return Optional.empty();
+        }
+        pay(c, player, role.get().cost());
+        Garrison.equip(mob, role.get().loadout());
+        mob.setPersistenceRequired();
+        mob.setCustomName(Component.translatable("rebuildrome.unit." + role.get().id()));
+        CompoundTag army = new CompoundTag();
+        army.putInt("colony", c.colony().id());
+        army.putString("role", role.get().id());
+        mob.getPersistentData().put(ARMY_KEY, army);
+        EmpireState.get(c.level()).addSoldier(c.colony().id(), mob.getUUID());
+        if (role.get().role().equals("cavalry")) Garrison.spawnHorse(c.level(), at.offset(1, 0, 0), new java.util.Random());
+        player.sendSystemMessage(Component.translatable("rebuildrome.recruit.success",
+                Component.translatable("rebuildrome.unit." + role.get().id()), c.colony().name()).withStyle(ChatFormatting.GOLD));
+        RebuildRome.LOGGER.info("{} recruited {} for colony {}", player.getName().getString(), role.get().id(), c.colony().name());
+        open(player, board); // refresh the menu
+        return Optional.of(mob);
+    }
+
+    /** Fallen soldiers leave the army (frees a slot of the army limit). */
+    public static void onDeath(LivingDeathEvent event) {
+        var data = event.getEntity().getPersistentData();
+        if (!data.contains(ARMY_KEY) || !(event.getEntity().level() instanceof ServerLevel level)) return;
+        EmpireState.get(level).removeSoldier(data.getCompound(ARMY_KEY).getInt("colony"), event.getEntity().getUUID());
+    }
+}

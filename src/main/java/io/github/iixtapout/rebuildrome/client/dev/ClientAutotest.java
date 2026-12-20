@@ -37,11 +37,12 @@ public final class ClientAutotest {
     private static State state = State.WAIT_TITLE;
     private static int ticks;
     private static BlockPos center;
+    private static volatile BlockPos menuBoard;
     private static int viewIndex;
     /** {dx, dz, height above the higher of terrain/centre, look-at height offset} – yaw/pitch are computed to face the centre. */
     private static final List<int[]> VIEWS = new ArrayList<>();
 
-    private enum State { WAIT_TITLE, LOADING, FOUNDING, BUILDING, VIEW_MOVE, VIEW_WAIT, DONE }
+    private enum State { WAIT_TITLE, LOADING, FOUNDING, BUILDING, VIEW_MOVE, VIEW_WAIT, MENU, DONE }
 
     private ClientAutotest() {}
 
@@ -63,6 +64,7 @@ public final class ClientAutotest {
         state = State.LOADING;
         Minecraft mc = Minecraft.getInstance();
         mc.options.hideGui = true;
+        mc.getTutorial().setStep(net.minecraft.client.tutorial.TutorialSteps.NONE);
         mc.options.renderDistance().set(10);
         LevelSettings settings = new LevelSettings("autotest-" + System.currentTimeMillis(), GameType.CREATIVE, false,
                 Difficulty.PEACEFUL, true, new GameRules(), WorldDataConfiguration.DEFAULT);
@@ -88,7 +90,52 @@ public final class ClientAutotest {
                     command(mc, "gamerule doMobSpawning false");
                     command(mc, "gamemode spectator"); // no gravity: the camera stays where we put it
                 }
-                if (ticks > 200) { state = State.FOUNDING; ticks = 0; }
+                if (ticks > 200) {
+                    state = System.getProperty("rebuildrome.autotest.scene", "settlement").equals("recruit") ? State.MENU : State.FOUNDING;
+                    ticks = 0;
+                }
+            }
+            case MENU -> {
+                if (ticks == 1) {
+                    mc.options.hideGui = false;
+                    command(mc, "gamemode survival");
+                    server.execute(() -> {
+                        ServerLevel level = server.overworld();
+                        var sp = server.getPlayerList().getPlayers().get(0);
+                        var colonies = io.github.iixtapout.rebuildrome.integration.Integrations.colonies();
+                        BlockPos p = sp.blockPosition();
+                        BlockPos ground = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, p);
+                        int id = colonies.createColonyForTest(level, ground, sp, "Roma Nova");
+                        colonies.addBuildingForTest(level, ground.offset(-8, 0, 0), "townhall", 2, sp);
+                        colonies.addBuildingForTest(level, ground.offset(8, 0, 0), "barracks", 2, sp);
+                        colonies.addBuildingForTest(level, ground.offset(0, 0, 8), "warehouse", 1, sp);
+                        colonies.putInStorageForTest(level, id, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BREAD, 20));
+                        colonies.putInStorageForTest(level, id, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.LEATHER, 6));
+                        colonies.putInStorageForTest(level, id, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_INGOT, 4));
+                        sp.getInventory().add(new net.minecraft.world.item.ItemStack(io.github.iixtapout.rebuildrome.core.RRRegistries.DENARIUS.get(), 12));
+                        BlockPos board = ground.offset(0, 0, -3);
+                        menuBoard = board;
+                        level.setBlockAndUpdate(board, io.github.iixtapout.rebuildrome.core.RRRegistries.RECRUITMENT_BOARD.get().defaultBlockState()
+                                .setValue(io.github.iixtapout.rebuildrome.military.recruit.RecruitmentBoardBlock.FACING, net.minecraft.core.Direction.SOUTH));
+                        io.github.iixtapout.rebuildrome.military.recruit.RecruitmentService.open(sp, board);
+                    });
+                }
+                if (ticks == 120) {
+                    Screenshot.grab(mc.gameDirectory, "autotest_menu.png", mc.getMainRenderTarget(), msg -> RebuildRome.LOGGER.info("[Autotest] {}", msg.getString()));
+                }
+                if (ticks == 140) {
+                    mc.setScreen(null);
+                    server.execute(() -> {
+                        var sp = server.getPlayerList().getPlayers().get(0);
+                        BlockPos b = menuBoard;
+                        // stand 3 blocks south of the board, eye height, looking north at its front
+                        sp.teleportTo(sp.serverLevel(), b.getX() + 0.5, b.getY(), b.getZ() + 3.5, 180f, 12f);
+                    });
+                }
+                if (ticks == 220) {
+                    Screenshot.grab(mc.gameDirectory, "autotest_board.png", mc.getMainRenderTarget(), msg -> RebuildRome.LOGGER.info("[Autotest] {}", msg.getString()));
+                }
+                if (ticks == 240) finish(mc);
             }
             case FOUNDING -> {
                 if (ticks != 1) return;

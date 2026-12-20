@@ -1,8 +1,11 @@
 # Übergabe
 
-**Stand:** 2026-12-20 (abends) · zuletzt bearbeitet von: Claude (Opus 5.5)
+**Stand:** 2026-12-20 (21:30) · zuletzt bearbeitet von: Claude (Opus 5.5)
 
 ## Zuletzt erledigt
+- M4 Teil 1: Stadtstufen (JSON-Leiter, Auswertung alle 10 s, Aufstiegs-Titel), Denar, Rekrutierungstafel + Menü
+  (Rom-Optik, Einheiten mit Helm/Waffe, Kosten grün/rot, gesperrte Knöpfe nennen die Bedingung), Bezahlung aus dem
+  MineColonies-Lager + Inventar, Recruits-`hire()` macht den Soldaten zum eigenen, Armeelimit je Stufe. Version 0.2.0.
 - M0: Recherche, ADRs, Doku, Gradle-Gerüst, Kulturen, TerrainFitter.
 - Probespiel-Vorbereitung: Client-Autotest mit echten Screenshots (fand Erdwand an der Agora und schwebendes Laub → behoben:
   Stützmauern, Landmarken auf Agora-Höhe, Laub-Aufräumen), Vanilla-Dörfer aus, `.mrpack`-Builder, Anleitung.
@@ -23,9 +26,14 @@
    Recruits ohne Besitzer: Follow-State 2 + HoldPos (per GameTest ermittelt, Recruits nicht dekompiliert – ARR).
 4. ✅ Vanilla-Dörfer/Außenposten abgeschaltet.
 5. ✅ Mindestabstand KI-Siedlung ↔ Spieler-Kolonie (`settlements.minColonyDistance`, Standard 300).
-6. Danach **M4: Stadtstufen & Armee-Brücke** (siehe ROADMAP).
+6. 🟡 **M4: Stadtstufen & Armee-Brücke** – Teil 1 fertig (siehe oben). Rest von M4:
+   - Stadtstufen-Belohnungen über das Armeelimit hinaus (z. B. Handelsrouten-Slots, Diplomatie-Aktionen – mit M6).
+   - Armee-Übersicht (wer lebt, wo steht er) im Tafel-Menü; Sammelbefehl „Legion antreten“.
+   - Prüfen, ob Recruits' Sold/Upkeep mit unserem Bezahlsystem zusammenpasst (ggf. Upkeep auf Lager umstellen).
+7. Danach **M5: Wachstum & Roma-Stil** (siehe ROADMAP).
 
 ## Was Finn sich ansehen soll (nur Optik/Spielen)
+- Rekrutierungsmenü (`Screenshot-Rekrutierung.png` im Chat) und Tafel in der Welt → Feedback _offen_
 - ✅ Byzantine-Galerie: gefällt Finn (20.12.2026).
 - ✅ Ancient Athens für die Griechen: gefällt Finn.
 - ✅ Erstes griechisches Dorf: Größe passt für ein Dorf (Finn, 20.12.).

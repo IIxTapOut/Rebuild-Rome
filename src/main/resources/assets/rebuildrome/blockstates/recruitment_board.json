@@ -1,0 +1,6 @@
+{ "variants": {
+  "facing=north": { "model": "rebuildrome:block/recruitment_board" },
+  "facing=east":  { "model": "rebuildrome:block/recruitment_board", "y": 90 },
+  "facing=south": { "model": "rebuildrome:block/recruitment_board", "y": 180 },
+  "facing=west":  { "model": "rebuildrome:block/recruitment_board", "y": 270 }
+} }

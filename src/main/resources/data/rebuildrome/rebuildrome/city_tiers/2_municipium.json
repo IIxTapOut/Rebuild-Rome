@@ -1,0 +1,8 @@
+{
+  "id": "municipium",
+  "order": 2,
+  "min_citizens": 18,
+  "min_town_hall": 3,
+  "min_buildings": 12,
+  "army_limit": 14
+}
