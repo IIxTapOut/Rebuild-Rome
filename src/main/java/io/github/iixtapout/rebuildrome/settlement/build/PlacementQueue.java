@@ -38,6 +38,8 @@ public final class PlacementQueue {
     private record Entry(ServerLevel level, Job job, Ticket ticket) {}
 
     private static final Deque<Entry> QUEUE = new ArrayDeque<>();
+    /** Small jobs the player is waiting for (terrain pass after own buildings): run every tick before the rest. */
+    private static final Deque<Entry> URGENT = new ArrayDeque<>();
     static final int MAX_ACTIVE = 4;
 
     private PlacementQueue() {}
@@ -48,31 +50,50 @@ public final class PlacementQueue {
         return t;
     }
 
-    public static int pending() { return QUEUE.size(); }
+    /** Like {@link #submit} but ahead of all normal jobs (for small jobs the player waits for). */
+    public static Ticket submitUrgent(ServerLevel level, Job job) {
+        Ticket t = new Ticket();
+        URGENT.addLast(new Entry(level, job, t));
+        return t;
+    }
+
+    public static int pending() { return QUEUE.size() + URGENT.size(); }
 
     public static void onServerTick(ServerTickEvent.Post event) {
-        if (QUEUE.isEmpty()) return;
-        int active = Math.min(MAX_ACTIVE, QUEUE.size());
-        int slice = Math.max(64, RRConfig.BLOCKS_PER_TICK.get() / active);
-        var it = QUEUE.iterator();
-        for (int n = 0; n < active && it.hasNext(); n++) {
-            Entry e = it.next();
-            boolean finished;
-            try {
-                finished = e.job().step(e.level(), slice);
-            } catch (RuntimeException ex) {
-                RebuildRome.LOGGER.error("Placement job failed: {}", e.job().describe(), ex);
-                finished = true;
-            }
-            if (finished) {
-                it.remove();
-                e.ticket().done = true;
-            }
+        int budget = RRConfig.BLOCKS_PER_TICK.get();
+        // urgent jobs first, one at a time with up to half the budget
+        if (!URGENT.isEmpty()) {
+            Entry e = URGENT.peekFirst();
+            if (run(e, Math.max(64, budget / 2))) URGENT.removeFirst();
+            budget -= budget / 2;
         }
+        if (QUEUE.isEmpty()) return;
+        // real round-robin: the first MAX_ACTIVE jobs work this tick, unfinished ones move to the back
+        int active = Math.min(MAX_ACTIVE, QUEUE.size());
+        int slice = Math.max(64, budget / active);
+        java.util.List<Entry> again = new java.util.ArrayList<>(active);
+        for (int n = 0; n < active; n++) {
+            Entry e = QUEUE.pollFirst();
+            if (!run(e, slice)) again.add(e);
+        }
+        QUEUE.addAll(again);
+    }
+
+    private static boolean run(Entry e, int slice) {
+        boolean finished;
+        try {
+            finished = e.job().step(e.level(), slice);
+        } catch (RuntimeException ex) {
+            RebuildRome.LOGGER.error("Placement job failed: {}", e.job().describe(), ex);
+            finished = true;
+        }
+        if (finished) e.ticket().done = true;
+        return finished;
     }
 
     public static void onServerStopped(ServerStoppedEvent event) {
         QUEUE.clear();
+        URGENT.clear();
     }
 
     // ---------------------------------------------------------------- standard jobs

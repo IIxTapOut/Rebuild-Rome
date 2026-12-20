@@ -80,5 +80,14 @@
   "rebuildrome.legion.far": "(außer Reichweite)",
   "rebuildrome.legion.distance": "%s m",
   "rebuildrome.legion.more": "… und %s weitere",
-  "rebuildrome.annona.hungry": "Annona: Im Lager ist kein Essen mehr für deine Legion!"
+  "rebuildrome.annona.hungry": "Annona: Im Lager ist kein Essen mehr für deine Legion!",
+  "rebuildrome.settlement.grew": "Kunde aus der Ferne: %s (%s) ist zu einem %s gewachsen.",
+  "rebuildrome.settlement_tier.1": "Dorf",
+  "rebuildrome.settlement_tier.2": "Marktflecken",
+  "rebuildrome.settlement_tier.3": "Kleinstadt",
+  "rebuildrome.settlement_tier.4": "Stadt",
+  "rebuildrome.settlement_tier.5": "Großstadt",
+  "rebuildrome.command.grow_none": "Keine Siedlung in der Nähe (300 Blöcke).",
+  "rebuildrome.command.grow_max": "%s ist schon eine Großstadt.",
+  "rebuildrome.command.grow_started": "%s wächst auf Stufe %s – %s neue Gebäude werden errichtet …"
 }

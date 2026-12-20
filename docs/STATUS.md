@@ -1,12 +1,12 @@
 # Entwicklungsstand
 
-**Letzte Aktualisierung:** 2026-12-20 · **Meilenstein:** M4 (Stadtstufen & Armee-Brücke) Teil 1 ✅ – Probespiel durch Finn offen · **Mod-Version:** 0.2.1
+**Letzte Aktualisierung:** 2026-12-20 · **Meilenstein:** M5 (Wachstum & Roma-Stil) Teil 1 ✅ Wachstum – Probespiel durch Finn offen · **Mod-Version:** 0.3.0
 
 ## Kurzfassung
 Alle drei riskanten Integrationspunkte sind **im echten Spiel (kopfloser Testserver) bewiesen**:
 KI-Fraktionen in Recruits ohne Spieler-Anführer inkl. Krieg/Bündnis, Terrain-Anpassung in der Welt,
 Byzantine-Baupläne per Code platzieren (ohne Kolonie, auch gedreht, ohne Schweben).
-**21 GameTests + 29 Unit-Tests grün; echter Client-Autotest mit Screenshots grün.** Griechische Dörfer entstehen beim Erkunden (biomabhängig), mit Namen, Recruits-Fraktion und Garnison (Torwachen, Wachen auf der Agora, Patrouillen, Reiter zu Pferd); alles wird gespeichert. Nature's Spirit + Tectonic (eigenes Profil) laufen konfliktfrei mit. Bau-Warteschlange (über Ticks verteilt) und Terrain-Pass für die Spieler-Stadt fertig. Bild-Renderer für Szenen und Baupläne vorhanden. **M4:** Spieler-Kolonien steigen in Stadtstufen auf (Vicus → Caput Imperii, aus JSON), Denar als Währung, Rekrutierungstafel mit eigenem Menü: Einheiten je Stufe/Kaserne, Kosten aus Lager + Inventar, Armeelimit.
+**22 GameTests + 34 Unit-Tests grün; echter Client-Autotest mit Screenshots grün.** Griechische Dörfer entstehen beim Erkunden (biomabhängig), mit Namen, Recruits-Fraktion und Garnison (Torwachen, Wachen auf der Agora, Patrouillen, Reiter zu Pferd); alles wird gespeichert. Nature's Spirit + Tectonic (eigenes Profil) laufen konfliktfrei mit. Bau-Warteschlange (über Ticks verteilt) und Terrain-Pass für die Spieler-Stadt fertig. Bild-Renderer für Szenen und Baupläne vorhanden. **M4:** Spieler-Kolonien steigen in Stadtstufen auf (Vicus → Caput Imperii, aus JSON), Denar als Währung, Rekrutierungstafel mit eigenem Menü: Einheiten je Stufe/Kaserne, Kosten aus Lager + Inventar, Armeelimit.
 Rahmen: Einzelspieler, Römer/Griechen/Barbaren, Griechen zuerst, Mythologie später, Byzantine als Römer-Stil,
 KI-gegen-KI-Kriege als Hintergrundsimulation (ADR-0005).
 
@@ -26,6 +26,7 @@ KI-gegen-KI-Kriege als Hintergrundsimulation (ADR-0005).
 | Recruits-Brücke | `integration/recruits` | ✅ KI-Fraktion anlegen, Diplomatie, Entity zuordnen | GameTests `recruits_ai_factions`, `recruits_enemy_soldiers_fight`, `recruits_allied_soldiers_stay_peaceful` |
 | Stadtstufen | `empire/CityTier*`, `EmpireState`, `city_tiers/*.json` | ✅ Aufstieg mit Titel/Chat/Sound | Unit `CityTiersTest`; GameTest (echte Kolonie = Vicus) |
 | Denar (Währung) | `core/RRRegistries` | ✅ Item + Textur + Rezept (vorläufig: Eisenbarren + Goldnugget → 4) | – |
+| Wachstum KI-Siedlungen (Ringe, Wohlstand, Ausbau, Garnison-Nachschub) | `settlement/sim/SettlementGrowth`, `settlement/SettlementGrowthService`, `SettlementBuilder.expand` | ✅ | Unit `SettlementGrowthTest`, `GridPlannerTest.settlementsGrowOutwardsTierByTier`; GameTest `settlement_grows_and_builds`; Client-Autotest `-Pscene=growth` (vorher/nachher) |
 | Legion: Übersicht + Befehle (Antreten/Folgen/Stillgestanden) | `RecruitmentService.armyCommand`, Reiter „Legion“ im Menü | ✅ | GameTest (Antreten erreicht Soldat, Übersicht); Client-Autotest Bild `autotest_legion.png` |
 | Annona (Rationen aus dem Lager) | `military/recruit/Annona` | ✅ alle 5 min (`army.rationIntervalMinutes`) | GameTest: Soldat 0 → 2 Brot, Lager −2 |
 | Anwerbung (Rekrutierungstafel + Menü) | `military/recruit/`, `client/RecruitmentScreen` | ✅ | Unit `RecruitmentRulesTest`; GameTest `recruitment_board_recruits_and_pays` (echte Kolonie mit Rathaus/Kaserne/Lager); Client-Autotest `-Pscene=recruit` (Menü-Screenshot) |
@@ -59,7 +60,8 @@ Legende: ✅ fertig · 🟡 begonnen · ⬜ offen · 🔴 kaputt
 - Siedlungen entstehen zur Laufzeit, sobald man ~150 Blöcke herankommt → Bau kann man in der Ferne „wachsen“ sehen.
   Später: Kern schon bei der Chunk-Generierung (eigene Struktur).
 - Garnison: Ortseingänge haben noch kein sichtbares Tor/Wegzeichen (Idee: kleine Torpfosten mit Laternen/Bannern).
-- Gefallene Soldaten von KI-Siedlungen werden noch nicht ersetzt (kommt mit Wachstum in M5).
+- Gefallene Garnisonssoldaten werden beim nächsten Wachstum ersetzt (noch kein regelmäßiger Nachschub ohne Wachstum).
+- Wachstum baut neue Parzellen; bestehende Gebäude werden noch nicht auf höhere Ausbaustufen umgebaut.
 - Rekrutierungstafel: Stadtstufe zählt aktuell Bürger, Rathaus-Stufe, Gebäudezahl, Kaserne – Provinzen/Forschung noch nicht.
 - Denar-Rezept ist vorläufig, bis Handel/Tribut (M6) Denare liefern.
 - Recruits-Sold (`RecruitsPayment`) ist standardmäßig aus; Recruits-Upkeep-Kisten funktionieren nicht mit dem

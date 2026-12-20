@@ -33,7 +33,8 @@ public final class RRCommands {
                                         .executes(c -> found(c, 1))
                                         .then(Commands.argument("tier", IntegerArgumentType.integer(1, 5))
                                                 .executes(c -> found(c, IntegerArgumentType.getInteger(c, "tier"))))))
-                        .then(Commands.literal("list").executes(RRCommands::list))));
+                        .then(Commands.literal("list").executes(RRCommands::list))
+                        .then(Commands.literal("grow").executes(RRCommands::grow))));
     }
 
     private static int found(CommandContext<CommandSourceStack> ctx, int tier) {
@@ -61,5 +62,25 @@ public final class RRCommands {
                     + s.center().toShortString()), false);
         }
         return all.size();
+    }
+
+    /** Lets the nearest settlement (within 300 blocks) grow one tier right now – for testing and the playtest. */
+    private static int grow(com.mojang.brigadier.context.CommandContext<net.minecraft.commands.CommandSourceStack> ctx) {
+        var level = ctx.getSource().getLevel();
+        var pos = net.minecraft.core.BlockPos.containing(ctx.getSource().getPosition());
+        var manager = io.github.iixtapout.rebuildrome.settlement.sim.SettlementManager.get(level);
+        var s = manager.nearest(pos, 300);
+        if (s.isEmpty()) {
+            ctx.getSource().sendFailure(Component.translatable("rebuildrome.command.grow_none"));
+            return 0;
+        }
+        if (s.get().tier() >= io.github.iixtapout.rebuildrome.settlement.sim.SettlementGrowth.MAX_TIER) {
+            ctx.getSource().sendFailure(Component.translatable("rebuildrome.command.grow_max", s.get().name()));
+            return 0;
+        }
+        var exp = io.github.iixtapout.rebuildrome.settlement.SettlementGrowthService.growNow(level, s.get());
+        int n = exp.map(e -> e.plots().size()).orElse(0);
+        ctx.getSource().sendSuccess(() -> Component.translatable("rebuildrome.command.grow_started", s.get().name(), s.get().tier(), n), true);
+        return 1;
     }
 }

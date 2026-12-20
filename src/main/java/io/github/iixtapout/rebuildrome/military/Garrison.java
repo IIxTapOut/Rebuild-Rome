@@ -46,6 +46,31 @@ public final class Garrison {
      */
     public static List<Soldier> deploy(ServerLevel level, BlockPos origin, GuardPlan guards, CultureDefinition culture,
                                        int tier, String factionId, long seed) {
+        return deploy(level, origin, guards, culture, tier, factionId, seed, null, 0, 0);
+    }
+
+    /** Marks garrison soldiers with their settlement (for counting and reinforcement). */
+    public static final String GARRISON_KEY = "rebuildrome_garrison";
+
+    /** Living garrison of a settlement: {foot soldiers, riders}. */
+    public static int[] count(ServerLevel level, BlockPos center, java.util.UUID settlement) {
+        int[] n = new int[2];
+        var box = new net.minecraft.world.phys.AABB(center).inflate(100, 64, 100);
+        for (Mob m : level.getEntitiesOfClass(Mob.class, box, m -> m.isAlive() && m.getPersistentData().contains(GARRISON_KEY))) {
+            var t = m.getPersistentData().getCompound(GARRISON_KEY);
+            if (!t.getString("s").equals(settlement.toString())) continue;
+            n[t.getString("role").equals("cavalry") ? 1 : 0]++;
+        }
+        return n;
+    }
+
+    /**
+     * Like {@link #deploy(ServerLevel, BlockPos, GuardPlan, CultureDefinition, int, String, long)} but only fills the duty
+     * slots beyond the {@code haveFoot}/{@code haveRiders} soldiers still alive (reinforcement after growth or losses).
+     */
+    public static List<Soldier> deploy(ServerLevel level, BlockPos origin, GuardPlan guards, CultureDefinition culture,
+                                       int tier, String factionId, long seed, java.util.UUID settlement,
+                                       int haveFoot, int haveRiders) {
         List<CultureDefinition.UnitRole> roles = culture.unitRoles().stream().filter(r -> r.minTier() <= tier).toList();
         List<CultureDefinition.UnitRole> foot = roles.stream().filter(r -> !r.role().equals("cavalry")).toList();
         List<CultureDefinition.UnitRole> cavalry = roles.stream().filter(r -> r.role().equals("cavalry")).toList();
@@ -75,9 +100,12 @@ public final class Garrison {
                 at = world.apply(guards.plazaPosts().get(postSlot++ % guards.plazaPosts().size()));
                 duty = "plaza_post";
             }
+            int round = duty.equals("plaza_round") ? (roundSlot++) * 3 : 0;
+            if (i < haveFoot) continue; // slot still manned
             Mob mob = spawnUnit(level, role, at, factionId);
             if (mob == null) continue;
-            if (duty.equals("plaza_round")) Duty.patrol(mob, plazaRound, (roundSlot++) * 3);
+            tag(mob, settlement, role);
+            if (duty.equals("plaza_round")) Duty.patrol(mob, plazaRound, round);
             else Duty.guard(mob, at);
             out.add(new Soldier(mob, role.id(), duty));
         }
@@ -86,14 +114,24 @@ public final class Garrison {
                 CultureDefinition.UnitRole role = cavalry.get(i % cavalry.size());
                 int start = (i * streetRound.size()) / Math.max(1, riders(tier));
                 BlockPos at = streetRound.get(start);
+                if (i < haveRiders) continue;
                 Mob mob = spawnUnit(level, role, at, factionId);
                 if (mob == null) continue;
+                tag(mob, settlement, role);
                 spawnHorse(level, at.offset(1, 0, 0), rnd);
                 Duty.patrol(mob, streetRound, start);
                 out.add(new Soldier(mob, role.id(), "street_patrol"));
             }
         }
         return out;
+    }
+
+    private static void tag(Mob mob, java.util.UUID settlement, CultureDefinition.UnitRole role) {
+        if (settlement == null) return;
+        var t = new net.minecraft.nbt.CompoundTag();
+        t.putString("s", settlement.toString());
+        t.putString("role", role.role());
+        mob.getPersistentData().put(GARRISON_KEY, t);
     }
 
     private static Mob spawnUnit(ServerLevel level, CultureDefinition.UnitRole role, BlockPos at, String factionId) {

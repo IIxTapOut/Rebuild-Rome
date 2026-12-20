@@ -47,10 +47,14 @@ public final class SettlementService {
         String faction = Integrations.factions().createAiFaction(name, cultureId).orElse(null);
         SettlementState s = new SettlementState(UUID.randomUUID(), cultureId, name, center, built.get().origin(), tier,
                 faction, level.getGameTime());
+        var plan = built.get().plan();
+        s.setRoads(plan.width(), plan.depth(), plan.roads());
+        s.setLastGrowthTick(level.getGameTime());
+        int[] ring = plan.ringTiers();
         for (SettlementPlan.Plot p : built.get().plan().plots()) {
-            boolean exists = p.spec().minTier() <= tier;
+            boolean exists = SettlementPlan.requiredTier(p, ring[p.index()]) <= tier;
             s.plots().add(new SettlementState.PlotState(p.footprint(), p.spec().id(), p.rotationQuarterTurns(),
-                    exists ? Math.max(1, tier) : 0, p.landmark()));
+                    exists ? Math.max(1, tier) : 0, p.landmark(), ring[p.index()]));
         }
         state[0] = s;
         manager.add(s);
@@ -62,7 +66,7 @@ public final class SettlementService {
                                    SettlementState state, long seed) {
         if (state == null) return;
         var guards = io.github.iixtapout.rebuildrome.military.GuardPlan.of(built.plan());
-        var soldiers = Garrison.deploy(level, built.origin(), guards, culture, state.tier(), state.factionId(), seed);
+        var soldiers = Garrison.deploy(level, built.origin(), guards, culture, state.tier(), state.factionId(), seed, state.id(), 0, 0);
         RebuildRome.LOGGER.info("Garrison of {}: {} soldiers, {} gates guarded", state.name(), soldiers.size(), guards.gates().size());
         level.players().forEach(p -> {
             if (p.blockPosition().distSqr(state.center()) < 300 * 300) {

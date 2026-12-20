@@ -2,6 +2,16 @@
 
 Neueste Einträge oben. Format: `## JJJJ-MM-TT – Kurztitel` + Stichpunkte.
 
+## 2026-12-20 – 0.3.0: M5 Teil 1 – KI-Siedlungen wachsen
+- Wohlstand pro Ingame-Tag (`SettlementGrowth`, Stufe 1→5 in 2/4/7/11 Tagen bei Geschwindigkeit 1), auch im Hintergrund.
+- Masterplan-Ringe: Kern um die Agora ab Stufe 1, äußere Ringe ab Stufe 2–5 (Gebäude und Füller getrennt verteilt).
+- `SettlementBuilder.expand`: baut freigeschaltete Parzellen, schützt Bestand + Agora, gleicht Straßen neu an
+  (Straßennetz wird gespeichert). Garnison wird nach dem Ausbau aufgefüllt (Garnison-Markierung je Siedlung).
+- Griechen: neue Gebäude für höhere Stufen (Taverne, Landgut, Schule, Hospital, Friedhof, Universität).
+- `PlacementQueue`: echte Rundlauf-Verteilung + Vorrang-Warteschlange (Terrain-Pass nach Spieler-Bauten).
+- Befehl `/rebuildrome settlement grow`; Meldung „Kunde aus der Ferne …“ an Spieler in der Nähe.
+- GameTest `settlement_grows_and_builds`; Client-Autotest `-Pscene=growth` (vorher/nachher).
+
 ## 2026-12-20 – 0.2.1: Legion-Reiter und Annona
 - Menü hat zwei Reiter: „Anwerben“ und „Legion“ (Soldaten mit Lebensbalken, Entfernung, mitgeführtem Essen; Essen im Lager).
 - Legion-Befehle: Antreten (Reihen zu fünf vor der Tafel), Mir folgen (Recruits-Folgemodus), Stillgestanden.

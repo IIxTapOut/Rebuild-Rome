@@ -17,8 +17,8 @@ import java.util.UUID;
  */
 public final class SettlementState {
 
-    /** A reserved plot of the masterplan. builtLevel 0 = not built yet. */
-    public record PlotState(Rect footprint, String blueprintId, int rotation, int builtLevel, boolean landmark) {
+    /** A reserved plot of the masterplan. builtLevel 0 = not built yet; ring = growth tier of its position. */
+    public record PlotState(Rect footprint, String blueprintId, int rotation, int builtLevel, boolean landmark, int ring) {
         CompoundTag save() {
             CompoundTag t = new CompoundTag();
             t.putIntArray("r", new int[]{footprint.minX(), footprint.minZ(), footprint.maxX(), footprint.maxZ()});
@@ -26,12 +26,14 @@ public final class SettlementState {
             t.putInt("rot", rotation);
             t.putInt("lvl", builtLevel);
             t.putBoolean("lm", landmark);
+            t.putInt("ring", ring);
             return t;
         }
 
         static PlotState load(CompoundTag t) {
             int[] r = t.getIntArray("r");
-            return new PlotState(new Rect(r[0], r[1], r[2], r[3]), t.getString("bp"), t.getInt("rot"), t.getInt("lvl"), t.getBoolean("lm"));
+            return new PlotState(new Rect(r[0], r[1], r[2], r[3]), t.getString("bp"), t.getInt("rot"), t.getInt("lvl"), t.getBoolean("lm"),
+                    t.contains("ring") ? t.getInt("ring") : 1);
         }
     }
 
@@ -47,6 +49,13 @@ public final class SettlementState {
     private String factionId;
     private final long foundedGameTime;
     private final List<PlotState> plots = new ArrayList<>();
+    /** Growth: prosperity towards the next tier, last time growth was evaluated, tier the buildings are built for. */
+    private double prosperity;
+    private long lastGrowthTick = -1;
+    private int builtTier;
+    /** Street mask of the masterplan (grid w × d), needed to re-level streets after an expansion; null for old saves. */
+    private int gridWidth, gridDepth;
+    private java.util.BitSet roads;
 
     public SettlementState(UUID id, String culture, String name, BlockPos center, BlockPos planOrigin, int tier,
                            String factionId, long foundedGameTime) {
@@ -58,6 +67,7 @@ public final class SettlementState {
         this.tier = tier;
         this.factionId = factionId;
         this.foundedGameTime = foundedGameTime;
+        this.builtTier = tier;
     }
 
     public UUID id() { return id; }
@@ -71,6 +81,28 @@ public final class SettlementState {
     public void setFactionId(String factionId) { this.factionId = factionId; }
     public long foundedGameTime() { return foundedGameTime; }
     public List<PlotState> plots() { return plots; }
+    public double prosperity() { return prosperity; }
+    public void setProsperity(double p) { this.prosperity = p; }
+    public long lastGrowthTick() { return lastGrowthTick; }
+    public void setLastGrowthTick(long t) { this.lastGrowthTick = t; }
+    public int builtTier() { return builtTier; }
+    public void setBuiltTier(int t) { this.builtTier = t; }
+    public int gridWidth() { return gridWidth; }
+    public int gridDepth() { return gridDepth; }
+    public java.util.BitSet roads() { return roads; }
+
+    public void setRoads(int width, int depth, boolean[] mask) {
+        gridWidth = width;
+        gridDepth = depth;
+        roads = new java.util.BitSet(mask.length);
+        for (int i = 0; i < mask.length; i++) if (mask[i]) roads.set(i);
+    }
+
+    public boolean[] roadMask() {
+        boolean[] m = new boolean[gridWidth * gridDepth];
+        if (roads != null) for (int i = roads.nextSetBit(0); i >= 0; i = roads.nextSetBit(i + 1)) m[i] = true;
+        return m;
+    }
 
     public CompoundTag save() {
         CompoundTag t = new CompoundTag();
@@ -86,6 +118,14 @@ public final class SettlementState {
         ListTag list = new ListTag();
         for (PlotState p : plots) list.add(p.save());
         t.put("plots", list);
+        t.putDouble("prosperity", prosperity);
+        t.putLong("lastGrowth", lastGrowthTick);
+        t.putInt("builtTier", builtTier);
+        if (roads != null) {
+            t.putInt("gw", gridWidth);
+            t.putInt("gd", gridDepth);
+            t.putLongArray("roads", roads.toLongArray());
+        }
         return t;
     }
 
@@ -95,6 +135,14 @@ public final class SettlementState {
                 t.getInt("tier"), t.contains("faction") ? t.getString("faction") : null, t.getLong("founded"));
         ListTag list = t.getList("plots", Tag.TAG_COMPOUND);
         for (int i = 0; i < list.size(); i++) s.plots.add(PlotState.load(list.getCompound(i)));
+        s.prosperity = t.getDouble("prosperity");
+        s.lastGrowthTick = t.contains("lastGrowth") ? t.getLong("lastGrowth") : -1;
+        s.builtTier = t.contains("builtTier") ? t.getInt("builtTier") : s.tier;
+        if (t.contains("roads")) {
+            s.gridWidth = t.getInt("gw");
+            s.gridDepth = t.getInt("gd");
+            s.roads = java.util.BitSet.valueOf(t.getLongArray("roads"));
+        }
         return s;
     }
 }

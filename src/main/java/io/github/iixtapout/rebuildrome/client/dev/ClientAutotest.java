@@ -42,7 +42,13 @@ public final class ClientAutotest {
     /** {dx, dz, height above the higher of terrain/centre, look-at height offset} – yaw/pitch are computed to face the centre. */
     private static final List<int[]> VIEWS = new ArrayList<>();
 
-    private enum State { WAIT_TITLE, LOADING, FOUNDING, BUILDING, VIEW_MOVE, VIEW_WAIT, MENU, DONE }
+    private enum State { WAIT_TITLE, LOADING, FOUNDING, BUILDING, VIEW_MOVE, VIEW_WAIT, MENU, GROWING, DONE }
+
+    private static boolean growthScene() {
+        return System.getProperty("rebuildrome.autotest.scene", "settlement").equals("growth");
+    }
+
+    private static int growSteps;
 
     private ClientAutotest() {}
 
@@ -93,6 +99,21 @@ public final class ClientAutotest {
                 if (ticks > 200) {
                     state = System.getProperty("rebuildrome.autotest.scene", "settlement").equals("recruit") ? State.MENU : State.FOUNDING;
                     ticks = 0;
+                }
+            }
+            case GROWING -> {
+                // let the settlement grow two tiers (one at a time), then shoot the same view again
+                if (ticks == 1) {
+                    server.execute(() -> {
+                        ServerLevel level = server.overworld();
+                        io.github.iixtapout.rebuildrome.settlement.sim.SettlementManager.get(level).nearest(center, 50)
+                                .ifPresent(s -> io.github.iixtapout.rebuildrome.settlement.SettlementGrowthService.growNow(level, s));
+                    });
+                }
+                if (ticks > 200 && PlacementQueue.pending() == 0) {
+                    growSteps++;
+                    ticks = 0;
+                    if (growSteps >= 3) { viewIndex = 0; state = State.VIEW_MOVE; }
                 }
             }
             case MENU -> {
@@ -168,7 +189,7 @@ public final class ClientAutotest {
                             // make sure the whole site is generated before planning
                             for (int cx = (x - 80) >> 4; cx <= (x + 80) >> 4; cx++)
                                 for (int cz = (z - 80) >> 4; cz <= (z + 80) >> 4; cz++) level.getChunk(cx, cz);
-                            if (SettlementService.found(level, c, culture, tier, 4242L + r * 31 + a, 8).isPresent()) center = c;
+                            if (SettlementService.found(level, c, culture, tier, 4242L + r * 31 + a, 5).isPresent()) center = c;
                         }
                     }
                     RebuildRome.LOGGER.info("[Autotest] settlement centre: {}", center);
@@ -188,6 +209,8 @@ public final class ClientAutotest {
                 if (ticks > 60 && PlacementQueue.pending() == 0) { state = State.VIEW_MOVE; ticks = 0; }
             }
             case VIEW_MOVE -> {
+                if (growthScene() && viewIndex == 1 && growSteps < 3) { state = State.GROWING; ticks = 0; return; }
+                if (growthScene() && viewIndex >= 1 && growSteps >= 3) { finish(mc); return; }
                 if (viewIndex >= VIEWS.size()) { finish(mc); return; }
                 int[] v = VIEWS.get(viewIndex);
                 ServerLevel lvl = server.overworld();
@@ -219,9 +242,10 @@ public final class ClientAutotest {
                 ticks = 0;
             }
             case VIEW_WAIT -> {
-                boolean ready = mc.levelRenderer.hasRenderedAllSections() && ticks > 100;
+                boolean ready = mc.levelRenderer.hasRenderedAllSections() && ticks > (growthScene() ? 400 : 100);
                 if (ready || ticks > 900) {
-                    String name = "autotest_" + viewIndex + ".png";
+                    String name = growthScene() ? "autotest_growth_" + (growSteps >= 3 ? "after" : "before") + ".png"
+                            : "autotest_" + viewIndex + ".png";
                     Screenshot.grab(mc.gameDirectory, name, mc.getMainRenderTarget(), msg -> RebuildRome.LOGGER.info("[Autotest] {}", msg.getString()));
                     viewIndex++;
                     state = State.VIEW_MOVE;

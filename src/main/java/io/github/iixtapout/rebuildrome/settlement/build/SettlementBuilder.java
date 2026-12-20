@@ -123,6 +123,85 @@ public final class SettlementBuilder {
         return Optional.of(self[0]);
     }
 
+    // ------------------------------------------------------------------ growth
+
+    /**
+     * Builds the plots a settlement has unlocked by growing (spec min tier ≤ current tier, not built yet), then
+     * re-levels and re-paves the streets. Finished buildings and the plaza are protected from the new earthworks.
+     *
+     * @return the plots that will be built and the construction ticket; empty if there is nothing to do
+     */
+    public static Optional<Expansion> expand(ServerLevel level, io.github.iixtapout.rebuildrome.settlement.sim.SettlementState state,
+                                       java.util.function.Consumer<ServerLevel> onComplete) {
+        BlueprintPool pool = BlueprintPoolRegistry.INSTANCE.get(state.culture()).orElse(null);
+        if (pool == null) return Optional.empty();
+        BlockState wall = io.github.iixtapout.rebuildrome.culture.CultureRegistry.INSTANCE
+                .get(ResourceLocation.fromNamespaceAndPath(RebuildRome.MOD_ID, state.culture()))
+                .flatMap(c -> BuiltInRegistries.BLOCK.getOptional(c.foundationBlock()))
+                .map(Block::defaultBlockState).orElse(Blocks.STONE_BRICKS.defaultBlockState());
+        Map<String, Blueprint> cache = new HashMap<>();
+        Map<String, BlueprintPool.Entry> entries = new HashMap<>();
+        Map<String, PlotSpec> specById = new HashMap<>();
+        for (var list : List.of(pool.landmarks(), pool.buildings(), pool.fillers()))
+            for (PlotSpec sp : specs(pool, list, cache, entries)) specById.put(sp.id(), sp);
+
+        GridPlanner.Params params = GridPlanner.Params.DEFAULT;
+        int half = params.radius() + MARGIN;
+        BlockPos origin = state.planOrigin();
+        BlockPos center = state.center();
+        int minY = Math.max(level.getMinBuildHeight(), center.getY() - 48);
+        int top = center.getY() + 48;
+        BlockPos base = new BlockPos(origin.getX(), 0, origin.getZ());
+        int hp = params.plazaSize() / 2;
+        Rect plaza = new Rect(half - hp, half - hp, half + hp, half + hp);
+
+        List<Rect> protectedRects = Collections.synchronizedList(new ArrayList<>());
+        protectedRects.add(plaza);
+        List<SettlementPlan.Plot> all = new ArrayList<>();
+        List<SettlementPlan.Plot> todo = new ArrayList<>();
+        for (int i = 0; i < state.plots().size(); i++) {
+            var ps = state.plots().get(i);
+            PlotSpec spec = specById.get(ps.blueprintId());
+            if (spec == null) continue;
+            var plot = new SettlementPlan.Plot(i, ps.footprint(), spec, ps.rotation(), ps.landmark());
+            all.add(plot);
+            if (ps.builtLevel() > 0) protectedRects.add(ps.footprint());
+            else if (SettlementPlan.requiredTier(plot, ps.ring()) <= state.tier()) todo.add(plot);
+        }
+        if (todo.isEmpty()) return Optional.empty();
+
+        List<PlacementQueue.Job> jobs = new ArrayList<>();
+        List<Placed> placed = Collections.synchronizedList(new ArrayList<>());
+        List<Integer> indices = new ArrayList<>();
+        for (SettlementPlan.Plot plot : todo) {
+            BlueprintPool.Entry entry = entries.get(plot.spec().id());
+            int[] lvl = new int[1];
+            if (blueprintFor(plot, entry, pool, state.tier(), cache, lvl) == null) continue;
+            indices.add(plot.index());
+            var old = state.plots().get(plot.index());
+            state.plots().set(plot.index(), new io.github.iixtapout.rebuildrome.settlement.sim.SettlementState.PlotState(
+                    old.footprint(), old.blueprintId(), old.rotation(), lvl[0], old.landmark(), old.ring()));
+            jobs.add(PlacementQueue.lazy("growth plot " + plot.index(), () -> {
+                PlacementQueue.Job j = plotJob(level, base, plot, entry, pool, state.tier(), minY, top, cache, placed,
+                        protectedRects, Integer.MIN_VALUE, wall);
+                protectedRects.add(plot.footprint());
+                return j;
+            }));
+        }
+        if (state.roads() != null) {
+            SettlementPlan plan = new SettlementPlan(state.gridWidth(), state.gridDepth(), half, half, plaza, state.roadMask(), all);
+            jobs.add(PlacementQueue.lazy("streets (growth)", () -> roadJob(level, base, plan, pool, minY, top)));
+        }
+        jobs.add(floatingLeavesCleanup(base, 2 * half + 1, minY, top));
+        if (onComplete != null) jobs.add(PlacementQueue.once("growth complete", onComplete::accept));
+        PlacementQueue.Ticket ticket = PlacementQueue.submit(level, PlacementQueue.sequence(jobs));
+        RebuildRome.LOGGER.info("Settlement {} grows to tier {}: {} new plots", state.name(), state.tier(), indices.size());
+        return Optional.of(new Expansion(indices, placed, ticket));
+    }
+
+    /** Result of {@link #expand}: new plot indices, their placements (filled while building) and the ticket. */
+    public record Expansion(List<Integer> plots, List<Placed> placed, PlacementQueue.Ticket ticket) {}
+
     // ------------------------------------------------------------------ specs
 
     private static List<PlotSpec> specs(BlueprintPool pool, List<BlueprintPool.Entry> list, Map<String, Blueprint> cache,

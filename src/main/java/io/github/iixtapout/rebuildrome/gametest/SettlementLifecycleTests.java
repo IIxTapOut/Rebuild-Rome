@@ -28,7 +28,7 @@ public final class SettlementLifecycleTests {
     public static void settlement_state_persists(GameTestHelper helper) {
         SettlementState s = new SettlementState(UUID.randomUUID(), "greek", "Testos", new BlockPos(10, 70, -20),
                 new BlockPos(-64, 0, -94), 2, "rr_testos", 1234L);
-        s.plots().add(new SettlementState.PlotState(new Rect(1, 2, 18, 20), "fundamentals/residence", 3, 2, false));
+        s.plots().add(new SettlementState.PlotState(new Rect(1, 2, 18, 20), "fundamentals/residence", 3, 2, false, 2));
         SettlementManager m = new SettlementManager();
         m.add(s);
         m.markCellProcessed(42L);
@@ -163,6 +163,65 @@ public final class SettlementLifecycleTests {
             helper.assertTrue(gateGuards >= 2 && gateOk == gateGuards, "gate guards not at their posts: " + gateOk + "/" + gateGuards);
             helper.assertTrue(patrols >= 2 && moved == patrols, "patrols stuck: " + moved + "/" + patrols);
             helper.assertTrue(riders >= 2 && mounted == riders, "riders without horse: " + mounted + "/" + riders);
+        });
+    }
+
+    /** Growth: a village grows twice; new plots are built without floating, the garrison is reinforced. */
+    @GameTest(template = "village", timeoutTicks = 12000)
+    public static void settlement_grows_and_builds(GameTestHelper helper) {
+        for (int z = 0; z < 150; z++)
+            for (int x = 0; x < 150; x++) {
+                int h = (int) Math.round(8 + 2 * Math.sin(x / 19.0) + 1.5 * Math.cos(z / 15.0));
+                for (int y = 1; y <= h; y++)
+                    helper.getLevel().setBlock(helper.absolutePos(new BlockPos(x, y, z)),
+                            (y == h ? Blocks.GRASS_BLOCK : y >= h - 3 ? Blocks.DIRT : Blocks.STONE).defaultBlockState(), 2);
+            }
+        var level = helper.getLevel();
+        BlockPos center = helper.absolutePos(new BlockPos(75, 8, 75));
+        var founded = SettlementService.found(level, center, "greek", 1, 9090L, 4).orElseThrow();
+        SettlementState state = founded.state();
+        int[] stage = {0};
+        int[] builtBefore = {0}, garrisonBefore = {0};
+        java.util.List<io.github.iixtapout.rebuildrome.settlement.build.SettlementBuilder.Expansion> expansions = new java.util.ArrayList<>();
+        helper.succeedWhen(() -> {
+            if (stage[0] == 0) {
+                helper.assertTrue(founded.built().ticket().isDone(), "founding");
+                builtBefore[0] = (int) state.plots().stream().filter(p -> p.builtLevel() > 0).count();
+                var g = io.github.iixtapout.rebuildrome.military.Garrison.count(level, state.center(), state.id());
+                garrisonBefore[0] = g[0] + g[1];
+                io.github.iixtapout.rebuildrome.settlement.SettlementGrowthService.growNow(level, state).ifPresent(expansions::add);
+                stage[0] = 1;
+            }
+            if (stage[0] == 1) {
+                helper.assertTrue(expansions.stream().allMatch(e -> e.ticket().isDone()), "first growth building");
+                io.github.iixtapout.rebuildrome.settlement.SettlementGrowthService.growNow(level, state).ifPresent(expansions::add);
+                stage[0] = 2;
+            }
+            helper.assertTrue(expansions.stream().allMatch(e -> e.ticket().isDone()), "second growth building");
+            helper.assertTrue(state.tier() == 3 && state.builtTier() == 3, "tier " + state.tier() + " built " + state.builtTier());
+            int builtAfter = (int) state.plots().stream().filter(p -> p.builtLevel() > 0).count();
+            var g = io.github.iixtapout.rebuildrome.military.Garrison.count(level, state.center(), state.id());
+            int floating = 0, newBuildings = 0;
+            for (var e : expansions)
+                for (var placed : e.placed()) {
+                    if (!placed.plot().spec().role().equals("decor")) newBuildings++;
+                    var bp = placed.blueprint();
+                    var res = placed.placement().result();
+                    for (int z = 0; z < bp.sizeZ(); z++)
+                        for (int x = 0; x < bp.sizeX(); x++) {
+                            var k = io.github.iixtapout.rebuildrome.settlement.build.BlueprintPlacer.classify(bp.blockId(x, bp.groundLevel(), z));
+                            if (k != io.github.iixtapout.rebuildrome.settlement.build.BlueprintPlacer.Kind.KEEP
+                                    && k != io.github.iixtapout.rebuildrome.settlement.build.BlueprintPlacer.Kind.SOLID) continue;
+                            int[] r = io.github.iixtapout.rebuildrome.settlement.build.BlueprintPlacer.rotate(x, z, bp, placed.rotation());
+                            if (level.getBlockState(res.origin().offset(r[0], bp.groundLevel(), r[1])).isAir()) floating++;
+                        }
+                }
+            RebuildRome.LOGGER.info("[GameTest] growth: plots built {} -> {} ({} new buildings placed), garrison {} -> {} foot + {} riders, floating {}",
+                    builtBefore[0], builtAfter, newBuildings, garrisonBefore[0], g[0], g[1], floating);
+            helper.assertTrue(newBuildings >= 3, "too few new buildings (not decoration): " + newBuildings);
+            helper.assertTrue(floating == 0, floating + " floating columns in new buildings");
+            helper.assertTrue(g[0] == io.github.iixtapout.rebuildrome.military.Garrison.footSoldiers(3), "foot soldiers " + g[0]);
+            helper.assertTrue(g[1] >= 1, "no riders at tier 3");
         });
     }
 }

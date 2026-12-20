@@ -108,4 +108,27 @@ class GridPlannerTest {
         SettlementPlan p = plan(HeightGrid.of(N, N, (x, z) -> 64), 5);
         assertTrue(p.plotsForTier(1).size() <= p.plotsForTier(2).size());
     }
+
+    @Test
+    void settlementsGrowOutwardsTierByTier() {
+        List<PlotSpec> specs = List.of(
+                new PlotSpec("residence", "residential", 6, 1, 17, 18, 0),
+                new PlotSpec("villa", "residential", 2, 1, 14, 18, 3),
+                new PlotSpec("bakery", "craft", 1, 1, 11, 11, 0),
+                new PlotSpec("smith", "craft", 1, 1, 18, 9, 2),
+                new PlotSpec("library", "culture", 1, 3, 22, 30, -1));
+        SettlementPlan p = GridPlanner.plan(HeightGrid.of(N, N, (x, z) -> 64), N / 2, N / 2,
+                List.of(new PlotSpec("townhall", "townhall", 1, 1, 33, 27, -1)), specs, List.of(), GridPlanner.Params.DEFAULT, 5);
+        int prev = -1;
+        StringBuilder sb = new StringBuilder();
+        for (int t = 1; t <= 5; t++) {
+            int n = (int) p.plotsForTier(t).stream().filter(pl -> !pl.spec().role().equals("decor")).count();
+            sb.append(" t").append(t).append('=').append(n);
+            assertTrue(n >= prev, "tier " + t + " has fewer buildings than the tier before");
+            prev = n;
+        }
+        System.out.println("[GridPlannerTest] buildings per tier:" + sb);
+        assertTrue(p.plotsForTier(1).stream().filter(pl -> !pl.spec().role().equals("decor")).count() >= 6, "village core too small");
+        assertTrue(prev > p.plotsForTier(1).size() + 4, "growth adds too little");
+    }
 }

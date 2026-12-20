@@ -37,7 +37,7 @@ public final class BuildingTerrainPass {
         TerrainPlan plan = TerrainFitter.fitAroundExisting(grid, fp, floorY, params);
 
         RebuildRome.LOGGER.debug("Terrain pass around building {}..{} floor={} blend={}", min, max, floorY, plan.blendWidth());
-        return PlacementQueue.submit(level, naturalOnly(origin, plan));
+        return PlacementQueue.submitUrgent(level, naturalOnly(origin, plan));
     }
 
     /** Terrain job that skips columns whose current surface is not natural ground. */

@@ -32,7 +32,13 @@
    - ✅ Recruits-Sold geprüft (standardmäßig aus); Upkeep-Kisten gehen nicht mit dem Warenhaus → eigene Annona
      (Rationen aus dem Lager alle 5 min, Meldung bei leerem Lager).
    - Offen: optional eigener Sold in Denaren aus dem Lager (mit Handel/M6 sinnvoll).
-7. Danach **M5: Wachstum & Roma-Stil** (siehe ROADMAP).
+7. 🟡 **M5: Wachstum & Roma-Stil** – Teil 1 ✅ Wachstum (Ringe von innen nach außen, Wohlstand pro Ingame-Tag,
+   Ausbau wenn Spieler nah, Straßen neu angeglichen, Garnison aufgefüllt, `/rebuildrome settlement grow`).
+   Rest von M5:
+   - Bestehende Gebäude auf höhere Ausbaustufen umbauen (Abriss im Bauplan-Volumen + neue Stufe).
+   - **Eigener römischer Stil** (Kerngebäude: Domus/Atrium, Insula, Tempel, Forum/Basilika, Thermen) als
+     Structurize-Baupläne – Bilder Finn zur Abnahme zeigen.
+   - Regelmäßiger Garnison-Nachschub (auch ohne Wachstum).
 
 ## Was Finn sich ansehen soll (nur Optik/Spielen)
 - Rekrutierungsmenü (`Screenshot-Rekrutierung.png` im Chat) und Tafel in der Welt → Feedback _offen_

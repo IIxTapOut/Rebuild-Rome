@@ -80,5 +80,14 @@
   "rebuildrome.legion.far": "(out of range)",
   "rebuildrome.legion.distance": "%s m",
   "rebuildrome.legion.more": "… and %s more",
-  "rebuildrome.annona.hungry": "Annona: no food left in the warehouse for your legion!"
+  "rebuildrome.annona.hungry": "Annona: no food left in the warehouse for your legion!",
+  "rebuildrome.settlement.grew": "News from afar: %s (%s) has grown into a %s.",
+  "rebuildrome.settlement_tier.1": "village",
+  "rebuildrome.settlement_tier.2": "market town",
+  "rebuildrome.settlement_tier.3": "small town",
+  "rebuildrome.settlement_tier.4": "town",
+  "rebuildrome.settlement_tier.5": "city",
+  "rebuildrome.command.grow_none": "No settlement nearby (300 blocks).",
+  "rebuildrome.command.grow_max": "%s is already a city.",
+  "rebuildrome.command.grow_started": "%s grows to tier %s – %s new buildings are being built …"
 }

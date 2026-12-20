@@ -78,7 +78,7 @@ public final class SettlementSpawner {
         String culture = chooseCulture(level.registryAccess().registryOrThrow(Registries.BIOME), biome, SettlementCells.roll(cx, cz, seed, 2));
         if (culture == null) return;
         long siteSeed = seed ^ key;
-        var founded = SettlementService.found(level, center, culture, 1, siteSeed, 6);
+        var founded = SettlementService.found(level, center, culture, 1, siteSeed, 5); // village core (35 % of the plan) needs 5+ buildings
         RebuildRome.LOGGER.info("Cell {},{}: {} {}", cx, cz, culture, founded.isPresent() ? "founded" : "site unsuitable");
     }
 

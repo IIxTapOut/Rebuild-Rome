@@ -23,6 +23,18 @@ Kulturtypische Dörfer und Städte, die (a) natürlich ins Gelände passen, (b) 
 4. **Wachstum** – Simulation füllt reservierte Parzellen in Prioritätsreihenfolge; Stufenaufstiege ersetzen
    Gebäude durch größere Varianten (z. B. Holzpalisade → Steinmauer).
 
+## Umgesetzt (M5 Teil 1, 20.12.2026)
+- **Wachstum von innen nach außen:** Jede Parzelle bekommt bei der Gründung einen Ring (`SettlementPlan.ringTiers`):
+  Gebäude und Füller getrennt nach Abstand zur Agora sortiert; die innersten 35 % ab Stufe 1, dann +15 % je Stufe
+  (Stufe 5 = alles). Landmarken immer ab Stufe 1. Eine Parzelle existiert ab max(Gebäude-`min_tier`, Ring).
+- **Wohlstand:** `SettlementGrowth` (reine Logik) – Wohlstand wächst pro Ingame-Tag × `settlements.growthSpeed`;
+  Stufe 1→2 nach 2 Tagen, 2→3 nach 4, 3→4 nach 7, 4→5 nach 11. Läuft auch ohne Spieler in der Nähe (nur Zahlen).
+- **Ausbau:** `SettlementGrowthService` baut die freigeschalteten Parzellen, sobald ein Spieler ≤ 220 Blöcke entfernt
+  und das Gebiet geladen ist (`SettlementBuilder.expand`): fertige Gebäude + Agora geschützt, danach Straßen neu
+  angeglichen (Straßennetz wird jetzt gespeichert). Garnison wird auf die neue Stufe aufgefüllt (ersetzt auch Gefallene).
+- Meldung an Spieler im Umkreis von 600 Blöcken; Befehl `/rebuildrome settlement grow` (nächste Siedlung, sofort).
+- Noch offen: bestehende Gebäude auf höhere Ausbaustufen umbauen; Simulation mit Nahrung/Krieg (M6).
+
 ## Simulation (pro Ingame-Tag, abstrakt)
 `SettlementState`: Bevölkerung, Nahrung, Baumaterial, Wohlstand, Militärstärke, Bedrohung, Ruf ggü. Spieler.
 - Wachstum = f(Nahrung, Wohlstand, Frieden); Krieg/Belagerung bremst.
