@@ -37,7 +37,14 @@
    Rest von M5:
    - Bestehende Gebäude auf höhere Ausbaustufen umbauen (Abriss im Bauplan-Volumen + neue Stufe).
    - ✅ Umbau bestehender Gebäude beim Wachstum (Fundamenthöhe je Parzelle gespeichert, Abtragen + neue Stufe).
-   - 🟡 **Eigener römischer Stil** – erster Entwurf: Generator `tools/roma/gen_roma.py` → Structurize-Baupläne in
+   - 🟡 **Eigener römischer Stil = Prachtbauten** (Finn 20.12.: „schöner und detaillierter, als Stil für Prachtbauten“).
+     v2: Detail-Bibliothek `tools/roma/details.py` (Gesimse, Pilaster, Fenster mit Sturz/Bank/Läden, Markisen,
+     Säulen mit Basis/Kapitell, Giebel mit Relief + Akroterion, Brunnen ohne Überlauf, Kuppel), Randstreifen für
+     Überstände; Ringhallentempel, Forum (Portiken, Ehrensäule, Brunnen, Statuensockel), Basilika (Apsis,
+     Lichtgaden, Vorhalle), Thermen (Palaestra, Kalt-/Warmbad, Kuppel), Domus 1–5 (tiefer, größerer Säulengarten),
+     Insula 1–5. Structurize erkennt das Paket „Roma“ (GameTest `roma_pack_readable_by_structurize`).
+     Nächste Ideen: Triumphbogen, Theater/Amphitheater, Aquädukt-Stücke, Stadttor; Prachtbauten an Stadtstufen koppeln.
+     Erster Entwurf (alt): Generator `tools/roma/gen_roma.py` → Structurize-Baupläne in
      `src/main/resources/blueprints/rebuildrome/roma/` (Domus 1–5 mit Atrium/Impluvium/Peristyl, Insula 1–5 aus Ziegeln
      mit Läden + Loggia, Tempel auf Podium). Galerie im echten Client: `tools/autotest.sh -Pscene=gallery`.
      **Wartet auf Finns Urteil** (Bilder `Roma-Stil-Entwurf.png`, `Roma-Ausbaustufen.png`). Noch nicht im Spiel verwendet.

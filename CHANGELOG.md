@@ -2,6 +2,12 @@
 
 Neueste Einträge oben. Format: `## JJJJ-MM-TT – Kurztitel` + Stichpunkte.
 
+## 2026-12-20 – Roma-Prachtbauten v2
+- Detail-Bibliothek + Randstreifen für Überstände; neuer Ringhallentempel, Forum, Basilika, Thermen; Domus/Insula
+  detaillierter (Portikus, Markisen, Fensterläden, Blumentöpfe, Loggia). Brunnen laufen nicht mehr über.
+- Paket heißt jetzt „Roma“ (mit Icon); Structurize erkennt es → Finns MineColonies-Baumeister können die Gebäude
+  als Deko bauen. GameTest `roma_pack_readable_by_structurize`.
+
 ## 2026-12-20 – Umbau beim Wachstum, erster Roma-Stil-Entwurf
 - Wachstum baut bestehende Gebäude auf die nächste Ausbaustufe um (Fundamenthöhe je Parzelle gespeichert,
   oberirdisch abtragen, neue Stufe auf demselben Fundament, Tür wieder zur Straße). GameTest prüft Umbauten.

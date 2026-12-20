@@ -1,13 +1,13 @@
 {
   "version": "1",
   "pack-format": 1,
-  "name": "Rebuild Rome \u2013 Roma",
+  "name": "Roma",
   "authors": [
     "Rebuild Rome"
   ],
-  "desc": "R\u00f6mische Geb\u00e4ude: Domus, Insula, Tempel.",
+  "desc": "R\u00f6mische Prachtbauten: Tempel, Forum, Basilika, Thermen, Domus, Insula.",
   "mods": [
     "structurize"
   ],
-  "icon": ""
+  "icon": "icon.png"
 }

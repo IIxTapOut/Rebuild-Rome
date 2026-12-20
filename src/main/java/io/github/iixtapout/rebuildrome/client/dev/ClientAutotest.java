@@ -46,9 +46,10 @@ public final class ClientAutotest {
 
     /** -Pscene=gallery: blueprints placed side by side on a levelled strip, one screenshot each. */
     private static final String[] GALLERY = {
-            "rebuildrome/roma/civil/domus1", "rebuildrome/roma/civil/domus3", "rebuildrome/roma/civil/domus5",
-            "rebuildrome/roma/civil/insula1", "rebuildrome/roma/civil/insula3", "rebuildrome/roma/civil/insula5",
-            "rebuildrome/roma/religion/temple"};
+            "rebuildrome/roma/religion/temple", "rebuildrome/roma/civic/forum", "rebuildrome/roma/civic/basilica",
+            "rebuildrome/roma/civic/thermae", "rebuildrome/roma/civil/domus1", "rebuildrome/roma/civil/domus3",
+            "rebuildrome/roma/civil/domus5", "rebuildrome/roma/civil/insula1", "rebuildrome/roma/civil/insula3",
+            "rebuildrome/roma/civil/insula5"};
     private static final List<BlockPos> galleryAnchors = new ArrayList<>();
     private static final List<int[]> gallerySizes = new ArrayList<>();
     private static int galleryIndex;
@@ -133,13 +134,13 @@ public final class ClientAutotest {
                         var sp = server.getPlayerList().getPlayers().get(0);
                         BlockPos p0 = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, sp.blockPosition());
                         int y = p0.getY(), x = p0.getX(), z = p0.getZ();
-                        int spacing = 32, length = GALLERY.length * spacing + 10;
+                        int spacing = 46, length = GALLERY.length * spacing + 10;
                         // levelled strip: stone below, grass on top, air above
                         for (int dx = -10; dx < length; dx++)
-                            for (int dz = -20; dz < 45; dz++) {
+                            for (int dz = -15; dz < 55; dz++) {
                                 for (int dy = -4; dy < 0; dy++) level.setBlock(new BlockPos(x + dx, y + dy, z + dz), net.minecraft.world.level.block.Blocks.DIRT.defaultBlockState(), 2);
                                 level.setBlock(new BlockPos(x + dx, y, z + dz), net.minecraft.world.level.block.Blocks.GRASS_BLOCK.defaultBlockState(), 2);
-                                for (int dy = 1; dy < 40; dy++) level.setBlock(new BlockPos(x + dx, y + dy, z + dz), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+                                for (int dy = 1; dy < 32; dy++) level.setBlock(new BlockPos(x + dx, y + dy, z + dz), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
                             }
                         for (int i = 0; i < GALLERY.length; i++) {
                             var bp = io.github.iixtapout.rebuildrome.settlement.build.BlueprintLocator.load(GALLERY[i] + ".blueprint");
@@ -160,8 +161,8 @@ public final class ClientAutotest {
                 if (galleryIndex > galleryAnchors.size()) { finish(mc); return; }
                 boolean topView = galleryIndex == galleryAnchors.size(); // extra: domus 5 from above (atrium, garden)
                 if (topView && ticks == 1) {
-                    BlockPos a = galleryAnchors.get(2);
-                    int[] s = gallerySizes.get(2);
+                    BlockPos a = galleryAnchors.get(6);
+                    int[] s = gallerySizes.get(6);
                     double cx = a.getX() + s[0] / 2.0, cz = a.getZ() + s[2] / 2.0;
                     command(mc, String.format(java.util.Locale.ROOT, "tp @s %.1f %.1f %.1f %.1f %.1f", cx + 4, a.getY() + 24.0, cz + 14, 165f, 58f));
                 }
