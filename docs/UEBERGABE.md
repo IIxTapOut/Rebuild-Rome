@@ -36,8 +36,12 @@
    Ausbau wenn Spieler nah, Straßen neu angeglichen, Garnison aufgefüllt, `/rebuildrome settlement grow`).
    Rest von M5:
    - Bestehende Gebäude auf höhere Ausbaustufen umbauen (Abriss im Bauplan-Volumen + neue Stufe).
-   - **Eigener römischer Stil** (Kerngebäude: Domus/Atrium, Insula, Tempel, Forum/Basilika, Thermen) als
-     Structurize-Baupläne – Bilder Finn zur Abnahme zeigen.
+   - ✅ Umbau bestehender Gebäude beim Wachstum (Fundamenthöhe je Parzelle gespeichert, Abtragen + neue Stufe).
+   - 🟡 **Eigener römischer Stil** – erster Entwurf: Generator `tools/roma/gen_roma.py` → Structurize-Baupläne in
+     `src/main/resources/blueprints/rebuildrome/roma/` (Domus 1–5 mit Atrium/Impluvium/Peristyl, Insula 1–5 aus Ziegeln
+     mit Läden + Loggia, Tempel auf Podium). Galerie im echten Client: `tools/autotest.sh -Pscene=gallery`.
+     **Wartet auf Finns Urteil** (Bilder `Roma-Stil-Entwurf.png`, `Roma-Ausbaustufen.png`). Noch nicht im Spiel verwendet.
+     Danach: Forum/Basilika, Thermen; Einsatz klären (Deko-Paket für Finns Baumeister und/oder KI).
    - Regelmäßiger Garnison-Nachschub (auch ohne Wachstum).
 
 ## Was Finn sich ansehen soll (nur Optik/Spielen)

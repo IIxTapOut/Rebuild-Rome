@@ -42,7 +42,16 @@ public final class ClientAutotest {
     /** {dx, dz, height above the higher of terrain/centre, look-at height offset} – yaw/pitch are computed to face the centre. */
     private static final List<int[]> VIEWS = new ArrayList<>();
 
-    private enum State { WAIT_TITLE, LOADING, FOUNDING, BUILDING, VIEW_MOVE, VIEW_WAIT, MENU, GROWING, DONE }
+    private enum State { WAIT_TITLE, LOADING, FOUNDING, BUILDING, VIEW_MOVE, VIEW_WAIT, MENU, GROWING, GALLERY, GALLERY_SHOT, DONE }
+
+    /** -Pscene=gallery: blueprints placed side by side on a levelled strip, one screenshot each. */
+    private static final String[] GALLERY = {
+            "rebuildrome/roma/civil/domus1", "rebuildrome/roma/civil/domus3", "rebuildrome/roma/civil/domus5",
+            "rebuildrome/roma/civil/insula1", "rebuildrome/roma/civil/insula3", "rebuildrome/roma/civil/insula5",
+            "rebuildrome/roma/religion/temple"};
+    private static final List<BlockPos> galleryAnchors = new ArrayList<>();
+    private static final List<int[]> gallerySizes = new ArrayList<>();
+    private static int galleryIndex;
 
     private static boolean growthScene() {
         return System.getProperty("rebuildrome.autotest.scene", "settlement").equals("growth");
@@ -97,7 +106,8 @@ public final class ClientAutotest {
                     command(mc, "gamemode spectator"); // no gravity: the camera stays where we put it
                 }
                 if (ticks > 200) {
-                    state = System.getProperty("rebuildrome.autotest.scene", "settlement").equals("recruit") ? State.MENU : State.FOUNDING;
+                    String scene = System.getProperty("rebuildrome.autotest.scene", "settlement");
+                    state = scene.equals("recruit") ? State.MENU : scene.equals("gallery") ? State.GALLERY : State.FOUNDING;
                     ticks = 0;
                 }
             }
@@ -115,6 +125,66 @@ public final class ClientAutotest {
                     ticks = 0;
                     if (growSteps >= 3) { viewIndex = 0; state = State.VIEW_MOVE; }
                 }
+            }
+            case GALLERY -> {
+                if (ticks == 1) {
+                    server.execute(() -> {
+                        ServerLevel level = server.overworld();
+                        var sp = server.getPlayerList().getPlayers().get(0);
+                        BlockPos p0 = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, sp.blockPosition());
+                        int y = p0.getY(), x = p0.getX(), z = p0.getZ();
+                        int spacing = 32, length = GALLERY.length * spacing + 10;
+                        // levelled strip: stone below, grass on top, air above
+                        for (int dx = -10; dx < length; dx++)
+                            for (int dz = -20; dz < 45; dz++) {
+                                for (int dy = -4; dy < 0; dy++) level.setBlock(new BlockPos(x + dx, y + dy, z + dz), net.minecraft.world.level.block.Blocks.DIRT.defaultBlockState(), 2);
+                                level.setBlock(new BlockPos(x + dx, y, z + dz), net.minecraft.world.level.block.Blocks.GRASS_BLOCK.defaultBlockState(), 2);
+                                for (int dy = 1; dy < 40; dy++) level.setBlock(new BlockPos(x + dx, y + dy, z + dz), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+                            }
+                        for (int i = 0; i < GALLERY.length; i++) {
+                            var bp = io.github.iixtapout.rebuildrome.settlement.build.BlueprintLocator.load(GALLERY[i] + ".blueprint");
+                            if (bp.isEmpty()) { RebuildRome.LOGGER.error("[Autotest] missing blueprint {}", GALLERY[i]); continue; }
+                            BlockPos anchor = new BlockPos(x + i * spacing, y, z);
+                            io.github.iixtapout.rebuildrome.settlement.build.BlueprintPlacer.place(level, bp.get(), anchor,
+                                    net.minecraft.world.level.block.Rotation.NONE);
+                            galleryAnchors.add(anchor);
+                            gallerySizes.add(new int[]{bp.get().sizeX(), bp.get().sizeY(), bp.get().sizeZ()});
+                        }
+                        RebuildRome.LOGGER.info("[Autotest] gallery placed: {}", galleryAnchors.size());
+                    });
+                }
+                if (ticks > 40 && galleryAnchors.size() == GALLERY.length) { state = State.GALLERY_SHOT; ticks = 0; galleryIndex = 0; }
+                if (ticks > 6000) finish(mc);
+            }
+            case GALLERY_SHOT -> {
+                if (galleryIndex > galleryAnchors.size()) { finish(mc); return; }
+                boolean topView = galleryIndex == galleryAnchors.size(); // extra: domus 5 from above (atrium, garden)
+                if (topView && ticks == 1) {
+                    BlockPos a = galleryAnchors.get(2);
+                    int[] s = gallerySizes.get(2);
+                    double cx = a.getX() + s[0] / 2.0, cz = a.getZ() + s[2] / 2.0;
+                    command(mc, String.format(java.util.Locale.ROOT, "tp @s %.1f %.1f %.1f %.1f %.1f", cx + 4, a.getY() + 24.0, cz + 14, 165f, 58f));
+                }
+                if (topView && ticks == 260) {
+                    Screenshot.grab(mc.gameDirectory, "autotest_gallery_domus5_top.png", mc.getMainRenderTarget(), msg -> RebuildRome.LOGGER.info("[Autotest] {}", msg.getString()));
+                }
+                if (topView) { if (ticks == 280) { galleryIndex++; ticks = 0; } return; }
+                if (ticks == 1) {
+                    BlockPos a = galleryAnchors.get(galleryIndex);
+                    int[] s = gallerySizes.get(galleryIndex);
+                    // from the south-east, a bit above, looking at the building's centre (entrance side = south)
+                    double cx = a.getX() + s[0] / 2.0, cz = a.getZ() + s[2] / 2.0, cy = a.getY() + s[1] / 3.0;
+                    double dist = Math.max(s[0], s[2]) * 1.0 + 8;
+                    double camX = cx + dist * 0.5, camZ = cz + dist * 0.87, camY = a.getY() + s[1] * 0.7 + 5;
+                    float yaw = (float) Math.toDegrees(Math.atan2(-(cx - camX), cz - camZ));
+                    float pitch = (float) Math.toDegrees(Math.atan2(camY - cy, Math.hypot(cx - camX, cz - camZ)));
+                    command(mc, String.format(java.util.Locale.ROOT, "tp @s %.1f %.1f %.1f %.1f %.1f", camX, camY, camZ, yaw, pitch));
+                }
+                if (ticks == 260) {
+                    String name = "autotest_gallery_" + GALLERY[galleryIndex].substring(GALLERY[galleryIndex].lastIndexOf('/') + 1) + ".png";
+                    Screenshot.grab(mc.gameDirectory, name, mc.getMainRenderTarget(), msg -> RebuildRome.LOGGER.info("[Autotest] {}", msg.getString()));
+                }
+                if (ticks == 280) { galleryIndex++; ticks = 0; }
             }
             case MENU -> {
                 if (ticks == 1) {

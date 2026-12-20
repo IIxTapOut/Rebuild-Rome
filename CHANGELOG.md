@@ -2,6 +2,13 @@
 
 Neueste Einträge oben. Format: `## JJJJ-MM-TT – Kurztitel` + Stichpunkte.
 
+## 2026-12-20 – Umbau beim Wachstum, erster Roma-Stil-Entwurf
+- Wachstum baut bestehende Gebäude auf die nächste Ausbaustufe um (Fundamenthöhe je Parzelle gespeichert,
+  oberirdisch abtragen, neue Stufe auf demselben Fundament, Tür wieder zur Straße). GameTest prüft Umbauten.
+- `tools/roma/` – Voxel-Modell + Structurize-Blueprint-Schreiber + Generator für den eigenen Stil (Domus 1–5,
+  Insula 1–5, Tempel); Baupläne als Structurize-Paket „Rebuild Rome – Roma“ im Mod-Jar (noch ungenutzt).
+- Client-Autotest: Szene `gallery` (Baupläne auf eingeebneter Fläche + Fotos); `tools/autotest.sh` startet Xvfb selbst.
+
 ## 2026-12-20 – 0.3.0: M5 Teil 1 – KI-Siedlungen wachsen
 - Wohlstand pro Ingame-Tag (`SettlementGrowth`, Stufe 1→5 in 2/4/7/11 Tagen bei Geschwindigkeit 1), auch im Hintergrund.
 - Masterplan-Ringe: Kern um die Agora ab Stufe 1, äußere Ringe ab Stufe 2–5 (Gebäude und Füller getrennt verteilt).

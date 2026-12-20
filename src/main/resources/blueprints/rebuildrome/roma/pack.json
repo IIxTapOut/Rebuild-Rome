@@ -1,0 +1,13 @@
+{
+  "version": "1",
+  "pack-format": 1,
+  "name": "Rebuild Rome \u2013 Roma",
+  "authors": [
+    "Rebuild Rome"
+  ],
+  "desc": "R\u00f6mische Geb\u00e4ude: Domus, Insula, Tempel.",
+  "mods": [
+    "structurize"
+  ],
+  "icon": ""
+}
