@@ -1,0 +1,18 @@
+{
+  "display_name": "rebuildrome.culture.greek",
+  "preferred_biome_tags": ["minecraft:is_beach", "minecraft:is_hill", "minecraft:is_ocean"],
+  "coastal_bias": 0.8,
+  "hill_bias": 0.5,
+  "layout": "grid",
+  "blueprint_style": "ancientathens",
+  "foundation_block": "minecraft:smooth_quartz",
+  "unit_roles": [
+    { "id": "peltast", "role": "skirmisher", "min_tier": 1 },
+    { "id": "hoplite", "role": "infantry",   "min_tier": 1 },
+    { "id": "toxotes", "role": "archer",     "min_tier": 2 },
+    { "id": "hippeis", "role": "cavalry",    "min_tier": 3 }
+  ],
+  "trade_offers": { "minecraft:honey_bottle": 6, "minecraft:flower_pot": 2 },
+  "trade_demands": { "minecraft:wheat": 2, "minecraft:oak_log": 1 },
+  "personality": { "aggression": 0.4, "trade": 0.9, "pride": 0.7 }
+}

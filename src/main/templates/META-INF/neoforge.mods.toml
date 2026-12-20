@@ -1,0 +1,40 @@
+modLoader = "javafml"
+loaderVersion = "${loader_version_range}"
+license = "${mod_license}"
+
+[[mods]]
+modId = "${mod_id}"
+version = "${mod_version}"
+displayName = "${mod_name}"
+authors = "${mod_authors}"
+description = '''${mod_description}'''
+
+[[dependencies.${mod_id}]]
+modId = "neoforge"
+type = "required"
+versionRange = "${neo_version_range}"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.${mod_id}]]
+modId = "minecraft"
+type = "required"
+versionRange = "${minecraft_version_range}"
+ordering = "NONE"
+side = "BOTH"
+
+# Kern-Mods des Pakets. Vorerst "optional", damit der Mod auch allein startet (Tests, Spikes).
+# Ab M4 auf "required" stellen.
+[[dependencies.${mod_id}]]
+modId = "minecolonies"
+type = "optional"
+versionRange = "[1.1.1400,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.${mod_id}]]
+modId = "recruits"
+type = "optional"
+versionRange = "[1.15.2,)"
+ordering = "AFTER"
+side = "BOTH"

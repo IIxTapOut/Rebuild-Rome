@@ -1,0 +1,83 @@
+# AGENTS.md – Einstieg für jedes KI-Modell und jeden Entwickler
+
+> **Lies diese Datei zuerst.** Sie gilt für Claude, andere Modelle und Menschen gleichermaßen.
+> `CLAUDE.md` verweist nur hierher.
+
+## Projekt in einem Satz
+**Rebuild Rome** ist ein Minecraft-Mod + kuratiertes Mod-Paket (NeoForge 1.21.1), in dem der Spieler
+ein römisches Dorf zur Stadt, Großstadt und zum Imperium ausbaut, die Welt erkundet und auf
+prozedural generierte Siedlungen anderer Kulturen (Griechen, Gallier, Germanen, …) trifft,
+mit denen er handelt oder Krieg führt.
+
+Besitzer: Finn (GitHub `IIxTapOut`). Privates Projekt: **keine Releases**, Updates werden
+einfach nach `main` gepusht. Gespielt wird über die Modrinth App.
+
+## Pflicht-Lesereihenfolge bei Sitzungsbeginn
+1. `docs/STATUS.md` – **aktueller Entwicklungsstand** (was existiert, was funktioniert, was kaputt ist)
+2. `docs/UEBERGABE.md` – **nächste konkrete Aufgaben**, offene Fragen, laufende Arbeit
+3. `docs/ARCHITEKTUR.md` – Aufbau der Codebasis, Modulgrenzen, Datenflüsse
+4. Bei Bedarf: `docs/VISION.md`, `docs/MODPACK.md`, `docs/ROADMAP.md`, `docs/systeme/*.md`, `docs/adr/*.md`
+
+## Pflicht bei Sitzungsende (nicht überspringen!)
+- `docs/STATUS.md` aktualisieren (Stand pro System, bekannte Fehler, Datum).
+- `docs/UEBERGABE.md` aktualisieren (erledigt / als Nächstes / offene Fragen / Blocker).
+- `CHANGELOG.md` um einen Eintrag ergänzen (Datum, was geändert wurde).
+- Architekturentscheidungen als neue ADR in `docs/adr/` festhalten (nummeriert, nie löschen,
+  ggf. als „ersetzt durch ADR-00xx“ markieren).
+- Mod-Versionen nur in `gradle.properties` **und** `docs/MODPACK.md` gemeinsam ändern.
+
+## Technischer Rahmen (fix, siehe ADR-0001)
+| | |
+|---|---|
+| Minecraft | **1.21.1** |
+| Loader | **NeoForge 21.1.x** |
+| Java | **21** |
+| Build | Gradle + ModDevGradle (`net.neoforged.moddev`) |
+| Mod-ID | `rebuildrome` |
+| Paket | `io.github.iixtapout.rebuildrome` |
+
+## Arbeitsregeln
+- **Sprache:** Code, Bezeichner, Kommentare in Code → Englisch. Doku, Commit-Beschreibungen,
+  Spieltexte (de_de) → Deutsch. en_us-Lang-Datei immer mitpflegen.
+- **Fremd-Mods nie forken oder Code kopieren.** Recruits und Epic Knights sind „All Rights Reserved“.
+  Nur als Abhängigkeit über deren öffentliche Klassen/Events nutzen. MineColonies ist GPL –
+  trotzdem nur über API/Events, nicht über Copy-Paste.
+- **Soft-Dependencies kapseln:** Jeder Zugriff auf MineColonies, Recruits, Epic Knights usw. läuft
+  ausschließlich über `integration/<mod>/`. Kernlogik (`settlement`, `terrain`, `culture`, `empire`)
+  kennt nur eigene Interfaces. So bricht beim Update eines Fremd-Mods nur eine Stelle.
+- **Datengetrieben vor hartcodiert:** Kulturen, Einheiten-Rollen, Bauplanpools, Loot und Handelswaren
+  sind JSON im Datapack (`src/main/resources/data/rebuildrome/...`). Neue Kultur = neue JSON-Dateien,
+  kein neuer Java-Code.
+- **Reine Logik testbar halten:** Algorithmen (Terrain-Anpassung, Siedlungsplanung, Simulation) arbeiten
+  auf eigenen Datenstrukturen ohne `Level`-Zugriff und haben Unit-Tests in `src/test`.
+- **Server-Thread-Disziplin:** Weltänderungen nur auf dem Server-Thread, große Bauvorhaben über die
+  `PlacementQueue` (verteilt auf Ticks), nie in einem Tick tausende Blöcke setzen.
+- **Kleine Commits**, Build muss nach jedem Commit grün sein: `./gradlew build`.
+
+## Build & Test
+```bash
+./gradlew build          # kompilieren + Unit-Tests
+./gradlew test           # nur Unit-Tests
+./gradlew runClient      # Testclient (lokal beim Spieler, nicht in Cloud-Sitzungen)
+./gradlew runServer
+```
+Fremd-Mods für den Testclient werden als `localRuntime`-Abhängigkeiten in `build.gradle` gezogen.
+
+## Wo was liegt
+```
+AGENTS.md / CLAUDE.md     Einstieg (diese Datei)
+CHANGELOG.md              Chronik aller Änderungen
+docs/STATUS.md            Ist-Stand (Single Source of Truth)
+docs/UEBERGABE.md         Übergabe: nächste Aufgaben, offene Fragen
+docs/VISION.md            Spielkonzept & Kern-Loop
+docs/MACHBARKEIT.md       Machbarkeitsanalyse inkl. Risiken
+docs/MODPACK.md           Mod-Stack mit Versionen, Rollen, Lizenzen
+docs/ARCHITEKTUR.md       Codebasis-Architektur
+docs/ROADMAP.md           Meilensteine
+docs/systeme/             Detail-Designs je System
+docs/adr/                 Architecture Decision Records
+pack/                     Modpack-Definition (packwiz)
+src/main/java/...         Mod-Code
+src/main/resources/data   Datapack-Inhalte (Kulturen, Pools, Loot)
+src/test/java/...         Unit-Tests
+```

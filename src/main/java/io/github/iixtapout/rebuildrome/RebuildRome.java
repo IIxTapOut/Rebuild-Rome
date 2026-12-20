@@ -1,0 +1,39 @@
+package io.github.iixtapout.rebuildrome;
+
+import com.mojang.logging.LogUtils;
+import io.github.iixtapout.rebuildrome.core.RRConfig;
+import io.github.iixtapout.rebuildrome.culture.CultureRegistry;
+import io.github.iixtapout.rebuildrome.integration.Integrations;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.config.ModConfig;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.AddReloadListenerEvent;
+import org.slf4j.Logger;
+
+/**
+ * Mod entry point. Only wires modules together – no game logic lives here.
+ * See docs/ARCHITEKTUR.md for the module layout.
+ */
+@Mod(RebuildRome.MOD_ID)
+public final class RebuildRome {
+    public static final String MOD_ID = "rebuildrome";
+    public static final Logger LOGGER = LogUtils.getLogger();
+
+    public RebuildRome(IEventBus modBus, ModContainer container) {
+        container.registerConfig(ModConfig.Type.COMMON, RRConfig.SPEC);
+
+        modBus.addListener(this::onCommonSetup);
+        NeoForge.EVENT_BUS.addListener(this::onAddReloadListeners);
+    }
+
+    private void onCommonSetup(FMLCommonSetupEvent event) {
+        event.enqueueWork(Integrations::init);
+    }
+
+    private void onAddReloadListeners(AddReloadListenerEvent event) {
+        event.addListener(CultureRegistry.INSTANCE);
+    }
+}

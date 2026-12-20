@@ -1,0 +1,21 @@
+{
+  "display_name": "rebuildrome.culture.roman",
+  "playable": true,
+  "preferred_biome_tags": ["minecraft:is_overworld"],
+  "coastal_bias": 0.3,
+  "hill_bias": 0.4,
+  "layout": "grid",
+  "blueprint_style": "byzantine",
+  "foundation_block": "minecraft:stone_bricks",
+  "unit_roles": [
+    { "id": "velites",    "role": "skirmisher", "min_tier": 1 },
+    { "id": "hastati",    "role": "infantry",   "min_tier": 2 },
+    { "id": "principes",  "role": "infantry",   "min_tier": 3 },
+    { "id": "triarii",    "role": "heavy_infantry", "min_tier": 4 },
+    { "id": "equites",    "role": "cavalry",    "min_tier": 3 },
+    { "id": "ballistarii","role": "siege",      "min_tier": 4 }
+  ],
+  "trade_offers": { "minecraft:bread": 4, "minecraft:iron_ingot": 12 },
+  "trade_demands": { "minecraft:leather": 3 },
+  "personality": { "aggression": 0.6, "trade": 0.6, "pride": 0.9 }
+}

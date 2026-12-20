@@ -1,0 +1,12 @@
+{
+  "rebuildrome.culture.roman": "Römer",
+  "rebuildrome.culture.greek": "Griechen",
+  "rebuildrome.culture.gallic": "Gallier",
+  "rebuildrome.culture.germanic": "Germanen",
+  "rebuildrome.city_tier.vicus": "Vicus (Dorf)",
+  "rebuildrome.city_tier.oppidum": "Oppidum",
+  "rebuildrome.city_tier.municipium": "Municipium (Stadt)",
+  "rebuildrome.city_tier.colonia": "Colonia (Großstadt)",
+  "rebuildrome.city_tier.urbs": "Urbs (Metropole)",
+  "rebuildrome.city_tier.caput_imperii": "Caput Imperii"
+}
