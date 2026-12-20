@@ -20,13 +20,17 @@
 5. Stil-IDs der Stilpakete herausfinden und in `cultures/*.json` eintragen.
 6. `pack/` mit packwiz initialisieren (Kern-Mods aus MODPACK.md).
 
+## Entscheidungen von Finn (20.12.2026)
+- **Nur Einzelspieler.** Kein Multiplayer-Aufwand (siehe ADR-0005).
+- **Mythologie: später**, nicht vor dem Kern-Loop (frühestens nach M8).
+- **Griechen sind die erste Fremdkultur** (M3).
+- **Kulturen insgesamt: Römer, Griechen, Barbaren** – mehr braucht es nicht. Barbaren = eine Kulturfamilie mit
+  zwei regionalen Varianten (gallisch: Wälder/Hügel, germanisch: Taiga) über die vorhandenen JSONs.
+- **KI-Fraktionen bekriegen sich auch untereinander**, aber als **Hintergrundsimulation**: nicht sichtbar, nur
+  Meldungen/Chronik; Folgen (Besitzerwechsel, Ruinen, Grenzen) sieht man beim Besuch (ADR-0005).
+
 ## Offene Fragen an Finn
-Siehe Abschnitt „Rückfragen“ in der letzten Chat-Nachricht; Antworten hier eintragen:
-- Nur Einzelspieler oder auch Multiplayer/Server mit Freunden? → _offen_
-- Mythologie ja/nein/später? → _offen_
-- Welche Fremdkultur zuerst (Vorschlag: Griechen)? → _offen_
-- Eigener Roma-Stil früh (mehr Bauarbeit) oder erst Byzantine nutzen? → _offen_
-- Sollen KI-Siedlungen sich auch gegenseitig bekriegen? → _offen_
+- Eigener Roma-Stil früh (mehr Bauarbeit) oder erst Byzantine nutzen? → _offen, Vorschlag: erst Byzantine, Roma-Stil in M5_
 
 ## Blocker
 Keine.

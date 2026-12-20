@@ -35,6 +35,13 @@ Kulturtypische Dörfer und Städte, die (a) natürlich ins Gelände passen, (b) 
 - Pool-Dateien je Kultur und Rolle in `data/rebuildrome/rebuildrome/blueprint_pools/`.
 - Beim Platzieren ersetzt ein Processor MineColonies-Hüttenblöcke durch Deko-Blöcke.
 
+## KI gegen KI (entschieden, ADR-0005)
+- Siedlungen führen untereinander Krieg – **nur abstrakt** im Tages-Tick, ohne Einheiten und ohne Chunk-Laden.
+- `SettlementState` bekommt dafür: `ownerFaction` (kann von `originCulture` abweichen), Zerstörungsgrad je Parzelle,
+  Ereignisprotokoll.
+- Beim nächsten Laden zieht die Bau-Warteschlange die Folgen nach: Banner/Soldaten der neuen Besitzer,
+  Ruinen-Varianten zerstörter Gebäude, Wiederaufbau über Zeit.
+- Meldungen an den Spieler bei wichtigen Ereignissen + Chronik.
+
 ## Offene Designfragen
 - Wie viele Siedlungen pro Region? (Config, Start: ~1 pro 1000×1000 Blöcke)
-- Sollen KI-Siedlungen auch untereinander Krieg führen (lebendige Welt) oder nur mit dem Spieler?

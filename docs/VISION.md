@@ -33,18 +33,26 @@ Imperium. Die Welt ist voller anderer Völker, die eigene Siedlungen haben, wach
 
 Die konkreten Werte werden in M4 balanciert und liegen dann als JSON vor.
 
-## Fremde Kulturen (Startauswahl, erweiterbar per JSON)
+## Kulturen (endgültiger Umfang: Römer, Griechen, Barbaren)
+Mehr Kulturen sind nicht geplant. Der Spieler ist immer Römer; es kann aber auch KI-Römer geben.
 | Kultur | Baustil | Lage-Präferenz | Kriegsstil | Spezial-Loot |
 |---|---|---|---|---|
-| Griechen | Säulen, Marmor, Terrakotta | Küsten, Hügel | Hopliten-Phalanx, Bogenschützen | Bronzerüstung, Philosophen-Schriften |
-| Gallier | Rundhütten, Palisaden, Oppida auf Hügeln | Wälder, Ebenen | Kriegerhaufen, Streitwagen | Torques, Langschwerter |
-| Germanen | Langhäuser, Holz, verstreute Gehöfte | Taiga, dichte Wälder | Hinterhalte, Speerwerfer | Pelz, Framea |
-| (später) Karthager, Ägypter, Parther | | | | |
+| Römer (Spieler + KI) | Forum, Insulae, Stein, Ziegel | überall, gern Flüsse/Hügel | Legion, Formationen, Belagerung | Gladius, Lorica |
+| Griechen (**erste Fremdkultur, M3**) | Säulen, Marmor, Terrakotta | Küsten, Hügel | Hopliten-Phalanx, Bogenschützen | Bronzerüstung, Philosophen-Schriften |
+| Barbaren – gallische Variante | Rundhütten, Palisaden, Oppida auf Hügeln | Wälder, Hügel | Kriegerhaufen, Streitwagen | Torques, Langschwerter |
+| Barbaren – germanische Variante | Langhäuser, Holz, verstreute Gehöfte | Taiga, dichte Wälder | Hinterhalte, Speerwerfer | Pelz, Framea |
 
-## Optional: Mythologie
-Nicht Pflicht. Falls gewünscht ab M7: seltene mythische Gegner (Minotaurus, Zyklop, Gorgone) in
-Tempelruinen/Labyrinthen, Götter-Segen als Belohnung für Tempelbau. Es gibt dafür fertige Mods
-(siehe MODPACK.md), die wir thematisch einbinden würden.
+## Lebendige Welt im Hintergrund
+KI-Fraktionen führen auch untereinander Krieg, schließen Bündnisse und plündern sich. Das läuft **unsichtbar als
+Simulation**; der Spieler bekommt Meldungen und eine Chronik und sieht die Folgen (Besitzerwechsel, Ruinen,
+neue Grenzen), wenn er die Gegend besucht. Siehe ADR-0005.
+
+## Später: Mythologie
+Erst nach dem fertigen Kern-Loop. Dann: seltene mythische Gegner (Minotaurus, Zyklop, Gorgone) in
+Tempelruinen/Labyrinthen, Götter-Segen als Belohnung für Tempelbau. Fertige Mods dafür stehen in MODPACK.md.
+
+## Spielmodus
+Nur Einzelspieler (ADR-0005).
 
 ## Was es ausdrücklich NICHT werden soll
 - Kein Fantasy-Mittelalter mit Römer-Skin.

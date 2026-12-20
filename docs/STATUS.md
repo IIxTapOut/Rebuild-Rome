@@ -6,6 +6,8 @@
 Projekt neu aufgesetzt. Doku-System, Architektur und Machbarkeitsanalyse stehen. Gradle-Build
 (NeoForge 21.1.268, ModDevGradle 2.0.151) kompiliert **gegen echte MineColonies- und Recruits-Jars**.
 Erster Algorithmus (TerrainFitter) ist mit 6 Unit-Tests abgesichert. **Im Spiel noch nicht getestet.**
+Rahmen von Finn festgelegt: Einzelspieler, Römer/Griechen/Barbaren, Griechen zuerst, Mythologie später,
+KI-gegen-KI-Kriege als Hintergrundsimulation (ADR-0005).
 
 ## Stand je System
 | System | Paket | Stand | Hinweise |
@@ -13,7 +15,7 @@ Erster Algorithmus (TerrainFitter) ist mit 6 Unit-Tests abgesichert. **Im Spiel 
 | Build / Gradle | – | ✅ grün (`./gradlew build`) | Wrapper Gradle 8.14.3 |
 | Doku-System | `docs/` | ✅ | AGENTS.md ist Einstieg für alle Modelle |
 | Config | `core/RRConfig` | 🟡 Grundwerte | Terrain- und Siedlungswerte, noch ungenutzt |
-| Kulturen (JSON + Loader) | `culture/` | 🟡 geschrieben, nicht im Spiel getestet | 4 Kulturen: roman, greek, gallic, germanic |
+| Kulturen (JSON + Loader) | `culture/` | 🟡 geschrieben, nicht im Spiel getestet | Römer, Griechen, Barbaren (gallic + germanic als Varianten) |
 | TerrainFitter (Planung) | `terrain/` | 🟡 Prototyp + Tests | Plan wird berechnet, aber noch nicht in der Welt angewendet (TerrainApplier = M2) |
 | MineColonies-Brücke | `integration/minecolonies` | 🟡 Event-Abo auf `BuildingConstructionModEvent` | Kompiliert; Laufzeit ungetestet |
 | Recruits-Brücke | `integration/recruits` | ⬜ Gerüst (TODO M1) | Manager-Klassen identifiziert |

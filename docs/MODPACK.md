@@ -48,8 +48,8 @@ Legende Lizenz: ARR = All Rights Reserved (nur als Abhängigkeit nutzen, nie Cod
 | Mod | Rolle | Anmerkung |
 |---|---|---|
 | Caupona | O | Griechisch-römische Küche |
-| Greek Fantasy (Unofficial Port, GPL) | O | Mythologie: Gorgone, Minotaurus, Zyklop … |
-| Mythika | O | Weitere griechische Mythenwesen (ARR) |
+| Greek Fantasy (Unofficial Port, GPL) | später (M9) | Mythologie: Gorgone, Minotaurus, Zyklop … |
+| Mythika | später (M9) | Weitere griechische Mythenwesen (ARR) |
 | Pathfinding Edition for MineColonies | O | Bessere Bürger-KI; offiziell *nicht* vom MineColonies-Team unterstützt → nur bei Problemen |
 
 ## Bewusst NICHT im Paket

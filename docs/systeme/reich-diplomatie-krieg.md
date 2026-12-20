@@ -30,3 +30,9 @@
 - Eroberung: Siedlungszentrum halten (Recruits-Claim/Belagerung) → Siedlung wird Provinz, zahlt Tribut,
   wächst unter Spielerflagge weiter (behält ihren Baustil).
 - KI greift ebenfalls an: Überfälle (MineColonies-Raid-System mit Kultur-Einheiten) bis hin zu echten Feldzügen.
+
+## Kriege zwischen KI-Fraktionen (ADR-0005)
+- Laufen als Zahlen-Simulation im Hintergrund: Stärke (Militär, Mauern, Moral) + Zufall entscheidet Schlachten.
+- Ausgänge: Plünderung (Vorräte/Wohlstand sinken, Parzellen beschädigt), Eroberung (Besitzerwechsel), Frieden/Tribut.
+- Spieler bekommt Meldungen + Chronik; kann das ausnutzen (geschwächte Siedlung angreifen, Verbündeten helfen,
+  Waffen an beide Seiten verkaufen).
