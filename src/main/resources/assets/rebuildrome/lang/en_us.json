@@ -63,5 +63,22 @@
   "rebuildrome.city_tier.municipium.short": "Municipium",
   "rebuildrome.city_tier.colonia.short": "Colonia",
   "rebuildrome.city_tier.urbs.short": "Urbs",
-  "rebuildrome.city_tier.caput_imperii.short": "Caput"
+  "rebuildrome.city_tier.caput_imperii.short": "Caput",
+  "rebuildrome.recruit.tab.recruit": "Recruit",
+  "rebuildrome.recruit.tab.legion": "Legion",
+  "rebuildrome.legion.button.rally": "Form up",
+  "rebuildrome.legion.button.follow": "Follow me",
+  "rebuildrome.legion.button.hold": "Hold",
+  "rebuildrome.legion.tooltip.rally": "All soldiers form up in rows in front of the board.",
+  "rebuildrome.legion.tooltip.follow": "All soldiers follow you.",
+  "rebuildrome.legion.tooltip.hold": "All soldiers stay where they are.",
+  "rebuildrome.legion.ordered.rally": "%s soldiers form up.",
+  "rebuildrome.legion.ordered.follow": "%s soldiers follow you.",
+  "rebuildrome.legion.ordered.hold": "%s soldiers hold their ground.",
+  "rebuildrome.legion.warehouse_food": "Food in warehouse: %s",
+  "rebuildrome.legion.empty": "No soldiers recruited yet.",
+  "rebuildrome.legion.far": "(out of range)",
+  "rebuildrome.legion.distance": "%s m",
+  "rebuildrome.legion.more": "… and %s more",
+  "rebuildrome.annona.hungry": "Annona: no food left in the warehouse for your legion!"
 }

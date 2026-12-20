@@ -40,6 +40,7 @@ public final class RebuildRome {
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.military.Duty::onServerTick);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.empire.CityTierService::onServerTick);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.military.recruit.RecruitmentService::onDeath);
+        NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.military.recruit.Annona::onServerTick);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.core.RRCommands::register);
     }
 

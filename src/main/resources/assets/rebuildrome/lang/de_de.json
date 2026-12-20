@@ -63,5 +63,22 @@
   "rebuildrome.city_tier.municipium.short": "Municipium",
   "rebuildrome.city_tier.colonia.short": "Colonia",
   "rebuildrome.city_tier.urbs.short": "Urbs",
-  "rebuildrome.city_tier.caput_imperii.short": "Caput"
+  "rebuildrome.city_tier.caput_imperii.short": "Caput",
+  "rebuildrome.recruit.tab.recruit": "Anwerben",
+  "rebuildrome.recruit.tab.legion": "Legion",
+  "rebuildrome.legion.button.rally": "Antreten",
+  "rebuildrome.legion.button.follow": "Mir folgen",
+  "rebuildrome.legion.button.hold": "Stillgestanden",
+  "rebuildrome.legion.tooltip.rally": "Alle Soldaten stellen sich in Reihen vor der Tafel auf.",
+  "rebuildrome.legion.tooltip.follow": "Alle Soldaten folgen dir.",
+  "rebuildrome.legion.tooltip.hold": "Alle Soldaten bleiben stehen, wo sie gerade sind.",
+  "rebuildrome.legion.ordered.rally": "%s Soldaten treten an.",
+  "rebuildrome.legion.ordered.follow": "%s Soldaten folgen dir.",
+  "rebuildrome.legion.ordered.hold": "%s Soldaten halten ihre Stellung.",
+  "rebuildrome.legion.warehouse_food": "Essen im Lager: %s",
+  "rebuildrome.legion.empty": "Noch keine Soldaten angeworben.",
+  "rebuildrome.legion.far": "(außer Reichweite)",
+  "rebuildrome.legion.distance": "%s m",
+  "rebuildrome.legion.more": "… und %s weitere",
+  "rebuildrome.annona.hungry": "Annona: Im Lager ist kein Essen mehr für deine Legion!"
 }

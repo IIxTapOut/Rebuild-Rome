@@ -37,8 +37,8 @@ public final class EmpireGameTests {
             helper.assertTrue(colonies.addBuildingForTest(level, center.offset(-6, 0, 0), "townhall", 2, player), "town hall");
             helper.assertTrue(colonies.addBuildingForTest(level, center.offset(6, 0, 0), "barracks", 1, player), "barracks");
             helper.assertTrue(colonies.addBuildingForTest(level, center.offset(0, 0, 6), "warehouse", 1, player), "warehouse");
-            helper.assertTrue(colonies.putInStorageForTest(level, id, new ItemStack(Items.BREAD, 10)) == 10, "bread not stored");
-            helper.assertTrue(colonies.putInStorageForTest(level, id, new ItemStack(Items.LEATHER, 4)) == 4, "leather not stored");
+            helper.assertTrue(colonies.putInStorage(level, id, new ItemStack(Items.BREAD, 10)) == 10, "bread not stored");
+            helper.assertTrue(colonies.putInStorage(level, id, new ItemStack(Items.LEATHER, 4)) == 4, "leather not stored");
             player.getInventory().clearContent();
             player.getInventory().add(new ItemStack(RRRegistries.DENARIUS.get(), 10));
 
@@ -65,12 +65,29 @@ public final class EmpireGameTests {
             helper.assertTrue(EmpireState.get(level).army(id).size() == 1, "soldier not in the army");
 
             // second velites: enough goods once more; third: leather is gone → COST
-            RecruitmentService.recruit(player, board, "velites").orElseThrow();
+            var second = RecruitmentService.recruit(player, board, "velites").orElseThrow();
             CompoundTag after = RecruitmentService.offer(player, board).orElseThrow();
             helper.assertTrue(status(after, "velites").equals("COST"), "expected COST, got " + status(after, "velites"));
 
             soldier.kill();
             helper.assertTrue(EmpireState.get(level).army(id).size() == 1, "fallen soldier still counted");
+
+            // Annona: the remaining soldier carries no food → rations from the warehouse (2 bread left there)
+            int foodBefore = Integrations.units().foodCount(second);
+            int bread = colonies.countInStorage(level, id, Items.BREAD);
+            int fed = io.github.iixtapout.rebuildrome.military.recruit.Annona.supply(level);
+            RebuildRome.LOGGER.info("[GameTest] annona: soldier food {} -> {}, warehouse bread {} -> {}, fed {}", foodBefore,
+                    Integrations.units().foodCount(second), bread, colonies.countInStorage(level, id, Items.BREAD), fed);
+            if (foodBefore < 2) {
+                helper.assertTrue(fed == 1 && Integrations.units().foodCount(second) > foodBefore, "soldier got no rations");
+                helper.assertTrue(colonies.countInStorage(level, id, Items.BREAD) < bread, "rations not taken from the warehouse");
+            }
+
+            // legion order: form up in front of the board (board faces north → rows north of it)
+            int ordered = RecruitmentService.armyCommand(player, board, "rally");
+            helper.assertTrue(ordered == 1, "rally reached " + ordered + " soldiers");
+            CompoundTag withLegion = RecruitmentService.offer(player, board).orElseThrow();
+            helper.assertTrue(withLegion.getList("legion", Tag.TAG_COMPOUND).size() == 1, "legion overview missing the soldier");
             RebuildRome.LOGGER.info("[GameTest] recruitment ok: paid from warehouse + purse, army tracked");
         } finally {
             colonies.deleteColonyForTest(level, id);

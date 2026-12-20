@@ -28,8 +28,10 @@
 5. ✅ Mindestabstand KI-Siedlung ↔ Spieler-Kolonie (`settlements.minColonyDistance`, Standard 300).
 6. 🟡 **M4: Stadtstufen & Armee-Brücke** – Teil 1 fertig (siehe oben). Rest von M4:
    - Stadtstufen-Belohnungen über das Armeelimit hinaus (z. B. Handelsrouten-Slots, Diplomatie-Aktionen – mit M6).
-   - Armee-Übersicht (wer lebt, wo steht er) im Tafel-Menü; Sammelbefehl „Legion antreten“.
-   - Prüfen, ob Recruits' Sold/Upkeep mit unserem Bezahlsystem zusammenpasst (ggf. Upkeep auf Lager umstellen).
+   - ✅ Armee-Übersicht im Reiter „Legion“ + Befehle Antreten / Mir folgen / Stillgestanden.
+   - ✅ Recruits-Sold geprüft (standardmäßig aus); Upkeep-Kisten gehen nicht mit dem Warenhaus → eigene Annona
+     (Rationen aus dem Lager alle 5 min, Meldung bei leerem Lager).
+   - Offen: optional eigener Sold in Denaren aus dem Lager (mit Handel/M6 sinnvoll).
 7. Danach **M5: Wachstum & Roma-Stil** (siehe ROADMAP).
 
 ## Was Finn sich ansehen soll (nur Optik/Spielen)

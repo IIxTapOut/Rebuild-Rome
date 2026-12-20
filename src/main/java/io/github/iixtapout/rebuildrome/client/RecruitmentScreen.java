@@ -19,16 +19,24 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 /** Recruitment menu ("Tabula conscriptionis"): parchment panel with one row per unit role. */
 public final class RecruitmentScreen extends Screen {
-    private static final int W = 372, ROW = 30, HEADER = 44, INFO = 30;
+    private static final int W = 372, ROW = 30, HEADER = 62, INFO = 30, LEGION_ROW = 18, TAB_W = 110, TAB_H = 16;
     private static final int BORDER = 0xFF3B2414, GOLD = 0xFFC9A43A, PARCHMENT = 0xFFEFE2C0, PARCHMENT_DARK = 0xFFE2D1A6,
             CRIMSON = 0xFF7A1712, INK = 0x3B2414, MUTED = 0x7A6446, RED = 0xA01E14, GREEN = 0x2E6B1F;
 
     private CompoundTag data;
     private int left, top, height;
+    /** 0 = recruit, 1 = legion; remembered while the game runs. */
+    private static int tab = 0;
 
     private RecruitmentScreen(CompoundTag data) {
         super(Component.translatable("rebuildrome.recruit.title"));
         this.data = data;
+    }
+
+    /** Dev/autotest: switch tab (0 recruit, 1 legion). */
+    public static void selectTab(int t) {
+        tab = t;
+        if (Minecraft.getInstance().screen instanceof RecruitmentScreen open) open.rebuildWidgets();
     }
 
     /** Opens the menu, or refreshes it in place if it is already open. */
@@ -42,16 +50,49 @@ public final class RecruitmentScreen extends Screen {
         }
     }
 
+    private ListTag legion() {
+        return data.getList("legion", Tag.TAG_COMPOUND);
+    }
+
+    @Override
+    public boolean mouseClicked(double mx, double my, int button) {
+        for (int t = 0; t < 2; t++) {
+            int tx = left + 8 + t * (TAB_W + 4), ty = top + HEADER - TAB_H - 4;
+            if (mx >= tx && mx < tx + TAB_W && my >= ty && my < ty + TAB_H + 4 && tab != t) {
+                tab = t;
+                rebuildWidgets();
+                net.minecraft.client.Minecraft.getInstance().getSoundManager().play(
+                        net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(net.minecraft.sounds.SoundEvents.BOOK_PAGE_TURN, 1f));
+                return true;
+            }
+        }
+        return super.mouseClicked(mx, my, button);
+    }
+
     private ListTag units() {
         return data.getList("units", Tag.TAG_COMPOUND);
     }
 
     @Override
     protected void init() {
-        height = HEADER + INFO + units().size() * ROW + 12;
+        height = HEADER + INFO + Math.max(6, units().size()) * ROW + 12;
         left = (width - W) / 2;
         top = Math.max(4, (super.height - height) / 2);
         BlockPos board = BlockPos.of(data.getLong("board"));
+        if (tab == 1) {
+            String[] cmds = {"rally", "follow", "hold"};
+            int bw = (W - 24) / 3;
+            for (int i = 0; i < cmds.length; i++) {
+                String cmd = cmds[i];
+                Button b = Button.builder(Component.translatable("rebuildrome.legion.button." + cmd),
+                                btn -> PacketDistributor.sendToServer(new RecruitmentNetwork.ArmyCommand(board, cmd)))
+                        .bounds(left + 8 + i * (bw + 4), top + HEADER + 14, bw, 20).build();
+                b.setTooltip(Tooltip.create(Component.translatable("rebuildrome.legion.tooltip." + cmd)));
+                b.active = !legion().isEmpty();
+                addRenderableWidget(b);
+            }
+            return;
+        }
         for (int i = 0; i < units().size(); i++) {
             CompoundTag u = units().getCompound(i);
             String status = u.getString("status");
@@ -92,13 +133,24 @@ public final class RecruitmentScreen extends Screen {
         g.fill(left - 4, top - 4, left + W + 4, top + height + 4, BORDER);
         g.fill(left - 2, top - 2, left + W + 2, top + height + 2, GOLD);
         g.fill(left, top, left + W, top + height, PARCHMENT);
-        // header band
-        g.fill(left, top, left + W, top + HEADER - 6, CRIMSON);
-        g.fill(left, top + HEADER - 6, left + W, top + HEADER - 5, GOLD);
-        // alternating rows
-        for (int i = 0; i < units().size(); i++) {
-            int y = top + HEADER + INFO + i * ROW;
-            if (i % 2 == 0) g.fill(left + 4, y, left + W - 4, y + ROW, PARCHMENT_DARK);
+        // header band with two tabs cut into its lower edge
+        g.fill(left, top, left + W, top + HEADER - 4, CRIMSON);
+        g.fill(left, top + HEADER - 5, left + W, top + HEADER - 4, GOLD);
+        for (int t = 0; t < 2; t++) {
+            int tx = left + 8 + t * (TAB_W + 4), ty = top + HEADER - TAB_H - 4;
+            boolean active = tab == t;
+            g.fill(tx - 1, ty - 1, tx + TAB_W + 1, top + HEADER - 4, GOLD);
+            g.fill(tx, ty, tx + TAB_W, top + HEADER - (active ? 3 : 5), active ? PARCHMENT : 0xFF5A120E);
+        }
+        if (tab == 0) {
+            for (int i = 0; i < units().size(); i++) {
+                int y = top + HEADER + INFO + i * ROW;
+                if (i % 2 == 0) g.fill(left + 4, y, left + W - 4, y + ROW, PARCHMENT_DARK);
+            }
+        } else {
+            int y0 = top + HEADER + 40;
+            for (int i = 0; i < visibleLegion(); i++)
+                if (i % 2 == 0) g.fill(left + 4, y0 + i * LEGION_ROW, left + W - 4, y0 + (i + 1) * LEGION_ROW, PARCHMENT_DARK);
         }
     }
 
@@ -109,6 +161,15 @@ public final class RecruitmentScreen extends Screen {
         g.drawCenteredString(font, Component.translatable("rebuildrome.recruit.title").withStyle(ChatFormatting.BOLD), left + W / 2, top + 7, 0xFFE8C766);
         g.drawCenteredString(font, Component.literal(data.getString("colony")).append(" · ").append(Component.translatable(data.getString("tier"))),
                 left + W / 2, top + 21, 0xFFF3E6C4);
+        String[] tabs = {"rebuildrome.recruit.tab.recruit", "rebuildrome.recruit.tab.legion"};
+        for (int t = 0; t < 2; t++) {
+            int tx = left + 8 + t * (TAB_W + 4), ty = top + HEADER - TAB_H - 4;
+            Component label = Component.translatable(tabs[t]);
+            if (t == 1) label = Component.translatable(tabs[t]).append(" (" + legion().size() + ")");
+            // dark ink on the active (parchment) tab without shadow, gold with shadow on the crimson ones
+            g.drawString(font, label, tx + (TAB_W - font.width(label)) / 2, ty + 4, tab == t ? 0xFF3B2414 : 0xFFE8C766, tab != t);
+        }
+        if (tab == 1) { renderLegion(g); return; }
 
         int iy = top + HEADER;
         Component army = Component.translatable("rebuildrome.recruit.army", data.getInt("army"), data.getInt("armyLimit"));
@@ -139,6 +200,49 @@ public final class RecruitmentScreen extends Screen {
                 CompoundTag it = (CompoundTag) t;
                 x = cost(g, it.getString("id"), it.getInt("count"), it.getInt("have"), x, y + 7, mouseX, mouseY);
             }
+        }
+    }
+
+    private int visibleLegion() {
+        int rows = (height - HEADER - 40 - 8) / LEGION_ROW;
+        return Math.min(legion().size(), rows);
+    }
+
+    private void renderLegion(GuiGraphics g) {
+        int iy = top + HEADER;
+        Component army = Component.translatable("rebuildrome.recruit.army", data.getInt("army"), data.getInt("armyLimit"));
+        Component food = Component.translatable("rebuildrome.legion.warehouse_food", data.getInt("warehouseFood"));
+        g.drawString(font, army, left + 8, iy + 2, INK, false);
+        g.drawString(font, food, left + W - 8 - font.width(food), iy + 2, data.getInt("warehouseFood") > 0 ? INK : RED, false);
+        if (legion().isEmpty()) {
+            g.drawCenteredString(font, Component.translatable("rebuildrome.legion.empty"), left + W / 2, iy + 70, MUTED);
+            return;
+        }
+        java.util.Map<String, String> icons = new java.util.HashMap<>();
+        for (Tag t : units()) icons.put(((CompoundTag) t).getString("id"), ((CompoundTag) t).getString("icon"));
+        int y0 = iy + 40, shown = visibleLegion();
+        for (int i = 0; i < shown; i++) {
+            CompoundTag s = legion().getCompound(i);
+            int y = y0 + i * LEGION_ROW;
+            if (!s.getBoolean("loaded")) {
+                g.drawString(font, Component.translatable("rebuildrome.legion.far"), left + 30, y + 5, MUTED, false);
+                continue;
+            }
+            String role = s.getString("role");
+            g.renderItem(stack(icons.getOrDefault(role, "minecraft:iron_helmet")), left + 8, y + 1);
+            g.drawString(font, Component.translatable("rebuildrome.unit." + role), left + 30, y + 5, INK, false);
+            // health bar
+            int bx = left + 140, bw = 80;
+            float hp = s.getFloat("health") / Math.max(1f, s.getFloat("maxHealth"));
+            g.fill(bx - 1, y + 5, bx + bw + 1, y + 12, BORDER);
+            g.fill(bx, y + 6, bx + (int) (bw * hp), y + 11, hp > 0.5f ? 0xFF4F8F2F : hp > 0.25f ? 0xFFC9A43A : 0xFFA01E14);
+            g.drawString(font, Component.translatable("rebuildrome.legion.distance", s.getInt("dist")), left + 232, y + 5, MUTED, false);
+            g.renderItem(stack("minecraft:bread"), left + W - 40, y + 1);
+            g.drawString(font, String.valueOf(s.getInt("food")), left + W - 22, y + 5, s.getInt("food") > 0 ? GREEN : RED, false);
+        }
+        if (legion().size() > shown) {
+            g.drawString(font, Component.translatable("rebuildrome.legion.more", legion().size() - shown), left + 8,
+                    y0 + shown * LEGION_ROW + 2, MUTED, false);
         }
     }
 

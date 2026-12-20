@@ -22,5 +22,18 @@ public interface UnitAccess {
         return true;
     }
 
+    /** Food items the soldier carries (Recruits eat from their own inventory when hungry). */
+    default int foodCount(Mob soldier) {
+        return 0;
+    }
+
+    /** Puts an item into the soldier's pack; false if it does not fit or the soldier has no pack. */
+    default boolean giveItem(Mob soldier, net.minecraft.world.item.ItemStack stack) {
+        return false;
+    }
+
+    /** Owned soldier follows its owner. */
+    default void followOwner(Mob soldier) {}
+
     UnitAccess NONE = (soldier, pos) -> soldier.getNavigation().moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 1.0);
 }

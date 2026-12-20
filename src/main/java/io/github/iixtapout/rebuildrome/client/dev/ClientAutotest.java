@@ -109,9 +109,9 @@ public final class ClientAutotest {
                         colonies.addBuildingForTest(level, ground.offset(-8, 0, 0), "townhall", 2, sp);
                         colonies.addBuildingForTest(level, ground.offset(8, 0, 0), "barracks", 2, sp);
                         colonies.addBuildingForTest(level, ground.offset(0, 0, 8), "warehouse", 1, sp);
-                        colonies.putInStorageForTest(level, id, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BREAD, 20));
-                        colonies.putInStorageForTest(level, id, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.LEATHER, 6));
-                        colonies.putInStorageForTest(level, id, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_INGOT, 4));
+                        colonies.putInStorage(level, id, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BREAD, 20));
+                        colonies.putInStorage(level, id, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.LEATHER, 6));
+                        colonies.putInStorage(level, id, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_INGOT, 4));
                         sp.getInventory().add(new net.minecraft.world.item.ItemStack(io.github.iixtapout.rebuildrome.core.RRRegistries.DENARIUS.get(), 12));
                         BlockPos board = ground.offset(0, 0, -3);
                         menuBoard = board;
@@ -123,19 +123,32 @@ public final class ClientAutotest {
                 if (ticks == 120) {
                     Screenshot.grab(mc.gameDirectory, "autotest_menu.png", mc.getMainRenderTarget(), msg -> RebuildRome.LOGGER.info("[Autotest] {}", msg.getString()));
                 }
-                if (ticks == 140) {
+                if (ticks == 130) {
+                    server.execute(() -> {
+                        var sp = server.getPlayerList().getPlayers().get(0);
+                        io.github.iixtapout.rebuildrome.military.recruit.RecruitmentService.recruit(sp, menuBoard, "velites");
+                        io.github.iixtapout.rebuildrome.military.recruit.RecruitmentService.recruit(sp, menuBoard, "velites");
+                        io.github.iixtapout.rebuildrome.military.recruit.RecruitmentService.armyCommand(sp, menuBoard, "rally");
+                    });
+                }
+                if (ticks == 150) io.github.iixtapout.rebuildrome.client.RecruitmentScreen.selectTab(1);
+                if (ticks == 200) {
+                    Screenshot.grab(mc.gameDirectory, "autotest_legion.png", mc.getMainRenderTarget(), msg -> RebuildRome.LOGGER.info("[Autotest] {}", msg.getString()));
+                    io.github.iixtapout.rebuildrome.client.RecruitmentScreen.selectTab(0);
+                }
+                if (ticks == 220) {
                     mc.setScreen(null);
                     server.execute(() -> {
                         var sp = server.getPlayerList().getPlayers().get(0);
                         BlockPos b = menuBoard;
-                        // stand 3 blocks south of the board, eye height, looking north at its front
-                        sp.teleportTo(sp.serverLevel(), b.getX() + 0.5, b.getY(), b.getZ() + 3.5, 180f, 12f);
+                        // board faces south, legion forms up south of it: look north from behind the rows
+                        sp.teleportTo(sp.serverLevel(), b.getX() + 0.5, b.getY() + 1, b.getZ() + 11.5, 180f, 12f);
                     });
                 }
-                if (ticks == 220) {
+                if (ticks == 400) {
                     Screenshot.grab(mc.gameDirectory, "autotest_board.png", mc.getMainRenderTarget(), msg -> RebuildRome.LOGGER.info("[Autotest] {}", msg.getString()));
                 }
-                if (ticks == 240) finish(mc);
+                if (ticks == 420) finish(mc);
             }
             case FOUNDING -> {
                 if (ticks != 1) return;

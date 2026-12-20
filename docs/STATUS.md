@@ -1,6 +1,6 @@
 # Entwicklungsstand
 
-**Letzte Aktualisierung:** 2026-12-20 · **Meilenstein:** M4 (Stadtstufen & Armee-Brücke) Teil 1 ✅ – Probespiel durch Finn offen · **Mod-Version:** 0.2.0
+**Letzte Aktualisierung:** 2026-12-20 · **Meilenstein:** M4 (Stadtstufen & Armee-Brücke) Teil 1 ✅ – Probespiel durch Finn offen · **Mod-Version:** 0.2.1
 
 ## Kurzfassung
 Alle drei riskanten Integrationspunkte sind **im echten Spiel (kopfloser Testserver) bewiesen**:
@@ -26,6 +26,8 @@ KI-gegen-KI-Kriege als Hintergrundsimulation (ADR-0005).
 | Recruits-Brücke | `integration/recruits` | ✅ KI-Fraktion anlegen, Diplomatie, Entity zuordnen | GameTests `recruits_ai_factions`, `recruits_enemy_soldiers_fight`, `recruits_allied_soldiers_stay_peaceful` |
 | Stadtstufen | `empire/CityTier*`, `EmpireState`, `city_tiers/*.json` | ✅ Aufstieg mit Titel/Chat/Sound | Unit `CityTiersTest`; GameTest (echte Kolonie = Vicus) |
 | Denar (Währung) | `core/RRRegistries` | ✅ Item + Textur + Rezept (vorläufig: Eisenbarren + Goldnugget → 4) | – |
+| Legion: Übersicht + Befehle (Antreten/Folgen/Stillgestanden) | `RecruitmentService.armyCommand`, Reiter „Legion“ im Menü | ✅ | GameTest (Antreten erreicht Soldat, Übersicht); Client-Autotest Bild `autotest_legion.png` |
+| Annona (Rationen aus dem Lager) | `military/recruit/Annona` | ✅ alle 5 min (`army.rationIntervalMinutes`) | GameTest: Soldat 0 → 2 Brot, Lager −2 |
 | Anwerbung (Rekrutierungstafel + Menü) | `military/recruit/`, `client/RecruitmentScreen` | ✅ | Unit `RecruitmentRulesTest`; GameTest `recruitment_board_recruits_and_pays` (echte Kolonie mit Rathaus/Kaserne/Lager); Client-Autotest `-Pscene=recruit` (Menü-Screenshot) |
 | Bauplan-Pools | `settlement/plan/BlueprintPool*` | ✅ JSON + Loader; Pool `greek` | GameTest `greek_village_on_hills` |
 | Stadtplaner (Raster) | `settlement/plan/GridPlanner` | ✅ Agora, Hauptachsen, Seitenstraßen, Parzellen, Landmarken, Füller (Gärten/Brunnen) | 6 Unit-Tests + `PlanAsciiDump` (ASCII-Karte) |
@@ -60,7 +62,8 @@ Legende: ✅ fertig · 🟡 begonnen · ⬜ offen · 🔴 kaputt
 - Gefallene Soldaten von KI-Siedlungen werden noch nicht ersetzt (kommt mit Wachstum in M5).
 - Rekrutierungstafel: Stadtstufe zählt aktuell Bürger, Rathaus-Stufe, Gebäudezahl, Kaserne – Provinzen/Forschung noch nicht.
 - Denar-Rezept ist vorläufig, bis Handel/Tribut (M6) Denare liefern.
-- Recruits-eigene Mechaniken bleiben aktiv (Sold/Upkeep, Recruits-Einheitenlimit) – im Probespiel beobachten.
+- Recruits-Sold (`RecruitsPayment`) ist standardmäßig aus; Recruits-Upkeep-Kisten funktionieren nicht mit dem
+  MineColonies-Warenhaus (braucht vanilla `Container`) → eigene Annona-Versorgung. Recruits-Einheitenlimit (100) bleibt.
 - Natürliche Klippen innerhalb der Böschungszone bleiben bestehen (gewollt, aber noch nicht feinjustiert).
 - Im GameTest-Server erscheint eine harmlose MineColonies-Fehlermeldung „Missing loot table cavalry_horse“.
 - Fremd-Mods sind im `neoforge.mods.toml` noch `optional`.

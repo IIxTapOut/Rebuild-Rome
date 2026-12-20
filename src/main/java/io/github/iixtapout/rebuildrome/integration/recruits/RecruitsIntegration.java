@@ -128,4 +128,31 @@ public final class RecruitsIntegration implements FactionAccess, io.github.iixta
         if (soldier instanceof com.talhanation.recruits.entities.AbstractRecruitEntity r) return r.hire(player, null, false);
         return true;
     }
+
+    @Override
+    public int foodCount(net.minecraft.world.entity.Mob soldier) {
+        if (!(soldier instanceof com.talhanation.recruits.entities.AbstractRecruitEntity r)) return 0;
+        int n = 0;
+        var inv = r.getInventory();
+        for (int s = 0; s < inv.getContainerSize(); s++)
+            if (inv.getItem(s).has(net.minecraft.core.component.DataComponents.FOOD)) n += inv.getItem(s).getCount();
+        return n;
+    }
+
+    @Override
+    public boolean giveItem(net.minecraft.world.entity.Mob soldier, net.minecraft.world.item.ItemStack stack) {
+        if (!(soldier instanceof com.talhanation.recruits.entities.AbstractRecruitEntity r)) return false;
+        if (!r.getInventory().canAddItem(stack)) return false;
+        r.getInventory().addItem(stack);
+        return true;
+    }
+
+    /** Follow state 1 = follow the owner (Recruits' own command). */
+    @Override
+    public void followOwner(net.minecraft.world.entity.Mob soldier) {
+        if (soldier instanceof com.talhanation.recruits.entities.AbstractRecruitEntity r && r.isOwned()) {
+            r.setShouldHoldPos(false);
+            r.setFollowState(1);
+        }
+    }
 }

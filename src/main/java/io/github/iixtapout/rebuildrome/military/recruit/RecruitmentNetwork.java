@@ -29,6 +29,14 @@ public final class RecruitmentNetwork {
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 
+    /** Order for the whole legion: "rally", "follow", "hold". */
+    public record ArmyCommand(BlockPos board, String command) implements CustomPacketPayload {
+        public static final Type<ArmyCommand> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(RebuildRome.MOD_ID, "army_command"));
+        public static final StreamCodec<ByteBuf, ArmyCommand> CODEC = StreamCodec.composite(
+                BlockPos.STREAM_CODEC, ArmyCommand::board, ByteBufCodecs.STRING_UTF8, ArmyCommand::command, ArmyCommand::new);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
     public static void register(RegisterPayloadHandlersEvent event) {
         var r = event.registrar("1");
         // the lambda body only touches client classes when a packet actually arrives on the client
@@ -36,6 +44,9 @@ public final class RecruitmentNetwork {
                 () -> io.github.iixtapout.rebuildrome.client.RecruitmentScreen.show(payload.data())));
         r.playToServer(Recruit.TYPE, Recruit.CODEC, (payload, ctx) -> ctx.enqueueWork(() -> {
             if (ctx.player() instanceof ServerPlayer sp) RecruitmentService.recruit(sp, payload.board(), payload.roleId());
+        }));
+        r.playToServer(ArmyCommand.TYPE, ArmyCommand.CODEC, (payload, ctx) -> ctx.enqueueWork(() -> {
+            if (ctx.player() instanceof ServerPlayer sp) RecruitmentService.armyCommand(sp, payload.board(), payload.command());
         }));
     }
 }

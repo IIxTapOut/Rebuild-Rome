@@ -40,6 +40,17 @@ public interface ColonyAccess {
     /** Takes up to {@code count} items from the warehouses; returns how many were taken. */
     int takeFromStorage(ServerLevel level, int colonyId, net.minecraft.world.item.Item item, int count);
 
+    /** Takes up to {@code count} items of the first kind matching {@code filter} (e.g. any food); empty if none. */
+    default net.minecraft.world.item.ItemStack takeMatching(ServerLevel level, int colonyId,
+                                                            java.util.function.Predicate<net.minecraft.world.item.ItemStack> filter, int count) {
+        return net.minecraft.world.item.ItemStack.EMPTY;
+    }
+
+    /** Counts all items matching {@code filter} in the warehouses. */
+    default int countMatching(ServerLevel level, int colonyId, java.util.function.Predicate<net.minecraft.world.item.ItemStack> filter) {
+        return 0;
+    }
+
     /** Centres of all player colonies in this level (AI settlements keep their distance). */
     java.util.List<BlockPos> colonyCenters(ServerLevel level);
 
@@ -50,8 +61,8 @@ public interface ColonyAccess {
     default boolean addBuildingForTest(ServerLevel level, BlockPos pos, String hut, int buildingLevel,
                                        net.minecraft.world.entity.player.Player placer) { return false; }
 
-    /** Dev/test helper: puts items into the colony's first warehouse; returns how many fit. */
-    default int putInStorageForTest(ServerLevel level, int colonyId, net.minecraft.world.item.ItemStack stack) { return 0; }
+    /** Puts items into the colony's first warehouse; returns how many fit. */
+    default int putInStorage(ServerLevel level, int colonyId, net.minecraft.world.item.ItemStack stack) { return 0; }
 
     /** Dev/test helper: removes a colony created by {@link #createColonyForTest}. */
     void deleteColonyForTest(ServerLevel level, int colonyId);

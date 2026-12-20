@@ -1,6 +1,6 @@
 # Probespiel – Anleitung für Finn
 
-**Paket:** `RebuildRome-0.2.0.mrpack` (wird von der KI mit `python3 tools/build_mrpack.py` gebaut und im Chat geschickt)
+**Paket:** `RebuildRome-0.2.1.mrpack` (wird von der KI mit `python3 tools/build_mrpack.py` gebaut und im Chat geschickt)
 
 ## Installation (Modrinth App)
 1. Modrinth App öffnen → links **„+“ (Instanz erstellen)** → **„Aus Datei importieren“** → die `.mrpack` wählen.
@@ -30,13 +30,13 @@
 - Performance (FPS) auf deinem PC.
 - Abstürze: `crash-reports/` bzw. `logs/latest.log` aus dem Instanz-Ordner schicken.
 
-## Bekannte Einschränkungen (0.2.0)
+## Bekannte Einschränkungen (0.2.1)
 - Soldaten stehen nur auf der Agora (keine Patrouillen); keine Reiter.
 - Dorf „wächst“ beim Annähern sichtbar in die Welt (wird später schon bei der Weltgenerierung gebaut).
 - Gallier/Germanen haben noch keine Bauplan-Sammlung (M7) – nur Griechen entstehen.
 - Stadtstufen, Handel, Diplomatie mit dem Spieler: noch nicht (M4–M6).
 
-## Neu in 0.2.0: Stadtstufen und Anwerbung
+## Neu in 0.2.1: Stadtstufen und Anwerbung
 - Gründe deine Kolonie wie gewohnt (MineColonies). Deine Stadt steigt automatisch auf: Vicus → Oppidum → Municipium …
   (Bürgerzahl, Rathaus-Stufe, Gebäude, Kaserne). Beim Aufstieg erscheint ein Titel.
 - Baue eine **Rekrutierungstafel** (Rezept: Dunkeleichen-Stufe, roter Farbstoff, Papier, Bretter, Stöcke) und stelle sie
@@ -44,3 +44,5 @@
 - Soldaten kosten **Denare** (vorläufiges Rezept: 1 Eisenbarren + 1 Goldnugget → 4 Denare) und Vorräte; die Vorräte
   kommen zuerst aus deinem Lager (Warenhaus), dann aus deinem Inventar.
 - Achte darauf: Passen Kosten und Stufen? Ist das Menü verständlich? Verhalten sich die angeworbenen Soldaten gut?
+- Reiter **Legion** in der Tafel: Übersicht deiner Soldaten und Befehle (Antreten, Mir folgen, Stillgestanden).
+  Soldaten werden automatisch aus dem Warenhaus mit Essen versorgt (Annona).

@@ -37,6 +37,9 @@ public final class RRConfig {
     public static final ModConfigSpec.IntValue SETTLEMENT_MIN_COLONY_DISTANCE = BUILDER
             .comment("No AI settlement closer than this to the centre of a player colony (MineColonies).")
             .defineInRange("settlements.minColonyDistance", 300, 0, 10000);
+    public static final ModConfigSpec.IntValue ARMY_RATION_MINUTES = BUILDER
+            .comment("Every this many minutes recruited soldiers with little food get rations from the colony warehouse (Annona).")
+            .defineInRange("army.rationIntervalMinutes", 5, 1, 120);
     public static final ModConfigSpec.DoubleValue SETTLEMENT_GROWTH_SPEED = BUILDER
             .defineInRange("settlements.growthSpeed", 1.0, 0.0, 10.0);
 

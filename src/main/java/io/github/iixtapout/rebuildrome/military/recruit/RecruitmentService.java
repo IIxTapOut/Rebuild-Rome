@@ -123,6 +123,25 @@ public final class RecruitmentService {
             units.add(u);
         }
         t.put("units", units);
+        // legion overview: every recruited soldier of this colony (loaded ones with health, distance and rations)
+        ListTag legion = new ListTag();
+        for (var id : EmpireState.get(c.level()).army(c.colony().id())) {
+            CompoundTag s = new CompoundTag();
+            if (c.level().getEntity(id) instanceof Mob m && m.isAlive()) {
+                s.putString("role", m.getPersistentData().getCompound(ARMY_KEY).getString("role"));
+                s.putFloat("health", m.getHealth());
+                s.putFloat("maxHealth", m.getMaxHealth());
+                s.putInt("dist", (int) Math.sqrt(m.blockPosition().distSqr(board)));
+                s.putInt("food", Integrations.units().foodCount(m));
+                s.putBoolean("loaded", true);
+            } else {
+                s.putBoolean("loaded", false);
+            }
+            legion.add(s);
+        }
+        t.put("legion", legion);
+        t.putInt("warehouseFood", Integrations.colonies().countMatching(c.level(), c.colony().id(),
+                st -> st.has(net.minecraft.core.component.DataComponents.FOOD)));
         return Optional.of(t);
     }
 
@@ -214,6 +233,39 @@ public final class RecruitmentService {
         RebuildRome.LOGGER.info("{} recruited {} for colony {}", player.getName().getString(), role.get().id(), c.colony().name());
         open(player, board); // refresh the menu
         return Optional.of(mob);
+    }
+
+    /**
+     * Orders for the whole legion of the board's colony: "rally" = form up in rows of five in front of the board,
+     * "follow" = follow the player, "hold" = stand where they are. Only loaded soldiers hear the order.
+     */
+    public static int armyCommand(ServerPlayer player, BlockPos board, String command) {
+        var ctx = context(player, board, true);
+        if (ctx.isEmpty()) return 0;
+        Context c = ctx.get();
+        var state = c.level().getBlockState(board);
+        var facing = state.hasProperty(HorizontalDirectionalBlock.FACING) ? state.getValue(HorizontalDirectionalBlock.FACING)
+                : net.minecraft.core.Direction.NORTH;
+        var side = facing.getClockWise();
+        int n = 0;
+        for (var id : EmpireState.get(c.level()).army(c.colony().id())) {
+            if (!(c.level().getEntity(id) instanceof Mob m) || !m.isAlive()) continue;
+            switch (command) {
+                case "rally" -> {
+                    int row = n / 5, col = n % 5 - 2;
+                    int dx = facing.getStepX() * (3 + row * 2) + side.getStepX() * col * 2;
+                    int dz = facing.getStepZ() * (3 + row * 2) + side.getStepZ() * col * 2;
+                    Integrations.units().holdPosition(m, Duty.surface(c.level(), board.getX() + dx, board.getZ() + dz));
+                }
+                case "follow" -> Integrations.units().followOwner(m);
+                case "hold" -> Integrations.units().holdPosition(m, m.blockPosition());
+                default -> { return 0; }
+            }
+            n++;
+        }
+        player.displayClientMessage(Component.translatable("rebuildrome.legion.ordered." + command, n).withStyle(ChatFormatting.GOLD), true);
+        open(player, board);
+        return n;
     }
 
     /** Fallen soldiers leave the army (frees a slot of the army limit). */

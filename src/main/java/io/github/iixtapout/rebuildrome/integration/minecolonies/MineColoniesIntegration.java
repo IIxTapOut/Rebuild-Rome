@@ -154,11 +154,31 @@ public final class MineColoniesIntegration implements ColonyAccess {
     }
 
     @Override
-    public int putInStorageForTest(net.minecraft.server.level.ServerLevel level, int colonyId, net.minecraft.world.item.ItemStack stack) {
+    public int putInStorage(net.minecraft.server.level.ServerLevel level, int colonyId, net.minecraft.world.item.ItemStack stack) {
         var hs = storages(level, colonyId);
         if (hs.isEmpty()) return 0;
         int before = stack.getCount();
         var rest = net.neoforged.neoforge.items.ItemHandlerHelper.insertItem(hs.get(0), stack.copy(), false);
         return before - rest.getCount();
+    }
+
+    @Override
+    public net.minecraft.world.item.ItemStack takeMatching(net.minecraft.server.level.ServerLevel level, int colonyId,
+                                                           java.util.function.Predicate<net.minecraft.world.item.ItemStack> filter, int count) {
+        for (var h : storages(level, colonyId))
+            for (int s = 0; s < h.getSlots(); s++) {
+                var st = h.getStackInSlot(s);
+                if (!st.isEmpty() && filter.test(st)) return h.extractItem(s, Math.min(count, st.getMaxStackSize()), false);
+            }
+        return net.minecraft.world.item.ItemStack.EMPTY;
+    }
+
+    @Override
+    public int countMatching(net.minecraft.server.level.ServerLevel level, int colonyId,
+                             java.util.function.Predicate<net.minecraft.world.item.ItemStack> filter) {
+        int n = 0;
+        for (var h : storages(level, colonyId))
+            for (int s = 0; s < h.getSlots(); s++) if (filter.test(h.getStackInSlot(s))) n += h.getStackInSlot(s).getCount();
+        return n;
     }
 }

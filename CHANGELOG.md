@@ -2,6 +2,12 @@
 
 Neueste Einträge oben. Format: `## JJJJ-MM-TT – Kurztitel` + Stichpunkte.
 
+## 2026-12-20 – 0.2.1: Legion-Reiter und Annona
+- Menü hat zwei Reiter: „Anwerben“ und „Legion“ (Soldaten mit Lebensbalken, Entfernung, mitgeführtem Essen; Essen im Lager).
+- Legion-Befehle: Antreten (Reihen zu fünf vor der Tafel), Mir folgen (Recruits-Folgemodus), Stillgestanden.
+- Annona: Soldaten mit weniger als 2 Essen bekommen alle 5 Minuten Rationen aus dem Warenhaus; leeres Lager wird gemeldet.
+- Recruits geprüft (decompiliert): Sold standardmäßig aus; Upkeep-Kisten brauchen vanilla-Container → nicht mit Warenhaus.
+
 ## 2026-12-20 – 0.2.0: M4 Teil 1 – Stadtstufen, Denar, Anwerbung
 - Stadtstufen der Spieler-Kolonie aus `data/rebuildrome/rebuildrome/city_tiers/*.json` (Vicus, Oppidum, Municipium,
   Colonia, Urbs, Caput Imperii): Bürger, Rathaus-Stufe, Gebäudezahl, Pflichtgebäude; Armeelimit je Stufe.
