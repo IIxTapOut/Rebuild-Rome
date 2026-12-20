@@ -1,18 +1,46 @@
 {
   "display_name": "rebuildrome.culture.gallic",
-  "preferred_biome_tags": ["minecraft:is_forest", "minecraft:is_hill"],
+  "preferred_biome_tags": [
+    "minecraft:is_forest",
+    "minecraft:is_hill"
+  ],
   "coastal_bias": 0.1,
   "hill_bias": 0.9,
   "layout": "hill_fort",
-  "blueprint_style": "gaulish",
+  "blueprint_style": "minecolonies/caledonia",
   "foundation_block": "minecraft:stripped_oak_log",
   "unit_roles": [
-    { "id": "warrior",    "role": "infantry", "min_tier": 1 },
-    { "id": "slinger",    "role": "archer",   "min_tier": 1 },
-    { "id": "noble_rider","role": "cavalry",  "min_tier": 2 },
-    { "id": "chariot",    "role": "cavalry",  "min_tier": 3 }
+    {
+      "id": "warrior",
+      "role": "infantry",
+      "min_tier": 1
+    },
+    {
+      "id": "slinger",
+      "role": "archer",
+      "min_tier": 1
+    },
+    {
+      "id": "noble_rider",
+      "role": "cavalry",
+      "min_tier": 2
+    },
+    {
+      "id": "chariot",
+      "role": "cavalry",
+      "min_tier": 3
+    }
   ],
-  "trade_offers": { "minecraft:iron_ingot": 10, "minecraft:leather": 3 },
-  "trade_demands": { "minecraft:bread": 3 },
-  "personality": { "aggression": 0.8, "trade": 0.4, "pride": 0.8 }
+  "trade_offers": {
+    "minecraft:iron_ingot": 10,
+    "minecraft:leather": 3
+  },
+  "trade_demands": {
+    "minecraft:bread": 3
+  },
+  "personality": {
+    "aggression": 0.8,
+    "trade": 0.4,
+    "pride": 0.8
+  }
 }

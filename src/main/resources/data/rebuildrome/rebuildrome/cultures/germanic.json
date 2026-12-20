@@ -1,17 +1,41 @@
 {
   "display_name": "rebuildrome.culture.germanic",
-  "preferred_biome_tags": ["minecraft:is_taiga", "minecraft:is_forest"],
+  "preferred_biome_tags": [
+    "minecraft:is_taiga",
+    "minecraft:is_forest"
+  ],
   "coastal_bias": 0.2,
   "hill_bias": 0.2,
   "layout": "scattered",
-  "blueprint_style": "nordic",
+  "blueprint_style": "minecolonies/nordic",
   "foundation_block": "minecraft:spruce_log",
   "unit_roles": [
-    { "id": "spearman",  "role": "infantry",   "min_tier": 1 },
-    { "id": "javelineer","role": "skirmisher", "min_tier": 1 },
-    { "id": "berserker", "role": "heavy_infantry", "min_tier": 3 }
+    {
+      "id": "spearman",
+      "role": "infantry",
+      "min_tier": 1
+    },
+    {
+      "id": "javelineer",
+      "role": "skirmisher",
+      "min_tier": 1
+    },
+    {
+      "id": "berserker",
+      "role": "heavy_infantry",
+      "min_tier": 3
+    }
   ],
-  "trade_offers": { "minecraft:rabbit_hide": 2, "minecraft:spruce_log": 1 },
-  "trade_demands": { "minecraft:iron_ingot": 10 },
-  "personality": { "aggression": 0.9, "trade": 0.3, "pride": 0.6 }
+  "trade_offers": {
+    "minecraft:rabbit_hide": 2,
+    "minecraft:spruce_log": 1
+  },
+  "trade_demands": {
+    "minecraft:iron_ingot": 10
+  },
+  "personality": {
+    "aggression": 0.9,
+    "trade": 0.3,
+    "pride": 0.6
+  }
 }

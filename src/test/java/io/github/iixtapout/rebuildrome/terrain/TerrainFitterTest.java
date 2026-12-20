@@ -66,6 +66,18 @@ class TerrainFitterTest {
     }
 
     @Test
+    void existingBuildingKeepsFootprintAndGroundMeetsFloor() {
+        HeightGrid g = HeightGrid.of(60, 40, (x, z) -> 60 + x / 2);
+        Footprint fp = new Footprint(25, 15, 34, 24);
+        int floor = 70;
+        TerrainPlan plan = TerrainFitter.fitAroundExisting(g, fp, floor, P);
+        assertEquals(TerrainPlan.Kind.UNCHANGED, plan.kind(30, 20), "footprint of an existing building must not be touched");
+        // directly next to the building the ground meets the building's floor level (±1)
+        assertTrue(Math.abs(plan.targetHeight(24, 20) - floor) <= 1);
+        assertTrue(Math.abs(plan.targetHeight(35, 20) - floor) <= 1);
+    }
+
+    @Test
     void deepFillBecomesPodium() {
         // Valley below one half of the footprint.
         HeightGrid g = HeightGrid.of(50, 50, (x, z) -> x < 25 ? 70 : 60);

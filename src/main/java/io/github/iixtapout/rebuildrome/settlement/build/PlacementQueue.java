@@ -1,0 +1,113 @@
+package io.github.iixtapout.rebuildrome.settlement.build;
+
+import io.github.iixtapout.rebuildrome.RebuildRome;
+import io.github.iixtapout.rebuildrome.core.RRConfig;
+import io.github.iixtapout.rebuildrome.terrain.HeightGrid;
+import io.github.iixtapout.rebuildrome.terrain.TerrainApplier;
+import io.github.iixtapout.rebuildrome.terrain.TerrainPlan;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+
+import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.List;
+
+/**
+ * Spreads world edits (terrain + buildings) over server ticks so large constructions never freeze the game.
+ * Budget per tick: {@code build.blocksPerTick} (config). Jobs run in submission order.
+ */
+public final class PlacementQueue {
+
+    /** A unit of world work that can be executed in slices. */
+    public interface Job {
+        /** Do up to {@code budget} block operations; return true when finished. */
+        boolean step(ServerLevel level, int budget);
+        String describe();
+    }
+
+    /** Returned to callers to observe completion. */
+    public static final class Ticket {
+        private volatile boolean done;
+        public boolean isDone() { return done; }
+    }
+
+    private record Entry(ServerLevel level, Job job, Ticket ticket) {}
+
+    private static final Deque<Entry> QUEUE = new ArrayDeque<>();
+
+    private PlacementQueue() {}
+
+    public static Ticket submit(ServerLevel level, Job job) {
+        Ticket t = new Ticket();
+        QUEUE.addLast(new Entry(level, job, t));
+        return t;
+    }
+
+    public static int pending() { return QUEUE.size(); }
+
+    public static void onServerTick(ServerTickEvent.Post event) {
+        int budget = RRConfig.BLOCKS_PER_TICK.get();
+        while (budget > 0 && !QUEUE.isEmpty()) {
+            Entry e = QUEUE.peekFirst();
+            int slice = budget;
+            boolean finished;
+            try {
+                finished = e.job().step(e.level(), slice);
+            } catch (RuntimeException ex) {
+                RebuildRome.LOGGER.error("Placement job failed: {}", e.job().describe(), ex);
+                finished = true;
+            }
+            budget -= slice;
+            if (finished) {
+                QUEUE.pollFirst();
+                e.ticket().done = true;
+            }
+        }
+    }
+
+    public static void onServerStopped(ServerStoppedEvent event) {
+        QUEUE.clear();
+    }
+
+    // ---------------------------------------------------------------- standard jobs
+
+    /** Applies a terrain plan column by column (one column ≈ 8 budget units). */
+    public static Job terrain(BlockPos origin, TerrainPlan plan, BlockState foundation) {
+        return new Job() {
+            private int next;
+            @Override public boolean step(ServerLevel level, int budget) {
+                HeightGrid g = plan.original();
+                int total = g.width() * g.depth();
+                int columns = Math.max(1, budget / 8);
+                for (int n = 0; n < columns && next < total; n++, next++) {
+                    TerrainApplier.applyColumn(level, origin, plan, foundation, next % g.width(), next / g.width());
+                }
+                return next >= total;
+            }
+            @Override public String describe() { return "terrain@" + origin; }
+        };
+    }
+
+    /** Places a prepared blueprint layer by layer. */
+    public static Job blueprint(BlueprintPlacer.Placement placement) {
+        return new Job() {
+            @Override public boolean step(ServerLevel level, int budget) { return placement.step(level, budget); }
+            @Override public String describe() { return "blueprint"; }
+        };
+    }
+
+    /** Runs jobs one after another (e.g. earthworks first, then the building). */
+    public static Job sequence(List<Job> jobs) {
+        return new Job() {
+            private int index;
+            @Override public boolean step(ServerLevel level, int budget) {
+                if (index < jobs.size() && jobs.get(index).step(level, budget)) index++;
+                return index >= jobs.size();
+            }
+            @Override public String describe() { return "sequence(" + jobs.size() + ")"; }
+        };
+    }
+}

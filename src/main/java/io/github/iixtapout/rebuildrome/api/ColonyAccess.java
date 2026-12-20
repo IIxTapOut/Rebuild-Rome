@@ -1,6 +1,7 @@
 package io.github.iixtapout.rebuildrome.api;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 
 import java.util.function.Consumer;
 
@@ -11,7 +12,10 @@ import java.util.function.Consumer;
 public interface ColonyAccess {
 
     /** A finished construction or upgrade, as seen by the core. */
-    record BuildingFinished(int colonyId, BlockPos corner1, BlockPos corner2, int newLevel) {}
+    /**
+     * @param anchor position of the hut block (= blueprint anchor); the building's ground level is anchor.y - 1
+     */
+    record BuildingFinished(ServerLevel level, int colonyId, BlockPos anchor, BlockPos corner1, BlockPos corner2, int newLevel) {}
 
     /** Called after a building was constructed or upgraded (used for the terrain pass and city tiers). */
     void onBuildingFinished(Consumer<BuildingFinished> listener);

@@ -26,7 +26,8 @@ DEFAULT_JARS = [
 GRASS_TINT = (145, 189, 89)
 FOLIAGE_TINT = (119, 171, 47)
 SKIP = ("short_grass", "tall_grass", "fern", "dead_bush", "torch", "flower", "dandelion", "poppy",
-        "tulip", "azure_bluet", "oxeye_daisy", "cornflower", "allium", "lily_of_the_valley", "sapling", "button")
+        "tulip", "azure_bluet", "oxeye_daisy", "cornflower", "allium", "lily_of_the_valley", "sapling", "button",
+        "barrier", "structure_void", "light")
 STRIP_SUFFIXES = ("_stairs", "_slab", "_wall", "_fence_gate", "_fence", "_pressure_plate", "_trapdoor",
                   "_door", "_pane", "_carpet", "_vertical_slab")
 WOODS = ("oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "mangrove", "cherry", "bamboo", "crimson", "warped")

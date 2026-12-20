@@ -32,7 +32,9 @@ entstanden – sieht aus, als hätte es schon immer dort gestanden.
 - `terrain/TerrainApplier` (M2) – wendet den Plan in der Welt an, über `PlacementQueue` auf Ticks verteilt.
 - Worldgen-Siedlungen: zusätzlich Vanilla-`terrain_adaptation: beard_thin` für den Kern; StructBlend im Paket
   als zweite Absicherung.
-- Spieler-Stadt: Hook auf `BuildingConstructionModEvent` (MineColonies) → Böschungs-Pass um das fertige Gebäude.
+- Spieler-Stadt: ✅ Hook auf `BuildingConstructionModEvent` (MineColonies, feuert bei jedem Bau *und* Upgrade) →
+  `BuildingTerrainPass`: Gebäude bleibt unangetastet, nur natürliches Gelände drumherum wird an die Bodenhöhe
+  (Hüttenblock-Y − 1) angeglichen; Straßen/andere Gebäude (nicht-natürliche Oberflächen) sind geschützt.
   Optional später: Landschaftsgärtner-Beruf, der die Erdarbeiten sichtbar ausführt.
 
 ## Grenzwerte (Startwerte, in Config)

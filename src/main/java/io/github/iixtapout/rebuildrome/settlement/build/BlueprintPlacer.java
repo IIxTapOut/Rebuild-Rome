@@ -31,10 +31,18 @@ public final class BlueprintPlacer {
     private BlueprintPlacer() {}
 
     /**
+     * Places the whole blueprint immediately.
      * @param groundAnchor world position of the blueprint's ground level at its minimal x/z corner
      *                     (after rotation), i.e. the terrain floor the building stands on.
      */
     public static Result place(ServerLevel level, Blueprint bp, BlockPos groundAnchor, Rotation rotation) {
+        Placement p = prepare(level, bp, groundAnchor, rotation);
+        while (!p.step(level, Integer.MAX_VALUE)) { /* until done */ }
+        return p.result();
+    }
+
+    /** Prepares a placement that can be executed in small steps (bottom layer first, tile entities last). */
+    public static Placement prepare(ServerLevel level, Blueprint bp, BlockPos groundAnchor, Rotation rotation) {
         var blockLookup = level.holderLookup(Registries.BLOCK);
         List<BlockState> states = new ArrayList<>(bp.palette().size());
         List<Kind> kinds = new ArrayList<>(bp.palette().size());
@@ -48,58 +56,90 @@ public final class BlueprintPlacer {
             }
             states.add(s.rotate(rotation));
         }
+        return new Placement(bp, groundAnchor.below(bp.groundLevel()), rotation, states, kinds);
+    }
 
-        int rx = rotatedSizeX(bp, rotation), rz = rotatedSizeZ(bp, rotation);
-        BlockPos origin = groundAnchor.below(bp.groundLevel());
-        int placed = 0, skipped = 0;
-        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+    /** Step-wise placement state. */
+    public static final class Placement {
+        private final Blueprint bp;
+        private final BlockPos origin;
+        private final Rotation rotation;
+        private final List<BlockState> states;
+        private final List<Kind> kinds;
+        private final int total;
+        private int cursor;
+        private int placed, skipped;
+        private boolean done;
 
-        for (int y = 0; y < bp.sizeY(); y++) {
-            for (int z = 0; z < bp.sizeZ(); z++) {
-                for (int x = 0; x < bp.sizeX(); x++) {
-                    int idx = bp.paletteIndex(x, y, z);
-                    Kind kind = kinds.get(idx);
-                    int[] r = rotate(x, z, bp, rotation);
-                    pos.set(origin.getX() + r[0], origin.getY() + y, origin.getZ() + r[1]);
-                    switch (kind) {
-                        case KEEP -> skipped++;
-                        case SOLID -> {
-                            if (!level.getBlockState(pos).blocksMotion()) {
-                                level.setBlock(pos, Blocks.DIRT.defaultBlockState(), Block.UPDATE_CLIENTS);
-                                placed++;
-                            }
-                        }
-                        case HUT -> {
-                            level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
-                            skipped++;
-                        }
-                        case NORMAL -> {
-                            level.setBlock(pos, states.get(idx), Block.UPDATE_CLIENTS);
+        private Placement(Blueprint bp, BlockPos origin, Rotation rotation, List<BlockState> states, List<Kind> kinds) {
+            this.bp = bp;
+            this.origin = origin;
+            this.rotation = rotation;
+            this.states = states;
+            this.kinds = kinds;
+            this.total = bp.sizeX() * bp.sizeY() * bp.sizeZ();
+        }
+
+        /** Places up to {@code budget} positions. Returns true when finished (incl. tile entities). */
+        public boolean step(ServerLevel level, int budget) {
+            if (done) return true;
+            BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+            int sx = bp.sizeX(), sz = bp.sizeZ();
+            int end = (int) Math.min((long) cursor + budget, total);
+            for (; cursor < end; cursor++) {
+                int x = cursor % sx, z = (cursor / sx) % sz, y = cursor / (sx * sz);
+                int idx = bp.paletteIndex(x, y, z);
+                int[] r = rotate(x, z, bp, rotation);
+                pos.set(origin.getX() + r[0], origin.getY() + y, origin.getZ() + r[1]);
+                switch (kinds.get(idx)) {
+                    case KEEP -> skipped++;
+                    case SOLID -> {
+                        if (!level.getBlockState(pos).blocksMotion()) {
+                            level.setBlock(pos, Blocks.DIRT.defaultBlockState(), Block.UPDATE_CLIENTS);
                             placed++;
                         }
                     }
+                    case HUT -> {
+                        level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+                        skipped++;
+                    }
+                    case NORMAL -> {
+                        level.setBlock(pos, states.get(idx), Block.UPDATE_CLIENTS);
+                        placed++;
+                    }
+                }
+            }
+            if (cursor >= total) {
+                placeTileEntities(level);
+                done = true;
+            }
+            return done;
+        }
+
+        private void placeTileEntities(ServerLevel level) {
+            for (CompoundTag te : bp.tileEntities()) {
+                String id = te.getString("id");
+                if (id.startsWith("minecolonies:")) continue;
+                int[] r = rotate(te.getShort("x"), te.getShort("z"), bp, rotation);
+                BlockPos tp = new BlockPos(origin.getX() + r[0], origin.getY() + te.getShort("y"), origin.getZ() + r[1]);
+                BlockEntity be = level.getBlockEntity(tp);
+                if (be != null) {
+                    CompoundTag copy = te.copy();
+                    copy.putInt("x", tp.getX());
+                    copy.putInt("y", tp.getY());
+                    copy.putInt("z", tp.getZ());
+                    be.loadWithComponents(copy, level.registryAccess());
+                    be.setChanged();
+                    level.sendBlockUpdated(tp, be.getBlockState(), be.getBlockState(), Block.UPDATE_CLIENTS);
                 }
             }
         }
 
-        // Tile entities (Domum Ornamentum textures, chests, signs, ...).
-        for (CompoundTag te : bp.tileEntities()) {
-            String id = te.getString("id");
-            if (id.startsWith("minecolonies:")) continue;
-            int[] r = rotate(te.getShort("x"), te.getShort("z"), bp, rotation);
-            BlockPos tp = new BlockPos(origin.getX() + r[0], origin.getY() + te.getShort("y"), origin.getZ() + r[1]);
-            BlockEntity be = level.getBlockEntity(tp);
-            if (be != null) {
-                CompoundTag copy = te.copy();
-                copy.putInt("x", tp.getX());
-                copy.putInt("y", tp.getY());
-                copy.putInt("z", tp.getZ());
-                be.loadWithComponents(copy, level.registryAccess());
-                be.setChanged();
-                level.sendBlockUpdated(tp, be.getBlockState(), be.getBlockState(), Block.UPDATE_CLIENTS);
-            }
+        public boolean isDone() { return done; }
+
+        public Result result() {
+            return new Result(placed, skipped, origin, rotatedSizeX(bp, rotation), rotatedSizeZ(bp, rotation));
         }
-        return new Result(placed, skipped, origin, rx, rz);
     }
 
     public static int rotatedSizeX(Blueprint bp, Rotation r) {
@@ -111,7 +151,7 @@ public final class BlueprintPlacer {
     }
 
     /** Rotates a relative x/z so the result stays inside [0, rotatedSize). */
-    static int[] rotate(int x, int z, Blueprint bp, Rotation r) {
+    public static int[] rotate(int x, int z, Blueprint bp, Rotation r) {
         return switch (r) {
             case NONE -> new int[]{x, z};
             case CLOCKWISE_90 -> new int[]{bp.sizeZ() - 1 - z, x};
@@ -120,9 +160,9 @@ public final class BlueprintPlacer {
         };
     }
 
-    enum Kind { NORMAL, KEEP, SOLID, HUT }
+    public enum Kind { NORMAL, KEEP, SOLID, HUT }
 
-    static Kind classify(String id) {
+    public static Kind classify(String id) {
         return switch (id) {
             case "structurize:blocksubstitution", "structurize:blockfluidsubstitution" -> Kind.KEEP;
             case "structurize:blocksolidsubstitution" -> Kind.SOLID;

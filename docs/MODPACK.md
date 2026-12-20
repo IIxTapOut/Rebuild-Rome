@@ -19,8 +19,9 @@ Legende Lizenz: ARR = All Rights Reserved (nur als Abhängigkeit nutzen, nie Cod
 ## Baustile (Blueprints für Spieler-Stadt **und** KI-Siedlungen)
 | Mod | Rolle | Nutzung |
 |---|---|---|
-| Byzantine Styles Pack (v37) | **K** (entschieden) | Spätrömisch/byzantinisch – Startstil für Römer, bis eigener „Roma“-Stil fertig ist |
-| MineColonies-Stil „Ancient Athens“ (im Kern enthalten) | E | Griechische Siedlungen |
+| Byzantine Styles Pack (v37) | **K** (entschieden) | Römer-Stil (Spieler + KI-Römer). ~1450 Baupläne; 48 von 52 MineColonies-Gebäudetypen mit allen 5 Stufen, Taverne Stufe 1–3, Torhaus & Stall fehlen (aus anderem Stil nehmen) |
+| MineColonies-Stil „Ancient Athens“ (im Kern enthalten) | **K** | Griechen. 533 Baupläne, alle 52 Gebäudetypen (49 mit 5 Stufen), dazu Agora, Mauern, Straßen, Aquädukte, Häfen |
+| MineColonies-Stile „Caledonia“ / „Nordic“ (im Kern enthalten) | **K** | Barbaren: gallische / germanische Variante |
 | Stylecolonies (offiziell, enthält „Antique“) | E | Zusätzliche antike Gebäude |
 | GAB's Styles Pack (Gaulish Village) | O | Gallische Siedlungen – noch in Entwicklung, prüfen |
 | **Eigener Stil „Roma“** (in diesem Repo) | K (ab M5) | Echte römische Architektur: Domus, Insula, Forum, Basilika, Thermen, Tempel, Aquädukt |

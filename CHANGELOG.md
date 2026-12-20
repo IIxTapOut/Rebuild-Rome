@@ -2,6 +2,15 @@
 
 Neueste Einträge oben. Format: `## JJJJ-MM-TT – Kurztitel` + Stichpunkte.
 
+## 2026-12-20 – M2: Bau-Warteschlange und Terrain für die Spieler-Stadt
+- `PlacementQueue`: Terrain- und Gebäudearbeiten werden über Server-Ticks verteilt (Config `build.blocksPerTick`).
+- `BlueprintPlacer` arbeitet schrittweise (Schicht für Schicht, Tile-Entities zum Schluss).
+- `TerrainFitter.fitAroundExisting` + `BuildingTerrainPass`: nach jedem MineColonies-Bau/Upgrade wird das Gelände um das
+  Gebäude angeglichen; das Gebäude selbst, Straßen und andere Bauten bleiben unberührt. Config `build.playerBuildingTerrainPass`.
+- Scanner ignoriert Barriere-Blöcke; genauerer Schwebe-Test (nur wo der Bauplan Gelände erwartet).
+- Kultur-Stilpfade: Byzantine (Römer), Ancient Athens (Griechen), Caledonia (Gallier), Nordic (Germanen).
+- 12 GameTests + 7 Unit-Tests grün.
+
 ## 2026-12-20 – M1: Technik-Spikes, selbst getestet
 - GameTest-Infrastruktur: `./gradlew runGameTestServer` startet kopflos mit MineColonies, Structurize, BlockUI,
   Domum Ornamentum, MultiPiston, Recruits und Byzantine Styles Pack (alle als `localRuntime`).

@@ -28,6 +28,14 @@ public final class RRConfig {
     public static final ModConfigSpec.DoubleValue SETTLEMENT_GROWTH_SPEED = BUILDER
             .defineInRange("settlements.growthSpeed", 1.0, 0.0, 10.0);
 
+    // --- Building / placement ---
+    public static final ModConfigSpec.IntValue BLOCKS_PER_TICK = BUILDER
+            .comment("World edits (terrain + buildings) per server tick done by the placement queue.")
+            .defineInRange("build.blocksPerTick", 2048, 64, 65536);
+    public static final ModConfigSpec.BooleanValue PLAYER_BUILDING_TERRAIN = BUILDER
+            .comment("Blend the terrain around buildings finished by MineColonies builders.")
+            .define("build.playerBuildingTerrainPass", true);
+
     public static final ModConfigSpec SPEC = BUILDER.build();
 
     private RRConfig() {}

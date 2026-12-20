@@ -3,6 +3,7 @@ package io.github.iixtapout.rebuildrome.terrain;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
 /** Reads a {@link HeightGrid} of natural ground from the world (ignores leaves, logs, plants, snow layers). */
@@ -30,7 +31,7 @@ public final class TerrainSampler {
     }
 
     static boolean isNaturalGround(BlockState state) {
-        if (state.isAir() || !state.blocksMotion()) return false;
+        if (state.isAir() || !state.blocksMotion() || state.is(Blocks.BARRIER)) return false;
         return !state.is(BlockTags.LEAVES) && !state.is(BlockTags.LOGS);
     }
 }

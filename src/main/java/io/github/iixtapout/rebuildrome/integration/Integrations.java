@@ -3,6 +3,9 @@ package io.github.iixtapout.rebuildrome.integration;
 import io.github.iixtapout.rebuildrome.RebuildRome;
 import io.github.iixtapout.rebuildrome.api.ColonyAccess;
 import io.github.iixtapout.rebuildrome.api.FactionAccess;
+import io.github.iixtapout.rebuildrome.core.RRConfig;
+import io.github.iixtapout.rebuildrome.terrain.BuildingTerrainPass;
+import net.minecraft.core.BlockPos;
 import net.neoforged.fml.ModList;
 
 /**
@@ -18,12 +21,21 @@ public final class Integrations {
     public static void init() {
         if (ModList.get().isLoaded("minecolonies")) {
             colonies = io.github.iixtapout.rebuildrome.integration.minecolonies.MineColoniesIntegration.create();
+            colonies.onBuildingFinished(Integrations::onPlayerBuildingFinished);
             RebuildRome.LOGGER.info("MineColonies integration active");
         }
         if (ModList.get().isLoaded("recruits")) {
             factions = io.github.iixtapout.rebuildrome.integration.recruits.RecruitsIntegration.create();
             RebuildRome.LOGGER.info("Recruits integration active");
         }
+    }
+
+    /** Player city: blend the terrain around every finished/upgraded building (docs/systeme/terrain.md). */
+    private static void onPlayerBuildingFinished(ColonyAccess.BuildingFinished e) {
+        if (!RRConfig.PLAYER_BUILDING_TERRAIN.get()) return;
+        BlockPos min = BlockPos.min(e.corner1(), e.corner2());
+        BlockPos max = BlockPos.max(e.corner1(), e.corner2());
+        BuildingTerrainPass.schedule(e.level(), min, max, e.anchor().getY() - 1, BuildingTerrainPass.params());
     }
 
     public static ColonyAccess colonies() { return colonies; }

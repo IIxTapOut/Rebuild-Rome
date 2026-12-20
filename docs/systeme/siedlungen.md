@@ -29,6 +29,11 @@ Kulturtypische Dörfer und Städte, die (a) natürlich ins Gelände passen, (b) 
 - Handel mit dem Spieler erhöht Wohlstand beider Seiten.
 - Militärstärke bestimmt Patrouillen/Armeegröße (Recruits-Einheiten der Kultur).
 
+## Ausbaustufen
+MineColonies-Gebäude haben 5 Stufen, jede ist ein eigener Bauplan (`…1.blueprint` … `…5.blueprint`).
+KI-Siedlungen nutzen dieselben Stufen: Gründung mit Stufe 1, Wachstum = Umbau auf die nächste Stufe auf derselben
+Parzelle (Parzelle wird bei Gründung für die größte Stufe reserviert). Nach jedem Umbau läuft der Terrain-Pass erneut.
+
 ## Blueprints
 - Format: Structurize-Blueprints (gleiches Format wie MineColonies-Stilpakete) → wir können vorhandene
   Stile (Ancient Athens, Gaulish Village …) mitbenutzen und eigene ergänzen.

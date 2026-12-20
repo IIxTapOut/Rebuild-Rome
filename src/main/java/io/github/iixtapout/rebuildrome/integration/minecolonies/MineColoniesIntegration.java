@@ -6,6 +6,7 @@ import com.minecolonies.api.colony.IColonyManager;
 import com.minecolonies.api.eventbus.events.colony.buildings.BuildingConstructionModEvent;
 import io.github.iixtapout.rebuildrome.api.ColonyAccess;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Tuple;
 
 import java.util.List;
@@ -26,9 +27,12 @@ public final class MineColoniesIntegration implements ColonyAccess {
     }
 
     private void handleConstruction(BuildingConstructionModEvent event) {
+        if (!(event.getColony().getWorld() instanceof ServerLevel level)) return;
         Tuple<BlockPos, BlockPos> corners = event.getBuilding().getCorners();
         BuildingFinished finished = new BuildingFinished(
+                level,
                 event.getColony().getID(),
+                event.getBuilding().getID(),
                 corners.getA(),
                 corners.getB(),
                 event.getBuilding().getBuildingLevel());

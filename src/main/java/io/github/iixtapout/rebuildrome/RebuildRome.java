@@ -4,6 +4,7 @@ import com.mojang.logging.LogUtils;
 import io.github.iixtapout.rebuildrome.core.RRConfig;
 import io.github.iixtapout.rebuildrome.culture.CultureRegistry;
 import io.github.iixtapout.rebuildrome.integration.Integrations;
+import io.github.iixtapout.rebuildrome.settlement.build.PlacementQueue;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
@@ -27,6 +28,8 @@ public final class RebuildRome {
 
         modBus.addListener(this::onCommonSetup);
         NeoForge.EVENT_BUS.addListener(this::onAddReloadListeners);
+        NeoForge.EVENT_BUS.addListener(PlacementQueue::onServerTick);
+        NeoForge.EVENT_BUS.addListener(PlacementQueue::onServerStopped);
     }
 
     private void onCommonSetup(FMLCommonSetupEvent event) {
