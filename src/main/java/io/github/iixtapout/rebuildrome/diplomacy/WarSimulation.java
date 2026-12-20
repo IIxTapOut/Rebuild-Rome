@@ -34,7 +34,7 @@ public final class WarSimulation {
     public static int simulate(ServerLevel level, long day, Random rnd) {
         List<SettlementState> all = new ArrayList<>(SettlementManager.get(level).all());
         DiplomacyState ds = DiplomacyState.get(level);
-        int events = 0;
+        int events = declareOnPlayers(level, day, rnd, all, ds);
         for (int i = 0; i < all.size(); i++)
             for (int j = i + 1; j < all.size(); j++) {
                 SettlementState a = all.get(i), b = all.get(j);
@@ -70,6 +70,32 @@ public final class WarSimulation {
                 news(level, day, "rebuildrome.chronicle.ai_battle", winner.name(), loser.name());
                 events++;
             }
+        return events;
+    }
+
+    /**
+     * Hostile AI settlements near a player's colony may declare war on the player (garrisons then attack, trade stops).
+     */
+    private static int declareOnPlayers(ServerLevel level, long day, Random rnd, List<SettlementState> all, DiplomacyState ds) {
+        int events = 0;
+        var colonies = io.github.iixtapout.rebuildrome.integration.Integrations.colonies().colonyCenters(level);
+        for (var p : level.getServer().getPlayerList().getPlayers()) {
+            String pf = ds.playerFaction(p.getUUID());
+            if (pf == null) continue;
+            for (SettlementState s : all) {
+                if (s.factionId() == null || s.factionId().equals(pf)) continue;
+                Relation r = ds.relation(pf, s.factionId());
+                if (r.war() || r.status() != Relation.Status.HOSTILE) continue;
+                double dist = colonies.stream().mapToDouble(c -> Math.sqrt(c.distSqr(s.center()))).min().orElse(Double.MAX_VALUE);
+                if (rnd.nextDouble() < WarRules.declareChance(aggression(s), aggression(s), r.reputation(), false, dist)) {
+                    DiplomacyService.set(level, pf, s.factionId(), r.withFlags(true, false, false));
+                    news(level, day, "rebuildrome.chronicle.ai_war_on_player", s.name(), p.getGameProfile().getName());
+                    p.sendSystemMessage(Component.translatable("rebuildrome.chronicle.ai_war_on_player_warning", s.name())
+                            .withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD));
+                    events++;
+                }
+            }
+        }
         return events;
     }
 

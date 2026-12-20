@@ -1,0 +1,65 @@
+# Ideen-Sammlung (Stand 20.12.2026)
+
+Auf Finns Frage: weitere Bauwerke, Features und Mods. Noch **nichts davon ist entschieden** – Finn wählt aus.
+Mod-Verfügbarkeit für Minecraft 1.21.1 / NeoForge am 20.12.2026 über die Modrinth-API geprüft.
+
+## Bauwerke (Roma-Prachtbauten)
+| Bauwerk | Idee | Aufwand |
+|---|---|---|
+| Triumphbogen | Dreitoriger Bogen mit Relieffries, Quadriga (Gold) oben; Belohnung nach einem gewonnenen Krieg | klein |
+| Stadttor + Mauerstücke | Servianische Mauer als modulare Teile (Gerade, Ecke, Turm, Tor) – auch für KI-Städte ab Stufe 4 | mittel |
+| Aquädukt | Modulare Bogenreihe mit Wasserrinne oben, mehrere Höhen; Endstück „Castellum“ mit Brunnen | mittel |
+| Theater | Halbrund mit Sitzstufen (cavea), Bühnenhaus (scaenae frons) mit Säulen | mittel |
+| Amphitheater / Kolosseum | Ellipse, 2–3 Arkadenstockwerke, Arena mit Sand; später Gladiatoren-Events | groß |
+| Circus | Lange Rennbahn mit Spina (Obelisk), Startboxen | groß |
+| Castrum (Legionslager) | Rechteck mit Graben, Palisade/Mauer, 4 Toren, Principia, Baracken | mittel |
+| Limes-Wachturm | Kleiner Steinturm mit Holzbrüstung, Signalfeuer | klein |
+| Leuchtturm (Pharos) | Hoher, gestufter Turm mit Feuer oben, für Küstenstädte | mittel |
+| Hafen | Kaimauer, Lagerhäuser (horrea), Anleger für Schiffe | mittel |
+| Villa rustica | Landgut mit Wohnhaus, Hof, Feldern, Weinberg | mittel |
+| Pantheon | Rundtempel mit Kuppel + Oculus und Säulenvorhalle | mittel |
+| Macellum (Markthalle) | Hof mit Ständen und Rundbau (tholos) in der Mitte | klein |
+| Brücke | Steinbogenbrücke in Segmenten | klein |
+| Mausoleum, Meilensteine, Ehrensäulen, Statuen | Kleine Deko für Straßen und Plätze | klein |
+
+## Features
+**Aufbau & Stadt**
+- Prachtbauten an Stadtstufen koppeln und **Boni** geben: Tempel → Ruf-Bonus, Forum → bessere Handelspreise,
+  Thermen → Bürger zufriedener, Amphitheater → Spiele-Events, Castrum → größeres Armeelimit.
+- **Ämter/Titel** nach Stadtstufe (Aedil → Konsul → Imperator) mit kleinen Vorteilen und Titel im Chat.
+- **Römerstraßen**: Baumeister legen gepflasterte Straßen zwischen deinen Städten an; auf ihnen läuft man schneller.
+
+**Militär**
+- Schere-Stein-Papier + Elite-Einheiten (siehe `docs/systeme/militaer.md`).
+- **Feldzeichen (Aquila)**: Standartenträger in der Legion gibt Moral-Bonus; geht er verloren, sinkt die Moral.
+- **Belagerungen**: Mauern, Tore, Belagerungswaffen; KI-Städte ab Stufe 4 mit Mauer.
+- **Feldlager**: Legion schlägt unterwegs ein kleines Castrum auf (Schnellreise-/Heilpunkt).
+- **Triumphzug** nach einem Sieg: Legion marschiert durch die Stadt, Ruf bei allen steigt.
+
+**Welt & Erkundung**
+- **Banditenlager/Räubernester** als Gegner mit Beute.
+- **Karawanen** zwischen Siedlungen: echte Händlerzüge mit Eskorte, die überfallen werden können
+  (oder die du eskortierst → Ruf + Denare).
+- **Aufträge der Siedlungen**: Ware liefern, Banditen vertreiben, verschollenen Händler finden.
+- **Barbaren-Überfälle** auf deine Kolonie (MineColonies-Überfälle mit gallischen/germanischen Einheiten).
+- **Karte**: Siedlungen automatisch als Wegpunkte auf JourneyMap/Xaero (mit Status-Farbe).
+- **Chronik als Buch** (Item), das sich selbst fortschreibt.
+
+**Später (Mythologie, M9)**: Opfer im Tempel → Segen (Ernte, Sieg, Wetter); Orakel in Delphi.
+
+## Mods, die passen würden (alle für 1.21.1 NeoForge verfügbar)
+| Mod | Wofür | Bemerkung |
+|---|---|---|
+| **Better Combat** (2.4.0) | Speere mit echter Reichweite, Schwert-Kombos – passt zu Finns Wunsch nach langen Speeren | Epic Knights unterstützt Better Combat; **Empfehlung** |
+| **Small Ships** | Segelschiffe/Galeeren, Seegefechte, Truppentransport | vom Recruits-Autor, Recruits können Schiffe nutzen; ARR (privat ok) |
+| **[Let's Do] Vinery** | Weinbau, Wein als Handelsware von Griechen/Römern | sehr populär |
+| **Farmer's Delight** | Mehr Gerichte → Annona/Handel abwechslungsreicher | |
+| **Supplementaries** + **Amendments** | Deko: Krüge, Fahnen, Wegweiser, Hängeschilder für Prachtbauten | braucht Moonlight Lib |
+| **Macaw's Roofs** | Schönere Dachformen | nur sinnvoll, wenn unsere Baupläne sie nutzen |
+| **Via Romana** | Schnellreise über verbundene Straßen-Wegweiser – passt perfekt zum Thema | eigene Quell-Lizenz (privat ok) |
+| **Medieval Siege Machines** / **Ballista** | Katapult, Ballista, Rammbock für Belagerungen | Zusammenspiel mit Recruits prüfen |
+| **JourneyMap** oder **Xaero's Minimap** | Karte + Wegpunkte; Siedlungen als Marker | eine von beiden |
+| **Chunky** | Welt vorab generieren → flüssigeres Spielen | nur Werkzeug |
+
+**Eher nicht:** Create (Industrie-Look passt nicht zu Rom), Ancient Warfare 3 (doppelt sich mit MineColonies/Recruits),
+Distant Horizons (zu schwer für Finns GTX 1080 zusammen mit MineColonies).

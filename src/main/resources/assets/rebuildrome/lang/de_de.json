@@ -146,5 +146,7 @@
   "rebuildrome.conquest.chat": "%s gehört nun zu deinem Reich und zahlt täglich %s Denare Tribut (abholen an der Tafel, Reiter „Reiche“).",
   "rebuildrome.trader.name": "Händler von %s",
   "rebuildrome.trader.refuses.war": "Die Händler von %s handeln nicht mit Feinden.",
-  "rebuildrome.trader.refuses.hostile": "Die Händler von %s misstrauen dir – verbessere euren Ruf."
+  "rebuildrome.trader.refuses.hostile": "Die Händler von %s misstrauen dir – verbessere euren Ruf.",
+  "rebuildrome.chronicle.ai_war_on_player": "%s hat %s den Krieg erklärt!",
+  "rebuildrome.chronicle.ai_war_on_player_warning": "Krieg! %s greift dein Reich an – ihre Soldaten sind jetzt deine Feinde."
 }

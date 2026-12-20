@@ -2,6 +2,15 @@
 
 Neueste Einträge oben. Format: `## JJJJ-MM-TT – Kurztitel` + Stichpunkte.
 
+## 2026-12-20 – 0.4.0: M6 Teil 1 – Diplomatie, Handel, Krieg
+- `diplomacy/`: `Relation`, `DiplomacyRules` (rein, getestet), `DiplomacyState` (SavedData: Beziehungen, Spieler-Fraktionen,
+  Chronik, Tribut), `DiplomacyService` (Aktionen + Kosten + Recruits-Sync + täglicher Ruf-Drift), `ConquestService`,
+  `WarRules` + `WarSimulation` (KI-Kriege, Plünderung, Frieden, Kriegserklärung an den Spieler).
+- `trade/SettlementMarket`: Händler auf jeder Agora, Kultur-Marktwaren (Griechen u. a. Honig, Keramik, Bücher,
+  korinthischer Helm, Hoplon, Doru), Preise nach Status, Handel verbessert den Ruf.
+- Tafel-Menü: dritter Reiter „Reiche“ (Liste mit Ruf-Balken, Status, Entfernung/Richtung, Aktionen, Tribut, Chronik).
+- 4 neue GameTests, 9 neue Unit-Tests. `docs/IDEEN.md` mit Bauwerk-, Feature- und Mod-Ideen.
+
 ## 2026-12-20 – Roma-Prachtbauten v2
 - Detail-Bibliothek + Randstreifen für Überstände; neuer Ringhallentempel, Forum, Basilika, Thermen; Domus/Insula
   detaillierter (Portikus, Markisen, Fensterläden, Blumentöpfe, Loggia). Brunnen laufen nicht mehr über.

@@ -1,6 +1,6 @@
 # Probespiel – Anleitung für Finn
 
-**Paket:** `RebuildRome-0.3.0.mrpack` (wird von der KI mit `python3 tools/build_mrpack.py` gebaut und im Chat geschickt)
+**Paket:** `RebuildRome-0.4.0.mrpack` (wird von der KI mit `python3 tools/build_mrpack.py` gebaut und im Chat geschickt)
 
 ## Installation (Modrinth App)
 1. Modrinth App öffnen → links **„+“ (Instanz erstellen)** → **„Aus Datei importieren“** → die `.mrpack` wählen.
@@ -30,13 +30,13 @@
 - Performance (FPS) auf deinem PC.
 - Abstürze: `crash-reports/` bzw. `logs/latest.log` aus dem Instanz-Ordner schicken.
 
-## Bekannte Einschränkungen (0.3.0)
+## Bekannte Einschränkungen (0.4.0)
 - Soldaten stehen nur auf der Agora (keine Patrouillen); keine Reiter.
 - Dorf „wächst“ beim Annähern sichtbar in die Welt (wird später schon bei der Weltgenerierung gebaut).
 - Gallier/Germanen haben noch keine Bauplan-Sammlung (M7) – nur Griechen entstehen.
 - Stadtstufen, Handel, Diplomatie mit dem Spieler: noch nicht (M4–M6).
 
-## Neu in 0.3.0: Stadtstufen und Anwerbung
+## Neu in 0.4.0: Stadtstufen und Anwerbung
 - Gründe deine Kolonie wie gewohnt (MineColonies). Deine Stadt steigt automatisch auf: Vicus → Oppidum → Municipium …
   (Bürgerzahl, Rathaus-Stufe, Gebäude, Kaserne). Beim Aufstieg erscheint ein Titel.
 - Baue eine **Rekrutierungstafel** (Rezept: Dunkeleichen-Stufe, roter Farbstoff, Papier, Bretter, Stöcke) und stelle sie
@@ -47,7 +47,14 @@
 - Reiter **Legion** in der Tafel: Übersicht deiner Soldaten und Befehle (Antreten, Mir folgen, Stillgestanden).
   Soldaten werden automatisch aus dem Warenhaus mit Essen versorgt (Annona).
 
-## Neu in 0.3.0: Siedlungen wachsen
+## Neu in 0.4.0: Siedlungen wachsen
 - KI-Dörfer wachsen mit der Zeit (etwa alle paar Ingame-Tage eine Stufe) von innen nach außen; gebaut wird, wenn du
   in der Nähe bist. Zum Ausprobieren: neben einer Siedlung `/rebuildrome settlement grow` eingeben.
 - Achte darauf: Passen die neuen Gebäude ins Gelände? Bleiben die Straßen sauber? Ist das Tempo angenehm?
+
+## Neu in 0.4.0: Diplomatie, Handel, Krieg
+- Reiter **Reiche** in der Tafel: alle Siedlungen mit Ruf und Status; Geschenke, Handelsvertrag, Bündnis, Krieg, Frieden.
+- Auf jeder Agora steht ein **Händler**: kaufen/verkaufen gegen Denare, bessere Preise mit Vertrag/Bündnis.
+- **Krieg**: Die Garnison greift dich an. Besiege sie und stell dich auf die Agora → die Siedlung wird deine Provinz
+  und zahlt Tribut (abholen im Reiter „Reiche“).
+- KI-Reiche führen untereinander Kriege (Meldungen im Chat, Chronik in der Tafel) – und erklären dir Krieg, wenn sie dich hassen.

@@ -3,6 +3,14 @@
 **Stand:** 2026-12-20 (21:30) · zuletzt bearbeitet von: Claude (Opus 5.5)
 
 ## Zuletzt erledigt
+- **M6 Teil 1 (0.4.0):** Ruf −100…100 je Fraktionspaar, Status Krieg/feindselig/neutral/Handel/Bündnis, gekoppelt an
+  Recruits (Krieg = ENEMY, Bündnis = ALLY). Eigene Spieler-Fraktion „Imperium <Name>“ (oder vorhandene Recruits-Fraktion).
+  Aktionen im Reiter „Reiche“: Geschenk (10 D, +8, 3/Tag), Handelsvertrag (≥25), Bündnis (≥60), Krieg (−60, gleiche Kultur
+  −15), Frieden anbieten (≥−40) / kaufen (20 D × Stufe). Händler (NoAI-Wanderhändler) auf jeder Agora, Waren aus
+  `market_sell`/`market_buy` der Kultur, Preise nach Status, Handel +1 Ruf (max 10/Tag). Eroberung: Krieg + Garnison tot
+  + Spieler auf der Agora → Provinz (Garnison neu, in Spielerfraktion), Tribut 3 D × Stufe pro Tag. KI-Kriege täglich
+  (WarRules), Plünderung, Frieden; feindselige KI erklärt dem Spieler Krieg. Chronik in Reiter + Chat.
+- Ideen-Sammlung für Bauwerke/Features/Mods: `docs/IDEEN.md` (Finn wählt aus).
 - M4 Teil 1: Stadtstufen (JSON-Leiter, Auswertung alle 10 s, Aufstiegs-Titel), Denar, Rekrutierungstafel + Menü
   (Rom-Optik, Einheiten mit Helm/Waffe, Kosten grün/rot, gesperrte Knöpfe nennen die Bedingung), Bezahlung aus dem
   MineColonies-Lager + Inventar, Recruits-`hire()` macht den Soldaten zum eigenen, Armeelimit je Stufe. Version 0.2.0.
@@ -51,7 +59,12 @@
      Danach: Forum/Basilika, Thermen; Einsatz klären (Deko-Paket für Finns Baumeister und/oder KI).
    - Regelmäßiger Garnison-Nachschub (auch ohne Wachstum).
 
+8. 🟡 **M6 Diplomatie/Handel/Krieg** – Teil 1 ✅. Rest: KI-Eroberungen (Besitzwechsel inkl. Garnison), echte Überfälle
+   feindlicher Reiche auf die Kolonie (Recruits-Trupps marschieren), Karawanen, Sold in Denaren, Kriegsdauer speichern.
+9. Danach M7 Barbaren (Gallier/Germanen-Pools + Layouts), Ideen aus `docs/IDEEN.md` nach Finns Wahl.
+
 ## Was Finn sich ansehen soll (nur Optik/Spielen)
+- `Screenshot-Reiche.png` (Reiter „Reiche“) und `docs/IDEEN.md` → Auswahl der nächsten Bauwerke/Features/Mods _offen_
 - Rekrutierungsmenü (`Screenshot-Rekrutierung.png` im Chat) und Tafel in der Welt → Feedback _offen_
 - ✅ Byzantine-Galerie: gefällt Finn (20.12.2026).
 - ✅ Ancient Athens für die Griechen: gefällt Finn.

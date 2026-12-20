@@ -146,5 +146,7 @@
   "rebuildrome.conquest.chat": "%s now belongs to your empire and pays %s denarii tribute per day (collect at the board, tab \"Realms\").",
   "rebuildrome.trader.name": "Merchant of %s",
   "rebuildrome.trader.refuses.war": "The merchants of %s do not trade with enemies.",
-  "rebuildrome.trader.refuses.hostile": "The merchants of %s distrust you – improve your reputation."
+  "rebuildrome.trader.refuses.hostile": "The merchants of %s distrust you – improve your reputation.",
+  "rebuildrome.chronicle.ai_war_on_player": "%s declared war on %s!",
+  "rebuildrome.chronicle.ai_war_on_player_warning": "War! %s attacks your empire – their soldiers are now your enemies."
 }
