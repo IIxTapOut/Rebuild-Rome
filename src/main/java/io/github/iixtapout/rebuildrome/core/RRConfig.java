@@ -34,6 +34,9 @@ public final class RRConfig {
     public static final ModConfigSpec.IntValue SETTLEMENT_MIN_SPAWN_DISTANCE = BUILDER
             .comment("No settlements closer than this to the world spawn (room for the player's own city).")
             .defineInRange("settlements.minSpawnDistance", 400, 0, 10000);
+    public static final ModConfigSpec.IntValue SETTLEMENT_MIN_COLONY_DISTANCE = BUILDER
+            .comment("No AI settlement closer than this to the centre of a player colony (MineColonies).")
+            .defineInRange("settlements.minColonyDistance", 300, 0, 10000);
     public static final ModConfigSpec.DoubleValue SETTLEMENT_GROWTH_SPEED = BUILDER
             .defineInRange("settlements.growthSpeed", 1.0, 0.0, 10.0);
 

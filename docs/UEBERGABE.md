@@ -17,10 +17,10 @@
 
 ## Nächste Aufgaben, in dieser Reihenfolge
 1. ✅ Probespiel-Paket 0.1.0 + `docs/PROBESPIEL.md` – **warten auf Finns Feedback**, dann Fehler zuerst beheben.
-2. **Eingangsseite** der Gebäude zur Straße drehen (Tür im Bauplan finden).
+2. ✅ Eingänge zeigen zur Straße/Agora (Tür im Bauplan je Ausbaustufe, Planer + `SettlementBuilder.orient`).
 3. **Garnison verbessern:** Wachposten/Patrouille um die Agora (Recruits-Befehle ohne Spieler), Reiter mit Pferden.
 4. ✅ Vanilla-Dörfer/Außenposten abgeschaltet.
-5. Siedlungen: Mindestabstand zu Spieler-Kolonien (ColonyAccess: Kolonie-Positionen) im Spawner prüfen.
+5. ✅ Mindestabstand KI-Siedlung ↔ Spieler-Kolonie (`settlements.minColonyDistance`, Standard 300).
 6. Danach **M4: Stadtstufen & Armee-Brücke** (siehe ROADMAP).
 
 ## Was Finn sich ansehen soll (nur Optik/Spielen)
@@ -43,6 +43,10 @@
 - **Römer nutzen zunächst den Byzantine-Stil**; eigener Roma-Stil frühestens M5.
 - **Biome:** Nature's Spirit fest im Paket; **Tectonic optional** mit kompaktem Profil (Finn: Gelände schöner, aber
   nicht so weitläufig, dass man stundenlang zwischen Bergen läuft).
+- **Soldaten (für später, noch nicht bauen):** verschiedene Typen pro Reich, Schere-Stein-Papier-Konter, Elite-Einheiten,
+  eigene passende Rüstungen/Waffen mit guten Texturen (z. B. Hopliten mit langen Speeren), ggf. weitere Waffen-/Rüstungsmods.
+  Details: `docs/systeme/militaer.md`.
+- **Probespiel:** Finn hat sich notiert, was er testen will; er möchte vorher noch mehr Features.
 - **Finn testet nicht selbst** – die KI testet alles Prüfbare (GameTests, Renders); Finn schaut nur Optik/Menüs an und spielt.
 
 ## Offene Fragen an Finn

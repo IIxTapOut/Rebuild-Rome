@@ -84,6 +84,30 @@ public final class Blueprint {
         return blocks[(y * sizeZ + z) * sizeX + x] & 0xFFFF;
     }
 
+    /**
+     * Main entrance: the door closest to the footprint edge on the two layers above ground level, as
+     * {x, y, z, side} with side 0 north, 1 east, 2 south, 3 west; null if the blueprint has no door there.
+     */
+    public int[] entrance() {
+        int[] best = null;
+        int bestDist = Integer.MAX_VALUE;
+        for (int y = groundLevel + 1; y <= Math.min(sizeY - 1, groundLevel + 2); y++)
+            for (int z = 0; z < sizeZ; z++)
+                for (int x = 0; x < sizeX; x++) {
+                    String id = blockId(x, y, z);
+                    if (!id.contains("door") || id.contains("trapdoor")) continue;
+                    int[] dist = {z, sizeX - 1 - x, sizeZ - 1 - z, x};
+                    for (int s = 0; s < 4; s++)
+                        if (dist[s] < bestDist) { bestDist = dist[s]; best = new int[]{x, y, z, s}; }
+                }
+        return best;
+    }
+
+    public int entranceSide() {
+        int[] e = entrance();
+        return e == null ? -1 : e[3];
+    }
+
     public String blockId(int x, int y, int z) {
         return palette.get(paletteIndex(x, y, z)).getString("Name");
     }

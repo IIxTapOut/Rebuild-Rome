@@ -54,4 +54,21 @@ public final class MineColoniesIntegration implements ColonyAccess {
         }
         return 0;
     }
+
+    @Override
+    public java.util.List<net.minecraft.core.BlockPos> colonyCenters(net.minecraft.server.level.ServerLevel level) {
+        return IColonyManager.getInstance().getColonies(level).stream().map(IColony::getCenter).toList();
+    }
+
+    @Override
+    public int createColonyForTest(net.minecraft.server.level.ServerLevel level, net.minecraft.core.BlockPos pos,
+                                   net.minecraft.world.entity.player.Player owner, String name) {
+        IColony c = IColonyManager.getInstance().createColony(level, pos, owner, name, "ancientathens");
+        return c == null ? -1 : c.getID();
+    }
+
+    @Override
+    public void deleteColonyForTest(net.minecraft.server.level.ServerLevel level, int colonyId) {
+        IColonyManager.getInstance().deleteColonyByWorld(colonyId, false, level);
+    }
 }

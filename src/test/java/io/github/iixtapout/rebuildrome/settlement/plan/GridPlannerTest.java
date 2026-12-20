@@ -80,6 +80,24 @@ class GridPlannerTest {
     }
 
     @Test
+    void entrancesFaceAStreetOrThePlaza() {
+        List<PlotSpec> withDoors = List.of(
+                new PlotSpec("res_n", "residential", 3, 1, 17, 18, 0),
+                new PlotSpec("res_e", "residential", 3, 1, 14, 18, 1),
+                new PlotSpec("res_s", "residential", 3, 1, 11, 19, 2));
+        SettlementPlan p = GridPlanner.plan(HeightGrid.of(N, N, (x, z) -> 64), N / 2, N / 2, List.of(), withDoors, List.of(),
+                GridPlanner.Params.DEFAULT, 21);
+        int ok = 0, total = 0;
+        for (var plot : p.plots()) {
+            int side = (plot.spec().entranceSide() + plot.rotationQuarterTurns()) % 4;
+            total++;
+            if (GridPlanner.facesAccess(plot.footprint(), side, p.roads(), p.plaza(), p.width(), p.depth(), GridPlanner.Params.DEFAULT)) ok++;
+        }
+        System.out.println("[GridPlannerTest] entrances facing access: " + ok + "/" + total);
+        assertTrue(ok >= total * 0.9, "only " + ok + " of " + total + " entrances face a street");
+    }
+
+    @Test
     void sameSeedSamePlan() {
         HeightGrid g = HeightGrid.of(N, N, (x, z) -> 64 + (x + z) / 20);
         assertEquals(plan(g, 99).plots(), plan(g, 99).plots());

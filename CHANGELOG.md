@@ -2,6 +2,16 @@
 
 Neueste Einträge oben. Format: `## JJJJ-MM-TT – Kurztitel` + Stichpunkte.
 
+## 2026-12-20 – Eingänge, Kolonie-Abstand, Fundament-Fix
+- Eingänge zur Straße: `Blueprint.entrance()` findet die Haupttür (auch Domum-Türen); der Planer nimmt für normale Gebäude
+  nur Plätze, an denen die Tür zur Straße/Agora zeigen kann; `SettlementBuilder.orient` legt die halbe Drehung mit dem
+  Bauplan der tatsächlich gebauten Ausbaustufe fest (Türseite kann je Stufe wechseln). GameTest prüft Tür im Welt-Block + Straßenlage.
+- Fehler behoben: Das eigene Grundstück galt beim Bau schon als „geschützt“, daher wurde das Fundament unter dem Gebäude
+  übersprungen (Ecken konnten in der Luft hängen).
+- Spawner hält `settlements.minColonyDistance` (300) Abstand zu MineColonies-Kolonien; GameTest mit echter Kolonie.
+- Village-GameTest bricht bei fertigem Dorf und fehlgeschlagener Prüfung sofort ab (statt 10 min zu wiederholen).
+- Konzept Militär/Einheiten für später festgehalten: `docs/systeme/militaer.md` (Schere-Stein-Papier, Elite, eigene Ausrüstung).
+
 ## 2026-12-20 – 0.1.0: Erstes Probespiel-Paket
 - Client-Autotest (`runClient -Pautotest`): echter Minecraft-Client kopflos (Xvfb + Software-GL) erstellt Welt, gründet
   Siedlung, macht Screenshots aus 4 Blickwinkeln.

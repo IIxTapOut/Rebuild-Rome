@@ -68,7 +68,7 @@ public final class GridPlanner {
         // Landmarks: as close to the plaza as possible.
         List<int[]> nearPlaza = candidates(w, d, road, plaza, cx, cz, p, true);
         for (PlotSpec spec : landmarks) {
-            SettlementPlan.Plot plot = tryPlace(grid, blocked, w, d, cx, cz, road, plaza, spec, nearPlaza, p, plots.size(), true, rnd);
+            SettlementPlan.Plot plot = tryPlace(grid, blocked, w, d, cx, cz, road, plaza, spec, nearPlaza, p, plots.size(), true, false, rnd);
             if (plot != null) {
                 plots.add(plot);
                 mark(blocked, w, d, plot.footprint().expand(p.plotMargin()));
@@ -83,7 +83,7 @@ public final class GridPlanner {
             SettlementPlan.Plot plot = null;
             // try every building type, in weighted random order, until one fits this spot
             for (PlotSpec spec : weightedOrder(buildings, rnd)) {
-                plot = tryPlace(grid, blocked, w, d, cx, cz, road, plaza, spec, List.<int[]>of(c), p, plots.size(), false, rnd);
+                plot = tryPlace(grid, blocked, w, d, cx, cz, road, plaza, spec, List.<int[]>of(c), p, plots.size(), false, true, rnd);
                 if (plot != null) break;
             }
             if (plot != null) {
@@ -162,8 +162,9 @@ public final class GridPlanner {
 
     private static SettlementPlan.Plot tryPlace(HeightGrid grid, boolean[] blocked, int w, int d, int cx, int cz,
                                                 boolean[] road, Rect plaza, PlotSpec spec, List<int[]> anchors, Params p,
-                                                int index, boolean landmark, Random rnd) {
+                                                int index, boolean landmark, boolean requireDoorFacing, Random rnd) {
         int firstRot = rnd.nextInt(2);
+        SettlementPlan.Plot fallback = null; // first spot that fits but whose door faces away from every street
         for (int[] a : anchors) {
             for (int r = 0; r < 2; r++) {
                 int rot = (firstRot + r) % 2;
@@ -174,14 +175,49 @@ public final class GridPlanner {
                 for (int[] c : corners) {
                     Rect rect = Rect.ofSize(c[0], c[1], sx, sz);
                     if (fits(grid, blocked, w, d, cx, cz, road, plaza, rect, p, landmark)) {
-                        // random half turns add variety without changing the footprint
-                        int turns = rot + (rnd.nextBoolean() ? 2 : 0);
-                        return new SettlementPlan.Plot(index, rect, spec, turns, landmark);
+                        int turns = chooseTurns(spec, rot, rect, road, plaza, w, d, p, rnd);
+                        SettlementPlan.Plot plot = new SettlementPlan.Plot(index, rect, spec, turns, landmark);
+                        if (spec.entranceSide() < 0 || facesAccess(rect, (spec.entranceSide() + turns) % 4, road, plaza, w, d, p)) {
+                            return plot;
+                        }
+                        if (fallback == null) fallback = plot; // fits, but the door would face away from the street
                     }
                 }
             }
         }
-        return null;
+        return requireDoorFacing ? null : fallback;
+    }
+
+    /**
+     * Picks rot or rot+2 (both keep the footprint) so the building's entrance faces a street or the plaza.
+     * Without a known entrance a random half turn adds variety.
+     */
+    static int chooseTurns(PlotSpec spec, int rot, Rect rect, boolean[] road, Rect plaza, int w, int d, Params p, Random rnd) {
+        if (spec.entranceSide() < 0) return rot + (rnd.nextBoolean() ? 2 : 0);
+        int a = rot, b = rot + 2;
+        boolean fa = facesAccess(rect, (spec.entranceSide() + a) % 4, road, plaza, w, d, p);
+        boolean fb = facesAccess(rect, (spec.entranceSide() + b) % 4, road, plaza, w, d, p);
+        if (fa && !fb) return a;
+        if (fb && !fa) return b;
+        return rnd.nextBoolean() ? a : b;
+    }
+
+    /** True if there is a street or plaza cell in the band just outside the given side of the rectangle. */
+    public static boolean facesAccess(Rect r, int side, boolean[] road, Rect plaza, int w, int d, Params p) {
+        int gap = p.plotMargin() + 2;
+        int x0, x1, z0, z1;
+        switch (side) {
+            case 0 -> { x0 = r.minX(); x1 = r.maxX(); z0 = r.minZ() - gap; z1 = r.minZ() - 1; }
+            case 1 -> { x0 = r.maxX() + 1; x1 = r.maxX() + gap; z0 = r.minZ(); z1 = r.maxZ(); }
+            case 2 -> { x0 = r.minX(); x1 = r.maxX(); z0 = r.maxZ() + 1; z1 = r.maxZ() + gap; }
+            default -> { x0 = r.minX() - gap; x1 = r.minX() - 1; z0 = r.minZ(); z1 = r.maxZ(); }
+        }
+        for (int z = z0; z <= z1; z++)
+            for (int x = x0; x <= x1; x++) {
+                if (plaza.contains(x, z)) return true;
+                if (x >= 0 && z >= 0 && x < w && z < d && road[z * w + x]) return true;
+            }
+        return false;
     }
 
     private static boolean fits(HeightGrid grid, boolean[] blocked, int w, int d, int cx, int cz, boolean[] road,

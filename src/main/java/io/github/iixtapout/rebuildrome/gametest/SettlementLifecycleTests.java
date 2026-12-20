@@ -59,6 +59,29 @@ public final class SettlementLifecycleTests {
         helper.succeed();
     }
 
+    /** A real MineColonies colony keeps AI settlements away (settlements.minColonyDistance). */
+    @GameTest(template = "empty_small")
+    public static void spawner_keeps_distance_to_player_colony(GameTestHelper helper) {
+        var colonies = io.github.iixtapout.rebuildrome.integration.Integrations.colonies();
+        var level = helper.getLevel();
+        BlockPos center = helper.absolutePos(new BlockPos(4, 1, 4));
+        // FakePlayer: never joins the player list, so no mod sends it network packets
+        var player = net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(level);
+        int id = colonies.createColonyForTest(level, center, player, "Roma Testis");
+        helper.assertTrue(id >= 0, "colony could not be created");
+        try {
+            helper.assertTrue(colonies.colonyCenters(level).stream().anyMatch(c -> c.distManhattan(center) <= 2),
+                    "colony centre not reported: " + colonies.colonyCenters(level));
+            helper.assertTrue(io.github.iixtapout.rebuildrome.settlement.gen.SettlementSpawner.tooCloseToColony(level, center.getX() + 200, center.getZ()),
+                    "site 200 blocks from the colony was allowed");
+            helper.assertFalse(io.github.iixtapout.rebuildrome.settlement.gen.SettlementSpawner.tooCloseToColony(level, center.getX() + 400, center.getZ()),
+                    "site 400 blocks from the colony was refused");
+        } finally {
+            colonies.deleteColonyForTest(level, id);
+        }
+        helper.succeed();
+    }
+
     @GameTest(template = "village", timeoutTicks = 12000)
     public static void founded_settlement_has_faction_and_garrison(GameTestHelper helper) {
         for (int z = 0; z < 150; z++)

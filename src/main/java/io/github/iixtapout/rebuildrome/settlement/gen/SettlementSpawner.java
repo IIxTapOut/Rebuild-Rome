@@ -65,6 +65,10 @@ public final class SettlementSpawner {
         BlockPos spawn = level.getSharedSpawnPos();
         if (Math.hypot(c[0] - spawn.getX(), c[1] - spawn.getZ()) < RRConfig.SETTLEMENT_MIN_SPAWN_DISTANCE.get()) return;
         if (SettlementCells.roll(cx, cz, seed, 1) > RRConfig.SETTLEMENT_CHANCE.get()) return;
+        if (tooCloseToColony(level, c[0], c[1])) {
+            RebuildRome.LOGGER.info("Cell {},{}: skipped, a player colony is too close", cx, cz);
+            return;
+        }
 
         int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, c[0], c[1]);
         BlockPos center = new BlockPos(c[0], y, c[1]);
@@ -76,6 +80,12 @@ public final class SettlementSpawner {
         long siteSeed = seed ^ key;
         var founded = SettlementService.found(level, center, culture, 1, siteSeed, 6);
         RebuildRome.LOGGER.info("Cell {},{}: {} {}", cx, cz, culture, founded.isPresent() ? "founded" : "site unsuitable");
+    }
+
+    /** True if a player colony centre lies within {@code settlements.minColonyDistance} of the site. */
+    public static boolean tooCloseToColony(ServerLevel level, int x, int z) {
+        return SettlementCells.tooClose(io.github.iixtapout.rebuildrome.integration.Integrations.colonies().colonyCenters(level)
+                        .stream().map(p -> new int[]{p.getX(), p.getZ()}).toList(), x, z, RRConfig.SETTLEMENT_MIN_COLONY_DISTANCE.get());
     }
 
     /**

@@ -31,9 +31,7 @@
 - Abstürze: `crash-reports/` bzw. `logs/latest.log` aus dem Instanz-Ordner schicken.
 
 ## Bekannte Einschränkungen (0.1.0)
-- Gebäude im Dorf sind noch nicht zur Straße ausgerichtet (Eingang kann hinten sein).
 - Soldaten stehen nur auf der Agora (keine Patrouillen); keine Reiter.
 - Dorf „wächst“ beim Annähern sichtbar in die Welt (wird später schon bei der Weltgenerierung gebaut).
 - Gallier/Germanen haben noch keine Bauplan-Sammlung (M7) – nur Griechen entstehen.
-- Siedlungen halten noch keinen Abstand zu deiner eigenen Kolonie (nur zum Spawn).
 - Stadtstufen, Handel, Diplomatie mit dem Spieler: noch nicht (M4–M6).

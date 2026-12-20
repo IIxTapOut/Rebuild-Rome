@@ -37,4 +37,11 @@ public final class SettlementCells {
         z = (z ^ (z >>> 27)) * 0x94d049bb133111ebL;
         return z ^ (z >>> 31);
     }
+
+    /** True if any of the given {x, z} positions is closer than {@code minDistance} (horizontal) to x/z. */
+    public static boolean tooClose(java.util.List<int[]> others, int x, int z, int minDistance) {
+        for (int[] o : others)
+            if (Math.hypot(o[0] - x, o[1] - z) < minDistance) return true;
+        return false;
+    }
 }

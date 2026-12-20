@@ -37,8 +37,21 @@ public final class SettlementGameTests {
         long buildings = built.plan().plotsForTier(3).stream().filter(p -> !p.spec().role().equals("decor")).count();
         helper.assertTrue(buildings >= 10, "too few buildings planned: " + buildings);
 
+        java.util.Set<String> reported = new java.util.HashSet<>();
         helper.succeedWhen(() -> {
             helper.assertTrue(built.ticket().isDone(), "village still under construction");
+            try {
+                checkVillage(helper, built, buildings);
+            } catch (net.minecraft.gametest.framework.GameTestAssertException e) {
+                // the checks are expensive; once the village is done a failure is final
+                if (reported.add(e.getMessage())) RebuildRome.LOGGER.error("[GameTest] village check failed: {}", e.getMessage());
+                throw new IllegalStateException(e.getMessage()); // non-assert exception ends the test at once
+            }
+        });
+    }
+
+    private static void checkVillage(net.minecraft.gametest.framework.GameTestHelper helper, SettlementBuilder.Built built, long buildings) {
+        {
             var level = helper.getLevel();
             BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
             // 1) no building floats, no MineColonies hut blocks
@@ -52,7 +65,16 @@ public final class SettlementGameTests {
                         if (k != BlueprintPlacer.Kind.KEEP && k != BlueprintPlacer.Kind.SOLID) continue;
                         int[] r = BlueprintPlacer.rotate(x, z, bp, placed.rotation());
                         p.set(res.origin().getX() + r[0], res.origin().getY() + bp.groundLevel(), res.origin().getZ() + r[1]);
-                        if (level.getBlockState(p).isAir()) floating++;
+                        if (level.getBlockState(p).isAir()) {
+                            floating++;
+                            RebuildRome.LOGGER.warn("[GameTest] {} air under ground layer at {} (bp {},{}) above={} below={} plot={} rot={}",
+                                    bp.name(), p.immutable(), x, z, level.getBlockState(p.above()), level.getBlockState(p.below()),
+                                    placed.plot().footprint(), placed.rotation());
+                            int gx = p.getX() - built.origin().getX(), gz = p.getZ() - built.origin().getZ();
+                            RebuildRome.LOGGER.warn("[GameTest]   grid {},{} road={} plaza={} others={}", gx, gz, built.plan().isRoad(gx, gz),
+                                    built.plan().plaza().contains(gx, gz), built.plan().plots().stream()
+                                            .filter(o -> o != placed.plot() && o.footprint().expand(2).contains(gx, gz)).map(o -> o.spec().id() + o.footprint()).toList());
+                        }
                     }
                 helper.assertTrue(floating == 0, bp.name() + " floats at " + floating + " columns");
             }
@@ -75,8 +97,25 @@ public final class SettlementGameTests {
             helper.assertTrue(huts == 0, huts + " MineColonies hut blocks in AI village");
             helper.assertTrue(placeholders == 0, placeholders + " Structurize placeholder blocks left in AI village");
 
+            // entrances: the door exists in the world where the rotation says, and its side faces a street or the plaza
+            int doors = 0, doorsOk = 0, doorsFacing = 0;
+            for (SettlementBuilder.Placed placed : built.placed()) {
+                int[] e = placed.blueprint().entrance();
+                if (e == null) continue;
+                doors++;
+                int[] r = io.github.iixtapout.rebuildrome.settlement.build.BlueprintPlacer.rotate(e[0], e[2], placed.blueprint(), placed.rotation());
+                BlockPos door = placed.placement().origin().offset(r[0], e[1], r[1]);
+                if (BuiltInRegistries.BLOCK.getKey(level.getBlockState(door).getBlock()).getPath().contains("door")) doorsOk++;
+                int side = (e[3] + placed.rotation().ordinal()) % 4;
+                if (io.github.iixtapout.rebuildrome.settlement.plan.GridPlanner.facesAccess(placed.plot().footprint(), side,
+                        built.plan().roads(), built.plan().plaza(), built.plan().width(), built.plan().depth(),
+                        io.github.iixtapout.rebuildrome.settlement.plan.GridPlanner.Params.DEFAULT)) doorsFacing++;
+            }
+            helper.assertTrue(doorsOk == doors, "only " + doorsOk + "/" + doors + " entrance doors found where expected");
+            helper.assertTrue(doorsFacing >= doors * 0.8, "only " + doorsFacing + "/" + doors + " entrances face a street");
+            RebuildRome.LOGGER.info("[GameTest] greek village: {}/{} entrances face a street or the plaza", doorsFacing, doors);
             RebuildRome.LOGGER.info("[GameTest] greek village: {} plots built ({} buildings)", built.placed().size(), buildings);
             SceneExporter.export(level, helper.absolutePos(BlockPos.ZERO), helper.absolutePos(new BlockPos(SIZE - 1, 47, SIZE - 1)), "greek_village_on_hills");
-        });
+        }
     }
 }

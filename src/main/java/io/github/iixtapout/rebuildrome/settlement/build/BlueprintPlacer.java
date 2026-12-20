@@ -93,6 +93,9 @@ public final class BlueprintPlacer {
             this.total = bp.sizeX() * bp.sizeY() * bp.sizeZ();
         }
 
+        /** World position of blueprint (0,0,0) after rotation. */
+        public BlockPos origin() { return origin; }
+
         /** Places up to {@code budget} positions. Returns true when finished (incl. tile entities). */
         public boolean step(ServerLevel level, int budget) {
             if (done) return true;

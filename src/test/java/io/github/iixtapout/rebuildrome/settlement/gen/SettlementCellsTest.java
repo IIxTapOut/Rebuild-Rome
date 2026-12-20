@@ -35,4 +35,12 @@ class SettlementCellsTest {
         assertEquals(0, SettlementCells.cellOf(0, 800));
         assertEquals(-2, SettlementCells.cellOf(-801, 800));
     }
+
+    @Test
+    void keepsDistanceToPlayerColonies() {
+        java.util.List<int[]> colonies = java.util.List.of(new int[]{1000, 1000});
+        org.junit.jupiter.api.Assertions.assertTrue(SettlementCells.tooClose(colonies, 1200, 1000, 300));
+        org.junit.jupiter.api.Assertions.assertFalse(SettlementCells.tooClose(colonies, 1301, 1000, 300));
+        org.junit.jupiter.api.Assertions.assertFalse(SettlementCells.tooClose(java.util.List.of(), 0, 0, 300));
+    }
 }

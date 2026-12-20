@@ -22,7 +22,7 @@ KI-gegen-KI-Kriege als Hintergrundsimulation (ADR-0005).
 | Blueprint lesen/platzieren | `settlement/build/` | ✅ eigener Leser für .blueprint, Rotation, Hütten-Ersatz, Domum-Texturdaten, schrittweise | GameTests `byzantine_house_*` |
 | PlacementQueue | `settlement/build/` | ✅ Terrain + Gebäude über Ticks (`build.blocksPerTick`) | GameTest `placement_queue_builds_house_over_ticks` |
 | Terrain-Pass Spieler-Stadt | `terrain/BuildingTerrainPass` | ✅ an MineColonies-Bauevent gekoppelt | GameTest `player_building_terrain_pass` (simulierter Bau); echte Kolonie: Spieltest offen |
-| MineColonies-Brücke | `integration/minecolonies` | 🟡 Event-Abo → Terrain-Pass | GameTest `integrations_active`; Bau-Event selbst noch ungetestet (braucht echte Kolonie) |
+| MineColonies-Brücke | `integration/minecolonies` | 🟡 Event-Abo → Terrain-Pass; Kolonie-Positionen für Abstand | GameTests `integrations_active`, `spawner_keeps_distance_to_player_colony` (echte Kolonie); Bau-Event selbst noch ungetestet |
 | Recruits-Brücke | `integration/recruits` | ✅ KI-Fraktion anlegen, Diplomatie, Entity zuordnen | GameTests `recruits_ai_factions`, `recruits_enemy_soldiers_fight`, `recruits_allied_soldiers_stay_peaceful` |
 | Stadtstufen | `empire/` | ⬜ nur Enum | M4 |
 | Bauplan-Pools | `settlement/plan/BlueprintPool*` | ✅ JSON + Loader; Pool `greek` | GameTest `greek_village_on_hills` |
@@ -49,7 +49,7 @@ Legende: ✅ fertig · 🟡 begonnen · ⬜ offen · 🔴 kaputt
 - Stilpfade der Kulturen eingetragen und geprüft: Römer `byzantine/Byzantine_for_1.20`, Griechen `minecolonies/ancientathens`,
   Gallier `minecolonies/caledonia`, Germanen `minecolonies/nordic`.
 - Terrain-Pass an Gebäudegrenzen: Mauern/Zäune passen ihre Form an das neue Gelände an (gewollt).
-- Gebäude im Dorf haben noch keine Ausrichtung zur Straße (Eingang kann zur Rückseite zeigen) – Eingangsseite aus Bauplan ermitteln.
+- Gebäude ohne Tür im Bauplan (offene Säulenhallen wie Rathaus, Bibliothek, Steinmetz) werden zufällig halb gedreht.
 - Stadtrand wirkt noch locker; ggf. Felder/Weiden als Füller am Rand.
 - Siedlungen entstehen zur Laufzeit, sobald man ~150 Blöcke herankommt → Bau kann man in der Ferne „wachsen“ sehen.
   Später: Kern schon bei der Chunk-Generierung (eigene Struktur).
@@ -59,4 +59,4 @@ Legende: ✅ fertig · 🟡 begonnen · ⬜ offen · 🔴 kaputt
 - Fremd-Mods sind im `neoforge.mods.toml` noch `optional`.
 
 ## Letzter Testlauf
-2026-12-20 18:01: `runGameTestServer` → **All 18 required tests passed**; `build` → 18/18 Unit-Tests; Client-Autotest (griechisches Dorf, 4 Screenshots) ok; Paket-Kombination inkl. Sodium/JEI startet.
+2026-12-20 19:05: `runGameTestServer` → **All 19 required tests passed** (u. a. 12/12 Eingänge zur Straße, echte MineColonies-Kolonie hält KI-Dörfer fern); `build` → 20/20 Unit-Tests; Client-Autotest (griechisches Dorf Stufe 2, 9/9 Eingänge) ok.

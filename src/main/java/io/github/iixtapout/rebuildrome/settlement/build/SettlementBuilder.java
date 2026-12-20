@@ -83,7 +83,8 @@ public final class SettlementBuilder {
         int minY = Math.max(level.getMinBuildHeight(), center.getY() - 48);
         HeightGrid grid = TerrainSampler.sample(level, origin, size, size, minY);
         boolean[] water = waterMask(level, origin, grid);
-        SettlementPlan plan = GridPlanner.plan(grid, half, half, landmarks, buildings, fillers, params, seed, water);
+        SettlementPlan plan = orient(GridPlanner.plan(grid, half, half, landmarks, buildings, fillers, params, seed, water),
+                entries, pool, tier, cache, params);
         long buildingCount = plan.plotsForTier(tier).stream().filter(p -> !p.spec().role().equals("decor")).count();
         RebuildRome.LOGGER.info("Settlement plan ({}): {} plots, {} buildings at tier {}", cultureId, plan.plots().size(), buildingCount, tier);
         if (buildingCount < minBuildings || water[half * size + half]) {
@@ -136,7 +137,7 @@ public final class SettlementBuilder {
                 continue;
             }
             entries.put(e.path(), e);
-            out.add(new PlotSpec(e.path(), e.role(), e.weight(), e.minTier(), biggest.sizeX(), biggest.sizeZ()));
+            out.add(new PlotSpec(e.path(), e.role(), e.weight(), e.minTier(), biggest.sizeX(), biggest.sizeZ(), biggest.entranceSide()));
         }
         return out;
     }
@@ -197,17 +198,61 @@ public final class SettlementBuilder {
         });
     }
 
+    /** The blueprint actually placed for a plot at this tier (falls back to lower levels); level written to lvlOut[0]. */
+    static Blueprint blueprintFor(SettlementPlan.Plot plot, BlueprintPool.Entry entry, BlueprintPool pool, int tier,
+                                  Map<String, Blueprint> cache, int[] lvlOut) {
+        int lvl = entry.leveled() ? Math.max(1, Math.min(5, tier + (plot.landmark() ? 1 : 0) - (plot.index() % 3 == 0 ? 1 : 0))) : 0;
+        if (!entry.leveled()) {
+            lvlOut[0] = 1;
+            return load(entry.file(pool.style(), 0), cache).orElse(null);
+        }
+        for (int l = Math.max(lvl, 1); l >= 1; l--) {
+            Blueprint bp = load(entry.file(pool.style(), l), cache).orElse(null);
+            if (bp != null) { lvlOut[0] = l; return bp; }
+        }
+        return null;
+    }
+
+    /**
+     * Final entrance orientation: the door side can differ between building levels, so the half turn (which keeps the
+     * footprint) is chosen with the blueprint that will really be placed at this tier.
+     */
+    static SettlementPlan orient(SettlementPlan plan, Map<String, BlueprintPool.Entry> entries, BlueprintPool pool, int tier,
+                                 Map<String, Blueprint> cache, GridPlanner.Params params) {
+        List<SettlementPlan.Plot> out = new ArrayList<>(plan.plots().size());
+        int facing = 0, withDoor = 0;
+        for (SettlementPlan.Plot plot : plan.plots()) {
+            BlueprintPool.Entry entry = entries.get(plot.spec().id());
+            Blueprint bp = entry == null ? null : blueprintFor(plot, entry, pool, Math.max(tier, plot.spec().minTier()), cache, new int[1]);
+            int side = bp == null ? -1 : bp.entranceSide();
+            int turns = plot.rotationQuarterTurns();
+            if (side >= 0) {
+                withDoor++;
+                boolean a = GridPlanner.facesAccess(plot.footprint(), (side + turns) % 4, plan.roads(), plan.plaza(), plan.width(), plan.depth(), params);
+                boolean b = GridPlanner.facesAccess(plot.footprint(), (side + turns + 2) % 4, plan.roads(), plan.plaza(), plan.width(), plan.depth(), params);
+                if (!a && b) turns = (turns + 2) & 3;
+                if (a || b) facing++;
+                else {
+                    StringBuilder sides = new StringBuilder();
+                    for (int k = 0; k < 4; k++) if (GridPlanner.facesAccess(plot.footprint(), k, plan.roads(), plan.plaza(), plan.width(), plan.depth(), params)) sides.append(k);
+                    RebuildRome.LOGGER.info("Entrance of {} (door side {}, turns {}, rect {}) faces no street; open sides: {}",
+                            plot.spec().id(), side, turns, plot.footprint(), sides);
+                }
+            }
+            out.add(new SettlementPlan.Plot(plot.index(), plot.footprint(), plot.spec(), turns, plot.landmark()));
+        }
+        RebuildRome.LOGGER.info("Entrances: {}/{} buildings with a door face a street or the plaza", facing, withDoor);
+        return new SettlementPlan(plan.width(), plan.depth(), plan.centerX(), plan.centerZ(), plan.plaza(), plan.roads(), out);
+    }
+
     private static PlacementQueue.Job plotJob(ServerLevel level, BlockPos base, SettlementPlan.Plot plot,
                                               BlueprintPool.Entry entry, BlueprintPool pool, int tier, int minY, int top,
                                               Map<String, Blueprint> cache, List<Placed> placed, List<Rect> protectedRects,
                                               int alignTo, BlockState wall) {
-        int lvl = entry.leveled() ? Math.max(1, Math.min(5, tier + (plot.landmark() ? 1 : 0) - (plot.index() % 3 == 0 ? 1 : 0))) : 0;
-        Blueprint bp = null;
-        for (int l = Math.max(lvl, 1); l >= 1 && bp == null; l--) {
-            bp = load(entry.file(pool.style(), l), cache).orElse(null);
-            if (bp != null) lvl = l;
-        }
+        int[] lvlOut = new int[1];
+        Blueprint bp = blueprintFor(plot, entry, pool, tier, cache, lvlOut);
         if (bp == null) return PlacementQueue.noop();
+        int lvl = lvlOut[0];
 
         BlockPos[] sub = new BlockPos[1];
         TerrainPlan terrain = fitRect(level, base, plot.footprint(), minY, top, sub, alignTo);
@@ -217,7 +262,11 @@ public final class SettlementBuilder {
         placed.add(new Placed(plot, bp, rot, lvl, placement));
         return PlacementQueue.sequence(List.of(
                 PlacementQueue.terrain(sub[0], terrain, wall,
-                        (wx, wz) -> !isProtected(protectedRects, wx - base.getX(), wz - base.getZ())),
+                        (wx, wz) -> {
+                            int gx = wx - base.getX(), gz = wz - base.getZ();
+                            // own footprint is registered as protected as soon as the job exists – it must still get its foundation
+                            return plot.footprint().contains(gx, gz) || !isProtected(protectedRects, gx, gz);
+                        }),
                 retainingWalls(base, plot.footprint().expand(MARGIN), minY, top, wall, protectedRects),
                 PlacementQueue.blueprint(placement)));
     }
