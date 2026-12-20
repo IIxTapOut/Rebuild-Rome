@@ -70,6 +70,8 @@ public final class SettlementState {
     /** Street mask of the masterplan (grid w × d), needed to re-level streets after an expansion; null for old saves. */
     private int gridWidth, gridDepth;
     private java.util.BitSet roads;
+    /** Plaza / village green of the masterplan (grid coordinates); null for old saves (= default agora square). */
+    private Rect plaza;
 
     public SettlementState(UUID id, String culture, String name, BlockPos center, BlockPos planOrigin, int tier,
                            String factionId, long foundedGameTime) {
@@ -101,6 +103,8 @@ public final class SettlementState {
     public void setLastGrowthTick(long t) { this.lastGrowthTick = t; }
     public int builtTier() { return builtTier; }
     public void setBuiltTier(int t) { this.builtTier = t; }
+    public Rect plaza() { return plaza; }
+    public void setPlaza(Rect r) { this.plaza = r; }
     public int gridWidth() { return gridWidth; }
     public int gridDepth() { return gridDepth; }
     public java.util.BitSet roads() { return roads; }
@@ -135,6 +139,7 @@ public final class SettlementState {
         t.putDouble("prosperity", prosperity);
         t.putLong("lastGrowth", lastGrowthTick);
         t.putInt("builtTier", builtTier);
+        if (plaza != null) t.putIntArray("plaza", new int[]{plaza.minX(), plaza.minZ(), plaza.maxX(), plaza.maxZ()});
         if (roads != null) {
             t.putInt("gw", gridWidth);
             t.putInt("gd", gridDepth);
@@ -152,6 +157,10 @@ public final class SettlementState {
         s.prosperity = t.getDouble("prosperity");
         s.lastGrowthTick = t.contains("lastGrowth") ? t.getLong("lastGrowth") : -1;
         s.builtTier = t.contains("builtTier") ? t.getInt("builtTier") : s.tier;
+        if (t.contains("plaza")) {
+            int[] r = t.getIntArray("plaza");
+            s.plaza = new Rect(r[0], r[1], r[2], r[3]);
+        }
         if (t.contains("roads")) {
             s.gridWidth = t.getInt("gw");
             s.gridDepth = t.getInt("gd");

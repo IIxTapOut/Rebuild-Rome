@@ -23,6 +23,22 @@ public final class SettlementGameTests {
 
     @GameTest(template = "village", timeoutTicks = 12000)
     public static void greek_village_on_hills(GameTestHelper helper) {
+        village(helper, "greek", 3, 1234L, 10);
+    }
+
+    /** Gallic hill fort (organic layout + palisade). */
+    @GameTest(template = "village", timeoutTicks = 12000)
+    public static void gallic_village_on_hills(GameTestHelper helper) {
+        village(helper, "gallic", 3, 4321L, 6);
+    }
+
+    /** Germanic scattered farmsteads (organic layout). */
+    @GameTest(template = "village", timeoutTicks = 12000)
+    public static void germanic_village_on_hills(GameTestHelper helper) {
+        village(helper, "germanic", 3, 777L, 5);
+    }
+
+    private static void village(GameTestHelper helper, String culture, int tier, long seed, int minBuildings) {
         // Rolling hills, height 3..17 relative to the test floor.
         for (int z = 0; z < SIZE; z++)
             for (int x = 0; x < SIZE; x++) {
@@ -32,10 +48,10 @@ public final class SettlementGameTests {
                             (y == h ? Blocks.GRASS_BLOCK : y >= h - 3 ? Blocks.DIRT : Blocks.STONE).defaultBlockState(), 2);
             }
         BlockPos center = helper.absolutePos(new BlockPos(SIZE / 2, 10, SIZE / 2));
-        SettlementBuilder.Built built = SettlementBuilder.build(helper.getLevel(), center, "greek", 3, 1234L,
+        SettlementBuilder.Built built = SettlementBuilder.build(helper.getLevel(), center, culture, tier, seed,
                 GridPlanner.Params.DEFAULT).orElseThrow();
-        long buildings = built.plan().plotsForTier(3).stream().filter(p -> !p.spec().role().equals("decor")).count();
-        helper.assertTrue(buildings >= 10, "too few buildings planned: " + buildings);
+        long buildings = built.plan().plotsForTier(tier).stream().filter(p -> !p.spec().role().equals("decor")).count();
+        helper.assertTrue(buildings >= minBuildings, "too few buildings planned: " + buildings);
 
         java.util.Set<String> reported = new java.util.HashSet<>();
         helper.succeedWhen(() -> {
@@ -113,8 +129,8 @@ public final class SettlementGameTests {
             }
             helper.assertTrue(doorsOk == doors, "only " + doorsOk + "/" + doors + " entrance doors found where expected");
             helper.assertTrue(doorsFacing >= doors * 0.8, "only " + doorsFacing + "/" + doors + " entrances face a street");
-            RebuildRome.LOGGER.info("[GameTest] greek village: {}/{} entrances face a street or the plaza", doorsFacing, doors);
-            RebuildRome.LOGGER.info("[GameTest] greek village: {} plots built ({} buildings)", built.placed().size(), buildings);
+            RebuildRome.LOGGER.info("[GameTest] {} village: {}/{} entrances face a street or the plaza", built.plan().plaza().sizeX() < 20 ? "organic" : "grid", doorsFacing, doors);
+            RebuildRome.LOGGER.info("[GameTest] village: {} plots built ({} buildings)", built.placed().size(), buildings);
             SceneExporter.export(level, helper.absolutePos(BlockPos.ZERO), helper.absolutePos(new BlockPos(SIZE - 1, 47, SIZE - 1)), "greek_village_on_hills");
         }
     }

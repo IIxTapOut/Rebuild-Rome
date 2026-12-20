@@ -67,10 +67,12 @@ public final class SettlementBuilder {
             RebuildRome.LOGGER.error("No blueprint pool for culture {}", cultureId);
             return Optional.empty();
         }
-        BlockState wall = io.github.iixtapout.rebuildrome.culture.CultureRegistry.INSTANCE
-                .get(ResourceLocation.fromNamespaceAndPath(RebuildRome.MOD_ID, cultureId))
-                .flatMap(c -> BuiltInRegistries.BLOCK.getOptional(c.foundationBlock()))
+        var cultureDef = io.github.iixtapout.rebuildrome.culture.CultureRegistry.INSTANCE
+                .get(ResourceLocation.fromNamespaceAndPath(RebuildRome.MOD_ID, cultureId));
+        BlockState wall = cultureDef.flatMap(c -> BuiltInRegistries.BLOCK.getOptional(c.foundationBlock()))
                 .map(Block::defaultBlockState).orElse(Blocks.STONE_BRICKS.defaultBlockState());
+        var layout = cultureDef.map(io.github.iixtapout.rebuildrome.culture.CultureDefinition::layout)
+                .orElse(io.github.iixtapout.rebuildrome.culture.CultureDefinition.Layout.GRID);
         Map<String, Blueprint> cache = new HashMap<>();
         Map<String, BlueprintPool.Entry> entries = new HashMap<>();
         List<PlotSpec> landmarks = specs(pool, pool.landmarks(), cache, entries);
@@ -83,8 +85,16 @@ public final class SettlementBuilder {
         int minY = Math.max(level.getMinBuildHeight(), center.getY() - 48);
         HeightGrid grid = TerrainSampler.sample(level, origin, size, size, minY);
         boolean[] water = waterMask(level, origin, grid);
-        SettlementPlan plan = orient(GridPlanner.plan(grid, half, half, landmarks, buildings, fillers, params, seed, water),
-                entries, pool, tier, cache, params);
+        SettlementPlan raw = switch (layout) {
+            case GRID -> GridPlanner.plan(grid, half, half, landmarks, buildings, fillers, params, seed, water);
+            case HILL_FORT -> io.github.iixtapout.rebuildrome.settlement.plan.OrganicPlanner.plan(grid, half, half, landmarks, buildings,
+                    fillers, io.github.iixtapout.rebuildrome.settlement.plan.OrganicPlanner.Params.GALLIC, seed, water);
+            case SCATTERED -> io.github.iixtapout.rebuildrome.settlement.plan.OrganicPlanner.plan(grid, half, half, landmarks, buildings,
+                    fillers, io.github.iixtapout.rebuildrome.settlement.plan.OrganicPlanner.Params.GERMANIC, seed, water);
+        };
+        // grid towns: the half turn that lets the door face a street; organic villages already face the green
+        SettlementPlan plan = layout == io.github.iixtapout.rebuildrome.culture.CultureDefinition.Layout.GRID
+                ? orient(raw, entries, pool, tier, cache, params) : raw;
         long buildingCount = plan.plotsForTier(tier).stream().filter(p -> !p.spec().role().equals("decor")).count();
         RebuildRome.LOGGER.info("Settlement plan ({}): {} plots, {} buildings at tier {}", cultureId, plan.plots().size(), buildingCount, tier);
         if (buildingCount < minBuildings || water[half * size + half]) {
@@ -114,6 +124,9 @@ public final class SettlementBuilder {
             }));
         }
         jobs.add(PlacementQueue.lazy("streets", () -> roadJob(level, base, plan, pool, minY, origin.getY())));
+        if (layout == io.github.iixtapout.rebuildrome.culture.CultureDefinition.Layout.HILL_FORT) {
+            jobs.add(palisade(base, plan, io.github.iixtapout.rebuildrome.settlement.plan.OrganicPlanner.Params.GALLIC.radius() + 2, water));
+        }
         jobs.add(floatingLeavesCleanup(base, size, minY, origin.getY()));
         Built[] self = new Built[1];
         if (onComplete != null) jobs.add(PlacementQueue.once("settlement complete", lvl -> onComplete.accept(lvl, self[0])));
@@ -153,7 +166,7 @@ public final class SettlementBuilder {
         int top = center.getY() + 48;
         BlockPos base = new BlockPos(origin.getX(), 0, origin.getZ());
         int hp = params.plazaSize() / 2;
-        Rect plaza = new Rect(half - hp, half - hp, half + hp, half + hp);
+        Rect plaza = state.plaza() != null ? state.plaza() : new Rect(half - hp, half - hp, half + hp, half + hp);
 
         List<Rect> protectedRects = Collections.synchronizedList(new ArrayList<>());
         protectedRects.add(plaza);
@@ -433,6 +446,34 @@ public final class SettlementBuilder {
                     new BlockPos(base.getX() + x, floor, base.getZ() + z), Rotation.NONE)));
         }
         return PlacementQueue.sequence(jobs);
+    }
+
+    /**
+     * Gallic hill fort: a ring palisade of upright spruce logs (jagged top) around the village, open where the main
+     * paths leave (gates). Built last, on the final ground.
+     */
+    private static PlacementQueue.Job palisade(BlockPos base, SettlementPlan plan, int radius, boolean[] water) {
+        return PlacementQueue.once("palisade", lvl -> {
+            BlockState log = Blocks.SPRUCE_LOG.defaultBlockState();
+            java.util.Set<Long> done = new java.util.HashSet<>();
+            int steps = (int) (2 * Math.PI * radius * 2);
+            for (int i = 0; i < steps; i++) {
+                double a = i * 2 * Math.PI / steps;
+                int x = plan.centerX() + (int) Math.round(Math.cos(a) * radius);
+                int z = plan.centerZ() + (int) Math.round(Math.sin(a) * radius);
+                if (x < 0 || z < 0 || x >= plan.width() || z >= plan.depth() || !done.add(((long) x << 32) | (z & 0xffffffffL))) continue;
+                if (water != null && water[z * plan.width() + x]) continue;
+                // gate: keep the main paths (and one block beside them) open
+                boolean gate = false;
+                for (int dz = -1; dz <= 1 && !gate; dz++)
+                    for (int dx = -1; dx <= 1 && !gate; dx++)
+                        if (plan.isRoad(x + dx, z + dz)) gate = true;
+                if (gate) continue;
+                BlockPos ground = io.github.iixtapout.rebuildrome.military.Duty.surface(lvl, base.getX() + x, base.getZ() + z);
+                int h = 3 + ((x + z) % 2 == 0 ? 1 : 0);
+                for (int y = 0; y < h; y++) lvl.setBlock(ground.above(y), log, Block.UPDATE_CLIENTS);
+            }
+        });
     }
 
     /** Streets follow the (already shaped) terrain, smoothed so every step is walkable. */

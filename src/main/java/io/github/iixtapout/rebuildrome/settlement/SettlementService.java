@@ -49,6 +49,7 @@ public final class SettlementService {
                 faction, level.getGameTime());
         var plan = built.get().plan();
         s.setRoads(plan.width(), plan.depth(), plan.roads());
+        s.setPlaza(plan.plaza());
         s.setLastGrowthTick(level.getGameTime());
         int[] ring = plan.ringTiers();
         for (SettlementPlan.Plot p : built.get().plan().plots()) {

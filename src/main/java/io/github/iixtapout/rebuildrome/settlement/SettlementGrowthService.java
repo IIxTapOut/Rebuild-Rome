@@ -106,7 +106,7 @@ public final class SettlementGrowthService {
     public static SettlementPlan planOf(SettlementState s) {
         GridPlanner.Params p = GridPlanner.Params.DEFAULT;
         int half = s.gridWidth() / 2, hp = p.plazaSize() / 2;
-        Rect plaza = new Rect(half - hp, half - hp, half + hp, half + hp);
+        Rect plaza = s.plaza() != null ? s.plaza() : new Rect(half - hp, half - hp, half + hp, half + hp);
         return new SettlementPlan(s.gridWidth(), s.gridDepth(), half, half, plaza, s.roadMask(), List.of());
     }
 
