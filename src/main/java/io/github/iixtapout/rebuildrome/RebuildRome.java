@@ -42,6 +42,10 @@ public final class RebuildRome {
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.military.recruit.RecruitmentService::onDeath);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.military.recruit.Annona::onServerTick);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.settlement.SettlementGrowthService::onServerTick);
+        NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.diplomacy.DiplomacyService::onServerTick);
+        NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.trade.SettlementMarket::onInteract);
+        NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.diplomacy.ConquestService::onServerTick);
+        NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.trade.SettlementMarket::onTrade);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.core.RRCommands::register);
     }
 

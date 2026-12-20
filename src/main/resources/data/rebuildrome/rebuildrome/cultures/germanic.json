@@ -68,5 +68,44 @@
     "Asciburgium",
     "Alisokon",
     "Navalia"
+  ],
+  "market_sell": [
+    {
+      "item": "minecraft:rabbit_hide",
+      "count": 6,
+      "price": 2
+    },
+    {
+      "item": "minecraft:spruce_log",
+      "count": 16,
+      "price": 3
+    },
+    {
+      "item": "minecraft:cooked_beef",
+      "count": 4,
+      "price": 3
+    },
+    {
+      "item": "minecraft:honeycomb",
+      "count": 4,
+      "price": 3
+    }
+  ],
+  "market_buy": [
+    {
+      "item": "minecraft:iron_ingot",
+      "count": 2,
+      "price": 6
+    },
+    {
+      "item": "minecraft:bread",
+      "count": 8,
+      "price": 3
+    },
+    {
+      "item": "minecraft:wheat",
+      "count": 16,
+      "price": 3
+    }
   ]
 }

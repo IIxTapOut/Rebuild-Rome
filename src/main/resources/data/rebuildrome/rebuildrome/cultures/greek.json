@@ -104,5 +104,79 @@
     "Syrakusai",
     "Taras",
     "Kroton"
+  ],
+  "market_sell": [
+    {
+      "item": "minecraft:honey_bottle",
+      "count": 2,
+      "price": 5
+    },
+    {
+      "item": "minecraft:decorated_pot",
+      "count": 1,
+      "price": 3
+    },
+    {
+      "item": "minecraft:book",
+      "count": 1,
+      "price": 6
+    },
+    {
+      "item": "minecraft:glass_bottle",
+      "count": 4,
+      "price": 2
+    },
+    {
+      "item": "minecraft:sweet_berries",
+      "count": 8,
+      "price": 2
+    },
+    {
+      "item": "minecraft:cookie",
+      "count": 6,
+      "price": 2
+    },
+    {
+      "item": "antiquelegacy:corinthian_helmet",
+      "count": 1,
+      "price": 16
+    },
+    {
+      "item": "antiquelegacy:bronze_hoplon",
+      "count": 1,
+      "price": 18
+    },
+    {
+      "item": "antiquelegacy:iron_doru",
+      "count": 1,
+      "price": 12
+    }
+  ],
+  "market_buy": [
+    {
+      "item": "minecraft:wheat",
+      "count": 16,
+      "price": 3
+    },
+    {
+      "item": "minecraft:oak_log",
+      "count": 8,
+      "price": 2
+    },
+    {
+      "item": "minecraft:iron_ingot",
+      "count": 2,
+      "price": 5
+    },
+    {
+      "item": "minecraft:leather",
+      "count": 4,
+      "price": 3
+    },
+    {
+      "item": "minecraft:white_wool",
+      "count": 8,
+      "price": 3
+    }
   ]
 }

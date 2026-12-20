@@ -24,8 +24,19 @@ public record CultureDefinition(
         Map<String, Integer> tradeOffers,
         Map<String, Integer> tradeDemands,
         Personality personality,
-        List<String> settlementNames
+        List<String> settlementNames,
+        List<MarketLot> marketSell,
+        List<MarketLot> marketBuy
 ) {
+    /** A merchant lot: {@code count} items for {@code price} denarii (before the diplomacy price factor). */
+    public record MarketLot(ResourceLocation item, int count, int price) {
+        public static final Codec<MarketLot> CODEC = RecordCodecBuilder.create(i -> i.group(
+                ResourceLocation.CODEC.fieldOf("item").forGetter(MarketLot::item),
+                Codec.INT.optionalFieldOf("count", 1).forGetter(MarketLot::count),
+                Codec.INT.fieldOf("price").forGetter(MarketLot::price)
+        ).apply(i, MarketLot::new));
+    }
+
     public enum Layout {
         GRID, HILL_FORT, SCATTERED;
         public static final Codec<Layout> CODEC = Codec.STRING.xmap(s -> valueOf(s.toUpperCase()), l -> l.name().toLowerCase());
@@ -84,6 +95,8 @@ public record CultureDefinition(
             Codec.unboundedMap(Codec.STRING, Codec.INT).optionalFieldOf("trade_offers", Map.of()).forGetter(CultureDefinition::tradeOffers),
             Codec.unboundedMap(Codec.STRING, Codec.INT).optionalFieldOf("trade_demands", Map.of()).forGetter(CultureDefinition::tradeDemands),
             Personality.CODEC.fieldOf("personality").forGetter(CultureDefinition::personality),
-            Codec.STRING.listOf().optionalFieldOf("settlement_names", List.of()).forGetter(CultureDefinition::settlementNames)
+            Codec.STRING.listOf().optionalFieldOf("settlement_names", List.of()).forGetter(CultureDefinition::settlementNames),
+            MarketLot.CODEC.listOf().optionalFieldOf("market_sell", List.of()).forGetter(CultureDefinition::marketSell),
+            MarketLot.CODEC.listOf().optionalFieldOf("market_buy", List.of()).forGetter(CultureDefinition::marketBuy)
     ).apply(i, CultureDefinition::new));
 }

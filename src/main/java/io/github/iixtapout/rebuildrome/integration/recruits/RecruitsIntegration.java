@@ -98,6 +98,36 @@ public final class RecruitsIntegration implements FactionAccess, io.github.iixta
         }
     }
 
+    /**
+     * Uses the player's Recruits faction if they already lead or joined one; otherwise creates "Imperium <name>" with
+     * the player as leader (a real leader, unlike AI factions) and puts the player into its scoreboard team.
+     */
+    @Override
+    public Optional<String> ensurePlayerFaction(net.minecraft.server.level.ServerPlayer player) {
+        RecruitsFactionManager factions = FactionEvents.recruitsFactionManager;
+        MinecraftServer server = player.getServer();
+        if (factions == null || server == null) return Optional.empty();
+        if (player.getTeam() != null && factions.getFactionByStringID(player.getTeam().getName()) != null) {
+            return Optional.of(player.getTeam().getName());
+        }
+        String id = PREFIX + "imperium_" + player.getGameProfile().getName().toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9_]", "_");
+        Scoreboard scoreboard = server.getScoreboard();
+        PlayerTeam team = scoreboard.getPlayerTeam(id);
+        if (team == null) {
+            team = scoreboard.addPlayerTeam(id);
+            team.setDisplayName(Component.literal("Imperium " + player.getGameProfile().getName()));
+            team.setColor(ChatFormatting.DARK_RED);
+        }
+        if (factions.getFactionByStringID(id) == null) {
+            factions.addTeam(id, "Imperium " + player.getGameProfile().getName(), player.getUUID(),
+                    player.getGameProfile().getName(), new CompoundTag(), (byte) 0, ChatFormatting.DARK_RED);
+            factions.broadcastFactionsToAll(server.overworld());
+            RebuildRome.LOGGER.info("Created player faction {} for {}", id, player.getGameProfile().getName());
+        }
+        scoreboard.addPlayerToTeam(player.getScoreboardName(), team);
+        return Optional.of(id);
+    }
+
     private static ChatFormatting colorFor(String cultureId) {
         return switch (cultureId) {
             case "greek" -> ChatFormatting.AQUA;

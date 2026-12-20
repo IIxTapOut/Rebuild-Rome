@@ -142,6 +142,7 @@ public final class RecruitmentService {
         t.put("legion", legion);
         t.putInt("warehouseFood", Integrations.colonies().countMatching(c.level(), c.colony().id(),
                 st -> st.has(net.minecraft.core.component.DataComponents.FOOD)));
+        t.merge(io.github.iixtapout.rebuildrome.diplomacy.DiplomacyService.realmsTag(player));
         return Optional.of(t);
     }
 

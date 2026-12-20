@@ -1,0 +1,96 @@
+package io.github.iixtapout.rebuildrome.diplomacy;
+
+import io.github.iixtapout.rebuildrome.RebuildRome;
+import io.github.iixtapout.rebuildrome.culture.CultureRegistry;
+import io.github.iixtapout.rebuildrome.military.Garrison;
+import io.github.iixtapout.rebuildrome.settlement.sim.SettlementManager;
+import io.github.iixtapout.rebuildrome.settlement.sim.SettlementState;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
+
+/**
+ * Background wars between AI settlements (ADR-0005): once per in-game day neighbours may declare war, wars produce a
+ * battle per day (the loser is plundered: its prosperity is lost, the winner gains some), and wars end after a while.
+ * Everything is numbers + chronicle/news; nothing is fought out in the world.
+ */
+public final class WarSimulation {
+    private static final Map<String, Integer> WAR_DAYS = new HashMap<>();
+
+    private WarSimulation() {}
+
+    public static void onNewDay(ServerLevel overworld, long day) {
+        for (ServerLevel level : overworld.getServer().getAllLevels()) simulate(level, day, new Random(level.getSeed() ^ day * 31L));
+    }
+
+    /** One simulated day in one level; returns the number of events (declarations, battles, peace treaties). */
+    public static int simulate(ServerLevel level, long day, Random rnd) {
+        List<SettlementState> all = new ArrayList<>(SettlementManager.get(level).all());
+        DiplomacyState ds = DiplomacyState.get(level);
+        int events = 0;
+        for (int i = 0; i < all.size(); i++)
+            for (int j = i + 1; j < all.size(); j++) {
+                SettlementState a = all.get(i), b = all.get(j);
+                if (a.factionId() == null || b.factionId() == null || a.factionId().equals(b.factionId())) continue;
+                double dist = Math.sqrt(a.center().distSqr(b.center()));
+                Relation r = ds.relation(a.factionId(), b.factionId());
+                String key = DiplomacyState.key(a.factionId(), b.factionId());
+                if (!r.war()) {
+                    double p = WarRules.declareChance(aggression(a), aggression(b), r.reputation(), a.culture().equals(b.culture()), dist);
+                    if (rnd.nextDouble() < p) {
+                        SettlementState attacker = aggression(a) >= aggression(b) ? a : b, defender = attacker == a ? b : a;
+                        DiplomacyService.set(level, a.factionId(), b.factionId(), r.withFlags(true, false, false).withReputation(r.reputation() - 40));
+                        WAR_DAYS.put(key, 0);
+                        news(level, day, "rebuildrome.chronicle.ai_war", attacker.name(), defender.name());
+                        events++;
+                    }
+                    continue;
+                }
+                int days = WAR_DAYS.merge(key, 1, Integer::sum);
+                if (rnd.nextDouble() < WarRules.peaceChance(days)) {
+                    DiplomacyService.set(level, a.factionId(), b.factionId(), r.withFlags(false, false, false).withReputation(Math.max(r.reputation(), -40)));
+                    WAR_DAYS.remove(key);
+                    news(level, day, "rebuildrome.chronicle.ai_peace", a.name(), b.name());
+                    events++;
+                    continue;
+                }
+                double sa = WarRules.strength(a.tier(), garrison(level, a)), sb = WarRules.strength(b.tier(), garrison(level, b));
+                int res = WarRules.battle(sa, sb, rnd.nextDouble(), rnd.nextDouble());
+                SettlementState winner = res > 0 ? a : b, loser = res > 0 ? b : a;
+                loser.setProsperity(0);
+                winner.setProsperity(winner.prosperity() + 0.5);
+                SettlementManager.get(level).setDirty();
+                news(level, day, "rebuildrome.chronicle.ai_battle", winner.name(), loser.name());
+                events++;
+            }
+        return events;
+    }
+
+    private static double aggression(SettlementState s) {
+        return CultureRegistry.INSTANCE.get(ResourceLocation.fromNamespaceAndPath(RebuildRome.MOD_ID, s.culture()))
+                .map(c -> (double) c.personality().aggression()).orElse(0.5);
+    }
+
+    /** Living garrison if the area is loaded, otherwise the nominal strength of the tier. */
+    private static int garrison(ServerLevel level, SettlementState s) {
+        if (level.isLoaded(s.center())) {
+            int[] n = Garrison.count(level, s.center(), s.id());
+            return n[0] + n[1];
+        }
+        return Garrison.footSoldiers(s.tier()) + Garrison.riders(s.tier());
+    }
+
+    private static void news(ServerLevel level, long day, String key, String... args) {
+        DiplomacyState.get(level).addChronicle(day, key, args);
+        Component msg = Component.translatable(key, (Object[]) args).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC);
+        level.players().forEach(p -> p.sendSystemMessage(Component.translatable("rebuildrome.chronicle.prefix").append(msg)));
+        RebuildRome.LOGGER.info("Chronicle (day {}): {} {}", day, key, String.join(", ", args));
+    }
+}

@@ -37,6 +37,15 @@ public final class RecruitmentNetwork {
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 
+    /** Diplomatic action towards a settlement ("GIFT", "DECLARE_WAR" …) or "COLLECT_TRIBUTE". */
+    public record Diplomacy(BlockPos board, java.util.UUID settlement, String action) implements CustomPacketPayload {
+        public static final Type<Diplomacy> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(RebuildRome.MOD_ID, "diplomacy"));
+        public static final StreamCodec<ByteBuf, Diplomacy> CODEC = StreamCodec.composite(
+                BlockPos.STREAM_CODEC, Diplomacy::board, net.minecraft.core.UUIDUtil.STREAM_CODEC, Diplomacy::settlement,
+                ByteBufCodecs.STRING_UTF8, Diplomacy::action, Diplomacy::new);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
     public static void register(RegisterPayloadHandlersEvent event) {
         var r = event.registrar("1");
         // the lambda body only touches client classes when a packet actually arrives on the client
@@ -44,6 +53,17 @@ public final class RecruitmentNetwork {
                 () -> io.github.iixtapout.rebuildrome.client.RecruitmentScreen.show(payload.data())));
         r.playToServer(Recruit.TYPE, Recruit.CODEC, (payload, ctx) -> ctx.enqueueWork(() -> {
             if (ctx.player() instanceof ServerPlayer sp) RecruitmentService.recruit(sp, payload.board(), payload.roleId());
+        }));
+        r.playToServer(Diplomacy.TYPE, Diplomacy.CODEC, (payload, ctx) -> ctx.enqueueWork(() -> {
+            if (!(ctx.player() instanceof ServerPlayer sp)) return;
+            if (payload.action().equals("COLLECT_TRIBUTE")) io.github.iixtapout.rebuildrome.diplomacy.DiplomacyService.collectTribute(sp);
+            else {
+                try {
+                    io.github.iixtapout.rebuildrome.diplomacy.DiplomacyService.act(sp, payload.settlement(),
+                            io.github.iixtapout.rebuildrome.diplomacy.DiplomacyRules.Action.valueOf(payload.action()));
+                } catch (IllegalArgumentException ignored) { }
+            }
+            RecruitmentService.open(sp, payload.board());
         }));
         r.playToServer(ArmyCommand.TYPE, ArmyCommand.CODEC, (payload, ctx) -> ctx.enqueueWork(() -> {
             if (ctx.player() instanceof ServerPlayer sp) RecruitmentService.armyCommand(sp, payload.board(), payload.command());

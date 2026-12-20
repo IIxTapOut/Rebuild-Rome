@@ -25,6 +25,9 @@ public interface FactionAccess {
     /** Puts an entity (soldier, citizen) into a faction. */
     void assignToFaction(Entity entity, String factionId);
 
+    /** The player's own faction: their existing Recruits faction, or a new "imperium" led by them. */
+    default Optional<String> ensurePlayerFaction(net.minecraft.server.level.ServerPlayer player) { return Optional.empty(); }
+
     FactionAccess NONE = new FactionAccess() {
         @Override public Optional<String> createAiFaction(String name, String cultureId) { return Optional.empty(); }
         @Override public boolean factionExists(String factionId) { return false; }

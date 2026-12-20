@@ -70,6 +70,11 @@ public final class SettlementService {
         var guards = io.github.iixtapout.rebuildrome.military.GuardPlan.of(built.plan());
         var soldiers = Garrison.deploy(level, built.origin(), guards, culture, state.tier(), state.factionId(), seed, state.id(), 0, 0);
         RebuildRome.LOGGER.info("Garrison of {}: {} soldiers, {} gates guarded", state.name(), soldiers.size(), guards.gates().size());
+        // merchant at a corner stall of the agora
+        var plaza = built.plan().plaza();
+        var stall = io.github.iixtapout.rebuildrome.military.Duty.surface(level, built.origin().getX() + plaza.minX() + 3,
+                built.origin().getZ() + plaza.maxZ() - 3);
+        io.github.iixtapout.rebuildrome.trade.SettlementMarket.spawnTrader(level, state, stall);
         level.players().forEach(p -> {
             if (p.blockPosition().distSqr(state.center()) < 300 * 300) {
                 p.displayClientMessage(Component.translatable("rebuildrome.settlement.founded",
