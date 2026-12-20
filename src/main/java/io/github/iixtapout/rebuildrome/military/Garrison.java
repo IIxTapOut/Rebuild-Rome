@@ -19,38 +19,107 @@ import java.util.List;
 import java.util.Random;
 
 /**
- * Spawns a settlement's soldiers: culture unit roles (min tier), equipped with the role's loadout
+ * A settlement's soldiers: culture unit roles (min tier), equipped with the role's loadout
  * (Epic Knights / Antique Legacy items), assigned to the settlement's faction.
  */
 public final class Garrison {
     private Garrison() {}
 
-    public static List<Mob> spawn(ServerLevel level, BlockPos around, CultureDefinition culture, int tier,
-                                  String factionId, int count, long seed) {
-        List<CultureDefinition.UnitRole> roles = culture.unitRoles().stream()
-                .filter(r -> r.minTier() <= tier && !r.role().equals("cavalry")) // cavalry needs horses (later)
-                .toList();
-        List<Mob> out = new ArrayList<>();
-        if (roles.isEmpty()) return out;
+    /** A spawned soldier and the duty it got (for tests and messages). */
+    public record Soldier(Mob mob, String role, String duty) {}
+
+    /** Number of foot soldiers for a settlement tier. */
+    public static int footSoldiers(int tier) {
+        return 2 + 2 * tier;
+    }
+
+    /** Number of riders for a settlement tier (only if the culture has cavalry at that tier). */
+    public static int riders(int tier) {
+        return Math.max(0, tier - 1);
+    }
+
+    /**
+     * Spawns the garrison directly at its duties: infantry guards the street entrances (in pairs), archers stand at the
+     * plaza corners, skirmishers walk around the plaza, riders patrol the main streets on horseback.
+     *
+     * @param origin world position of plan cell (0, 0)
+     */
+    public static List<Soldier> deploy(ServerLevel level, BlockPos origin, GuardPlan guards, CultureDefinition culture,
+                                       int tier, String factionId, long seed) {
+        List<CultureDefinition.UnitRole> roles = culture.unitRoles().stream().filter(r -> r.minTier() <= tier).toList();
+        List<CultureDefinition.UnitRole> foot = roles.stream().filter(r -> !r.role().equals("cavalry")).toList();
+        List<CultureDefinition.UnitRole> cavalry = roles.stream().filter(r -> r.role().equals("cavalry")).toList();
+        List<Soldier> out = new ArrayList<>();
         Random rnd = new Random(seed);
-        for (int i = 0; i < count; i++) {
-            CultureDefinition.UnitRole role = roles.get(i % roles.size());
-            EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.getOptional(role.entity()).orElse(null);
-            if (type == null) {
-                RebuildRome.LOGGER.warn("Unknown soldier entity {}", role.entity());
-                continue;
+        java.util.function.Function<int[], BlockPos> world = p -> Duty.surface(level, origin.getX() + p[0], origin.getZ() + p[1]);
+        List<BlockPos> plazaRound = guards.plazaRound().stream().map(world).toList();
+        List<BlockPos> streetRound = guards.streetRound().stream().map(world).toList();
+        int gateSlot = 0, postSlot = 0, roundSlot = 0;
+
+        for (int i = 0; i < footSoldiers(tier) && !foot.isEmpty(); i++) {
+            CultureDefinition.UnitRole role = foot.get(i % foot.size());
+            String duty;
+            BlockPos at;
+            boolean guardsGate = (role.role().equals("infantry") || role.role().equals("heavy_infantry"))
+                    && gateSlot < guards.gatePosts().size();
+            if (guardsGate) {
+                // fill one post per gate first, then the second post of each gate
+                int n = guards.gates().size(), gate = gateSlot % n, which = gateSlot / n;
+                at = world.apply(guards.gatePosts().get(gate * 2 + which));
+                gateSlot++;
+                duty = "gate";
+            } else if (role.role().equals("skirmisher") && !plazaRound.isEmpty()) {
+                at = plazaRound.get((roundSlot * 3) % plazaRound.size());
+                duty = "plaza_round";
+            } else {
+                at = world.apply(guards.plazaPosts().get(postSlot++ % guards.plazaPosts().size()));
+                duty = "plaza_post";
             }
-            double angle = (Math.PI * 2 * i) / count;
-            BlockPos pos = around.offset((int) Math.round(Math.cos(angle) * 4), 0, (int) Math.round(Math.sin(angle) * 4));
-            Entity e = type.spawn(level, pos, MobSpawnType.STRUCTURE);
-            if (!(e instanceof Mob mob)) continue;
-            equip(mob, role.loadout());
-            mob.setPersistenceRequired();
-            mob.setCustomName(net.minecraft.network.chat.Component.translatable("rebuildrome.unit." + role.id()));
-            if (factionId != null) Integrations.factions().assignToFaction(mob, factionId);
-            out.add(mob);
+            Mob mob = spawnUnit(level, role, at, factionId);
+            if (mob == null) continue;
+            if (duty.equals("plaza_round")) Duty.patrol(mob, plazaRound, (roundSlot++) * 3);
+            else Duty.guard(mob, at);
+            out.add(new Soldier(mob, role.id(), duty));
+        }
+        if (!cavalry.isEmpty() && !streetRound.isEmpty()) {
+            for (int i = 0; i < riders(tier); i++) {
+                CultureDefinition.UnitRole role = cavalry.get(i % cavalry.size());
+                int start = (i * streetRound.size()) / Math.max(1, riders(tier));
+                BlockPos at = streetRound.get(start);
+                Mob mob = spawnUnit(level, role, at, factionId);
+                if (mob == null) continue;
+                spawnHorse(level, at.offset(1, 0, 0), rnd);
+                Duty.patrol(mob, streetRound, start);
+                out.add(new Soldier(mob, role.id(), "street_patrol"));
+            }
         }
         return out;
+    }
+
+    private static Mob spawnUnit(ServerLevel level, CultureDefinition.UnitRole role, BlockPos at, String factionId) {
+        EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.getOptional(role.entity()).orElse(null);
+        if (type == null) {
+            RebuildRome.LOGGER.warn("Unknown soldier entity {}", role.entity());
+            return null;
+        }
+        Entity e = type.spawn(level, at, MobSpawnType.STRUCTURE);
+        if (!(e instanceof Mob mob)) return null;
+        equip(mob, role.loadout());
+        mob.setPersistenceRequired();
+        mob.setCustomName(net.minecraft.network.chat.Component.translatable("rebuildrome.unit." + role.id()));
+        if (factionId != null) Integrations.factions().assignToFaction(mob, factionId);
+        return mob;
+    }
+
+    /** Tamed, saddled horse next to a rider; Recruits horsemen mount a free saddled horse nearby on their own. */
+    private static void spawnHorse(ServerLevel level, BlockPos at, Random rnd) {
+        var horse = EntityType.HORSE.spawn(level, at, MobSpawnType.STRUCTURE);
+        if (horse == null) return;
+        horse.setTamed(true);
+        horse.equipSaddle(new ItemStack(net.minecraft.world.item.Items.SADDLE), null);
+        horse.setPersistenceRequired();
+        var variants = net.minecraft.world.entity.animal.horse.Variant.values();
+        horse.setVariant(variants[rnd.nextInt(variants.length)]);
     }
 
     public static void equip(Mob mob, List<ResourceLocation> loadout) {

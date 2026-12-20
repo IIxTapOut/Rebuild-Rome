@@ -61,11 +61,9 @@ public final class SettlementService {
     private static void onComplete(ServerLevel level, SettlementBuilder.Built built, CultureDefinition culture,
                                    SettlementState state, long seed) {
         if (state == null) return;
-        int floor = built.plazaFloor().get();
-        BlockPos plazaCenter = new BlockPos(built.origin().getX() + built.plan().plaza().centerX(), floor + 1,
-                built.origin().getZ() + built.plan().plaza().centerZ());
-        int soldiers = 2 + 2 * state.tier();
-        Garrison.spawn(level, plazaCenter.offset(5, 0, 5), culture, state.tier(), state.factionId(), soldiers, seed);
+        var guards = io.github.iixtapout.rebuildrome.military.GuardPlan.of(built.plan());
+        var soldiers = Garrison.deploy(level, built.origin(), guards, culture, state.tier(), state.factionId(), seed);
+        RebuildRome.LOGGER.info("Garrison of {}: {} soldiers, {} gates guarded", state.name(), soldiers.size(), guards.gates().size());
         level.players().forEach(p -> {
             if (p.blockPosition().distSqr(state.center()) < 300 * 300) {
                 p.displayClientMessage(Component.translatable("rebuildrome.settlement.founded",

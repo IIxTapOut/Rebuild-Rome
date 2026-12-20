@@ -15,6 +15,7 @@ import net.neoforged.fml.ModList;
 public final class Integrations {
     private static ColonyAccess colonies = ColonyAccess.NONE;
     private static FactionAccess factions = FactionAccess.NONE;
+    private static io.github.iixtapout.rebuildrome.api.UnitAccess units = io.github.iixtapout.rebuildrome.api.UnitAccess.NONE;
 
     private Integrations() {}
 
@@ -26,6 +27,7 @@ public final class Integrations {
         }
         if (ModList.get().isLoaded("recruits")) {
             factions = io.github.iixtapout.rebuildrome.integration.recruits.RecruitsIntegration.create();
+            units = (io.github.iixtapout.rebuildrome.api.UnitAccess) factions;
             RebuildRome.LOGGER.info("Recruits integration active");
         }
     }
@@ -40,4 +42,5 @@ public final class Integrations {
 
     public static ColonyAccess colonies() { return colonies; }
     public static FactionAccess factions() { return factions; }
+    public static io.github.iixtapout.rebuildrome.api.UnitAccess units() { return units; }
 }

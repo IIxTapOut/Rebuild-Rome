@@ -55,6 +55,7 @@ public final class ClientAutotest {
         VIEWS.add(new int[]{-75, -65, 40, 0});
         VIEWS.add(new int[]{9, 9, 2, 2});
         VIEWS.add(new int[]{0, 110, 90, 0});
+        VIEWS.add(new int[]{0, 0, -1, 0}); // special: close-up of the gate guard furthest from the centre
     }
 
     private static void onScreenInit(ScreenEvent.Init.Post event) {
@@ -129,8 +130,24 @@ public final class ClientAutotest {
             case VIEW_MOVE -> {
                 if (viewIndex >= VIEWS.size()) { finish(mc); return; }
                 int[] v = VIEWS.get(viewIndex);
-                int cx = center.getX() + v[0], cz = center.getZ() + v[1];
                 ServerLevel lvl = server.overworld();
+                if (v[2] == -1) {
+                    var guard = server.submit(() -> lvl.getEntitiesOfClass(net.minecraft.world.entity.Mob.class,
+                                    new net.minecraft.world.phys.AABB(center).inflate(90),
+                                    m -> io.github.iixtapout.rebuildrome.military.Duty.kind(m).equals("guard"))
+                            .stream().max(java.util.Comparator.comparingDouble(m -> m.distanceToSqr(center.getX(), m.getY(), center.getZ())))
+                            .map(m -> m.position()).orElse(null)).join();
+                    if (guard == null) { viewIndex++; return; }
+                    double ddx = center.getX() - guard.x, ddz = center.getZ() - guard.z, len = Math.max(1, Math.hypot(ddx, ddz));
+                    double camX = guard.x + ddx / len * 7, camZ = guard.z + ddz / len * 7, camY = guard.y + 2.5;
+                    float yaw = (float) Math.toDegrees(Math.atan2(-(guard.x - camX), guard.z - camZ));
+                    float pitch = (float) Math.toDegrees(Math.atan2(camY - (guard.y + 1), 7));
+                    command(mc, String.format(java.util.Locale.ROOT, "tp @s %.1f %.1f %.1f %.1f %.1f", camX, camY, camZ, yaw, pitch));
+                    state = State.VIEW_WAIT;
+                    ticks = 0;
+                    return;
+                }
+                int cx = center.getX() + v[0], cz = center.getZ() + v[1];
                 int ground = server.submit(() -> lvl.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, cx, cz)).join();
                 int plaza = server.submit(() -> lvl.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, center.getX(), center.getZ())).join();
                 int cy = (v[2] <= 3 ? ground : Math.max(ground, plaza)) + v[2];

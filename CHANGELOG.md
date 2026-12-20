@@ -2,6 +2,15 @@
 
 Neueste Einträge oben. Format: `## JJJJ-MM-TT – Kurztitel` + Stichpunkte.
 
+## 2026-12-20 – Garnisonsdienst: Torwachen, Patrouillen, Reiter
+- `military/GuardPlan` (reine Logik): Ortseingänge = Enden der Hauptstraßen, Wachposten links/rechts der Straße,
+  Agora-Ecken, Runde um die Agora, Runde über alle Hauptstraßen. Unit-Tests inkl. Küstendorf (kein Tor zum Meer).
+- `military/Duty`: Wach- und Patrouillendienst in den persistenten Entity-Daten; Patrouillen warten kurz an jedem Punkt,
+  pausieren im Kampf, überspringen unerreichbare Punkte.
+- `api/UnitAccess` + Recruits-Umsetzung (Position halten ohne Besitzer). Reiter bekommen gezähmte, gesattelte Pferde.
+- Rollen: Infanterie → Tore, Bogenschützen → Agora-Ecken, Plänkler → Agora-Runde, Reiterei → Straßenrunde.
+- GameTest `garrison_guards_and_patrols`; Client-Autotest macht zusätzlich eine Nahaufnahme einer Torwache.
+
 ## 2026-12-20 – Eingänge, Kolonie-Abstand, Fundament-Fix
 - Eingänge zur Straße: `Blueprint.entrance()` findet die Haupttür (auch Domum-Türen); der Planer nimmt für normale Gebäude
   nur Plätze, an denen die Tür zur Straße/Agora zeigen kann; `SettlementBuilder.orient` legt die halbe Drehung mit dem

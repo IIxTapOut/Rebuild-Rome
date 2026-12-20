@@ -18,7 +18,9 @@
 ## Nächste Aufgaben, in dieser Reihenfolge
 1. ✅ Probespiel-Paket 0.1.0 + `docs/PROBESPIEL.md` – **warten auf Finns Feedback**, dann Fehler zuerst beheben.
 2. ✅ Eingänge zeigen zur Straße/Agora (Tür im Bauplan je Ausbaustufe, Planer + `SettlementBuilder.orient`).
-3. **Garnison verbessern:** Wachposten/Patrouille um die Agora (Recruits-Befehle ohne Spieler), Reiter mit Pferden.
+3. ✅ Garnison: Torwachen paarweise an den Straßenenden, Bogenschützen an den Agora-Ecken, Plänkler laufen um die Agora,
+   Reiter (ab Stufe 3) patrouillieren beritten die Hauptstraßen. Dienst steht in den Entity-Daten (`military/Duty`).
+   Recruits ohne Besitzer: Follow-State 2 + HoldPos (per GameTest ermittelt, Recruits nicht dekompiliert – ARR).
 4. ✅ Vanilla-Dörfer/Außenposten abgeschaltet.
 5. ✅ Mindestabstand KI-Siedlung ↔ Spieler-Kolonie (`settlements.minColonyDistance`, Standard 300).
 6. Danach **M4: Stadtstufen & Armee-Brücke** (siehe ROADMAP).

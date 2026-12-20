@@ -114,4 +114,55 @@ public final class SettlementLifecycleTests {
             RebuildRome.LOGGER.info("[GameTest] {} founded with {} soldiers, faction {}", state.name(), soldiers.size(), state.factionId());
         });
     }
+
+    /** Garrison duties: gate guards at the street ends, patrols that keep walking, riders on horseback. */
+    @GameTest(template = "village", timeoutTicks = 12000)
+    public static void garrison_guards_and_patrols(GameTestHelper helper) {
+        for (int z = 0; z < 150; z++)
+            for (int x = 0; x < 150; x++) {
+                int h = (int) Math.round(8 + 1.5 * Math.sin(x / 21.0) + 1.5 * Math.cos(z / 17.0));
+                for (int y = 1; y <= h; y++)
+                    helper.getLevel().setBlock(helper.absolutePos(new BlockPos(x, y, z)),
+                            (y == h ? Blocks.GRASS_BLOCK : y >= h - 3 ? Blocks.DIRT : Blocks.STONE).defaultBlockState(), 2);
+            }
+        BlockPos center = helper.absolutePos(new BlockPos(75, 8, 75));
+        var founded = SettlementService.found(helper.getLevel(), center, "greek", 3, 4242L, 6).orElseThrow();
+        var built = founded.built();
+        var guards = io.github.iixtapout.rebuildrome.military.GuardPlan.of(built.plan());
+        long[] doneAt = {-1};
+        java.util.Map<java.util.UUID, Integer> startIdx = new java.util.HashMap<>();
+        helper.succeedWhen(() -> {
+            helper.assertTrue(built.ticket().isDone(), "still building");
+            var level = helper.getLevel();
+            var area = new AABB(helper.absolutePos(BlockPos.ZERO)).expandTowards(150, 48, 150);
+            var soldiers = level.getEntitiesOfClass(Mob.class, area,
+                    m -> m.getPersistentData().contains(io.github.iixtapout.rebuildrome.military.Duty.KEY));
+            if (doneAt[0] < 0) {
+                doneAt[0] = level.getGameTime();
+                soldiers.forEach(m -> startIdx.put(m.getUUID(), io.github.iixtapout.rebuildrome.military.Duty.waypointIndex(m)));
+            }
+            helper.assertTrue(level.getGameTime() - doneAt[0] >= 900, "waiting for the garrison to walk");
+            int gateGuards = 0, gateOk = 0, patrols = 0, moved = 0, riders = 0, mounted = 0;
+            for (Mob m : soldiers) {
+                String kind = io.github.iixtapout.rebuildrome.military.Duty.kind(m);
+                boolean rider = BuiltInRegistries.ENTITY_TYPE.getKey(m.getType()).getPath().equals("horseman");
+                if (rider) { riders++; if (m.getVehicle() != null) mounted++; }
+                if (kind.equals("patrol")) {
+                    patrols++;
+                    if (!startIdx.getOrDefault(m.getUUID(), -1).equals(io.github.iixtapout.rebuildrome.military.Duty.waypointIndex(m))) moved++;
+                } else if (!rider) {
+                    for (int[] g : guards.gates()) {
+                        double d = Math.hypot(m.getX() - (built.origin().getX() + g[0]), m.getZ() - (built.origin().getZ() + g[1]));
+                        if (d < 30) { gateGuards++; if (d < 5) gateOk++; break; }
+                    }
+                }
+            }
+            RebuildRome.LOGGER.info("[GameTest] garrison: {} soldiers, gate guards {}/{} at post, patrols {} ({} moved on), riders {} ({} mounted)",
+                    soldiers.size(), gateOk, gateGuards, patrols, moved, riders, mounted);
+            helper.assertTrue(soldiers.size() >= 8, "garrison too small: " + soldiers.size());
+            helper.assertTrue(gateGuards >= 2 && gateOk == gateGuards, "gate guards not at their posts: " + gateOk + "/" + gateGuards);
+            helper.assertTrue(patrols >= 2 && moved == patrols, "patrols stuck: " + moved + "/" + patrols);
+            helper.assertTrue(riders >= 2 && mounted == riders, "riders without horse: " + mounted + "/" + riders);
+        });
+    }
 }

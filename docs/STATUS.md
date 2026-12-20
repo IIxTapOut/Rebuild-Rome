@@ -6,7 +6,7 @@
 Alle drei riskanten Integrationspunkte sind **im echten Spiel (kopfloser Testserver) bewiesen**:
 KI-Fraktionen in Recruits ohne Spieler-Anführer inkl. Krieg/Bündnis, Terrain-Anpassung in der Welt,
 Byzantine-Baupläne per Code platzieren (ohne Kolonie, auch gedreht, ohne Schweben).
-**18 GameTests + 18 Unit-Tests grün; echter Client-Autotest mit Screenshots grün.** Griechische Dörfer entstehen beim Erkunden (biomabhängig), mit Namen, Recruits-Fraktion und Hopliten-Garnison; alles wird gespeichert. Nature's Spirit + Tectonic (eigenes Profil) laufen konfliktfrei mit. Bau-Warteschlange (über Ticks verteilt) und Terrain-Pass für die Spieler-Stadt fertig. Bild-Renderer für Szenen und Baupläne vorhanden.
+**20 GameTests + 22 Unit-Tests grün; echter Client-Autotest mit Screenshots grün.** Griechische Dörfer entstehen beim Erkunden (biomabhängig), mit Namen, Recruits-Fraktion und Garnison (Torwachen, Wachen auf der Agora, Patrouillen, Reiter zu Pferd); alles wird gespeichert. Nature's Spirit + Tectonic (eigenes Profil) laufen konfliktfrei mit. Bau-Warteschlange (über Ticks verteilt) und Terrain-Pass für die Spieler-Stadt fertig. Bild-Renderer für Szenen und Baupläne vorhanden.
 Rahmen: Einzelspieler, Römer/Griechen/Barbaren, Griechen zuerst, Mythologie später, Byzantine als Römer-Stil,
 KI-gegen-KI-Kriege als Hintergrundsimulation (ADR-0005).
 
@@ -30,6 +30,7 @@ KI-gegen-KI-Kriege als Hintergrundsimulation (ADR-0005).
 | Siedlungsbau | `settlement/build/SettlementBuilder` | ✅ Agora (Pflaster, Brunnen, Marktstände), Gebäude mit Terrain, Straßen geglättet, Schutzbereiche | GameTest `greek_village_on_hills` + Render |
 | Siedlungs-Persistenz | `settlement/sim/SettlementState/-Manager` | ✅ SavedData (Masterplan als Rechtecke, Stufe, Fraktion, bearbeitete Zellen) | GameTest `settlement_state_persists` |
 | Gründung (Name, Fraktion, Bau, Garnison) | `settlement/SettlementService`, `military/Garrison` | ✅ | GameTest `founded_settlement_has_faction_and_garrison` |
+| Garnisonsdienst (Torwachen, Agora-Posten, Patrouillen, Reiter) | `military/GuardPlan`, `military/Duty`, `api/UnitAccess` | ✅ | Unit `GuardPlanTest`; GameTest `garrison_guards_and_patrols`; Client-Autotest Bild 5 (Torwache) |
 | Weltgenerierung (Zellen + Biom-Wahl) | `settlement/gen/SettlementCells/-Spawner` | ✅ Laufzeit-Spawner (Zellen 800 Blöcke, Chance 0.7, ≥400 vom Spawn, Wasser-Maske) | Unit-Tests `SettlementCellsTest`, GameTest `spawner_chooses_culture_by_biome`; echte Welt: Probespiel offen |
 | Debug-Befehl | `core/RRCommands` | ✅ `/rebuildrome settlement found <kultur> [stufe]`, `/rebuildrome settlement list` | – |
 | Client-Autotest (echter Client, Screenshots) | `client/dev/ClientAutotest` | ✅ kopflos mit Xvfb + Software-GL | `runClient -Pautotest` |
@@ -53,10 +54,11 @@ Legende: ✅ fertig · 🟡 begonnen · ⬜ offen · 🔴 kaputt
 - Stadtrand wirkt noch locker; ggf. Felder/Weiden als Füller am Rand.
 - Siedlungen entstehen zur Laufzeit, sobald man ~150 Blöcke herankommt → Bau kann man in der Ferne „wachsen“ sehen.
   Später: Kern schon bei der Chunk-Generierung (eigene Struktur).
-- Garnison: Recruits ohne Besitzer – stehen am Platz, keine Patrouillen/Wachrouten; Reiter vorerst ausgelassen (Pferde fehlen).
+- Garnison: Ortseingänge haben noch kein sichtbares Tor/Wegzeichen (Idee: kleine Torpfosten mit Laternen/Bannern).
+- Gefallene Soldaten werden noch nicht ersetzt (kommt mit Wachstum/Kaserne in M4/M5).
 - Natürliche Klippen innerhalb der Böschungszone bleiben bestehen (gewollt, aber noch nicht feinjustiert).
 - Im GameTest-Server erscheint eine harmlose MineColonies-Fehlermeldung „Missing loot table cavalry_horse“.
 - Fremd-Mods sind im `neoforge.mods.toml` noch `optional`.
 
 ## Letzter Testlauf
-2026-12-20 19:05: `runGameTestServer` → **All 19 required tests passed** (u. a. 12/12 Eingänge zur Straße, echte MineColonies-Kolonie hält KI-Dörfer fern); `build` → 20/20 Unit-Tests; Client-Autotest (griechisches Dorf Stufe 2, 9/9 Eingänge) ok.
+2026-12-20 19:52: `runGameTestServer` → **All 20 required tests passed** (Garnison: 3/3 Torwachen auf Posten, 5/5 Patrouillen laufen, 2/2 Reiter beritten). Davor 19:05: 19 Tests (u. a. 12/12 Eingänge zur Straße, echte MineColonies-Kolonie hält KI-Dörfer fern); `build` → 20/20 Unit-Tests; Client-Autotest (griechisches Dorf Stufe 2, 9/9 Eingänge) ok.

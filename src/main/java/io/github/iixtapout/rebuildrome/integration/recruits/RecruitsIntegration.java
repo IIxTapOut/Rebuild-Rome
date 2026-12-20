@@ -28,7 +28,7 @@ import java.util.UUID;
  * AI factions get a deterministic fake leader UUID (no real player). Verified by GameTest
  * {@code recruits_ai_factions}. Recruits is "All Rights Reserved": dependency use only, no copied code.
  */
-public final class RecruitsIntegration implements FactionAccess {
+public final class RecruitsIntegration implements FactionAccess, io.github.iixtapout.rebuildrome.api.UnitAccess {
     private static final String PREFIX = "rr_";
 
     private RecruitsIntegration() {}
@@ -105,5 +105,20 @@ public final class RecruitsIntegration implements FactionAccess {
             case "roman" -> ChatFormatting.DARK_RED;
             default -> ChatFormatting.GRAY;
         };
+    }
+
+    /**
+     * Unowned recruits keep returning to their hold position (verified by GameTest {@code garrison_guards_and_patrols}):
+     * follow state 2 = hold position; moving the hold position moves the soldier (also mounted horsemen).
+     */
+    @Override
+    public void holdPosition(net.minecraft.world.entity.Mob soldier, net.minecraft.core.BlockPos pos) {
+        if (soldier instanceof com.talhanation.recruits.entities.AbstractRecruitEntity r) {
+            r.setFollowState(2);
+            r.setHoldPos(net.minecraft.world.phys.Vec3.atBottomCenterOf(pos));
+            r.setShouldHoldPos(true);
+        } else {
+            io.github.iixtapout.rebuildrome.api.UnitAccess.NONE.holdPosition(soldier, pos);
+        }
     }
 }
