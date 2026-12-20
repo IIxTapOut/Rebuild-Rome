@@ -76,6 +76,12 @@ public final class PlacementQueue {
 
     /** Applies a terrain plan column by column (one column ≈ 8 budget units). */
     public static Job terrain(BlockPos origin, TerrainPlan plan, BlockState foundation) {
+        return terrain(origin, plan, foundation, (x, z) -> true);
+    }
+
+    /** @param allowed world-column filter (world x, world z); protected columns (finished buildings) are skipped */
+    public static Job terrain(BlockPos origin, TerrainPlan plan, BlockState foundation,
+                              java.util.function.BiPredicate<Integer, Integer> allowed) {
         return new Job() {
             private int next;
             @Override public boolean step(ServerLevel level, int budget) {
@@ -83,7 +89,10 @@ public final class PlacementQueue {
                 int total = g.width() * g.depth();
                 int columns = Math.max(1, budget / 8);
                 for (int n = 0; n < columns && next < total; n++, next++) {
-                    TerrainApplier.applyColumn(level, origin, plan, foundation, next % g.width(), next / g.width());
+                    int x = next % g.width(), z = next / g.width();
+                    if (allowed.test(origin.getX() + x, origin.getZ() + z)) {
+                        TerrainApplier.applyColumn(level, origin, plan, foundation, x, z);
+                    }
                 }
                 return next >= total;
             }
@@ -97,6 +106,30 @@ public final class PlacementQueue {
             @Override public boolean step(ServerLevel level, int budget) { return placement.step(level, budget); }
             @Override public String describe() { return "blueprint"; }
         };
+    }
+
+    /** Creates the real job only when it starts, so it sees the world as left by previous jobs. */
+    public static Job lazy(String name, java.util.function.Supplier<Job> factory) {
+        return new Job() {
+            private Job inner;
+            @Override public boolean step(ServerLevel level, int budget) {
+                if (inner == null) inner = factory.get();
+                return inner.step(level, budget);
+            }
+            @Override public String describe() { return name; }
+        };
+    }
+
+    /** A small one-shot action. */
+    public static Job once(String name, java.util.function.Consumer<ServerLevel> action) {
+        return new Job() {
+            @Override public boolean step(ServerLevel level, int budget) { action.accept(level); return true; }
+            @Override public String describe() { return name; }
+        };
+    }
+
+    public static Job noop() {
+        return once("noop", l -> {});
     }
 
     /** Runs jobs one after another (e.g. earthworks first, then the building). */

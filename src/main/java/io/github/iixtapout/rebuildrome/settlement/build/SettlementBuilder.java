@@ -1,0 +1,260 @@
+package io.github.iixtapout.rebuildrome.settlement.build;
+
+import io.github.iixtapout.rebuildrome.RebuildRome;
+import io.github.iixtapout.rebuildrome.settlement.plan.BlueprintPool;
+import io.github.iixtapout.rebuildrome.settlement.plan.BlueprintPoolRegistry;
+import io.github.iixtapout.rebuildrome.settlement.plan.GridPlanner;
+import io.github.iixtapout.rebuildrome.settlement.plan.PlotSpec;
+import io.github.iixtapout.rebuildrome.settlement.plan.Rect;
+import io.github.iixtapout.rebuildrome.settlement.plan.SettlementPlan;
+import io.github.iixtapout.rebuildrome.terrain.Footprint;
+import io.github.iixtapout.rebuildrome.terrain.HeightGrid;
+import io.github.iixtapout.rebuildrome.terrain.TerrainFitter;
+import io.github.iixtapout.rebuildrome.terrain.TerrainPlan;
+import io.github.iixtapout.rebuildrome.terrain.TerrainSampler;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.Fluids;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+/**
+ * Turns a culture's blueprint pool into a real settlement: masterplan → plaza → buildings → streets.
+ * Everything runs through the {@link PlacementQueue}; each step samples the terrain when it starts, so later
+ * steps see the earthworks of earlier ones.
+ */
+public final class SettlementBuilder {
+    private static final TerrainFitter.Params TERRAIN = TerrainFitter.Params.DEFAULT;
+    private static final int MARGIN = TERRAIN.maxBlend() + 2;
+
+    public record Placed(SettlementPlan.Plot plot, Blueprint blueprint, Rotation rotation, int level,
+                         BlueprintPlacer.Placement placement) {}
+
+    public record Built(SettlementPlan plan, BlockPos origin, PlacementQueue.Ticket ticket, List<Placed> placed) {}
+
+    private SettlementBuilder() {}
+
+    public static Optional<Built> build(ServerLevel level, BlockPos center, String cultureId, int tier, long seed,
+                                        GridPlanner.Params params) {
+        BlueprintPool pool = BlueprintPoolRegistry.INSTANCE.get(cultureId).orElse(null);
+        if (pool == null) {
+            RebuildRome.LOGGER.error("No blueprint pool for culture {}", cultureId);
+            return Optional.empty();
+        }
+        Map<String, Blueprint> cache = new HashMap<>();
+        Map<String, BlueprintPool.Entry> entries = new HashMap<>();
+        List<PlotSpec> landmarks = specs(pool, pool.landmarks(), cache, entries);
+        List<PlotSpec> buildings = specs(pool, pool.buildings(), cache, entries);
+        List<PlotSpec> fillers = specs(pool, pool.fillers(), cache, entries);
+
+        int half = params.radius() + MARGIN;
+        int size = 2 * half + 1;
+        BlockPos origin = new BlockPos(center.getX() - half, center.getY() + 48, center.getZ() - half);
+        int minY = Math.max(level.getMinBuildHeight(), center.getY() - 48);
+        HeightGrid grid = TerrainSampler.sample(level, origin, size, size, minY);
+        SettlementPlan plan = GridPlanner.plan(grid, half, half, landmarks, buildings, fillers, params, seed);
+        RebuildRome.LOGGER.info("Settlement plan ({}): {} plots, tier {}", cultureId, plan.plots().size(), tier);
+
+        List<PlacementQueue.Job> jobs = new ArrayList<>();
+        List<Placed> placed = Collections.synchronizedList(new ArrayList<>());
+        BlockPos base = new BlockPos(origin.getX(), 0, origin.getZ());
+        // Finished footprints (grid coords): later earthworks must never dig under or fill into them.
+        List<Rect> protectedRects = Collections.synchronizedList(new ArrayList<>());
+
+        jobs.add(PlacementQueue.lazy("plaza", () -> {
+            PlacementQueue.Job j = plazaJob(level, base, plan.plaza(), pool, minY, origin.getY(), cache);
+            protectedRects.add(plan.plaza());
+            return j;
+        }));
+        for (SettlementPlan.Plot plot : plan.plotsForTier(tier)) {
+            BlueprintPool.Entry entry = entries.get(plot.spec().id());
+            jobs.add(PlacementQueue.lazy("plot " + plot.index(), () -> {
+                PlacementQueue.Job j = plotJob(level, base, plot, entry, pool, tier, minY, origin.getY(), cache, placed,
+                        protectedRects);
+                protectedRects.add(plot.footprint());
+                return j;
+            }));
+        }
+        jobs.add(PlacementQueue.lazy("streets", () -> roadJob(level, base, plan, pool, minY, origin.getY())));
+
+        PlacementQueue.Ticket ticket = PlacementQueue.submit(level, PlacementQueue.sequence(jobs));
+        return Optional.of(new Built(plan, origin, ticket, placed));
+    }
+
+    // ------------------------------------------------------------------ specs
+
+    private static List<PlotSpec> specs(BlueprintPool pool, List<BlueprintPool.Entry> list, Map<String, Blueprint> cache,
+                                        Map<String, BlueprintPool.Entry> entries) {
+        List<PlotSpec> out = new ArrayList<>();
+        for (BlueprintPool.Entry e : list) {
+            Blueprint biggest = load(e.file(pool.style(), 5), cache)
+                    .or(() -> load(e.file(pool.style(), 3), cache))
+                    .or(() -> load(e.file(pool.style(), 1), cache)).orElse(null);
+            if (biggest == null) {
+                RebuildRome.LOGGER.warn("Pool entry without blueprint: {}/{}", pool.style(), e.path());
+                continue;
+            }
+            entries.put(e.path(), e);
+            out.add(new PlotSpec(e.path(), e.role(), e.weight(), e.minTier(), biggest.sizeX(), biggest.sizeZ()));
+        }
+        return out;
+    }
+
+    private static Optional<Blueprint> load(String file, Map<String, Blueprint> cache) {
+        if (cache.containsKey(file)) return Optional.ofNullable(cache.get(file));
+        Optional<Blueprint> bp = BlueprintLocator.load(file);
+        cache.put(file, bp.orElse(null));
+        return bp;
+    }
+
+    // ------------------------------------------------------------------ jobs
+
+    /** Samples the terrain around {@code rect} now and returns the plan and the world origin of the sub-grid. */
+    private static TerrainPlan fitRect(ServerLevel level, BlockPos base, Rect rect, int minY, int top, BlockPos[] subOrigin) {
+        Rect area = rect.expand(MARGIN);
+        BlockPos o = new BlockPos(base.getX() + area.minX(), top, base.getZ() + area.minZ());
+        HeightGrid g = TerrainSampler.sample(level, o, area.sizeX(), area.sizeZ(), minY);
+        subOrigin[0] = new BlockPos(o.getX(), 0, o.getZ());
+        return TerrainFitter.fit(g, new Footprint(MARGIN, MARGIN, MARGIN + rect.sizeX() - 1, MARGIN + rect.sizeZ() - 1), TERRAIN);
+    }
+
+    private static PlacementQueue.Job plotJob(ServerLevel level, BlockPos base, SettlementPlan.Plot plot,
+                                              BlueprintPool.Entry entry, BlueprintPool pool, int tier, int minY, int top,
+                                              Map<String, Blueprint> cache, List<Placed> placed, List<Rect> protectedRects) {
+        int lvl = entry.leveled() ? Math.max(1, Math.min(5, tier + (plot.landmark() ? 1 : 0) - (plot.index() % 3 == 0 ? 1 : 0))) : 0;
+        Blueprint bp = null;
+        for (int l = Math.max(lvl, 1); l >= 1 && bp == null; l--) {
+            bp = load(entry.file(pool.style(), l), cache).orElse(null);
+            if (bp != null) lvl = l;
+        }
+        if (bp == null) return PlacementQueue.noop();
+
+        BlockPos[] sub = new BlockPos[1];
+        TerrainPlan terrain = fitRect(level, base, plot.footprint(), minY, top, sub);
+        Rotation rot = Rotation.values()[plot.rotationQuarterTurns() & 3];
+        BlockPos anchor = new BlockPos(base.getX() + plot.footprint().minX(), terrain.floorY(), base.getZ() + plot.footprint().minZ());
+        BlueprintPlacer.Placement placement = BlueprintPlacer.prepare(level, bp, anchor, rot);
+        placed.add(new Placed(plot, bp, rot, lvl, placement));
+        return PlacementQueue.sequence(List.of(
+                PlacementQueue.terrain(sub[0], terrain, Blocks.STONE_BRICKS.defaultBlockState(),
+                        (wx, wz) -> !isProtected(protectedRects, wx - base.getX(), wz - base.getZ())),
+                PlacementQueue.blueprint(placement)));
+    }
+
+    private static PlacementQueue.Job plazaJob(ServerLevel level, BlockPos base, Rect plaza, BlueprintPool pool, int minY, int top,
+                                               Map<String, Blueprint> cache) {
+        BlockPos[] sub = new BlockPos[1];
+        TerrainPlan terrain = fitRect(level, base, plaza, minY, top, sub);
+        int floor = terrain.floorY();
+        List<BlockState> paving = resolve(pool.plazaBlocks(), Blocks.SMOOTH_SANDSTONE);
+        List<PlacementQueue.Job> jobs = new ArrayList<>();
+        jobs.add(PlacementQueue.terrain(sub[0], terrain, Blocks.STONE_BRICKS.defaultBlockState()));
+        jobs.add(PlacementQueue.once("plaza paving", lvl -> {
+            for (int z = plaza.minZ(); z <= plaza.maxZ(); z++)
+                for (int x = plaza.minX(); x <= plaza.maxX(); x++)
+                    lvl.setBlock(new BlockPos(base.getX() + x, floor, base.getZ() + z), pick(paving, x, z), Block.UPDATE_CLIENTS);
+        }));
+        pool.plazaCenter().flatMap(p -> load(pool.style() + "/" + p + ".blueprint", cache)).ifPresent(bp -> {
+            BlockPos a = new BlockPos(base.getX() + plaza.centerX() - bp.sizeX() / 2, floor, base.getZ() + plaza.centerZ() - bp.sizeZ() / 2);
+            jobs.add(PlacementQueue.blueprint(BlueprintPlacer.prepare(level, bp, a, Rotation.NONE)));
+        });
+        // Market stalls in the four corners of the agora (only if they fit beside the centre piece).
+        List<String> decor = pool.plazaDecor();
+        int[][] corners = {{0, 0}, {1, 0}, {0, 1}, {1, 1}};
+        for (int i = 0; i < Math.min(4, decor.size()); i++) {
+            Optional<Blueprint> obp = load(pool.style() + "/" + decor.get(i) + ".blueprint", cache);
+            if (obp.isEmpty()) continue;
+            Blueprint bp = obp.get();
+            int room = plaza.sizeX() / 2 - 3;
+            if (bp.sizeX() > room || bp.sizeZ() > room) continue;
+            int x = corners[i][0] == 0 ? plaza.minX() + 1 : plaza.maxX() - bp.sizeX();
+            int z = corners[i][1] == 0 ? plaza.minZ() + 1 : plaza.maxZ() - bp.sizeZ();
+            jobs.add(PlacementQueue.blueprint(BlueprintPlacer.prepare(level, bp,
+                    new BlockPos(base.getX() + x, floor, base.getZ() + z), Rotation.NONE)));
+        }
+        return PlacementQueue.sequence(jobs);
+    }
+
+    /** Streets follow the (already shaped) terrain, smoothed so every step is walkable. */
+    private static PlacementQueue.Job roadJob(ServerLevel level, BlockPos base, SettlementPlan plan, BlueprintPool pool,
+                                              int minY, int top) {
+        int w = plan.width(), d = plan.depth();
+        HeightGrid g = TerrainSampler.sample(level, new BlockPos(base.getX(), top, base.getZ()), w, d, minY);
+        int[] h = new int[w * d];
+        for (int z = 0; z < d; z++)
+            for (int x = 0; x < w; x++) {
+                if (!plan.isRoad(x, z)) continue;
+                int sum = 0, n = 0;
+                for (int dz = -2; dz <= 2; dz++)
+                    for (int dx = -2; dx <= 2; dx++)
+                        if (plan.isRoad(x + dx, z + dz)) { sum += g.get(x + dx, z + dz); n++; }
+                h[z * w + x] = Math.round((float) sum / n);
+            }
+        for (int pass = 0; pass < 12; pass++)
+            for (int z = 0; z < d; z++)
+                for (int x = 0; x < w; x++) {
+                    if (!plan.isRoad(x, z)) continue;
+                    int i = z * w + x;
+                    int[][] nb = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+                    for (int[] o : nb)
+                        if (plan.isRoad(x + o[0], z + o[1])) h[i] = Math.min(h[i], h[(z + o[1]) * w + x + o[0]] + 1);
+                }
+        List<BlockState> surface = resolve(pool.roadBlocks(), Blocks.GRAVEL);
+        List<int[]> cells = new ArrayList<>();
+        for (int z = 0; z < d; z++) for (int x = 0; x < w; x++) if (plan.isRoad(x, z)) cells.add(new int[]{x, z});
+
+        return new PlacementQueue.Job() {
+            private int next;
+            @Override public boolean step(ServerLevel lvl, int budget) {
+                BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+                int n = Math.max(1, budget / 8);
+                for (int k = 0; k < n && next < cells.size(); k++, next++) {
+                    int x = cells.get(next)[0], z = cells.get(next)[1];
+                    int wx = base.getX() + x, wz = base.getZ() + z;
+                    int ground = g.get(x, z), t = h[z * w + x];
+                    if (lvl.getFluidState(p.set(wx, ground + 1, wz)).is(Fluids.WATER)) continue;
+                    for (int y = ground + 1; y < t; y++) lvl.setBlock(p.set(wx, y, wz), Blocks.DIRT.defaultBlockState(), Block.UPDATE_CLIENTS);
+                    for (int y = t + 1; y <= Math.max(ground, t) + 4; y++) {
+                        BlockState s = lvl.getBlockState(p.set(wx, y, wz));
+                        if (!s.isAir() && (y <= ground || !s.blocksMotion() || s.is(BlockTags.LEAVES) || s.is(BlockTags.LOGS)))
+                            lvl.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+                    }
+                    lvl.setBlock(p.set(wx, t, wz), pick(surface, x, z), Block.UPDATE_CLIENTS);
+                }
+                return next >= cells.size();
+            }
+            @Override public String describe() { return "streets"; }
+        };
+    }
+
+    private static boolean isProtected(List<Rect> rects, int gx, int gz) {
+        synchronized (rects) {
+            for (Rect r : rects) if (r.contains(gx, gz)) return true;
+        }
+        return false;
+    }
+
+    private static List<BlockState> resolve(List<ResourceLocation> ids, Block fallback) {
+        List<BlockState> out = new ArrayList<>();
+        for (ResourceLocation id : ids) BuiltInRegistries.BLOCK.getOptional(id).ifPresent(b -> out.add(b.defaultBlockState()));
+        if (out.isEmpty()) out.add(fallback.defaultBlockState());
+        return out;
+    }
+
+    private static BlockState pick(List<BlockState> palette, int x, int z) {
+        int hsh = (x * 73856093) ^ (z * 19349663);
+        return palette.get(Math.floorMod(hsh, palette.size()));
+    }
+}

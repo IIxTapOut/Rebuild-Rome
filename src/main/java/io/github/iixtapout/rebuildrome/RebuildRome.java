@@ -5,6 +5,7 @@ import io.github.iixtapout.rebuildrome.core.RRConfig;
 import io.github.iixtapout.rebuildrome.culture.CultureRegistry;
 import io.github.iixtapout.rebuildrome.integration.Integrations;
 import io.github.iixtapout.rebuildrome.settlement.build.PlacementQueue;
+import io.github.iixtapout.rebuildrome.settlement.plan.BlueprintPoolRegistry;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
@@ -38,5 +39,6 @@ public final class RebuildRome {
 
     private void onAddReloadListeners(AddReloadListenerEvent event) {
         event.addListener(CultureRegistry.INSTANCE);
+        event.addListener(BlueprintPoolRegistry.INSTANCE);
     }
 }

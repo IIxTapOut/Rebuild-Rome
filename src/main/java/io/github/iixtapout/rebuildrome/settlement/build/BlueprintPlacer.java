@@ -56,7 +56,17 @@ public final class BlueprintPlacer {
             }
             states.add(s.rotate(rotation));
         }
-        return new Placement(bp, groundAnchor.below(bp.groundLevel()), rotation, states, kinds);
+        // Tag-substitution markers carry their real block in the tile entity ("replacement.b").
+        java.util.Map<Long, BlockState> tagReplacements = new java.util.HashMap<>();
+        for (CompoundTag te : bp.tileEntities()) {
+            if (!"structurize:tagsubstitution".equals(te.getString("id"))) continue;
+            BlockState rep = Blocks.AIR.defaultBlockState();
+            if (te.getCompound("replacement").contains("b")) {
+                rep = NbtUtils.readBlockState(blockLookup, te.getCompound("replacement").getCompound("b")).rotate(rotation);
+            }
+            tagReplacements.put(BlockPos.asLong(te.getShort("x"), te.getShort("y"), te.getShort("z")), rep);
+        }
+        return new Placement(bp, groundAnchor.below(bp.groundLevel()), rotation, states, kinds, tagReplacements);
     }
 
     /** Step-wise placement state. */
@@ -66,12 +76,15 @@ public final class BlueprintPlacer {
         private final Rotation rotation;
         private final List<BlockState> states;
         private final List<Kind> kinds;
+        private final java.util.Map<Long, BlockState> tagReplacements;
         private final int total;
         private int cursor;
         private int placed, skipped;
         private boolean done;
 
-        private Placement(Blueprint bp, BlockPos origin, Rotation rotation, List<BlockState> states, List<Kind> kinds) {
+        private Placement(Blueprint bp, BlockPos origin, Rotation rotation, List<BlockState> states, List<Kind> kinds,
+                          java.util.Map<Long, BlockState> tagReplacements) {
+            this.tagReplacements = tagReplacements;
             this.bp = bp;
             this.origin = origin;
             this.rotation = rotation;
@@ -103,6 +116,11 @@ public final class BlueprintPlacer {
                         level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
                         skipped++;
                     }
+                    case TAG -> {
+                        level.setBlock(pos, tagReplacements.getOrDefault(BlockPos.asLong(x, y, z), Blocks.AIR.defaultBlockState()),
+                                Block.UPDATE_CLIENTS);
+                        placed++;
+                    }
                     case NORMAL -> {
                         level.setBlock(pos, states.get(idx), Block.UPDATE_CLIENTS);
                         placed++;
@@ -119,7 +137,7 @@ public final class BlueprintPlacer {
         private void placeTileEntities(ServerLevel level) {
             for (CompoundTag te : bp.tileEntities()) {
                 String id = te.getString("id");
-                if (id.startsWith("minecolonies:")) continue;
+                if (id.startsWith("minecolonies:") || id.equals("structurize:tagsubstitution")) continue;
                 int[] r = rotate(te.getShort("x"), te.getShort("z"), bp, rotation);
                 BlockPos tp = new BlockPos(origin.getX() + r[0], origin.getY() + te.getShort("y"), origin.getZ() + r[1]);
                 BlockEntity be = level.getBlockEntity(tp);
@@ -160,12 +178,13 @@ public final class BlueprintPlacer {
         };
     }
 
-    public enum Kind { NORMAL, KEEP, SOLID, HUT }
+    public enum Kind { NORMAL, KEEP, SOLID, HUT, TAG }
 
     public static Kind classify(String id) {
         return switch (id) {
             case "structurize:blocksubstitution", "structurize:blockfluidsubstitution" -> Kind.KEEP;
             case "structurize:blocksolidsubstitution" -> Kind.SOLID;
+            case "structurize:blocktagsubstitution" -> Kind.TAG; // anchor/tag marker, optionally carries a replacement block
             default -> id.startsWith("minecolonies:blockhut") ? Kind.HUT : Kind.NORMAL;
         };
     }

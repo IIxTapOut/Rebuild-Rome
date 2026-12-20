@@ -1,12 +1,12 @@
 # Entwicklungsstand
 
-**Letzte Aktualisierung:** 2026-12-20 · **Meilenstein:** M2 (Terrain in der Welt) ✅ im Testserver, Spieltest mit echter Kolonie offen · **Mod-Version:** 0.0.1-M0
+**Letzte Aktualisierung:** 2026-12-20 · **Meilenstein:** M3 (Griechen) 🟡 – Dorfgenerator fertig, Weltgenerierung/Fraktion/Soldaten offen · **Mod-Version:** 0.0.1-M0
 
 ## Kurzfassung
 Alle drei riskanten Integrationspunkte sind **im echten Spiel (kopfloser Testserver) bewiesen**:
 KI-Fraktionen in Recruits ohne Spieler-Anführer inkl. Krieg/Bündnis, Terrain-Anpassung in der Welt,
 Byzantine-Baupläne per Code platzieren (ohne Kolonie, auch gedreht, ohne Schweben).
-**12 GameTests + 7 Unit-Tests grün.** Bau-Warteschlange (über Ticks verteilt) und Terrain-Pass für die Spieler-Stadt fertig. Bild-Renderer für Szenen und Baupläne vorhanden.
+**13 GameTests + 13 Unit-Tests grün.** Ein komplettes griechisches Dorf (19 Gebäude, 47 Parzellen) entsteht auf Hügelgelände. Bau-Warteschlange (über Ticks verteilt) und Terrain-Pass für die Spieler-Stadt fertig. Bild-Renderer für Szenen und Baupläne vorhanden.
 Rahmen: Einzelspieler, Römer/Griechen/Barbaren, Griechen zuerst, Mythologie später, Byzantine als Römer-Stil,
 KI-gegen-KI-Kriege als Hintergrundsimulation (ADR-0005).
 
@@ -25,7 +25,11 @@ KI-gegen-KI-Kriege als Hintergrundsimulation (ADR-0005).
 | MineColonies-Brücke | `integration/minecolonies` | 🟡 Event-Abo → Terrain-Pass | GameTest `integrations_active`; Bau-Event selbst noch ungetestet (braucht echte Kolonie) |
 | Recruits-Brücke | `integration/recruits` | ✅ KI-Fraktion anlegen, Diplomatie, Entity zuordnen | GameTests `recruits_ai_factions`, `recruits_enemy_soldiers_fight`, `recruits_allied_soldiers_stay_peaceful` |
 | Stadtstufen | `empire/` | ⬜ nur Enum | M4 |
-| Siedlungen Plan/Gen/Sim | `settlement/*` | ⬜ | M3/M5 |
+| Bauplan-Pools | `settlement/plan/BlueprintPool*` | ✅ JSON + Loader; Pool `greek` | GameTest `greek_village_on_hills` |
+| Stadtplaner (Raster) | `settlement/plan/GridPlanner` | ✅ Agora, Hauptachsen, Seitenstraßen, Parzellen, Landmarken, Füller (Gärten/Brunnen) | 6 Unit-Tests + `PlanAsciiDump` (ASCII-Karte) |
+| Siedlungsbau | `settlement/build/SettlementBuilder` | ✅ Agora (Pflaster, Brunnen, Marktstände), Gebäude mit Terrain, Straßen geglättet, Schutzbereiche | GameTest `greek_village_on_hills` + Render |
+| Weltgenerierung / SavedData / Fraktion je Siedlung | `settlement/gen`, `settlement/sim` | ⬜ | nächster Schritt |
+| Hill-Fort/Streusiedlung (Barbaren) | – | ⬜ | M7 |
 | Diplomatie/Handel/Krieg | `diplomacy/` | ⬜ | M6 |
 | Militär/Loadouts | `military/` | ⬜ | M4 |
 | Loot/Gegner | `loot/` | ⬜ | M7 |
@@ -37,9 +41,11 @@ Legende: ✅ fertig · 🟡 begonnen · ⬜ offen · 🔴 kaputt
 - Stilpfade der Kulturen eingetragen und geprüft: Römer `byzantine/Byzantine_for_1.20`, Griechen `minecolonies/ancientathens`,
   Gallier `minecolonies/caledonia`, Germanen `minecolonies/nordic`.
 - Terrain-Pass an Gebäudegrenzen: Mauern/Zäune passen ihre Form an das neue Gelände an (gewollt).
+- Gebäude im Dorf haben noch keine Ausrichtung zur Straße (Eingang kann zur Rückseite zeigen) – Eingangsseite aus Bauplan ermitteln.
+- Stadtrand wirkt noch locker; ggf. Felder/Weiden als Füller am Rand.
 - Natürliche Klippen innerhalb der Böschungszone bleiben bestehen (gewollt, aber noch nicht feinjustiert).
 - Im GameTest-Server erscheint eine harmlose MineColonies-Fehlermeldung „Missing loot table cavalry_horse“.
 - Fremd-Mods sind im `neoforge.mods.toml` noch `optional`.
 
 ## Letzter Testlauf
-2026-12-20 16:45: `runGameTestServer` → **All 12 required tests passed**; `build` → 7/7 Unit-Tests grün.
+2026-12-20 16:58: `runGameTestServer` → **All 13 required tests passed**; `build` → 13/13 Unit-Tests grün.

@@ -61,8 +61,11 @@ class Palette:
         hit = self.index.get((ns, tex)) or self.index.get(("minecraft", tex))
         if not hit:
             return None
-        data = hit[0].read(hit[1])
-        img = Image.open(io.BytesIO(data)).convert("RGBA").crop((0, 0, 16, 16))
+        try:
+            data = hit[0].read(hit[1])
+            img = Image.open(io.BytesIO(data)).convert("RGBA").crop((0, 0, 16, 16))
+        except Exception:
+            return None
         px = [p for p in img.getdata() if p[3] > 30]
         if not px:
             return None
@@ -83,6 +86,10 @@ class Palette:
                 names.append(name[: -len(color_suffix)] + "_wool")
         if base.endswith("_wall_sign") or base.endswith("_sign"):
             names.append(base.replace("_wall_sign", "").replace("_sign", "") + "_planks")
+        if base.endswith("_wood"):
+            names.append(base[:-5] + "_log")
+        if base == "water":
+            names.append("water_still")
         if base in WOODS:
             names.append(base + "_planks")
         if base.endswith("_brick"):

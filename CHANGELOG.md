@@ -2,6 +2,15 @@
 
 Neueste Einträge oben. Format: `## JJJJ-MM-TT – Kurztitel` + Stichpunkte.
 
+## 2026-12-20 – M3 (Teil 1): Griechisches Dorf
+- Bauplan-Pools als JSON (`blueprint_pools/greek.json`) mit Landmarken, Gebäuden, Füllern, Agora-Deko, Straßen-/Pflasterblöcken.
+- `GridPlanner`: hippodamisches Raster – Agora (25×25), zwei Hauptachsen, Seitenstraßen ab Agora-Rand alle 38 Blöcke,
+  Rathaus/Tempel an der Agora, Gebäude entlang der Straßen (gewichtete Typen, Stufen-Freischaltung), Gärten/Brunnen/Bäume als Füller.
+- `SettlementBuilder`: Agora (Gelände, Pflaster, Brunnen, Marktstände), Gebäude mit Terrain-Anpassung, Straßen folgen dem Gelände
+  (geglättet, max. 1 Block Stufe); fertige Gebäude sind vor späteren Erdarbeiten geschützt.
+- Structurize-Tag-Platzhalter werden durch ihren hinterlegten Block ersetzt.
+- GameTest `greek_village_on_hills`: 47 Parzellen / 19 Gebäude, nichts schwebt, keine Hütten-/Platzhalterblöcke, Straßen begehbar.
+
 ## 2026-12-20 – M2: Bau-Warteschlange und Terrain für die Spieler-Stadt
 - `PlacementQueue`: Terrain- und Gebäudearbeiten werden über Server-Ticks verteilt (Config `build.blocksPerTick`).
 - `BlueprintPlacer` arbeitet schrittweise (Schicht für Schicht, Tile-Entities zum Schluss).

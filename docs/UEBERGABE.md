@@ -4,25 +4,29 @@
 
 ## Zuletzt erledigt
 - M0: Recherche, ADRs, Doku, Gradle-Gerüst, Kulturen, TerrainFitter.
+- M3 (Teil 1): Bauplan-Pools, GridPlanner (Agora, Straßenraster, Parzellen, Füller), SettlementBuilder; komplettes
+  griechisches Dorf auf Hügeln gebaut und gerendert.
 - M2: PlacementQueue, schrittweises Platzieren, Terrain-Pass für Spieler-Gebäude (MineColonies-Bauevent), Stilpfade.
 - M1 komplett von der KI selbst getestet: kopfloser GameTest-Server mit MineColonies + Recruits + Byzantine,
   Recruits-KI-Fraktionen (Krieg/Bündnis bewiesen), TerrainSampler/Applier, eigener Blueprint-Leser/-Platzierer,
   SceneExporter + `tools/render_scene.py` (Bilder von Szenen und Bauplänen).
 
-## Nächste Aufgaben (M2 → M3), in dieser Reihenfolge
-1. ✅ PlacementQueue · ✅ Terrain-Pass Spieler-Stadt · ✅ Stilpfade aller Kulturen.
-2. Optional: echte MineColonies-Kolonie im GameTest anlegen, um das Bauevent Ende-zu-Ende zu prüfen
-   (sonst beim ersten Probespielen von Finn bestätigen lassen).
-3. **Bauplan-Pools Griechen** `blueprint_pools/greek/*.json` (Wohnen, Handwerk, Militär, Tempel, Agora, Mauern) aus
-   `minecolonies/ancientathens/...` zusammenstellen; Pool-Loader + Codec.
-4. **SiteScorer + SettlementPlanner (M3):** Raster-Layout mit Agora, Straßen, Parzellen; Unit-Tests + GameTest,
-   der ein ganzes Dorf auf Hügelgelände baut; Szene rendern und selbst prüfen.
-5. **Worldgen-Einstieg** für griechische Siedlungen (Struktur-Typ, der den Kern beim Generieren baut).
+## Nächste Aufgaben (Rest von M3), in dieser Reihenfolge
+1. **Siedlungs-Persistenz:** `SettlementState` + `SettlementManager` (SavedData): Kultur, Masterplan (Rects), Bauzustand je
+   Parzelle, Stufe, Recruits-Fraktions-ID. GameTest: speichern/laden.
+2. **Fraktion je Siedlung:** beim Bau `FactionAccess.createAiFaction` (griechischer Stadtname aus Namensliste);
+   Garnison: Recruits-Soldaten spawnen, ausgerüstet mit Antique-Legacy-Hoplitenausrüstung (Epic Knights + Antique Legacy
+   als `localRuntime` hinzufügen, Item-IDs aus der Jar lesen). GameTest: Soldaten tragen Ausrüstung und gehören zur Fraktion.
+3. **Weltgenerierung:** Standortwahl (SiteScorer: Biom-Präferenz aus Kultur-JSON, Hangneigung, Wasser, Abstand
+   `settlements.spacing`), Auslösen beim ersten Laden eines passenden Gebiets → `SettlementBuilder` mit Tier 1.
+4. **Eingangsseite:** Bauplan-Ausrichtung bestimmen (Tür-/Treppenseite) und Gebäude zur Straße drehen.
+5. Debug-Befehl `/rebuildrome settlement build <culture> <tier>` für Finns Probespiel.
 6. Vor dem ersten Probespielen: `pack/` mit packwiz füllen und `.mrpack` für die Modrinth App bauen.
 
 ## Was Finn sich ansehen soll (nur Optik/Spielen)
 - ✅ Byzantine-Galerie: gefällt Finn (20.12.2026).
-- `Ancient-Athens-Galerie.png` (im Chat geschickt): Passt das für die Griechen? → _offen_
+- ✅ Ancient Athens für die Griechen: gefällt Finn.
+- `Griechisches-Dorf.png` / `Griechisches-Dorf-Nah.png` (im Chat geschickt): erstes generiertes Dorf → Feedback _offen_
 - Später: Renders der ersten griechischen Siedlung (M3).
 
 ## Entscheidungen von Finn (20.12.2026)

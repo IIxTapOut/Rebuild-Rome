@@ -40,6 +40,16 @@ Parzelle (Parzelle wird bei Gründung für die größte Stufe reserviert). Nach 
 - Pool-Dateien je Kultur und Rolle in `data/rebuildrome/rebuildrome/blueprint_pools/`.
 - Beim Platzieren ersetzt ein Processor MineColonies-Hüttenblöcke durch Deko-Blöcke.
 
+## Umsetzung Raster-Layout (Stand 20.12.2026)
+- `GridPlanner.Params.DEFAULT`: Radius 60, Agora 25×25, Hauptstraßen 3 breit, Seitenstraßen 2 breit, Blockgröße 38
+  (gezählt ab Agora-Rand, damit große Landmarken wie das Rathaus 33×27 neben die Agora passen), max. Höhenspanne
+  pro Bauplatz 7 (Landmarken 10), Abstand zwischen Parzellen 1.
+- Reihenfolge: Landmarken an der Agora → Gebäude entlang der Straßen von innen nach außen (gewichtete Typen,
+  alle Typen werden pro Platz probiert) → Füller (Gärten, Brunnen, Bäume) in Restflächen.
+- Bau: Agora → Parzellen (je Parzelle: Gelände jetzt abtasten, anpassen, Gebäude) → Straßen zuletzt
+  (folgen dem fertigen Gelände). Fertige Fußabdrücke sind geschützt.
+- Debug: `PlanAsciiDump`-Test druckt den Stadtplan als ASCII-Karte.
+
 ## KI gegen KI (entschieden, ADR-0005)
 - Siedlungen führen untereinander Krieg – **nur abstrakt** im Tages-Tick, ohne Einheiten und ohne Chunk-Laden.
 - `SettlementState` bekommt dafür: `ownerFaction` (kann von `originCulture` abweichen), Zerstörungsgrad je Parzelle,
