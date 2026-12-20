@@ -57,7 +57,7 @@ public final class RecruitmentScreen extends Screen {
     }
 
     private int realmRows() {
-        return Math.min(realms().size(), 8);
+        return Math.min(realms().size(), 7);
     }
 
     private int realmListTop() {
@@ -65,7 +65,7 @@ public final class RecruitmentScreen extends Screen {
     }
 
     private int actionTop() {
-        return realmListTop() + 8 * REALM_ROW + 6;
+        return realmListTop() + 7 * REALM_ROW + 4;
     }
 
     private void initRealms(BlockPos board) {

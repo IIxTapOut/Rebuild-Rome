@@ -37,7 +37,7 @@ import java.util.UUID;
 public final class DiplomacyGameTests {
 
     /** A settlement record with its own Recruits faction (no buildings needed for diplomacy). */
-    static SettlementState settlement(ServerLevel level, String culture, String name, BlockPos center, int tier) {
+    public static SettlementState settlement(ServerLevel level, String culture, String name, BlockPos center, int tier) {
         String faction = Integrations.factions().createAiFaction(name, culture).orElseThrow();
         SettlementState s = new SettlementState(UUID.randomUUID(), culture, name, center, center.offset(-74, 0, -74), tier, faction, 0);
         SettlementManager.get(level).add(s);

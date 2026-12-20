@@ -209,6 +209,20 @@ public final class ClientAutotest {
                         menuBoard = board;
                         level.setBlockAndUpdate(board, io.github.iixtapout.rebuildrome.core.RRRegistries.RECRUITMENT_BOARD.get().defaultBlockState()
                                 .setValue(io.github.iixtapout.rebuildrome.military.recruit.RecruitmentBoardBlock.FACING, net.minecraft.core.Direction.SOUTH));
+                        // a few known realms with different relations for the realms tab
+                        var athen = io.github.iixtapout.rebuildrome.gametest.DiplomacyGameTests.settlement(level, "greek", "Athenai", ground.offset(420, 0, -180), 3);
+                        var korinth = io.github.iixtapout.rebuildrome.gametest.DiplomacyGameTests.settlement(level, "greek", "Korinthos", ground.offset(-300, 0, 520), 2);
+                        var alesia = io.github.iixtapout.rebuildrome.gametest.DiplomacyGameTests.settlement(level, "gallic", "Alesia", ground.offset(-900, 0, -200), 2);
+                        String pf = io.github.iixtapout.rebuildrome.diplomacy.DiplomacyService.playerFaction(sp).orElseThrow();
+                        var rel = io.github.iixtapout.rebuildrome.diplomacy.Relation.NEUTRAL;
+                        io.github.iixtapout.rebuildrome.diplomacy.DiplomacyService.set(level, pf, athen.factionId(), rel.withReputation(42).withFlags(false, true, false));
+                        io.github.iixtapout.rebuildrome.diplomacy.DiplomacyService.set(level, pf, korinth.factionId(), rel.withReputation(-12));
+                        io.github.iixtapout.rebuildrome.diplomacy.DiplomacyService.set(level, pf, alesia.factionId(), rel.withReputation(-65).withFlags(true, false, false));
+                        var ds = io.github.iixtapout.rebuildrome.diplomacy.DiplomacyState.get(level);
+                        ds.addChronicle(2, "rebuildrome.chronicle.player_trade", sp.getGameProfile().getName(), "Athenai");
+                        ds.addChronicle(3, "rebuildrome.chronicle.ai_war", "Korinthos", "Alesia");
+                        ds.addChronicle(4, "rebuildrome.chronicle.ai_battle", "Korinthos", "Alesia");
+                        ds.addTribute(pf, 12);
                         io.github.iixtapout.rebuildrome.military.recruit.RecruitmentService.open(sp, board);
                     });
                 }
@@ -226,9 +240,13 @@ public final class ClientAutotest {
                 if (ticks == 150) io.github.iixtapout.rebuildrome.client.RecruitmentScreen.selectTab(1);
                 if (ticks == 200) {
                     Screenshot.grab(mc.gameDirectory, "autotest_legion.png", mc.getMainRenderTarget(), msg -> RebuildRome.LOGGER.info("[Autotest] {}", msg.getString()));
+                    io.github.iixtapout.rebuildrome.client.RecruitmentScreen.selectTab(2);
+                }
+                if (ticks == 215) {
+                    Screenshot.grab(mc.gameDirectory, "autotest_realms.png", mc.getMainRenderTarget(), msg -> RebuildRome.LOGGER.info("[Autotest] {}", msg.getString()));
                     io.github.iixtapout.rebuildrome.client.RecruitmentScreen.selectTab(0);
                 }
-                if (ticks == 220) {
+                if (ticks == 225) {
                     mc.setScreen(null);
                     server.execute(() -> {
                         var sp = server.getPlayerList().getPlayers().get(0);
