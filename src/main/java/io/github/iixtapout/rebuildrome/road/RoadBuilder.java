@@ -159,14 +159,90 @@ public final class RoadBuilder {
         return edits + 3;
     }
 
-    /** Signpost foot: a fence (the sign itself sits on top, placed by RoadService). Returns the sign position or null. */
-    public static BlockPos signFoot(ServerLevel level, int x, int z, int y) {
-        BlockPos base = new BlockPos(x, y + 1, z);
-        for (int dy = 0; dy < 3; dy++) if (!natural(level.getBlockState(base.above(dy)))) return null;
-        fillBelow(level, x, y + 1, z, Blocks.DIRT);
-        level.setBlock(base, Blocks.SPRUCE_FENCE.defaultBlockState(), FLAGS);
-        clearAbove(level, x, y + 2, z, y + 4);
-        return base.above();
+    /**
+     * A signboard beside the road (Finn 21.12.: the small way-sign arms were hard to read): a board three blocks wide
+     * and two high on two log legs under a slab roof, standing across the road. Each face carries big glowing text
+     * (a text display entity) for the travellers looking at it: "↑ Thasos" / "640 m".
+     *
+     * @param dirX,dirZ direction of the road towards the place named in {@code ahead}
+     * @param side      +1/-1: which side of the road the sign stands on (the board extends away from the road)
+     * @param ahead     {name, distance} for travellers going along dir; {@code back} for the opposite way
+     * @return edits, 0 if the spot is not free
+     */
+    public static int signBoard(ServerLevel level, RoadStyle style, int x, int z, int y, double dirX, double dirZ, int side,
+                                String[] ahead, String[] back) {
+        Direction d = Direction.getNearest(dirX, 0, dirZ);
+        // side +1 = the sign stands on the (-dirZ, dirX) side of the road, which is d's clockwise neighbour
+        Direction out = side > 0 ? d.getClockWise() : d.getCounterClockWise();   // the board extends away from the road
+        BlockPos foot = new BlockPos(x, y + 1, z);
+        BlockPos[] cols = {foot, foot.relative(out), foot.relative(out, 2)};
+        for (BlockPos c : cols)
+            for (int dy = 0; dy < 4; dy++)
+                if (!natural(level.getBlockState(c.above(dy)))) return 0;
+        int edits = 0;
+        boolean wood = style == RoadStyle.TRACK;
+        BlockState plank = (wood ? Blocks.SPRUCE_PLANKS : Blocks.DARK_OAK_PLANKS).defaultBlockState();
+        BlockState log = (wood ? Blocks.SPRUCE_LOG : Blocks.DARK_OAK_LOG).defaultBlockState();
+        BlockState slab = (wood ? Blocks.SPRUCE_SLAB : Blocks.DARK_OAK_SLAB).defaultBlockState();
+        for (int i = 0; i < 3; i++) {
+            BlockPos c = cols[i];
+            edits += fillBelow(level, c.getX(), c.getY(), c.getZ(), Blocks.DIRT);
+            level.setBlock(c, i == 1 ? Blocks.AIR.defaultBlockState() : log, FLAGS);
+            level.setBlock(c.above(), plank, FLAGS);
+            level.setBlock(c.above(2), plank, FLAGS);
+            level.setBlock(c.above(3), slab, FLAGS);
+            clearAbove(level, c.getX(), c.getY() + 4, c.getZ(), c.getY() + 6);
+            edits += 4;
+        }
+        // big text in the middle of each face
+        BlockPos mid = cols[1].above(2);
+        text(level, mid, d.getOpposite(), ahead);   // read by travellers going along d
+        text(level, mid, d, back);
+        return edits + 2;
+    }
+
+    private static void text(ServerLevel level, BlockPos mid, Direction facing, String[] lines) {
+        var e = net.minecraft.world.entity.EntityType.TEXT_DISPLAY.create(level);
+        if (e == null) return;
+        double px = mid.getX() + 0.5 + facing.getStepX() * 0.52, pz = mid.getZ() + 0.5 + facing.getStepZ() * 0.52;
+        net.minecraft.nbt.CompoundTag tag = new net.minecraft.nbt.CompoundTag();
+        String json = net.minecraft.network.chat.Component.Serializer.toJson(
+                net.minecraft.network.chat.Component.literal("↑ " + lines[0] + "\n" + lines[1]).withStyle(net.minecraft.ChatFormatting.BOLD),
+                level.registryAccess());
+        tag.putString("text", json);
+        tag.putString("billboard", "fixed");
+        tag.putInt("background", 0);
+        tag.putBoolean("shadow", true);
+        tag.putInt("line_width", 400);
+        net.minecraft.nbt.CompoundTag brightness = new net.minecraft.nbt.CompoundTag();
+        brightness.putInt("sky", 15);
+        brightness.putInt("block", 15);
+        tag.put("brightness", brightness);
+        net.minecraft.nbt.CompoundTag tr = new net.minecraft.nbt.CompoundTag();
+        tr.put("left_rotation", floats(0, 0, 0, 1));
+        tr.put("right_rotation", floats(0, 0, 0, 1));
+        tr.put("translation", floats(0, -0.45f, 0));
+        tr.put("scale", floats(1.6f, 1.6f, 1.6f));
+        tag.put("transformation", tr);
+        e.load(withPos(tag, px, mid.getY(), pz, facing.toYRot()));
+        e.getPersistentData().putBoolean("rebuildrome_road_sign", true);
+        level.addFreshEntity(e);
+    }
+
+    private static net.minecraft.nbt.ListTag floats(float... v) {
+        net.minecraft.nbt.ListTag l = new net.minecraft.nbt.ListTag();
+        for (float f : v) l.add(net.minecraft.nbt.FloatTag.valueOf(f));
+        return l;
+    }
+
+    private static net.minecraft.nbt.CompoundTag withPos(net.minecraft.nbt.CompoundTag tag, double x, double y, double z, float yaw) {
+        net.minecraft.nbt.ListTag pos = new net.minecraft.nbt.ListTag();
+        pos.add(net.minecraft.nbt.DoubleTag.valueOf(x));
+        pos.add(net.minecraft.nbt.DoubleTag.valueOf(y));
+        pos.add(net.minecraft.nbt.DoubleTag.valueOf(z));
+        tag.put("Pos", pos);
+        tag.put("Rotation", floats(yaw, 0));
+        return tag;
     }
 
     /**

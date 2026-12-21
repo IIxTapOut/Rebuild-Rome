@@ -505,18 +505,21 @@ public final class ClientAutotest {
                     int[] sp = server.submit(() -> {
                         var lvl = server.overworld();
                         var r = io.github.iixtapout.rebuildrome.road.RoadState.get(lvl).roads().get(0);
-                        var id = net.minecraft.resources.ResourceLocation.parse("supplementaries:way_sign");
                         for (int k : new int[]{8, r.points() - 9})
                             for (BlockPos q : BlockPos.betweenClosed(r.px[k] - 7, 40, r.pz[k] - 7, r.px[k] + 7, 140, r.pz[k] + 7))
-                                if (net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(lvl.getBlockState(q).getBlock()).equals(id))
+                                if (lvl.getBlockState(q).is(net.minecraft.world.level.block.Blocks.DARK_OAK_SLAB))
                                     return new int[]{q.getX(), q.getY(), q.getZ(), r.px[k], r.pz[k]};
                         return null;
                     }).join();
                     RebuildRome.LOGGER.info("[Autotest] signpost {}", sp == null ? "missing" : sp[0] + " " + sp[1] + " " + sp[2]);
                     if (sp == null) { state = State.ROAD_NIGHT; ticks = 0; return; }
                     double dx = sp[0] - sp[3], dz = sp[2] - sp[4], len = Math.max(1, Math.hypot(dx, dz));
+                    // stand on the road a few blocks before the sign, looking at it
+                    // on the road some blocks before the board, looking at it
+                    var r0 = server.submit(() -> io.github.iixtapout.rebuildrome.road.RoadState.get(server.overworld()).roads().get(0)).join();
+                    int kk = Math.hypot(r0.px[8] - sp[3], r0.pz[8] - sp[4]) < 1 ? 1 : r0.points() - 16;
                     command(mc, String.format(java.util.Locale.ROOT, "tp @s %.1f %d %.1f facing %d %d %d",
-                            sp[0] + 0.5 - dx / len * 5, sp[1] + 1, sp[2] + 0.5 - dz / len * 5, sp[0], sp[1], sp[2]));
+                            r0.x(kk), sp[1] - 2, r0.z(kk), sp[0], sp[1] - 1, sp[2]));
                 }
                 if (ticks > 40 && shotWhenReady(mc, 4, "autotest_road_sign.png")) { state = State.ROAD_NIGHT; ticks = 0; }
             }

@@ -33,9 +33,9 @@ Brücken (Deck 3 über Wasser, 2 Punkte Widerlager) und schon gelegte Nachbarn s
 (halbe Stufen als Platten). Querschnitt römisch: Pflaster ±1,5, Randstein bis 2,5, Bankett bis 3,5, außerhalb
 Böschungen (Damm/Einschnitt, je Block 1 Höhe, max. 6). Meilenstein alle 250 Blöcke, Seiten wechselnd.
 **Laternen** alle 16 Blöcke, Seiten wechselnd (Pfosten aus 2 Mauerblöcken bzw. Zaun + Laterne), auf Brücken auf der
-Brüstung. **Wegweiser** (Supplementaries `way_sign` auf Fichtenzaun, `integration/supplementaries/`) 8 Blöcke nach
-jedem Ende und alle 500 Blöcke: ein Arm zeigt die Straße entlang zum Ziel („Thasos 640 m“), einer zurück.
-Ohne Supplementaries steht dort eine Laterne. **Baumkronen** über der Straße (Blätter, Ranken, Äste bis 24 Blöcke
+Brüstung. **Wegweiser-Tafeln** 8 Blöcke nach jedem Ende und alle 500 Blöcke: Brett 3 breit × 2 hoch auf zwei Stämmen mit
+Plattendach, quer zur Straße; auf jeder Seite große leuchtende Schrift (Text-Display-Entity, Maßstab 1,6) für die
+Reisenden, die darauf zufahren („↑ Thasos / 640 m“). Erst waren es Supplementaries-Wegweiser – Finn fand sie zu klein. **Baumkronen** über der Straße (Blätter, Ranken, Äste bis 24 Blöcke
 hoch, auch Dschungel) werden entfernt; Stämme neben der Straße bleiben.
 Es werden nur **natürliche** Blöcke verändert (Gelände, Pflanzen, ganze Bäume, Wasser) – Gebäude, andere Straßen und
 Spielerbauten bleiben unberührt.

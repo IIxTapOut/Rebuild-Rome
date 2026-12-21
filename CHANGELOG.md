@@ -6,8 +6,9 @@ Neueste Einträge oben. Format: `## JJJJ-MM-TT – Kurztitel` + Stichpunkte.
 - Routensuche mit 16 Zugrichtungen, steile Schritte (> 0,45) verboten, ab 0,2 Steigung teuer → Kehren/Serpentinen an
   steilen Hängen (Unit-Test `steepHillsideIsClimbedInSerpentines`, Autotest-Szene `road_hill`).
 - Mittellinie in Achtelblöcken gespeichert → saubere Diagonalen und Kurven (vorher zackig, Randsteine durcheinander).
-- Laternen alle 16 Blöcke (Seiten wechselnd, auf Brücken auf der Brüstung); Wegweiser (Supplementaries way_sign,
-  `integration/supplementaries/`) an beiden Enden und alle 500 Blöcke mit Ziel + Entfernung; Baumkronen über der
+- Laternen alle 16 Blöcke (Seiten wechselnd, auf Brücken auf der Brüstung); Wegweiser-Tafeln (3×2 Bretter, große
+  leuchtende Schrift per Text-Display, Finn fand Supplementaries-Schilder zu klein) an beiden Enden und alle
+  500 Blöcke mit Ziel + Entfernung; Baumkronen über der
   Straße (auch Dschungel) werden entfernt. Römisches Bankett jetzt erdig statt Kies (Pflaster klar abgegrenzt).
 - GameTest prüft zusätzlich Baumkrone weg + Laternen (35 grün).
 

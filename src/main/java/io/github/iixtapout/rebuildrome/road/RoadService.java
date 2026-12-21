@@ -291,16 +291,14 @@ public final class RoadService {
     /** A signpost beside point k: one arm along the road to the far end, one back to where it came from. */
     private static int signpost(ServerLevel level, RoadState.Road road, int[] c) {
         int n = road.points(), k = c[4];
-        BlockPos at = RoadBuilder.signFoot(level, c[0], c[1], Math.floorDiv(c[2], 2));
-        if (at == null) return 0;
-        int ahead = Math.min(n - 1, k + 12), back = Math.max(0, k - 12);
-        String toB = name(level, road.b) + (n - 1 - k > 40 ? " " + (n - 1 - k) + " m" : "");
-        String toA = name(level, road.a) + (k > 40 ? " " + k + " m" : "");
-        var up = new io.github.iixtapout.rebuildrome.api.SignAccess.Arm(toB, new BlockPos(road.px[ahead], at.getY(), road.pz[ahead]));
-        var down = new io.github.iixtapout.rebuildrome.api.SignAccess.Arm(toA, new BlockPos(road.px[back], at.getY(), road.pz[back]));
-        if (!Integrations.signs().placeWaySign(level, at, net.minecraft.world.level.block.Blocks.SPRUCE_FENCE.defaultBlockState(), up, down))
-            level.setBlock(at, net.minecraft.world.level.block.Blocks.LANTERN.defaultBlockState(), net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
-        return 3;
+        int ahead = Math.min(n - 1, k + 6), back = Math.max(0, k - 6);
+        double dx = road.x(ahead) - road.x(back), dz = road.z(ahead) - road.z(back);
+        // which side of the road the sign stands on: left normal is (-dz, dx)
+        double sx = c[0] + 0.5 - road.x(k), sz = c[1] + 0.5 - road.z(k);
+        int side = (-dz * sx + dx * sz) >= 0 ? 1 : -1;
+        String[] toB = {name(level, road.b), (n - 1 - k) + " m"};
+        String[] toA = {name(level, road.a), k + " m"};
+        return RoadBuilder.signBoard(level, RoadStyle.byId(road.style), c[0], c[1], Math.floorDiv(c[2], 2), dx, dz, side, toB, toA);
     }
 
     /** Real terrain of loaded chunks (laying happens on the server thread). */
@@ -525,6 +523,7 @@ public final class RoadService {
     // ------------------------------------------------------------------ messages
 
     private static String name(ServerLevel level, String key) {
+        if (key.startsWith("p:")) return "Mons";   // debug/test end point
         return node(level, key).map(Node::name).orElse("?");
     }
 
