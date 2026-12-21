@@ -1,0 +1,73 @@
+package io.github.iixtapout.rebuildrome.client.dev;
+
+import io.github.iixtapout.rebuildrome.RebuildRome;
+import io.github.iixtapout.rebuildrome.client.tactics.StancePoses;
+import io.github.iixtapout.rebuildrome.military.tactics.TacticsNetwork;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Screenshot;
+import net.minecraft.server.MinecraftServer;
+import net.neoforged.neoforge.network.PacketDistributor;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+
+/**
+ * Remote-controlled client for looking at things ({@code tools/autotest.sh -Pscene=console}): executes the lines that
+ * are appended to {@code run/autotest.cmd} while the game runs, so one start (~2 min) serves many pictures.
+ * <pre>
+ * scene &lt;name&gt;     prepares a TacticsScenes scene
+ * cmd &lt;command&gt;    Minecraft command, e.g. cmd tp @s 0 100 0 facing 5 98 5
+ * cam &lt;x y z tx ty tz&gt; camera relative to the scene's origin
+ * wait &lt;ticks&gt;, shot &lt;name&gt;, order &lt;tactic order&gt;, poses (re-reads run/stances.properties), gui on|off, close, quit
+ * </pre>
+ */
+final class AutotestConsole {
+    private AutotestConsole() {}
+
+    private static int line, wait;
+
+    /** Returns true when the session is over. */
+    static boolean tick(Minecraft mc, MinecraftServer server) {
+        if (wait-- > 0) return false;
+        wait = 0;
+        Path file = mc.gameDirectory.toPath().resolve("autotest.cmd");
+        List<String> lines;
+        try {
+            if (!Files.exists(file)) return false;
+            lines = Files.readAllLines(file);
+        } catch (IOException e) {
+            return false;
+        }
+        while (line < lines.size() && wait <= 0) {
+            String s = lines.get(line++).trim();
+            if (s.isEmpty() || s.startsWith("#")) continue;
+            RebuildRome.LOGGER.info("[Console] {}", s);
+            String[] p = s.split(" ", 2);
+            String arg = p.length > 1 ? p[1].trim() : "";
+            switch (p[0]) {
+                case "scene" -> server.submit(() -> TacticsScenes.prepare(server.overworld(), server.getPlayerList().getPlayers().get(0), arg)).join();
+                case "cmd" -> mc.player.connection.sendCommand(arg);
+                case "cam" -> {
+                    String[] c = arg.split("\\s+");
+                    double[] v = new double[6];
+                    for (int i = 0; i < 6; i++) v[i] = Double.parseDouble(c[i]);
+                    var o = TacticsScenes.origin;
+                    double x = o.x + v[0], y = o.y + v[1], z = o.z + v[2], dx = v[3] - v[0], dy = v[4] - v[1], dz = v[5] - v[2];
+                    mc.player.connection.sendCommand(String.format(java.util.Locale.ROOT, "tp @s %.2f %.2f %.2f %.1f %.1f", x, y - mc.player.getEyeHeight(), z,
+                            Math.toDegrees(Math.atan2(-dx, dz)), -Math.toDegrees(Math.atan2(dy, Math.hypot(dx, dz)))));
+                }
+                case "wait" -> wait = Integer.parseInt(arg);
+                case "shot" -> Screenshot.grab(mc.gameDirectory, arg + ".png", mc.getMainRenderTarget(), m -> RebuildRome.LOGGER.info("[Console] {}", m.getString()));
+                case "order" -> PacketDistributor.sendToServer(new TacticsNetwork.Order(arg));
+                case "poses" -> StancePoses.loadOverrides(mc.gameDirectory.toPath().resolve("stances.properties"));
+                case "gui" -> mc.options.hideGui = !arg.equals("on");
+                case "close" -> mc.setScreen(null);
+                case "quit" -> { return true; }
+                default -> RebuildRome.LOGGER.warn("[Console] unknown command {}", s);
+            }
+        }
+        return false;
+    }
+}

@@ -51,6 +51,14 @@ class TacticRulesTest {
     }
 
     @Test
+    void archersAreRunDownAndBeatenEnemiesPursued() {
+        var close = new TacticChooser.Situation(12, 12, 0, 10, 0, 0, 6, 0.5);
+        assertEquals(Tactic.LOOSE, TacticChooser.choose(ROME, close, Tactic.TESTUDO));
+        var beaten = new TacticChooser.Situation(12, 12, 0, 2, 3, 0, 15, 0.5);
+        assertEquals(Tactic.LOOSE, TacticChooser.choose(ROME, beaten, Tactic.SHIELDWALL));
+    }
+
+    @Test
     void greeksFormThePhalanx() {
         var s = new TacticChooser.Situation(10, 6, 9, 1, 8, 2, 20, 0.4);
         assertEquals(Tactic.PHALANX, TacticChooser.choose(List.of(Tactic.PHALANX), s, Tactic.LOOSE));

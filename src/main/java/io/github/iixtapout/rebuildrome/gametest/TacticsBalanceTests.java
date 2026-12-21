@@ -1,0 +1,77 @@
+package io.github.iixtapout.rebuildrome.gametest;
+
+import io.github.iixtapout.rebuildrome.RebuildRome;
+import io.github.iixtapout.rebuildrome.api.FactionAccess;
+import io.github.iixtapout.rebuildrome.integration.Integrations;
+import io.github.iixtapout.rebuildrome.military.tactics.TacticsAI;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.entity.Mob;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+import java.util.List;
+
+/**
+ * Not a test but a measurement: the same battles with and without tactics, several times each, results in the log.
+ * Only runs with {@code ./gradlew runGameTestServer -PtacticsBalance[=phalanx]}; otherwise succeeds at once.
+ */
+@GameTestHolder(RebuildRome.MOD_ID)
+@PrefixGameTestTemplate(false)
+public final class TacticsBalanceTests {
+    private record Side(String culture, Object... units) {}
+    private record Match(String name, Side a, Side b) {}
+
+    private static final List<Match> MATCHES = List.of(
+            new Match("phalanx vs gauls", new Side("greek", "hoplite", 5, "phalangite", 7), new Side("gallic", "warrior", 12)),
+            new Match("phalanx vs legion", new Side("greek", "hoplite", 5, "phalangite", 7), new Side("roman", "hastati", 6, "principes", 6)),
+            new Match("phalanx vs riders", new Side("greek", "hoplite", 5, "phalangite", 7), new Side("gallic", "noble_rider", 8)),
+            new Match("legion vs archers", new Side("roman", "hastati", 6, "principes", 6), new Side("scythian", "archer", 12)),
+            new Match("legion vs gauls+slingers", new Side("roman", "hastati", 6, "principes", 6), new Side("gallic", "warrior", 9, "slinger", 5)),
+            new Match("germans vs legion", new Side("germanic", "spearman", 12), new Side("roman", "hastati", 6, "principes", 6)));
+    /** "true" = all battles, any other text = only battles whose name contains it. */
+    private static final String FILTER = System.getProperty("rebuildrome.tacticsBalance", "false");
+    private static final int RUNS = 4, LIMIT = 1500;
+
+    private static int match, run, started;
+    private static final double[][] sum = new double[2][3];
+    private static List<Mob> a = List.of(), b = List.of();
+
+    @GameTest(template = "empty", timeoutTicks = 200000, batch = "tactics_balance")
+    public static void balance(GameTestHelper h) {
+        if (FILTER.equals("false")) { h.succeed(); return; }
+        TacticsGameTests.floor(h);
+        FactionAccess fa = Integrations.factions();
+        h.onEachTick(() -> {
+            if (match >= MATCHES.size()) { TacticsAI.enabled = true; h.succeed(); return; }
+            Match m = MATCHES.get(match);
+            if (!FILTER.equals("true") && !m.name.contains(FILTER)) { match++; return; }
+            if (a.isEmpty()) {
+                boolean tactics = run % 2 == 0;
+                TacticsAI.enabled = tactics;
+                String fa1 = fa.createAiFaction("Balance A", m.a.culture).orElseThrow(), fb1 = fa.createAiFaction("Balance B", m.b.culture).orElseThrow();
+                fa.setRelation(fa1, fb1, FactionAccess.Relation.ENEMY);
+                a = TacticsGameTests.troop(h, m.a.culture, fa1, 16, 6, m.a.units);
+                b = TacticsGameTests.troop(h, m.b.culture, fb1, 16, 34, m.b.units);
+                for (var side : List.of(a, b)) for (Mob x : side) if (TacticsGameTests.rider(x)) TacticsGameTests.horse(h, x);
+                started = (int) h.getTick();
+                return;
+            }
+            long la = a.stream().filter(Mob::isAlive).count(), lb = b.stream().filter(Mob::isAlive).count();
+            int took = (int) h.getTick() - started;
+            if (la > 0 && lb > 0 && took < LIMIT) return;
+            double[] s = sum[run % 2];
+            s[0] += la; s[1] += lb; s[2] += took;
+            a.forEach(Mob::discard);
+            b.forEach(Mob::discard);
+            h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.animal.horse.Horse.class, h.getBounds().inflate(20)).forEach(net.minecraft.world.entity.Entity::discard);
+            a = List.of();
+            if (++run < RUNS * 2) return;
+            for (int k = 0; k < 2; k++) RebuildRome.LOGGER.info(String.format(java.util.Locale.ROOT, "[Balance] %-26s %-8s left %.1f : %.1f after %.0f ticks",
+                    m.name, k == 0 ? "tactics" : "loose", sum[k][0] / RUNS, sum[k][1] / RUNS, sum[k][2] / RUNS));
+            for (double[] x : sum) java.util.Arrays.fill(x, 0);
+            run = 0;
+            match++;
+        });
+    }
+}

@@ -6,6 +6,19 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class GearSpecTest {
     @Test
+    void shieldPaintings() {
+        String s = "antiquelegacy:bronze_hoplon@blue;magistuarmory:eagle/white|red;border/yellow";
+        GearSpec a = GearSpec.parse(GearSpec.choose(s, 4)), b = GearSpec.parse(GearSpec.choose(s, 5));
+        assertEquals("antiquelegacy:bronze_hoplon", a.item());
+        assertEquals("blue", a.shieldColor());
+        assertEquals("magistuarmory:eagle", a.emblems().get(0).pattern());
+        assertEquals("red", b.shieldColor());
+        assertEquals(new GearSpec.Emblem("minecraft:border", "yellow"), b.emblems().get(0));
+        assertEquals("antiquelegacy:bronze_hoplon", GearSpec.baseItem(s));
+        assertEquals("a:helmet+b:crest#FFFFFF", GearSpec.choose("a:helmet+b:crest#FFFFFF", 3));
+    }
+
+    @Test
     void plainItem() {
         var s = GearSpec.parse("antiquelegacy:gallea");
         assertEquals("antiquelegacy:gallea", s.item());

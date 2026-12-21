@@ -42,7 +42,7 @@ public final class ClientAutotest {
     /** {dx, dz, height above the higher of terrain/centre, look-at height offset} – yaw/pitch are computed to face the centre. */
     private static final List<int[]> VIEWS = new ArrayList<>();
 
-    private enum State { WAIT_TITLE, LOADING, FOUNDING, BUILDING, VIEW_MOVE, VIEW_WAIT, MENU, GROWING, GALLERY, GALLERY_SHOT, MAP, CHRONICLE, BANDITS, BANDITS_CLOSE, CARAVAN, ARMY, BATTLE, CASTRA, CASTRA2, CASTRA3, ROAD, ROAD2, ROAD_SIGN, ROAD_NIGHT, ROAD3, DONE }
+    private enum State { WAIT_TITLE, LOADING, FOUNDING, BUILDING, VIEW_MOVE, VIEW_WAIT, MENU, GROWING, GALLERY, GALLERY_SHOT, MAP, CHRONICLE, BANDITS, BANDITS_CLOSE, CARAVAN, ARMY, BATTLE, CASTRA, CASTRA2, CASTRA3, ROAD, ROAD2, ROAD_SIGN, ROAD_NIGHT, ROAD3, CONSOLE, DONE }
 
     /** -Pscene=gallery: blueprints placed side by side on a levelled strip, one screenshot each. */
     private static final String[] DEFAULT_GALLERY = {
@@ -125,10 +125,12 @@ public final class ClientAutotest {
                 }
                 if (ticks > 200) {
                     String scene = System.getProperty("rebuildrome.autotest.scene", "settlement");
-                    state = scene.equals("recruit") ? State.MENU : scene.equals("gallery") ? State.GALLERY : State.FOUNDING;
+                    state = scene.equals("recruit") ? State.MENU : scene.equals("gallery") ? State.GALLERY
+                            : scene.equals("console") ? State.CONSOLE : State.FOUNDING;
                     ticks = 0;
                 }
             }
+            case CONSOLE -> { if (AutotestConsole.tick(mc, server)) finish(mc); }
             case GROWING -> {
                 // let the settlement grow two tiers (one at a time), then shoot the same view again
                 if (ticks == 1) {

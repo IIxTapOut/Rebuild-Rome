@@ -41,6 +41,15 @@ final class FormationCombat {
         return true;
     }
 
+    /** Swordsmen only beat pikemen once they are past the points: in front of an ordered phalanx they have no advantage. */
+    static double counter(double m, LivingEntity attacker, LivingEntity target) {
+        Formation t = FormationService.protecting(target);
+        if (m > 1 && t != null && t.tactic == Tactic.PHALANX && t.cohesion() > 0.7 && Math.abs(angle(t, attacker)) <= TacticRules.FRONT) return 1;
+        Formation a = FormationService.protecting(attacker);
+        if (m < 1 && a != null && a.tactic == Tactic.PHALANX && a.cohesion() > 0.7 && Math.abs(angle(a, target)) <= TacticRules.FRONT) return 1;
+        return m;
+    }
+
     static double meleeTaken(LivingEntity target, LivingEntity attacker, boolean sunder) {
         Formation f = FormationService.protecting(target);
         if (f == null) return 1;

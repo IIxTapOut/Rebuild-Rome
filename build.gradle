@@ -61,6 +61,8 @@ neoForge {
             type = 'gameTestServer'
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
             // ./gradlew runGameTestServer -PworldgenPreview  → also renders a 4x4 km terrain/biome sample
+            // -PtacticsBalance → measures battles with and without tactics (log: [Balance])
+            systemProperty 'rebuildrome.tacticsBalance', project.hasProperty('tacticsBalance') ? (project.property('tacticsBalance') ?: 'true').toString() : 'false'
             systemProperty 'rebuildrome.worldgenPreview', project.hasProperty('worldgenPreview').toString()
         }
         configureEach {

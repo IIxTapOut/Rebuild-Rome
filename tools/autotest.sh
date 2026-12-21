@@ -8,6 +8,9 @@ if ! pgrep -x Xvfb >/dev/null; then
   sleep 2
 fi
 rm -f run/screenshots/autotest_*.png
+# fresh clone: no options yet → the first start would wait at the accessibility welcome screen
+mkdir -p run build
+[ -f run/options.txt ] || printf 'version:3955\nonboardAccessibility:false\nlang:de_de\nskipMultiplayerWarning:true\ntutorialStep:none\nguiScale:2\nmaxFps:60\n' > run/options.txt
 DISPLAY=:99 LIBGL_ALWAYS_SOFTWARE=1 timeout "${AUTOTEST_TIMEOUT:-1500}" ./gradlew runClient -Pautotest "$@" \
   --no-daemon --console=plain < /dev/null > build/autotest.log 2>&1
 code=$?

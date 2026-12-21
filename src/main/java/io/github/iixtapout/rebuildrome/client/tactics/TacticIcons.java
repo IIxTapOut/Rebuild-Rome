@@ -11,8 +11,8 @@ final class TacticIcons {
 
     static ItemStack of(String id) {
         return switch (id) {
-            case "testudo" -> item("antiquelegacy:bronze_imperial_scutum");
-            case "shieldwall" -> item("antiquelegacy:bronze_republic_scutum");
+            case "testudo" -> painted("antiquelegacy:bronze_imperial_scutum", "straight_cross", "border", "rhombus");
+            case "shieldwall" -> painted("antiquelegacy:bronze_republic_scutum", "stripe_center", "border");
             case "phalanx" -> item("antiquelegacy:iron_doru");
             case "advance" -> item("rebuildrome:aquila");
             case "follow" -> item("minecraft:lead");
@@ -20,6 +20,20 @@ final class TacticIcons {
             case "charge" -> item("antiquelegacy:iron_gladius");
             default -> item("minecraft:goat_horn");
         };
+    }
+
+    /** Red shield with yellow emblems, as the legion carries it. */
+    private static ItemStack painted(String id, String... emblems) {
+        ItemStack s = item(id);
+        var level = net.minecraft.client.Minecraft.getInstance().level;
+        if (level == null) return s;
+        s.set(net.minecraft.core.component.DataComponents.BASE_COLOR, net.minecraft.world.item.DyeColor.RED);
+        var layers = new net.minecraft.world.level.block.entity.BannerPatternLayers.Builder();
+        var patterns = level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.BANNER_PATTERN);
+        for (String e : emblems)
+            patterns.getHolder(ResourceLocation.withDefaultNamespace(e)).ifPresent(p -> layers.add(p, net.minecraft.world.item.DyeColor.YELLOW));
+        s.set(net.minecraft.core.component.DataComponents.BANNER_PATTERNS, layers.build());
+        return s;
     }
 
     private static ItemStack item(String id) {

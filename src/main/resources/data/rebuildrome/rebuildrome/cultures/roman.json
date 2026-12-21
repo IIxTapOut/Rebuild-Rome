@@ -58,7 +58,7 @@
         "antiquelegacy:bronze_roman_greaves",
         "antiquelegacy:sandals",
         "antiquelegacy:iron_gladius",
-        "antiquelegacy:bronze_republic_scutum"
+        "antiquelegacy:bronze_republic_scutum@red;border/yellow|red;border/yellow;stripe_center/yellow"
       ],
       "variants": [
         [
@@ -95,7 +95,7 @@
         "antiquelegacy:iron_roman_greaves",
         "antiquelegacy:sandals",
         "antiquelegacy:iron_gladius",
-        "antiquelegacy:bronze_imperial_scutum"
+        "antiquelegacy:bronze_imperial_scutum@red;straight_cross/yellow;border/yellow;rhombus/yellow"
       ],
       "variants": [
         [
@@ -132,7 +132,7 @@
         "antiquelegacy:iron_roman_greaves",
         "antiquelegacy:sandals",
         "antiquelegacy:iron_triarii_spear",
-        "antiquelegacy:bronze_imperial_scutum"
+        "antiquelegacy:bronze_imperial_scutum@red;straight_cross/white;border/yellow"
       ],
       "variants": [
         [
@@ -199,7 +199,7 @@
         "antiquelegacy:iron_roman_greaves",
         "antiquelegacy:sandals",
         "antiquelegacy:iron_spatha",
-        "antiquelegacy:bronze_republic_scutum"
+        "antiquelegacy:bronze_republic_scutum@red;border/white;rhombus/white"
       ],
       "variants": [
         [
@@ -234,7 +234,7 @@
         "antiquelegacy:iron_roman_greaves",
         "antiquelegacy:sandals",
         "antiquelegacy:iron_gladius",
-        "antiquelegacy:bronze_imperial_scutum"
+        "antiquelegacy:bronze_imperial_scutum@red;stripe_center/yellow;stripe_middle/yellow;border/yellow;rhombus/yellow"
       ],
       "variants": [
         [
@@ -295,7 +295,7 @@
         "antiquelegacy:iron_roman_greaves",
         "antiquelegacy:sandals",
         "antiquelegacy:iron_spatha",
-        "antiquelegacy:bronze_imperial_scutum"
+        "antiquelegacy:bronze_imperial_scutum@purple;straight_cross/yellow;border/yellow;rhombus/yellow"
       ],
       "variants": [
         [

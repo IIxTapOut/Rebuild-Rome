@@ -121,7 +121,7 @@ public final class FormationGoal extends Goal {
                 double d = Math.hypot(e.getX() - mob.getX(), e.getZ() - mob.getZ());
                 double off = Math.abs(TacticRules.wrap(Math.toDegrees(Math.atan2(-(e.getX() - mob.getX()), e.getZ() - mob.getZ())) - facing));
                 boolean front = off <= 70 && d <= reach && TacticRules.strikes(st, kind);
-                if (!front && d > 2.0) continue;                       // the rear only defends itself hand to hand
+                if (!front && d > 3.0) continue;                       // the rear only defends itself hand to hand
                 if (!mob.getSensing().hasLineOfSight(e)) continue;
                 double score = d + (front ? 0 : 5);
                 if (score < best) { best = score; victim = e; }
@@ -137,8 +137,10 @@ public final class FormationGoal extends Goal {
         mob.swing(InteractionHand.MAIN_HAND);
         if (mob.doHurtTarget(victim) && f.tactic == Tactic.PHALANX && spear && off <= TacticRules.FRONT) {
             // a levelled spear keeps the enemy at its point
-            victim.knockback(0.3, mob.getX() - victim.getX(), mob.getZ() - victim.getZ());
+            victim.knockback(0.4, mob.getX() - victim.getX(), mob.getZ() - victim.getZ());
+            victim.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 25, 1, true, false));
         }
-        cooldown = (off > 90 ? 34 : spear ? 26 : 22) + mob.getRandom().nextInt(5);
+        int pace = Integrations.units().attackInterval(mob);
+        cooldown = (off > 100 ? pace * 3 / 2 : pace) + mob.getRandom().nextInt(4);
     }
 }

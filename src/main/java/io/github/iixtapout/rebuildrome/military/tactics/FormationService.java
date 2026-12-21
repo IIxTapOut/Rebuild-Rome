@@ -233,7 +233,8 @@ public final class FormationService {
             look(level, f, men, now);
         }
         move(level, f, men, now);
-        double turned = TacticRules.turnTowards(f.yaw, f.wantYaw, f.cohesion >= 0.5 ? f.tactic.turn : f.tactic.turn * 0.4);
+        double rate = f.tactic.turn * (f.cohesion < 0.5 ? 0.4 : f.contact ? 1 : 2);   // shields engaged: hard to wheel
+        double turned = TacticRules.turnTowards(f.yaw, f.wantYaw, rate);
         if (Math.abs(TacticRules.wrap(turned - f.yaw)) > 1e-6) pivot(level, f, turned);
         if (f.owner != null) {
             if (now % 200 == 0) st.setDirty();
@@ -265,18 +266,26 @@ public final class FormationService {
         LivingEntity near = null;
         double best = range * range;
         double ex = 0, ez = 0;
-        int n = 0;
+        int n = 0, close = 0, inFront = 0;
+        double depth = 0;
+        for (var s : f.places.values()) depth = Math.min(depth, s.forward());
+        double half = FormationLayout.width(f.tactic, FormationLayout.preferredFiles(f.tactic, men.size())) / 2 + 1;
         for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(f.x, f.y, f.z, f.x, f.y, f.z).inflate(range, 10, range), LivingEntity::isAlive)) {
             if (e == eye || !hostile(eye, e)) continue;
             double d = e.distanceToSqr(f.x, f.y, f.z);
             if (d < best) { best = d; near = e; }
             if (d < range * range) { ex += e.getX(); ez += e.getZ(); n++; }
+            double[] l = local(f, e.getX(), e.getZ());
+            if (Math.abs(l[0]) < half + 2.5 && l[1] > depth - 3.5 && l[1] < 4.5) {
+                close++;
+                if (l[1] > -0.5 && Math.abs(l[0]) < half + 0.5) inFront++;
+            }
         }
         f.contact = false;
+        f.flanked = close > 0 && inFront * 5 < close * 2 ? f.flanked + 5 : Math.max(0, f.flanked - 5);
         if (near == null) return;
         f.lastEnemy = now;
         double[] local = local(f, near.getX(), near.getZ());
-        double half = FormationLayout.width(f.tactic, FormationLayout.preferredFiles(f.tactic, men.size())) / 2 + 1;
         f.contact = local[1] > -1 && local[1] < (f.tactic == Tactic.PHALANX ? 4.0 : 2.6) && Math.abs(local[0]) < half;
         if (f.contact) f.lastContact = now;
         if (f.mode == Formation.Mode.MARCH && !f.contact && Math.sqrt(best) > 8) return;   // keep marching where we were sent

@@ -28,11 +28,11 @@ public final class UnitOutfitter {
     private static final float DROP_CHANCE = 0.06f;
 
     public static void outfit(Mob mob, CultureDefinition.UnitRole role, long seed) {
-        equip(mob, role.loadout());
-        if (!role.variants().isEmpty()) {
-            Random rnd = new Random(seed);
-            equip(mob, role.variants().get(rnd.nextInt(role.variants().size())));
-        }
+        Random rnd = new Random(seed);
+        int paint = new Random(seed * 31 + 7).nextInt(1000);           // which painting of the shield
+        equip(mob, role.loadout().stream().map(s -> GearSpec.choose(s, paint)).toList());
+        if (!role.variants().isEmpty())
+            equip(mob, role.variants().get(rnd.nextInt(role.variants().size())).stream().map(s -> GearSpec.choose(s, paint)).toList());
         for (var e : role.attributes().entrySet()) {
             var attr = BuiltInRegistries.ATTRIBUTE.getHolder(ResourceLocation.parse(e.getKey()));
             if (attr.isEmpty()) continue;
@@ -88,6 +88,7 @@ public final class UnitOutfitter {
         }
         ItemStack stack = new ItemStack(item.get());
         if (g.color() != null) stack.set(DataComponents.DYED_COLOR, new DyedItemColor(g.color(), false));
+        if (g.shieldColor() != null) paint(stack, g);
         for (GearSpec.Deco d : g.decorations()) {
             var deco = BuiltInRegistries.ITEM.getOptional(ResourceLocation.parse(d.item()));
             if (deco.isEmpty()) continue;
@@ -97,6 +98,22 @@ public final class UnitOutfitter {
                 RebuildRome.LOGGER.debug("Decoration {} does not fit {}", d.item(), g.item());
         }
         return stack;
+    }
+
+    /** Paints a shield like a banner on a vanilla shield: base colour and emblems (the shield mods draw both). */
+    private static void paint(ItemStack stack, GearSpec g) {
+        var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+        if (server == null) return;
+        stack.set(DataComponents.BASE_COLOR, net.minecraft.world.item.DyeColor.byName(g.shieldColor(), net.minecraft.world.item.DyeColor.RED));
+        var patterns = server.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.BANNER_PATTERN);
+        var layers = new net.minecraft.world.level.block.entity.BannerPatternLayers.Builder();
+        for (GearSpec.Emblem e : g.emblems()) {
+            var p = patterns.getHolder(ResourceLocation.parse(e.pattern()));
+            if (p.isEmpty()) { RebuildRome.LOGGER.warn("Unknown shield emblem {}", e.pattern()); continue; }
+            layers.add(p.get(), net.minecraft.world.item.DyeColor.byName(e.color(), net.minecraft.world.item.DyeColor.WHITE));
+        }
+        stack.set(DataComponents.BANNER_PATTERNS, layers.build());
+        stack.set(DataComponents.HIDE_ADDITIONAL_TOOLTIP, net.minecraft.util.Unit.INSTANCE);
     }
 
     /** The unit type of a soldier ("infantry", "cavalry", …) or null for non-soldiers. */

@@ -343,5 +343,6 @@
   "rebuildrome.tactics.mode.hold": "holding",
   "rebuildrome.tactics.mode.march": "advancing",
   "rebuildrome.tactics.mode.follow": "following",
-  "rebuildrome.tactics.mode.contact": "fighting"
+  "rebuildrome.tactics.mode.contact": "fighting",
+  "rebuildrome.tactics.mode.flanked": "flank threatened!"
 }

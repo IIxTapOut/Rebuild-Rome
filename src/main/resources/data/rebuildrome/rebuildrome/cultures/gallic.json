@@ -22,7 +22,7 @@
         "antiquelegacy:celtic_pants",
         "antiquelegacy:celtic_tunic_boots",
         "antiquelegacy:iron_celtic_sword",
-        "antiquelegacy:bronze_tureos"
+        "antiquelegacy:bronze_tureos@green;border/white|yellow;half_vertical/green|white;chess/blue|blue;circle/white;border/white|red;stripe_center/white|brown;circle/yellow"
       ],
       "variants": [
         [
@@ -76,7 +76,7 @@
         "antiquelegacy:red_celtic_pants",
         "antiquelegacy:celtic_tunic_boots",
         "antiquelegacy:iron_celtic_sword",
-        "antiquelegacy:bronze_tureos"
+        "antiquelegacy:bronze_tureos@green;circle/yellow;border/yellow|blue;circle/yellow;border/yellow"
       ],
       "variants": [
         [
@@ -100,7 +100,7 @@
         "antiquelegacy:red_celtic_pants",
         "antiquelegacy:celtic_tunic_boots",
         "antiquelegacy:iron_celtic_sword",
-        "antiquelegacy:bronze_tureos"
+        "antiquelegacy:bronze_tureos@green;chess/lime;border/yellow|white;rhombus/red;border/red"
       ],
       "variants": [
         [

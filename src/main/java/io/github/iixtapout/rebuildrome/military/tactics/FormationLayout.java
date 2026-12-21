@@ -104,12 +104,13 @@ public final class FormationLayout {
             if (slots.get(i).rank() == 0 && (corner < 0 || slots.get(i).right() > slots.get(corner).right())) corner = i;
         for (int m = 0; m < men.size() && corner >= 0; m++)
             if (men.get(m).kind() == Kind.OFFICER) { result[m] = corner; order.remove((Integer) corner); break; }
-        // men without shield or spear: middle of the second rank
+        // men without shield or spear (the eagle bearer): in the middle of the block
+        int middle = Math.max(1, slots.stream().mapToInt(Slot::rank).max().orElse(0) / 2);
         for (int m = 0; m < men.size(); m++) {
             if (men.get(m).kind() != Kind.OTHER || result[m] >= 0) continue;
             int best = -1;
             for (int s : order)
-                if (slots.get(s).rank() >= 1 && (best < 0 || rankFile(slots.get(s)) < rankFile(slots.get(best)))) best = s;
+                if (slots.get(s).rank() >= 1 && (best < 0 || rankFile(slots.get(s), middle) < rankFile(slots.get(best), middle))) best = s;
             if (best < 0) continue;
             result[m] = best;
             order.remove((Integer) best);
@@ -129,8 +130,8 @@ public final class FormationLayout {
         return result;
     }
 
-    private static double rankFile(Slot s) {
-        return s.rank() * 100 + Math.abs(s.right());
+    private static double rankFile(Slot s, int middle) {
+        return Math.abs(s.rank() - middle) * 100 + Math.abs(s.right());
     }
 
     /** 0 = belongs here, higher = rather not. */

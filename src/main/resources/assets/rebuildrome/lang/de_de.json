@@ -343,5 +343,6 @@
   "rebuildrome.tactics.mode.hold": "hält",
   "rebuildrome.tactics.mode.march": "rückt vor",
   "rebuildrome.tactics.mode.follow": "folgt",
-  "rebuildrome.tactics.mode.contact": "im Kampf"
+  "rebuildrome.tactics.mode.contact": "im Kampf",
+  "rebuildrome.tactics.mode.flanked": "Flanke bedroht!"
 }

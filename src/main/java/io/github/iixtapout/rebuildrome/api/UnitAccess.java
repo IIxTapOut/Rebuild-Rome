@@ -43,6 +43,11 @@ public interface UnitAccess {
         return false;
     }
 
+    /** Ticks between two blows with his weapon. */
+    default int attackInterval(Mob soldier) {
+        return 20;
+    }
+
     /** True if the soldier belongs to any player. */
     default boolean owned(Mob soldier) {
         return false;

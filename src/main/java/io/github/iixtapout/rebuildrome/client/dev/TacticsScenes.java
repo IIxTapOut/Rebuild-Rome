@@ -1,0 +1,97 @@
+package io.github.iixtapout.rebuildrome.client.dev;
+
+import io.github.iixtapout.rebuildrome.RebuildRome;
+import io.github.iixtapout.rebuildrome.api.FactionAccess;
+import io.github.iixtapout.rebuildrome.culture.CultureRegistry;
+import io.github.iixtapout.rebuildrome.integration.Integrations;
+import io.github.iixtapout.rebuildrome.military.Garrison;
+import io.github.iixtapout.rebuildrome.military.gear.UnitOutfitter;
+import io.github.iixtapout.rebuildrome.military.tactics.FormationService;
+import io.github.iixtapout.rebuildrome.military.tactics.Tactic;
+import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
+/** Arrangements of soldiers for screenshots, on a lawn high above the ground (dev/autotest only). */
+final class TacticsScenes {
+    private TacticsScenes() {}
+
+    /** Middle of the lawn, on the ground; camera positions are relative to it. */
+    static Vec3 origin = Vec3.ZERO;
+
+    static void prepare(ServerLevel level, ServerPlayer player, String name) {
+        if (origin == Vec3.ZERO) {
+            BlockPos c = player.blockPosition().atY(180);
+            for (int dx = -45; dx <= 45; dx++) for (int dz = -45; dz <= 45; dz++)
+                level.setBlock(c.offset(dx, -1, dz), Blocks.GRASS_BLOCK.defaultBlockState(), 2);
+            origin = Vec3.atBottomCenterOf(c);
+        }
+        level.getEntitiesOfClass(net.minecraft.world.entity.Entity.class, new AABB(origin, origin).inflate(60), e -> !(e instanceof ServerPlayer)).forEach(net.minecraft.world.entity.Entity::discard);
+        UUID nobody = UUID.nameUUIDFromBytes(name.getBytes());
+        FactionAccess fa = Integrations.factions();
+        String rome = fa.createAiFaction("Legio Bild", "roman").orElse(null), greece = fa.createAiFaction("Sparta Bild", "greek").orElse(null),
+                gaul = fa.createAiFaction("Arverni Bild", "gallic").orElse(null), steppe = fa.createAiFaction("Skythia Bild", "scythian").orElse(null);
+        fa.setRelation(rome, gaul, FactionAccess.Relation.ENEMY);
+        fa.setRelation(rome, greece, FactionAccess.Relation.ENEMY);
+        fa.setRelation(greece, gaul, FactionAccess.Relation.ENEMY);
+        fa.setRelation(rome, steppe, FactionAccess.Relation.ENEMY);
+        switch (name) {
+            case "testudo" -> FormationService.form(level, nobody, Tactic.TESTUDO,
+                    troop(level, "roman", rome, 0, -4, "principes", 18, "centurio", 1, "aquilifer", 1), origin.add(0, 0, 2), 0);
+            case "shieldwall" -> FormationService.form(level, nobody, Tactic.SHIELDWALL,
+                    troop(level, "roman", rome, 0, -4, "hastati", 13, "centurio", 1), origin.add(0, 0, 2), 0);
+            case "phalanx" -> FormationService.form(level, nobody, Tactic.PHALANX,
+                    troop(level, "greek", greece, 0, -4, "hoplite", 6, "phalangite", 14), origin.add(0, 0, 2), 0);
+            case "spartans" -> FormationService.form(level, nobody, Tactic.PHALANX,
+                    troop(level, "greek", greece, 0, -4, "spartiates", 14), origin.add(0, 0, 2), 0);
+            case "germans" -> FormationService.form(level, nobody, Tactic.SHIELDWALL,
+                    troop(level, "germanic", gaul, 0, -4, "spearman", 14), origin.add(0, 0, 2), 0);
+            case "arrows" -> {
+                troop(level, "roman", rome, 0, -16, "principes", 15, "centurio", 1);
+                troop(level, "scythian", steppe, 0, 14, "archer", 12);
+            }
+            case "battle" -> {
+                troop(level, "greek", greece, 0, -16, "hoplite", 7, "phalangite", 13);
+                troop(level, "roman", rome, 0, 14, "hastati", 9, "principes", 9, "centurio", 2);
+            }
+            case "charge" -> {
+                troop(level, "greek", greece, 0, -16, "hoplite", 7, "phalangite", 11);
+                troop(level, "gallic", gaul, 0, 14, "warrior", 14, "noble_rider", 4);
+            }
+            case "legion" -> {                                          // the player's own men, for the menu and orders
+                for (Mob m : troop(level, "roman", null, 0, -6, "hastati", 6, "principes", 8, "centurio", 1, "triarii", 7, "sagittarii", 6, "equites", 4))
+                    if (!Integrations.units().hire(m, player)) RebuildRome.LOGGER.warn("[Console] {} not hired", m);
+            }
+            default -> RebuildRome.LOGGER.warn("[Console] unknown scene {}", name);
+        }
+    }
+
+    private static List<Mob> troop(ServerLevel level, String culture, String faction, int dx, int dz, Object... units) {
+        var def = CultureRegistry.INSTANCE.get(ResourceLocation.fromNamespaceAndPath(RebuildRome.MOD_ID, culture)).orElseThrow();
+        List<Mob> out = new ArrayList<>();
+        java.util.Random rnd = new java.util.Random(7);
+        for (int i = 0; i < units.length; i += 2) {
+            String id = (String) units[i];
+            var role = def.unitRoles().stream().filter(r -> r.id().equals(id)).findFirst().orElseThrow();
+            for (int k = 0; k < (Integer) units[i + 1]; k++) {
+                int n = out.size();
+                BlockPos at = BlockPos.containing(origin.add(dx + (n % 8 - 3.5) * 1.8, 0, dz - (n / 8) * 1.8 * Math.signum(dz) * -1));
+                Mob m = Garrison.spawnUnit(level, role, at, faction);
+                if (m == null) continue;
+                Integrations.units().setAggressive(m);
+                if (role.mounted()) Garrison.mount(m, Garrison.spawnHorse(level, at, rnd, role.horse()));
+                out.add(m);
+            }
+        }
+        return out;
+    }
+}

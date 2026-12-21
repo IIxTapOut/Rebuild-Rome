@@ -59,6 +59,15 @@ public final class TacticsGameTests {
         return out;
     }
 
+    static boolean rider(Mob m) {
+        String t = io.github.iixtapout.rebuildrome.military.gear.UnitOutfitter.type(m);
+        return "cavalry".equals(t) || "horse_archer".equals(t);
+    }
+
+    static void horse(GameTestHelper h, Mob m) {
+        Garrison.mount(m, Garrison.spawnHorse(h.getLevel(), m.blockPosition(), new java.util.Random(), ""));
+    }
+
     static void floor(GameTestHelper h) {
         for (int x = 0; x < 44; x++) for (int z = 0; z < 44; z++) {
             h.setBlock(x, 0, z, Blocks.GRASS_BLOCK);
@@ -94,7 +103,7 @@ public final class TacticsGameTests {
         String romans = Integrations.factions().createAiFaction("Legio Testudo", "roman").orElseThrow();
         List<Mob> men = troop(h, "roman", romans, 14, 10, "principes", 9);
         int goals = men.get(0).goalSelector.getAvailableGoals().size();
-        Formation f = FormationService.form(level, null, Tactic.TESTUDO, men, at(h, 22, 24), 0);
+        Formation f = FormationService.form(level, java.util.UUID.randomUUID(), Tactic.TESTUDO, men, at(h, 22, 24), 0);
         h.startSequence().thenWaitUntil(() -> h.assertTrue(f.cohesion() >= 0.99, "testudo not closed: " + f.cohesion() + " worst " + worst(f, men)))
                 .thenIdle(20).thenExecute(() -> {
                     RebuildRome.LOGGER.info("[GameTest] testudo closed after {} ticks, worst man {} off", h.getTick(), worst(f, men));
@@ -142,7 +151,7 @@ public final class TacticsGameTests {
         for (int x = 0; x < 44; x++) for (int y = 1; y < 6; y++) if (x < 21 || x > 23 || y > 3) h.setBlock(x, y, 26, Blocks.STONE_BRICKS);
         String romans = Integrations.factions().createAiFaction("Legio Marsch", "roman").orElseThrow();
         List<Mob> men = troop(h, "roman", romans, 17, 3, "hastati", 10);
-        Formation f = FormationService.form(level, null, Tactic.SHIELDWALL, men, at(h, 22.5, 9), 0);
+        Formation f = FormationService.form(level, java.util.UUID.randomUUID(), Tactic.SHIELDWALL, men, at(h, 22.5, 9), 0);
         Vec3 to = at(h, 22.5, 38);
         int[] narrowest = {99};
         h.onEachTick(() -> {

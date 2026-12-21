@@ -38,14 +38,37 @@ public final class StancePoses {
 
     private static final Map<LivingEntity, Blend> BLENDS = new WeakHashMap<>();
 
+    /** Dev: values from a file replace the built-in ones ({@code shield.SHIELD_ROOF=0,-0.7,…}), for tuning by picture. */
+    private static final Map<String, float[]> OVERRIDES = new java.util.HashMap<>();
+
+    public static void loadOverrides(java.nio.file.Path file) {
+        OVERRIDES.clear();
+        try {
+            for (String l : java.nio.file.Files.readAllLines(file)) {
+                String[] kv = l.split("=", 2);
+                if (kv.length < 2 || l.startsWith("#")) continue;
+                String[] v = kv[1].split(",");
+                float[] f = new float[v.length];
+                for (int i = 0; i < f.length; i++) f[i] = Float.parseFloat(v[i].trim());
+                OVERRIDES.put(kv[0].trim(), f);
+            }
+        } catch (java.io.IOException | NumberFormatException ex) {
+            io.github.iixtapout.rebuildrome.RebuildRome.LOGGER.warn("stances: {}", ex.toString());
+        }
+    }
+
+    private static float[] tuned(String key, float[] v) {
+        return OVERRIDES.isEmpty() ? v : OVERRIDES.getOrDefault(key, v);
+    }
+
     /** Arm angles (radians) {rx, ry, rz, lx, ly, lz} for a stance; null = leave the arms alone. */
     private static float[] arms(Stance s, boolean shield, boolean pike) {
         return switch (s) {
             case SHIELD_FRONT -> new float[]{-0.75f, -0.15f, 0.1f, -1.05f, 0.55f, 0};
             case SHIELD_HIGH -> new float[]{-0.5f, -0.1f, 0.05f, -2.35f, 0.35f, 0};
-            case SHIELD_LEFT -> new float[]{-0.55f, -0.1f, 0.05f, -1.2f, -0.75f, 0};
-            case SHIELD_RIGHT -> new float[]{-0.45f, 0, 0.1f, -1.35f, 1.15f, 0};
-            case SHIELD_ROOF -> new float[]{-0.4f, 0, 0.05f, -2.85f, 0.15f, 0};
+            case SHIELD_LEFT -> new float[]{0.3f, 0.2f, 0, -0.5f, -0.15f, -0.3f};
+            case SHIELD_RIGHT -> new float[]{0.35f, 0.35f, 0, -1.25f, 0.95f, 0};
+            case SHIELD_ROOF -> new float[]{0.3f, 0.1f, 0, -3.0f, 0.1f, 0};
             case SPEAR_LOW, SPEAR_MID, SPEAR_HIGH -> pike
                     ? new float[]{-0.95f, -0.35f, 0, -1.45f, 0.45f, 0}
                     : new float[]{-1.35f, -0.1f, 0, shield ? -1.05f : -1.45f, 0.55f, 0};
@@ -57,11 +80,12 @@ public final class StancePoses {
     /** Centre {x, y, z} in blocks, rotation {x, y, z} in degrees and scale of the shield. */
     private static float[] shield(Stance s) {
         return switch (s) {
-            case SHIELD_FRONT, SPEAR_LOW -> new float[]{0.03f, 0.55f, -0.46f, 4, 0, 0, 1.12f};
-            case SHIELD_HIGH -> new float[]{0.03f, -0.52f, -0.62f, -58, 0, 0, 1.12f};
-            case SHIELD_LEFT -> new float[]{0.42f, 0.5f, -0.08f, 0, -90, 0, 1.12f};
-            case SHIELD_RIGHT -> new float[]{-0.42f, 0.5f, -0.08f, 0, 90, 0, 1.12f};
-            case SHIELD_ROOF -> new float[]{0.0f, -0.72f, -0.12f, -82, 0, 0, 1.15f};
+            case SHIELD_FRONT -> new float[]{0.03f, 0.42f, -0.48f, 4, 0, 0, 1.2f};
+            case SPEAR_LOW -> new float[]{0.03f, 0.5f, -0.46f, 4, 0, 0, 1.12f};
+            case SHIELD_HIGH -> new float[]{0.03f, -0.78f, -0.68f, -55, 0, 0, 1.18f};
+            case SHIELD_LEFT -> new float[]{0.46f, 0.38f, -0.05f, 0, -90, 0, 1.2f};
+            case SHIELD_RIGHT -> new float[]{-0.46f, 0.38f, -0.05f, 0, 90, 0, 1.2f};
+            case SHIELD_ROOF -> new float[]{0.0f, -1.0f, -0.6f, -80, 0, 0, 1.25f};
             case SPEAR_MID, SPEAR_HIGH, SPEAR_UP -> new float[]{0.28f, 0.6f, -0.4f, 4, -20, 0, 1.0f};
             default -> null;
         };
@@ -72,7 +96,7 @@ public final class StancePoses {
         return switch (s) {
             case SPEAR_LOW -> pike ? new float[]{-0.3f, 0.42f, -0.3f, 1, 0.2f} : new float[]{-0.36f, 0.12f, -0.35f, 0, 0.42f};
             case SPEAR_MID -> pike ? new float[]{-0.33f, 0.3f, -0.3f, 5, 0.2f} : new float[]{-0.36f, 0.02f, -0.3f, 8, 0.42f};
-            case SPEAR_HIGH -> pike ? new float[]{-0.33f, 0.3f, -0.3f, 24, 0.22f} : new float[]{-0.36f, 0.05f, -0.25f, 32, 0.4f};
+            case SPEAR_HIGH -> pike ? new float[]{-0.33f, 0.28f, -0.3f, 16, 0.22f} : new float[]{-0.36f, 0.05f, -0.25f, 32, 0.4f};
             case SPEAR_UP -> pike ? new float[]{-0.36f, 0.45f, -0.35f, 76, 0.28f} : new float[]{-0.38f, 0.35f, -0.3f, 80, 0.42f};
             default -> null;
         };
@@ -120,7 +144,7 @@ public final class StancePoses {
         if (b == null) return;
         boolean shield = e.getOffhandItem().getItem() instanceof ShieldItem, pike = isPike(e.getMainHandItem());
         float p = progress(b, age);
-        float[] a = arms(b.from, shield, pike), z = arms(b.to, shield, pike);
+        float[] a = tuned("arms." + b.from, arms(b.from, shield, pike)), z = tuned("arms." + b.to, arms(b.to, shield, pike));
         turn(m.rightArm, a, z, 0, p);
         turn(m.leftArm, a, z, 3, p);
         if (b.to != Stance.NONE && b.to != Stance.CARRIED) {
@@ -151,7 +175,7 @@ public final class StancePoses {
         float age = e.tickCount + Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(true);
         float p = progress(b, age);
         if (stack.getItem() instanceof ShieldItem) {
-            float[] to = shield(b.to), from = shield(b.from);
+            float[] to = tuned("shield." + b.to, shield(b.to)), from = tuned("shield." + b.from, shield(b.from));
             if (to == null) return false;
             if (from == null) from = shield(b.to == Stance.SHIELD_ROOF || b.to == Stance.SHIELD_HIGH ? Stance.SHIELD_FRONT : Stance.SPEAR_UP);
             pose.pushPose();
@@ -168,7 +192,7 @@ public final class StancePoses {
         }
         if (isSpear(stack) && b.to.spear()) {
             boolean pike = isPike(stack);
-            float[] to = spear(b.to, pike), from = b.from.spear() ? spear(b.from, pike) : spear(Stance.SPEAR_UP, pike);
+            float[] to = tuned((pike ? "pike." : "spear.") + b.to, spear(b.to, pike)), from = b.from.spear() ? spear(b.from, pike) : spear(Stance.SPEAR_UP, pike);
             float pitch = Mth.lerp(p, from[3], to[3]), back = Mth.lerp(p, from[4], to[4]);
             float scale = pike ? 3.75f : 2.85f, length = scale * 1.414f;
             float swing = e.getAttackAnim(Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(true));

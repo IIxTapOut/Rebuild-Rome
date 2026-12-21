@@ -20,7 +20,7 @@
         "antiquelegacy:black_celtic_pants",
         "antiquelegacy:celtic_tunic_boots",
         "antiquelegacy:iron_antique_spear",
-        "antiquelegacy:bronze_tureos"
+        "antiquelegacy:bronze_tureos@black;circle/red|white;half_vertical/black|red;half_vertical/black|gray;border/white|brown;stripe_center/white|white;rhombus/red"
       ],
       "variants": [
         [
@@ -70,7 +70,7 @@
         "antiquelegacy:black_celtic_pants",
         "antiquelegacy:celtic_tunic_boots",
         "antiquelegacy:iron_antique_spear",
-        "antiquelegacy:bronze_tureos"
+        "antiquelegacy:bronze_tureos@black;border/red;circle/red|white;border/black"
       ],
       "horse": "magistuarmory:chainmail_horse_armor+magistuarmory:horse_decoration#5A3E2B"
     },

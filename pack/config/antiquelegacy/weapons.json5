@@ -113,7 +113,7 @@
 			"enabled": true
 		},
 		"sarissa": {
-			"baseAttackDamage": 1.5,
+			"baseAttackDamage": 4.3,
 			"baseAttackSpeed": 1.100000023841858,
 			"bonusAttackReach": 4.0,
 			"sizeFactor": 0.0,

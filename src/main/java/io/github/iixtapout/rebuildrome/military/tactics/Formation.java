@@ -38,6 +38,8 @@ public final class Formation {
     long narrowUntil, supportAt, pathAt, lastEnemy, lastContact, created;
     double supportX = Double.NaN, supportZ;
     boolean dirtyLayout = true, contact;
+    /** Ticks the enemy has been working on flank and rear with nobody in front. */
+    int flanked;
     List<double[]> path = List.of();
     int pathIndex;
     float sentCohesion = -1;
@@ -61,6 +63,11 @@ public final class Formation {
     /** True while an enemy stands right in front of the block. */
     public boolean inContact() {
         return contact;
+    }
+
+    /** True if the enemy got round the block. */
+    public boolean flanked() {
+        return flanked >= 20;
     }
 
     public FormationLayout.Slot place(UUID man) {

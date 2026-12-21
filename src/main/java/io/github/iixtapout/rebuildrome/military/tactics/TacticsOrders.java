@@ -205,7 +205,7 @@ public final class TacticsOrders {
     static void status(ServerPlayer p, Formation f, int men) {
         CompoundTag t = new CompoundTag();
         t.putString("tactic", f.tactic.id());
-        t.putString("mode", f.contact ? "contact" : f.mode.name().toLowerCase(java.util.Locale.ROOT));
+        t.putString("mode", f.flanked() ? "flanked" : f.contact ? "contact" : f.mode.name().toLowerCase(java.util.Locale.ROOT));
         t.putInt("men", men);
         t.putFloat("cohesion", (float) f.cohesion);
         PacketDistributor.sendToPlayer(p, new TacticsNetwork.Status(t));

@@ -23,12 +23,14 @@ public final class TacticChooser {
     public static double score(Tactic t, Situation s) {
         int e = s.enemies();
         if (e == 0) return 0;
+        // a beaten enemy is pursued, and archers are run down once we are close
+        if (t != Tactic.LOOSE && (e * 2 <= s.men() || s.missiles() * 10 >= e * 7 && s.distance() < 8)) return 0;
         double shot = s.missiles() / (double) e, horse = s.riders() / (double) e;
         return switch (t) {
             case LOOSE -> THRESHOLD;
             // under fire and nobody at the throat yet
             case TESTUDO -> s.shields() < t.minMen || s.missiles() < 2 || s.distance() < 6 ? 0 : 0.2 + 0.8 * shot;
-            case PHALANX -> s.spears() < t.minMen ? 0 : 0.6 + 0.35 * horse - 0.3 * shot;
+            case PHALANX -> s.spears() < t.minMen ? 0 : 0.6 + 0.1 * horse - 0.3 * shot;
             case SHIELDWALL -> s.shields() < t.minMen ? 0 : 0.42 + 0.3 * shot + 0.3 * horse
                     + (e > s.men() * 1.2 ? 0.25 : 0) - 0.35 * s.aggression();
         };

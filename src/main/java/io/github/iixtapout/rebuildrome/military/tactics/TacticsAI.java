@@ -30,11 +30,14 @@ public final class TacticsAI {
     /** Men that just left a formation fight freely for a while, or they would form up and break up all the time. */
     private static final String FREE_UNTIL = "rebuildrome_free_until";
 
+    /** Balance tests switch the commander off to compare the same fight without tactics. */
+    public static boolean enabled = true;
+
     private TacticsAI() {}
 
     static void tick(ServerLevel level) {
         long now = level.getGameTime();
-        if (now % CHECK != 7) return;
+        if (now % CHECK != 7 || !enabled) return;
         FormationState st = FormationState.get(level);
         for (Formation f : st.all()) if (f.owner == null) command(level, st, f, now);
 
@@ -84,6 +87,11 @@ public final class TacticsAI {
             return;
         }
         f.lastEnemy = now;
+        if (f.flanked >= 45) {                                         // surrounded: every man for himself is better now
+            RebuildRome.LOGGER.info("[Tactics] {} are outflanked and break ranks", men.get(0).getTeam().getName());
+            free(level, f, men, now, 260);
+            return;
+        }
         CultureDefinition culture = culture(men.get(0));
         if (culture == null) { free(level, f, men, now, 0); return; }
         Tactic t = TacticChooser.choose(culture.tactics(), situation(men, e, culture), f.tactic);

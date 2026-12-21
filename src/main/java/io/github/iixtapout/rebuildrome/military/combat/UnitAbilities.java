@@ -48,6 +48,7 @@ public final class UnitAbilities {
         boolean melee = event.getSource().getDirectEntity() == attacker;
         boolean spear = melee && isSpear(attacker.getMainHandItem());
         double m = CounterRules.multiplier(at, tt, spear, target.isPassenger());
+        m = FormationCombat.counter(m, attacker, target);
         double wall = "shieldwall".equals(ability(target)) ? CounterRules.shieldwall(angleTo(target, attacker)) : 1.0;
         Entity direct = event.getSource().getDirectEntity();
         if (!melee && direct instanceof net.minecraft.world.entity.projectile.Projectile && FormationCombat.stopsMissile(target, attacker, direct)) {

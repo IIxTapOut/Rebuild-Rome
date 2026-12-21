@@ -37,6 +37,8 @@ HEAVY = {"ironRidgeHelmet", "ironIntercisa", "ironMelos", "ironNiederbieberHelme
 SLOTS = ("helmet", "chestplate", "leggings", "boots")
 
 WEAPON_BONUS = 1.5
+# weapons that need more than the general bonus: the long pike of the phalanx hits hard, but slowly
+WEAPON_EXTRA = {"sarissa": 2.8}
 SHIELD = {"republicScutum": (700, 15.0), "imperialScutum": (720, 15.5), "tureos": (640, 14.0),
           "hoplon": (760, 16.0), "pelta": (520, 10.0)}
 
@@ -70,7 +72,7 @@ def main():
     weapons = load(os.path.join(SRC, "weapons.json5"))
     for name, w in weapons["meleeWeapons"].items():
         if "Standard" in name: continue
-        w["baseAttackDamage"] = round(w["baseAttackDamage"] + WEAPON_BONUS, 2)
+        w["baseAttackDamage"] = round(w["baseAttackDamage"] + WEAPON_BONUS + WEAPON_EXTRA.get(name, 0), 2)
     json.dump(weapons, open(os.path.join(DST, "weapons.json5"), "w"), indent="\t")
 
     shields = load(os.path.join(SRC, "shields.json5"))
