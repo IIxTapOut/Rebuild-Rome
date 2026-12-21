@@ -1,0 +1,231 @@
+{
+  "display_name": "rebuildrome.culture.illyrian",
+  "preferred_biome_tags": [
+    "rebuildrome:illyrian_coast"
+  ],
+  "coastal_bias": 0.9,
+  "hill_bias": 0.6,
+  "layout": "hill_fort",
+  "blueprint_style": "rebuildrome/illyria",
+  "foundation_block": "minecraft:cobblestone",
+  "fortification": {
+    "block": "minecraft:cobblestone",
+    "accent": "minecraft:mossy_cobblestone",
+    "height": 2,
+    "crest": "minecraft:cobblestone_wall"
+  },
+  "unit_roles": [
+    {
+      "id": "warrior",
+      "role": "infantry",
+      "min_tier": 1,
+      "entity": "recruits:recruit_shieldman",
+      "loadout": [
+        "antiquelegacy:illirian_helmet",
+        "antiquelegacy:linothorax",
+        "antiquelegacy:brown_celtic_pants",
+        "antiquelegacy:sandals",
+        "antiquelegacy:iron_sica",
+        "antiquelegacy:bronze_hoplon"
+      ],
+      "variants": [
+        [
+          "antiquelegacy:illirian_helmet+hair_plume_decoration#16606A"
+        ],
+        [
+          "antiquelegacy:scale_thorax"
+        ],
+        [
+          "antiquelegacy:iron_kopis"
+        ],
+        [
+          "antiquelegacy:black_celtic_pants"
+        ]
+      ]
+    },
+    {
+      "id": "slinger",
+      "role": "skirmisher",
+      "min_tier": 1,
+      "entity": "recruits:recruit",
+      "loadout": [
+        "antiquelegacy:phrygian_cap",
+        "antiquelegacy:celtic_tunic",
+        "antiquelegacy:brown_celtic_pants",
+        "antiquelegacy:sandals",
+        "antiquelegacy:iron_antique_dagger"
+      ],
+      "variants": [
+        [
+          "antiquelegacy:short_phrygian_cap"
+        ],
+        [
+          "antiquelegacy:celtic_tunic+fur_cloak_decoration#6A5038"
+        ]
+      ],
+      "ability": "javelin",
+      "ammo": 5
+    },
+    {
+      "id": "spearman",
+      "role": "infantry",
+      "min_tier": 1,
+      "entity": "recruits:recruit_shieldman",
+      "loadout": [
+        "antiquelegacy:illirian_helmet",
+        "antiquelegacy:scale_thorax",
+        "antiquelegacy:black_celtic_pants",
+        "antiquelegacy:sandals",
+        "antiquelegacy:iron_antique_spear",
+        "antiquelegacy:bronze_hoplon"
+      ],
+      "variants": [
+        [
+          "antiquelegacy:chalcidian_helmet"
+        ],
+        [
+          "antiquelegacy:iron_doru"
+        ]
+      ]
+    },
+    {
+      "id": "raider",
+      "role": "infantry",
+      "min_tier": 2,
+      "entity": "recruits:recruit",
+      "loadout": [
+        "antiquelegacy:phrygian_cap",
+        "antiquelegacy:linothorax",
+        "antiquelegacy:red_celtic_pants",
+        "antiquelegacy:sandals",
+        "antiquelegacy:iron_kopis",
+        "antiquelegacy:pelta"
+      ],
+      "variants": [
+        [
+          "antiquelegacy:illirian_helmet"
+        ],
+        [
+          "antiquelegacy:iron_sica"
+        ]
+      ],
+      "attributes": {
+        "minecraft:generic.movement_speed": 0.33
+      }
+    },
+    {
+      "id": "rider",
+      "role": "cavalry",
+      "min_tier": 3,
+      "entity": "recruits:horseman",
+      "loadout": [
+        "antiquelegacy:illirian_helmet+hair_plume_decoration#16606A",
+        "antiquelegacy:scale_thorax",
+        "antiquelegacy:brown_celtic_pants",
+        "antiquelegacy:sandals",
+        "antiquelegacy:iron_antique_spear",
+        "antiquelegacy:bronze_hoplon"
+      ],
+      "horse": "magistuarmory:horse_decoration#16606A"
+    },
+    {
+      "id": "ardiaioi",
+      "role": "heavy_infantry",
+      "min_tier": 5,
+      "entity": "recruits:recruit_shieldman",
+      "elite": true,
+      "loadout": [
+        "antiquelegacy:illirian_helmet+two_hair_plumes_decoration#16606A",
+        "antiquelegacy:scale_thorax+antique_cloak_decoration#16606A+bronze_right_hand_manika_decoration",
+        "antiquelegacy:black_celtic_pants",
+        "antiquelegacy:greek_greaves",
+        "antiquelegacy:iron_kopis",
+        "antiquelegacy:bronze_hoplon"
+      ],
+      "variants": [
+        [
+          "antiquelegacy:chalcidian_helmet+greek_crest_decoration#16606A"
+        ]
+      ],
+      "attributes": {
+        "minecraft:generic.max_health": 40.0,
+        "minecraft:generic.knockback_resistance": 0.3,
+        "minecraft:generic.movement_speed": 0.3
+      },
+      "ability": "javelin",
+      "ammo": 3
+    }
+  ],
+  "trade_offers": {
+    "minecraft:cod": 2,
+    "minecraft:salmon": 2
+  },
+  "trade_demands": {
+    "minecraft:wheat": 2
+  },
+  "personality": {
+    "aggression": 0.85,
+    "trade": 0.5,
+    "pride": 0.7
+  },
+  "settlement_names": [
+    "Rhizon",
+    "Scodra",
+    "Delminium",
+    "Lissos",
+    "Issa",
+    "Pharos",
+    "Metulum",
+    "Arduba",
+    "Daorson",
+    "Salona",
+    "Epidauros",
+    "Narona",
+    "Meteon",
+    "Olcinium"
+  ],
+  "market_sell": [
+    {
+      "item": "minecraft:cod",
+      "count": 6,
+      "price": 2
+    },
+    {
+      "item": "minecraft:salmon",
+      "count": 6,
+      "price": 3
+    },
+    {
+      "item": "minecraft:honey_bottle",
+      "count": 2,
+      "price": 3
+    },
+    {
+      "item": "minecraft:oak_boat",
+      "count": 1,
+      "price": 4
+    },
+    {
+      "item": "antiquelegacy:illirian_helmet",
+      "count": 1,
+      "price": 16
+    }
+  ],
+  "market_buy": [
+    {
+      "item": "minecraft:wheat",
+      "count": 16,
+      "price": 3
+    },
+    {
+      "item": "minecraft:iron_ingot",
+      "count": 2,
+      "price": 6
+    },
+    {
+      "item": "minecraft:bread",
+      "count": 8,
+      "price": 3
+    }
+  ]
+}

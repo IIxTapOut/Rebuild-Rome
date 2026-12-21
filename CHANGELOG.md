@@ -2,6 +2,21 @@
 
 Neueste Einträge oben. Format: `## JJJJ-MM-TT – Kurztitel` + Stichpunkte.
 
+## 2026-12-21 – Drei neue Völker: Thraker/Daker, Skythen, Illyrer (Finn: „Dann machen wir alle drei.“)
+- Kulturen `thracian`, `scythian`, `illyrian` (JSON): eigene Biom-Tags (`data/rebuildrome/tags/worldgen/biome/`,
+  eigene Tags gelten als spezifischste), Namen, Märkte, Persönlichkeit, Einheiten mit Elite und Fähigkeiten:
+  Daker: Peltast (Wurfspeere), Krieger, Toxotes, Reiter, Falxkämpfer, **Rhomphaia-Krieger** (Elite, `sunder`);
+  Skythen: **Reiterbogenschützen** (`recruits:nomad`, neue Rolle `horse_archer`), Bogenschützen, Axtkämpfer, Adlige
+  Reiter, **Schuppenreiter** (Elite, Barding, `charge`); Illyrer: Krieger, Schleuderer, Speerkämpfer, Plünderer
+  (schnell), Reiter, **Ardiäische Garde** (Elite, Wurfspeere).
+- Eigene Baupläne `tools/roma/peoples.py` → `blueprints/rebuildrome/{thracia,scythia,illyria}/` (25 Stück:
+  Häuptlingshalle, Häuser, Kornspeicher auf Stelzen, Schmiede, Turm, Heiligtum nach Sarmizegetusa, Andesit-Sonne,
+  Weinberg; Jurten, Königsjurte, Planwagen, Pferdekoppel, Kurgan, Feuerplatz, Schmiedezelt, Ausguck; Steinhäuser mit
+  Außentreppe, Häuptlingsturm, Schrein, Fischerhütte, Wachturm, Zisterne).
+- `CultureDefinition.fortification` (Ringmauer aus Stein statt Palisade: Daker Andesit, Illyrer Trockenmauer),
+  `UnitRole.mounted()`, Konter für Reiterbogenschützen, neue Fähigkeiten `sunder`/`charge`.
+- GameTests `thracian_village_on_hills`, `scythian_camp`, `illyrian_village`, Biomwahl erweitert (43 grün).
+
 ## 2026-12-21 – Militär-Überarbeitung, Teil 2: Loot, Konter, Elite-Fähigkeiten, Pilum
 - Antike Ausrüstung in Truhen: `tools/gen_loot.py` erzeugt Tabellen `gear_light|medium|heavy|elite` und 30
   `neoforge:add_table`-Modifier (Dungeons, Festungen, Tempel, Schiffswracks, Räuberlager …).

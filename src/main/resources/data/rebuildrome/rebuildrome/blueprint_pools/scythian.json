@@ -1,0 +1,85 @@
+{
+  "style": "rebuildrome/scythia",
+  "landmarks": [
+    {
+      "path": "royal_yurt",
+      "role": "townhall",
+      "weight": 1,
+      "min_tier": 1,
+      "leveled": false
+    }
+  ],
+  "buildings": [
+    {
+      "path": "yurt",
+      "role": "residential",
+      "weight": 6,
+      "min_tier": 1,
+      "leveled": false
+    },
+    {
+      "path": "yurt_large",
+      "role": "residential",
+      "weight": 3,
+      "min_tier": 1,
+      "leveled": false
+    },
+    {
+      "path": "wagon",
+      "role": "residential",
+      "weight": 2,
+      "min_tier": 1,
+      "leveled": false
+    },
+    {
+      "path": "corral",
+      "role": "craft",
+      "weight": 2,
+      "min_tier": 1,
+      "leveled": false
+    },
+    {
+      "path": "smith",
+      "role": "craft",
+      "weight": 1,
+      "min_tier": 1,
+      "leveled": false
+    },
+    {
+      "path": "lookout",
+      "role": "military",
+      "weight": 1,
+      "min_tier": 2,
+      "leveled": false
+    },
+    {
+      "path": "kurgan",
+      "role": "culture",
+      "weight": 1,
+      "min_tier": 3,
+      "leveled": false
+    }
+  ],
+  "fillers": [
+    {
+      "path": "wagon",
+      "role": "decor",
+      "weight": 1,
+      "min_tier": 1,
+      "leveled": false
+    }
+  ],
+  "plaza_center": "fire",
+  "road_blocks": [
+    "minecraft:dirt_path",
+    "minecraft:dirt_path",
+    "minecraft:dirt_path",
+    "minecraft:coarse_dirt"
+  ],
+  "plaza_blocks": [
+    "minecraft:coarse_dirt",
+    "minecraft:dirt_path",
+    "minecraft:coarse_dirt",
+    "minecraft:packed_mud"
+  ]
+}

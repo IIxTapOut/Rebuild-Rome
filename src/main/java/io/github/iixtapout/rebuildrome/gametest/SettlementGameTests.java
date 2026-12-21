@@ -38,6 +38,24 @@ public final class SettlementGameTests {
         village(helper, "germanic", 3, 777L, 5);
     }
 
+    /** Dacian hill fort: own blueprints (thracia/), andesite ring wall. */
+    @GameTest(template = "village", timeoutTicks = 12000)
+    public static void thracian_village_on_hills(GameTestHelper helper) {
+        village(helper, "thracian", 3, 2468L, 6);
+    }
+
+    /** Scythian nomad camp: yurts, wagons, corral (scythia/). */
+    @GameTest(template = "village", timeoutTicks = 12000)
+    public static void scythian_camp(GameTestHelper helper) {
+        village(helper, "scythian", 3, 1357L, 6);
+    }
+
+    /** Illyrian stone village with dry-stone ring wall (illyria/). */
+    @GameTest(template = "village", timeoutTicks = 12000)
+    public static void illyrian_village(GameTestHelper helper) {
+        village(helper, "illyrian", 3, 9753L, 6);
+    }
+
     private static void village(GameTestHelper helper, String culture, int tier, long seed, int minBuildings) {
         // Rolling hills, height 3..17 relative to the test floor.
         for (int z = 0; z < SIZE; z++)

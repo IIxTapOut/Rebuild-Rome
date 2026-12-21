@@ -29,6 +29,8 @@ import java.util.List;
  *   <li>shieldwall – a quarter less damage from the front (Spartiates)</li>
  *   <li>rally – centurion: allies around him get resistance</li>
  *   <li>eagle – aquilifer: allies around him get strength; when he falls they lose heart</li>
+ *   <li>sunder – rhomphaia/falx: +15 % against shield bearers, a blocking player's shield is knocked aside</li>
+ *   <li>charge – heavy riders: speed burst for the horse and strength when an enemy is 5–16 blocks ahead</li>
  * </ul>
  */
 public final class UnitAbilities {
@@ -49,6 +51,12 @@ public final class UnitAbilities {
         if ("shieldwall".equals(ability(target))) {
             double angle = angleTo(target, attacker);
             m *= CounterRules.shieldwall(angle);
+        }
+        if (melee && "sunder".equals(ability(attacker))) {
+            // rhomphaia/falx: the curved blade reaches round the shield
+            if (target.isBlocking() || target.getOffhandItem().getItem() instanceof net.minecraft.world.item.ShieldItem) m *= 1.15;
+            if (target instanceof net.minecraft.world.entity.player.Player pl && pl.isBlocking())
+                pl.getCooldowns().addCooldown(pl.getUseItem().getItem(), 60);
         }
         if (m != 1.0) event.setAmount((float) (event.getAmount() * m));
     }
@@ -98,6 +106,7 @@ public final class UnitAbilities {
             }
             case "rally" -> aura(level, m, 12, new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 40, 0, true, false));
             case "eagle" -> aura(level, m, 16, new MobEffectInstance(MobEffects.DAMAGE_BOOST, 40, 0, true, false));
+            case "charge" -> charge(level, m, t, now);
             default -> { }
         }
     }
@@ -126,6 +135,19 @@ public final class UnitAbilities {
         t.putInt("ammo", ammo - 1);
         t.putLong("cooldown", now + 50);
         t.putLong("lastThrow", now);
+    }
+
+    /** Heavy riders (Scythian cataphracts): a burst of speed for the horse when an enemy is 5–16 blocks ahead. */
+    private static void charge(ServerLevel level, Mob m, CompoundTag t, long now) {
+        LivingEntity target = m.getTarget();
+        if (target == null || !target.isAlive() || now < t.getLong("cooldown")) return;
+        double dist = m.distanceTo(target);
+        if (dist < 5 || dist > 16) return;
+        LivingEntity mount = m.getVehicle() instanceof LivingEntity v ? v : m;
+        mount.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 60, 2, true, false));
+        m.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 80, 0, true, false));
+        level.playSound(null, m, net.minecraft.sounds.SoundEvents.HORSE_GALLOP, net.minecraft.sounds.SoundSource.HOSTILE, 1.0f, 0.9f);
+        t.putLong("cooldown", now + 240);
     }
 
     private static void aura(ServerLevel level, Mob leader, double radius, MobEffectInstance effect) {

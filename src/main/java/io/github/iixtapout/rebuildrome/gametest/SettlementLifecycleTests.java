@@ -56,6 +56,12 @@ public final class SettlementLifecycleTests {
         helper.assertTrue("greek".equals(chaparral), "chaparral -> " + chaparral);
         helper.assertTrue("germanic".equals(taiga), "taiga -> " + taiga);
         helper.assertTrue(ocean == null, "ocean -> " + ocean);
+        String meadow = io.github.iixtapout.rebuildrome.settlement.gen.SettlementSpawner.chooseCulture(biomes, b.apply("minecraft:meadow"), 0.0);
+        String sunflower = io.github.iixtapout.rebuildrome.settlement.gen.SettlementSpawner.chooseCulture(biomes, b.apply("minecraft:sunflower_plains"), 0.0);
+        String shore = io.github.iixtapout.rebuildrome.settlement.gen.SettlementSpawner.chooseCulture(biomes, b.apply("minecraft:stony_shore"), 0.0);
+        helper.assertTrue("thracian".equals(meadow), "meadow -> " + meadow);
+        helper.assertTrue("scythian".equals(sunflower), "sunflower plains -> " + sunflower);
+        helper.assertTrue("illyrian".equals(shore), "stony shore -> " + shore);
         helper.succeed();
     }
 

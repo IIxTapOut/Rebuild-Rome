@@ -26,8 +26,23 @@ public record CultureDefinition(
         Personality personality,
         List<String> settlementNames,
         List<MarketLot> marketSell,
-        List<MarketLot> marketBuy
+        List<MarketLot> marketBuy,
+        java.util.Optional<Fortification> fortification
 ) {
+    /**
+     * Ring wall of organic villages (hill forts): material, height, optional crest block (e.g. Dacian stone wall,
+     * Illyrian dry-stone wall). Without it hill forts get the Gallic log palisade.
+     */
+    public record Fortification(ResourceLocation block, int height, java.util.Optional<ResourceLocation> crest,
+                                java.util.Optional<ResourceLocation> accent) {
+        public static final Codec<Fortification> CODEC = RecordCodecBuilder.create(i -> i.group(
+                ResourceLocation.CODEC.fieldOf("block").forGetter(Fortification::block),
+                Codec.INT.optionalFieldOf("height", 3).forGetter(Fortification::height),
+                ResourceLocation.CODEC.optionalFieldOf("crest").forGetter(Fortification::crest),
+                ResourceLocation.CODEC.optionalFieldOf("accent").forGetter(Fortification::accent)
+        ).apply(i, Fortification::new));
+    }
+
     /** A merchant lot: {@code count} items for {@code price} denarii (before the diplomacy price factor). */
     public record MarketLot(ResourceLocation item, int count, int price) {
         public static final Codec<MarketLot> CODEC = RecordCodecBuilder.create(i -> i.group(
@@ -81,6 +96,11 @@ public record CultureDefinition(
             this(id, role, minTier, entity, loadout, Cost.FREE);
         }
 
+        /** Rides a horse (cavalry, horse archers). */
+        public boolean mounted() {
+            return role.equals("cavalry") || role.equals("horse_archer");
+        }
+
         public static final Codec<UnitRole> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.STRING.fieldOf("id").forGetter(UnitRole::id),
                 Codec.STRING.fieldOf("role").forGetter(UnitRole::role),
@@ -126,6 +146,7 @@ public record CultureDefinition(
             Personality.CODEC.fieldOf("personality").forGetter(CultureDefinition::personality),
             Codec.STRING.listOf().optionalFieldOf("settlement_names", List.of()).forGetter(CultureDefinition::settlementNames),
             MarketLot.CODEC.listOf().optionalFieldOf("market_sell", List.of()).forGetter(CultureDefinition::marketSell),
-            MarketLot.CODEC.listOf().optionalFieldOf("market_buy", List.of()).forGetter(CultureDefinition::marketBuy)
+            MarketLot.CODEC.listOf().optionalFieldOf("market_buy", List.of()).forGetter(CultureDefinition::marketBuy),
+            Fortification.CODEC.optionalFieldOf("fortification").forGetter(CultureDefinition::fortification)
     ).apply(i, CultureDefinition::new));
 }

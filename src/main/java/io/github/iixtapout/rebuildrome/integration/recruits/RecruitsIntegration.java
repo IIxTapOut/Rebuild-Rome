@@ -135,6 +135,9 @@ public final class RecruitsIntegration implements FactionAccess, io.github.iixta
         return switch (cultureId) {
             case "greek" -> ChatFormatting.AQUA;
             case "gallic", "germanic" -> ChatFormatting.DARK_GREEN;
+            case "thracian" -> ChatFormatting.DARK_PURPLE;
+            case "scythian" -> ChatFormatting.GOLD;
+            case "illyrian" -> ChatFormatting.DARK_AQUA;
             case "roman" -> ChatFormatting.DARK_RED;
             default -> ChatFormatting.GRAY;
         };

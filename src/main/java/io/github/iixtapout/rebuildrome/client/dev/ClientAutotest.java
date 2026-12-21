@@ -208,7 +208,8 @@ public final class ClientAutotest {
                     command(mc, String.format(java.util.Locale.ROOT, "tp @s %.1f %.1f %.1f %.1f %.1f", camX, camY, camZ, yaw, pitch));
                 }
                 if (ticks > 20) {
-                    String name = "autotest_gallery_" + GALLERY[galleryIndex].substring(GALLERY[galleryIndex].lastIndexOf('/') + 1)
+                    String gp = GALLERY[galleryIndex];
+                    String name = "autotest_gallery_" + (gp.startsWith("minecolonies/") ? gp.split("/")[1] + "_" : "") + gp.substring(gp.lastIndexOf('/') + 1)
                             + (galleryInside ? "_inside" : "") + ".png";
                     if (shotWhenReady(mc, 5, name)) {
                         if (GALLERY[galleryIndex].contains("preview") && !galleryInside) galleryInside = true;
@@ -466,10 +467,10 @@ public final class ClientAutotest {
                             for (int k = 1; k < sides[sIdx].length; k++) {
                                 String id = sides[sIdx][k];
                                 var role = def.unitRoles().stream().filter(r -> r.id().equals(id)).findFirst().orElseThrow();
-                                BlockPos at = base.offset(x + (role.role().equals("cavalry") ? (sIdx == 0 ? -4 : 4) : 0), 1, -8 + k * 2);
+                                BlockPos at = base.offset(x + (role.mounted() ? (sIdx == 0 ? -4 : 4) : 0), 1, -8 + k * 2);
                                 var mob = io.github.iixtapout.rebuildrome.military.Garrison.spawnUnit(lvl, role, at, sIdx == 0 ? romans : gauls);
                                 if (mob == null) continue;
-                                if (role.role().equals("cavalry")) io.github.iixtapout.rebuildrome.military.Garrison.mount(mob, io.github.iixtapout.rebuildrome.military.Garrison.spawnHorse(lvl, at.offset(1, 0, 0), rnd, role.horse()));
+                                if (role.mounted()) io.github.iixtapout.rebuildrome.military.Garrison.mount(mob, io.github.iixtapout.rebuildrome.military.Garrison.spawnHorse(lvl, at.offset(1, 0, 0), rnd, role.horse()));
                                 RebuildRome.LOGGER.info("[Autotest] battle spawn {} {} team {}", sides[sIdx][0], id, mob.getTeam() == null ? "-" : mob.getTeam().getName());
                                 io.github.iixtapout.rebuildrome.integration.Integrations.units().setAggressive(mob);
                             }
@@ -538,7 +539,7 @@ public final class ClientAutotest {
                                     mob.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0, 0);
                                     mob.setYHeadRot(0);
                                     mob.setYBodyRot(0);
-                                    if (role.role().equals("cavalry")) {
+                                    if (role.mounted()) {
                                         var horse = net.minecraft.world.entity.EntityType.HORSE.create(lvl);
                                         horse.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0, 0);
                                         horse.setTamed(true);

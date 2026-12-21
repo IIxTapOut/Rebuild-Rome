@@ -59,7 +59,7 @@ public final class Garrison {
         for (Mob m : level.getEntitiesOfClass(Mob.class, box, m -> m.isAlive() && m.getPersistentData().contains(GARRISON_KEY))) {
             var t = m.getPersistentData().getCompound(GARRISON_KEY);
             if (!t.getString("s").equals(settlement.toString())) continue;
-            n[t.getString("role").equals("cavalry") ? 1 : 0]++;
+            n[t.getString("role").equals("cavalry") || t.getString("role").equals("horse_archer") ? 1 : 0]++;
         }
         return n;
     }
@@ -72,8 +72,8 @@ public final class Garrison {
                                        int tier, String factionId, long seed, java.util.UUID settlement,
                                        int haveFoot, int haveRiders) {
         List<CultureDefinition.UnitRole> roles = culture.unitRoles().stream().filter(r -> r.minTier() <= tier).toList();
-        List<CultureDefinition.UnitRole> foot = roles.stream().filter(r -> !r.role().equals("cavalry")).toList();
-        List<CultureDefinition.UnitRole> cavalry = roles.stream().filter(r -> r.role().equals("cavalry") && !r.elite() && r.officer() == 0).toList();
+        List<CultureDefinition.UnitRole> foot = roles.stream().filter(r -> !r.mounted()).toList();
+        List<CultureDefinition.UnitRole> cavalry = roles.stream().filter(r -> r.mounted() && !r.elite() && r.officer() == 0).toList();
         List<Soldier> out = new ArrayList<>();
         Random rnd = new Random(seed);
         java.util.function.Function<int[], BlockPos> world = p -> Duty.surface(level, origin.getX() + p[0], origin.getZ() + p[1]);

@@ -109,7 +109,8 @@ public final class RecruitmentScreen extends Screen {
             if (i == selectedRealm) g.fill(left + 4, y - 1, left + W - 4, y + REALM_ROW - 1, 0xFFD9C48F);
             else if (i % 2 == 0) g.fill(left + 4, y - 1, left + W - 4, y + REALM_ROW - 1, PARCHMENT_DARK);
             int cultureColor = switch (r.getString("culture")) {
-                case "greek" -> 0x1F5FA0; case "gallic", "germanic" -> 0x2E6B1F; default -> 0x7A1712;
+                case "greek" -> 0x1F5FA0; case "gallic", "germanic" -> 0x2E6B1F;
+                case "thracian" -> 0x5B2C6F; case "scythian" -> 0x9A6A12; case "illyrian" -> 0x16606A; default -> 0x7A1712;
             };
             g.drawString(font, r.getString("name"), left + 8, y + 3, cultureColor, false);
             g.drawString(font, Component.translatable("rebuildrome.settlement_tier." + r.getInt("tier")), left + 96, y + 3, MUTED, false);

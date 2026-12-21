@@ -1,0 +1,78 @@
+{
+  "style": "rebuildrome/thracia",
+  "landmarks": [
+    {
+      "path": "chief_hall",
+      "role": "townhall",
+      "weight": 1,
+      "min_tier": 1,
+      "leveled": false
+    }
+  ],
+  "buildings": [
+    {
+      "path": "house",
+      "role": "residential",
+      "weight": 5,
+      "min_tier": 1,
+      "leveled": false
+    },
+    {
+      "path": "house_long",
+      "role": "residential",
+      "weight": 3,
+      "min_tier": 1,
+      "leveled": false
+    },
+    {
+      "path": "granary",
+      "role": "craft",
+      "weight": 2,
+      "min_tier": 1,
+      "leveled": false
+    },
+    {
+      "path": "smithy",
+      "role": "craft",
+      "weight": 1,
+      "min_tier": 1,
+      "leveled": false
+    },
+    {
+      "path": "tower",
+      "role": "military",
+      "weight": 1,
+      "min_tier": 2,
+      "leveled": false
+    },
+    {
+      "path": "sanctuary",
+      "role": "culture",
+      "weight": 1,
+      "min_tier": 3,
+      "leveled": false
+    }
+  ],
+  "fillers": [
+    {
+      "path": "vineyard",
+      "role": "decor",
+      "weight": 1,
+      "min_tier": 1,
+      "leveled": false
+    }
+  ],
+  "plaza_center": "andesite_sun",
+  "road_blocks": [
+    "minecraft:dirt_path",
+    "minecraft:dirt_path",
+    "minecraft:coarse_dirt",
+    "minecraft:andesite"
+  ],
+  "plaza_blocks": [
+    "minecraft:packed_mud",
+    "minecraft:andesite",
+    "minecraft:dirt_path",
+    "minecraft:polished_andesite"
+  ]
+}

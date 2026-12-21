@@ -1,0 +1,206 @@
+{
+  "display_name": "rebuildrome.culture.scythian",
+  "preferred_biome_tags": [
+    "rebuildrome:scythian_steppe"
+  ],
+  "coastal_bias": 0.0,
+  "hill_bias": 0.0,
+  "layout": "scattered",
+  "blueprint_style": "rebuildrome/scythia",
+  "foundation_block": "minecraft:coarse_dirt",
+  "unit_roles": [
+    {
+      "id": "horse_archer",
+      "role": "horse_archer",
+      "min_tier": 1,
+      "entity": "recruits:nomad",
+      "loadout": [
+        "antiquelegacy:bronze_scythian_scale_helmet",
+        "antiquelegacy:linothorax+antique_cloak_decoration#9A6A12",
+        "antiquelegacy:red_celtic_pants",
+        "antiquelegacy:celtic_tunic_boots",
+        "minecraft:bow"
+      ],
+      "variants": [
+        [
+          "antiquelegacy:phrygian_cap"
+        ],
+        [
+          "antiquelegacy:black_celtic_pants"
+        ],
+        [
+          "antiquelegacy:scythian_attic_helmet"
+        ],
+        [
+          "antiquelegacy:linothorax+fur_cloak_decoration#7A5A3A"
+        ]
+      ],
+      "horse": ""
+    },
+    {
+      "id": "archer",
+      "role": "archer",
+      "min_tier": 1,
+      "entity": "recruits:bowman",
+      "loadout": [
+        "antiquelegacy:phrygian_cap",
+        "antiquelegacy:celtic_tunic",
+        "antiquelegacy:red_celtic_pants",
+        "antiquelegacy:celtic_tunic_boots",
+        "minecraft:bow"
+      ],
+      "variants": [
+        [
+          "antiquelegacy:short_phrygian_cap"
+        ],
+        [
+          "antiquelegacy:brown_celtic_pants"
+        ]
+      ]
+    },
+    {
+      "id": "axeman",
+      "role": "infantry",
+      "min_tier": 1,
+      "entity": "recruits:recruit_shieldman",
+      "loadout": [
+        "antiquelegacy:bronze_scythian_scale_helmet",
+        "antiquelegacy:scale_thorax",
+        "antiquelegacy:black_celtic_pants",
+        "antiquelegacy:celtic_tunic_boots",
+        "minecraft:iron_axe",
+        "antiquelegacy:pelta"
+      ],
+      "variants": [
+        [
+          "antiquelegacy:kuban_helmet"
+        ],
+        [
+          "antiquelegacy:iron_antique_spear"
+        ],
+        [
+          "antiquelegacy:red_celtic_pants"
+        ]
+      ]
+    },
+    {
+      "id": "noble_rider",
+      "role": "cavalry",
+      "min_tier": 3,
+      "entity": "recruits:horseman",
+      "loadout": [
+        "antiquelegacy:iron_scythian_scale_helmet",
+        "antiquelegacy:scythian_scale_thorax",
+        "antiquelegacy:red_celtic_pants",
+        "antiquelegacy:celtic_tunic_boots",
+        "antiquelegacy:iron_antique_spear",
+        "antiquelegacy:pelta"
+      ],
+      "variants": [
+        [
+          "antiquelegacy:scythian_attic_helmet"
+        ],
+        [
+          "antiquelegacy:iron_kopis"
+        ]
+      ],
+      "horse": "magistuarmory:horse_decoration#9A6A12"
+    },
+    {
+      "id": "cataphract",
+      "role": "cavalry",
+      "min_tier": 5,
+      "entity": "recruits:horseman",
+      "elite": true,
+      "loadout": [
+        "antiquelegacy:kuban_helmet+hair_plume_decoration#C8A040",
+        "antiquelegacy:scythian_scale_thorax+iron_left_hand_manika_decoration+iron_right_hand_manika_decoration",
+        "antiquelegacy:black_celtic_pants",
+        "antiquelegacy:bronze_roman_greaves",
+        "antiquelegacy:iron_doru",
+        "antiquelegacy:pelta"
+      ],
+      "variants": [
+        [
+          "antiquelegacy:iron_scythian_scale_helmet+hair_plume_decoration#C8A040"
+        ]
+      ],
+      "horse": "magistuarmory:barding+magistuarmory:horse_decoration#9A6A12",
+      "attributes": {
+        "minecraft:generic.max_health": 40.0,
+        "minecraft:generic.knockback_resistance": 0.4
+      },
+      "ability": "charge"
+    }
+  ],
+  "trade_offers": {
+    "minecraft:leather": 2,
+    "minecraft:white_wool": 2
+  },
+  "trade_demands": {
+    "minecraft:wheat": 2
+  },
+  "personality": {
+    "aggression": 0.85,
+    "trade": 0.6,
+    "pride": 0.7
+  },
+  "settlement_names": [
+    "Gelonos",
+    "Neapolis Scythica",
+    "Kamenskoe",
+    "Bilsk",
+    "Arzhan",
+    "Gerrhos",
+    "Exampaios",
+    "Tanais",
+    "Pazyryk",
+    "Saka",
+    "Paralatai",
+    "Auchatai"
+  ],
+  "market_sell": [
+    {
+      "item": "minecraft:leather",
+      "count": 6,
+      "price": 3
+    },
+    {
+      "item": "minecraft:white_wool",
+      "count": 8,
+      "price": 3
+    },
+    {
+      "item": "minecraft:saddle",
+      "count": 1,
+      "price": 10
+    },
+    {
+      "item": "minecraft:gold_ingot",
+      "count": 1,
+      "price": 7
+    },
+    {
+      "item": "minecraft:bow",
+      "count": 1,
+      "price": 5
+    }
+  ],
+  "market_buy": [
+    {
+      "item": "minecraft:wheat",
+      "count": 16,
+      "price": 3
+    },
+    {
+      "item": "minecraft:bread",
+      "count": 8,
+      "price": 3
+    },
+    {
+      "item": "minecraft:glass_bottle",
+      "count": 4,
+      "price": 2
+    }
+  ]
+}

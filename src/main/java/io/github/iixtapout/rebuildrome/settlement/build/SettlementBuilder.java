@@ -125,7 +125,8 @@ public final class SettlementBuilder {
         }
         jobs.add(PlacementQueue.lazy("streets", () -> roadJob(level, base, plan, pool, minY, origin.getY())));
         if (layout == io.github.iixtapout.rebuildrome.culture.CultureDefinition.Layout.HILL_FORT) {
-            jobs.add(palisade(base, plan, io.github.iixtapout.rebuildrome.settlement.plan.OrganicPlanner.Params.GALLIC.radius() + 2, water));
+            jobs.add(palisade(base, plan, io.github.iixtapout.rebuildrome.settlement.plan.OrganicPlanner.Params.GALLIC.radius() + 2, water,
+                    cultureDef.flatMap(io.github.iixtapout.rebuildrome.culture.CultureDefinition::fortification).orElse(null)));
         }
         jobs.add(floatingLeavesCleanup(base, size, minY, origin.getY()));
         Built[] self = new Built[1];
@@ -452,9 +453,13 @@ public final class SettlementBuilder {
      * Gallic hill fort: a ring palisade of upright spruce logs (jagged top) around the village, open where the main
      * paths leave (gates). Built last, on the final ground.
      */
-    private static PlacementQueue.Job palisade(BlockPos base, SettlementPlan plan, int radius, boolean[] water) {
+    private static PlacementQueue.Job palisade(BlockPos base, SettlementPlan plan, int radius, boolean[] water,
+                                               io.github.iixtapout.rebuildrome.culture.CultureDefinition.Fortification fort) {
         return PlacementQueue.once("palisade", lvl -> {
-            BlockState log = Blocks.SPRUCE_LOG.defaultBlockState();
+            BlockState log = fort == null ? Blocks.SPRUCE_LOG.defaultBlockState()
+                    : BuiltInRegistries.BLOCK.getOptional(fort.block()).map(Block::defaultBlockState).orElse(Blocks.SPRUCE_LOG.defaultBlockState());
+            BlockState accent = fort == null ? null : fort.accent().flatMap(BuiltInRegistries.BLOCK::getOptional).map(Block::defaultBlockState).orElse(null);
+            BlockState crest = fort == null ? null : fort.crest().flatMap(BuiltInRegistries.BLOCK::getOptional).map(Block::defaultBlockState).orElse(null);
             java.util.Set<Long> done = new java.util.HashSet<>();
             int steps = (int) (2 * Math.PI * radius * 2);
             for (int i = 0; i < steps; i++) {
@@ -470,8 +475,21 @@ public final class SettlementBuilder {
                         if (plan.isRoad(x + dx, z + dz)) gate = true;
                 if (gate) continue;
                 BlockPos ground = io.github.iixtapout.rebuildrome.military.Duty.surface(lvl, base.getX() + x, base.getZ() + z);
-                int h = 3 + ((x + z) % 2 == 0 ? 1 : 0);
-                for (int y = 0; y < h; y++) lvl.setBlock(ground.above(y), log, Block.UPDATE_CLIENTS);
+                if (fort == null) {
+                    int h = 3 + ((x + z) % 2 == 0 ? 1 : 0);
+                    for (int y = 0; y < h; y++) lvl.setBlock(ground.above(y), log, Block.UPDATE_CLIENTS);
+                } else {
+                    // stone ring wall: courses of the main block, every third column the accent (dressed stone)
+                    for (int y = 0; y < fort.height(); y++)
+                        lvl.setBlock(ground.above(y), accent != null && ((x * 3 + z + y) % 3 == 0) ? accent : log, Block.UPDATE_CLIENTS);
+                    if (crest != null) {
+                        BlockState c = crest;
+                        if (c.getBlock() instanceof net.minecraft.world.level.block.WallBlock)
+                            c = c.setValue(net.minecraft.world.level.block.WallBlock.UP, true);
+                        if ((x + z) % 2 == 0 || !(c.getBlock() instanceof net.minecraft.world.level.block.WallBlock))
+                            lvl.setBlock(ground.above(fort.height()), c, Block.UPDATE_ALL);
+                    }
+                }
             }
         });
     }

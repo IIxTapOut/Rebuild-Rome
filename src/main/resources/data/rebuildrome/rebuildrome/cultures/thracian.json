@@ -1,0 +1,245 @@
+{
+  "display_name": "rebuildrome.culture.thracian",
+  "preferred_biome_tags": [
+    "rebuildrome:thracian_lands"
+  ],
+  "coastal_bias": 0.0,
+  "hill_bias": 1.0,
+  "layout": "hill_fort",
+  "blueprint_style": "rebuildrome/thracia",
+  "foundation_block": "minecraft:polished_andesite",
+  "fortification": {
+    "block": "minecraft:andesite",
+    "accent": "minecraft:polished_andesite",
+    "height": 3,
+    "crest": "minecraft:spruce_fence"
+  },
+  "unit_roles": [
+    {
+      "id": "peltast",
+      "role": "skirmisher",
+      "min_tier": 1,
+      "entity": "recruits:recruit",
+      "loadout": [
+        "antiquelegacy:phrygian_cap",
+        "antiquelegacy:linothorax",
+        "antiquelegacy:red_celtic_pants",
+        "antiquelegacy:celtic_tunic_boots",
+        "antiquelegacy:iron_sica",
+        "antiquelegacy:pelta"
+      ],
+      "variants": [
+        [
+          "antiquelegacy:short_phrygian_cap"
+        ],
+        [
+          "antiquelegacy:phrygian_cap+fur_cloak_decoration#7A5A3A"
+        ],
+        [
+          "antiquelegacy:brown_celtic_pants"
+        ],
+        [
+          "antiquelegacy:iron_antique_dagger"
+        ]
+      ],
+      "ability": "javelin",
+      "ammo": 4
+    },
+    {
+      "id": "warrior",
+      "role": "infantry",
+      "min_tier": 1,
+      "entity": "recruits:recruit_shieldman",
+      "loadout": [
+        "antiquelegacy:bronze_phrygian_helmet",
+        "antiquelegacy:scale_thorax",
+        "antiquelegacy:red_celtic_pants",
+        "antiquelegacy:celtic_tunic_boots",
+        "antiquelegacy:iron_sica",
+        "antiquelegacy:pelta"
+      ],
+      "variants": [
+        [
+          "antiquelegacy:tinned_phrygian_helmet"
+        ],
+        [
+          "antiquelegacy:bronze_phrygian_helmet+hair_plume_decoration#2A2A2A"
+        ],
+        [
+          "antiquelegacy:black_celtic_pants"
+        ],
+        [
+          "antiquelegacy:iron_antique_spear"
+        ]
+      ]
+    },
+    {
+      "id": "toxotes",
+      "role": "archer",
+      "min_tier": 2,
+      "entity": "recruits:bowman",
+      "loadout": [
+        "antiquelegacy:short_phrygian_cap",
+        "antiquelegacy:celtic_tunic",
+        "antiquelegacy:brown_celtic_pants",
+        "antiquelegacy:celtic_tunic_boots",
+        "minecraft:bow"
+      ],
+      "variants": [
+        [
+          "antiquelegacy:phrygian_cap"
+        ],
+        [
+          "antiquelegacy:celtic_tunic+fur_cloak_decoration#6A5038"
+        ]
+      ]
+    },
+    {
+      "id": "rider",
+      "role": "cavalry",
+      "min_tier": 2,
+      "entity": "recruits:horseman",
+      "loadout": [
+        "antiquelegacy:thracian_helmet",
+        "antiquelegacy:scale_thorax+antique_cloak_decoration#6E2C5E",
+        "antiquelegacy:red_celtic_pants",
+        "antiquelegacy:celtic_tunic_boots",
+        "antiquelegacy:iron_antique_spear",
+        "antiquelegacy:pelta"
+      ],
+      "variants": [
+        [
+          "antiquelegacy:bronze_phrygian_helmet"
+        ],
+        [
+          "antiquelegacy:iron_kopis"
+        ]
+      ],
+      "horse": "magistuarmory:horse_decoration#6E2C5E"
+    },
+    {
+      "id": "falxman",
+      "role": "heavy_infantry",
+      "min_tier": 3,
+      "entity": "recruits:recruit",
+      "loadout": [
+        "antiquelegacy:tinned_phrygian_helmet+hair_plume_decoration#3A2A1A",
+        "antiquelegacy:scale_thorax+iron_right_hand_manika_decoration",
+        "antiquelegacy:black_celtic_pants",
+        "antiquelegacy:greek_greaves",
+        "antiquelegacy:iron_rhomphaia"
+      ],
+      "variants": [
+        [
+          "antiquelegacy:bronze_phrygian_helmet"
+        ],
+        [
+          "antiquelegacy:iron_pilos"
+        ]
+      ],
+      "attributes": {
+        "minecraft:generic.max_health": 28.0
+      },
+      "ability": "sunder"
+    },
+    {
+      "id": "rhomphaiai",
+      "role": "heavy_infantry",
+      "min_tier": 5,
+      "entity": "recruits:recruit",
+      "elite": true,
+      "loadout": [
+        "antiquelegacy:thracian_helmet+two_hair_plumes_decoration#7A1E1E",
+        "antiquelegacy:scythian_scale_thorax+antique_cloak_decoration#5B2C6F+iron_right_hand_manika_decoration",
+        "antiquelegacy:red_celtic_pants",
+        "antiquelegacy:greek_greaves",
+        "antiquelegacy:iron_rhomphaia"
+      ],
+      "variants": [
+        [
+          "antiquelegacy:thracian_helmet+triple_feather_decoration"
+        ],
+        [
+          "antiquelegacy:scale_thorax+antique_cloak_decoration#5B2C6F+iron_right_hand_manika_decoration"
+        ]
+      ],
+      "attributes": {
+        "minecraft:generic.max_health": 40.0,
+        "minecraft:generic.knockback_resistance": 0.35
+      },
+      "ability": "sunder"
+    }
+  ],
+  "trade_offers": {
+    "minecraft:sweet_berries": 1,
+    "minecraft:iron_ingot": 9
+  },
+  "trade_demands": {
+    "minecraft:bread": 3
+  },
+  "personality": {
+    "aggression": 0.75,
+    "trade": 0.5,
+    "pride": 0.8
+  },
+  "settlement_names": [
+    "Sarmizegetusa",
+    "Seuthopolis",
+    "Kabyle",
+    "Helis",
+    "Apulon",
+    "Piroboridava",
+    "Costesti",
+    "Blidaru",
+    "Argidava",
+    "Buridava",
+    "Sucidava",
+    "Tyle",
+    "Pulpudeva",
+    "Uscudama"
+  ],
+  "market_sell": [
+    {
+      "item": "minecraft:sweet_berries",
+      "count": 12,
+      "price": 2
+    },
+    {
+      "item": "minecraft:iron_ingot",
+      "count": 2,
+      "price": 6
+    },
+    {
+      "item": "minecraft:gold_nugget",
+      "count": 6,
+      "price": 4
+    },
+    {
+      "item": "minecraft:honey_bottle",
+      "count": 2,
+      "price": 3
+    },
+    {
+      "item": "antiquelegacy:iron_sica",
+      "count": 1,
+      "price": 14
+    }
+  ],
+  "market_buy": [
+    {
+      "item": "minecraft:bread",
+      "count": 8,
+      "price": 3
+    },
+    {
+      "item": "minecraft:glass_bottle",
+      "count": 4,
+      "price": 2
+    },
+    {
+      "item": "minecraft:salmon",
+      "count": 4,
+      "price": 2
+    }
+  ]
+}

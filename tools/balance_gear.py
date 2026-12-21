@@ -32,7 +32,7 @@ HEAVY = {"ironRidgeHelmet", "ironIntercisa", "ironMelos", "ironNiederbieberHelme
          "scythianAtticHelmet", "murmilloHelmet", "secutorHelmet", "provocatorHelmet", "segmentata", "musculata",
          "lateHamata", "ironSquamata", "bronzeMuscleCuirass", "tinnedMuscleCuirass", "ironRomanGreaves",
          "ironLeftHandManika", "ironRightHandManika", "leftGladiatorShoulderPad", "rightGladiatorShoulderPad",
-         "ironThorax", "bronzeRidgeHelmet"}
+         "ironThorax", "bronzeRidgeHelmet", "scythianScaleThorax", "kubanHelmet", "thracianHelmet"}
 # everything else: MEDIUM (bronze helmets, mail, bronze greaves, scale thoraxes, sandals …)
 SLOTS = ("helmet", "chestplate", "leggings", "boots")
 

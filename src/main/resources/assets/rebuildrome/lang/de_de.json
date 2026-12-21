@@ -287,5 +287,18 @@
   "item.rebuildrome.pilum": "Pilum",
   "item.rebuildrome.javelin": "Wurfspeer",
   "item.rebuildrome.pilum.tip": "Rechtsklick halten und loslassen zum Werfen. Ein Pilum im Schild macht ihn kurz nutzlos.",
-  "entity.rebuildrome.pilum": "Pilum"
+  "entity.rebuildrome.pilum": "Pilum",
+  "rebuildrome.culture.thracian": "Thraker / Daker",
+  "rebuildrome.culture.scythian": "Skythen",
+  "rebuildrome.culture.illyrian": "Illyrer",
+  "rebuildrome.unit.falxman": "Falxkämpfer",
+  "rebuildrome.unit.rhomphaiai": "Rhomphaia-Krieger (Elite)",
+  "rebuildrome.unit.horse_archer": "Reiterbogenschütze",
+  "rebuildrome.unit.archer": "Bogenschütze",
+  "rebuildrome.unit.axeman": "Axtkämpfer",
+  "rebuildrome.unit.cataphract": "Schuppenreiter (Elite)",
+  "rebuildrome.unit.raider": "Plünderer",
+  "rebuildrome.unit.rider": "Reiter",
+  "rebuildrome.unit.ardiaioi": "Ardiäische Garde (Elite)",
+  "rebuildrome.role.horse_archer": "Reiterbogenschützen"
 }

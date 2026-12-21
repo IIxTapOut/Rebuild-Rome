@@ -287,5 +287,18 @@
   "item.rebuildrome.pilum": "Pilum",
   "item.rebuildrome.javelin": "Javelin",
   "item.rebuildrome.pilum.tip": "Hold right click and release to throw. A pilum in a shield makes it useless for a moment.",
-  "entity.rebuildrome.pilum": "Pilum"
+  "entity.rebuildrome.pilum": "Pilum",
+  "rebuildrome.culture.thracian": "Thracians / Dacians",
+  "rebuildrome.culture.scythian": "Scythians",
+  "rebuildrome.culture.illyrian": "Illyrians",
+  "rebuildrome.unit.falxman": "Falx warrior",
+  "rebuildrome.unit.rhomphaiai": "Rhomphaia warrior (elite)",
+  "rebuildrome.unit.horse_archer": "Horse archer",
+  "rebuildrome.unit.archer": "Archer",
+  "rebuildrome.unit.axeman": "Axeman",
+  "rebuildrome.unit.cataphract": "Scale cavalry (elite)",
+  "rebuildrome.unit.raider": "Raider",
+  "rebuildrome.unit.rider": "Rider",
+  "rebuildrome.unit.ardiaioi": "Ardiaean guard (elite)",
+  "rebuildrome.role.horse_archer": "Horse archers"
 }

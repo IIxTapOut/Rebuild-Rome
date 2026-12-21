@@ -100,7 +100,9 @@ public final class SettlementSpawner {
             int size = Integer.MAX_VALUE;
             for (String tag : e.getValue().preferredBiomeTags()) {
                 TagKey<Biome> key = TagKey.create(Registries.BIOME, ResourceLocation.parse(tag));
-                if (biome.is(key)) size = Math.min(size, registry.getTag(key).map(t -> t.size()).orElse(Integer.MAX_VALUE - 1));
+                // our own culture tags (rebuildrome:thracian_lands …) are hand-picked, so they count as most specific
+                if (biome.is(key)) size = Math.min(size, key.location().getNamespace().equals(RebuildRome.MOD_ID) ? 1
+                        : registry.getTag(key).map(t -> t.size()).orElse(Integer.MAX_VALUE - 1));
             }
             if (size == Integer.MAX_VALUE) continue;
             if (size < bestSize) { bestSize = size; best.clear(); }

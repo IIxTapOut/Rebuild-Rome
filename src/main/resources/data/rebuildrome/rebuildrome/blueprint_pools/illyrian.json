@@ -1,0 +1,63 @@
+{
+  "style": "rebuildrome/illyria",
+  "landmarks": [
+    {
+      "path": "chief_tower",
+      "role": "townhall",
+      "weight": 1,
+      "min_tier": 1,
+      "leveled": false
+    }
+  ],
+  "buildings": [
+    {
+      "path": "house",
+      "role": "residential",
+      "weight": 5,
+      "min_tier": 1,
+      "leveled": false
+    },
+    {
+      "path": "house_large",
+      "role": "residential",
+      "weight": 3,
+      "min_tier": 1,
+      "leveled": false
+    },
+    {
+      "path": "fisher",
+      "role": "craft",
+      "weight": 2,
+      "min_tier": 1,
+      "leveled": false
+    },
+    {
+      "path": "watchtower",
+      "role": "military",
+      "weight": 1,
+      "min_tier": 2,
+      "leveled": false
+    },
+    {
+      "path": "shrine",
+      "role": "culture",
+      "weight": 1,
+      "min_tier": 3,
+      "leveled": false
+    }
+  ],
+  "fillers": [],
+  "plaza_center": "cistern",
+  "road_blocks": [
+    "minecraft:cobblestone",
+    "minecraft:dirt_path",
+    "minecraft:gravel",
+    "minecraft:mossy_cobblestone"
+  ],
+  "plaza_blocks": [
+    "minecraft:cobblestone",
+    "minecraft:stone_bricks",
+    "minecraft:mossy_cobblestone",
+    "minecraft:andesite"
+  ]
+}

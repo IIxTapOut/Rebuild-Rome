@@ -136,7 +136,7 @@ public final class RaidService {
                                   SettlementState attacker, BlockPos origin) {
         Optional<CultureDefinition> culture = CultureRegistry.INSTANCE.get(ResourceLocation.fromNamespaceAndPath(RebuildRome.MOD_ID, attacker.culture()));
         if (culture.isEmpty()) { RaidState.get(level).remove(r); return List.of(); }
-        var roles = culture.get().unitRoles().stream().filter(u -> u.minTier() <= Math.max(1, attacker.tier()) && !u.role().equals("cavalry")).toList();
+        var roles = culture.get().unitRoles().stream().filter(u -> u.minTier() <= Math.max(1, attacker.tier()) && !u.mounted()).toList();
         if (roles.isEmpty()) { RaidState.get(level).remove(r); return List.of(); }
         Random rnd = new Random(r.id.getMostSignificantBits());
         int n = RaidRules.partySize(attacker.tier());
@@ -215,7 +215,10 @@ public final class RaidService {
     }
 
     private static boolean barbarian(SettlementState s) {
-        return s.culture().equals("gallic") || s.culture().equals("germanic");
+        return switch (s.culture()) {
+            case "gallic", "germanic", "thracian", "scythian", "illyrian" -> true;
+            default -> false;
+        };
     }
 
     private static double aggression(SettlementState s) {

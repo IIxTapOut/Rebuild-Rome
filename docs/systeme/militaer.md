@@ -49,7 +49,8 @@
   Krieger als Elite, Falx-Infanterie, Reiter), **Skythen** (Steppe/Savanne/Ebene; Reiterbogenschützen als Hauptwaffe,
   schwere Schuppenreiter als Elite, Fußkämpfer), **Illyrer** (Küsten/Inseln; Krieger mit Sica + Rundschild,
   Speerkämpfer, schnelle Plünderer, später Piraten mit Small Ships).
-- **Offen:** die drei Völker, Taktiken (Testudo/Schildwall/Phalanx, steuerbar + KI), Belagerungen.
+- **Drei Völker: erster Stand fertig** (siehe CHANGELOG 21.12. nachts); Gebäude noch auf hohes Niveau bringen.
+- **Offen:** Taktiken (Testudo/Schildwall/Phalanx, steuerbar + KI), Belagerungen.
 
 ---
 
