@@ -56,6 +56,7 @@ public final class ClientAutotest {
     private static final List<BlockPos> galleryAnchors = new ArrayList<>();
     private static final List<int[]> gallerySizes = new ArrayList<>();
     private static int galleryIndex;
+    private static boolean galleryInside;
 
     private static boolean growthScene() {
         return System.getProperty("rebuildrome.autotest.scene", "settlement").equals("growth");
@@ -137,22 +138,30 @@ public final class ClientAutotest {
                         var sp = server.getPlayerList().getPlayers().get(0);
                         BlockPos p0 = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, sp.blockPosition());
                         int y = p0.getY(), x = p0.getX(), z = p0.getZ();
-                        int spacing = 46, length = GALLERY.length * spacing + 10;
+                        // blueprints side by side with 14 blocks between them (big ones get the room they need)
+                        var bps = new ArrayList<io.github.iixtapout.rebuildrome.settlement.build.Blueprint>();
+                        for (String g : GALLERY) {
+                            var bp = io.github.iixtapout.rebuildrome.settlement.build.BlueprintLocator.load(g + ".blueprint");
+                            if (bp.isEmpty()) RebuildRome.LOGGER.error("[Autotest] missing blueprint {}", g);
+                            else bps.add(bp.get());
+                        }
+                        int length = 10, depth = 55;
+                        for (var bp : bps) { length += bp.sizeX() + 14; depth = Math.max(depth, bp.sizeZ() + 20); }
                         // levelled strip: stone below, grass on top, air above
                         for (int dx = -10; dx < length; dx++)
-                            for (int dz = -15; dz < 55; dz++) {
+                            for (int dz = -15; dz < depth; dz++) {
                                 for (int dy = -4; dy < 0; dy++) level.setBlock(new BlockPos(x + dx, y + dy, z + dz), net.minecraft.world.level.block.Blocks.DIRT.defaultBlockState(), 2);
                                 level.setBlock(new BlockPos(x + dx, y, z + dz), net.minecraft.world.level.block.Blocks.GRASS_BLOCK.defaultBlockState(), 2);
                                 for (int dy = 1; dy < 32; dy++) level.setBlock(new BlockPos(x + dx, y + dy, z + dz), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
                             }
-                        for (int i = 0; i < GALLERY.length; i++) {
-                            var bp = io.github.iixtapout.rebuildrome.settlement.build.BlueprintLocator.load(GALLERY[i] + ".blueprint");
-                            if (bp.isEmpty()) { RebuildRome.LOGGER.error("[Autotest] missing blueprint {}", GALLERY[i]); continue; }
-                            BlockPos anchor = new BlockPos(x + i * spacing, y, z);
-                            io.github.iixtapout.rebuildrome.settlement.build.BlueprintPlacer.place(level, bp.get(), anchor,
+                        int cursor = 0;
+                        for (var bp : bps) {
+                            BlockPos anchor = new BlockPos(x + cursor, y, z);
+                            io.github.iixtapout.rebuildrome.settlement.build.BlueprintPlacer.place(level, bp, anchor,
                                     net.minecraft.world.level.block.Rotation.NONE);
                             galleryAnchors.add(anchor);
-                            gallerySizes.add(new int[]{bp.get().sizeX(), bp.get().sizeY(), bp.get().sizeZ()});
+                            gallerySizes.add(new int[]{bp.sizeX(), bp.sizeY(), bp.sizeZ()});
+                            cursor += bp.sizeX() + 14;
                         }
                         RebuildRome.LOGGER.info("[Autotest] gallery placed: {}", galleryAnchors.size());
                     });
@@ -178,14 +187,21 @@ public final class ClientAutotest {
                     // from the south-east, a bit above, looking at the building's centre (entrance side = south)
                     double cx = a.getX() + s[0] / 2.0, cz = a.getZ() + s[2] / 2.0, cy = a.getY() + s[1] / 3.0;
                     double dist = Math.max(s[0], s[2]) * 1.0 + 8;
-                    double camX = cx + dist * 0.5, camZ = cz + dist * 0.87, camY = a.getY() + s[1] * 0.7 + 5;
+                    double side = galleryInside ? -1 : 1;   // second shot of preview composites: from the inside (north-west)
+                    if (GALLERY[galleryIndex].contains("preview")) dist = Math.max(s[0], s[2]) * 0.55 + 8;
+                    double camX = cx + side * dist * 0.5, camZ = cz + side * dist * 0.87, camY = a.getY() + s[1] * 0.7 + 5;
                     float yaw = (float) Math.toDegrees(Math.atan2(-(cx - camX), cz - camZ));
                     float pitch = (float) Math.toDegrees(Math.atan2(camY - cy, Math.hypot(cx - camX, cz - camZ)));
                     command(mc, String.format(java.util.Locale.ROOT, "tp @s %.1f %.1f %.1f %.1f %.1f", camX, camY, camZ, yaw, pitch));
                 }
                 if (ticks > 20) {
-                    String name = "autotest_gallery_" + GALLERY[galleryIndex].substring(GALLERY[galleryIndex].lastIndexOf('/') + 1) + ".png";
-                    if (shotWhenReady(mc, 5, name)) { galleryIndex++; ticks = 0; }
+                    String name = "autotest_gallery_" + GALLERY[galleryIndex].substring(GALLERY[galleryIndex].lastIndexOf('/') + 1)
+                            + (galleryInside ? "_inside" : "") + ".png";
+                    if (shotWhenReady(mc, 5, name)) {
+                        if (GALLERY[galleryIndex].contains("preview") && !galleryInside) galleryInside = true;
+                        else { galleryInside = false; galleryIndex++; }
+                        ticks = 0;
+                    }
                 }
             }
             case MENU -> {

@@ -10,6 +10,7 @@ import os, sys, json, math
 sys.path.insert(0, os.path.dirname(__file__))
 from voxel import Model, stairs, slab
 import details as d
+import walls
 
 M = 1
 PLINTH = "minecraft:stone_bricks"
@@ -622,9 +623,22 @@ def main():
             os.makedirs(os.path.dirname(os.path.join(out, rel)), exist_ok=True)
             m.save(os.path.join(out, rel), rel, (m.sx // 2, 1, m.sz - 1 - M))
             print("wrote", rel, f"{m.sx}x{m.sy}x{m.sz}")
+    for rel, fn in walls.PIECES.items():
+        m, off = fn()
+        trim(m)
+        path = os.path.join(out, rel + ".blueprint")
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        m.save(path, rel + ".blueprint", off)
+        print("wrote", rel + ".blueprint", f"{m.sx}x{m.sy}x{m.sz}")
+    # dev-only composite of the wall set for the client autotest gallery (outside the Roma pack folder)
+    m, off = walls.preview()
+    trim(m)
+    dev = os.path.join(os.path.dirname(out), "dev")
+    os.makedirs(dev, exist_ok=True)
+    m.save(os.path.join(dev, "walls_preview.blueprint"), "walls_preview.blueprint", off)
     with open(os.path.join(out, "pack.json"), "w") as f:
         json.dump({"version": "1", "pack-format": 1, "name": "Roma", "authors": ["Rebuild Rome"],
-                   "desc": "Römische Prachtbauten: Tempel, Forum, Basilika, Thermen, Domus, Insula.",
+                   "desc": "Römische Prachtbauten: Tempel, Forum, Basilika, Thermen, Domus, Insula, Stadtmauer mit Türmen und Tor.",
                    "mods": ["structurize"], "icon": "icon.png"}, f, indent=2)
 
 
