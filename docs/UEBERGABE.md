@@ -1,6 +1,6 @@
 # Übergabe
 
-**Stand:** 2026-12-21 (19:10) · zuletzt bearbeitet von: Claude (Opus 5.5) · Version 0.6.0+
+**Stand:** 2026-12-21 (19:50) · zuletzt bearbeitet von: Claude (Opus 5.5) · Version 0.6.0+
 
 ## Zuletzt erledigt
 - **21.12. nachmittags (Finn: „mach weiter, wie du meinst“):** Nachbesserungen (Ansehen → Stadtstufen, Pilaster an
@@ -12,6 +12,7 @@
   Chronik-Buch, Raeuberlager, Karawane, Roemerstrasse.
 - **21.12. abends:** Römerstraßen (`road/`): KI-Netz + Spieler-Straßen, Planung im Hintergrund (Noise-Router-Schätzhöhen),
   Legen in 32er-Abschnitten mit echten Höhen. Tipp: `-ProadDebug` loggt jeden gelegten Abschnitt.
+  Danach auf Finns Wunsch: Serpentinen, Laternen, Wegweiser (Supplementaries), Baumkronen weg.
 - **M10 Schritte 3–14 (0.6.0):** Alle von Finn gewählten Prachtbauten im Roma-Paket, jeweils im echten Client geprüft
   und nachgebessert: Triumphbogen, Aquädukt (+ Wasserschloss), Brücke (+ Rampe), Markthalle, Villa rustica,
   Limes-Turm, Palisade, Kastell, Theater, Amphitheater, Circus, Pantheon, Leuchtturm, Kaimauer, Hafenspeicher, Kran.

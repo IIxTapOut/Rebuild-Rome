@@ -89,6 +89,9 @@ dependencies {
 
     // --- Kern-Mods zur Laufzeit fuer runClient / runServer / runGameTestServer ---
     compileOnly("info.journeymap:journeymap-api-neoforge:2.0.0-1.21.1-SNAPSHOT") { transitive = false }
+    // Supplementaries way signs on roads (integration/supplementaries only)
+    compileOnly("maven.modrinth:supplementaries:${supplementaries_modrinth_version}") { transitive = false }
+    compileOnly("maven.modrinth:moonlight:${moonlight_modrinth_version}") { transitive = false }
     localRuntime("com.ldtteam:minecolonies:${minecolonies_version}") { transitive = false }
     localRuntime("com.ldtteam:structurize:${structurize_version}") { transitive = false }
     localRuntime("com.ldtteam:blockui:${blockui_version}") { transitive = false }

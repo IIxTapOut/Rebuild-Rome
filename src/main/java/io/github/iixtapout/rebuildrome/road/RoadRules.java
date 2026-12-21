@@ -50,6 +50,17 @@ public final class RoadRules {
      * or an empty list when no route exists within the node budget.
      */
     public static List<int[]> findPath(Terrain t, int x0, int z0, int x1, int z1, int maxNodes) {
+        return findPath(t, x0, z0, x1, z1, maxNodes, STEEPEST);
+    }
+
+    /** Steepest step the route search allows: steeper hillsides are climbed in serpentines (Finn 21.12.). */
+    public static final double STEEPEST = 0.45;
+    /** Moves: 8 neighbours plus the 8 "knight" moves, so the route can follow contour lines closely. */
+    private static final int[][] MOVES = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}, {1, 1}, {1, -1}, {-1, 1}, {-1, -1},
+            {2, 1}, {2, -1}, {-2, 1}, {-2, -1}, {1, 2}, {1, -2}, {-1, 2}, {-1, -2}};
+
+    /** As above with an explicit slope limit (a gentler fallback is tried when nothing is found). */
+    public static List<int[]> findPath(Terrain t, int x0, int z0, int x1, int z1, int maxNodes, double steepest) {
         int si = Math.round(x0 / (float) STEP), sj = Math.round(z0 / (float) STEP);
         int gi = Math.round(x1 / (float) STEP), gj = Math.round(z1 / (float) STEP);
         // search window: box around both ends plus a margin
@@ -68,16 +79,18 @@ public final class RoadRules {
             if (n.i == gi && n.j == gj) return unwind(n, x0, z0, x1, z1);
             expanded++;
             int[] here = sample(t, cache, n.i, n.j);
-            for (int di = -1; di <= 1; di++) {
-                for (int dj = -1; dj <= 1; dj++) {
-                    if (di == 0 && dj == 0) continue;
+            for (int[] mv : MOVES) {
+                {
+                    int di = mv[0], dj = mv[1];
                     int ni = n.i + di, nj = n.j + dj;
                     if (ni < minI || ni > maxI || nj < minJ || nj > maxJ) continue;
                     boolean end = (ni == gi && nj == gj);
                     if (!end && t.blocked(ni * STEP, nj * STEP)) continue;
                     int[] there = sample(t, cache, ni, nj);
                     double len = STEP * Math.sqrt(di * di + dj * dj);
-                    double c = stepCost(here, there, len);
+                    // near the ends (settlement terraces, colony ground) a steeper ramp is fine
+                    boolean nearEnd = Math.abs(n.i - si) + Math.abs(n.j - sj) <= 2 || Math.abs(ni - gi) + Math.abs(nj - gj) <= 2;
+                    double c = stepCost(here, there, len, nearEnd ? Math.max(steepest, 1.6) : steepest);
                     if (Double.isInfinite(c)) continue;
                     double g = n.g + c;
                     long k = key(ni, nj);
@@ -98,11 +111,19 @@ public final class RoadRules {
 
     /** Cost of one grid step; infinite = impassable. Public for tests. */
     public static double stepCost(int[] a, int[] b, double len) {
+        return stepCost(a, b, len, STEEPEST);
+    }
+
+    /**
+     * Gentle slopes cost little, from a grade of 0.2 on the price rises steeply, beyond {@code steepest} the step is
+     * impossible – so a road climbs a steep hillside along it, in serpentines, instead of straight up.
+     */
+    public static double stepCost(int[] a, int[] b, double len, double steepest) {
         boolean wa = a[1] != Integer.MIN_VALUE, wb = b[1] != Integer.MIN_VALUE;
         double ha = wa ? a[1] + BRIDGE_CLEARANCE : a[0], hb = wb ? b[1] + BRIDGE_CLEARANCE : b[0];
         double slope = Math.abs(hb - ha) / len;
-        double c = len * (1 + 3 * slope + (slope > 0.6 ? 25 * (slope - 0.6) : 0));
-        if (slope > 1.6) return Double.POSITIVE_INFINITY;   // cliffs
+        if (slope > steepest) return Double.POSITIVE_INFINITY;
+        double c = len * (1 + 2 * slope + (slope > 0.2 ? 40 * (slope - 0.2) : 0));
         if (wb) {
             int depth = b[1] - b[0];
             c += len * (4 + 0.5 * Math.min(depth, 30));   // bridges are long and expensive
@@ -289,7 +310,7 @@ public final class RoadRules {
     // ------------------------------------------------------------------ cross-section
 
     /** Parts of the cross-section. */
-    public static final int PAVE = 0, CURB = 1, SHOULDER = 2, BANK = 3, PARAPET = 4, MILESTONE = 5;
+    public static final int PAVE = 0, CURB = 1, SHOULDER = 2, BANK = 3, PARAPET = 4, MILESTONE = 5, LANTERN = 6, SIGN = 7;
 
     /**
      * Cells of the finished road: for each block column the nearest road point decides the part (by lateral

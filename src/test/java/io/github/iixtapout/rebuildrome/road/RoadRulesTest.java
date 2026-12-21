@@ -28,6 +28,26 @@ class RoadRulesTest {
     }
 
     @Test
+    void steepHillsideIsClimbedInSerpentines() {
+        // a long hillside: 0.8 blocks up per block between z=40 and z=140
+        RoadRules.Terrain hill = new RoadRules.Terrain() {
+            @Override public int ground(int x, int z) { return 64 + (int) Math.round(0.8 * Math.max(0, Math.min(100, z - 40))); }
+            @Override public int water(int x, int z) { return Integer.MIN_VALUE; }
+        };
+        List<int[]> path = RoadRules.findPath(hill, 0, 0, 0, 176, 60000);
+        assertFalse(path.isEmpty(), "no route up the hill");
+        double len = 0;
+        for (int k = 1; k < path.size(); k++) {
+            int[] a = path.get(k - 1), b = path.get(k);
+            double d = Math.hypot(b[0] - a[0], b[1] - a[1]);
+            len += d;
+            if (k > 1 && k < path.size() - 1)
+                assertTrue(Math.abs(hill.ground(b[0], b[1]) - hill.ground(a[0], a[1])) / d <= RoadRules.STEEPEST + 1e-9, "too steep at " + k);
+        }
+        assertTrue(len > 176 * 1.6, "should wind up the slope, length " + len);
+    }
+
+    @Test
     void profileRespectsGradeAndBuildsBridge() {
         List<double[]> line = RoadRules.resample(List.of(new double[]{150, 50}, new double[]{280, 50}), 1);
         int[][] prof = RoadRules.profile(WORLD, line);

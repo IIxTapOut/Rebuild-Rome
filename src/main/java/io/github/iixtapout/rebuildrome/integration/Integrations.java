@@ -16,6 +16,7 @@ public final class Integrations {
     private static ColonyAccess colonies = ColonyAccess.NONE;
     private static FactionAccess factions = FactionAccess.NONE;
     private static io.github.iixtapout.rebuildrome.api.UnitAccess units = io.github.iixtapout.rebuildrome.api.UnitAccess.NONE;
+    private static io.github.iixtapout.rebuildrome.api.SignAccess signs = io.github.iixtapout.rebuildrome.api.SignAccess.NONE;
 
     private Integrations() {}
 
@@ -30,6 +31,10 @@ public final class Integrations {
             units = (io.github.iixtapout.rebuildrome.api.UnitAccess) factions;
             RebuildRome.LOGGER.info("Recruits integration active");
         }
+        if (ModList.get().isLoaded("supplementaries")) {
+            signs = io.github.iixtapout.rebuildrome.integration.supplementaries.SupplementariesSigns.create();
+            RebuildRome.LOGGER.info("Supplementaries integration active (way signs)");
+        }
     }
 
     /** Player city: blend the terrain around every finished/upgraded building (docs/systeme/terrain.md). */
@@ -43,4 +48,5 @@ public final class Integrations {
     public static ColonyAccess colonies() { return colonies; }
     public static FactionAccess factions() { return factions; }
     public static io.github.iixtapout.rebuildrome.api.UnitAccess units() { return units; }
+    public static io.github.iixtapout.rebuildrome.api.SignAccess signs() { return signs; }
 }

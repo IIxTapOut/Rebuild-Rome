@@ -169,6 +169,10 @@ public final class RoadService {
     /** The route only: heights and the cross-section are worked out with the real terrain when a stretch is laid. */
     private static Result plan(RoadRules.Terrain t, String a, String b, RoadStyle style, boolean player, int[] ea, int[] eb) {
         List<int[]> path = RoadRules.findPath(t, ea[0], ea[1], eb[0], eb[1], 60000);
+        if (path.isEmpty()) {
+            RebuildRome.LOGGER.info("Road {} – {}: no gentle route, allowing steep ramps", a, b);
+            path = RoadRules.findPath(t, ea[0], ea[1], eb[0], eb[1], 60000, 1.6);   // only cliffs around: steep ramps
+        }
         if (path.isEmpty()) return new Result(a, b, style.id(), player, null, null, "no route");
         List<double[]> line = RoadRules.resample(RoadRules.smooth(path, 3), 1.0);
         int run = 0, longest = 0;
@@ -180,7 +184,7 @@ public final class RoadService {
         if (longest > RoadRules.MAX_BRIDGE) return new Result(a, b, style.id(), player, null, null, "water too wide");
         int n = line.size();
         int[] px = new int[n], pz = new int[n];
-        for (int k = 0; k < n; k++) { px[k] = (int) Math.floor(line.get(k)[0]); pz[k] = (int) Math.floor(line.get(k)[1]); }
+        for (int k = 0; k < n; k++) { px[k] = (int) Math.round((line.get(k)[0] + 0.5) * 8); pz[k] = (int) Math.round((line.get(k)[1] + 0.5) * 8); }
         return new Result(a, b, style.id(), player, px, pz, null);
     }
 
@@ -237,7 +241,7 @@ public final class RoadService {
         List<double[]> pts = new ArrayList<>();
         int[] preset = new int[w1 - w0];
         for (int k = w0; k < w1; k++) {
-            pts.add(new double[]{road.px[k] + 0.5, road.pz[k] + 0.5});
+            pts.add(new double[]{road.x(k), road.z(k)});
             preset[k - w0] = road.ph[k];
         }
         int[][] prof = RoadRules.profile(t, pts, preset, w0 == 0, w1 == n);
@@ -256,23 +260,47 @@ public final class RoadService {
             c[4] = k;
             cells.add(c);
         }
-        // milestones beside the road, alternating sides
+        // furniture beside the road: milestones, lanterns, signposts
+        List<int[]> signs = new ArrayList<>();
         for (int k = k0; k < k1; k++) {
-            if (k % style.milestoneEvery() != style.milestoneEvery() / 2 || k > n - 20 || prof[1][k - w0] == 1) continue;
-            int side = (k / style.milestoneEvery()) % 2 == 0 ? 1 : -1;
+            if (prof[1][k - w0] == 1) continue;   // not on bridges (their lanterns sit on the parapet)
+            int me = style.milestoneEvery(), le = RoadStyle.LANTERN_EVERY;
+            int part = -1, side = 1;
+            if (k == 8 || k == n - 9 || (k % 500 == 250 && k < n - 100)) { part = RoadRules.SIGN; side = 1; }
+            else if (k % me == me / 2 && k < n - 20) { part = RoadRules.MILESTONE; side = (k / me) % 2 == 0 ? 1 : -1; }
+            else if (k % le == le / 2 && k > 10 && k < n - 10) { part = RoadRules.LANTERN; side = (k / le) % 2 == 0 ? 1 : -1; }
+            if (part < 0) continue;
             double[] p0 = pts.get(Math.max(0, k - w0 - 2)), p1 = pts.get(Math.min(pts.size() - 1, k - w0 + 2));
             double dx = p1[0] - p0[0], dz = p1[1] - p0[1], len = Math.hypot(dx, dz);
             if (len == 0) continue;
-            int mx = (int) Math.floor(road.px[k] + 0.5 - dz / len * (style.shoulder() + 1) * side);
-            int mz = (int) Math.floor(road.pz[k] + 0.5 + dx / len * (style.shoulder() + 1) * side);
+            double off = style.shoulder() + (part == RoadRules.SIGN ? 1.5 : 1);
+            int mx = (int) Math.floor(road.x(k) - dz / len * off * side);
+            int mz = (int) Math.floor(road.z(k) + dx / len * off * side);
             cells.removeIf(c -> c[0] == mx && c[1] == mz);
-            cells.add(new int[]{mx, mz, t.ground(mx, mz) * 2, RoadRules.MILESTONE, k, 0});
+            int[] cell = {mx, mz, t.ground(mx, mz) * 2, part, k, 0};
+            if (part == RoadRules.SIGN) signs.add(cell); else cells.add(cell);
         }
         int edits = 0;
         long salt = road.id.getLeastSignificantBits();
         for (int[] c : cells) edits += RoadBuilder.build(level, style, salt, c);
+        for (int[] c : signs) edits += signpost(level, road, c);
         road.built.set(seg);
         return edits + 1;
+    }
+
+    /** A signpost beside point k: one arm along the road to the far end, one back to where it came from. */
+    private static int signpost(ServerLevel level, RoadState.Road road, int[] c) {
+        int n = road.points(), k = c[4];
+        BlockPos at = RoadBuilder.signFoot(level, c[0], c[1], Math.floorDiv(c[2], 2));
+        if (at == null) return 0;
+        int ahead = Math.min(n - 1, k + 12), back = Math.max(0, k - 12);
+        String toB = name(level, road.b) + (n - 1 - k > 40 ? " " + (n - 1 - k) + " m" : "");
+        String toA = name(level, road.a) + (k > 40 ? " " + k + " m" : "");
+        var up = new io.github.iixtapout.rebuildrome.api.SignAccess.Arm(toB, new BlockPos(road.px[ahead], at.getY(), road.pz[ahead]));
+        var down = new io.github.iixtapout.rebuildrome.api.SignAccess.Arm(toA, new BlockPos(road.px[back], at.getY(), road.pz[back]));
+        if (!Integrations.signs().placeWaySign(level, at, net.minecraft.world.level.block.Blocks.SPRUCE_FENCE.defaultBlockState(), up, down))
+            level.setBlock(at, net.minecraft.world.level.block.Blocks.LANTERN.defaultBlockState(), net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
+        return 3;
     }
 
     /** Real terrain of loaded chunks (laying happens on the server thread). */
@@ -530,10 +558,10 @@ public final class RoadService {
             boolean forward = r.a.equals(from);
             for (int k = 0; k < r.points(); k += 4) {
                 int q = forward ? k : r.points() - 1 - k;
-                pts.add(new double[]{r.px[q] + 0.5, r.pz[q] + 0.5});
+                pts.add(new double[]{r.x(q), r.z(q)});
             }
             int last = forward ? r.points() - 1 : 0;
-            pts.add(new double[]{r.px[last] + 0.5, r.pz[last] + 0.5});
+            pts.add(new double[]{r.x(last), r.z(last)});
             return pts;
         });
     }

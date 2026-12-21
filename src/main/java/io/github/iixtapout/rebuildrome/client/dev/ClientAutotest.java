@@ -42,7 +42,7 @@ public final class ClientAutotest {
     /** {dx, dz, height above the higher of terrain/centre, look-at height offset} – yaw/pitch are computed to face the centre. */
     private static final List<int[]> VIEWS = new ArrayList<>();
 
-    private enum State { WAIT_TITLE, LOADING, FOUNDING, BUILDING, VIEW_MOVE, VIEW_WAIT, MENU, GROWING, GALLERY, GALLERY_SHOT, MAP, CHRONICLE, BANDITS, BANDITS_CLOSE, CARAVAN, ROAD, ROAD2, ROAD3, DONE }
+    private enum State { WAIT_TITLE, LOADING, FOUNDING, BUILDING, VIEW_MOVE, VIEW_WAIT, MENU, GROWING, GALLERY, GALLERY_SHOT, MAP, CHRONICLE, BANDITS, BANDITS_CLOSE, CARAVAN, ROAD, ROAD2, ROAD_SIGN, ROAD_NIGHT, ROAD3, DONE }
 
     /** -Pscene=gallery: blueprints placed side by side on a levelled strip, one screenshot each. */
     private static final String[] DEFAULT_GALLERY = {
@@ -330,7 +330,7 @@ public final class ClientAutotest {
                 if (System.getProperty("rebuildrome.autotest.scene", "").equals("chronicle") && viewIndex >= 1) { state = State.CHRONICLE; ticks = 0; return; }
                 if (System.getProperty("rebuildrome.autotest.scene", "").equals("bandits") && viewIndex >= 1) { state = State.BANDITS; ticks = 0; return; }
                 if (System.getProperty("rebuildrome.autotest.scene", "").equals("caravan") && viewIndex >= 1) { state = State.CARAVAN; ticks = 0; return; }
-                if (System.getProperty("rebuildrome.autotest.scene", "").equals("road") && viewIndex >= 1) { state = State.ROAD; ticks = 0; return; }
+                if (System.getProperty("rebuildrome.autotest.scene", "").startsWith("road") && viewIndex >= 1) { state = State.ROAD; ticks = 0; return; }
                 if (viewIndex >= VIEWS.size()) { finish(mc); return; }
                 int[] v = VIEWS.get(viewIndex);
                 ServerLevel lvl = server.overworld();
@@ -435,8 +435,41 @@ public final class ClientAutotest {
                         var st = io.github.iixtapout.rebuildrome.settlement.sim.SettlementManager.get(lvl).nearest(center, 60).orElse(null);
                         if (st == null) return null;
                         var from = io.github.iixtapout.rebuildrome.road.RoadService.node(lvl, io.github.iixtapout.rebuildrome.road.RoadState.settlementNode(st.id())).orElseThrow();
+                        // the highest ground 150–230 blocks away: a road up a hill (serpentines)
                         BlockPos target = center.offset(190, 0, 70);
-                        lvl.getChunkSource().getChunk(target.getX() >> 4, target.getZ() >> 4, true);
+                        int best = Integer.MIN_VALUE;
+                        for (int a = 0; a < 48; a++)
+                            for (int rr = 150; rr <= 230; rr += 40) {
+                                int x = center.getX() + (int) (Math.cos(a * Math.PI / 24) * rr), z = center.getZ() + (int) (Math.sin(a * Math.PI / 24) * rr);
+                                lvl.getChunkSource().getChunk(x >> 4, z >> 4, true);
+                                int g = io.github.iixtapout.rebuildrome.road.RoadService.realColumn(lvl, x, z)[0];
+                                if (io.github.iixtapout.rebuildrome.road.RoadService.realColumn(lvl, x, z)[1] == Integer.MIN_VALUE && g > best) { best = g; target = new BlockPos(x, g, z); }
+                            }
+                        if (System.getProperty("rebuildrome.autotest.scene", "").equals("road_hill")) {
+                            // an artificial steep mountain (slope ~0.9): the road has to wind up in serpentines
+                            BlockPos peak = center.offset(170, 0, 20);
+                            int base = io.github.iixtapout.rebuildrome.road.RoadService.realColumn(lvl, peak.getX(), peak.getZ())[0];
+                            for (int dx = -75; dx <= 75; dx++)
+                                for (int dz = -75; dz <= 75; dz++) {
+                                    double d = Math.hypot(dx, dz);
+                                    if (d > 72) continue;
+                                    int top = base + (int) Math.round((72 - d) * 0.9);
+                                    int x = peak.getX() + dx, z = peak.getZ() + dz;
+                                    lvl.getChunkSource().getChunk(x >> 4, z >> 4, true);
+                                    for (int y = top; y > base - 4; y--) {
+                                        var bp = new BlockPos(x, y, z);
+                                        lvl.setBlock(bp, (y == top ? net.minecraft.world.level.block.Blocks.GRASS_BLOCK
+                                                : y > top - 3 ? net.minecraft.world.level.block.Blocks.DIRT : net.minecraft.world.level.block.Blocks.STONE).defaultBlockState(), 2);
+                                    }
+                                    for (int y = top + 1; y < top + 30; y++) lvl.setBlock(new BlockPos(x, y, z), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+                                }
+                            target = peak.atY(base + 60);
+                            best = base + 60;
+                        }
+                        RebuildRome.LOGGER.info("[Autotest] road target {} ({} above the settlement)", target, best - center.getY());
+                        for (int cx = Math.min(center.getX(), target.getX()) - 48 >> 4; cx <= Math.max(center.getX(), target.getX()) + 48 >> 4; cx++)
+                            for (int cz = Math.min(center.getZ(), target.getZ()) - 48 >> 4; cz <= Math.max(center.getZ(), target.getZ()) + 48 >> 4; cz++)
+                                lvl.getChunkSource().getChunk(cx, cz, true);
                         var to = io.github.iixtapout.rebuildrome.road.RoadService.pointNode(target, "roman");
                         var road = io.github.iixtapout.rebuildrome.road.RoadService.planNow(lvl, from, to, true).orElse(null);
                         if (road == null) return null;
@@ -444,7 +477,7 @@ public final class ClientAutotest {
                         io.github.iixtapout.rebuildrome.road.RoadService.schedule(lvl, from,
                                 io.github.iixtapout.rebuildrome.road.RoadService.pointNode(center.offset(-600, 0, 450), "greek"), false);
                         RebuildRome.LOGGER.info("[Autotest] road {} points", road.points());
-                        int k = road.points() / 3;
+                        int k = road.points() * 2 / 3;
                         return new int[]{road.px[k], lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, road.px[k], road.pz[k]), road.pz[k], road.px[k + 30], road.pz[k + 30]};
                     }).join();
                     if (roadView == null) { RebuildRome.LOGGER.warn("[Autotest] no road"); finish(mc); return; }
@@ -465,7 +498,37 @@ public final class ClientAutotest {
             case ROAD2 -> {
                 if (ticks == 1) command(mc, String.format(java.util.Locale.ROOT, "tp @s %d %d %d facing %d %d %d",
                         roadView[0] - 30, roadView[1] + 45, roadView[2] - 30, roadView[0] + 10, roadView[1], roadView[2] + 10));
-                if (ticks > 40 && shotWhenReady(mc, 6, "autotest_road_top.png")) { state = State.ROAD3; ticks = 0; }
+                if (ticks > 40 && shotWhenReady(mc, 6, "autotest_road_top.png")) { state = State.ROAD_SIGN; ticks = 0; }
+            }
+            case ROAD_SIGN -> {
+                if (ticks == 1) {
+                    int[] sp = server.submit(() -> {
+                        var lvl = server.overworld();
+                        var r = io.github.iixtapout.rebuildrome.road.RoadState.get(lvl).roads().get(0);
+                        var id = net.minecraft.resources.ResourceLocation.parse("supplementaries:way_sign");
+                        for (int k : new int[]{8, r.points() - 9})
+                            for (BlockPos q : BlockPos.betweenClosed(r.px[k] - 7, 40, r.pz[k] - 7, r.px[k] + 7, 140, r.pz[k] + 7))
+                                if (net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(lvl.getBlockState(q).getBlock()).equals(id))
+                                    return new int[]{q.getX(), q.getY(), q.getZ(), r.px[k], r.pz[k]};
+                        return null;
+                    }).join();
+                    RebuildRome.LOGGER.info("[Autotest] signpost {}", sp == null ? "missing" : sp[0] + " " + sp[1] + " " + sp[2]);
+                    if (sp == null) { state = State.ROAD_NIGHT; ticks = 0; return; }
+                    double dx = sp[0] - sp[3], dz = sp[2] - sp[4], len = Math.max(1, Math.hypot(dx, dz));
+                    command(mc, String.format(java.util.Locale.ROOT, "tp @s %.1f %d %.1f facing %d %d %d",
+                            sp[0] + 0.5 - dx / len * 5, sp[1] + 1, sp[2] + 0.5 - dz / len * 5, sp[0], sp[1], sp[2]));
+                }
+                if (ticks > 40 && shotWhenReady(mc, 4, "autotest_road_sign.png")) { state = State.ROAD_NIGHT; ticks = 0; }
+            }
+            case ROAD_NIGHT -> {
+                if (ticks == 1) {
+                    command(mc, "time set 18000");
+                    double dx = roadView[3] - roadView[0], dz = roadView[4] - roadView[2], len = Math.max(1, Math.hypot(dx, dz));
+                    command(mc, String.format(java.util.Locale.ROOT, "tp @s %.1f %d %.1f facing %d %d %d",
+                            roadView[0] - dx / len * 14 - dz / len * 7, roadView[1] + 9, roadView[2] - dz / len * 14 + dx / len * 7,
+                            roadView[3], roadView[1], roadView[4]));
+                }
+                if (ticks > 60 && shotWhenReady(mc, 6, "autotest_road_night.png")) { command(mc, "time set 6000"); finish(mc); }
             }
             case ROAD3 -> {   // wait for the background planner (long road) before quitting
                 var far = server.submit(() -> {

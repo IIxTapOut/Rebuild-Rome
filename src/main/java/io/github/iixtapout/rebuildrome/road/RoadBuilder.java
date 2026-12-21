@@ -38,7 +38,9 @@ public final class RoadBuilder {
         return switch (part) {
             case RoadRules.BANK -> bank(level, x, z, y);
             case RoadRules.MILESTONE -> milestone(level, style, x, z, y);
+            case RoadRules.LANTERN -> lantern(level, style, x, z, y);
             case RoadRules.PARAPET -> parapet(level, style, x, y, z, k);
+            case RoadRules.SIGN -> 0;   // signposts are placed by RoadService (they need the destinations)
             default -> bridge ? deck(level, style, part, x, y, z, k, r) : surface(level, style, part, x, y, z, slab, r);
         };
     }
@@ -72,6 +74,7 @@ public final class RoadBuilder {
             }
         }
         edits += clearAbove(level, x, clearFrom, z, y + CUT_ABOVE);
+        edits += clearCanopy(level, x, y + 2, z);
         if (top == Blocks.DIRT_PATH || top == Blocks.GRASS_BLOCK) {
             p.setY(y + 1);
             if (!level.getBlockState(p).isAir() && clearFrom == y + 1) level.setBlock(p, Blocks.AIR.defaultBlockState(), FLAGS);
@@ -101,6 +104,7 @@ public final class RoadBuilder {
         edits++;
         edits += understructure(level, style, x, y, z, k);
         edits += clearAbove(level, x, y + 1, z, y + CLEAR_ABOVE);
+        edits += clearCanopy(level, x, y + 2, z);
         return edits;
     }
 
@@ -112,6 +116,10 @@ public final class RoadBuilder {
         if (natural(level.getBlockState(p))) {
             BlockState wall = style.parapet().defaultBlockState();
             level.setBlock(p, wall, FLAGS);
+        }
+        if (Math.floorMod(k, RoadStyle.LANTERN_EVERY) == 0) {   // lanterns on the bridge parapet
+            p.setY(y + 2);
+            if (level.getBlockState(p).isAir()) level.setBlock(p, Blocks.LANTERN.defaultBlockState(), FLAGS);
         }
         int edits = 2 + understructure(level, style, x, y, z, k);
         edits += clearAbove(level, x, y + 2, z, y + CLEAR_ABOVE);
@@ -138,6 +146,50 @@ public final class RoadBuilder {
         level.setBlock(base.above(), top, FLAGS);
         clearAbove(level, x, y + 3, z, y + 4);
         return edits + 2;
+    }
+
+    private static int lantern(ServerLevel level, RoadStyle style, int x, int z, int y) {
+        BlockPos base = new BlockPos(x, y + 1, z);
+        for (int dy = 0; dy < 3; dy++) if (!natural(level.getBlockState(base.above(dy)))) return 0;
+        int edits = fillBelow(level, x, y + 1, z, style.filler());
+        level.setBlock(base, Block.updateFromNeighbourShapes(style.lanternPost().defaultBlockState(), level, base), FLAGS);
+        level.setBlock(base.above(), Block.updateFromNeighbourShapes(style.lanternPost().defaultBlockState(), level, base.above()), FLAGS);
+        level.setBlock(base.above(2), Blocks.LANTERN.defaultBlockState(), FLAGS);
+        clearAbove(level, x, y + 4, z, y + 5);
+        return edits + 3;
+    }
+
+    /** Signpost foot: a fence (the sign itself sits on top, placed by RoadService). Returns the sign position or null. */
+    public static BlockPos signFoot(ServerLevel level, int x, int z, int y) {
+        BlockPos base = new BlockPos(x, y + 1, z);
+        for (int dy = 0; dy < 3; dy++) if (!natural(level.getBlockState(base.above(dy)))) return null;
+        fillBelow(level, x, y + 1, z, Blocks.DIRT);
+        level.setBlock(base, Blocks.SPRUCE_FENCE.defaultBlockState(), FLAGS);
+        clearAbove(level, x, y + 2, z, y + 4);
+        return base.above();
+    }
+
+    /**
+     * Opens the sky above a road column: leaves, vines and branches up to 24 blocks overhead (jungle canopies too).
+     * Trunks standing beside the road are kept; only the parts reaching over it go.
+     */
+    private static int clearCanopy(ServerLevel level, int x, int from, int z) {
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos(x, from, z);
+        int edits = 0;
+        for (int yy = from; yy <= from + 24; yy++) {
+            p.setY(yy);
+            BlockState s = level.getBlockState(p);
+            if (s.isAir()) continue;
+            boolean leaf = s.is(BlockTags.LEAVES) && !(s.hasProperty(BlockStateProperties.PERSISTENT) && s.getValue(BlockStateProperties.PERSISTENT));
+            boolean hanging = s.is(Blocks.VINE) || s.is(Blocks.COCOA) || s.is(BlockTags.CAVE_VINES) || s.is(Blocks.BEE_NEST)
+                    || s.is(Blocks.MANGROVE_PROPAGULE) || s.is(Blocks.SPORE_BLOSSOM);
+            boolean branch = s.is(BlockTags.LOGS) && yy > from + 3;
+            if (leaf || hanging || branch) {
+                level.setBlock(p, Blocks.AIR.defaultBlockState(), FLAGS);
+                edits++;
+            } else if (!natural(s) || solidTerrain(s)) break;   // a roof, an overhang of rock: stop
+        }
+        return edits;
     }
 
     // ------------------------------------------------------------------ helpers

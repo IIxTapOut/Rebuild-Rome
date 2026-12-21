@@ -18,10 +18,13 @@ Spieler – deshalb ein eigenes Netz.
 - Gemieden: andere Siedlungen (+8), Kolonien (r 48), Räuberlager (r 30).
 
 ## Planung (Hintergrund-Thread)
-1. A* auf einem 16er-Raster mit **Schätzhöhen** aus der Noise-Router-Dichte (`initialDensityWithoutJaggedness`,
+1. A* auf einem 16er-Raster (8 Nachbarn + 8 „Springer“-Züge, damit die Route Höhenlinien folgen kann) mit **Schätzhöhen** aus der Noise-Router-Dichte (`initialDensityWithoutJaggedness`,
    ~3 ms je Probe statt ~10 ms für eine ganze Noise-Säule mit Tectonic). Kosten: Länge, Steigung, Wasser (Brücken teuer),
-   Klippen gesperrt; leicht gierige Heuristik (×1,4). Etwa 4 s für 650 Blöcke.
-2. Chaikin-Glättung, alle 1 Block abgetastet → Mittellinie `px/pz`. Wasser > 56 Blöcke am Stück → keine Straße.
+   leicht gierige Heuristik (×1,4). Etwa 4–5 s für 650 Blöcke.
+   **Serpentinen (Finn 21.12.):** ab 0,2 Steigung wird es schnell teuer, über 0,45 ist ein Schritt verboten
+   (nur je 2 Rasterpunkte an den Enden dürfen steiler sein, wegen Siedlungsterrassen). Steile Hänge werden so schräg
+   bzw. in Kehren erklommen. Findet sich gar kein Weg, wird mit Grenze 1,6 nachgeplant (Log-Meldung).
+2. Chaikin-Glättung, alle 1 Block abgetastet → Mittellinie in Achtelblöcken (`fx/fz`, glatte Diagonalen). Wasser > 56 Blöcke am Stück → keine Straße.
 
 ## Legen (Server-Thread, nur geladene Chunks)
 Die Straße wird in **Abschnitten zu 32 Punkten** gelegt, sobald der Abschnitt ±64 Punkte samt 12 Blöcken Seitenraum
@@ -29,15 +32,21 @@ geladen ist – mit den **echten Höhen** der Welt (auch vom Spieler veränderte
 Brücken (Deck 3 über Wasser, 2 Punkte Widerlager) und schon gelegte Nachbarn sind fest, Steigung ≤ 0,4
 (halbe Stufen als Platten). Querschnitt römisch: Pflaster ±1,5, Randstein bis 2,5, Bankett bis 3,5, außerhalb
 Böschungen (Damm/Einschnitt, je Block 1 Höhe, max. 6). Meilenstein alle 250 Blöcke, Seiten wechselnd.
+**Laternen** alle 16 Blöcke, Seiten wechselnd (Pfosten aus 2 Mauerblöcken bzw. Zaun + Laterne), auf Brücken auf der
+Brüstung. **Wegweiser** (Supplementaries `way_sign` auf Fichtenzaun, `integration/supplementaries/`) 8 Blöcke nach
+jedem Ende und alle 500 Blöcke: ein Arm zeigt die Straße entlang zum Ziel („Thasos 640 m“), einer zurück.
+Ohne Supplementaries steht dort eine Laterne. **Baumkronen** über der Straße (Blätter, Ranken, Äste bis 24 Blöcke
+hoch, auch Dschungel) werden entfernt; Stämme neben der Straße bleiben.
 Es werden nur **natürliche** Blöcke verändert (Gelände, Pflanzen, ganze Bäume, Wasser) – Gebäude, andere Straßen und
 Spielerbauten bleiben unberührt.
 
 ## Weitere Verknüpfungen
 - **Karawanen** fahren auf fertigen Straßen (Weg entlang der Mittellinie, ⅓ schneller).
 - **Via Romana** erkennt die Pflasterblöcke als Weg (Namen enthalten polished/basalt/cobble/_slab).
-- Befehle: `/rebuildrome roads list|here|finish`. Autotest-Szene `road`, GameTest
+- Befehle: `/rebuildrome roads list|here|finish`. Autotest-Szenen `road` (Straße zum höchsten Punkt in der Nähe,
+  Wegweiser, Nachtbild) und `road_hill` (künstlicher steiler Berg → Serpentinen), GameTest
   `roman_road_crosses_hill_pond_and_wood`.
 
 ## Offen
-Spieler gibt Straßen selbst in Auftrag (Denare), Wegweiser an Kreuzungen, Straßenbauer als sichtbare NPCs,
-Baumkronen über der Straße großzügiger lichten.
+Spieler gibt Straßen selbst in Auftrag (Denare), Wegweiser an Kreuzungen mitten auf der Strecke, Straßenbauer als
+sichtbare NPCs, Einschnitt-Böschungen oben begrünen.

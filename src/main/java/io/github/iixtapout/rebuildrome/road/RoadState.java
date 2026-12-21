@@ -30,7 +30,9 @@ public final class RoadState extends SavedData {
         public final String a, b, style;
         /** Built by/for the player: laid over time ({@link #progress}); AI roads exist from the start. */
         public final boolean player;
-        /** Centre line, one point per block. */
+        /** Centre line, one point per block, in eighths of a block (smooth curves and diagonals). */
+        public final int[] fx, fz;
+        /** The block each point lies in (derived from {@link #fx}/{@link #fz}). */
         public final int[] px, pz;
         /** Surface height in half blocks per point once its stretch is laid ({@link Integer#MIN_VALUE} before). */
         public final int[] ph;
@@ -40,14 +42,19 @@ public final class RoadState extends SavedData {
         public boolean announced;
         public long planned;
 
-        public Road(UUID id, String a, String b, String style, boolean player, int[] px, int[] pz, int[] ph,
+        public Road(UUID id, String a, String b, String style, boolean player, int[] fx, int[] fz, int[] ph,
                     BitSet built, int progress, boolean announced, long planned) {
             this.id = id; this.a = a; this.b = b; this.style = style; this.player = player;
-            this.px = px; this.pz = pz; this.ph = ph; this.built = built;
+            this.fx = fx; this.fz = fz; this.ph = ph; this.built = built;
+            this.px = new int[fx.length];
+            this.pz = new int[fz.length];
+            for (int k = 0; k < fx.length; k++) { px[k] = Math.floorDiv(fx[k], 8); pz[k] = Math.floorDiv(fz[k], 8); }
             this.progress = progress; this.announced = announced; this.planned = planned;
         }
 
         public int points() { return px.length; }
+        public double x(int k) { return fx[k] / 8.0; }
+        public double z(int k) { return fz[k] / 8.0; }
         public int segments() { return (px.length + SEG - 1) / SEG; }
         /** Debug: pretend the builders started long ago. */
         public void finishNow(long now) { planned = now - (long) points() * 24000 / RoadRules.BUILD_PER_DAY - 24000; }
@@ -90,8 +97,8 @@ public final class RoadState extends SavedData {
             t.putString("b", r.b);
             t.putString("style", r.style);
             t.putBoolean("player", r.player);
-            t.putIntArray("px", r.px);
-            t.putIntArray("pz", r.pz);
+            t.putIntArray("fx", r.fx);
+            t.putIntArray("fz", r.fz);
             t.putIntArray("ph", r.ph);
             t.putLongArray("built", r.built.toLongArray());
             t.putInt("progress", r.progress);
@@ -109,12 +116,20 @@ public final class RoadState extends SavedData {
         return tag;
     }
 
+    /** Fine centre line; saves from before 21.12. evening stored whole blocks. */
+    private static int[] fine(CompoundTag t, String key, String old) {
+        if (t.contains(key)) return t.getIntArray(key);
+        int[] a = t.getIntArray(old).clone();
+        for (int k = 0; k < a.length; k++) a[k] = a[k] * 8 + 4;
+        return a;
+    }
+
     private static RoadState load(CompoundTag tag, HolderLookup.Provider registries) {
         RoadState s = new RoadState();
         for (Tag e : tag.getList("roads", Tag.TAG_COMPOUND)) {
             CompoundTag t = (CompoundTag) e;
             s.roads.add(new Road(t.getUUID("id"), t.getString("a"), t.getString("b"), t.getString("style"), t.getBoolean("player"),
-                    t.getIntArray("px"), t.getIntArray("pz"), t.getIntArray("ph"),
+                    fine(t, "fx", "px"), fine(t, "fz", "pz"), t.getIntArray("ph"),
                     BitSet.valueOf(t.getLongArray("built")), t.getInt("progress"), t.getBoolean("announced"), t.getLong("planned")));
         }
         for (Tag e : tag.getList("linked", Tag.TAG_STRING)) s.linked.add(e.getAsString());
