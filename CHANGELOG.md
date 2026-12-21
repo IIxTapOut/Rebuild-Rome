@@ -2,6 +2,10 @@
 
 Neueste Einträge oben. Format: `## JJJJ-MM-TT – Kurztitel` + Stichpunkte.
 
+## 2026-12-21 – Triumphbogen
+- Roma-Paket: `monuments/arcus` nach dem Konstantinsbogen (drei Bögen, acht Säulen auf Sockeln, Porphyr-Rundbilder,
+  Attika mit vergoldetem SPQR, bronzene Quadriga). Generator `tools/roma/monuments.py`.
+
 ## 2026-12-21 – Römisches Mauerset
 - Roma-Paket: `walls/murus`, `murus_scalae`, `turris`, `turris_angularis`, `porta` (halbrunde Tortürme nach der Porta
   Appia). Gemeinsame Mauerachse, Supplementaries-Deko. GameTest prüft alle fünf.

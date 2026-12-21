@@ -11,6 +11,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from voxel import Model, stairs, slab
 import details as d
 import walls
+import monuments
 
 M = 1
 PLINTH = "minecraft:stone_bricks"
@@ -623,7 +624,7 @@ def main():
             os.makedirs(os.path.dirname(os.path.join(out, rel)), exist_ok=True)
             m.save(os.path.join(out, rel), rel, (m.sx // 2, 1, m.sz - 1 - M))
             print("wrote", rel, f"{m.sx}x{m.sy}x{m.sz}")
-    for rel, fn in walls.PIECES.items():
+    for rel, fn in {**walls.PIECES, **monuments.PIECES}.items():
         m, off = fn()
         trim(m)
         path = os.path.join(out, rel + ".blueprint")
