@@ -1,0 +1,44 @@
+{
+	"shields": {
+		"republicScutum": {
+			"baseDurability": 700,
+			"materialFactor": 0.8999999761581421,
+			"weight": 6.0,
+			"maxBlockDamage": 15.0,
+			"repairable": false,
+			"enabled": true
+		},
+		"imperialScutum": {
+			"baseDurability": 720,
+			"materialFactor": 0.8999999761581421,
+			"weight": 6.0,
+			"maxBlockDamage": 15.5,
+			"repairable": false,
+			"enabled": true
+		},
+		"tureos": {
+			"baseDurability": 640,
+			"materialFactor": 0.8999999761581421,
+			"weight": 6.0,
+			"maxBlockDamage": 14.0,
+			"repairable": false,
+			"enabled": true
+		},
+		"hoplon": {
+			"baseDurability": 760,
+			"materialFactor": 1.5,
+			"weight": 7.0,
+			"maxBlockDamage": 16.0,
+			"repairable": false,
+			"enabled": true
+		},
+		"pelta": {
+			"baseDurability": 520,
+			"materialFactor": 0.800000011920929,
+			"weight": 3.0,
+			"maxBlockDamage": 10.0,
+			"repairable": false,
+			"enabled": true
+		}
+	}
+}

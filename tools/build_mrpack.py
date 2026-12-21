@@ -86,9 +86,12 @@ def main():
             sys.exit("build/libs/rebuildrome jar missing – run ./gradlew build first")
         z.write(jars[0], f"overrides/mods/{os.path.basename(jars[0])}")
         print(f"  override  {os.path.basename(jars[0])}")
-        for cfg in glob.glob(os.path.join(ROOT, "pack", "config", "*")):
-            z.write(cfg, f"overrides/config/{os.path.basename(cfg)}")
-            print(f"  config    {os.path.basename(cfg)}")
+        cfgroot = os.path.join(ROOT, "pack", "config")
+        for cfg in sorted(glob.glob(os.path.join(cfgroot, "**", "*"), recursive=True)):
+            if os.path.isdir(cfg): continue
+            rel = os.path.relpath(cfg, cfgroot).replace(os.sep, "/")
+            z.write(cfg, f"overrides/config/{rel}")
+            print(f"  config    {rel}")
     sha = hashlib.sha1(open(out, "rb").read()).hexdigest()[:10]
     print(f"\n{out}  ({os.path.getsize(out) // 1024} KiB, sha1 {sha})")
 

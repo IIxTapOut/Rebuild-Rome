@@ -59,8 +59,22 @@ public record CultureDefinition(
      * @param minTier AI settlements: settlement tier 1–5; player: available from city tier with order minTier-1
      *                (velites in a vicus, hastati from oppidum …)
      */
-    public record UnitRole(String id, String role, int minTier, ResourceLocation entity, List<ResourceLocation> loadout, Cost cost) {
-        public UnitRole(String id, String role, int minTier, ResourceLocation entity, List<ResourceLocation> loadout) {
+    /**
+     * @param loadout    gear specs ({@code item[#RRGGBB][+decoration[#RRGGBB]]}, see GearSpec); slot chosen automatically
+     * @param variants   alternative pieces: one variant is picked per soldier and replaces the pieces of the same slots
+     *                   (different crests, colours, helmets – so a unit does not look like clones)
+     * @param horse      horse armour spec for riders (e.g. barding with a dyed caparison), empty = plain saddled horse
+     * @param elite      elite unit: stronger (see attributes), counted separately
+     * @param attributes extra base values, e.g. {"minecraft:generic.max_health": 40}
+     * @param officer    0 = normal unit; n &gt; 0 = officer, one per n soldiers of the garrison/army
+     */
+    public record UnitRole(String id, String role, int minTier, ResourceLocation entity, List<String> loadout, Cost cost,
+                           List<List<String>> variants, String horse, boolean elite, Map<String, Double> attributes, int officer) {
+        public UnitRole(String id, String role, int minTier, ResourceLocation entity, List<String> loadout, Cost cost) {
+            this(id, role, minTier, entity, loadout, cost, List.of(), "", false, Map.of(), 0);
+        }
+
+        public UnitRole(String id, String role, int minTier, ResourceLocation entity, List<String> loadout) {
             this(id, role, minTier, entity, loadout, Cost.FREE);
         }
 
@@ -69,9 +83,19 @@ public record CultureDefinition(
                 Codec.STRING.fieldOf("role").forGetter(UnitRole::role),
                 Codec.INT.optionalFieldOf("min_tier", 1).forGetter(UnitRole::minTier),
                 ResourceLocation.CODEC.optionalFieldOf("entity", ResourceLocation.fromNamespaceAndPath("recruits", "recruit")).forGetter(UnitRole::entity),
-                ResourceLocation.CODEC.listOf().optionalFieldOf("loadout", List.of()).forGetter(UnitRole::loadout),
-                Cost.CODEC.optionalFieldOf("cost", Cost.FREE).forGetter(UnitRole::cost)
+                Codec.STRING.listOf().optionalFieldOf("loadout", List.of()).forGetter(UnitRole::loadout),
+                Cost.CODEC.optionalFieldOf("cost", Cost.FREE).forGetter(UnitRole::cost),
+                Codec.STRING.listOf().listOf().optionalFieldOf("variants", List.of()).forGetter(UnitRole::variants),
+                Codec.STRING.optionalFieldOf("horse", "").forGetter(UnitRole::horse),
+                Codec.BOOL.optionalFieldOf("elite", false).forGetter(UnitRole::elite),
+                Codec.unboundedMap(Codec.STRING, Codec.DOUBLE).optionalFieldOf("attributes", Map.of()).forGetter(UnitRole::attributes),
+                Codec.INT.optionalFieldOf("officer", 0).forGetter(UnitRole::officer)
         ).apply(i, UnitRole::new));
+
+        /** Base item ids of the loadout (icons, UI). */
+        public List<ResourceLocation> items() {
+            return loadout.stream().map(s -> ResourceLocation.parse(io.github.iixtapout.rebuildrome.military.gear.GearSpec.baseItem(s))).toList();
+        }
     }
 
     public record Personality(float aggression, float trade, float pride) {

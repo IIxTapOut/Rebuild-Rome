@@ -1,0 +1,100 @@
+package io.github.iixtapout.rebuildrome.military.gear;
+
+import io.github.iixtapout.rebuildrome.RebuildRome;
+import io.github.iixtapout.rebuildrome.culture.CultureDefinition;
+import io.github.iixtapout.rebuildrome.integration.Integrations;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.DyedItemColor;
+
+import java.util.List;
+import java.util.Random;
+
+/**
+ * Dresses soldiers: gear specs (dyed pieces, crests, cloaks), one random variant per soldier so a unit never looks
+ * like a row of clones, elite attributes, and the unit tag the counter system reads. See docs/systeme/militaer.md.
+ */
+public final class UnitOutfitter {
+    private UnitOutfitter() {}
+
+    /** Persistent tag on every soldier: {id, type (infantry/archer/…), elite}. */
+    public static final String UNIT_KEY = "rebuildrome_unit";
+    private static final float DROP_CHANCE = 0.06f;
+
+    public static void outfit(Mob mob, CultureDefinition.UnitRole role, long seed) {
+        equip(mob, role.loadout());
+        if (!role.variants().isEmpty()) {
+            Random rnd = new Random(seed);
+            equip(mob, role.variants().get(rnd.nextInt(role.variants().size())));
+        }
+        for (var e : role.attributes().entrySet()) {
+            var attr = BuiltInRegistries.ATTRIBUTE.getHolder(ResourceLocation.parse(e.getKey()));
+            if (attr.isEmpty()) continue;
+            AttributeInstance inst = mob.getAttribute(attr.get());
+            if (inst == null) continue;
+            inst.setBaseValue(e.getValue());
+            if (e.getKey().endsWith("max_health")) mob.setHealth(mob.getMaxHealth());
+        }
+        CompoundTag t = new CompoundTag();
+        t.putString("id", role.id());
+        t.putString("type", role.role());
+        t.putBoolean("elite", role.elite());
+        if (role.officer() > 0) t.putBoolean("officer", true);
+        mob.getPersistentData().put(UNIT_KEY, t);
+    }
+
+    /** Puts every piece into its slot (armour by type, shield to the off hand, the first weapon to the main hand). */
+    public static void equip(Mob mob, List<String> specs) {
+        boolean mainSet = false;
+        for (String spec : specs) {
+            ItemStack stack = stack(spec);
+            if (stack.isEmpty()) continue;
+            EquipmentSlot slot = mob.getEquipmentSlotForItem(stack);
+            if (slot == EquipmentSlot.MAINHAND) {
+                if (mainSet) slot = EquipmentSlot.OFFHAND;
+                mainSet = true;
+            }
+            mob.setItemSlot(slot, stack);
+            mob.setDropChance(slot, DROP_CHANCE);
+        }
+    }
+
+    /** Builds one piece: item, dye, decorations. Empty if the item does not exist. */
+    public static ItemStack stack(String spec) {
+        GearSpec g;
+        try {
+            g = GearSpec.parse(spec);
+        } catch (RuntimeException ex) {
+            RebuildRome.LOGGER.warn("Bad gear spec '{}': {}", spec, ex.toString());
+            return ItemStack.EMPTY;
+        }
+        var item = BuiltInRegistries.ITEM.getOptional(ResourceLocation.parse(g.item()));
+        if (item.isEmpty()) {
+            RebuildRome.LOGGER.debug("Gear item missing: {}", g.item());
+            return ItemStack.EMPTY;
+        }
+        ItemStack stack = new ItemStack(item.get());
+        if (g.color() != null) stack.set(DataComponents.DYED_COLOR, new DyedItemColor(g.color(), false));
+        for (GearSpec.Deco d : g.decorations()) {
+            var deco = BuiltInRegistries.ITEM.getOptional(ResourceLocation.parse(d.item()));
+            if (deco.isEmpty()) continue;
+            ItemStack ds = new ItemStack(deco.get());
+            if (d.color() != null) ds.set(DataComponents.DYED_COLOR, new DyedItemColor(d.color(), false));
+            if (!Integrations.gear().decorate(stack, ds))
+                RebuildRome.LOGGER.debug("Decoration {} does not fit {}", d.item(), g.item());
+        }
+        return stack;
+    }
+
+    /** The unit type of a soldier ("infantry", "cavalry", …) or null for non-soldiers. */
+    public static String type(net.minecraft.world.entity.Entity e) {
+        var t = e.getPersistentData().getCompound(UNIT_KEY);
+        return t.contains("type") ? t.getString("type") : null;
+    }
+}

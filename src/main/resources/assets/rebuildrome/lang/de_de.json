@@ -21,7 +21,7 @@
   "rebuildrome.unit.noble_rider": "Adliger Reiter",
   "rebuildrome.unit.spearman": "Speerkämpfer",
   "rebuildrome.unit.javelineer": "Speerwerfer",
-  "rebuildrome.unit.berserker": "Berserker",
+  "rebuildrome.unit.berserker": "Berserker (Elite)",
   "rebuildrome.unit.velites": "Veles",
   "rebuildrome.unit.hastati": "Hastatus",
   "rebuildrome.unit.principes": "Princeps",
@@ -275,5 +275,13 @@
   "rebuildrome.triumph.subtitle": "Sieg über %s",
   "rebuildrome.triumph.done": "Der Triumphzug ist vorüber. Alle Reiche achten Rom mehr (+%s Ruf).",
   "rebuildrome.triumph.done_arch": "Der Triumphzug durch deinen Triumphbogen beeindruckt die Welt (+%s Ruf bei allen Reichen).",
-  "rebuildrome.chronicle.triumph": "%s feierte einen Triumph für den Sieg über %s."
+  "rebuildrome.chronicle.triumph": "%s feierte einen Triumph für den Sieg über %s.",
+  "rebuildrome.unit.centurio": "Centurio",
+  "rebuildrome.unit.aquilifer": "Aquilifer (Adlerträger)",
+  "rebuildrome.unit.praetoriani": "Prätorianer (Elite)",
+  "rebuildrome.unit.phalangite": "Phalangit (Sarissa)",
+  "rebuildrome.unit.spartiates": "Spartiat (Elite)",
+  "rebuildrome.unit.soldurii": "Soldurius (Elite-Gefolge)",
+  "rebuildrome.unit.reiter": "Germanischer Reiter",
+  "rebuildrome.role.pikeman": "Pikeniere"
 }

@@ -21,7 +21,7 @@
   "rebuildrome.unit.noble_rider": "Noble Rider",
   "rebuildrome.unit.spearman": "Spearman",
   "rebuildrome.unit.javelineer": "Javelineer",
-  "rebuildrome.unit.berserker": "Berserker",
+  "rebuildrome.unit.berserker": "Berserker (Elite)",
   "rebuildrome.unit.velites": "Veles",
   "rebuildrome.unit.hastati": "Hastatus",
   "rebuildrome.unit.principes": "Princeps",
@@ -275,5 +275,13 @@
   "rebuildrome.triumph.subtitle": "Victory over %s",
   "rebuildrome.triumph.done": "The triumph is over. All realms respect Rome more (+%s reputation).",
   "rebuildrome.triumph.done_arch": "The triumph through your triumphal arch impresses the world (+%s reputation with all realms).",
-  "rebuildrome.chronicle.triumph": "%s celebrated a triumph for the victory over %s."
+  "rebuildrome.chronicle.triumph": "%s celebrated a triumph for the victory over %s.",
+  "rebuildrome.unit.centurio": "Centurion",
+  "rebuildrome.unit.aquilifer": "Aquilifer (Eagle Bearer)",
+  "rebuildrome.unit.praetoriani": "Praetorian (Elite)",
+  "rebuildrome.unit.phalangite": "Phalangite (Sarissa)",
+  "rebuildrome.unit.spartiates": "Spartiate (Elite)",
+  "rebuildrome.unit.soldurii": "Soldurius (Elite Retinue)",
+  "rebuildrome.unit.reiter": "Germanic Rider",
+  "rebuildrome.role.pikeman": "Pikemen"
 }

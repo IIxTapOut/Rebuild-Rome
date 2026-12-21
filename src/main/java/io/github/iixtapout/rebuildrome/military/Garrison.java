@@ -73,7 +73,7 @@ public final class Garrison {
                                        int haveFoot, int haveRiders) {
         List<CultureDefinition.UnitRole> roles = culture.unitRoles().stream().filter(r -> r.minTier() <= tier).toList();
         List<CultureDefinition.UnitRole> foot = roles.stream().filter(r -> !r.role().equals("cavalry")).toList();
-        List<CultureDefinition.UnitRole> cavalry = roles.stream().filter(r -> r.role().equals("cavalry")).toList();
+        List<CultureDefinition.UnitRole> cavalry = roles.stream().filter(r -> r.role().equals("cavalry") && !r.elite() && r.officer() == 0).toList();
         List<Soldier> out = new ArrayList<>();
         Random rnd = new Random(seed);
         java.util.function.Function<int[], BlockPos> world = p -> Duty.surface(level, origin.getX() + p[0], origin.getZ() + p[1]);
@@ -82,7 +82,8 @@ public final class Garrison {
         int gateSlot = 0, postSlot = 0, roundSlot = 0;
 
         for (int i = 0; i < footSoldiers(tier) && !foot.isEmpty(); i++) {
-            CultureDefinition.UnitRole role = foot.get(i % foot.size());
+            CultureDefinition.UnitRole role = pick(foot, i);
+            if (role == null) break;
             String duty;
             BlockPos at;
             boolean guardsGate = (role.role().equals("infantry") || role.role().equals("heavy_infantry"))
@@ -118,12 +119,25 @@ public final class Garrison {
                 Mob mob = spawnUnit(level, role, at, factionId);
                 if (mob == null) continue;
                 tag(mob, settlement, role);
-                spawnHorse(level, at.offset(1, 0, 0), rnd);
+                spawnHorse(level, at.offset(1, 0, 0), rnd, role.horse());
                 Duty.patrol(mob, streetRound, start);
                 out.add(new Soldier(mob, role.id(), "street_patrol"));
             }
         }
         return out;
+    }
+
+    /**
+     * The i-th soldier of a troop: officers at their interval (a centurion per 8 men …), every fifth an elite soldier
+     * if the troop has elites, the rest cycles through the regular roles.
+     */
+    public static CultureDefinition.UnitRole pick(List<CultureDefinition.UnitRole> roles, int i) {
+        List<CultureDefinition.UnitRole> regular = roles.stream().filter(r -> !r.elite() && r.officer() == 0).toList();
+        List<CultureDefinition.UnitRole> elites = roles.stream().filter(r -> r.elite() && r.officer() == 0).toList();
+        for (var o : roles) if (o.officer() > 0 && (i + 1) % o.officer() == 0) return o;
+        if (!elites.isEmpty() && i % 5 == 4) return elites.get((i / 5) % elites.size());
+        if (regular.isEmpty()) return elites.isEmpty() ? null : elites.get(i % elites.size());
+        return regular.get(i % regular.size());
     }
 
     private static void tag(Mob mob, java.util.UUID settlement, CultureDefinition.UnitRole role) {
@@ -142,7 +156,7 @@ public final class Garrison {
         }
         Entity e = type.spawn(level, at, MobSpawnType.STRUCTURE);
         if (!(e instanceof Mob mob)) return null;
-        equip(mob, role.loadout());
+        io.github.iixtapout.rebuildrome.military.gear.UnitOutfitter.outfit(mob, role, level.getRandom().nextLong());
         mob.setPersistenceRequired();
         mob.setCustomName(net.minecraft.network.chat.Component.translatable("rebuildrome.unit." + role.id()));
         if (factionId != null) Integrations.factions().assignToFaction(mob, factionId);
@@ -151,8 +165,14 @@ public final class Garrison {
 
     /** Tamed, saddled horse next to a rider; Recruits horsemen mount a free saddled horse nearby on their own. */
     public static void spawnHorse(ServerLevel level, BlockPos at, Random rnd) {
+        spawnHorse(level, at, rnd, "");
+    }
+
+    /** As above, with horse armour (barding, mail, caparison – {@code armor} is a gear spec, empty for none). */
+    public static void spawnHorse(ServerLevel level, BlockPos at, Random rnd, String armor) {
         var horse = EntityType.HORSE.spawn(level, at, MobSpawnType.STRUCTURE);
         if (horse == null) return;
+        if (armor != null && !armor.isBlank()) horse.setBodyArmorItem(io.github.iixtapout.rebuildrome.military.gear.UnitOutfitter.stack(armor));
         horse.setTamed(true);
         horse.equipSaddle(new ItemStack(net.minecraft.world.item.Items.SADDLE), null);
         horse.setPersistenceRequired();
@@ -168,18 +188,8 @@ public final class Garrison {
         return EquipmentSlot.MAINHAND;
     }
 
+    /** Equips plain item ids (kept for old callers); see UnitOutfitter for gear specs. */
     public static void equip(Mob mob, List<ResourceLocation> loadout) {
-        for (ResourceLocation id : loadout) {
-            var item = BuiltInRegistries.ITEM.getOptional(id);
-            if (item.isEmpty()) {
-                RebuildRome.LOGGER.debug("Loadout item missing: {}", id);
-                continue;
-            }
-            ItemStack stack = new ItemStack(item.get());
-            EquipmentSlot slot = mob.getEquipmentSlotForItem(stack);
-            if (slot == EquipmentSlot.MAINHAND && !mob.getItemBySlot(EquipmentSlot.MAINHAND).isEmpty()) slot = EquipmentSlot.OFFHAND;
-            mob.setItemSlot(slot, stack);
-            mob.setDropChance(slot, 0.08f);
-        }
+        io.github.iixtapout.rebuildrome.military.gear.UnitOutfitter.equip(mob, loadout.stream().map(ResourceLocation::toString).toList());
     }
 }

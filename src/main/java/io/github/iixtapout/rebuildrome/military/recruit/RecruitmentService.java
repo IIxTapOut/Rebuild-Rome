@@ -105,8 +105,8 @@ public final class RecruitmentService {
             CompoundTag u = new CompoundTag();
             u.putString("id", role.id());
             u.putString("role", role.role());
-            u.putString("icon", role.loadout().isEmpty() ? "minecraft:iron_sword" : role.loadout().get(0).toString());
-            u.putString("weapon", role.loadout().stream().filter(id -> {
+            u.putString("icon", role.items().isEmpty() ? "minecraft:iron_sword" : role.items().get(0).toString());
+            u.putString("weapon", role.items().stream().filter(id -> {
                 var it = BuiltInRegistries.ITEM.get(id).getDefaultInstance();
                 return Garrison.slotOf(it) == net.minecraft.world.entity.EquipmentSlot.MAINHAND;
             }).findFirst().map(ResourceLocation::toString).orElse(""));
@@ -236,7 +236,7 @@ public final class RecruitmentService {
             return Optional.empty();
         }
         pay(c, player, role.get().cost());
-        Garrison.equip(mob, role.get().loadout());
+        io.github.iixtapout.rebuildrome.military.gear.UnitOutfitter.outfit(mob, role.get(), c.level().getRandom().nextLong());
         mob.setPersistenceRequired();
         mob.setCustomName(Component.translatable("rebuildrome.unit." + role.get().id()));
         CompoundTag army = new CompoundTag();
@@ -244,7 +244,7 @@ public final class RecruitmentService {
         army.putString("role", role.get().id());
         mob.getPersistentData().put(ARMY_KEY, army);
         EmpireState.get(c.level()).addSoldier(c.colony().id(), mob.getUUID());
-        if (role.get().role().equals("cavalry")) Garrison.spawnHorse(c.level(), at.offset(1, 0, 0), new java.util.Random());
+        if (role.get().role().equals("cavalry")) Garrison.spawnHorse(c.level(), at.offset(1, 0, 0), new java.util.Random(), role.get().horse());
         player.sendSystemMessage(Component.translatable("rebuildrome.recruit.success",
                 Component.translatable("rebuildrome.unit." + role.get().id()), c.colony().name()).withStyle(ChatFormatting.GOLD));
         RebuildRome.LOGGER.info("{} recruited {} for colony {}", player.getName().getString(), role.get().id(), c.colony().name());

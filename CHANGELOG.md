@@ -2,6 +2,15 @@
 
 Neueste Einträge oben. Format: `## JJJJ-MM-TT – Kurztitel` + Stichpunkte.
 
+## 2026-12-21 – Militär-Überarbeitung, Teil 1: Ausrüstung, Varianten, Offiziere, Elite, Pferderüstung
+- Antique-Legacy-Ausrüstung gebalanct (`tools/balance_gear.py` → `pack/config/antiquelegacy/`, gradle `syncPackConfig`,
+  mrpack nimmt Konfig-Unterordner mit): schwere Teile auf Diamant-, Elite-Teile auf Netherit-Niveau, Waffen +1,5.
+- Gear-Specs mit Farben und Verzierungen (`military/gear/`, `integration/epicknights/EpicKnightsGear`, `api/GearAccess`),
+  Varianten je Soldat, Elite-Attribute, Offiziere (`UnitRole.officer`), Pferderüstung (`UnitRole.horse`).
+- Neue Einheiten: Centurio, Aquilifer, Prätorianer, Phalangit, Spartiat, Soldurius, Germanischer Reiter; Berserker
+  jetzt Elite. Räuber mit zufälliger Beute-Ausrüstung. GameTest `ancient_gear_is_worth_wearing` (37 grün),
+  Unit-Test `GearSpecTest`, Autotest-Szene `army`.
+
 ## 2026-12-21 – Aquila, Feldlager, Triumphzug
 - `military/field/` (siehe `docs/systeme/feldzug.md`): Item Aquila (Moral-Aura für eigene Soldaten, geht beim Tod des
   Trägers verloren → Schwäche + Chronik), Item Feldlager-Ausrüstung (Marschlager-Bauplan `castra/castra_aestiva`,

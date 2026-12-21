@@ -142,7 +142,8 @@ public final class RaidService {
         int n = RaidRules.partySize(attacker.tier());
         List<Mob> party = new java.util.ArrayList<>();
         for (int i = 0; i < n; i++) {
-            var role = roles.get(i % roles.size());
+            var role = Garrison.pick(roles, i);
+            if (role == null) break;
             BlockPos at = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, origin.offset(rnd.nextInt(9) - 4, 0, rnd.nextInt(9) - 4));
             Mob m = Garrison.spawnUnit(level, role, at, attacker.factionId());
             if (m == null) continue;

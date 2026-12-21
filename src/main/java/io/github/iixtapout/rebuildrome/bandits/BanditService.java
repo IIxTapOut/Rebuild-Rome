@@ -53,11 +53,35 @@ public final class BanditService {
 
     private record Role(String entity, List<String> loadout, boolean leader) {}
 
-    private static final List<Role> ROLES = List.of(
-            new Role("recruits:recruit", List.of("minecraft:leather_helmet", "antiquelegacy:celtic_tunic", "minecraft:iron_axe"), false),
-            new Role("recruits:recruit", List.of("antiquelegacy:brown_celtic_pants", "minecraft:leather_chestplate", "minecraft:stone_sword"), false),
-            new Role("recruits:bowman", List.of("minecraft:leather_helmet", "antiquelegacy:celtic_tunic", "minecraft:bow"), false),
-            new Role("recruits:recruit", List.of("minecraft:chainmail_helmet", "minecraft:chainmail_chestplate", "minecraft:iron_sword", "minecraft:shield"), true));
+    /**
+     * Bandits wear what they stole: every piece is drawn from these pools, so no two look alike (Finn 21.12.:
+     * looted gear). Empty string = nothing in that slot.
+     */
+    private static final String AL = "antiquelegacy:";
+    private static final List<String> HELMETS = List.of(AL + "weathered_corinthian_helmet", AL + "bronze_montefortino_helmet",
+            AL + "phrygian_cap", AL + "short_phrygian_cap", AL + "celtic_montefortino_helmet", AL + "bronze_pilos", "", "", "minecraft:leather_helmet");
+    private static final List<String> CHESTS = List.of(AL + "celtic_tunic#6B5A45", AL + "celtic_tunic#4A4038", AL + "linothorax",
+            AL + "scale_thorax", AL + "celtic_tunic+" + AL + "fur_cloak_decoration#5A4A3A", "minecraft:leather_chestplate", AL + "hamata");
+    private static final List<String> LEGS = List.of(AL + "brown_celtic_pants", AL + "black_celtic_pants", AL + "celtic_pants",
+            AL + "bronze_roman_greaves", "");
+    private static final List<String> FEET = List.of(AL + "celtic_tunic_boots", AL + "sandals", "");
+    private static final List<String> WEAPONS = List.of(AL + "iron_antique_dagger", AL + "iron_sica", AL + "iron_antique_spear",
+            AL + "iron_celtic_sword", "minecraft:iron_axe", AL + "iron_single_edged_sword");
+    private static final List<String> SHIELDS = List.of(AL + "pelta", AL + "bronze_tureos", "", "");
+    private static final Role LEADER = new Role("recruits:recruit_shieldman", List.of(
+            AL + "weathered_corinthian_helmet+" + AL + "greek_crest_decoration#1E1A18",
+            AL + "scale_thorax+" + AL + "fur_cloak_decoration#3A3028", AL + "greek_greaves", AL + "sandals",
+            AL + "iron_rhomphaia"), true);
+
+    private static Role randomBandit(Random rnd) {
+        boolean archer = rnd.nextInt(4) == 0;
+        List<String> gear = new java.util.ArrayList<>();
+        for (List<String> pool : List.of(HELMETS, CHESTS, LEGS, FEET)) gear.add(pool.get(rnd.nextInt(pool.size())));
+        gear.add(archer ? "minecraft:bow" : WEAPONS.get(rnd.nextInt(WEAPONS.size())));
+        if (!archer) gear.add(SHIELDS.get(rnd.nextInt(SHIELDS.size())));
+        gear.removeIf(String::isEmpty);
+        return new Role(archer ? "recruits:bowman" : "recruits:recruit", gear, false);
+    }
 
     private BanditService() {}
 
@@ -136,7 +160,7 @@ public final class BanditService {
         Optional<String> faction = banditFaction(level);
         int n = 4 + rnd.nextInt(3);
         for (int k = 0; k <= n; k++) {
-            Role role = k == 0 ? ROLES.get(3) : ROLES.get(rnd.nextInt(3));
+            Role role = k == 0 ? LEADER : randomBandit(rnd);
             double a = rnd.nextDouble() * Math.PI * 2;
             int r = k == 0 ? 2 : 4 + rnd.nextInt(6);
             BlockPos at = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
@@ -145,7 +169,11 @@ public final class BanditService {
             if (type == null) continue;
             var e = type.spawn(level, at, MobSpawnType.STRUCTURE);
             if (!(e instanceof Mob mob)) continue;
-            Garrison.equip(mob, role.loadout().stream().map(ResourceLocation::parse).toList());
+            io.github.iixtapout.rebuildrome.military.gear.UnitOutfitter.equip(mob, role.loadout());
+            if (role.leader()) {
+                var hp = mob.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH);
+                if (hp != null) { hp.setBaseValue(36); mob.setHealth(36); }
+            }
             mob.setPersistenceRequired();
             mob.setCustomName(Component.translatable(role.leader() ? "rebuildrome.unit.bandit_leader" : "rebuildrome.unit.bandit"));
             var t = new net.minecraft.nbt.CompoundTag();

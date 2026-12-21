@@ -205,7 +205,7 @@ public final class CaravanService {
             mule.load(data);
         }
         culture.ifPresent(cu -> {
-            var guards = cu.unitRoles().stream().filter(u -> u.role().equals("infantry")).toList();
+            var guards = cu.unitRoles().stream().filter(u -> u.role().equals("infantry") && !u.elite() && u.officer() == 0).toList();
             for (int i = 0; i < 2 && !guards.isEmpty(); i++) {
                 Mob g = Garrison.spawnUnit(level, guards.get(0), at.offset(2, 0, i * 2 - 1), from.factionId());
                 if (g == null) continue;

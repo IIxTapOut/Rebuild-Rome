@@ -89,6 +89,8 @@ dependencies {
 
     // --- Kern-Mods zur Laufzeit fuer runClient / runServer / runGameTestServer ---
     compileOnly("info.journeymap:journeymap-api-neoforge:2.0.0-1.21.1-SNAPSHOT") { transitive = false }
+    // armour decorations (crests, cloaks, caparisons) – integration/epicknights only
+    compileOnly("maven.modrinth:epic-knights-shields-armor-and-weapons:${epicknights_modrinth_version}") { transitive = false }
     localRuntime("com.ldtteam:minecolonies:${minecolonies_version}") { transitive = false }
     localRuntime("com.ldtteam:structurize:${structurize_version}") { transitive = false }
     localRuntime("com.ldtteam:blockui:${blockui_version}") { transitive = false }
@@ -160,3 +162,11 @@ neoForge.ideSyncTask generateModMetadata
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
 }
+
+// Modpack configs (e.g. the balanced Antique Legacy gear, tools/balance_gear.py) also apply in dev runs and tests.
+// Tectonic stays on its defaults in dev (tools/README.md).
+tasks.register('syncPackConfig', Copy) {
+    from('pack/config') { exclude 'tectonic.json' }
+    into 'run/config'
+}
+tasks.matching { it.name in ['runClient', 'runServer', 'runGameTestServer'] }.configureEach { dependsOn 'syncPackConfig' }

@@ -20,12 +20,32 @@
       "min_tier": 1,
       "entity": "recruits:recruit_shieldman",
       "loadout": [
-        "antiquelegacy:corinthian_helmet",
-        "antiquelegacy:bronze_muscle_cuirass",
+        "antiquelegacy:corinthian_helmet+antiquelegacy:greek_crest_decoration#1E1A18",
+        "antiquelegacy:bronze_muscle_cuirass+antiquelegacy:chiton_decoration#E8E2D0",
         "antiquelegacy:greek_greaves",
         "antiquelegacy:sandals",
         "antiquelegacy:iron_doru",
         "antiquelegacy:bronze_hoplon"
+      ],
+      "variants": [
+        [
+          "antiquelegacy:corinthian_helmet+antiquelegacy:greek_crest_decoration#B01818"
+        ],
+        [
+          "antiquelegacy:corinthian_helmet+antiquelegacy:greek_crest_decoration#E8E2D0"
+        ],
+        [
+          "antiquelegacy:chalcidian_helmet+antiquelegacy:greek_crest_decoration#2B4A8B"
+        ],
+        [
+          "antiquelegacy:attic_helmet+antiquelegacy:greek_crest_decoration#1E1A18"
+        ],
+        [
+          "antiquelegacy:linothorax+antiquelegacy:chiton_decoration#2B4A8B"
+        ],
+        [
+          "antiquelegacy:tinned_muscle_cuirass+antiquelegacy:chiton_decoration#9E1B1B"
+        ]
       ]
     },
     {
@@ -35,10 +55,24 @@
       "entity": "recruits:recruit",
       "loadout": [
         "antiquelegacy:thracian_helmet",
-        "antiquelegacy:linothorax",
+        "antiquelegacy:linothorax+antiquelegacy:chiton_decoration#A0782A",
         "antiquelegacy:sandals",
         "antiquelegacy:iron_kopis",
         "antiquelegacy:pelta"
+      ],
+      "variants": [
+        [
+          "antiquelegacy:bronze_phrygian_helmet"
+        ],
+        [
+          "antiquelegacy:phrygian_cap"
+        ],
+        [
+          "antiquelegacy:linothorax+antiquelegacy:chiton_decoration#3A5F2A"
+        ],
+        [
+          "antiquelegacy:iron_sica"
+        ]
       ]
     },
     {
@@ -48,9 +82,44 @@
       "entity": "recruits:bowman",
       "loadout": [
         "antiquelegacy:bronze_pilos",
-        "antiquelegacy:linothorax",
+        "antiquelegacy:linothorax+antiquelegacy:chiton_decoration#E8E2D0",
         "antiquelegacy:sandals",
         "minecraft:bow"
+      ],
+      "variants": [
+        [
+          "antiquelegacy:bronze_scythian_scale_helmet"
+        ],
+        [
+          "antiquelegacy:scythian_scale_thorax"
+        ],
+        [
+          "antiquelegacy:short_phrygian_cap"
+        ]
+      ]
+    },
+    {
+      "id": "phalangite",
+      "role": "pikeman",
+      "min_tier": 3,
+      "entity": "recruits:recruit",
+      "loadout": [
+        "antiquelegacy:open_attic_helmet+antiquelegacy:greek_crest_decoration#B01818",
+        "antiquelegacy:linothorax+antiquelegacy:chiton_decoration#9E1B1B",
+        "antiquelegacy:greek_greaves",
+        "antiquelegacy:sandals",
+        "antiquelegacy:iron_sarissa"
+      ],
+      "variants": [
+        [
+          "antiquelegacy:bronze_phrygian_helmet"
+        ],
+        [
+          "antiquelegacy:tinned_phrygian_helmet"
+        ],
+        [
+          "antiquelegacy:linothorax+antiquelegacy:chiton_decoration#2B4A8B"
+        ]
       ]
     },
     {
@@ -60,10 +129,47 @@
       "entity": "recruits:horseman",
       "loadout": [
         "antiquelegacy:beotian_helmet",
-        "antiquelegacy:bronze_muscle_cuirass",
+        "antiquelegacy:bronze_muscle_cuirass+antiquelegacy:antique_cloak_decoration#2B4A8B",
+        "antiquelegacy:greek_greaves",
         "antiquelegacy:sandals",
         "antiquelegacy:iron_xiphos"
-      ]
+      ],
+      "variants": [
+        [
+          "antiquelegacy:beotian_helmet+antiquelegacy:hair_plume_decoration#E8E2D0"
+        ],
+        [
+          "antiquelegacy:bronze_muscle_cuirass+antiquelegacy:antique_cloak_decoration#B01818"
+        ]
+      ],
+      "horse": "magistuarmory:chainmail_horse_armor+magistuarmory:horse_decoration#2B4A8B"
+    },
+    {
+      "id": "spartiates",
+      "role": "infantry",
+      "min_tier": 4,
+      "entity": "recruits:recruit_shieldman",
+      "elite": true,
+      "loadout": [
+        "antiquelegacy:corinthian_helmet+antiquelegacy:greek_high_crest_decoration#B01818",
+        "antiquelegacy:bronze_muscle_cuirass+antiquelegacy:chiton_decoration#9E1B1B+antiquelegacy:antique_cloak_decoration#9E1B1B",
+        "antiquelegacy:greek_greaves",
+        "antiquelegacy:sandals",
+        "antiquelegacy:iron_doru",
+        "antiquelegacy:bronze_hoplon"
+      ],
+      "variants": [
+        [
+          "antiquelegacy:bronze_apulo_corinthian_helmet+antiquelegacy:greek_high_crest_decoration#B01818"
+        ],
+        [
+          "antiquelegacy:corinthian_helmet+antiquelegacy:greek_crest_decoration#B01818"
+        ]
+      ],
+      "attributes": {
+        "minecraft:generic.max_health": 40.0,
+        "minecraft:generic.knockback_resistance": 0.4
+      }
     }
   ],
   "trade_offers": {

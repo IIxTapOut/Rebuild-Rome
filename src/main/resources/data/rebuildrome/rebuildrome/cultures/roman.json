@@ -17,10 +17,25 @@
       "entity": "recruits:recruit",
       "loadout": [
         "antiquelegacy:bronze_montefortino_helmet",
-        "antiquelegacy:linothorax",
+        "antiquelegacy:linothorax+antiquelegacy:chiton_decoration#9E1B1B",
+        "antiquelegacy:bronze_roman_greaves",
         "antiquelegacy:sandals",
         "antiquelegacy:iron_republic_gladius",
         "antiquelegacy:pelta"
+      ],
+      "variants": [
+        [
+          "antiquelegacy:bronze_montefortino_helmet+antiquelegacy:hair_plume_decoration#1E1A18"
+        ],
+        [
+          "antiquelegacy:bronze_montefortino_helmet+antiquelegacy:hair_plume_decoration#5A3E2B"
+        ],
+        [
+          "antiquelegacy:linothorax+antiquelegacy:fur_cloak_decoration#595959"
+        ],
+        [
+          "antiquelegacy:linothorax+antiquelegacy:chiton_decoration#6E1212"
+        ]
       ],
       "cost": {
         "denarii": 4,
@@ -36,12 +51,26 @@
       "min_tier": 2,
       "entity": "recruits:recruit_shieldman",
       "loadout": [
-        "antiquelegacy:bronze_coolus",
-        "antiquelegacy:hamata",
-        "antiquelegacy:iron_roman_greaves",
+        "antiquelegacy:bronze_coolus+antiquelegacy:triple_feather_decoration#1E1A18",
+        "antiquelegacy:hamata+antiquelegacy:chiton_decoration#9E1B1B",
+        "antiquelegacy:bronze_roman_greaves",
         "antiquelegacy:sandals",
         "antiquelegacy:iron_gladius",
         "antiquelegacy:bronze_republic_scutum"
+      ],
+      "variants": [
+        [
+          "antiquelegacy:bronze_coolus+antiquelegacy:triple_feather_decoration#5B1F6B"
+        ],
+        [
+          "antiquelegacy:bronze_montefortino_helmet+antiquelegacy:triple_feather_decoration#1E1A18"
+        ],
+        [
+          "antiquelegacy:hamata+antiquelegacy:chiton_decoration#6E1212"
+        ],
+        [
+          "antiquelegacy:iron_republic_gladius"
+        ]
       ],
       "cost": {
         "denarii": 8,
@@ -57,12 +86,26 @@
       "min_tier": 3,
       "entity": "recruits:recruit_shieldman",
       "loadout": [
-        "antiquelegacy:gallea",
-        "antiquelegacy:segmentata",
+        "antiquelegacy:gallea+antiquelegacy:roman_crest_decoration#B01818",
+        "antiquelegacy:segmentata+antiquelegacy:chiton_decoration#9E1B1B",
         "antiquelegacy:iron_roman_greaves",
         "antiquelegacy:sandals",
         "antiquelegacy:iron_gladius",
         "antiquelegacy:bronze_imperial_scutum"
+      ],
+      "variants": [
+        [
+          "antiquelegacy:gallea+antiquelegacy:roman_crest_decoration#6E1212"
+        ],
+        [
+          "antiquelegacy:iron_niederbieber_helmet+antiquelegacy:roman_crest_decoration#B01818"
+        ],
+        [
+          "antiquelegacy:gallea+antiquelegacy:roman_feathers_decoration#B01818"
+        ],
+        [
+          "antiquelegacy:segmentata+antiquelegacy:chiton_decoration#6E1212+antiquelegacy:subarmalis_decoration#E8E2D0"
+        ]
       ],
       "cost": {
         "denarii": 14,
@@ -78,38 +121,32 @@
       "min_tier": 4,
       "entity": "recruits:recruit_shieldman",
       "loadout": [
-        "antiquelegacy:bronze_ridge_helmet",
-        "antiquelegacy:iron_squamata",
+        "antiquelegacy:iron_ridge_helmet+antiquelegacy:roman_crest_decoration#B01818",
+        "antiquelegacy:iron_squamata+antiquelegacy:chiton_decoration#9E1B1B+antiquelegacy:subarmalis_decoration#E8E2D0",
         "antiquelegacy:iron_roman_greaves",
         "antiquelegacy:sandals",
         "antiquelegacy:iron_triarii_spear",
         "antiquelegacy:bronze_imperial_scutum"
       ],
+      "variants": [
+        [
+          "antiquelegacy:bronze_ridge_helmet+antiquelegacy:roman_crest_decoration#B01818"
+        ],
+        [
+          "antiquelegacy:iron_ridge_helmet+antiquelegacy:roman_two_feathers_decoration#1E1A18"
+        ],
+        [
+          "antiquelegacy:late_hamata+antiquelegacy:chiton_decoration#9E1B1B+antiquelegacy:subarmalis_decoration#E8E2D0"
+        ]
+      ],
+      "attributes": {
+        "minecraft:generic.max_health": 24.0
+      },
       "cost": {
         "denarii": 24,
         "items": {
           "minecraft:bread": 10,
           "minecraft:iron_ingot": 8
-        }
-      }
-    },
-    {
-      "id": "equites",
-      "role": "cavalry",
-      "min_tier": 3,
-      "entity": "recruits:horseman",
-      "loadout": [
-        "antiquelegacy:bronzed_gallea",
-        "antiquelegacy:hamata_optio",
-        "antiquelegacy:sandals",
-        "antiquelegacy:iron_spatha"
-      ],
-      "cost": {
-        "denarii": 20,
-        "items": {
-          "minecraft:bread": 8,
-          "minecraft:iron_ingot": 4,
-          "minecraft:saddle": 1
         }
       }
     },
@@ -120,9 +157,21 @@
       "entity": "recruits:bowman",
       "loadout": [
         "antiquelegacy:iron_pilos",
-        "antiquelegacy:hamata",
+        "antiquelegacy:hamata+antiquelegacy:chiton_decoration#A0782A",
+        "antiquelegacy:bronze_roman_greaves",
         "antiquelegacy:sandals",
         "minecraft:bow"
+      ],
+      "variants": [
+        [
+          "antiquelegacy:bronze_pilos"
+        ],
+        [
+          "antiquelegacy:scale_thorax+antiquelegacy:chiton_decoration#E8E2D0"
+        ],
+        [
+          "antiquelegacy:iron_scythian_scale_helmet"
+        ]
       ],
       "cost": {
         "denarii": 8,
@@ -130,6 +179,137 @@
           "minecraft:bread": 6,
           "minecraft:arrow": 16,
           "minecraft:string": 2
+        }
+      }
+    },
+    {
+      "id": "equites",
+      "role": "cavalry",
+      "min_tier": 3,
+      "entity": "recruits:horseman",
+      "loadout": [
+        "antiquelegacy:gallea+antiquelegacy:roman_two_feathers_decoration#B01818",
+        "antiquelegacy:hamata_optio+antiquelegacy:antique_cloak_decoration#9E1B1B",
+        "antiquelegacy:iron_roman_greaves",
+        "antiquelegacy:sandals",
+        "antiquelegacy:iron_spatha",
+        "antiquelegacy:bronze_republic_scutum"
+      ],
+      "variants": [
+        [
+          "antiquelegacy:heddernheim_helmet+antiquelegacy:roman_feathers_decoration#C9A227"
+        ],
+        [
+          "antiquelegacy:heddernheim_helmet"
+        ],
+        [
+          "antiquelegacy:hamata_optio+antiquelegacy:antique_cloak_decoration#6E1212"
+        ]
+      ],
+      "horse": "magistuarmory:barding+magistuarmory:horse_decoration#9E1B1B",
+      "cost": {
+        "denarii": 20,
+        "items": {
+          "minecraft:bread": 8,
+          "minecraft:iron_ingot": 4,
+          "minecraft:saddle": 1
+        }
+      }
+    },
+    {
+      "id": "centurio",
+      "role": "infantry",
+      "min_tier": 3,
+      "entity": "recruits:recruit_shieldman",
+      "officer": 8,
+      "loadout": [
+        "antiquelegacy:gallea+antiquelegacy:roman_crest_alt_decoration#E8E2D0",
+        "antiquelegacy:officer_squamata+antiquelegacy:chiton_decoration#9E1B1B+antiquelegacy:antique_cloak_decoration#6E1212+antiquelegacy:subarmalis_decoration#E8E2D0",
+        "antiquelegacy:iron_roman_greaves",
+        "antiquelegacy:sandals",
+        "antiquelegacy:iron_gladius",
+        "antiquelegacy:bronze_imperial_scutum"
+      ],
+      "variants": [
+        [
+          "antiquelegacy:gallea+antiquelegacy:roman_crest_alt_decoration#B01818"
+        ],
+        [
+          "antiquelegacy:bronzed_gallea+antiquelegacy:roman_crest_alt_decoration#E8E2D0"
+        ]
+      ],
+      "attributes": {
+        "minecraft:generic.max_health": 32.0,
+        "minecraft:generic.knockback_resistance": 0.3
+      },
+      "cost": {
+        "denarii": 30,
+        "items": {
+          "minecraft:bread": 8,
+          "minecraft:iron_ingot": 8,
+          "minecraft:gold_ingot": 2
+        }
+      }
+    },
+    {
+      "id": "aquilifer",
+      "role": "infantry",
+      "min_tier": 4,
+      "entity": "recruits:recruit",
+      "officer": 24,
+      "loadout": [
+        "antiquelegacy:gallea",
+        "antiquelegacy:hamata+antiquelegacy:chiton_decoration#9E1B1B+antiquelegacy:fur_cloak_decoration#7A5A3A",
+        "antiquelegacy:iron_roman_greaves",
+        "antiquelegacy:sandals",
+        "antiquelegacy:eagle_standard"
+      ],
+      "attributes": {
+        "minecraft:generic.max_health": 30.0
+      },
+      "cost": {
+        "denarii": 40,
+        "items": {
+          "minecraft:bread": 8,
+          "minecraft:gold_ingot": 6
+        }
+      }
+    },
+    {
+      "id": "praetoriani",
+      "role": "heavy_infantry",
+      "min_tier": 6,
+      "entity": "recruits:recruit_shieldman",
+      "elite": true,
+      "loadout": [
+        "antiquelegacy:gilded_gallea+antiquelegacy:roman_crest_decoration#B01818",
+        "antiquelegacy:musculata+antiquelegacy:chiton_decoration#9E1B1B+antiquelegacy:antique_cloak_decoration#5B1F6B+antiquelegacy:subarmalis_decoration#E8E2D0",
+        "antiquelegacy:iron_roman_greaves",
+        "antiquelegacy:sandals",
+        "antiquelegacy:iron_spatha",
+        "antiquelegacy:bronze_imperial_scutum"
+      ],
+      "variants": [
+        [
+          "antiquelegacy:gilded_gallea+antiquelegacy:roman_crest_decoration#5B1F6B"
+        ],
+        [
+          "antiquelegacy:roman_parade_helmet+antiquelegacy:roman_crest_decoration#B01818"
+        ],
+        [
+          "antiquelegacy:musculata+antiquelegacy:chiton_decoration#6E1212+antiquelegacy:antique_cloak_decoration#5B1F6B+antiquelegacy:subarmalis_decoration#E8E2D0"
+        ]
+      ],
+      "attributes": {
+        "minecraft:generic.max_health": 40.0,
+        "minecraft:generic.knockback_resistance": 0.4
+      },
+      "cost": {
+        "denarii": 45,
+        "items": {
+          "minecraft:bread": 12,
+          "minecraft:iron_ingot": 10,
+          "minecraft:gold_ingot": 4
         }
       }
     }

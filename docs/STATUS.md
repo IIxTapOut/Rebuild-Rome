@@ -58,6 +58,7 @@ KI-gegen-KI-Kriege als Hintergrundsimulation (ADR-0005).
 | Aufträge | `quest/` | ✅ Liefern, Räuberlager, Eskorte; Denare + Ruf | über Karawanen-/Lager-GameTests mitgeprüft |
 | Römerstraßen | `road/` | ✅ Netz KI + Spieler, Hintergrund-Planung, Legen mit echten Höhen, Brücken, Meilensteine, Karawanen nutzen Straßen | Unit `RoadRulesTest`, GameTest `roman_road_crosses_hill_pond_and_wood`, Autotest `-Pscene=road` |
 | Aquila, Feldlager, Triumphzug | `military/field/` | ✅ Moral-Aura, Lager + Marsch, Triumph nach Eroberung | GameTest `field_camp_and_triumph`, Unit `CastraRulesTest`, Autotest `-Pscene=castra` |
+| Ausrüstung & Aufgebote | `military/gear/`, Kultur-JSONs, `pack/config/antiquelegacy/` | ✅ Balancing, Verzierungen, Varianten, Offiziere, Elite, Pferderüstung, Räuber-Beute | GameTest `ancient_gear_is_worth_wearing`, Unit `GearSpecTest`, Autotest `-Pscene=army` |
 | Modpack `.mrpack` | `tools/build_mrpack.py`, `pack/modlist.json` | ✅ 25 Modrinth-Mods (inkl. Better Combat, Small Ships, Supplementaries, Via Romana, JourneyMap, Chunky) + MineColonies-Jars als Overrides + Tectonic-Profil | Hash-Prüfung aller Downloads |
 | Weltgen-Vorschau | `gametest/WorldgenPreviewTests`, `tools/render_worldgen.py` | ✅ 4×4-km-Karte (Höhe + Biome inkl. Nature's Spirit) | nur mit `-PworldgenPreview` |
 | Hill-Fort/Streusiedlung (Barbaren) | – | ⬜ | M7 |

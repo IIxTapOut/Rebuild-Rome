@@ -42,7 +42,7 @@ public final class ClientAutotest {
     /** {dx, dz, height above the higher of terrain/centre, look-at height offset} – yaw/pitch are computed to face the centre. */
     private static final List<int[]> VIEWS = new ArrayList<>();
 
-    private enum State { WAIT_TITLE, LOADING, FOUNDING, BUILDING, VIEW_MOVE, VIEW_WAIT, MENU, GROWING, GALLERY, GALLERY_SHOT, MAP, CHRONICLE, BANDITS, BANDITS_CLOSE, CARAVAN, CASTRA, CASTRA2, CASTRA3, ROAD, ROAD2, ROAD_SIGN, ROAD_NIGHT, ROAD3, DONE }
+    private enum State { WAIT_TITLE, LOADING, FOUNDING, BUILDING, VIEW_MOVE, VIEW_WAIT, MENU, GROWING, GALLERY, GALLERY_SHOT, MAP, CHRONICLE, BANDITS, BANDITS_CLOSE, CARAVAN, ARMY, CASTRA, CASTRA2, CASTRA3, ROAD, ROAD2, ROAD_SIGN, ROAD_NIGHT, ROAD3, DONE }
 
     /** -Pscene=gallery: blueprints placed side by side on a levelled strip, one screenshot each. */
     private static final String[] DEFAULT_GALLERY = {
@@ -66,6 +66,9 @@ public final class ClientAutotest {
     private static BlockPos banditCamp;
     private static BlockPos caravanPos;
     private static int[] roadView, roadFar, castraView;
+    private static java.util.List<int[]> armyGroups;
+    private static final java.util.List<int[]> armyRiders = new java.util.ArrayList<>();
+    private static int armyShot;
     private static boolean banditClose;
 
     /** -Pscene=map: after the settlement, opens JourneyMap's fullscreen map and takes a screenshot. */
@@ -331,6 +334,7 @@ public final class ClientAutotest {
                 if (System.getProperty("rebuildrome.autotest.scene", "").equals("bandits") && viewIndex >= 1) { state = State.BANDITS; ticks = 0; return; }
                 if (System.getProperty("rebuildrome.autotest.scene", "").equals("caravan") && viewIndex >= 1) { state = State.CARAVAN; ticks = 0; return; }
                 if (System.getProperty("rebuildrome.autotest.scene", "").equals("castra") && viewIndex >= 1) { state = State.CASTRA; ticks = 0; return; }
+                if (System.getProperty("rebuildrome.autotest.scene", "").equals("army") && viewIndex >= 1) { state = State.ARMY; ticks = 0; armyShot = 0; return; }
                 if (System.getProperty("rebuildrome.autotest.scene", "").startsWith("road") && viewIndex >= 1) { state = State.ROAD; ticks = 0; return; }
                 if (viewIndex >= VIEWS.size()) { finish(mc); return; }
                 int[] v = VIEWS.get(viewIndex);
@@ -428,6 +432,68 @@ public final class ClientAutotest {
                     }
                 }
                 if (ticks > 440 && shotWhenReady(mc, 4, "autotest_caravan.png")) finish(mc);
+            }
+            case ARMY -> {   // every unit of every culture in a parade row, five per picture
+                if (ticks == 1 && armyGroups == null) {
+                    armyGroups = server.submit(() -> {
+                        var lvl = server.overworld();
+                        // parade ground on a platform in the sky (no water, no terrain in the way)
+                        BlockPos base = center.offset(-20, 0, -20).atY(180);
+                        int y = 180;
+                        for (int dx = -6; dx <= 22; dx++)
+                            for (int dz = -6; dz <= 60; dz++)
+                                lvl.setBlock(base.offset(dx, 0, dz).atY(y), net.minecraft.world.level.block.Blocks.GRASS_BLOCK.defaultBlockState(), 2);
+                        java.util.List<int[]> groups = new java.util.ArrayList<>();
+                        int row = 0;
+                        for (String cul : new String[]{"roman", "greek", "gallic", "germanic"}) {
+                            var def = io.github.iixtapout.rebuildrome.culture.CultureRegistry.INSTANCE.get(
+                                    net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(RebuildRome.MOD_ID, cul)).orElseThrow();
+                            var roles = def.unitRoles();
+                            for (int g = 0; g < roles.size(); g += 5) {
+                                int z = base.getZ() + row * 10;
+                                for (int k = g; k < Math.min(roles.size(), g + 5); k++) {
+                                    var role = roles.get(k);
+                                    BlockPos at = new BlockPos(base.getX() + (k - g) * 3, y + 1, z);
+                                    var mob = io.github.iixtapout.rebuildrome.military.Garrison.spawnUnit(lvl, role, at, null);
+                                    if (mob == null) continue;
+                                    mob.setNoAi(true);
+                                    mob.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0, 0);
+                                    mob.setYHeadRot(0);
+                                    mob.setYBodyRot(0);
+                                    if (role.role().equals("cavalry")) {
+                                        var horse = net.minecraft.world.entity.EntityType.HORSE.create(lvl);
+                                        horse.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0, 0);
+                                        horse.setTamed(true);
+                                        horse.equipSaddle(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.SADDLE), null);
+                                        if (!role.horse().isBlank()) horse.setBodyArmorItem(io.github.iixtapout.rebuildrome.military.gear.UnitOutfitter.stack(role.horse()));
+                                        horse.setNoAi(true);
+                                        lvl.addFreshEntity(horse);
+                                        mob.startRiding(horse, true);
+                                        armyRiders.add(new int[]{at.getX(), at.getY(), at.getZ()});
+                                    }
+                                }
+                                groups.add(new int[]{base.getX() + 6, y + 1, z});
+                                row++;
+                            }
+                        }
+                        return groups;
+                    }).join();
+                    RebuildRome.LOGGER.info("[Autotest] army: {} groups", armyGroups.size());
+                }
+                if (armyGroups == null) { finish(mc); return; }
+                if (armyShot >= armyGroups.size()) {   // close-ups of the riders (seat, legs, horse armour)
+                    int r = armyShot - armyGroups.size();
+                    if (r >= armyRiders.size()) { finish(mc); return; }
+                    int[] h = armyRiders.get(r);
+                    if (ticks == 2) command(mc, String.format(java.util.Locale.ROOT, "tp @s %.1f %d %.1f facing %.1f %.1f %.1f",
+                            h[0] + 3.5, h[1] + 1, h[2] + 3.5, h[0] + 0.5, h[1] + 1.4, h[2] + 0.5));
+                    if (ticks > 40 && shotWhenReady(mc, 2, "autotest_army_rider_" + r + ".png")) { armyShot++; ticks = 1; }
+                    return;
+                }
+                int[] g = armyGroups.get(armyShot);
+                if (ticks == 2) command(mc, String.format(java.util.Locale.ROOT, "tp @s %.1f %d %.1f facing %.1f %d %d",
+                        g[0] + 0.5, g[1] + 1, g[2] + 7.5, g[0] + 0.5, g[1] + 1, g[2]));
+                if (ticks > 50 && shotWhenReady(mc, 3, "autotest_army_" + armyShot + ".png")) { armyShot++; ticks = 1; }
             }
             case CASTRA -> {
                 if (ticks == 1) {

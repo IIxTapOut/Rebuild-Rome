@@ -23,6 +23,26 @@
         "antiquelegacy:celtic_tunic_boots",
         "antiquelegacy:iron_celtic_sword",
         "antiquelegacy:bronze_tureos"
+      ],
+      "variants": [
+        [
+          "antiquelegacy:celtic_montefortino_helmet+antiquelegacy:bronze_small_wings_decoration"
+        ],
+        [
+          "antiquelegacy:red_celtic_pants"
+        ],
+        [
+          "antiquelegacy:green_celtic_pants"
+        ],
+        [
+          "antiquelegacy:brown_celtic_pants"
+        ],
+        [
+          "antiquelegacy:waterloo_helmet"
+        ],
+        [
+          "antiquelegacy:iron_antique_spear"
+        ]
       ]
     },
     {
@@ -33,7 +53,16 @@
       "loadout": [
         "antiquelegacy:celtic_tunic",
         "antiquelegacy:brown_celtic_pants",
+        "antiquelegacy:celtic_tunic_boots",
         "minecraft:bow"
+      ],
+      "variants": [
+        [
+          "antiquelegacy:green_celtic_pants"
+        ],
+        [
+          "antiquelegacy:celtic_tunic+antiquelegacy:fur_cloak_decoration#5A4A3A"
+        ]
       ]
     },
     {
@@ -42,11 +71,49 @@
       "min_tier": 2,
       "entity": "recruits:horseman",
       "loadout": [
-        "antiquelegacy:agen_port_helmet",
-        "antiquelegacy:hamata",
+        "antiquelegacy:agen_port_helmet+antiquelegacy:bronze_small_wings_decoration",
+        "antiquelegacy:hamata+antiquelegacy:fur_cloak_decoration#6A5038",
         "antiquelegacy:red_celtic_pants",
-        "antiquelegacy:iron_celtic_sword"
-      ]
+        "antiquelegacy:celtic_tunic_boots",
+        "antiquelegacy:iron_celtic_sword",
+        "antiquelegacy:bronze_tureos"
+      ],
+      "variants": [
+        [
+          "antiquelegacy:sava_helmet"
+        ],
+        [
+          "antiquelegacy:green_celtic_pants"
+        ]
+      ],
+      "horse": "magistuarmory:chainmail_horse_armor+magistuarmory:horse_decoration#3A5F2A"
+    },
+    {
+      "id": "soldurii",
+      "role": "heavy_infantry",
+      "min_tier": 4,
+      "entity": "recruits:recruit_shieldman",
+      "elite": true,
+      "loadout": [
+        "antiquelegacy:la_gorge_meillet+antiquelegacy:bronze_small_wings_decoration",
+        "antiquelegacy:late_hamata+antiquelegacy:fur_cloak_decoration#4A3A2A+antiquelegacy:celtic_tunic_underarmor_decoration#3A5F2A",
+        "antiquelegacy:red_celtic_pants",
+        "antiquelegacy:celtic_tunic_boots",
+        "antiquelegacy:iron_celtic_sword",
+        "antiquelegacy:bronze_tureos"
+      ],
+      "variants": [
+        [
+          "antiquelegacy:agen_port_helmet+antiquelegacy:bronze_horns_decoration"
+        ],
+        [
+          "antiquelegacy:la_gorge_meillet+antiquelegacy:bronze_horns_decoration"
+        ]
+      ],
+      "attributes": {
+        "minecraft:generic.max_health": 40.0,
+        "minecraft:generic.knockback_resistance": 0.3
+      }
     }
   ],
   "trade_offers": {
