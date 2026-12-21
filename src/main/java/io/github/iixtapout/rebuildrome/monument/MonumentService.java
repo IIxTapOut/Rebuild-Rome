@@ -136,8 +136,12 @@ public final class MonumentService {
         return n;
     }
 
+    /** Bonuses of a colony: its finished monuments plus the offices of the city tiers it has reached. */
     public static Map<Bonus, Integer> bonuses(ServerLevel level, int colonyId) {
-        return MonumentRules.total(counts(level, colonyId), MonumentRegistry.INSTANCE.all());
+        int tier = io.github.iixtapout.rebuildrome.empire.EmpireState.get(level).tierOrder(colonyId);
+        Map<String, Integer> office = io.github.iixtapout.rebuildrome.empire.CityTiers.officeBonuses(
+                io.github.iixtapout.rebuildrome.empire.CityTierRegistry.INSTANCE.all(), tier);
+        return MonumentRules.withExtra(MonumentRules.total(counts(level, colonyId), MonumentRegistry.INSTANCE.all()), office);
     }
 
     public static int bonus(ServerLevel level, int colonyId, Bonus b) {

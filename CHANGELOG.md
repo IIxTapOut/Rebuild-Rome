@@ -2,6 +2,13 @@
 
 Neueste Einträge oben. Format: `## JJJJ-MM-TT – Kurztitel` + Stichpunkte.
 
+## 2026-12-21 – Ämter und Titel
+- Cursus honorum in den Stadtstufen-JSONs (`office`, `office_bonuses`): Magister vici → Quaestor (−5 % Händlerpreise)
+  → Aedil (−10 % Rationen) → Praetor (+2 Legion, −5 % Werbegeld) → Konsul (+1 Ruf/Tag) → Imperator (+5 Legion,
+  −10 % Werbegeld). Vorteile summieren sich je Kolonie mit den Prachtbau-Vorteilen (`MonumentRules.withExtra`).
+- `empire/OfficeService`: Titel vor dem Namen (Chat + Tab-Liste), Meldung + Chronik bei neuem Amt, Amt im Chronik-Buch.
+- Tests: Unit `officeBonusesAddUpAlongTheLadder`, GameTest `office_title_in_front_of_name` (31 GameTests grün).
+
 ## 2026-12-21 – Chronik-Buch
 - Item `rebuildrome:chronicle` („Chronik des Imperiums“, Rezept: Buch + Denar + roter Farbstoff, eigene Textur):
   öffnet die Buchansicht mit aktuellem Inhalt – Städte (Stufe, Bürger, Legion, Ansehen, Prachtbauten), Reiche

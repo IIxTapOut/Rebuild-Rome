@@ -8,5 +8,10 @@
     "barracks": 5
   },
   "army_limit": 50,
-  "min_prestige": 60
+  "min_prestige": 60,
+  "office": "imperator",
+  "office_bonuses": {
+    "army_limit": 5,
+    "recruit_discount": 10
+  }
 }

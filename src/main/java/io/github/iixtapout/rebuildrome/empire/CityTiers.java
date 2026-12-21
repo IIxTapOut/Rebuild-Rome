@@ -18,6 +18,14 @@ public final class CityTiers {
         return reached;
     }
 
+    /** Office bonuses of every tier up to and including {@code current} (they add up along the cursus honorum). */
+    public static java.util.Map<String, Integer> officeBonuses(List<CityTierDefinition> tiers, int currentOrder) {
+        java.util.Map<String, Integer> sum = new java.util.HashMap<>();
+        for (CityTierDefinition t : tiers)
+            if (t.order() <= currentOrder) t.officeBonuses().forEach((k, v) -> sum.merge(k, v, Integer::sum));
+        return sum;
+    }
+
     /** The tier after {@code current}, or null at the top. */
     public static CityTierDefinition next(List<CityTierDefinition> tiers, CityTierDefinition current) {
         return tiers.stream().filter(t -> t.order() > current.order())

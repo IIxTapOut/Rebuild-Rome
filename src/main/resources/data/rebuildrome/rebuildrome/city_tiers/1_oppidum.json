@@ -6,5 +6,9 @@
   "required_buildings": {
     "barracks": 1
   },
-  "army_limit": 8
+  "army_limit": 8,
+  "office": "quaestor",
+  "office_bonuses": {
+    "trade_bonus": 5
+  }
 }

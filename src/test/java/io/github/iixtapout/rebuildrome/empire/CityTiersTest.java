@@ -44,4 +44,14 @@ class CityTiersTest {
         assertEquals("vicus", CityTiers.evaluate(tiers, new ColonyStats(50, 5, 50, Map.of(), 9)).id());
         assertEquals("colonia", CityTiers.evaluate(tiers, new ColonyStats(50, 5, 50, Map.of(), 10)).id());
     }
+
+    @Test
+    void officeBonusesAddUpAlongTheLadder() {
+        var tiers = java.util.List.of(new CityTierDefinition("vicus", 0, 0, 0, 0, Map.of(), 4, 0, "magister_vici", Map.of()),
+                new CityTierDefinition("oppidum", 1, 0, 0, 0, Map.of(), 8, 0, "quaestor", Map.of("trade_bonus", 5)),
+                new CityTierDefinition("colonia", 2, 0, 0, 0, Map.of(), 8, 0, "praetor", Map.of("trade_bonus", 2, "army_limit", 2)));
+        assertEquals(Map.of(), CityTiers.officeBonuses(tiers, 0));
+        assertEquals(Map.of("trade_bonus", 7, "army_limit", 2), CityTiers.officeBonuses(tiers, 2));
+        assertEquals("rebuildrome.office.quaestor", tiers.get(1).officeKey());
+    }
 }

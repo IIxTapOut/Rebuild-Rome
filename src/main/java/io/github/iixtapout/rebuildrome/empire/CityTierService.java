@@ -43,6 +43,7 @@ public final class CityTierService {
             if (before >= 0 && tier.order() > before) {
                 promoted++;
                 announce(level, c, tier);
+                OfficeService.onPromotion(level, c.id(), tier);
             }
         }
         return promoted;

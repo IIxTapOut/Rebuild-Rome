@@ -197,5 +197,15 @@
   "rebuildrome.chronicle.book.realms": "Die Reiche",
   "rebuildrome.chronicle.book.empty": "Die Chronik ist noch leer. Taten der Reiche werden hier verzeichnet.",
   "rebuildrome.chronicle.tier_up": "%s wird zum Rang %s erhoben.",
-  "rebuildrome.chronicle.monument": "In %s wurde ein Prachtbau vollendet: %s."
+  "rebuildrome.chronicle.monument": "In %s wurde ein Prachtbau vollendet: %s.",
+  "rebuildrome.office.magister_vici": "Magister vici",
+  "rebuildrome.office.quaestor": "Quaestor",
+  "rebuildrome.office.aedilis": "Aedil",
+  "rebuildrome.office.praetor": "Praetor",
+  "rebuildrome.office.consul": "Konsul",
+  "rebuildrome.office.imperator": "Imperator",
+  "rebuildrome.office.new": "Neues Amt: %s – %s",
+  "rebuildrome.office.none": "keine Amtsvorteile",
+  "rebuildrome.chronicle.office": "%s wird %s.",
+  "rebuildrome.chronicle.book.office": "Amt: %s"
 }

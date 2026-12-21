@@ -9,12 +9,25 @@ import java.util.Map;
  * @param requiredBuildings building type id → minimum level (e.g. barracks 1)
  * @param armyLimit         maximum number of recruited soldiers of this colony
  * @param minPrestige       prestige from finished Roma monuments (see monument/)
+ * @param office            office/title of the owner at this tier (cursus honorum)
+ * @param officeBonuses     bonuses of the office (bonus key → value); they add up over all reached tiers
  */
 public record CityTierDefinition(String id, int order, int minCitizens, int minTownHall, int minBuildings,
-                                 Map<String, Integer> requiredBuildings, int armyLimit, int minPrestige) {
+                                 Map<String, Integer> requiredBuildings, int armyLimit, int minPrestige,
+                                 String office, Map<String, Integer> officeBonuses) {
     public CityTierDefinition(String id, int order, int minCitizens, int minTownHall, int minBuildings,
                               Map<String, Integer> requiredBuildings, int armyLimit) {
-        this(id, order, minCitizens, minTownHall, minBuildings, requiredBuildings, armyLimit, 0);
+        this(id, order, minCitizens, minTownHall, minBuildings, requiredBuildings, armyLimit, 0, "", Map.of());
+    }
+
+    public CityTierDefinition(String id, int order, int minCitizens, int minTownHall, int minBuildings,
+                              Map<String, Integer> requiredBuildings, int armyLimit, int minPrestige) {
+        this(id, order, minCitizens, minTownHall, minBuildings, requiredBuildings, armyLimit, minPrestige, "", Map.of());
+    }
+
+    /** Translation key of the office (title) this tier gives the colony's owner, e.g. "rebuildrome.office.praetor". */
+    public String officeKey() {
+        return "rebuildrome.office." + (office.isEmpty() ? id : office);
     }
 
     public boolean isMetBy(ColonyStats s) {

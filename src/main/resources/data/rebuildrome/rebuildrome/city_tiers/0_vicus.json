@@ -1,5 +1,6 @@
 {
   "id": "vicus",
   "order": 0,
-  "army_limit": 4
+  "army_limit": 4,
+  "office": "magister_vici"
 }

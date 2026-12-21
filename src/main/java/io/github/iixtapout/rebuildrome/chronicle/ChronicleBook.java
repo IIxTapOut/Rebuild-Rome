@@ -69,6 +69,10 @@ public final class ChronicleBook extends Item {
         MutableComponent p1 = Component.translatable("rebuildrome.chronicle.book.title").withStyle(ChatFormatting.BOLD, ChatFormatting.DARK_RED)
                 .append(Component.literal("\n"))
                 .append(Component.translatable("rebuildrome.chronicle.book.day", today + 1).withStyle(ChatFormatting.GRAY))
+                .append(Component.literal("\n"))
+                .append(io.github.iixtapout.rebuildrome.empire.OfficeService.officeTier(player)
+                        .<Component>map(t -> Component.translatable("rebuildrome.chronicle.book.office", Component.translatable(t.officeKey()))
+                                .withStyle(ChatFormatting.GOLD)).orElse(Component.empty()))
                 .append(Component.literal("\n\n"));
         int cities = 0;
         for (var c : Integrations.colonies().colonies(level)) {

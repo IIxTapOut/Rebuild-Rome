@@ -197,5 +197,15 @@
   "rebuildrome.chronicle.book.realms": "The Realms",
   "rebuildrome.chronicle.book.empty": "The chronicle is still empty. The deeds of the realms will be written here.",
   "rebuildrome.chronicle.tier_up": "%s is raised to the rank of %s.",
-  "rebuildrome.chronicle.monument": "A monument was completed in %s: %s."
+  "rebuildrome.chronicle.monument": "A monument was completed in %s: %s.",
+  "rebuildrome.office.magister_vici": "Magister Vici",
+  "rebuildrome.office.quaestor": "Quaestor",
+  "rebuildrome.office.aedilis": "Aedile",
+  "rebuildrome.office.praetor": "Praetor",
+  "rebuildrome.office.consul": "Consul",
+  "rebuildrome.office.imperator": "Imperator",
+  "rebuildrome.office.new": "New office: %s – %s",
+  "rebuildrome.office.none": "no office bonuses",
+  "rebuildrome.chronicle.office": "%s becomes %s.",
+  "rebuildrome.chronicle.book.office": "Office: %s"
 }

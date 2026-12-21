@@ -42,6 +42,8 @@ public final class RebuildRome {
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.empire.CityTierService::onServerTick);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.monument.MonumentService::onServerTick);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.map.MapService::onServerTick);
+        NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.empire.OfficeService::onNameFormat);
+        NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.empire.OfficeService::onTabName);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.map.MapService::onLogin);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.map.MapService::onDimension);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.military.recruit.RecruitmentService::onDeath);

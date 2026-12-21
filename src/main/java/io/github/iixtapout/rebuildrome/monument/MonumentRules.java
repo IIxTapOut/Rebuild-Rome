@@ -36,6 +36,18 @@ public final class MonumentRules {
         return sum;
     }
 
+    /** Adds bonuses given by key (office bonuses from the city tiers) and applies the caps again. */
+    public static Map<Bonus, Integer> withExtra(Map<Bonus, Integer> base, Map<String, Integer> extra) {
+        Map<Bonus, Integer> sum = new EnumMap<>(Bonus.class);
+        sum.putAll(base);
+        extra.forEach((k, v) -> {
+            Bonus b = Bonus.byKey(k);
+            if (b != null) sum.merge(b, v, Integer::sum);
+        });
+        sum.replaceAll((b, v) -> Math.min(v, b.cap()));
+        return sum;
+    }
+
     /**
      * Build check independent of rotation: compares how many blocks of each kind the blueprint has with how many are
      * standing in its area. Each kind counts at most as often as the blueprint needs it.

@@ -4,5 +4,9 @@
   "min_citizens": 18,
   "min_town_hall": 3,
   "min_buildings": 12,
-  "army_limit": 14
+  "army_limit": 14,
+  "office": "aedilis",
+  "office_bonuses": {
+    "ration_saving": 10
+  }
 }

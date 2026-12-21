@@ -38,7 +38,7 @@ Mod-Verfügbarkeit für Minecraft 1.21.1 / NeoForge am 20.12.2026 über die Modr
 **Aufbau & Stadt**
 - Prachtbauten an Stadtstufen koppeln und **Boni** geben: Tempel → Ruf-Bonus, Forum → bessere Handelspreise,
   Thermen → Bürger zufriedener, Amphitheater → Spiele-Events, Castrum → größeres Armeelimit.
-- **Ämter/Titel** nach Stadtstufe (Aedil → Konsul → Imperator) mit kleinen Vorteilen und Titel im Chat.
+- ✅ **Ämter/Titel** nach Stadtstufe (Magister vici → Quaestor → Aedil → Praetor → Konsul → Imperator) mit Vorteilen und Titel im Chat.
 - **Römerstraßen**: Baumeister legen gepflasterte Straßen zwischen deinen Städten an; auf ihnen läuft man schneller.
   Finn 21.12.: Mod **RoadWeaver** (MIT, NeoForge 1.21.1, ohne Abhängigkeiten) ansehen – verbindet Dörfer/Strukturen bei
   der Weltgenerierung; prüfen, ob unsere Laufzeit-Siedlungen angebunden werden können (API/manuelle Links) und ob eigene

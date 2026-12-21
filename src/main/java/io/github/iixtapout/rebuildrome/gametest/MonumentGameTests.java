@@ -75,4 +75,31 @@ public final class MonumentGameTests {
             colonies.deleteColonyForTest(level, id);
         }
     }
+
+    /** Offices: the colony's tier gives the owner a title in front of the name. */
+    @GameTest(template = "empty", timeoutTicks = 200)
+    public static void office_title_in_front_of_name(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var colonies = Integrations.colonies();
+        var player = FakePlayerFactory.getMinecraft(level);
+        BlockPos center = helper.absolutePos(new BlockPos(22, 1, 22));
+        int id = colonies.createColonyForTest(level, center, player, "Roma Officiorum");
+        helper.assertTrue(id >= 0, "colony not created");
+        EmpireState.get(level).forgetColony(id);
+        try {
+            CityTierService.update(level);
+            var office = io.github.iixtapout.rebuildrome.empire.OfficeService.officeTier(player);
+            helper.assertTrue(office.isPresent() && office.get().officeKey().equals("rebuildrome.office.magister_vici"),
+                    "office " + office.map(o -> o.officeKey()).orElse("none"));
+            player.refreshDisplayName();
+            String name = player.getDisplayName().getString();
+            RebuildRome.LOGGER.info("[GameTest] display name: {}", name);
+            helper.assertTrue(name.contains("Magister") || name.contains("magister_vici"), "no title in name: " + name);
+            helper.succeed();
+        } finally {
+            EmpireState.get(level).forgetColony(id);
+            colonies.deleteColonyForTest(level, id);
+            player.refreshDisplayName();
+        }
+    }
 }
