@@ -33,6 +33,7 @@ public final class RebuildRome {
         modBus.addListener(this::onCommonSetup);
         if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
             io.github.iixtapout.rebuildrome.client.dev.ClientAutotest.init();
+            io.github.iixtapout.rebuildrome.client.ClientSetup.register(modBus);
         }
         NeoForge.EVENT_BUS.addListener(this::onAddReloadListeners);
         NeoForge.EVENT_BUS.addListener(PlacementQueue::onServerTick);
@@ -49,6 +50,9 @@ public final class RebuildRome {
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.military.field.CastraService::onServerTick);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.military.field.TriumphService::onServerTick);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.military.field.AquilaItem::onDeath);
+        NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.military.combat.UnitAbilities::onIncomingDamage);
+        NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.military.combat.UnitAbilities::onServerTick);
+        NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.military.combat.UnitAbilities::onDeath);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.trade.caravan.CaravanService::onDeath);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.quest.QuestService::onServerTick);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.bandits.BanditService::onDrops);

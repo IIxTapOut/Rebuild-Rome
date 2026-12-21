@@ -46,6 +46,11 @@ public final class UnitOutfitter {
         t.putString("type", role.role());
         t.putBoolean("elite", role.elite());
         if (role.officer() > 0) t.putBoolean("officer", true);
+        if (!role.ability().isEmpty()) {
+            t.putString("ability", role.ability());
+            t.putInt("ammo", role.ammo());
+            t.putInt("maxAmmo", role.ammo());
+        }
         mob.getPersistentData().put(UNIT_KEY, t);
     }
 

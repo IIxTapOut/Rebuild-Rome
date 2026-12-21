@@ -244,7 +244,7 @@ public final class RecruitmentService {
         army.putString("role", role.get().id());
         mob.getPersistentData().put(ARMY_KEY, army);
         EmpireState.get(c.level()).addSoldier(c.colony().id(), mob.getUUID());
-        if (role.get().role().equals("cavalry")) Garrison.spawnHorse(c.level(), at.offset(1, 0, 0), new java.util.Random(), role.get().horse());
+        if (role.get().role().equals("cavalry")) Garrison.mount(mob, Garrison.spawnHorse(c.level(), at.offset(1, 0, 0), new java.util.Random(), role.get().horse()));
         player.sendSystemMessage(Component.translatable("rebuildrome.recruit.success",
                 Component.translatable("rebuildrome.unit." + role.get().id()), c.colony().name()).withStyle(ChatFormatting.GOLD));
         RebuildRome.LOGGER.info("{} recruited {} for colony {}", player.getName().getString(), role.get().id(), c.colony().name());

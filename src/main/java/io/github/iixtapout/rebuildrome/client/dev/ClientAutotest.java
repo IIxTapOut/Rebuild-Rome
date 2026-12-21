@@ -42,7 +42,7 @@ public final class ClientAutotest {
     /** {dx, dz, height above the higher of terrain/centre, look-at height offset} – yaw/pitch are computed to face the centre. */
     private static final List<int[]> VIEWS = new ArrayList<>();
 
-    private enum State { WAIT_TITLE, LOADING, FOUNDING, BUILDING, VIEW_MOVE, VIEW_WAIT, MENU, GROWING, GALLERY, GALLERY_SHOT, MAP, CHRONICLE, BANDITS, BANDITS_CLOSE, CARAVAN, ARMY, CASTRA, CASTRA2, CASTRA3, ROAD, ROAD2, ROAD_SIGN, ROAD_NIGHT, ROAD3, DONE }
+    private enum State { WAIT_TITLE, LOADING, FOUNDING, BUILDING, VIEW_MOVE, VIEW_WAIT, MENU, GROWING, GALLERY, GALLERY_SHOT, MAP, CHRONICLE, BANDITS, BANDITS_CLOSE, CARAVAN, ARMY, BATTLE, CASTRA, CASTRA2, CASTRA3, ROAD, ROAD2, ROAD_SIGN, ROAD_NIGHT, ROAD3, DONE }
 
     /** -Pscene=gallery: blueprints placed side by side on a levelled strip, one screenshot each. */
     private static final String[] DEFAULT_GALLERY = {
@@ -65,7 +65,8 @@ public final class ClientAutotest {
     private static int growSteps;
     private static BlockPos banditCamp;
     private static BlockPos caravanPos;
-    private static int[] roadView, roadFar, castraView;
+    private static int[] roadView, roadFar, castraView, battleView;
+    private static int battleShot;
     private static java.util.List<int[]> armyGroups;
     private static final java.util.List<int[]> armyRiders = new java.util.ArrayList<>();
     private static int armyShot;
@@ -334,6 +335,7 @@ public final class ClientAutotest {
                 if (System.getProperty("rebuildrome.autotest.scene", "").equals("bandits") && viewIndex >= 1) { state = State.BANDITS; ticks = 0; return; }
                 if (System.getProperty("rebuildrome.autotest.scene", "").equals("caravan") && viewIndex >= 1) { state = State.CARAVAN; ticks = 0; return; }
                 if (System.getProperty("rebuildrome.autotest.scene", "").equals("castra") && viewIndex >= 1) { state = State.CASTRA; ticks = 0; return; }
+                if (System.getProperty("rebuildrome.autotest.scene", "").equals("battle") && viewIndex >= 1) { state = State.BATTLE; ticks = 0; return; }
                 if (System.getProperty("rebuildrome.autotest.scene", "").equals("army") && viewIndex >= 1) { state = State.ARMY; ticks = 0; armyShot = 0; return; }
                 if (System.getProperty("rebuildrome.autotest.scene", "").startsWith("road") && viewIndex >= 1) { state = State.ROAD; ticks = 0; return; }
                 if (viewIndex >= VIEWS.size()) { finish(mc); return; }
@@ -432,6 +434,82 @@ public final class ClientAutotest {
                     }
                 }
                 if (ticks > 440 && shotWhenReady(mc, 4, "autotest_caravan.png")) finish(mc);
+            }
+            case BATTLE -> {   // Romans against Gauls on a platform: pila, charge, riders in motion
+                if (ticks == 1 && battleShot == 0 && battleView == null) {
+                    battleView = server.submit(() -> {
+                        var lvl = server.overworld();
+                        BlockPos base = center.offset(-30, 0, 40).atY(180);
+                        for (int dx = -30; dx <= 30; dx++)
+                            for (int dz = -20; dz <= 20; dz++)
+                                lvl.setBlock(base.offset(dx, 0, dz), net.minecraft.world.level.block.Blocks.GRASS_BLOCK.defaultBlockState(), 2);
+                        return new int[]{base.getX(), base.getY() + 1, base.getZ()};
+                    }).join();
+                    command(mc, String.format(java.util.Locale.ROOT, "tp @s %d %d %d facing %d %d %d",
+                            battleView[0], battleView[1] + 7, battleView[2] + 16, battleView[0], battleView[1], battleView[2]));
+                    battleShot = -1;
+                }
+                if (battleShot == -1) {
+                    if (ticks < 40 || !shotWhenReady(mc, 4, "autotest_battle_0.png")) return;
+                    server.submit(() -> {
+                        var lvl = server.overworld();
+                        BlockPos base = new BlockPos(battleView[0], battleView[1] - 1, battleView[2]);
+                        String romans = io.github.iixtapout.rebuildrome.integration.Integrations.factions().createAiFaction("Legio Test", "roman").orElse(null);
+                        String gauls = io.github.iixtapout.rebuildrome.integration.Integrations.factions().createAiFaction("Arverni Test", "gallic").orElse(null);
+                        java.util.Random rnd = new java.util.Random(5);
+                        String[][] sides = {{"roman", "hastati", "hastati", "hastati", "praetoriani", "praetoriani", "centurio", "equites", "equites"},
+                                {"gallic", "warrior", "warrior", "warrior", "warrior", "soldurii", "soldurii", "noble_rider", "noble_rider"}};
+                        for (int sIdx = 0; sIdx < 2; sIdx++) {
+                            var def = io.github.iixtapout.rebuildrome.culture.CultureRegistry.INSTANCE.get(
+                                    net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(RebuildRome.MOD_ID, sides[sIdx][0])).orElseThrow();
+                            int x = sIdx == 0 ? -14 : 14;
+                            for (int k = 1; k < sides[sIdx].length; k++) {
+                                String id = sides[sIdx][k];
+                                var role = def.unitRoles().stream().filter(r -> r.id().equals(id)).findFirst().orElseThrow();
+                                BlockPos at = base.offset(x + (role.role().equals("cavalry") ? (sIdx == 0 ? -4 : 4) : 0), 1, -8 + k * 2);
+                                var mob = io.github.iixtapout.rebuildrome.military.Garrison.spawnUnit(lvl, role, at, sIdx == 0 ? romans : gauls);
+                                if (mob == null) continue;
+                                if (role.role().equals("cavalry")) io.github.iixtapout.rebuildrome.military.Garrison.mount(mob, io.github.iixtapout.rebuildrome.military.Garrison.spawnHorse(lvl, at.offset(1, 0, 0), rnd, role.horse()));
+                                RebuildRome.LOGGER.info("[Autotest] battle spawn {} {} team {}", sides[sIdx][0], id, mob.getTeam() == null ? "-" : mob.getTeam().getName());
+                                io.github.iixtapout.rebuildrome.integration.Integrations.units().setAggressive(mob);
+                            }
+                        }
+                    }).join();
+                    battleShot = 0;
+                    ticks = 0;
+                    return;
+                }
+                String[] names = {"autotest_battle_1.png", "autotest_battle_2.png", "autotest_battle_3.png"};
+                int[] at = {50, 110, 200};
+                for (int n = 0; n < 3; n++)
+                    if (battleShot == n && ticks > at[n] && shotWhenReady(mc, 3, names[n])) {
+                        battleShot++;
+                        server.execute(() -> {
+                            var all = server.overworld().getEntitiesOfClass(net.minecraft.world.entity.Mob.class,
+                                    new net.minecraft.world.phys.AABB(new BlockPos(battleView[0], battleView[1], battleView[2])).inflate(40),
+                                    m -> m.getPersistentData().contains(io.github.iixtapout.rebuildrome.military.gear.UnitOutfitter.UNIT_KEY));
+                            java.util.Map<String, Integer> byTeam = new java.util.TreeMap<>();
+                            for (var m : all) byTeam.merge(m.getTeam() == null ? "-" : m.getTeam().getName(), 1, Integer::sum);
+                            RebuildRome.LOGGER.info("[Autotest] battle alive {}", byTeam);
+                        });
+                    }
+                if (battleShot == 3 && ticks > 210) {
+                    // close-up of a rider in motion
+                    int[] r = server.submit(() -> {
+                        var riders = server.overworld().getEntitiesOfClass(net.minecraft.world.entity.Mob.class,
+                                new net.minecraft.world.phys.AABB(new BlockPos(battleView[0], battleView[1], battleView[2])).inflate(40),
+                                m -> m.isPassenger() && m.getPersistentData().contains(io.github.iixtapout.rebuildrome.military.gear.UnitOutfitter.UNIT_KEY));
+                        RebuildRome.LOGGER.info("[Autotest] battle: {} riders mounted", riders.size());
+                        if (riders.isEmpty()) return null;
+                        var m = riders.get(0);
+                        return new int[]{(int) m.getX(), (int) m.getY(), (int) m.getZ()};
+                    }).join();
+                    if (r == null) { finish(mc); return; }
+                    command(mc, String.format(java.util.Locale.ROOT, "tp @s %d %d %d facing %d %d %d", r[0] + 4, r[1] + 2, r[2] + 4, r[0], r[1] + 1, r[2]));
+                    battleShot = 4;
+                    ticks = 211;
+                }
+                if (battleShot == 4 && ticks > 225 && shotWhenReady(mc, 2, "autotest_battle_rider.png")) finish(mc);
             }
             case ARMY -> {   // every unit of every culture in a parade row, five per picture
                 if (ticks == 1 && armyGroups == null) {

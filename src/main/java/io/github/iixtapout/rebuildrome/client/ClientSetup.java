@@ -1,0 +1,18 @@
+package io.github.iixtapout.rebuildrome.client;
+
+import io.github.iixtapout.rebuildrome.core.RRRegistries;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+
+/** Client-only registrations (only touched on the physical client). */
+public final class ClientSetup {
+    private ClientSetup() {}
+
+    public static void register(IEventBus modBus) {
+        modBus.addListener(ClientSetup::renderers);
+    }
+
+    private static void renderers(EntityRenderersEvent.RegisterRenderers e) {
+        e.registerEntityRenderer(RRRegistries.PILUM_ENTITY.get(), PilumRenderer::new);
+    }
+}

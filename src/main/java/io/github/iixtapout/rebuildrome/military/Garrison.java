@@ -119,7 +119,7 @@ public final class Garrison {
                 Mob mob = spawnUnit(level, role, at, factionId);
                 if (mob == null) continue;
                 tag(mob, settlement, role);
-                spawnHorse(level, at.offset(1, 0, 0), rnd, role.horse());
+                mount(mob, spawnHorse(level, at.offset(1, 0, 0), rnd, role.horse()));
                 Duty.patrol(mob, streetRound, start);
                 out.add(new Soldier(mob, role.id(), "street_patrol"));
             }
@@ -164,20 +164,33 @@ public final class Garrison {
     }
 
     /** Tamed, saddled horse next to a rider; Recruits horsemen mount a free saddled horse nearby on their own. */
-    public static void spawnHorse(ServerLevel level, BlockPos at, Random rnd) {
-        spawnHorse(level, at, rnd, "");
+    public static net.minecraft.world.entity.animal.horse.Horse spawnHorse(ServerLevel level, BlockPos at, Random rnd) {
+        return spawnHorse(level, at, rnd, "");
     }
 
     /** As above, with horse armour (barding, mail, caparison – {@code armor} is a gear spec, empty for none). */
-    public static void spawnHorse(ServerLevel level, BlockPos at, Random rnd, String armor) {
+    public static net.minecraft.world.entity.animal.horse.Horse spawnHorse(ServerLevel level, BlockPos at, Random rnd, String armor) {
         var horse = EntityType.HORSE.spawn(level, at, MobSpawnType.STRUCTURE);
-        if (horse == null) return;
+        if (horse == null) return null;
         if (armor != null && !armor.isBlank()) horse.setBodyArmorItem(io.github.iixtapout.rebuildrome.military.gear.UnitOutfitter.stack(armor));
         horse.setTamed(true);
         horse.equipSaddle(new ItemStack(net.minecraft.world.item.Items.SADDLE), null);
         horse.setPersistenceRequired();
+        // war horses: sturdier than wild ones, otherwise riders are on foot after the first clash
+        var hp = horse.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH);
+        if (hp != null) { hp.setBaseValue(Math.max(hp.getBaseValue(), 36)); horse.setHealth(horse.getMaxHealth()); }
+        var spd = horse.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
+        if (spd != null) spd.setBaseValue(Math.max(spd.getBaseValue(), 0.25));
         var variants = net.minecraft.world.entity.animal.horse.Variant.values();
         horse.setVariant(variants[rnd.nextInt(variants.length)]);
+        return horse;
+    }
+
+    /** Puts the rider straight into the saddle (instead of waiting for him to find the horse). */
+    public static void mount(Mob rider, net.minecraft.world.entity.animal.horse.Horse horse) {
+        if (rider == null || horse == null) return;
+        horse.moveTo(rider.getX(), rider.getY(), rider.getZ(), rider.getYRot(), 0);
+        rider.startRiding(horse, true);
     }
 
     /** Armor goes to its slot, everything else to the main hand (second hand item to the off hand in {@link #equip}). */

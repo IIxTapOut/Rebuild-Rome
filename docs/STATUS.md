@@ -1,6 +1,6 @@
 # Entwicklungsstand
 
-**Letzte Aktualisierung:** 2026-12-21 · **Meilenstein:** M10 Schritte 1–14 ✅, Schritt 15 (Features) läuft · **Mod-Version:** 0.6.0+ · 32 GameTests, 52 Unit-Tests
+**Letzte Aktualisierung:** 2026-12-21 · **Meilenstein:** M10 Schritte 1–14 ✅, Schritt 15 (Features) läuft · **Mod-Version:** 0.6.0+ · 40 GameTests, 71 Unit-Tests
 
 ## Kurzfassung
 Alle drei riskanten Integrationspunkte sind **im echten Spiel (kopfloser Testserver) bewiesen**:
@@ -63,7 +63,10 @@ KI-gegen-KI-Kriege als Hintergrundsimulation (ADR-0005).
 | Weltgen-Vorschau | `gametest/WorldgenPreviewTests`, `tools/render_worldgen.py` | ✅ 4×4-km-Karte (Höhe + Biome inkl. Nature's Spirit) | nur mit `-PworldgenPreview` |
 | Hill-Fort/Streusiedlung (Barbaren) | – | ⬜ | M7 |
 | Diplomatie/Handel/Krieg | `diplomacy/` | ⬜ | M6 |
-| Militär/Loadouts | `military/` | 🟡 Loadouts je Kultur, Garnison, Anwerbung; Schere-Stein-Papier/Elite: Konzept `docs/systeme/militaer.md` | – |
+| Loot (antike Ausrüstung in Truhen) | `tools/gen_loot.py`, `loot_table/gear_*`, GLMs | ✅ 30 Vanilla-Truhen + Räuberlager | GameTest `ancient_gear_in_loot` |
+| Konter-System (mild, 0,85–1,25) + Schildwall | `military/combat/CounterRules` | ✅ | Unit `CounterRulesTest`; GameTest `pikes_hurt_riders_more` |
+| Elite-Fähigkeiten (Pilum/Speerwurf, Raserei, Sammeln, Adler) | `military/combat/UnitAbilities`, `PilumEntity` | ✅ | GameTest `praetorians_throw_pila_then_close_in`; Autotest `-Pscene=battle` |
+| Militär/Loadouts | `military/` | 🟡 Loadouts je Kultur, Garnison, Anwerbung, Reiter sitzen sofort auf (Kriegspferde 36 HP); offen: Taktiken (Testudo/Phalanx), neue Völker | – |
 | Loot/Gegner | `loot/` | ⬜ | M7 |
 
 

@@ -43,7 +43,9 @@
           "minecraft:bread": 4,
           "minecraft:leather": 2
         }
-      }
+      },
+      "ability": "javelin",
+      "ammo": 3
     },
     {
       "id": "hastati",
@@ -78,7 +80,9 @@
           "minecraft:bread": 6,
           "minecraft:iron_ingot": 3
         }
-      }
+      },
+      "ability": "pilum",
+      "ammo": 1
     },
     {
       "id": "principes",
@@ -113,7 +117,9 @@
           "minecraft:bread": 8,
           "minecraft:iron_ingot": 6
         }
-      }
+      },
+      "ability": "pilum",
+      "ammo": 1
     },
     {
       "id": "triarii",
@@ -249,7 +255,8 @@
           "minecraft:iron_ingot": 8,
           "minecraft:gold_ingot": 2
         }
-      }
+      },
+      "ability": "rally"
     },
     {
       "id": "aquilifer",
@@ -273,7 +280,8 @@
           "minecraft:bread": 8,
           "minecraft:gold_ingot": 6
         }
-      }
+      },
+      "ability": "eagle"
     },
     {
       "id": "praetoriani",
@@ -311,7 +319,9 @@
           "minecraft:iron_ingot": 10,
           "minecraft:gold_ingot": 4
         }
-      }
+      },
+      "ability": "pilum",
+      "ammo": 4
     }
   ],
   "trade_offers": {

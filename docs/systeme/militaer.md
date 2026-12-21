@@ -41,8 +41,15 @@
   Speerkämpfer, Speerwerfer, **Reiter** (neu), **Berserker** (Elite). Garnisonen/Überfälle mischen Offiziere und
   jede 5. Stelle Elite ein (`Garrison.pick`). Räuber: jedes Teil zufällig aus Beute-Pools, Hauptmann mit Rhomphaia.
 - Autotest `-Pscene=army`: alle Einheiten als Parade + Nahaufnahmen der Reiter.
-- **Offen (nächste Schritte):** Loot-Verteilung (Räuberlager, Siedlungstruhen, Vanilla-Strukturen), Konter-System,
-  Elite-Fähigkeiten (Pilum-Wurf), Reiter im Kampf prüfen, Taktiken (Testudo/Schildwall/Phalanx), weitere Völker.
+- **Schritt 2 (erledigt):** Loot-Verteilung (`tools/gen_loot.py`), mildes Konter-System (`CounterRules`, nur
+  0,85–1,25 – Finn 22:00: „Stein-Schere-Prinzip darf nicht übermächtig sein“), Elite-Fähigkeiten (`UnitAbilities`:
+  Pilum-/Speerwurf mit Munition, Raserei, Sammeln, Adler), Reiter sitzen sofort auf, Kriegspferde 36 HP, Kampf im
+  Client geprüft (`-Pscene=battle`: Pila fliegen sichtbar, Reiter greifen beritten an).
+- **Finn 22:05: „Dann machen wir alle drei.“** → neue Völker **Thraker/Daker** (Hügel/Berge; Peltasten, Rhomphaia-
+  Krieger als Elite, Falx-Infanterie, Reiter), **Skythen** (Steppe/Savanne/Ebene; Reiterbogenschützen als Hauptwaffe,
+  schwere Schuppenreiter als Elite, Fußkämpfer), **Illyrer** (Küsten/Inseln; Krieger mit Sica + Rundschild,
+  Speerkämpfer, schnelle Plünderer, später Piraten mit Small Ships).
+- **Offen:** die drei Völker, Taktiken (Testudo/Schildwall/Phalanx, steuerbar + KI), Belagerungen.
 
 ---
 

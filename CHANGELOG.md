@@ -2,6 +2,19 @@
 
 Neueste Einträge oben. Format: `## JJJJ-MM-TT – Kurztitel` + Stichpunkte.
 
+## 2026-12-21 – Militär-Überarbeitung, Teil 2: Loot, Konter, Elite-Fähigkeiten, Pilum
+- Antike Ausrüstung in Truhen: `tools/gen_loot.py` erzeugt Tabellen `gear_light|medium|heavy|elite` und 30
+  `neoforge:add_table`-Modifier (Dungeons, Festungen, Tempel, Schiffswracks, Räuberlager …).
+- Mildes Konter-System `military/combat/CounterRules` (Faktor nur 0,85–1,25, Finn: „darf nicht übermächtig sein“):
+  Speer/Pike gegen Reiter, Reiter gegen Schützen, Schützen gegen Pikeniere usw.; Schildwall der Spartiaten (−25 %
+  von vorn).
+- Elite-/Offiziersfähigkeiten `UnitAbilities`: Prätorianer werfen 4 Pila, bis der Feind im Nahkampf ist (Pilum
+  durchschlägt Schilde), Velites/Peltasten/Speerwerfer Wurfspeere, Raserei (Soldurii, Berserker), Centurio sammelt
+  (Widerstand), Aquilifer (Stärke-Aura, Schwäche beim Tod). Items Pilum + Wurfspeer mit Rezept und Renderer.
+- Reiter sitzen beim Erscheinen sofort auf; Kriegspferde mit 36 HP. Autotest-Szene `battle` (Römer gegen Gallier).
+- GameTests `ancient_gear_in_loot`, `praetorians_throw_pila_then_close_in`, `pikes_hurt_riders_more` (40 grün),
+  Unit-Test `CounterRulesTest`.
+
 ## 2026-12-21 – Militär-Überarbeitung, Teil 1: Ausrüstung, Varianten, Offiziere, Elite, Pferderüstung
 - Antique-Legacy-Ausrüstung gebalanct (`tools/balance_gear.py` → `pack/config/antiquelegacy/`, gradle `syncPackConfig`,
   mrpack nimmt Konfig-Unterordner mit): schwere Teile auf Diamant-, Elite-Teile auf Netherit-Niveau, Waffen +1,5.

@@ -113,7 +113,8 @@
       "attributes": {
         "minecraft:generic.max_health": 40.0,
         "minecraft:generic.knockback_resistance": 0.3
-      }
+      },
+      "ability": "rage"
     }
   ],
   "trade_offers": {

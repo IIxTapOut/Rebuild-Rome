@@ -283,5 +283,9 @@
   "rebuildrome.unit.spartiates": "Spartiat (Elite)",
   "rebuildrome.unit.soldurii": "Soldurius (Elite-Gefolge)",
   "rebuildrome.unit.reiter": "Germanischer Reiter",
-  "rebuildrome.role.pikeman": "Pikeniere"
+  "rebuildrome.role.pikeman": "Pikeniere",
+  "item.rebuildrome.pilum": "Pilum",
+  "item.rebuildrome.javelin": "Wurfspeer",
+  "item.rebuildrome.pilum.tip": "Rechtsklick halten und loslassen zum Werfen. Ein Pilum im Schild macht ihn kurz nutzlos.",
+  "entity.rebuildrome.pilum": "Pilum"
 }

@@ -55,7 +55,9 @@
         [
           "antiquelegacy:iron_antique_dagger"
         ]
-      ]
+      ],
+      "ability": "javelin",
+      "ammo": 5
     },
     {
       "id": "reiter",
@@ -97,7 +99,8 @@
         "minecraft:generic.max_health": 44.0,
         "minecraft:generic.knockback_resistance": 0.5,
         "minecraft:generic.movement_speed": 0.32
-      }
+      },
+      "ability": "rage"
     }
   ],
   "trade_offers": {

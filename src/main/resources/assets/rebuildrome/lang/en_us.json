@@ -283,5 +283,9 @@
   "rebuildrome.unit.spartiates": "Spartiate (Elite)",
   "rebuildrome.unit.soldurii": "Soldurius (Elite Retinue)",
   "rebuildrome.unit.reiter": "Germanic Rider",
-  "rebuildrome.role.pikeman": "Pikemen"
+  "rebuildrome.role.pikeman": "Pikemen",
+  "item.rebuildrome.pilum": "Pilum",
+  "item.rebuildrome.javelin": "Javelin",
+  "item.rebuildrome.pilum.tip": "Hold right click and release to throw. A pilum in a shield makes it useless for a moment.",
+  "entity.rebuildrome.pilum": "Pilum"
 }

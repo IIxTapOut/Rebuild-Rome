@@ -1,0 +1,4 @@
+{ "type": "minecraft:crafting_shaped", "category": "combat",
+  "pattern": ["  I", " I ", "S  "],
+  "key": { "I": {"item": "minecraft:iron_ingot"}, "S": {"item": "minecraft:stick"} },
+  "result": { "id": "rebuildrome:pilum", "count": 4 } }

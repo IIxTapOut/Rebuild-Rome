@@ -22,6 +22,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 public final class RRRegistries {
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(RebuildRome.MOD_ID);
     public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(RebuildRome.MOD_ID);
+    public static final DeferredRegister<net.minecraft.world.entity.EntityType<?>> ENTITIES = DeferredRegister.create(Registries.ENTITY_TYPE, RebuildRome.MOD_ID);
     public static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, RebuildRome.MOD_ID);
 
     /** The one currency of all systems (recruitment, trade, tribute). */
@@ -34,6 +35,16 @@ public final class RRRegistries {
     /** The legion's eagle standard (morale aura, lost when the bearer falls, march list). */
     public static final DeferredItem<io.github.iixtapout.rebuildrome.military.field.AquilaItem> AQUILA = ITEMS.register("aquila",
             () -> new io.github.iixtapout.rebuildrome.military.field.AquilaItem(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC)));
+
+    /** Throwing spears: the heavy Roman pilum and the lighter javelin of skirmishers. */
+    public static final DeferredItem<io.github.iixtapout.rebuildrome.military.combat.PilumItem> PILUM = ITEMS.register("pilum",
+            () -> new io.github.iixtapout.rebuildrome.military.combat.PilumItem(new Item.Properties().stacksTo(8), 4.0));
+    public static final DeferredItem<io.github.iixtapout.rebuildrome.military.combat.PilumItem> JAVELIN = ITEMS.register("javelin",
+            () -> new io.github.iixtapout.rebuildrome.military.combat.PilumItem(new Item.Properties().stacksTo(16), 2.8));
+    public static final DeferredHolder<net.minecraft.world.entity.EntityType<?>, net.minecraft.world.entity.EntityType<io.github.iixtapout.rebuildrome.military.combat.PilumEntity>> PILUM_ENTITY =
+            ENTITIES.register("pilum", () -> net.minecraft.world.entity.EntityType.Builder.<io.github.iixtapout.rebuildrome.military.combat.PilumEntity>of(
+                    io.github.iixtapout.rebuildrome.military.combat.PilumEntity::new, net.minecraft.world.entity.MobCategory.MISC)
+                    .sized(0.5f, 0.5f).clientTrackingRange(4).updateInterval(20).build("pilum"));
 
     /** Pitches a marching camp (Feldlager). */
     public static final DeferredItem<io.github.iixtapout.rebuildrome.military.field.CastraKitItem> CASTRA_KIT = ITEMS.register("castra_kit",
@@ -54,6 +65,8 @@ public final class RRRegistries {
                 out.accept(CHRONICLE.get());
                 out.accept(AQUILA.get());
                 out.accept(CASTRA_KIT.get());
+                out.accept(PILUM.get());
+                out.accept(JAVELIN.get());
             })
             .build());
 
@@ -62,6 +75,7 @@ public final class RRRegistries {
     public static void register(IEventBus modBus) {
         BLOCKS.register(modBus);
         ITEMS.register(modBus);
+        ENTITIES.register(modBus);
         TABS.register(modBus);
     }
 }

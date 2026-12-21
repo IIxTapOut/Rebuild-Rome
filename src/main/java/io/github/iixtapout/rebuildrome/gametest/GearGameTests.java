@@ -54,4 +54,28 @@ public final class GearGameTests {
         helper.assertTrue(!crest.has(net.minecraft.core.component.DataComponents.CUSTOM_NAME), "decorated helmet got renamed");
         helper.succeed();
     }
+
+    /** Ancient gear turns up in vanilla dungeon chests and bandit camps (loot modifiers, tools/gen_loot.py). */
+    @GameTest(template = "empty_small")
+    public static void ancient_gear_in_loot(GameTestHelper helper) {
+        var level = helper.getLevel();
+        int found = 0, foundCamp = 0;
+        for (String id : new String[]{"minecraft:chests/simple_dungeon", "rebuildrome:chests/bandit_camp"}) {
+            var key = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE, ResourceLocation.parse(id));
+            var table = level.getServer().reloadableRegistries().getLootTable(key);
+            for (int i = 0; i < 40; i++) {
+                var params = new net.minecraft.world.level.storage.loot.LootParams.Builder(level)
+                        .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN, helper.absoluteVec(net.minecraft.world.phys.Vec3.ZERO))
+                        .create(net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.CHEST);
+                for (ItemStack st : table.getRandomItems(params))
+                    if (BuiltInRegistries.ITEM.getKey(st.getItem()).getNamespace().equals("antiquelegacy")) {
+                        if (id.startsWith("minecraft")) found++; else foundCamp++;
+                    }
+            }
+        }
+        RebuildRome.LOGGER.info("[GameTest] ancient gear in 40 dungeon chests: {}, in 40 bandit camps: {}", found, foundCamp);
+        helper.assertTrue(found >= 4, "dungeon chests: " + found);
+        helper.assertTrue(foundCamp >= 10, "bandit camps: " + foundCamp);
+        helper.succeed();
+    }
 }

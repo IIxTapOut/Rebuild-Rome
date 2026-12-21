@@ -67,11 +67,14 @@ public record CultureDefinition(
      * @param elite      elite unit: stronger (see attributes), counted separately
      * @param attributes extra base values, e.g. {"minecraft:generic.max_health": 40}
      * @param officer    0 = normal unit; n &gt; 0 = officer, one per n soldiers of the garrison/army
+     * @param ability    special ability: pilum, javelin (throw until melee range), rage, shieldwall, rally, eagle
+     * @param ammo       pila/javelins carried (thrown abilities)
      */
     public record UnitRole(String id, String role, int minTier, ResourceLocation entity, List<String> loadout, Cost cost,
-                           List<List<String>> variants, String horse, boolean elite, Map<String, Double> attributes, int officer) {
+                           List<List<String>> variants, String horse, boolean elite, Map<String, Double> attributes, int officer,
+                           String ability, int ammo) {
         public UnitRole(String id, String role, int minTier, ResourceLocation entity, List<String> loadout, Cost cost) {
-            this(id, role, minTier, entity, loadout, cost, List.of(), "", false, Map.of(), 0);
+            this(id, role, minTier, entity, loadout, cost, List.of(), "", false, Map.of(), 0, "", 0);
         }
 
         public UnitRole(String id, String role, int minTier, ResourceLocation entity, List<String> loadout) {
@@ -89,7 +92,9 @@ public record CultureDefinition(
                 Codec.STRING.optionalFieldOf("horse", "").forGetter(UnitRole::horse),
                 Codec.BOOL.optionalFieldOf("elite", false).forGetter(UnitRole::elite),
                 Codec.unboundedMap(Codec.STRING, Codec.DOUBLE).optionalFieldOf("attributes", Map.of()).forGetter(UnitRole::attributes),
-                Codec.INT.optionalFieldOf("officer", 0).forGetter(UnitRole::officer)
+                Codec.INT.optionalFieldOf("officer", 0).forGetter(UnitRole::officer),
+                Codec.STRING.optionalFieldOf("ability", "").forGetter(UnitRole::ability),
+                Codec.INT.optionalFieldOf("ammo", 0).forGetter(UnitRole::ammo)
         ).apply(i, UnitRole::new));
 
         /** Base item ids of the loadout (icons, UI). */

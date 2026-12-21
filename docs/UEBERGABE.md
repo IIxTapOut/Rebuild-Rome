@@ -1,8 +1,11 @@
 # Übergabe
 
-**Stand:** 2026-12-21 (21:55) · zuletzt bearbeitet von: Claude (Opus 5.5) · Version 0.6.0+
+**Stand:** 2026-12-21 (22:35) · zuletzt bearbeitet von: Claude (Opus 5.5) · Version 0.6.0+
 
 ## Zuletzt erledigt
+- **21.12. spät – Militär Teil 2:** Loot-Verteilung, mildes Konter-System, Elite-Fähigkeiten + Pilum, Reiter sitzen
+  sofort auf (`Garrison.mount`), Kriegspferde 36 HP, Autotest `-Pscene=battle`. Finn hat **alle drei neuen Völker**
+  gewählt (Thraker/Daker, Skythen, Illyrer) – nächste Aufgabe, siehe `docs/systeme/militaer.md`.
 - **21.12. nachmittags (Finn: „mach weiter, wie du meinst“):** Nachbesserungen (Ansehen → Stadtstufen, Pilaster an
   Schrägfassaden, Gras-Erhalt per `blocksubstitution`, Supplementaries-Deko in alten Bauten, Small-Ships-Fehler geprüft
   = harmlos). Features: **JourneyMap-Wegpunkte** (`map/`, `integration/journeymap/`), **Chronik-Buch**
@@ -96,8 +99,8 @@
 10. 🟡 **M10 Prachtbauten & Boni**: Schritte 1–14 ✅. Schritt 15 = Features, Reihenfolge mit Finn (21.12.) abgestimmt:
     ✅ Karte, ✅ Chronik-Buch, ✅ Ämter, ✅ Räuberlager → ✅ Überfälle + KI-Eroberungen → ✅ Karawanen + Aufträge →
     ✅ Römerstraßen (eigenes Netz, `docs/systeme/strassen.md`; RoadWeaver verworfen) → ✅ Aquila/Feldlager/Triumphzug
-    (`docs/systeme/feldzug.md`) → große Militär-Überarbeitung: Teil 1 ✅ (Ausrüstung, Varianten, Offiziere, Elite, Pferderüstung) → **als Nächstes:
-    Teil 2 (Loot-Verteilung, Konter-System, Elite-Fähigkeiten wie Pilum-Wurf, Reiter im Kampf prüfen), dann Taktiken** (`docs/systeme/militaer.md`), Aquila/Feldlager/Triumphzug, Soldatenkonzept
+    (`docs/systeme/feldzug.md`) → große Militär-Überarbeitung: Teil 1 ✅ (Ausrüstung, Varianten, Offiziere, Elite, Pferderüstung) → Teil 2 ✅ (Loot,
+    Konter, Elite-Fähigkeiten, Pilum) → **als Nächstes: drei neue Völker (Thraker/Daker, Skythen, Illyrer), dann Taktiken** (`docs/systeme/militaer.md`), Aquila/Feldlager/Triumphzug, Soldatenkonzept
     (`docs/systeme/militaer.md`), Belagerungen, danach M8 Feinschliff. Restliche Ideen aus `docs/IDEEN.md`
     (Ämter/Titel, Römerstraßen mit Via Romana, Aquila, Karawanen, Aufträge, Banditen, Überfälle, Karten-Wegpunkte für
     JourneyMap, Chronik-Buch, Triumphzug, Feldlager) – jeweils einzeln und gründlich. Außerdem: Finns Urteil zu den

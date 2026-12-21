@@ -73,7 +73,9 @@
         [
           "antiquelegacy:iron_sica"
         ]
-      ]
+      ],
+      "ability": "javelin",
+      "ammo": 4
     },
     {
       "id": "toxotes",
@@ -169,7 +171,8 @@
       "attributes": {
         "minecraft:generic.max_health": 40.0,
         "minecraft:generic.knockback_resistance": 0.4
-      }
+      },
+      "ability": "shieldwall"
     }
   ],
   "trade_offers": {
