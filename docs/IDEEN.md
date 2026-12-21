@@ -1,6 +1,18 @@
-# Ideen-Sammlung (Stand 20.12.2026)
+# Ideen-Sammlung (Stand 21.12.2026)
 
-Auf Finns Frage: weitere Bauwerke, Features und Mods. Noch **nichts davon ist entschieden** – Finn wählt aus.
+## Finns Entscheidung (21.12.2026)
+- **Alle Bauwerke** der Liste kommen (Triumphbogen, Stadttor + Mauern, Aquädukt, Theater, Amphitheater, Circus,
+  Legionslager, Limes-Wachturm, Leuchtturm, Hafen, Villa rustica, Pantheon, Markthalle, Brücke) – mit **Vorteilen**.
+- **Alle Features** der Liste kommen.
+- **Qualität vor Tempo:** nacheinander einbauen; jedes Gebäude einzeln bauen und prüfen. Maßstab: mindestens so gut
+  wie die guten MineColonies-Gebäude.
+- **Stadtmauer für Finns Basis** ist wichtig (eigenes römisches Mauerset; das Byzantine-Paket hat schon Mauern).
+- **Mods rein:** Better Combat, Small Ships, Supplementaries, Via Romana, JourneyMap, Chunky. Ihre Blöcke für unsere
+  Gebäude mitnutzen (v. a. Supplementaries-Deko für den römischen Stil).
+- Caledonia (schottisch-mittelalterlich) bleibt für die Gallier.
+- Reihenfolge der Umsetzung: siehe `docs/ROADMAP.md` (M10 Prachtbauten & Boni).
+
+Ursprüngliche Sammlung:
 Mod-Verfügbarkeit für Minecraft 1.21.1 / NeoForge am 20.12.2026 über die Modrinth-API geprüft.
 
 ## Bauwerke (Roma-Prachtbauten)

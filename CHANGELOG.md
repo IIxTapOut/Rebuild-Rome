@@ -2,6 +2,16 @@
 
 Neueste Einträge oben. Format: `## JJJJ-MM-TT – Kurztitel` + Stichpunkte.
 
+## 2026-12-21 – M10 Start: Finns Wunsch-Mods, schärfere Testbilder
+- Neue Mods im Paket und im Dev-Start: Better Combat (+ playerAnimator, Cloth Config), Small Ships, Supplementaries
+  (+ Moonlight), Via Romana (+ Forgified Fabric API, Data Anchor, MidnightLib), JourneyMap, Chunky. Alle 29 GameTests
+  grün, Client startet mit `-PpackTest`. Bekannt: Small Ships wirft beim Beenden des GameTest-Servers einen harmlosen
+  Config-Fehler (`smallships-server.toml`), Tests laufen trotzdem durch.
+- Client-Autotest: Galerie-Bilder warten nicht mehr fest 260 Ticks, sondern bis alle Chunks im Umkreis beim Client sind
+  und alle sichtbaren Abschnitte fertig gerendert (20 Ticks stabil). Vorher fehlten Chunks im Bild (Finns Hinweis).
+  `-Pgallery=pack/pfad,…` zeigt beliebige Baupläne.
+- Finns Entscheidungen in `docs/IDEEN.md`, Reihenfolge in `docs/ROADMAP.md` (M10).
+
 ## 2026-12-21 – 0.5.0: M7 Teil 1 – Gallier und Germanen
 - Bauplan-Pools `gallic.json` (MineColonies „caledonia“) und `germanic.json` („nordic“): Rathaus, Wohnhäuser, Handwerk,
   Bauernhof, Schäferei, Taverne/Kaserne/Friedhof für höhere Stufen; Dorfplatz mit Laternenplatz bzw. Steinkreis.

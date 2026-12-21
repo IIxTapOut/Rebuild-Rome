@@ -96,6 +96,9 @@
   eigene passende Rüstungen/Waffen mit guten Texturen (z. B. Hopliten mit langen Speeren), ggf. weitere Waffen-/Rüstungsmods.
   Details: `docs/systeme/militaer.md`.
 - **Probespiel:** Finn hat sich notiert, was er testen will; er möchte vorher noch mehr Features.
+- **21.12.: Alle Bauwerke + Features aus `docs/IDEEN.md` kommen, nacheinander und hochwertig** (Maßstab: gute
+  MineColonies-Gebäude). Mods: Better Combat, Small Ships, Supplementaries, Via Romana, JourneyMap, Chunky (Blöcke der
+  Mods in unseren Gebäuden nutzen). Caledonia bleibt. Stadtmauer für die eigene Basis ist wichtig. Plan: ROADMAP M10.
 - **Straßennetz** wird bei der Gründung komplett angelegt (auch wenn Parzellen erst später bebaut werden) – Finn: „gut so“ (20.12.).
 - **Finn testet nicht selbst** – die KI testet alles Prüfbare (GameTests, Renders); Finn schaut nur Optik/Menüs an und spielt.
 

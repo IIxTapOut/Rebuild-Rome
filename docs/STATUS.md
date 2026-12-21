@@ -48,7 +48,7 @@ KI-gegen-KI-Kriege als Hintergrundsimulation (ADR-0005).
 | Client-Autotest (echter Client, Screenshots) | `client/dev/ClientAutotest` | ✅ kopflos mit Xvfb + Software-GL | `runClient -Pautotest` |
 | Vanilla-Dörfer/Außenposten aus | `data/minecraft/worldgen/structure_set/` | ✅ frequency 0 (lädt nach Nature's Spirit) | GameTest `vanilla_villages_disabled` |
 | Retaining walls / Landmarken auf Agora-Höhe / Laub-Aufräumen | `SettlementBuilder` | ✅ (gefunden durch Client-Screenshots) | Autotest-Screenshots |
-| Modpack `.mrpack` | `tools/build_mrpack.py`, `pack/modlist.json` | ✅ 14 Modrinth-Mods + MineColonies-Jars als Overrides + Tectonic-Profil | Hash-Prüfung aller Downloads |
+| Modpack `.mrpack` | `tools/build_mrpack.py`, `pack/modlist.json` | ✅ 25 Modrinth-Mods (inkl. Better Combat, Small Ships, Supplementaries, Via Romana, JourneyMap, Chunky) + MineColonies-Jars als Overrides + Tectonic-Profil | Hash-Prüfung aller Downloads |
 | Weltgen-Vorschau | `gametest/WorldgenPreviewTests`, `tools/render_worldgen.py` | ✅ 4×4-km-Karte (Höhe + Biome inkl. Nature's Spirit) | nur mit `-PworldgenPreview` |
 | Hill-Fort/Streusiedlung (Barbaren) | – | ⬜ | M7 |
 | Diplomatie/Handel/Krieg | `diplomacy/` | ⬜ | M6 |

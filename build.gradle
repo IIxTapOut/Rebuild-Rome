@@ -42,6 +42,7 @@ neoForge {
             systemProperty 'rebuildrome.autotest.tier', (project.findProperty('tier') ?: '2').toString()
             // -Pscene=recruit → instead of a settlement: test colony + recruitment board, screenshot of the menu
             systemProperty 'rebuildrome.autotest.scene', (project.findProperty('scene') ?: 'settlement').toString()
+            systemProperty 'rebuildrome.autotest.gallery', (project.findProperty('gallery') ?: '').toString()
             programArguments.addAll('--width', '1600', '--height', '900')
         }
         server {
@@ -94,6 +95,18 @@ dependencies {
     localRuntime("maven.modrinth:lithostitched:${lithostitched_modrinth_version}")
     localRuntime("maven.modrinth:natures-spirit:${naturesspirit_modrinth_version}")
     localRuntime("maven.modrinth:tectonic:${tectonic_modrinth_version}")
+    // Finns Wunsch-Mods (21.12.): Kampf, Schiffe, Deko, Schnellreise, Karte, Vorgenerierung
+    localRuntime("maven.modrinth:better-combat:${bettercombat_modrinth_version}")
+    localRuntime("maven.modrinth:playeranimator:${playeranimator_modrinth_version}")
+    localRuntime("maven.modrinth:small-ships:${smallships_modrinth_version}")
+    localRuntime("maven.modrinth:supplementaries:${supplementaries_modrinth_version}")
+    localRuntime("maven.modrinth:moonlight:${moonlight_modrinth_version}")
+    localRuntime("maven.modrinth:via-romana:${viaromana_modrinth_version}")
+    localRuntime("maven.modrinth:forgified-fabric-api:${ffapi_modrinth_version}")
+    localRuntime("maven.modrinth:data-anchor:${dataanchor_modrinth_version}")
+    localRuntime("maven.modrinth:midnightlib:${midnightlib_modrinth_version}")
+    localRuntime("maven.modrinth:journeymap:${journeymap_modrinth_version}")
+    localRuntime("maven.modrinth:chunky:${chunky_modrinth_version}")
 
     // --- Modpack-Extras nur zum Testen der kompletten Paket-Kombination im Client ---
     if (project.hasProperty('packTest')) {

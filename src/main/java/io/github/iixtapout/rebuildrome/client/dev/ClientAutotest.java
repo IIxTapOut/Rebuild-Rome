@@ -45,11 +45,14 @@ public final class ClientAutotest {
     private enum State { WAIT_TITLE, LOADING, FOUNDING, BUILDING, VIEW_MOVE, VIEW_WAIT, MENU, GROWING, GALLERY, GALLERY_SHOT, DONE }
 
     /** -Pscene=gallery: blueprints placed side by side on a levelled strip, one screenshot each. */
-    private static final String[] GALLERY = {
+    private static final String[] DEFAULT_GALLERY = {
             "rebuildrome/roma/religion/temple", "rebuildrome/roma/civic/forum", "rebuildrome/roma/civic/basilica",
             "rebuildrome/roma/civic/thermae", "rebuildrome/roma/civil/domus1", "rebuildrome/roma/civil/domus3",
             "rebuildrome/roma/civil/domus5", "rebuildrome/roma/civil/insula1", "rebuildrome/roma/civil/insula3",
             "rebuildrome/roma/civil/insula5"};
+    /** -Pgallery=path1,path2 overrides the default list (paths without .blueprint). */
+    private static final String[] GALLERY = System.getProperty("rebuildrome.autotest.gallery", "").isBlank()
+            ? DEFAULT_GALLERY : System.getProperty("rebuildrome.autotest.gallery").split(",");
     private static final List<BlockPos> galleryAnchors = new ArrayList<>();
     private static final List<int[]> gallerySizes = new ArrayList<>();
     private static int galleryIndex;
@@ -159,17 +162,16 @@ public final class ClientAutotest {
             }
             case GALLERY_SHOT -> {
                 if (galleryIndex > galleryAnchors.size()) { finish(mc); return; }
-                boolean topView = galleryIndex == galleryAnchors.size(); // extra: domus 5 from above (atrium, garden)
+                boolean topView = galleryIndex == galleryAnchors.size() && GALLERY == DEFAULT_GALLERY; // extra: domus 5 from above
+                if (galleryIndex == galleryAnchors.size() && GALLERY != DEFAULT_GALLERY) { finish(mc); return; }
                 if (topView && ticks == 1) {
                     BlockPos a = galleryAnchors.get(6);
                     int[] s = gallerySizes.get(6);
                     double cx = a.getX() + s[0] / 2.0, cz = a.getZ() + s[2] / 2.0;
                     command(mc, String.format(java.util.Locale.ROOT, "tp @s %.1f %.1f %.1f %.1f %.1f", cx + 4, a.getY() + 24.0, cz + 14, 165f, 58f));
                 }
-                if (topView && ticks == 260) {
-                    Screenshot.grab(mc.gameDirectory, "autotest_gallery_domus5_top.png", mc.getMainRenderTarget(), msg -> RebuildRome.LOGGER.info("[Autotest] {}", msg.getString()));
-                }
-                if (topView) { if (ticks == 280) { galleryIndex++; ticks = 0; } return; }
+                if (topView && ticks > 20 && shotWhenReady(mc, 5, "autotest_gallery_domus5_top.png")) { galleryIndex++; ticks = 0; }
+                if (topView) return;
                 if (ticks == 1) {
                     BlockPos a = galleryAnchors.get(galleryIndex);
                     int[] s = gallerySizes.get(galleryIndex);
@@ -181,11 +183,10 @@ public final class ClientAutotest {
                     float pitch = (float) Math.toDegrees(Math.atan2(camY - cy, Math.hypot(cx - camX, cz - camZ)));
                     command(mc, String.format(java.util.Locale.ROOT, "tp @s %.1f %.1f %.1f %.1f %.1f", camX, camY, camZ, yaw, pitch));
                 }
-                if (ticks == 260) {
+                if (ticks > 20) {
                     String name = "autotest_gallery_" + GALLERY[galleryIndex].substring(GALLERY[galleryIndex].lastIndexOf('/') + 1) + ".png";
-                    Screenshot.grab(mc.gameDirectory, name, mc.getMainRenderTarget(), msg -> RebuildRome.LOGGER.info("[Autotest] {}", msg.getString()));
+                    if (shotWhenReady(mc, 5, name)) { galleryIndex++; ticks = 0; }
                 }
-                if (ticks == 280) { galleryIndex++; ticks = 0; }
             }
             case MENU -> {
                 if (ticks == 1) {
@@ -331,11 +332,9 @@ public final class ClientAutotest {
                 ticks = 0;
             }
             case VIEW_WAIT -> {
-                boolean ready = mc.levelRenderer.hasRenderedAllSections() && ticks > (growthScene() ? 400 : 100);
-                if (ready || ticks > 900) {
-                    String name = growthScene() ? "autotest_growth_" + (growSteps >= 3 ? "after" : "before") + ".png"
-                            : "autotest_" + viewIndex + ".png";
-                    Screenshot.grab(mc.gameDirectory, name, mc.getMainRenderTarget(), msg -> RebuildRome.LOGGER.info("[Autotest] {}", msg.getString()));
+                String name = growthScene() ? "autotest_growth_" + (growSteps >= 3 ? "after" : "before") + ".png"
+                        : "autotest_" + viewIndex + ".png";
+                if (ticks > (growthScene() ? 400 : 100) && shotWhenReady(mc, 8, name)) {
                     viewIndex++;
                     state = State.VIEW_MOVE;
                     ticks = 0;
@@ -343,6 +342,51 @@ public final class ClientAutotest {
             }
             default -> { }
         }
+    }
+
+    private static int stableTicks;
+
+    /**
+     * Takes the screenshot only once every chunk within {@code radius} chunks of the camera has arrived on the client
+     * and all its sections near the camera height are compiled, and that has held for 20 ticks (no holes in the
+     * picture). Gives up after 90 s and shoots anyway, logging what was missing.
+     */
+    private static boolean shotWhenReady(Minecraft mc, int radius, String name) {
+        int missing = missingSections(mc, Math.min(radius, mc.options.getEffectiveRenderDistance() - 1));
+        stableTicks = missing == 0 && mc.levelRenderer.hasRenderedAllSections() ? stableTicks + 1 : 0;
+        boolean timeout = ticks > 2400;
+        if (ticks % 200 == 0) RebuildRome.LOGGER.info("[Autotest] {}: waiting, missing {}", name, missing);
+        if (stableTicks < 20 && !timeout) return false;
+        if (timeout) RebuildRome.LOGGER.warn("[Autotest] {}: {} sections still not ready, shooting anyway", name, missing);
+        Screenshot.grab(mc.gameDirectory, name, mc.getMainRenderTarget(), msg -> RebuildRome.LOGGER.info("[Autotest] {}", msg.getString()));
+        stableTicks = 0;
+        return true;
+    }
+
+    private static java.lang.reflect.Field visibleField;
+
+    /** Chunks in the radius not yet on the client (each counts 100) plus visible sections still uncompiled. */
+    private static int missingSections(Minecraft mc, int radius) {
+        BlockPos cam = mc.gameRenderer.getMainCamera().getBlockPosition();
+        int cx = cam.getX() >> 4, cz = cam.getZ() >> 4;
+        int missing = 0;
+        for (int dx = -radius; dx <= radius; dx++) for (int dz = -radius; dz <= radius; dz++) {
+            if (dx * dx + dz * dz > radius * radius) continue;
+            if (!mc.level.getChunkSource().hasChunk(cx + dx, cz + dz)) missing += 100;
+        }
+        try {
+            if (visibleField == null) {
+                visibleField = net.minecraft.client.renderer.LevelRenderer.class.getDeclaredField("visibleSections");
+                visibleField.setAccessible(true);
+            }
+            for (Object o : (java.util.List<?>) visibleField.get(mc.levelRenderer)) {
+                var section = (net.minecraft.client.renderer.chunk.SectionRenderDispatcher.RenderSection) o;
+                if (section.compiled.get() == net.minecraft.client.renderer.chunk.SectionRenderDispatcher.CompiledSection.UNCOMPILED) missing++;
+            }
+        } catch (ReflectiveOperationException e) {
+            RebuildRome.LOGGER.warn("[Autotest] cannot read visible sections: {}", e.toString());
+        }
+        return missing;
     }
 
     private static void command(Minecraft mc, String cmd) {

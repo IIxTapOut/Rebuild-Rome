@@ -1,26 +1,128 @@
 {
-  "_comment": "Mods des Pakets. Versionen stehen in gradle.properties (version_property). Bauen: python3 tools/build_mrpack.py",
-  "modrinth": [
-    { "slug": "villager-recruits", "version_property": "recruits_modrinth_version" },
-    { "slug": "byzantine-styles-pack-for-minecolonies", "version_property": "byzantine_modrinth_version" },
-    { "slug": "architectury-api", "version_property": "architectury_modrinth_version" },
-    { "slug": "cloth-config", "version_property": "clothconfig_modrinth_version" },
-    { "slug": "epic-knights-shields-armor-and-weapons", "version_property": "epicknights_modrinth_version" },
-    { "slug": "epic-knights-antique-legacy", "version_property": "antiquelegacy_modrinth_version" },
-    { "slug": "lithostitched", "version_property": "lithostitched_modrinth_version" },
-    { "slug": "natures-spirit", "version_property": "naturesspirit_modrinth_version" },
-    { "slug": "tectonic", "version_property": "tectonic_modrinth_version" },
-    { "slug": "jei", "version_property": "jei_modrinth_version" },
-    { "slug": "mezzconfig", "version_property": "mezzconfig_modrinth_version" },
-    { "slug": "ferrite-core", "version_property": "ferritecore_modrinth_version" },
-    { "slug": "modernfix", "version_property": "modernfix_modrinth_version" },
-    { "slug": "sodium", "version_property": "sodium_modrinth_version", "server": "unsupported" }
-  ],
-  "ldtteam": [
-    { "artifact": "minecolonies", "version_property": "minecolonies_version" },
-    { "artifact": "structurize", "version_property": "structurize_version" },
-    { "artifact": "blockui", "version_property": "blockui_version" },
-    { "artifact": "domum-ornamentum", "version_property": "domum_version" },
-    { "artifact": "multipiston", "version_property": "multipiston_version" }
-  ]
+ "_comment": "Mods des Pakets. Versionen stehen in gradle.properties (version_property). Bauen: python3 tools/build_mrpack.py",
+ "modrinth": [
+  {
+   "slug": "villager-recruits",
+   "version_property": "recruits_modrinth_version"
+  },
+  {
+   "slug": "byzantine-styles-pack-for-minecolonies",
+   "version_property": "byzantine_modrinth_version"
+  },
+  {
+   "slug": "architectury-api",
+   "version_property": "architectury_modrinth_version"
+  },
+  {
+   "slug": "cloth-config",
+   "version_property": "clothconfig_modrinth_version"
+  },
+  {
+   "slug": "epic-knights-shields-armor-and-weapons",
+   "version_property": "epicknights_modrinth_version"
+  },
+  {
+   "slug": "epic-knights-antique-legacy",
+   "version_property": "antiquelegacy_modrinth_version"
+  },
+  {
+   "slug": "lithostitched",
+   "version_property": "lithostitched_modrinth_version"
+  },
+  {
+   "slug": "natures-spirit",
+   "version_property": "naturesspirit_modrinth_version"
+  },
+  {
+   "slug": "tectonic",
+   "version_property": "tectonic_modrinth_version"
+  },
+  {
+   "slug": "jei",
+   "version_property": "jei_modrinth_version"
+  },
+  {
+   "slug": "mezzconfig",
+   "version_property": "mezzconfig_modrinth_version"
+  },
+  {
+   "slug": "ferrite-core",
+   "version_property": "ferritecore_modrinth_version"
+  },
+  {
+   "slug": "modernfix",
+   "version_property": "modernfix_modrinth_version"
+  },
+  {
+   "slug": "sodium",
+   "version_property": "sodium_modrinth_version",
+   "server": "unsupported"
+  },
+  {
+   "slug": "better-combat",
+   "version_property": "bettercombat_modrinth_version"
+  },
+  {
+   "slug": "playeranimator",
+   "version_property": "playeranimator_modrinth_version"
+  },
+  {
+   "slug": "small-ships",
+   "version_property": "smallships_modrinth_version"
+  },
+  {
+   "slug": "supplementaries",
+   "version_property": "supplementaries_modrinth_version"
+  },
+  {
+   "slug": "moonlight",
+   "version_property": "moonlight_modrinth_version"
+  },
+  {
+   "slug": "via-romana",
+   "version_property": "viaromana_modrinth_version"
+  },
+  {
+   "slug": "forgified-fabric-api",
+   "version_property": "ffapi_modrinth_version"
+  },
+  {
+   "slug": "data-anchor",
+   "version_property": "dataanchor_modrinth_version"
+  },
+  {
+   "slug": "midnightlib",
+   "version_property": "midnightlib_modrinth_version"
+  },
+  {
+   "slug": "journeymap",
+   "version_property": "journeymap_modrinth_version"
+  },
+  {
+   "slug": "chunky",
+   "version_property": "chunky_modrinth_version"
+  }
+ ],
+ "ldtteam": [
+  {
+   "artifact": "minecolonies",
+   "version_property": "minecolonies_version"
+  },
+  {
+   "artifact": "structurize",
+   "version_property": "structurize_version"
+  },
+  {
+   "artifact": "blockui",
+   "version_property": "blockui_version"
+  },
+  {
+   "artifact": "domum-ornamentum",
+   "version_property": "domum_version"
+  },
+  {
+   "artifact": "multipiston",
+   "version_property": "multipiston_version"
+  }
+ ]
 }
