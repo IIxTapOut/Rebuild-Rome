@@ -182,5 +182,11 @@
   "rebuildrome.bonus.reputation": "+%s reputation/day",
   "rebuildrome.bonus.prestige": "+%s prestige",
   "rebuildrome.recruit.prestige": " · ✦ %s prestige (%s monuments)",
-  "rebuildrome.recruit.next_prestige": " · prestige %s (now %s)"
+  "rebuildrome.recruit.next_prestige": " · prestige %s (now %s)",
+  "rebuildrome.map.status.war": "war",
+  "rebuildrome.map.status.hostile": "hostile",
+  "rebuildrome.map.status.neutral": "neutral",
+  "rebuildrome.map.status.trade": "trade",
+  "rebuildrome.map.status.alliance": "alliance",
+  "rebuildrome.map.status.province": "province"
 }

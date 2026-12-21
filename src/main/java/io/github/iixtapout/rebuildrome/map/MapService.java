@@ -1,0 +1,68 @@
+package io.github.iixtapout.rebuildrome.map;
+
+import io.github.iixtapout.rebuildrome.diplomacy.DiplomacyService;
+import io.github.iixtapout.rebuildrome.diplomacy.DiplomacyState;
+import io.github.iixtapout.rebuildrome.diplomacy.Relation;
+import io.github.iixtapout.rebuildrome.settlement.sim.SettlementState;
+import io.github.iixtapout.rebuildrome.settlement.sim.SettlementManager;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
+
+/**
+ * Sends every player the settlements of the world with their status as seen by the player (war, hostile, neutral,
+ * trade, alliance, own province) – on login, dimension change and every 30 s. The client shows them as map waypoints
+ * (JourneyMap if installed). Players without the client part (vanilla) are skipped by the optional payload.
+ */
+public final class MapService {
+    private static final int INTERVAL = 600;
+
+    private MapService() {}
+
+    public static void onServerTick(ServerTickEvent.Post event) {
+        if (event.getServer().getTickCount() % INTERVAL != 0) return;
+        for (ServerPlayer p : event.getServer().getPlayerList().getPlayers()) send(p);
+    }
+
+    public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
+        if (event.getEntity() instanceof ServerPlayer p) send(p);
+    }
+
+    public static void onDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
+        if (event.getEntity() instanceof ServerPlayer p) send(p);
+    }
+
+    public static void send(ServerPlayer player) {
+        if (!player.connection.hasChannel(MapNetwork.Settlements.TYPE)) return;
+        PacketDistributor.sendToPlayer(player, new MapNetwork.Settlements(data(player)));
+    }
+
+    /** Settlement list for one player (all levels the server knows settlements in: the overworld). */
+    public static CompoundTag data(ServerPlayer player) {
+        ServerLevel level = player.server.overworld();
+        var pf = DiplomacyService.playerFaction(player);
+        ListTag list = new ListTag();
+        for (SettlementState s : SettlementManager.get(level).all()) {
+            CompoundTag t = new CompoundTag();
+            t.putUUID("id", s.id());
+            t.putString("name", s.name());
+            t.putString("culture", s.culture());
+            t.putInt("tier", s.tier());
+            t.putInt("x", s.center().getX());
+            t.putInt("y", s.center().getY());
+            t.putInt("z", s.center().getZ());
+            t.putString("dim", level.dimension().location().toString());
+            boolean own = pf.isPresent() && pf.get().equals(s.factionId());
+            Relation rel = pf.isPresent() && s.factionId() != null ? DiplomacyState.get(level).relation(pf.get(), s.factionId()) : Relation.NEUTRAL;
+            t.putString("status", own ? "PROVINCE" : rel.status().name());
+            list.add(t);
+        }
+        CompoundTag root = new CompoundTag();
+        root.put("settlements", list);
+        return root;
+    }
+}

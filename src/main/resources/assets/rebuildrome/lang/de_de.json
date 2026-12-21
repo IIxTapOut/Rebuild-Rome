@@ -182,5 +182,11 @@
   "rebuildrome.bonus.reputation": "+%s Ruf/Tag",
   "rebuildrome.bonus.prestige": "+%s Ansehen",
   "rebuildrome.recruit.prestige": " · ✦ %s Ansehen (%s Prachtbauten)",
-  "rebuildrome.recruit.next_prestige": " · Ansehen %s (jetzt %s)"
+  "rebuildrome.recruit.next_prestige": " · Ansehen %s (jetzt %s)",
+  "rebuildrome.map.status.war": "Krieg",
+  "rebuildrome.map.status.hostile": "feindselig",
+  "rebuildrome.map.status.neutral": "neutral",
+  "rebuildrome.map.status.trade": "Handel",
+  "rebuildrome.map.status.alliance": "Bündnis",
+  "rebuildrome.map.status.province": "Provinz"
 }

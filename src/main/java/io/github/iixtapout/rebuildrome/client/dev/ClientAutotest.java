@@ -42,7 +42,7 @@ public final class ClientAutotest {
     /** {dx, dz, height above the higher of terrain/centre, look-at height offset} – yaw/pitch are computed to face the centre. */
     private static final List<int[]> VIEWS = new ArrayList<>();
 
-    private enum State { WAIT_TITLE, LOADING, FOUNDING, BUILDING, VIEW_MOVE, VIEW_WAIT, MENU, GROWING, GALLERY, GALLERY_SHOT, DONE }
+    private enum State { WAIT_TITLE, LOADING, FOUNDING, BUILDING, VIEW_MOVE, VIEW_WAIT, MENU, GROWING, GALLERY, GALLERY_SHOT, MAP, DONE }
 
     /** -Pscene=gallery: blueprints placed side by side on a levelled strip, one screenshot each. */
     private static final String[] DEFAULT_GALLERY = {
@@ -63,6 +63,11 @@ public final class ClientAutotest {
     }
 
     private static int growSteps;
+
+    /** -Pscene=map: after the settlement, opens JourneyMap's fullscreen map and takes a screenshot. */
+    private static boolean mapScene() {
+        return System.getProperty("rebuildrome.autotest.scene", "settlement").equals("map");
+    }
 
     private ClientAutotest() {}
 
@@ -317,6 +322,7 @@ public final class ClientAutotest {
             case VIEW_MOVE -> {
                 if (growthScene() && viewIndex == 1 && growSteps < 3) { state = State.GROWING; ticks = 0; return; }
                 if (growthScene() && viewIndex >= 1 && growSteps >= 3) { finish(mc); return; }
+                if (mapScene() && viewIndex >= 1) { state = State.MAP; ticks = 0; return; }
                 if (viewIndex >= VIEWS.size()) { finish(mc); return; }
                 int[] v = VIEWS.get(viewIndex);
                 ServerLevel lvl = server.overworld();
@@ -355,6 +361,24 @@ public final class ClientAutotest {
                     state = State.VIEW_MOVE;
                     ticks = 0;
                 }
+            }
+            case MAP -> {
+                if (ticks == 1 && mc.player != null) {
+                    io.github.iixtapout.rebuildrome.map.MapService.send(server.getPlayerList().getPlayers().get(0));
+                    command(mc, "tp @s " + (center.getX() + 40) + " " + (center.getY() + 30) + " " + (center.getZ() + 40));
+                }
+                if (ticks == 460) mc.setScreen(null);          // JourneyMap shows its "what's new" page on first open
+                if (ticks == 400 || ticks == 480) {
+                    try {   // JourneyMap fullscreen map via its UI manager (dev only, reflection keeps JM optional)
+                        Class<?> ui = Class.forName("journeymap.client.ui.UIManager");
+                        Object inst = ui.getField("INSTANCE").get(null);
+                        ui.getMethod("getOrOpenFullscreenMap").invoke(inst);
+                    } catch (ReflectiveOperationException e) {
+                        RebuildRome.LOGGER.warn("[Autotest] cannot open JourneyMap: {}", e.toString());
+                    }
+                }
+                if (ticks == 640) Screenshot.grab(mc.gameDirectory, "autotest_map.png", mc.getMainRenderTarget(), msg -> RebuildRome.LOGGER.info("[Autotest] {}", msg.getString()));
+                if (ticks == 660) finish(mc);
             }
             default -> { }
         }

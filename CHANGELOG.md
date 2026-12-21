@@ -2,6 +2,14 @@
 
 Neueste Einträge oben. Format: `## JJJJ-MM-TT – Kurztitel` + Stichpunkte.
 
+## 2026-12-21 – Karte: Siedlungen als JourneyMap-Wegpunkte
+- `map/MapService` + `MapNetwork` (optionales Paket): Siedlungsliste mit Status aus Spielersicht beim Login,
+  Dimensionswechsel und alle 30 s. Client `client/MapMarkers` (Farben: Krieg rot, feindselig orange, neutral grau,
+  Handel grün, Bündnis blau, Provinz gold). `integration/journeymap/` (Plugin per `@JourneyMapPlugin`, API 2.0 nur
+  compileOnly aus dem JourneyMap-Maven), Wegpunkte nicht gespeichert, bei jedem Update neu.
+- Autotest-Szene `-Pscene=map` (öffnet die JourneyMap-Vollbildkarte). Small-Ships-Fehler beim Welt-Verlassen geprüft:
+  harmlos (von NeoForge abgefangen, kein Absturz, Fehler in Small Ships selbst).
+
 ## 2026-12-21 – Nachbesserungen
 - Ansehen wirkt auf Stadtstufen: `min_prestige` (Colonia 10, Urbs 30, Caput Imperii 60); Tafel zeigt Bedarf + Stand.
   `ColonyStats.prestige`, `CityTierService.stats/tierOf(level, …)`. Unit-Test `prestigeGatesHigherTiers`.

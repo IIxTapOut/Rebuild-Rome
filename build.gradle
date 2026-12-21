@@ -20,6 +20,12 @@ repositories {
         url = 'https://ldtteam.jfrog.io/ldtteam/modding/'
         content { includeGroup 'com.ldtteam' }
     }
+    // JourneyMap API (only the API, compileOnly; JourneyMap itself comes from Modrinth)
+    maven {
+        name = 'JourneyMap'
+        url = 'https://jm.gserv.me/repository/maven-public/'
+        content { includeGroup 'info.journeymap' }
+    }
     // Villager Recruits, Epic Knights u. a. von Modrinth
     exclusiveContent {
         forRepository {
@@ -81,6 +87,7 @@ dependencies {
     compileOnly("maven.modrinth:villager-recruits:${recruits_modrinth_version}")
 
     // --- Kern-Mods zur Laufzeit fuer runClient / runServer / runGameTestServer ---
+    compileOnly("info.journeymap:journeymap-api-neoforge:2.0.0-1.21.1-SNAPSHOT") { transitive = false }
     localRuntime("com.ldtteam:minecolonies:${minecolonies_version}") { transitive = false }
     localRuntime("com.ldtteam:structurize:${structurize_version}") { transitive = false }
     localRuntime("com.ldtteam:blockui:${blockui_version}") { transitive = false }
