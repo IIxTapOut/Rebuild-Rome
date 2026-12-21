@@ -20,6 +20,7 @@ public final class MapMarkers {
                 case "TRADE" -> 0x40B040;
                 case "ALLIANCE" -> 0x4070E0;
                 case "PROVINCE" -> 0xE8C040;
+                case "BANDITS" -> 0x8B1010;
                 default -> 0xB0B0B0;
             };
         }

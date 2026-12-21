@@ -207,5 +207,14 @@
   "rebuildrome.office.new": "New office: %s – %s",
   "rebuildrome.office.none": "no office bonuses",
   "rebuildrome.chronicle.office": "%s becomes %s.",
-  "rebuildrome.chronicle.book.office": "Office: %s"
+  "rebuildrome.chronicle.book.office": "Office: %s",
+  "rebuildrome.unit.bandit": "Bandit",
+  "rebuildrome.unit.bandit_leader": "Bandit Chief",
+  "rebuildrome.bandits.camp": "Bandit Camp",
+  "rebuildrome.culture.bandit": "Bandits",
+  "rebuildrome.map.status.bandits": "hostile",
+  "rebuildrome.bandits.discovered": "A bandit camp! The bandits attack anyone who comes too close.",
+  "rebuildrome.bandits.cleared": "The bandit camp is cleared – the settlements around are grateful. The loot in the chests is yours.",
+  "rebuildrome.chronicle.bandits_cleared": "%s cleared the bandit camp near %s.",
+  "rebuildrome.bandits.unsuitable": "There is no room for a bandit camp here."
 }

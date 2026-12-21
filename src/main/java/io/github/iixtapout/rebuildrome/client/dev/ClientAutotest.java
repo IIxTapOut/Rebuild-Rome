@@ -42,7 +42,7 @@ public final class ClientAutotest {
     /** {dx, dz, height above the higher of terrain/centre, look-at height offset} – yaw/pitch are computed to face the centre. */
     private static final List<int[]> VIEWS = new ArrayList<>();
 
-    private enum State { WAIT_TITLE, LOADING, FOUNDING, BUILDING, VIEW_MOVE, VIEW_WAIT, MENU, GROWING, GALLERY, GALLERY_SHOT, MAP, CHRONICLE, DONE }
+    private enum State { WAIT_TITLE, LOADING, FOUNDING, BUILDING, VIEW_MOVE, VIEW_WAIT, MENU, GROWING, GALLERY, GALLERY_SHOT, MAP, CHRONICLE, BANDITS, BANDITS_CLOSE, DONE }
 
     /** -Pscene=gallery: blueprints placed side by side on a levelled strip, one screenshot each. */
     private static final String[] DEFAULT_GALLERY = {
@@ -63,6 +63,8 @@ public final class ClientAutotest {
     }
 
     private static int growSteps;
+    private static BlockPos banditCamp;
+    private static boolean banditClose;
 
     /** -Pscene=map: after the settlement, opens JourneyMap's fullscreen map and takes a screenshot. */
     private static boolean mapScene() {
@@ -324,6 +326,7 @@ public final class ClientAutotest {
                 if (growthScene() && viewIndex >= 1 && growSteps >= 3) { finish(mc); return; }
                 if (mapScene() && viewIndex >= 1) { state = State.MAP; ticks = 0; return; }
                 if (System.getProperty("rebuildrome.autotest.scene", "").equals("chronicle") && viewIndex >= 1) { state = State.CHRONICLE; ticks = 0; return; }
+                if (System.getProperty("rebuildrome.autotest.scene", "").equals("bandits") && viewIndex >= 1) { state = State.BANDITS; ticks = 0; return; }
                 if (viewIndex >= VIEWS.size()) { finish(mc); return; }
                 int[] v = VIEWS.get(viewIndex);
                 ServerLevel lvl = server.overworld();
@@ -362,6 +365,34 @@ public final class ClientAutotest {
                     state = State.VIEW_MOVE;
                     ticks = 0;
                 }
+            }
+            case BANDITS -> {
+                if (ticks == 1) {
+                    BlockPos at = center.offset(120, 0, 0);
+                    banditCamp = server.submit(() -> {
+                        for (int i = 0; i < 12; i++) {
+                            var c = io.github.iixtapout.rebuildrome.bandits.BanditService.found(server.overworld(), at.offset(i * 17, 0, (i % 3) * 23), new java.util.Random(i));
+                            if (c.isPresent()) return c.get().center;
+                        }
+                        return null;
+                    }).join();
+                    if (banditCamp == null) { RebuildRome.LOGGER.error("[Autotest] no bandit camp"); finish(mc); return; }
+                    command(mc, String.format(java.util.Locale.ROOT, "tp @s %d %d %d 45 38", banditCamp.getX() + 14, banditCamp.getY() + 14, banditCamp.getZ() - 14));
+                }
+                if (ticks % 40 == 0 && banditCamp != null) server.execute(() -> {
+                    var lvl = server.overworld();
+                    for (var c : io.github.iixtapout.rebuildrome.bandits.BanditState.get(lvl).camps())
+                        RebuildRome.LOGGER.info("[Autotest] camp {} alive {} difficulty {}", c.center, io.github.iixtapout.rebuildrome.bandits.BanditService.alive(lvl, c), lvl.getDifficulty());
+                });
+                if (ticks > 60 && banditCamp != null && shotWhenReady(mc, 5, "autotest_bandits.png")) {
+                    command(mc, String.format(java.util.Locale.ROOT, "tp @s %d %d %d 18 25", banditCamp.getX() + 2, banditCamp.getY() + 3, banditCamp.getZ() - 6));
+                    banditClose = true;
+                    ticks = 0;
+                    state = State.BANDITS_CLOSE;
+                }
+            }
+            case BANDITS_CLOSE -> {
+                if (ticks > 60 && shotWhenReady(mc, 3, "autotest_bandits_close.png")) finish(mc);
             }
             case CHRONICLE -> {
                 var sp = server.getPlayerList().getPlayers().get(0);

@@ -52,7 +52,7 @@ Mod-Verfügbarkeit für Minecraft 1.21.1 / NeoForge am 20.12.2026 über die Modr
 - **Triumphzug** nach einem Sieg: Legion marschiert durch die Stadt, Ruf bei allen steigt.
 
 **Welt & Erkundung**
-- **Banditenlager/Räubernester** als Gegner mit Beute.
+- ✅ **Banditenlager/Räubernester** als Gegner mit Beute.
 - **Karawanen** zwischen Siedlungen: echte Händlerzüge mit Eskorte, die überfallen werden können
   (oder die du eskortierst → Ruf + Denare).
 - **Aufträge der Siedlungen**: Ware liefern, Banditen vertreiben, verschollenen Händler finden.

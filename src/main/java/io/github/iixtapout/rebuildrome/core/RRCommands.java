@@ -35,7 +35,10 @@ public final class RRCommands {
                                                 .executes(c -> found(c, IntegerArgumentType.getInteger(c, "tier"))))))
                         .then(Commands.literal("list").executes(RRCommands::list))
                         .then(Commands.literal("grow").executes(RRCommands::grow)))
-                .then(Commands.literal("monuments").executes(RRCommands::monuments)));
+                .then(Commands.literal("monuments").executes(RRCommands::monuments))
+                .then(Commands.literal("bandits")
+                        .then(Commands.literal("spawn").executes(RRCommands::banditsSpawn))
+                        .then(Commands.literal("list").executes(RRCommands::banditsList))));
     }
 
     private static int found(CommandContext<CommandSourceStack> ctx, int tier) {
@@ -103,5 +106,31 @@ public final class RRCommands {
         for (var s : st.pending(col.get().id()))
             ctx.getSource().sendSuccess(() -> Component.translatable("rebuildrome.monument.pending", s.path(), s.pos().toShortString()), false);
         return built.size();
+    }
+
+    /** Debug: builds a bandit camp 40 blocks in front of the player. */
+    private static int banditsSpawn(com.mojang.brigadier.context.CommandContext<net.minecraft.commands.CommandSourceStack> ctx) {
+        var level = ctx.getSource().getLevel();
+        var look = ctx.getSource().getRotation();
+        double yaw = Math.toRadians(look.y);
+        var pos = ctx.getSource().getPosition();
+        BlockPos at = BlockPos.containing(pos.x - Math.sin(yaw) * 40, 0, pos.z + Math.cos(yaw) * 40);
+        var camp = io.github.iixtapout.rebuildrome.bandits.BanditService.found(level, at, new java.util.Random());
+        if (camp.isEmpty()) {
+            ctx.getSource().sendFailure(Component.translatable("rebuildrome.bandits.unsuitable"));
+            return 0;
+        }
+        ctx.getSource().sendSuccess(() -> Component.literal("Bandit camp at " + camp.get().center.toShortString()), true);
+        return 1;
+    }
+
+    private static int banditsList(com.mojang.brigadier.context.CommandContext<net.minecraft.commands.CommandSourceStack> ctx) {
+        var level = ctx.getSource().getLevel();
+        var camps = io.github.iixtapout.rebuildrome.bandits.BanditState.get(level).camps();
+        ctx.getSource().sendSuccess(() -> Component.literal(camps.size() + " bandit camps"), false);
+        for (var c : camps)
+            ctx.getSource().sendSuccess(() -> Component.literal(" - " + c.center.toShortString() + (c.cleared ? " (cleared)" : c.discovered ? " (discovered)" : "")
+                    + " bandits: " + io.github.iixtapout.rebuildrome.bandits.BanditService.alive(level, c)), false);
+        return camps.size();
     }
 }

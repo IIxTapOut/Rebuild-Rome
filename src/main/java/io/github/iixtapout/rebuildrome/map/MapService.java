@@ -61,6 +61,20 @@ public final class MapService {
             t.putString("status", own ? "PROVINCE" : rel.status().name());
             list.add(t);
         }
+        for (var c : io.github.iixtapout.rebuildrome.bandits.BanditState.get(level).camps()) {
+            if (!c.discovered || c.cleared) continue;
+            CompoundTag t = new CompoundTag();
+            t.putUUID("id", c.id);
+            t.putString("name", net.minecraft.network.chat.Component.translatable("rebuildrome.bandits.camp").getString());
+            t.putString("culture", "bandit");
+            t.putInt("tier", 0);
+            t.putInt("x", c.center.getX());
+            t.putInt("y", c.center.getY());
+            t.putInt("z", c.center.getZ());
+            t.putString("dim", level.dimension().location().toString());
+            t.putString("status", "BANDITS");
+            list.add(t);
+        }
         CompoundTag root = new CompoundTag();
         root.put("settlements", list);
         return root;

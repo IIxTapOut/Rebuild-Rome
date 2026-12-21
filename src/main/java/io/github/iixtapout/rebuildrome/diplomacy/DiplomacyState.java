@@ -54,6 +54,11 @@ public final class DiplomacyState extends SavedData {
         return java.util.Collections.unmodifiableMap(relations);
     }
 
+    /** All player factions known to diplomacy. */
+    public java.util.Collection<String> playerFactionIds() {
+        return java.util.Set.copyOf(playerFactions.values());
+    }
+
     public String playerFaction(UUID player) {
         return playerFactions.get(player);
     }

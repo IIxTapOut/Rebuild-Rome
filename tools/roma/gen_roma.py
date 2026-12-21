@@ -13,6 +13,7 @@ import details as d
 import walls
 import monuments
 import military
+import bandits
 
 M = 1
 PLINTH = "minecraft:stone_bricks"
@@ -962,6 +963,13 @@ def main():
     dev = os.path.join(os.path.dirname(out), "dev")
     os.makedirs(dev, exist_ok=True)
     m.save(os.path.join(dev, "walls_preview.blueprint"), "walls_preview.blueprint", off)
+    bdir = os.path.join(os.path.dirname(out), "bandits")
+    os.makedirs(bdir, exist_ok=True)
+    for name, fn in bandits.PIECES.items():
+        m, off = fn()
+        trim(m)
+        m.save(os.path.join(bdir, name + ".blueprint"), name + ".blueprint", off)
+        print("wrote bandits/" + name + ".blueprint", f"{m.sx}x{m.sy}x{m.sz}")
     m, off = monuments.bridge_preview()
     trim(m)
     m.save(os.path.join(dev, "bridge_preview.blueprint"), "bridge_preview.blueprint", off)

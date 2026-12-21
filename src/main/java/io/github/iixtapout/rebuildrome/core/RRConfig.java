@@ -43,6 +43,17 @@ public final class RRConfig {
     public static final ModConfigSpec.DoubleValue SETTLEMENT_GROWTH_SPEED = BUILDER
             .defineInRange("settlements.growthSpeed", 1.0, 0.0, 10.0);
 
+    // --- Bandits ---
+    public static final ModConfigSpec.BooleanValue BANDITS_ENABLED = BUILDER
+            .comment("Generate bandit camps while exploring.")
+            .define("bandits.enabled", true);
+    public static final ModConfigSpec.IntValue BANDIT_SPACING = BUILDER
+            .comment("Size of a bandit world cell in blocks; at most one camp per cell.")
+            .defineInRange("bandits.spacing", 600, 200, 10000);
+    public static final ModConfigSpec.DoubleValue BANDIT_CHANCE = BUILDER
+            .comment("Chance that a bandit cell gets a camp.")
+            .defineInRange("bandits.chance", 0.45, 0.0, 1.0);
+
     // --- Building / placement ---
     public static final ModConfigSpec.IntValue BLOCKS_PER_TICK = BUILDER
             .comment("World edits (terrain + buildings) per server tick done by the placement queue.")

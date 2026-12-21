@@ -2,6 +2,16 @@
 
 Neueste Einträge oben. Format: `## JJJJ-MM-TT – Kurztitel` + Stichpunkte.
 
+## 2026-12-21 – Räuberlager
+- `bandits/`: `BanditService` (eigene Weltzellen 600 Blöcke, Chance 45 %, Abstand zu Spawn/Kolonie/Siedlungen,
+  flaches Gelände), Bauplan `rebuildrome/bandits/castra_latronum` (Palisade, Zelte, Feuer, Ausguck, Käfig, 2 Beute-
+  kisten mit Lootable `rebuildrome:chests/bandit_camp`), 5–7 Räuber + Hauptmann (Recruits, Fraktion „Latrones“,
+  Feind aller Reiche und Spieler-Fraktionen, Aggro-Zustand „aggressiv“), Denare als Drop, entdeckt → Meldung +
+  Karten-Wegpunkt (dunkelrot), ausgehoben → Chronik + 8 Ruf bei Siedlungen im Umkreis 400. `BanditState` (SavedData).
+- Config `bandits.enabled/spacing/chance`, Befehle `/rebuildrome bandits spawn|list`, Autotest-Szene `bandits`.
+- Fix: KI-Fraktionen ohne Friendly Fire – sonst bekämpfen sich aggressive Recruits desselben Teams.
+- GameTest `bandit_camp_is_manned_and_can_be_cleared` (32 grün).
+
 ## 2026-12-21 – Ämter und Titel
 - Cursus honorum in den Stadtstufen-JSONs (`office`, `office_bonuses`): Magister vici → Quaestor (−5 % Händlerpreise)
   → Aedil (−10 % Rationen) → Praetor (+2 Legion, −5 % Werbegeld) → Konsul (+1 Ruf/Tag) → Imperator (+5 Legion,

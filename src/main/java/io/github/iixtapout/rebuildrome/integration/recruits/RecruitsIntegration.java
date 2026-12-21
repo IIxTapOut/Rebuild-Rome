@@ -51,6 +51,9 @@ public final class RecruitsIntegration implements FactionAccess, io.github.iixta
             team.setDisplayName(Component.literal(name));
             team.setColor(colorFor(cultureId));
         }
+        // members of one AI faction never fight each other (Recruits' aggressive state attacks "neutral" recruits,
+        // and the same team counts as neutral unless friendly fire is off)
+        team.setAllowFriendlyFire(false);
         if (factions.getFactionByStringID(id) == null) {
             UUID fakeLeader = UUID.nameUUIDFromBytes(("rebuildrome:" + id).getBytes(StandardCharsets.UTF_8));
             factions.addTeam(id, name, fakeLeader, "AI (" + cultureId + ")", new CompoundTag(), (byte) 0, colorFor(cultureId));
@@ -150,6 +153,12 @@ public final class RecruitsIntegration implements FactionAccess, io.github.iixta
         } else {
             io.github.iixtapout.rebuildrome.api.UnitAccess.NONE.holdPosition(soldier, pos);
         }
+    }
+
+    /** Recruits aggro state 1 = aggressive: monsters, enemy teams and non-allied players/recruits; no villagers. */
+    @Override
+    public void setAggressive(net.minecraft.world.entity.Mob soldier) {
+        if (soldier instanceof com.talhanation.recruits.entities.AbstractRecruitEntity r) r.setAggroState(1);
     }
 
     /** Uses Recruits' own hiring (owner, unit limit, player team), so recruited soldiers behave like hired ones. */

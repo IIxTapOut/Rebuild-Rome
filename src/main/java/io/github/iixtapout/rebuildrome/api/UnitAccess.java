@@ -32,6 +32,9 @@ public interface UnitAccess {
         return false;
     }
 
+    /** Makes the soldier attack players and foreign soldiers on sight (bandits), not animals or villagers. */
+    default void setAggressive(Mob soldier) {}
+
     /** Owned soldier follows its owner. */
     default void followOwner(Mob soldier) {}
 

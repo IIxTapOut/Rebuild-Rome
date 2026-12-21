@@ -207,5 +207,14 @@
   "rebuildrome.office.new": "Neues Amt: %s – %s",
   "rebuildrome.office.none": "keine Amtsvorteile",
   "rebuildrome.chronicle.office": "%s wird %s.",
-  "rebuildrome.chronicle.book.office": "Amt: %s"
+  "rebuildrome.chronicle.book.office": "Amt: %s",
+  "rebuildrome.unit.bandit": "Räuber",
+  "rebuildrome.unit.bandit_leader": "Räuberhauptmann",
+  "rebuildrome.bandits.camp": "Räuberlager",
+  "rebuildrome.culture.bandit": "Räuber",
+  "rebuildrome.map.status.bandits": "feindlich",
+  "rebuildrome.bandits.discovered": "Ein Räuberlager! Die Räuber greifen jeden an, der ihnen zu nahe kommt.",
+  "rebuildrome.bandits.cleared": "Das Räuberlager ist ausgehoben – die Siedlungen der Umgebung danken es dir. Die Beute in den Kisten gehört dir.",
+  "rebuildrome.chronicle.bandits_cleared": "%s hat das Räuberlager bei %s ausgehoben.",
+  "rebuildrome.bandits.unsuitable": "Hier ist kein Platz für ein Räuberlager."
 }
