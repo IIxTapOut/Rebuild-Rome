@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Format: `## JJJJ-MM-TT – Kurztitel` + Stichpunkte.
 
+## 2026-12-21 – Aquädukt
+- Roma-Paket: `aqueduct/aquaeductus` (8 lang, ein Bogen), `aquaeductus_altus` (zwei Geschosse, Pont du Gard),
+  `aqueduct/castellum` (Wasserschloss mit Zisterne auf Rinnenhöhe + Brunnen mit Bronzespeiern). Rinne abgedeckt mit
+  Lüftungsschächten (kein Wasser in den Stücken → läuft nie aus). Vorschau `rebuildrome/dev/aqueduct_preview`.
+
 ## 2026-12-21 – Triumphbogen
 - Roma-Paket: `monuments/arcus` nach dem Konstantinsbogen (drei Bögen, acht Säulen auf Sockeln, Porphyr-Rundbilder,
   Attika mit vergoldetem SPQR, bronzene Quadriga). Generator `tools/roma/monuments.py`.

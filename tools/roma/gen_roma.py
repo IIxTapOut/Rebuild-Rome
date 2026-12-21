@@ -637,6 +637,9 @@ def main():
     dev = os.path.join(os.path.dirname(out), "dev")
     os.makedirs(dev, exist_ok=True)
     m.save(os.path.join(dev, "walls_preview.blueprint"), "walls_preview.blueprint", off)
+    m, off = monuments.aqueduct_preview()
+    trim(m)
+    m.save(os.path.join(dev, "aqueduct_preview.blueprint"), "aqueduct_preview.blueprint", off)
     with open(os.path.join(out, "pack.json"), "w") as f:
         json.dump({"version": "1", "pack-format": 1, "name": "Roma", "authors": ["Rebuild Rome"],
                    "desc": "Römische Prachtbauten: Tempel, Forum, Basilika, Thermen, Domus, Insula, Stadtmauer mit Türmen und Tor.",

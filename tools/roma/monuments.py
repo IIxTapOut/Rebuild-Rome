@@ -36,7 +36,7 @@ def arch_open(width, spring):
     return cells
 
 
-def cut_arch(m, x0, width, spring, z0, z1, ring=SMOOTH, key=CHISEL):
+def cut_arch(m, x0, width, spring, z0, z1, ring=SMOOTH, key=CHISEL, stair="quartz", base=0, coffer=CHISEL):
     """Cut an arched passage through z0..z1 (x0..x0+width-1, floor y=1): stair-rounded intrados, voussoirs and a
     keystone on both faces, coffers in the vault."""
     open_ = arch_open(width, spring)
@@ -44,22 +44,23 @@ def cut_arch(m, x0, width, spring, z0, z1, ring=SMOOTH, key=CHISEL):
     mid = (width - 1) / 2
     for (dx, y) in open_:
         for z in range(z0, z1 + 1):
-            m.set(x0 + dx, y + 1, z, AIR)
+            m.set(x0 + dx, base + y + 1, z, AIR)
     for dx in range(width):
         ct = max(y for (ddx, y) in open_ if ddx == dx)       # highest open cell of this column
         for z in range(z0, z1 + 1):
             if dx < mid and (dx + 1, ct + 1) in open_:
-                st = stairs("quartz", "west", "top")
+                st = stairs(stair, "west", "top")
             elif dx > mid and (dx - 1, ct + 1) in open_:
-                st = stairs("quartz", "east", "top")
+                st = stairs(stair, "east", "top")
             else:
                 st = ring if z in (z0, z1) else None
             if st:
-                m.set(x0 + dx, ct + 2, z, st)
+                m.set(x0 + dx, base + ct + 2, z, st)
     for z in (z0, z1):
-        m.set(x0 + width // 2, top + 2, z, key)
-    for z in range(z0 + 1, z1, 2):
-        m.set(x0 + width // 2, top + 2, z, CHISEL)
+        m.set(x0 + width // 2, base + top + 2, z, key)
+    if coffer:
+        for z in range(z0 + 1, z1, 2):
+            m.set(x0 + width // 2, base + top + 2, z, coffer)
 
 
 def arcus():
@@ -199,6 +200,161 @@ def OPP(f):
     return d.OPP[f]
 
 
+# ------------------------------------------------------------------ aqueduct
+import walls as _w
+
+WATER = "minecraft:water[level=0]"
+BRICK = "minecraft:bricks"
+
+
+def _channel(m, sx, y, z0, z1):
+    """Covered water channel (specus) on top: side walls, cover slabs, a vent shaft every 4 blocks. No water in the
+    segments, so a single piece never spills."""
+    zc = (z0 + z1) // 2
+    for x in range(sx):
+        for z in range(z0, z1 + 1):
+            m.set(x, y - 1, z, "minecraft:smooth_stone")
+            m.set(x, y, z, AIR if z == zc else _w.CUT)
+            m.set(x, y + 1, z, slab("smooth_stone"))
+        if x % 4 == 2:
+            m.set(x, y + 1, zc, "minecraft:stone_brick_wall[east=none,north=none,south=none,up=true,waterlogged=false,west=none]")
+
+
+def _aq_body(m, sx, y0, y1, z0, z1):
+    for x in range(sx):
+        for z in range(z0, z1 + 1):
+            for y in range(y0, y1 + 1):
+                m.set(x, y, z, _w.plinth(x, y, z) if y <= 2 else _w.ashlar(x, y, z))
+
+
+def _cornice(m, sx, y, z0, z1, block="sandstone", only=None):
+    for x in range(sx):
+        if only and not only(x):
+            continue
+        m.set(x, y, z0 - 1, stairs(block, "south", "top")); m.set(x, y, z1 + 1, stairs(block, "north", "top"))
+
+
+def aquaeductus(tall=False):
+    """Tileable aqueduct segment (8 long, piers 2 + arch 6). tall=True: two tiers after the Pont du Gard (lower arch
+    6 wide, two small arches above). The channel carries real water; segments placed in a row join up."""
+    sx = 8
+    z0, z1 = 1, 3
+    top = 20 if tall else 9
+    m = Model(sx, top + 5, z1 + 2)
+    for x in range(sx):
+        for z in range(z0 - 1, z1 + 2):
+            m.set(x, 0, z, "minecraft:stone_bricks")
+    _aq_body(m, sx, 1, top, z0, z1)
+    # pier footing step
+    for x in (0, 1):
+        m.set(x, 1, z0 - 1, stairs("stone_brick", "south")); m.set(x, 1, z1 + 1, stairs("stone_brick", "north"))
+    lower_spring = 8 if tall else 4
+    cut_arch(m, 2, 6, lower_spring, z0, z1, ring=BRICK, key=_w.KEY, stair="sandstone", coffer=None)
+    # imposts on the piers at the springing line
+    _cornice(m, sx, lower_spring + 1, z0, z1, only=lambda x: x in (0, 1))
+    if tall:
+        band = 13
+        _cornice(m, sx, band, z0, z1)
+        for x in range(sx):
+            for z in (z0, z1):
+                m.set(x, band, z, _w.CUT)
+        for ax in (1, 5):
+            cut_arch(m, ax, 3, 1, z0, z1, ring=BRICK, key=_w.KEY, stair="sandstone", base=band, coffer=None)
+    _cornice(m, sx, top, z0, z1)
+    _channel(m, sx, top + 1, z0, z1)
+    return m, (sx // 2, 1, (z0 + z1) // 2)
+
+
+def castellum():
+    """Water castle at the end of the aqueduct: square tower with an open cistern on top at channel height (low
+    aqueduct), pediment front, a public fountain with a bronze spout in front."""
+    W, D = 9, 9
+    sx, sz = W + 2, D + 7
+    m = Model(sx, 20, sz)
+    x0, z0, x1, z1 = 1, 1, W, D
+    H = 9                                        # cistern water at y=10 like the low aqueduct's channel
+    for x in range(sx):
+        for z in range(sz):
+            m.set(x, 0, z, TILE if z > z1 else "minecraft:stone_bricks")
+    for x in range(x0, x1 + 1):
+        for z in range(z0, z1 + 1):
+            for y in range(1, H + 1):
+                edge = x in (x0, x1) or z in (z0, z1)
+                m.set(x, y, z, (_w.plinth(x, y, z) if y <= 2 else _w.ashlar(x, y, z)) if edge else AIR)
+    d.plinth_step(m, x0, z0, x1, z1, 1)
+    # pilasters + entablature
+    for x in (x0, x0 + 4, x1):
+        for y in range(3, H - 1):
+            m.set(x, y, z1, SMOOTH)
+        m.set(x, H - 1, z1, CHISEL)
+    for x in range(x0, x1 + 1):
+        m.set(x, H, z1, SMOOTH)
+    d.cornice(m, x0, z0, x1, z1, H, block="sandstone")
+    # cistern on top: rim, still water, channel inlet from the west (aqueduct arrives along x)
+    cx = (x0 + x1) // 2
+    for x in range(x0, x1 + 1):
+        for z in range(z0, z1 + 1):
+            rim = x in (x0, x1) or z in (z0, z1)
+            m.set(x, H + 1, z, _w.CUT if rim else WATER)
+            m.set(x, H, z, m.get(x, H, z) if rim else "minecraft:smooth_stone")
+    czm = (z0 + z1) // 2
+    for x in (x0, x1):
+        for z in (z0, z1):
+            m.set(x, H + 2, z, d.wall_post("sandstone")); m.set(x, H + 3, z, d.lantern(False))
+    # pediment over the front door, door, inner floor
+    m.set(cx, 1, z1, "minecraft:spruce_door[facing=south,half=lower,hinge=left,open=false,powered=false]")
+    m.set(cx, 2, z1, "minecraft:spruce_door[facing=south,half=upper,hinge=left,open=false,powered=false]")
+    m.set(cx, 3, z1, _w.KEY)
+    m.set(cx - 1, 4, z1 + 1, stairs("quartz", "east")); m.set(cx, 4, z1 + 1, SMOOTH); m.set(cx + 1, 4, z1 + 1, stairs("quartz", "west"))
+    m.set(cx, 5, z1 + 1, slab("smooth_quartz"))
+    for x in range(x0 + 1, x1):
+        for z in range(z0 + 1, z1):
+            m.set(x, 0, z, TILE)
+    m.set(cx, H - 1, (z0 + z1) // 2, d.lantern(True))
+    for (x, z) in ((x0 + 1, z0 + 1), (x1 - 1, z0 + 1)):
+        m.set(x, 1, z, "minecraft:barrel[facing=up,open=false]")
+    # public fountain in front: basin, column with bronze spout, water pouring is still water in a raised bowl
+    fz = z1 + 4
+    for x in range(cx - 2, cx + 3):
+        for z in range(fz - 2, fz + 3):
+            rim = abs(x - cx) == 2 or abs(z - fz) == 2
+            m.set(x, 0, z, "minecraft:stone_bricks")
+            m.set(x, 1, z, slab("smooth_quartz") if rim else WATER)
+    m.set(cx, 1, fz, BASE); m.set(cx, 2, fz, PILLAR); m.set(cx, 3, fz, CHISEL)
+    m.set(cx, 4, fz, slab("smooth_quartz"))
+    for f, (dx, dz) in d.STEP.items():
+        m.set(cx + dx, 3, fz + dz, f"minecraft:waxed_cut_copper_stairs[facing={d.OPP[f]},half=top,shape=straight,waterlogged=false]")
+    for x in (cx - 3, cx + 3):
+        d.brazier(m, x, 1, fz)
+    # the aqueduct joins here: one slice of channel west of the cistern
+    for zz in range(czm - 1, czm + 2):
+        m.set(0, H, zz, "minecraft:smooth_stone")
+        m.set(0, H + 1, zz, AIR if zz == czm else _w.CUT)
+        m.set(0, H + 2, zz, slab("smooth_stone"))
+    return m, (0, 1, czm)
+
+
+def aqueduct_preview():
+    """Dev-only composite: five low aqueduct segments running into the water castle."""
+    row = [aquaeductus(False) for _ in range(5)]
+    cas, coff = castellum()
+    seg_len = sum(p[0].sx for p in row)
+    zc = coff[2]
+    m = Model(seg_len + cas.sx, 20, cas.sz)
+    x = 0
+    for pm, off in row:
+        dz = zc - off[2]
+        for (bx, by, bz), st in pm.blocks.items():
+            m.set(x + bx, by, bz + dz, st)
+        x += pm.sx
+    for (bx, by, bz), st in cas.blocks.items():
+        m.set(x + bx, by, bz, st)
+    return m, (m.sx // 2, 1, zc)
+
+
 PIECES = {
     "monuments/arcus": arcus,
+    "aqueduct/aquaeductus": lambda: aquaeductus(False),
+    "aqueduct/aquaeductus_altus": lambda: aquaeductus(True),
+    "aqueduct/castellum": castellum,
 }
