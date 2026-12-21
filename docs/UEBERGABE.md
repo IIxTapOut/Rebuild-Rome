@@ -1,8 +1,15 @@
 # Übergabe
 
-**Stand:** 2026-12-21 (10:45) · zuletzt bearbeitet von: Claude (Opus 5.5)
+**Stand:** 2026-12-21 (13:20) · zuletzt bearbeitet von: Claude (Opus 5.5) · Version 0.6.0
 
 ## Zuletzt erledigt
+- **M10 Schritte 3–14 (0.6.0):** Alle von Finn gewählten Prachtbauten im Roma-Paket, jeweils im echten Client geprüft
+  und nachgebessert: Triumphbogen, Aquädukt (+ Wasserschloss), Brücke (+ Rampe), Markthalle, Villa rustica,
+  Limes-Turm, Palisade, Kastell, Theater, Amphitheater, Circus, Pantheon, Leuchtturm, Kaimauer, Hafenspeicher, Kran.
+  Bilder an Finn: Triumphbogen, Aquaedukt, Bruecke, Markthalle, Villa-Rustica, Kastell-und-Limes, Theater,
+  Amphitheater, Circus, Pantheon, Leuchtturm-und-Hafen. **Vorteile-System** (`monument/`, Doku
+  `docs/systeme/prachtbauten.md`): fertige Roma-Bauten erkannt über Bauaufträge + Blockzählung, Vorteile auf Legion,
+  Werbegeld, Händlerpreise, Rationen, Ruf, Ansehen. Paket `build/pack/RebuildRome-0.6.0.mrpack` mit allen neuen Mods.
 - **M10 Prachtbauten – Schritt 1+2:** Wunsch-Mods im Paket (siehe CHANGELOG). **Römisches Mauerset** im Roma-Paket
   (`tools/roma/walls.py`): `walls/murus` (8 lang, Mauerachse = Anker, Arkaden innen, Zinnen außen), `murus_scalae`
   (Treppe innen), `turris` (11×11, Wehrgang läuft durch, Wachstube, flaches Ziegeldach), `turris_angularis` (Mauern von
@@ -76,8 +83,11 @@
    feindlicher Reiche auf die Kolonie (Recruits-Trupps marschieren), Karawanen, Sold in Denaren, Kriegsdauer speichern.
 9. 🟡 M7 Barbaren – Teil 1 ✅ (Siedlungen). Rest: eigene Barbaren-Einheiten/Loot, Banditenlager, Überfälle auf die
    Kolonie; prüfen ob Caledonia „gallisch“ genug wirkt (Finn fragen), sonst eigene Gallier-Baupläne generieren.
-10. 🟡 **M10 Prachtbauten & Boni** (Reihenfolge in ROADMAP): ✅ Mods, ✅ Mauerset → als Nächstes Triumphbogen,
-    Aquädukt, Brücke, Markthalle, … Jedes Gebäude: Generator in `tools/roma/`, Galerie prüfen, nachbessern, Bild an Finn.
+10. 🟡 **M10 Prachtbauten & Boni**: Schritte 1–14 ✅. Als Nächstes Schritt 15 = Features aus `docs/IDEEN.md`
+    (Ämter/Titel, Römerstraßen mit Via Romana, Aquila, Karawanen, Aufträge, Banditen, Überfälle, Karten-Wegpunkte für
+    JourneyMap, Chronik-Buch, Triumphzug, Feldlager) – jeweils einzeln und gründlich. Außerdem: Finns Urteil zu den
+    Bauten abwarten; Ansehen an Stadtstufen koppeln (z. B. Caput Imperii braucht Ansehen); Supplementaries-Deko in
+    älteren Roma-Bauten (Domus/Insula/Forum) nachrüsten; Theater-Schrägfassaden noch schlicht.
     Offen beim Mauerset: Luftzellen in Schicht 0 räumen das Gras weg (Erde sichtbar) – mit Structurize-Platzhalter
     (`structurize:blocksubstitution`) füllen, wenn der eigene Platzierer das unterstützt.
 

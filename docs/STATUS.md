@@ -1,6 +1,6 @@
 # Entwicklungsstand
 
-**Letzte Aktualisierung:** 2026-12-20 · **Meilenstein:** M7 (Barbaren) Teil 1 ✅ – Probespiel durch Finn offen · **Mod-Version:** 0.5.0
+**Letzte Aktualisierung:** 2026-12-21 · **Meilenstein:** M10 (Prachtbauten & Boni) Schritte 1–14 ✅ · **Mod-Version:** 0.6.0 · 30 GameTests, 50 Unit-Tests
 
 ## Kurzfassung
 Alle drei riskanten Integrationspunkte sind **im echten Spiel (kopfloser Testserver) bewiesen**:
@@ -27,7 +27,7 @@ KI-gegen-KI-Kriege als Hintergrundsimulation (ADR-0005).
 | Stadtstufen | `empire/CityTier*`, `EmpireState`, `city_tiers/*.json` | ✅ Aufstieg mit Titel/Chat/Sound | Unit `CityTiersTest`; GameTest (echte Kolonie = Vicus) |
 | Denar (Währung) | `core/RRRegistries` | ✅ Item + Textur + Rezept (vorläufig: Eisenbarren + Goldnugget → 4) | – |
 | Wachstum KI-Siedlungen (Ringe, Wohlstand, Ausbau, Garnison-Nachschub) | `settlement/sim/SettlementGrowth`, `settlement/SettlementGrowthService`, `SettlementBuilder.expand` | ✅ | Unit `SettlementGrowthTest`, `GridPlannerTest.settlementsGrowOutwardsTierByTier`; GameTest `settlement_grows_and_builds`; Client-Autotest `-Pscene=growth` (vorher/nachher) |
-| Roma-Prachtbauten (Structurize-Paket „Roma“) | `tools/roma/`, `blueprints/rebuildrome/roma/` | ✅ Tempel, Forum, Basilika, Thermen, Domus/Insula 1–5, Mauerset (Mauer, Treppe, Turm, Eckturm, Tor) | GameTest `roma_pack_readable_by_structurize`; Galerie `tools/autotest.sh -Pscene=gallery` |
+| Roma-Prachtbauten (Structurize-Paket „Roma“) | `tools/roma/`, `blueprints/rebuildrome/roma/` | ✅ 38 Baupläne: Tempel, Forum, Basilika, Thermen, Markthalle, Domus/Insula 1–5, Villa rustica, Mauerset (5), Triumphbogen, Aquädukt (3), Brücke (2), Limes (2), Kastell, Theater, Amphitheater, Circus, Pantheon, Hafen (4) | GameTest `roma_pack_readable_by_structurize`; Galerie `tools/autotest.sh -Pscene=gallery` |
 | Barbaren-Siedlungen: Gallier (Caledonia, Hügelfestung + Palisade), Germanen (Nordic, verstreute Gehöfte) | `settlement/plan/OrganicPlanner`, `blueprint_pools/gallic|germanic.json` | ✅ | Unit `OrganicPlannerTest`; GameTests `gallic_village_on_hills`, `germanic_village_on_hills`; Client-Autotest |
 | Diplomatie (Ruf, Verträge, Krieg/Frieden, Recruits-Sync, Spieler-Fraktion) | `diplomacy/` | ✅ | Unit `DiplomacyRulesTest`; GameTest `diplomacy_actions_sync_with_recruits` |
 | Händler auf der Agora (Preise nach Status) | `trade/SettlementMarket` | ✅ | GameTest `merchant_prices_follow_diplomacy` |
@@ -48,6 +48,7 @@ KI-gegen-KI-Kriege als Hintergrundsimulation (ADR-0005).
 | Client-Autotest (echter Client, Screenshots) | `client/dev/ClientAutotest` | ✅ kopflos mit Xvfb + Software-GL | `runClient -Pautotest` |
 | Vanilla-Dörfer/Außenposten aus | `data/minecraft/worldgen/structure_set/` | ✅ frequency 0 (lädt nach Nature's Spirit) | GameTest `vanilla_villages_disabled` |
 | Retaining walls / Landmarken auf Agora-Höhe / Laub-Aufräumen | `SettlementBuilder` | ✅ (gefunden durch Client-Screenshots) | Autotest-Screenshots |
+| Prachtbauten-Vorteile | `monument/`, `data/rebuildrome/rebuildrome/monuments/` | ✅ 20 Definitionen, Erkennung über Bauaufträge + Blockzählung | Unit `MonumentRulesTest`, GameTest `monument_gives_bonus_and_is_lost_when_destroyed` |
 | Modpack `.mrpack` | `tools/build_mrpack.py`, `pack/modlist.json` | ✅ 25 Modrinth-Mods (inkl. Better Combat, Small Ships, Supplementaries, Via Romana, JourneyMap, Chunky) + MineColonies-Jars als Overrides + Tectonic-Profil | Hash-Prüfung aller Downloads |
 | Weltgen-Vorschau | `gametest/WorldgenPreviewTests`, `tools/render_worldgen.py` | ✅ 4×4-km-Karte (Höhe + Biome inkl. Nature's Spirit) | nur mit `-PworldgenPreview` |
 | Hill-Fort/Streusiedlung (Barbaren) | – | ⬜ | M7 |
