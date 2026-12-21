@@ -2,6 +2,12 @@
 
 Neueste Einträge oben. Format: `## JJJJ-MM-TT – Kurztitel` + Stichpunkte.
 
+## 2026-12-21 – Markthalle
+- Roma-Paket: `civic/macellum` (37×37): 21 Läden (Supplementaries-Markisen, Gläser, Säcke; Ware wechselt je Laden),
+  Säulenhof 19×19 unter flachem Ziegeldach, Tholos mit Kegeldach und Brunnen, Zypressen, Portikus mit Giebel.
+  `details.low_hip_roof` (flaches römisches Walmdach mit Hof-Öffnungen) für alle neuen Bauten.
+- Galerie-Kamera etwas steiler (sieht in Höfe hinein).
+
 ## 2026-12-21 – Brücke
 - Roma-Paket: `bridge/pons` (10 lang, Travertinbogen, Tuffmauerwerk, Wellenbrecher, Hochwasser-Öffnung, Basaltstraße,
   Brüstung) und `bridge/pons_caput` (Rampe in halben Blöcken, Flügelmauern, Laternenpfeiler). Pfeiler reichen 3 Blöcke

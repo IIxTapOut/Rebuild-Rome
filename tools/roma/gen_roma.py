@@ -601,6 +601,150 @@ def thermae():
     return m
 
 
+# ===================================================================== macellum (market hall)
+GOODS = [
+    ["minecraft:barrel[facing=up,open=false]", "supplementaries:sack[open=false]"],
+    ["supplementaries:jar", "minecraft:decorated_pot[cracked=false,facing=north,waterlogged=false]"],
+    ["minecraft:hay_block[axis=y]", "minecraft:melon"],
+    ["minecraft:pumpkin", "supplementaries:sack[open=false]"],
+    ["minecraft:decorated_pot[cracked=false,facing=north,waterlogged=false]", "minecraft:barrel[facing=up,open=false]"],
+]
+AWNINGS = ["red", "white", "green", "yellow"]
+
+
+def _shop(m, cells, front, facing, idx, H):
+    """Fill a shop room: floor, goods along the back wall, a counter with goods in the 2-wide opening, lantern,
+    striped awning outside. cells = list of floor (x, z); front = list of the 2 opening cells in the wall."""
+    goods = GOODS[idx % len(GOODS)]
+    for (x, z) in cells:
+        m.set(x, 0, z, "minecraft:spruce_planks")
+    dx, dz = d.STEP[facing]
+    back = [(x, z) for (x, z) in cells if (x - dx * 3, z - dz * 3) not in cells and (x - dx, z - dz) in cells
+            or (x - dx, z - dz) not in cells]
+    for i, (x, z) in enumerate(sorted(back)):
+        m.set(x, 1, z, goods[i % 2])
+        if i % 3 == 0:
+            m.set(x, 2, z, goods[(i + 1) % 2])
+    for (x, z) in front:
+        for y in (1, 2, 3):
+            m.set(x, y, z, "minecraft:air")
+        m.set(x, 1, z, slab("spruce", "top"))
+        m.set(x, 2, z, goods[0] if (x + z) % 2 else "supplementaries:jar")
+        m.set(x, 4, z, stairs("smooth_quartz", d.OPP[facing], "top"))
+        m.set(x + dx, 4, z + dz, f"supplementaries:awning_{AWNINGS[idx % len(AWNINGS)]}[bottom=true,facing={facing},slanted=true]")
+    cx = sum(x for x, _ in cells) // len(cells); cz = sum(z for _, z in cells) // len(cells)
+    m.set(cx, H - 2, cz, d.lantern(True))
+
+
+def macellum():
+    """Market hall after the macella of Pompeii and Pozzuoli: shops all around a colonnaded court under one shallow
+    tiled roof, a round tholos with a fountain in the middle, street shops and a pedimented porch on the front."""
+    N = 37
+    W = N + 2 * M
+    m = Model(W, 22, W)
+    x0, z0, x1, z1 = M, M, N, N                          # 1..37
+    H = 6
+    m.fill(0, 0, 0, W - 1, 0, W - 1, "minecraft:stone_bricks")
+    walls_dressed(m, x0, z0, x1, z1, 1, H)
+    fx0, fz0, fx1, fz1 = x0 + 5, z0 + 5, x1 - 5, z1 - 5   # shop fronts 6 / 32
+    cx0, cz0, cx1, cz1 = x0 + 8, z0 + 8, x1 - 8, z1 - 8   # colonnade 9 / 29
+    tc = (x0 + x1) // 2                                  # 19
+    for y in range(1, H + 1):
+        st = PLINTH if y == 1 else BAND if y == H else WALL
+        for x in range(fx0, fx1 + 1):
+            for z in (fz0, fz1):
+                m.set(x, y, z, st)
+        for z in range(fz0, fz1 + 1):
+            for x in (fx0, fx1):
+                m.set(x, y, z, st)
+    wing = [7, 12, 17, 22, 27]                           # room starts along the wings (rooms 4 long)
+    parts = [6, 11, 16, 21, 26, 31, 32]
+    for k in parts:
+        m.fill(x0 + 1, 1, k, fx0 - 1, H, k, WALL); m.fill(fx1 + 1, 1, k, x1 - 1, H, k, WALL)
+        m.fill(k, 1, z0 + 1, k, H, fz0 - 1, WALL)
+    front_parts = [6, 11, 16, 22, 27, 32]
+    for k in front_parts:
+        m.fill(k, 1, fz1 + 1, k, H, z1 - 1, WALL)
+    idx = 0
+    for a0 in wing:
+        a1 = a0 + 3
+        _shop(m, [(x, z) for x in range(x0 + 1, fx0) for z in range(a0, a1 + 1)], [(fx0, a0 + 1), (fx0, a0 + 2)], "east", idx, H); idx += 1
+        _shop(m, [(x, z) for x in range(fx1 + 1, x1) for z in range(a0, a1 + 1)], [(fx1, a0 + 1), (fx1, a0 + 2)], "west", idx, H); idx += 1
+        _shop(m, [(x, z) for x in range(a0, a1 + 1) for z in range(z0 + 1, fz0)], [(a0 + 1, fz0), (a0 + 2, fz0)], "south", idx, H); idx += 1
+    for (a0, a1) in ((2, 5), (7, 10), (12, 15), (23, 26), (28, 31), (33, 36)):
+        mid = (a0 + a1) // 2
+        _shop(m, [(x, z) for x in range(a0, a1 + 1) for z in range(fz1 + 1, z1)], [(mid, z1), (mid + 1, z1)], "south", idx, H)
+        idx += 1
+    for (cx, cz) in ((x0 + 2, z0 + 2), (x1 - 3, z0 + 2)):
+        m.fill(cx, 1, cz, cx + 1, 1, cz + 1, "minecraft:barrel[facing=up,open=false]")
+    # entrance passage, mosaic, porch with pediment
+    e0, e1 = tc - 2, tc + 2
+    m.clear(e0, 1, fz1, e1, 4, z1)
+    for z in range(fz1, z1 + 1):
+        m.fill(e0, 5, z, e1, 5, z, TRIM)
+    mosaic(m, e0, fz1, e1, z1)
+    for x in (e0 - 1, e1 + 1):
+        d.column(m, x, z1 + 1, 0, H + 1)
+    m.fill(e0 - 1, H + 1, z1 + 1, e1 + 1, H + 1, z1 + 1, TRIM)
+    apex = d.pediment(m, e0 - 1, e1 + 1, z1 + 1, H + 2)
+    for y in range(H + 1, apex + 1):
+        for x in range(e0 - 1 + (y - H - 2), e1 + 2 - (y - H - 2)):
+            if m.get(x, y, z1) == "minecraft:air":
+                m.set(x, y, z1, BRICK)
+    for x in (e0 - 2, e1 + 2):
+        m.set(x, 3, z1 + 1, "supplementaries:sconce_wall[facing=south,lit=true]")
+    # portico: paved walk, columns, architrave ring, lanterns
+    for x in range(fx0 + 1, fx1):
+        for z in range(fz0 + 1, fz1):
+            m.set(x, 0, z, "minecraft:smooth_stone")
+    for x in range(cx0, cx1 + 1, 2):
+        for z in (cz0, cz1):
+            d.column(m, x, z, 1, H)
+    for z in range(cz0, cz1 + 1, 2):
+        for x in (cx0, cx1):
+            d.column(m, x, z, 1, H)
+    for x in range(cx0, cx1 + 1):
+        for z in (cz0, cz1):
+            if m.get(x, H, z) == "minecraft:air":
+                m.set(x, H, z, TRIM)
+    for z in range(cz0, cz1 + 1):
+        for x in (cx0, cx1):
+            if m.get(x, H, z) == "minecraft:air":
+                m.set(x, H, z, TRIM)
+    for k in range(fz0 + 3, fz1, 5):
+        for x in (fx0 + 1, fx1 - 1):
+            m.set(x, H - 1, k, d.lantern(True))
+        m.set(k, H - 1, fz0 + 1, d.lantern(True))
+    d.low_hip_roof(m, x0, z0, x1, z1, H + 1, holes=[(cx0 + 1, cz0 + 1, cx1 - 1, cz1 - 1)])
+    # pilasters on the outer walls at the partitions
+    for k in parts[:-1]:
+        for y in range(2, H):
+            m.set(x0, y, k, TRIM); m.set(x1, y, k, TRIM); m.set(k, y, z0, TRIM)
+    for k in front_parts:
+        for y in range(2, H):
+            m.set(k, y, z1, TRIM)
+    # court: paving, planted corners, tholos with fountain and conical roof
+    paving(m, cx0 + 1, cz0 + 1, cx1 - 1, cz1 - 1)
+    for (px, pz) in ((cx0 + 2, cz0 + 2), (cx1 - 2, cz0 + 2), (cx0 + 2, cz1 - 2), (cx1 - 2, cz1 - 2)):
+        cypress(m, px, pz)
+    for (dx, dz) in ((3, 0), (-3, 0), (0, 3), (0, -3), (2, 2), (2, -2), (-2, 2), (-2, -2)):
+        d.column(m, tc + dx, tc + dz, 1, H)
+    for x in range(tc - 4, tc + 5):
+        for z in range(tc - 4, tc + 5):
+            r = math.hypot(x - tc, z - tc)
+            if 2.4 <= r <= 3.6 and m.get(x, H, z) == "minecraft:air":
+                m.set(x, H, z, TRIM)
+            for k in range(0, 5):
+                lim = 3.9 - k * 0.9
+                if r <= lim and (k == 4 or r > lim - 0.9):
+                    m.set(x, H + 1 + k // 2, z, slab("brick", "bottom" if k % 2 == 0 else "top"))
+    m.set(tc, H + 4, tc, "supplementaries:urn")
+    fountain(m, tc, tc, 1, r=1)
+    for (bx, bz) in ((tc - 5, tc), (tc + 5, tc), (tc, tc - 5), (tc, tc + 5)):
+        m.set(bx, 1, bz, stairs("spruce", "south" if bz < tc else "north" if bz > tc else "east" if bx < tc else "west"))
+    return m
+
+
 # ===================================================================== output
 BUILDINGS = {
     "civil/domus{l}": (domus, range(1, 6)),
@@ -609,6 +753,7 @@ BUILDINGS = {
     "civic/forum": (lambda _: forum(), [0]),
     "civic/basilica": (lambda _: basilica(), [0]),
     "civic/thermae": (lambda _: thermae(), [0]),
+    "civic/macellum": (lambda _: macellum(), [0]),
 }
 
 

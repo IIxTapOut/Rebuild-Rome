@@ -249,3 +249,30 @@ def dome(m, cx, cz, r, base_y, block="minecraft:smooth_stone", oculus=1):
                     if y >= r - 1 and d < oculus + 0.5:
                         continue
                     m.set(x, base_y + y, z, block)
+
+
+def low_hip_roof(m, x0, z0, x1, z1, base_y, block="brick", overhang=1, holes=()):
+    """Shallow Roman tiled hip roof (rise 1 per 2 blocks, slabs), optional holes (open courts) it slopes into."""
+    X0, Z0, X1, Z1 = x0 - overhang, z0 - overhang, x1 + overhang, z1 + overhang
+
+    def dist(x, z):
+        if any(h[0] <= x <= h[2] and h[1] <= z <= h[3] for h in holes):
+            return -1
+        dd = min(x - X0, X1 - x, z - Z0, Z1 - z)
+        for h in holes:
+            dd = min(dd, max(h[0] - x, x - h[2], h[1] - z, z - h[3]) - 1)
+        return dd
+
+    top = base_y
+    for x in range(X0, X1 + 1):
+        for z in range(Z0, Z1 + 1):
+            dd = dist(x, z)
+            if dd < 0:
+                continue
+            y = base_y + dd // 2
+            top = max(top, y)
+            m.set(x, y, z, slab(block, "bottom" if dd % 2 == 0 else "top"))
+            for yy in range(base_y, y):
+                if dd >= 2:
+                    m.set(x, yy, z, f"minecraft:{block}s")
+    return top

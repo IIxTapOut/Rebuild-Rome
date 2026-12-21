@@ -189,7 +189,7 @@ public final class ClientAutotest {
                     double dist = Math.max(s[0], s[2]) * 1.0 + 8;
                     double side = galleryInside ? -1 : 1;   // second shot of preview composites: from the inside (north-west)
                     if (GALLERY[galleryIndex].contains("preview")) dist = Math.max(s[0], s[2]) * 0.55 + 8;
-                    double camX = cx + side * dist * 0.5, camZ = cz + side * dist * 0.87, camY = a.getY() + s[1] * 0.7 + 5;
+                    double camX = cx + side * dist * 0.5, camZ = cz + side * dist * 0.87, camY = a.getY() + Math.max(s[1] * 0.7 + 5, dist * 0.6);
                     float yaw = (float) Math.toDegrees(Math.atan2(-(cx - camX), cz - camZ));
                     float pitch = (float) Math.toDegrees(Math.atan2(camY - cy, Math.hypot(cx - camX, cz - camZ)));
                     command(mc, String.format(java.util.Locale.ROOT, "tp @s %.1f %.1f %.1f %.1f %.1f", camX, camY, camZ, yaw, pitch));
