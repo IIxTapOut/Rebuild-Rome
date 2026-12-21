@@ -352,9 +352,153 @@ def aqueduct_preview():
     return m, (m.sx // 2, 1, zc)
 
 
+# ------------------------------------------------------------------ bridge
+TUFF = ["minecraft:tuff_bricks", "minecraft:tuff_bricks", "minecraft:polished_tuff"]
+ROAD = "minecraft:smooth_basalt"
+TRAV = "minecraft:smooth_sandstone"
+G = 3                       # bridge blueprints reach 3 layers below the ground (piers stand in the river bed)
+DECK = 10                   # road layer (people walk on y = 11)
+
+
+def _tuff(x, y, z):
+    return TUFF[_w.hsh(x, y, z, 7) % len(TUFF)]
+
+
+def _deck(m, x, z0, z1, y=DECK, lamp=False):
+    """Road (basalt with stone-tile curbs), parapets with travertine cap, lamp post optionally."""
+    for z in range(z0, z1 + 1):
+        if z in (z0, z1):
+            m.set(x, y, z, _tuff(x, y, z))
+            m.set(x, y + 1, z, _tuff(x, y + 1, z))
+            m.set(x, y + 2, z, slab("smooth_sandstone"))
+        elif z in (z0 + 1, z1 - 1):
+            m.set(x, y, z, TILE)
+        else:
+            m.set(x, y, z, ROAD)
+    if lamp:
+        for z in (z0, z1):
+            m.set(x, y + 2, z, d.wall_post("tuff_brick")); m.set(x, y + 3, z, d.lantern(False))
+
+
+def pons():
+    """Tileable bridge span (10 long: pier 3 + arch 7) after the Pons Fabricius: travertine arch rings, tuff
+    masonry, cutwaters on both sides, flood opening through each pier, basalt road with curbs and parapets."""
+    sx = 10
+    z0, z1 = 2, 8                                   # body / deck z range (road 5 wide incl. curbs)
+    sz = z1 + 3
+    m = Model(sx, DECK + 5, sz)
+    for x in range(sx):
+        for z in range(z0, z1 + 1):
+            for y in range(0, DECK):
+                m.set(x, y, z, _tuff(x, y, z))
+    cut_arch(m, 3, 7, 5, z0, z1, ring=TRAV, key=_w.KEY, stair="sandstone", base=-1, coffer=None)
+    # flood opening through the pier (x 0..2), small arch
+    for z in range(z0, z1 + 1):
+        m.set(1, G + 3, z, AIR); m.set(1, G + 4, z, AIR)
+    for z in (z0, z1):
+        m.set(0, G + 5, z, TRAV); m.set(1, G + 5, z, _w.KEY); m.set(2, G + 5, z, TRAV)
+        m.set(0, G + 3, z, TRAV); m.set(2, G + 3, z, TRAV); m.set(0, G + 4, z, TRAV); m.set(2, G + 4, z, TRAV)
+    # cutwaters: pointed pier noses up- and downstream, capped with stairs at the high-water line
+    for (zn, f, dz) in ((z0 - 1, "north", -1), (z1 + 1, "south", 1)):
+        for y in range(0, G + 2):
+            m.set(0, y, zn, _tuff(0, y, zn)); m.set(1, y, zn, _tuff(1, y, zn)); m.set(2, y, zn, _tuff(2, y, zn))
+            m.set(1, y, zn + dz, _tuff(1, y, zn + dz))
+        m.set(0, G + 2, zn, stairs("tuff_brick", "east")); m.set(2, G + 2, zn, stairs("tuff_brick", "west"))
+        m.set(1, G + 2, zn, stairs("tuff_brick", d.OPP[f]))
+        m.set(1, G + 2, zn + dz, stairs("tuff_brick", d.OPP[f]))
+    # string course under the parapet
+    for x in range(sx):
+        m.set(x, DECK - 1, z0 - 1, stairs("sandstone", "south", "top")); m.set(x, DECK - 1, z1 + 1, stairs("sandstone", "north", "top"))
+        _deck(m, x, z0, z1, lamp=(x == 1))
+    return m, (sx // 2, G + 1, (z0 + z1) // 2)
+
+
+def pons_caput():
+    """Bridge head: the road ramps up in half blocks from the bank (x=0, ground) to the deck (east end, joins a span);
+    parapets follow the slope, wing walls and two pillars with lamps at the foot."""
+    lo = 2 * (G + 1) + 1                              # road height (half blocks) at x = 0
+    hi = 2 * (DECK + 1)                               # deck surface
+    L = hi - lo + 1
+    z0, z1 = 2, 8
+    sz = z1 + 3
+    m = Model(L, DECK + 6, sz)
+
+    def column(x, z, h2, road=None, cap=None):
+        top, half = divmod(h2, 2)
+        for y in range(0, top):
+            m.set(x, y, z, _tuff(x, y, z))
+        if road and top > 0:
+            m.set(x, top - 1, z, road)
+        if half:
+            m.set(x, top, z, cap)
+
+    for x in range(L):
+        h2 = lo + x
+        for z in range(z0, z1 + 1):
+            if z in (z0, z1):
+                column(x, z, h2 + 3, cap=slab("smooth_sandstone"))
+                top = (h2 + 3) // 2
+                if (h2 + 3) % 2 == 0:
+                    m.set(x, top - 1, z, TRAV)
+            elif z in (z0 + 1, z1 - 1):
+                column(x, z, h2, road=TILE, cap="supplementaries:stone_tile_slab[type=bottom,waterlogged=false]")
+            else:
+                column(x, z, h2, road=ROAD, cap="minecraft:smooth_stone_slab[type=bottom,waterlogged=false]")
+    for (zz, dz) in ((z0, -1), (z1, 1)):
+        for k in range(1, 3):
+            m.set(0, G + 1, zz + dz * k, _tuff(0, G + 1, zz + dz * k))
+            m.set(0, G + 2, zz + dz * k, slab("smooth_sandstone"))
+        for y in range(G + 1, G + 4):
+            m.set(0, y, zz, "minecraft:chiseled_tuff_bricks")
+        m.set(0, G + 4, zz, TRAV); m.set(0, G + 5, zz, d.lantern(False))
+    for x in range(L):
+        for z in range(z0 - 2, z1 + 3):
+            if m.get(x, G, z) == AIR:
+                m.set(x, G, z, "minecraft:stone_bricks")
+    return m, (0, G + 1, (z0 + z1) // 2)
+
+
+def _rot180(m):
+    r = Model(m.sx, m.sy, m.sz)
+    sw = {"north": "south", "south": "north", "east": "west", "west": "east"}
+    for (x, y, z), st in m.blocks.items():
+        for k, v in sw.items():
+            if f"facing={k}" in st:
+                st = st.replace(f"facing={k}", f"facing={v}")
+                break
+        r.set(m.sx - 1 - x, y, m.sz - 1 - z, st)
+    return r
+
+
+def bridge_preview():
+    """Dev-only: bridge head, three spans, bridge head (turned) over a river in a trench."""
+    head, hoff = pons_caput()
+    span, soff = pons()
+    parts = [head] + [span] * 3 + [_rot180(head)]
+    total = sum(p.sx for p in parts)
+    sz = 22
+    zc = 11
+    m = Model(total, DECK + 8, sz)
+    dz = zc - soff[2]
+    x = 0
+    for p in parts:
+        for (bx, by, bz), st in p.blocks.items():
+            m.set(x + bx, by, bz + dz, st)
+        x += p.sx
+    # river under the middle spans
+    for xx in range(head.sx, head.sx + 3 * span.sx):
+        for z in range(sz):
+            for y in range(0, G + 1):
+                if m.get(xx, y, z) == AIR:
+                    m.set(xx, y, z, "minecraft:water[level=0]" if y <= G - 1 else AIR)
+    return m, (total // 2, G + 1, zc)
+
+
 PIECES = {
     "monuments/arcus": arcus,
     "aqueduct/aquaeductus": lambda: aquaeductus(False),
     "aqueduct/aquaeductus_altus": lambda: aquaeductus(True),
     "aqueduct/castellum": castellum,
+    "bridge/pons": pons,
+    "bridge/pons_caput": pons_caput,
 }

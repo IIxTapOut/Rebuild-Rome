@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Format: `## JJJJ-MM-TT – Kurztitel` + Stichpunkte.
 
+## 2026-12-21 – Brücke
+- Roma-Paket: `bridge/pons` (10 lang, Travertinbogen, Tuffmauerwerk, Wellenbrecher, Hochwasser-Öffnung, Basaltstraße,
+  Brüstung) und `bridge/pons_caput` (Rampe in halben Blöcken, Flügelmauern, Laternenpfeiler). Pfeiler reichen 3 Blöcke
+  unter den Boden (Flussbett). Vorschau `rebuildrome/dev/bridge_preview` mit Fluss.
+
 ## 2026-12-21 – Aquädukt
 - Roma-Paket: `aqueduct/aquaeductus` (8 lang, ein Bogen), `aquaeductus_altus` (zwei Geschosse, Pont du Gard),
   `aqueduct/castellum` (Wasserschloss mit Zisterne auf Rinnenhöhe + Brunnen mit Bronzespeiern). Rinne abgedeckt mit

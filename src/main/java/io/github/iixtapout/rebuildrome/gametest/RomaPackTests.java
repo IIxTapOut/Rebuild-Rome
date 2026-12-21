@@ -15,7 +15,8 @@ public final class RomaPackTests {
     static final String[] BLUEPRINTS = {"religion/temple", "civic/forum", "civic/basilica", "civic/thermae",
             "civil/domus1", "civil/domus5", "civil/insula1", "civil/insula5",
             "walls/murus", "walls/murus_scalae", "walls/turris", "walls/turris_angularis", "walls/porta",
-            "monuments/arcus", "aqueduct/aquaeductus", "aqueduct/aquaeductus_altus", "aqueduct/castellum"};
+            "monuments/arcus", "aqueduct/aquaeductus", "aqueduct/aquaeductus_altus", "aqueduct/castellum",
+            "bridge/pons", "bridge/pons_caput"};
 
     @GameTest(template = "empty_small", timeoutTicks = 1200)
     public static void roma_pack_readable_by_structurize(GameTestHelper helper) {
