@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Format: `## JJJJ-MM-TT – Kurztitel` + Stichpunkte.
 
+## 2026-12-21 – Pantheon
+- Roma-Paket: `religion/pantheon` (27×37): Ziegelrotunde mit Kassettenkuppel, Oculus und Stufenringen, Marmorboden,
+  sechs Exedren mit Statuen, Apsis mit Goldaltar, Bronzetüren, Zwischenbau und Portikus mit acht grauen Granitsäulen
+  unter flachem Giebel.
+
 ## 2026-12-21 – Circus
 - Roma-Paket: `entertainment/circus` (106×37): Sandbahn, Spina mit Obelisk, Wasserbecken, Rundenzählern und Metae,
   Sitzreihen an beiden Längsseiten und der Kurve, Carceres mit 8 Startboxen und Türmen, Kaiserloge, Bogenfassaden.
