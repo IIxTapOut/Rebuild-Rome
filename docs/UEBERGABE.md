@@ -1,6 +1,6 @@
 # Übergabe
 
-**Stand:** 2026-12-21 (19:50) · zuletzt bearbeitet von: Claude (Opus 5.5) · Version 0.6.0+
+**Stand:** 2026-12-21 (21:05) · zuletzt bearbeitet von: Claude (Opus 5.5) · Version 0.6.0+
 
 ## Zuletzt erledigt
 - **21.12. nachmittags (Finn: „mach weiter, wie du meinst“):** Nachbesserungen (Ansehen → Stadtstufen, Pilaster an
@@ -95,7 +95,8 @@
    Kolonie; prüfen ob Caledonia „gallisch“ genug wirkt (Finn fragen), sonst eigene Gallier-Baupläne generieren.
 10. 🟡 **M10 Prachtbauten & Boni**: Schritte 1–14 ✅. Schritt 15 = Features, Reihenfolge mit Finn (21.12.) abgestimmt:
     ✅ Karte, ✅ Chronik-Buch, ✅ Ämter, ✅ Räuberlager → ✅ Überfälle + KI-Eroberungen → ✅ Karawanen + Aufträge →
-    ✅ Römerstraßen (eigenes Netz, `docs/systeme/strassen.md`; RoadWeaver verworfen) → **als Nächstes: Aquila/Feldlager/Triumphzug**, Aquila/Feldlager/Triumphzug, Soldatenkonzept
+    ✅ Römerstraßen (eigenes Netz, `docs/systeme/strassen.md`; RoadWeaver verworfen) → ✅ Aquila/Feldlager/Triumphzug
+    (`docs/systeme/feldzug.md`) → **als Nächstes: große Militär-Überarbeitung (Finn 21.12. abends, siehe `docs/systeme/militaer.md`)**, Aquila/Feldlager/Triumphzug, Soldatenkonzept
     (`docs/systeme/militaer.md`), Belagerungen, danach M8 Feinschliff. Restliche Ideen aus `docs/IDEEN.md`
     (Ämter/Titel, Römerstraßen mit Via Romana, Aquila, Karawanen, Aufträge, Banditen, Überfälle, Karten-Wegpunkte für
     JourneyMap, Chronik-Buch, Triumphzug, Feldlager) – jeweils einzeln und gründlich. Außerdem: Finns Urteil zu den

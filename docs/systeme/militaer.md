@@ -1,4 +1,22 @@
-# System: Militär & Einheiten (Konzept für später – NOCH NICHT UMSETZEN)
+# System: Militär & Einheiten
+
+## Finns Wünsche 21.12.2026 abends (jetzt umsetzen, Reihenfolge Militär-Überarbeitung)
+1. **Mods suchen** (1.21.1 NeoForge): Rüstungen/Waffen/Schilde für die alten Nationen; prüfen, ob weitere Nationen
+   enthalten sind, die man einbauen könnte (z. B. Ägypter, Karthager, Perser, Thraker…). Speere mit Reichweite über
+   Better Combat (Kompatibilität Epic Knights / Antique Legacy prüfen).
+2. **Jeder Typ vollständig und individuell ausgerüstet** (Helm, Körper, Beine, Füße, Waffe, Schild passend zur Rolle),
+   2–3 Varianten je Typ, Offiziere (Centurio, Signifer, Aquilifer).
+3. **Pferderüstung** für alle Reiter (Epic Knights: Kettenpanzer, Schabracke/Caparison, Barding).
+4. **Elite-Einheit je Nation**, deutlich stärker.
+5. **Waffen und Rüstungen im Loot** verstreut (Räuberlager, Siedlungstruhen, Ruinen) und **wirklich stark**: nicht
+   schwächer als Eisen/Diamant, sonst nimmt man einfach Diamant. → Werte von Antique Legacy prüfen und ggf. per
+   Attribut-Anpassung (Datapack/Event) auf Diamant-/Netherit-Niveau heben, gestaffelt nach Qualität.
+6. **Signature-Taktiken (später, aber vormerken):** Rom: Testudo (Schildkröte) und Schildwall; Sparta/Griechen:
+   Phalanx-Wall; je Volk eine eigene. Gut steuerbar für den Spieler und auch von der KI genutzt.
+7. Räuber mit zusammengewürfelter Beute-Ausrüstung.
+
+---
+
 
 Festgehalten am 20.12.2026 nach Finns Vorgaben. Umsetzung frühestens in M4/M6.
 

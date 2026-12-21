@@ -42,7 +42,7 @@ public final class ClientAutotest {
     /** {dx, dz, height above the higher of terrain/centre, look-at height offset} – yaw/pitch are computed to face the centre. */
     private static final List<int[]> VIEWS = new ArrayList<>();
 
-    private enum State { WAIT_TITLE, LOADING, FOUNDING, BUILDING, VIEW_MOVE, VIEW_WAIT, MENU, GROWING, GALLERY, GALLERY_SHOT, MAP, CHRONICLE, BANDITS, BANDITS_CLOSE, CARAVAN, ROAD, ROAD2, ROAD_SIGN, ROAD_NIGHT, ROAD3, DONE }
+    private enum State { WAIT_TITLE, LOADING, FOUNDING, BUILDING, VIEW_MOVE, VIEW_WAIT, MENU, GROWING, GALLERY, GALLERY_SHOT, MAP, CHRONICLE, BANDITS, BANDITS_CLOSE, CARAVAN, CASTRA, CASTRA2, CASTRA3, ROAD, ROAD2, ROAD_SIGN, ROAD_NIGHT, ROAD3, DONE }
 
     /** -Pscene=gallery: blueprints placed side by side on a levelled strip, one screenshot each. */
     private static final String[] DEFAULT_GALLERY = {
@@ -65,7 +65,7 @@ public final class ClientAutotest {
     private static int growSteps;
     private static BlockPos banditCamp;
     private static BlockPos caravanPos;
-    private static int[] roadView, roadFar;
+    private static int[] roadView, roadFar, castraView;
     private static boolean banditClose;
 
     /** -Pscene=map: after the settlement, opens JourneyMap's fullscreen map and takes a screenshot. */
@@ -330,6 +330,7 @@ public final class ClientAutotest {
                 if (System.getProperty("rebuildrome.autotest.scene", "").equals("chronicle") && viewIndex >= 1) { state = State.CHRONICLE; ticks = 0; return; }
                 if (System.getProperty("rebuildrome.autotest.scene", "").equals("bandits") && viewIndex >= 1) { state = State.BANDITS; ticks = 0; return; }
                 if (System.getProperty("rebuildrome.autotest.scene", "").equals("caravan") && viewIndex >= 1) { state = State.CARAVAN; ticks = 0; return; }
+                if (System.getProperty("rebuildrome.autotest.scene", "").equals("castra") && viewIndex >= 1) { state = State.CASTRA; ticks = 0; return; }
                 if (System.getProperty("rebuildrome.autotest.scene", "").startsWith("road") && viewIndex >= 1) { state = State.ROAD; ticks = 0; return; }
                 if (viewIndex >= VIEWS.size()) { finish(mc); return; }
                 int[] v = VIEWS.get(viewIndex);
@@ -427,6 +428,40 @@ public final class ClientAutotest {
                     }
                 }
                 if (ticks > 440 && shotWhenReady(mc, 4, "autotest_caravan.png")) finish(mc);
+            }
+            case CASTRA -> {
+                if (ticks == 1) {
+                    castraView = server.submit(() -> {
+                        var lvl = server.overworld();
+                        var sp = server.getPlayerList().getPlayers().get(0);
+                        // try spots on a ring 150 blocks out until one is flat and dry enough
+                        for (int a = 0; a < 24; a++) {
+                            BlockPos site = center.offset((int) (Math.cos(a * Math.PI / 12) * 150), 0, (int) (Math.sin(a * Math.PI / 12) * 150));
+                            for (int cx = -3; cx <= 3; cx++) for (int cz = -3; cz <= 3; cz++)
+                                lvl.getChunkSource().getChunk((site.getX() >> 4) + cx, (site.getZ() >> 4) + cz, true);
+                            int y = io.github.iixtapout.rebuildrome.road.RoadService.realColumn(lvl, site.getX(), site.getZ())[0] + 1;
+                            sp.teleportTo(lvl, site.getX() + 0.5, y, site.getZ() + 18.5, 180, 0);   // south of the site, looking north
+                            var camp = io.github.iixtapout.rebuildrome.military.field.CastraService.pitch(sp, site.atY(y));
+                            if (camp.isPresent()) return new int[]{camp.get().center().getX(), camp.get().center().getY(), camp.get().center().getZ()};
+                        }
+                        return null;
+                    }).join();
+                    RebuildRome.LOGGER.info("[Autotest] castra {}", castraView == null ? "none" : castraView[0] + " " + castraView[1] + " " + castraView[2]);
+                    if (castraView == null) { finish(mc); return; }
+                    command(mc, String.format(java.util.Locale.ROOT, "tp @s %d %d %d facing %d %d %d",
+                            castraView[0] + 14, castraView[1] + 14, castraView[2] + 34, castraView[0], castraView[1], castraView[2]));
+                }
+                if (ticks > 80 && shotWhenReady(mc, 5, "autotest_castra.png")) { state = State.CASTRA2; ticks = 0; }
+            }
+            case CASTRA2 -> {
+                if (ticks == 1) command(mc, String.format(java.util.Locale.ROOT, "tp @s %d %d %d facing %d %d %d",
+                        castraView[0] + 5, castraView[1] + 4, castraView[2] + 9, castraView[0], castraView[1] + 1, castraView[2] - 4));
+                if (ticks > 40 && shotWhenReady(mc, 4, "autotest_castra_inside.png")) { state = State.CASTRA3; ticks = 0; }
+            }
+            case CASTRA3 -> {
+                if (ticks == 1) command(mc, String.format(java.util.Locale.ROOT, "tp @s %d %d %d facing %d %d %d",
+                        castraView[0] + 4, castraView[1] + 1, castraView[2] + 5, castraView[0], castraView[1] + 2, castraView[2]));
+                if (ticks > 40 && shotWhenReady(mc, 3, "autotest_castra_signum.png")) finish(mc);
             }
             case ROAD -> {
                 if (ticks == 1) {

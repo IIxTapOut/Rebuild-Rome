@@ -2,6 +2,15 @@
 
 Neueste Einträge oben. Format: `## JJJJ-MM-TT – Kurztitel` + Stichpunkte.
 
+## 2026-12-21 – Aquila, Feldlager, Triumphzug
+- `military/field/` (siehe `docs/systeme/feldzug.md`): Item Aquila (Moral-Aura für eigene Soldaten, geht beim Tod des
+  Trägers verloren → Schwäche + Chronik), Item Feldlager-Ausrüstung (Marschlager-Bauplan `castra/castra_aestiva`,
+  Regeneration im Lager, Marsch/Schnellreise zwischen eigenen Lagern und Kolonien mit den Soldaten in der Nähe,
+  Befehl `/castra list|travel`), Triumphzug nach Eroberungen (Zweierreihe zum Zentrum, durch den Triumphbogen,
+  Feuerwerk, Ruf bei allen Reichen).
+- `UnitAccess.isOwnedBy`; GameTest `field_camp_and_triumph` (36 grün), Unit-Test `CastraRulesTest`,
+  Autotest-Szene `castra`, Texturen `aquila`, `castra_kit`.
+
 ## 2026-12-21 – Straßen: Serpentinen, Laternen, Wegweiser, Baumkronen (Finns Wünsche)
 - Routensuche mit 16 Zugrichtungen, steile Schritte (> 0,45) verboten, ab 0,2 Steigung teuer → Kehren/Serpentinen an
   steilen Hängen (Unit-Test `steepHillsideIsClimbedInSerpentines`, Autotest-Szene `road_hill`).

@@ -31,6 +31,14 @@ public final class RRRegistries {
     public static final DeferredItem<io.github.iixtapout.rebuildrome.chronicle.ChronicleBook> CHRONICLE = ITEMS.register("chronicle",
             () -> new io.github.iixtapout.rebuildrome.chronicle.ChronicleBook(new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON)));
 
+    /** The legion's eagle standard (morale aura, lost when the bearer falls, march list). */
+    public static final DeferredItem<io.github.iixtapout.rebuildrome.military.field.AquilaItem> AQUILA = ITEMS.register("aquila",
+            () -> new io.github.iixtapout.rebuildrome.military.field.AquilaItem(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC)));
+
+    /** Pitches a marching camp (Feldlager). */
+    public static final DeferredItem<io.github.iixtapout.rebuildrome.military.field.CastraKitItem> CASTRA_KIT = ITEMS.register("castra_kit",
+            () -> new io.github.iixtapout.rebuildrome.military.field.CastraKitItem(new Item.Properties().stacksTo(4).rarity(Rarity.UNCOMMON)));
+
     public static final DeferredBlock<RecruitmentBoardBlock> RECRUITMENT_BOARD = BLOCKS.register("recruitment_board",
             () -> new RecruitmentBoardBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.0f)
                     .sound(SoundType.WOOD).noOcclusion()));
@@ -44,6 +52,8 @@ public final class RRRegistries {
                 out.accept(DENARIUS.get());
                 out.accept(RECRUITMENT_BOARD_ITEM.get());
                 out.accept(CHRONICLE.get());
+                out.accept(AQUILA.get());
+                out.accept(CASTRA_KIT.get());
             })
             .build());
 

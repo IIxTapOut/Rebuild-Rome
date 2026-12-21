@@ -14,6 +14,7 @@ import walls
 import monuments
 import military
 import bandits
+import castra
 
 M = 1
 PLINTH = "minecraft:stone_bricks"
@@ -970,6 +971,13 @@ def main():
         trim(m)
         m.save(os.path.join(bdir, name + ".blueprint"), name + ".blueprint", off)
         print("wrote bandits/" + name + ".blueprint", f"{m.sx}x{m.sy}x{m.sz}")
+    cdir = os.path.join(os.path.dirname(out), "castra")
+    os.makedirs(cdir, exist_ok=True)
+    for name, fn in castra.PIECES.items():
+        m, off = fn()
+        trim(m)
+        m.save(os.path.join(cdir, name + ".blueprint"), name + ".blueprint", off)
+        print("wrote castra/" + name + ".blueprint", f"{m.sx}x{m.sy}x{m.sz}")
     m, off = monuments.bridge_preview()
     trim(m)
     m.save(os.path.join(dev, "bridge_preview.blueprint"), "bridge_preview.blueprint", off)

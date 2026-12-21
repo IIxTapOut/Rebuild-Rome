@@ -1,0 +1,4 @@
+{ "type": "minecraft:crafting_shaped", "category": "misc",
+  "pattern": ["WLW", "SDS", "LSL"],
+  "key": { "W": {"item": "minecraft:brown_wool"}, "L": {"tag": "minecraft:logs"}, "S": {"item": "minecraft:stick"}, "D": {"item": "rebuildrome:denarius"} },
+  "result": { "id": "rebuildrome:castra_kit", "count": 1 } }

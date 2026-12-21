@@ -62,6 +62,7 @@ public final class ConquestService {
         s.setFactionId(playerFaction);
         SettlementManager.get(level).setDirty();
         DiplomacyState.get(level).addChronicle(day, "rebuildrome.chronicle.conquest", by.getGameProfile().getName(), s.name());
+        io.github.iixtapout.rebuildrome.military.field.TriumphService.earn(level, by, s.name());
         RebuildRome.LOGGER.info("{} conquered {} (was {})", by.getGameProfile().getName(), s.name(), old);
         by.connection.send(new ClientboundSetTitlesAnimationPacket(10, 80, 20));
         by.connection.send(new ClientboundSetTitleTextPacket(Component.translatable("rebuildrome.conquest.title").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD)));

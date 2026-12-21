@@ -38,6 +38,11 @@ public interface UnitAccess {
     /** Raiding: attacks everything that is not allied – citizens, guards, players, livestock (raid parties). */
     default void setRaiding(Mob soldier) {}
 
+    /** True if the soldier belongs to this player. */
+    default boolean isOwnedBy(Mob soldier, java.util.UUID player) {
+        return false;
+    }
+
     /** Owned soldier follows its owner. */
     default void followOwner(Mob soldier) {}
 

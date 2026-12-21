@@ -47,10 +47,10 @@ Mod-Verfügbarkeit für Minecraft 1.21.1 / NeoForge am 20.12.2026 über die Modr
 
 **Militär**
 - Schere-Stein-Papier + Elite-Einheiten (siehe `docs/systeme/militaer.md`).
-- **Feldzeichen (Aquila)**: Standartenträger in der Legion gibt Moral-Bonus; geht er verloren, sinkt die Moral.
+- ✅ **Feldzeichen (Aquila)**: Standartenträger in der Legion gibt Moral-Bonus; geht er verloren, sinkt die Moral.
 - **Belagerungen**: Mauern, Tore, Belagerungswaffen; KI-Städte ab Stufe 4 mit Mauer.
-- **Feldlager**: Legion schlägt unterwegs ein kleines Castrum auf (Schnellreise-/Heilpunkt).
-- **Triumphzug** nach einem Sieg: Legion marschiert durch die Stadt, Ruf bei allen steigt.
+- ✅ **Feldlager**: Legion schlägt unterwegs ein kleines Castrum auf (Schnellreise-/Heilpunkt).
+- ✅ **Triumphzug** nach einem Sieg: Legion marschiert durch die Stadt, Ruf bei allen steigt.
 
 **Welt & Erkundung**
 - ✅ **Banditenlager/Räubernester** als Gegner mit Beute.

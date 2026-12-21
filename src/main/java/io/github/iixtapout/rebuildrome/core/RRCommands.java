@@ -24,6 +24,12 @@ public final class RRCommands {
     private RRCommands() {}
 
     public static void register(RegisterCommandsEvent event) {
+        // for every player (the march list in chat clicks these): /castra list, /castra travel <n>
+        event.getDispatcher().register(Commands.literal("castra")
+                .then(Commands.literal("list").executes(c -> { io.github.iixtapout.rebuildrome.military.field.CastraService.showDestinations(c.getSource().getPlayerOrException()); return 1; }))
+                .then(Commands.literal("travel").then(Commands.argument("index", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0))
+                        .executes(c -> io.github.iixtapout.rebuildrome.military.field.CastraService.travel(c.getSource().getPlayerOrException(),
+                                com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c, "index")) ? 1 : 0))));
         event.getDispatcher().register(Commands.literal("rebuildrome").requires(s -> s.hasPermission(2))
                 .then(Commands.literal("settlement")
                         .then(Commands.literal("found")
@@ -40,6 +46,11 @@ public final class RRCommands {
                 .then(Commands.literal("bandits")
                         .then(Commands.literal("spawn").executes(RRCommands::banditsSpawn))
                         .then(Commands.literal("list").executes(RRCommands::banditsList)))
+                .then(Commands.literal("triumph").executes(c -> {
+                    var p = c.getSource().getPlayerOrException();
+                    io.github.iixtapout.rebuildrome.military.field.TriumphService.earn(p.serverLevel(), p, "Testsieg");
+                    return 1;
+                }))
                 .then(Commands.literal("roads")
                         .then(Commands.literal("list").executes(RRCommands::roadsList))
                         .then(Commands.literal("here").executes(RRCommands::roadsHere))

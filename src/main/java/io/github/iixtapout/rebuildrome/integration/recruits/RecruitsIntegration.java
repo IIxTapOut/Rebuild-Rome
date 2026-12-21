@@ -194,6 +194,12 @@ public final class RecruitsIntegration implements FactionAccess, io.github.iixta
 
     /** Follow state 1 = follow the owner (Recruits' own command). */
     @Override
+    public boolean isOwnedBy(net.minecraft.world.entity.Mob soldier, java.util.UUID player) {
+        return soldier instanceof com.talhanation.recruits.entities.AbstractRecruitEntity r && r.isOwned()
+                && player.equals(r.getOwnerUUID());
+    }
+
+    @Override
     public void followOwner(net.minecraft.world.entity.Mob soldier) {
         if (soldier instanceof com.talhanation.recruits.entities.AbstractRecruitEntity r && r.isOwned()) {
             r.setShouldHoldPos(false);

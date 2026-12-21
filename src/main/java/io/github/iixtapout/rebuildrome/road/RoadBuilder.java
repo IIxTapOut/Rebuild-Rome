@@ -310,7 +310,7 @@ public final class RoadBuilder {
     }
 
     /** Removes a whole tree (connected logs and natural leaves near the hit log). */
-    static int removeTree(ServerLevel level, BlockPos start) {
+    public static int removeTree(ServerLevel level, BlockPos start) {
         Set<BlockPos> seen = new HashSet<>();
         ArrayDeque<BlockPos> todo = new ArrayDeque<>();
         todo.add(start);
