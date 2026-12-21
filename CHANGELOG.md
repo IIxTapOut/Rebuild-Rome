@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Format: `## JJJJ-MM-TT – Kurztitel` + Stichpunkte.
 
+## 2026-12-21 – Römisches Mauerset
+- Roma-Paket: `walls/murus`, `murus_scalae`, `turris`, `turris_angularis`, `porta` (halbrunde Tortürme nach der Porta
+  Appia). Gemeinsame Mauerachse, Supplementaries-Deko. GameTest prüft alle fünf.
+- Galerie: Abstand nach Größe, Innenansicht für Vorschau-Kompositionen.
+
 ## 2026-12-21 – M10 Start: Finns Wunsch-Mods, schärfere Testbilder
 - Neue Mods im Paket und im Dev-Start: Better Combat (+ playerAnimator, Cloth Config), Small Ships, Supplementaries
   (+ Moonlight), Via Romana (+ Forgified Fabric API, Data Anchor, MidnightLib), JourneyMap, Chunky. Alle 29 GameTests

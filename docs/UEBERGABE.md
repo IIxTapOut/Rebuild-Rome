@@ -1,8 +1,16 @@
 # Übergabe
 
-**Stand:** 2026-12-20 (21:30) · zuletzt bearbeitet von: Claude (Opus 5.5)
+**Stand:** 2026-12-21 (10:45) · zuletzt bearbeitet von: Claude (Opus 5.5)
 
 ## Zuletzt erledigt
+- **M10 Prachtbauten – Schritt 1+2:** Wunsch-Mods im Paket (siehe CHANGELOG). **Römisches Mauerset** im Roma-Paket
+  (`tools/roma/walls.py`): `walls/murus` (8 lang, Mauerachse = Anker, Arkaden innen, Zinnen außen), `murus_scalae`
+  (Treppe innen), `turris` (11×11, Wehrgang läuft durch, Wachstube, flaches Ziegeldach), `turris_angularis` (Mauern von
+  W und N), `porta` (Porta-Appia-Vorbild: halbrunde Türme, 5 breiter Torbogen, Fallgitter, Galerie, Weihetafel).
+  Alle Teile haben dieselbe Mauerachse: in einer Reihe auf gleicher Höhe gesetzt schließen sie nahtlos an. Vorschau aller
+  Teile zusammen: `rebuildrome/dev/walls_preview` (nur für die Galerie). Bild an Finn: `Roemische-Stadtmauer.png`.
+  Supplementaries-Blöcke darin: Steinfliesen, Wandleuchter, Säcke, Urne.
+- Client-Autotest: Galerie wartet auf geladene Chunks, Abstand nach Bauplangröße, „preview“-Baupläne auch von innen.
 - **M7 Teil 1 (0.5.0):** Gallier = MineColonies-Stil `caledonia`, Germanen = `nordic`. Neuer `OrganicPlanner`: Dorfplatz
   (15×15 bzw. 13×13), vier gerade Hauptwege N/O/S/W (damit Tore/Wachen wie bei Rasterstädten funktionieren), Häuser in
   Ringen mit Tür zur Mitte + Trampelpfad, Germanen mit mehr Abstand (Gehöfte). Gallier: Palisade aus Fichtenstämmen
@@ -68,7 +76,10 @@
    feindlicher Reiche auf die Kolonie (Recruits-Trupps marschieren), Karawanen, Sold in Denaren, Kriegsdauer speichern.
 9. 🟡 M7 Barbaren – Teil 1 ✅ (Siedlungen). Rest: eigene Barbaren-Einheiten/Loot, Banditenlager, Überfälle auf die
    Kolonie; prüfen ob Caledonia „gallisch“ genug wirkt (Finn fragen), sonst eigene Gallier-Baupläne generieren.
-10. Ideen aus `docs/IDEEN.md` nach Finns Wahl.
+10. 🟡 **M10 Prachtbauten & Boni** (Reihenfolge in ROADMAP): ✅ Mods, ✅ Mauerset → als Nächstes Triumphbogen,
+    Aquädukt, Brücke, Markthalle, … Jedes Gebäude: Generator in `tools/roma/`, Galerie prüfen, nachbessern, Bild an Finn.
+    Offen beim Mauerset: Luftzellen in Schicht 0 räumen das Gras weg (Erde sichtbar) – mit Structurize-Platzhalter
+    (`structurize:blocksubstitution`) füllen, wenn der eigene Platzierer das unterstützt.
 
 ## Was Finn sich ansehen soll (nur Optik/Spielen)
 - `Screenshot-Reiche.png` (Reiter „Reiche“) und `docs/IDEEN.md` → Auswahl der nächsten Bauwerke/Features/Mods _offen_
