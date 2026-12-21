@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Format: `## JJJJ-MM-TT – Kurztitel` + Stichpunkte.
 
+## 2026-12-21 – Villa rustica
+- Roma-Paket: `civil/villa_rustica` (43×35): Portikusvilla mit zwei Eckpavillons, Triclinium, Schlafraum,
+  Statue; Scheune (Heu, Säcke), Stall mit Boxen + Weinpresse (Mühlstein, Kessel, Fässer); Hof mit Brunnen,
+  Weinberg, Obstgarten, Zypressen; Hofmauer mit Tor. GameTest prüft alle 16 neuen Baupläne.
+
 ## 2026-12-21 – Markthalle
 - Roma-Paket: `civic/macellum` (37×37): 21 Läden (Supplementaries-Markisen, Gläser, Säcke; Ware wechselt je Laden),
   Säulenhof 19×19 unter flachem Ziegeldach, Tholos mit Kegeldach und Brunnen, Zypressen, Portikus mit Giebel.

@@ -745,6 +745,154 @@ def macellum():
     return m
 
 
+# ===================================================================== villa rustica (country estate)
+def villa_rustica():
+    """Roman country estate as found in the Rhine provinces: portico villa with two corner pavilions (pars urbana),
+    barn and stable/wine press (pars rustica), courtyard with well, vineyard and orchard, low enclosure wall."""
+    W, D = 43, 35
+    m = Model(W, 20, D)
+    ex0, ez0, ex1, ez1 = 1, 1, W - 2, D - 2
+    m.fill(0, 0, 0, W - 1, 0, D - 1, GRASS)
+    # enclosure wall with a gate in the south
+    gx = W // 2
+    for x in range(ex0, ex1 + 1):
+        for z in range(ez0, ez1 + 1):
+            if x in (ex0, ex1) or z in (ez0, ez1):
+                m.set(x, 0, z, PLINTH)
+                m.set(x, 1, z, PLINTH); m.set(x, 2, z, WALL); m.set(x, 3, z, slab("smooth_stone"))
+    m.clear(gx - 2, 1, ez1, gx + 2, 3, ez1)
+    for x in (gx - 3, gx + 3):
+        m.fill(x, 1, ez1, x, 3, ez1, PLINTH); m.set(x, 4, ez1, TRIM); m.set(x, 5, ez1, d.lantern(False))
+    # paths: gate -> house door, cross path to barn and stable
+    for z in range(16, ez1 + 1):
+        for x in (gx - 1, gx, gx + 1):
+            m.set(x, 0, z, "minecraft:dirt_path")
+    for x in range(11, 32):
+        m.set(x, 0, 22, "minecraft:dirt_path"); m.set(x, 0, 23, "minecraft:dirt_path")
+    # ---------------- pars urbana: main house, portico between two corner pavilions
+    hx0, hz0, hx1, hz1 = 11, 3, 31, 11
+    H = 5
+    m.fill(hx0, 0, hz0, hx1, 0, hz1, FLOOR)
+    walls_dressed(m, hx0, hz0, hx1, hz1, 1, H)
+    for k in (16, 26):
+        m.fill(k, 1, hz0 + 1, k, H - 1, hz1 - 1, WALL)
+        m.clear(k, 1, 7, k, 2, 7)
+    mosaic(m, 17, hz0 + 1, 25, hz1 - 1)
+    door(m, gx - 1, 1, hz1, double=True)
+    for x in (gx - 4, gx + 4, hx0 + 2, hx1 - 2):
+        d.window(m, x, 2, hz0, "north", shutters="spruce")
+    for (x, z) in ((hx0, 6), (hx0, 9), (hx1, 6), (hx1, 9)):
+        d.window(m, x, 2, z, "west" if x == hx0 else "east", shutters="spruce")
+    # triclinium (west room): couches around a table; east room: bedroom + desk
+    for z in (5, 6, 7):
+        m.set(12, 1, z, stairs("spruce", "west"))
+    m.set(14, 1, 6, d.fence("spruce")); m.set(14, 2, 6, "minecraft:spruce_pressure_plate[powered=false]")
+    m.set(28, 1, 4, "minecraft:red_bed[facing=south,occupied=false,part=head]")
+    m.set(28, 1, 5, "minecraft:red_bed[facing=south,occupied=false,part=foot]")
+    m.set(30, 1, 4, "minecraft:chest[facing=south,type=single,waterlogged=false]")
+    m.set(30, 1, 9, "minecraft:lectern[facing=west,has_book=false,powered=false]")
+    m.set(27, 1, 9, "minecraft:bookshelf")
+    m.set(12, 1, 10, "minecraft:furnace[facing=east,lit=true]")
+    m.set(12, 1, 4, "minecraft:barrel[facing=up,open=false]")
+    for x in (13, 21, 29):
+        m.set(x, H - 1, 7, d.lantern(True))
+    d.statue_plinth(m, 21, 1, 4)
+    d.cornice(m, hx0, hz0, hx1, hz1, H)
+    d.low_hip_roof(m, hx0, hz0, hx1, hz1, H + 1)
+    # corner pavilions (two storeys), portico between them
+    for (px0, px1) in ((hx0, hx0 + 4), (hx1 - 4, hx1)):
+        pz0, pz1 = hz1, hz1 + 4
+        m.fill(px0, 0, pz0, px1, 0, pz1, FLOOR)
+        walls_dressed(m, px0, pz0, px1, pz1, 1, H + 3)
+        cxp = (px0 + px1) // 2
+        d.window(m, cxp, 2, pz1, "south", shutters="spruce")
+        d.window(m, cxp, 5, pz1, "south", shutters="spruce")
+        d.window(m, px0 if px0 == hx0 else px1, 5, pz0 + 2, "west" if px0 == hx0 else "east")
+        m.clear(px1 if px0 == hx0 else px0, 1, pz0 + 2, px1 if px0 == hx0 else px0, 2, pz0 + 2)
+        m.fill(px0 + 1, 4, pz0 + 1, px1 - 1, 4, pz1 - 1, "minecraft:spruce_planks")
+        m.set(cxp, 3, pz0 + 2, d.lantern(True))
+        d.cornice(m, px0, pz0, px1, pz1, H + 3)
+        d.low_hip_roof(m, px0, pz0, px1, pz1, H + 4)
+        d.planter(m, px0 + 1, 1, pz1 - 1)
+    qz = hz1 + 3
+    for x in range(hx0 + 5, hx1 - 4):
+        m.set(x, 0, hz1 + 1, FLOOR); m.set(x, 0, hz1 + 2, FLOOR); m.set(x, 0, qz, FLOOR)
+    for x in range(hx0 + 6, hx1 - 4, 2):
+        d.column(m, x, qz, 1, H - 1)
+    for x in range(hx0 + 5, hx1 - 4):
+        if m.get(x, H - 1, qz) == "minecraft:air":
+            m.set(x, H - 1, qz, TRIM)
+        m.set(x, H, qz, slab("brick")); m.set(x, H, qz - 1, slab("brick", "top")); m.set(x, H, qz - 2, slab("brick", "top"))
+    for x in (hx0 + 7, hx1 - 7):
+        m.set(x, H - 2, qz - 1, d.lantern(True))
+    # ---------------- pars rustica: barn (west) and stable with wine press (east)
+    for (bx0, bx1, kind) in ((2, 10, "barn"), (32, 40, "stable")):
+        bz0, bz1 = 15, 29
+        m.fill(bx0, 0, bz0, bx1, 0, bz1, "minecraft:coarse_dirt" if kind == "stable" else "minecraft:spruce_planks")
+        walls_dressed(m, bx0, bz0, bx1, bz1, 1, 6)
+        dx = bx1 if kind == "barn" else bx0
+        m.clear(dx, 1, 21, dx, 3, 23)
+        m.fill(dx, 4, 21, dx, 4, 23, "minecraft:stripped_spruce_log[axis=z]")
+        for z in (18, 26):
+            d.window(m, bx0 if kind == "barn" else bx1, 3, z, "west" if kind == "barn" else "east")
+        d.gable_roof(m, bx0, bz0, bx1, bz1, 7, axis="z", gable=WALL)
+        if kind == "barn":
+            for z in range(bz0 + 1, bz1):
+                for x in (bx0 + 1, bx0 + 2):
+                    m.set(x, 1, z, "minecraft:hay_block[axis=y]")
+                    if z % 3:
+                        m.set(x, 2, z, "minecraft:hay_block[axis=y]")
+            for z in range(bz0 + 1, bz1, 2):
+                m.set(bx1 - 1, 1, z, "minecraft:barrel[facing=up,open=false]")
+                m.set(bx1 - 2, 1, z, "supplementaries:sack[open=false]")
+        else:
+            for z in range(bz0 + 1, bz1):
+                m.set(bx1 - 4, 1, z, d.fence("spruce", north=True, south=True) if z not in (18, 22, 26) else d.fence("spruce", north=True, south=True, east=True))
+            for z in (18, 22, 26):
+                for x in (bx1 - 3, bx1 - 2, bx1 - 1):
+                    m.set(x, 1, z, d.fence("spruce", east=True, west=True))
+            for z in (19, 23, 27):
+                m.set(bx1 - 1, 1, z, "minecraft:hay_block[axis=y]")
+            m.set(bx0 + 2, 1, bz0 + 2, "minecraft:grindstone[face=floor,facing=south]")
+            m.set(bx0 + 1, 1, bz0 + 2, "minecraft:cauldron")
+            m.set(bx0 + 1, 1, bz0 + 3, "minecraft:composter[level=0]")
+            for z in range(bz0 + 5, bz1, 2):
+                m.set(bx0 + 1, 1, z, "minecraft:barrel[facing=east,open=false]")
+                m.set(bx0 + 1, 2, z, "minecraft:barrel[facing=east,open=false]")
+        for z in (bz0 + 4, bz1 - 4):
+            m.set((bx0 + bx1) // 2, 5, z, d.lantern(True))
+    # ---------------- courtyard: well, vineyard (left), orchard (right)
+    wx, wz = gx, 25
+    for x in range(wx - 1, wx + 2):
+        for z in range(wz - 1, wz + 2):
+            m.set(x, 0, z, PLINTH)
+            m.set(x, 1, z, WATER if (x, z) == (wx, wz) else PLINTH)
+    m.set(wx, 0, wz, WATER)
+    for (x, z) in ((wx - 1, wz - 1), (wx + 1, wz + 1)):
+        m.set(x, 2, z, d.fence("spruce")); m.set(x, 3, z, d.fence("spruce"))
+    for x in range(wx - 1, wx + 2):
+        for z in range(wz - 1, wz + 2):
+            m.set(x, 4, z, slab("brick"))
+    m.set(wx, 3, wz, "minecraft:chain[axis=y,waterlogged=false]")
+    for x in range(13, 19):
+        for z in range(26, 32):
+            if z % 2 == 0:
+                m.set(x, 0, z, "minecraft:coarse_dirt")
+                m.set(x, 1, z, d.fence("oak", east=x < 18, west=x > 13))
+                m.set(x, 2, z, "minecraft:flowering_azalea_leaves[distance=1,persistent=true,waterlogged=false]" if (x + z) % 3 else LEAVES)
+            else:
+                m.set(x, 0, z, "minecraft:dirt_path")
+    for (tx, tz) in ((25, 27), (29, 27), (25, 31), (29, 31), (27, 29)):
+        m.set(tx, 1, tz, "minecraft:oak_log[axis=y]"); m.set(tx, 2, tz, "minecraft:oak_log[axis=y]")
+        for ddx in (-1, 0, 1):
+            for ddz in (-1, 0, 1):
+                m.set(tx + ddx, 3, tz + ddz, LEAVES)
+        m.set(tx, 4, tz, LEAVES)
+    for x in (gx - 3, gx + 3):
+        cypress(m, x, 17)
+    return m
+
+
 # ===================================================================== output
 BUILDINGS = {
     "civil/domus{l}": (domus, range(1, 6)),
@@ -754,6 +902,7 @@ BUILDINGS = {
     "civic/basilica": (lambda _: basilica(), [0]),
     "civic/thermae": (lambda _: thermae(), [0]),
     "civic/macellum": (lambda _: macellum(), [0]),
+    "civil/villa_rustica": (lambda _: villa_rustica(), [0]),
 }
 
 
