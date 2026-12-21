@@ -17,7 +17,7 @@ public final class RomaPackTests {
             "walls/murus", "walls/murus_scalae", "walls/turris", "walls/turris_angularis", "walls/porta",
             "monuments/arcus", "aqueduct/aquaeductus", "aqueduct/aquaeductus_altus", "aqueduct/castellum",
             "bridge/pons", "bridge/pons_caput", "civic/macellum", "civil/villa_rustica",
-            "military/turris_limitis", "military/vallum", "military/castellum"};
+            "military/turris_limitis", "military/vallum", "military/castellum", "entertainment/theatrum"};
 
     @GameTest(template = "empty_small", timeoutTicks = 1200)
     public static void roma_pack_readable_by_structurize(GameTestHelper helper) {

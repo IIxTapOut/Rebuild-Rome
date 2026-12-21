@@ -494,6 +494,156 @@ def bridge_preview():
     return m, (total // 2, G + 1, zc)
 
 
+# ------------------------------------------------------------------ theatre
+import math as _m
+
+
+def theatrum():
+    """Roman theatre after the Theatre of Marcellus / Orange: semicircular cavea (marble lower rows, stone upper
+    rows, walkway, radial stairways), orchestra in coloured marble, stage with niches, two-storey scaenae frons with
+    columns, royal and guest doors and statues, side wings, outer arcade facade with velarium masts."""
+    R, r0 = 20, 5
+    OUT = R + 2
+    W = 2 * OUT + 3
+    zc = 12
+    D = zc + OUT + 2
+    cx = W // 2
+    m = Model(W, 26, D)
+
+    def h(r):
+        return int((r - (r0 + 1)) * 0.7) + 1
+
+    HT = h(R) + 3
+    for x in range(W):
+        for z in range(D):
+            m.set(x, 0, z, "minecraft:stone_bricks")
+    for x in range(W):
+        for z in range(zc, D):
+            dx, dz = x - cx, z - zc
+            r = _m.hypot(dx, dz)
+            ang = _m.degrees(_m.atan2(dz, dx))                  # 0..180 over the cavea
+            if r <= r0 + 0.5:
+                m.set(x, 0, z, PORPHYRY if (x + z) % 2 else BASE)
+                continue
+            if r <= R + 0.5:
+                hh = h(r)
+                for y in range(1, hh):
+                    m.set(x, y, z, "minecraft:stone_bricks")
+                facing = ("south" if dz >= 0 else "north") if abs(dz) >= abs(dx) else ("east" if dx > 0 else "west")
+                aisle = any(abs(ang - a0) < 3.2 for a0 in (30, 60, 90, 120, 150))
+                walk = 12.5 <= r <= 13.6
+                lower = r < 12.5
+                if walk:
+                    m.set(x, hh, z, "minecraft:smooth_stone")
+                elif aisle:
+                    m.set(x, hh, z, stairs("polished_andesite", facing))
+                else:
+                    m.set(x, hh, z, stairs("smooth_quartz" if lower else "stone_brick", facing))
+                continue
+            ro = max(abs(dx), abs(dz), (abs(dx) + abs(dz)) * 0.7071)   # octagon norm
+            if ro <= OUT + 0.5:
+                outer = ro > OUT - 0.5
+                for y in range(1, HT + 1):
+                    m.set(x, y, z, SMOOTH if (outer and y in (5, 10, HT)) else TRAV if outer or ro > OUT - 1.5 else "minecraft:stone_bricks")
+                if not outer and ro <= OUT - 1.5:
+                    m.set(x, h(R), z, "minecraft:smooth_stone")
+                    for y in range(h(R) + 1, HT + 1):
+                        m.set(x, y, z, AIR)
+                if outer:
+                    m.set(x, HT + 1, z, slab("smooth_sandstone"))
+    # arcades on the three straight faces (south, east, west): two storeys of round arches
+    a_half = int(OUT * 0.41)
+    for i, ax in enumerate(range(cx - a_half + 1, cx + a_half - 1, 5)):
+        cut_arch(m, ax, 3, 2, zc + OUT - 1, zc + OUT, ring=SMOOTH, key=_w.KEY, stair="sandstone", coffer=None)
+        cut_arch(m, ax, 3, 1, zc + OUT - 1, zc + OUT, ring=SMOOTH, key=_w.KEY, stair="sandstone", base=5, coffer=None)
+        if i % 2 == 0:
+            for y in range(HT + 1, HT + 4):
+                m.set(ax + 1, y, zc + OUT, d.fence("spruce"))
+            m.set(ax + 1, HT + 4, zc + OUT, d.lantern(False))
+    for sgn in (-1, 1):
+        fx = cx + sgn * OUT
+        for az in range(zc + 1, zc + a_half - 1, 5):
+            for z in range(az, az + 3):
+                for xx in (fx, fx - sgn):
+                    for y in (1, 2, 3):
+                        m.set(xx, y, z, AIR)
+                    for y in (7, 8):
+                        m.set(xx, y, z, AIR)
+            for xx in (fx, fx - sgn):
+                m.set(xx, 4, az, stairs("sandstone", "north", "top")); m.set(xx, 4, az + 2, stairs("sandstone", "south", "top"))
+                m.set(xx, 9, az + 1, _w.KEY)
+                m.set(xx, 4, az + 1, AIR)
+            m.set(fx, 5, az + 1, _w.KEY)
+    # velarium masts on the diagonal faces too
+    for (dxm, dzm) in ((-14, 14), (14, 14)):
+        mx, mz = cx + dxm, zc + dzm
+        for y in range(HT + 1, HT + 4):
+            m.set(mx, y, mz, d.fence("spruce"))
+        m.set(mx, HT + 4, mz, d.lantern(False))
+    # inner floors of the arcade passages (ambulacrum) under the seats are left solid; entrances lead to stairs
+    # stage (pulpitum) with niches in its front, scaenae frons behind
+    sw = R - 3
+    for x in range(cx - sw, cx + sw + 1):
+        for z in range(zc - 5, zc):
+            m.set(x, 1, z, "minecraft:spruce_planks")
+            m.set(x, 0, z, "minecraft:stone_bricks")
+        m.set(x, 1, zc - 1, MARBLE if (x - cx) % 4 else AIR)
+        m.set(x, 2, zc - 1, slab("spruce"))
+        for z in range(zc - 5, zc - 1):
+            m.set(x, 2, z, slab("spruce"))
+    fz = zc - 6
+    for x in range(cx - sw, cx + sw + 1):
+        for y in range(1, HT + 1):
+            m.set(x, y, fz, MARBLE if y not in (9, 15) else SMOOTH)
+        for z in range(fz - 4, fz):
+            for y in range(1, HT + 1):
+                m.set(x, y, z, TRAV if z == fz - 4 or y in (1, HT) else AIR)
+    # columns in two storeys in front of the wall, entablatures, doors, statues
+    for dx in range(-sw + 1, sw, 3):
+        x = cx + dx
+        d.column(m, x, fz + 1, 2, 7)
+        d.column(m, x, fz + 1, 9, 6)
+    for x in range(cx - sw, cx + sw + 1):
+        m.set(x, 9, fz + 1, SMOOTH if m.get(x, 9, fz + 1) == AIR else m.get(x, 9, fz + 1))
+        m.set(x, 15, fz + 1, SMOOTH if m.get(x, 15, fz + 1) == AIR else m.get(x, 15, fz + 1))
+        m.set(x, 16, fz + 1, stairs("quartz", "north", "top"))
+    for (dcx, wdt, ht) in ((0, 3, 5), (-9, 2, 4), (9, 2, 4)):
+        x0 = cx + dcx - wdt // 2
+        for x in range(x0, x0 + wdt):
+            for y in range(2, 2 + ht):
+                m.set(x, y, fz, AIR)
+            m.set(x, 2 + ht, fz, PORPHYRY)
+    for dcx in (-6, -3, 3, 6):
+        m.set(cx + dcx, 10, fz, AIR)
+        m.set(cx + dcx, 10, fz + 1, f"supplementaries:statue[facing=south]")
+        m.set(cx + dcx, 9, fz + 1, SMOOTH)
+    # wooden roof over the stage
+    for x in range(cx - sw, cx + sw + 1):
+        for z in range(fz + 1, fz + 3):
+            m.set(x, HT + 1 - (z - fz - 1), z, slab("spruce", "top"))
+    # side wings (versurae) closing the stage, with the side entrances (parodoi) to the orchestra
+    for sgn in (-1, 1):
+        for x in range(cx + sgn * (sw + 1), cx + sgn * (OUT + 1), sgn):
+            for z in range(fz - 4, zc):
+                for y in range(1, HT + 1):
+                    m.set(x, y, z, TRAV if y not in (5, 10, HT) else SMOOTH)
+                m.set(x, HT + 1, z, slab("smooth_sandstone"))
+            for z in range(zc - 3, zc):
+                for y in (1, 2, 3):
+                    m.set(x, y, z, AIR)
+                m.set(x, 0, z, TILE)
+        ex = cx + sgn * OUT
+        m.set(ex, 4, zc - 2, _w.KEY)
+    for x in (cx - OUT - 1, cx + OUT + 1):
+        for z in (zc - 4, zc):
+            m.set(x, 3, z, "supplementaries:sconce_wall[facing=" + ("west" if x < cx else "east") + ",lit=true]")
+    # altar in the orchestra, braziers at the stage corners
+    m.set(cx, 1, zc + 2, "minecraft:chiseled_stone_bricks"); m.set(cx, 2, zc + 2, "minecraft:campfire[facing=north,lit=true,signal_fire=false,waterlogged=false]")
+    for x in (cx - sw, cx + sw):
+        d.brazier(m, x, 2, zc - 2)
+    return m, (cx, 1, D - 1)
+
+
 PIECES = {
     "monuments/arcus": arcus,
     "aqueduct/aquaeductus": lambda: aquaeductus(False),
@@ -501,4 +651,5 @@ PIECES = {
     "aqueduct/castellum": castellum,
     "bridge/pons": pons,
     "bridge/pons_caput": pons_caput,
+    "entertainment/theatrum": theatrum,
 }

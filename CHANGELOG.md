@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Format: `## JJJJ-MM-TT – Kurztitel` + Stichpunkte.
 
+## 2026-12-21 – Theater
+- Roma-Paket: `entertainment/theatrum` (47×36): Cavea mit Marmor-/Steinsitzen, Umgang und Treppengassen, Orchestra in
+  Porphyr/Diorit mit Altar, Bühne mit Nischen, zweistöckige Scaenae frons (Säulen, drei Tore, Statuen), Bühnendach,
+  Seitenflügel mit Eingängen; Außenfassade als halbes Achteck, gerade Seiten mit zwei Bogengeschossen, Velarium-Masten.
+
 ## 2026-12-21 – Limes und Kastell
 - Roma-Paket: `military/turris_limitis` (Limes-Wachturm: Eingang im 1. OG per Leiter, Holzgalerie, Signalfeuer),
   `military/vallum` (Palisade + Wall + Graben, 8 lang, 2 Blöcke tief), `military/castellum` (53×63: Mauer mit
