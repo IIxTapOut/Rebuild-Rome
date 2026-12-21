@@ -236,5 +236,19 @@
   "rebuildrome.compass.s": "Süden",
   "rebuildrome.compass.sw": "Südwesten",
   "rebuildrome.compass.w": "Westen",
-  "rebuildrome.compass.nw": "Nordwesten"
+  "rebuildrome.compass.nw": "Nordwesten",
+  "rebuildrome.caravan.name": "Karawane aus %s",
+  "rebuildrome.caravan.arrived": "Eine Karawane aus %s ist angekommen: %s Denare und Waren im Lager (%s).",
+  "rebuildrome.caravan.escorted": "Du hast die Karawane aus %s sicher ans Ziel gebracht: 10 Denare Geleitlohn, ihr Reich ist dir dankbar.",
+  "rebuildrome.caravan.robbed_by_you": "Du hast eine Karawane aus %s überfallen – das wird man dir nicht so schnell vergessen.",
+  "rebuildrome.chronicle.caravan_bandits": "Räuber überfielen eine Karawane aus %s.",
+  "rebuildrome.chronicle.caravan_robbed": "Die Karawane aus %s wurde überfallen.",
+  "rebuildrome.chronicle.caravan_robbed_player": "%s hat eine Karawane aus %s überfallen.",
+  "rebuildrome.quest.request": "Die Bürger von %s bitten:",
+  "rebuildrome.quest.deliver": "Bringt %s × %s zu unserem Händler. Lohn: %s Denare, +%s Ruf.",
+  "rebuildrome.quest.bandits": "Hebt das Räuberlager aus, %s Schritte gen %s. Lohn: %s Denare, +%s Ruf.",
+  "rebuildrome.quest.escort": "Begleitet unsere Karawane sicher ans Ziel. Lohn: %s Denare, +%s Ruf.",
+  "rebuildrome.quest.done": "Auftrag von %s erfüllt: %s Denare, +%s Ruf.",
+  "rebuildrome.chronicle.quest_done": "%s hat einen Auftrag von %s erfüllt.",
+  "rebuildrome.chronicle.book.quests": "Aufträge"
 }

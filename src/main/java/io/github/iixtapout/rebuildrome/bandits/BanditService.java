@@ -215,6 +215,7 @@ public final class BanditService {
             });
             io.github.iixtapout.rebuildrome.map.MapService.send(hero);
         }
+        io.github.iixtapout.rebuildrome.quest.QuestService.onCampCleared(level, c.id, hero);
         RebuildRome.LOGGER.info("Bandit camp at {} cleared by {}", c.center, who);
     }
 

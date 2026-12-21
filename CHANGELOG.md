@@ -2,6 +2,21 @@
 
 Neueste Einträge oben. Format: `## JJJJ-MM-TT – Kurztitel` + Stichpunkte.
 
+## 2026-12-21 – Karawanen und Aufträge
+- `trade/caravan/`: `CaravanRules` (rein, Unit-Test), `CaravanState` (SavedData), `CaravanService`. Täglich schicken
+  Siedlungen Karawanen zu Kolonien mit Handel/Bündnis und (seltener) zu anderen Reichen, 150–1400 Blöcke. Die Karawane
+  läuft abstrakt (Position = Fortschritt auf der Strecke) und wird erst echt, wenn ein Spieler ≤ 96 Blöcke nah ist:
+  Händler + 2 angeleinte Packmaultiere mit Kisten (Waren der Kultur) + 2 Wachen; > 160 Blöcke → wieder abstrakt.
+  Ankunft: Wohlstand für die Heimat; bei einer Kolonie Denare (4 + 2×Stufe) + Waren ins Lager. Spieler in der Nähe der
+  Ankunft = Eskorte → +10 Denare, +6 Ruf. Route nahe eines Räuberlagers → Überfallgefahr. Händler vom Spieler
+  getötet → −40 Ruf, Chronik, Maultiere als Beute.
+- `quest/`: `QuestState`, `QuestService`. Jede Siedlung hat höchstens einen Auftrag (5 Tage gültig), den sie einmal
+  am Tag Spielern im Umkreis von 48 Blöcken nennt: **Ware liefern** (Rechtsklick auf den Händler mit der Ware in der
+  Hand), **Räuberlager ausheben** (Lager ≤ 500 Blöcke, Richtung + Entfernung) oder **Karawane begleiten**.
+  Belohnung Denare + Ruf + Chronik-Eintrag; offene Aufträge auf der Chronik-Seite „Aufträge“.
+- Autotest-Szene `caravan` (friert die Welt per `/tick freeze` ein und rahmt den Zug), GameTest
+  `caravan_materializes_and_arrives` (34 grün).
+
 ## 2026-12-21 – Überfälle und KI-Eroberungen
 - `military/raid/`: `RaidRules` (rein, Unit-Test), `RaidState` (SavedData), `RaidService`. Täglich: Reiche im Krieg
   mit dem Spieler (≤ 1500 Blöcke) kündigen mit 25–50 % einen Überfall an, feindselige Barbaren selten. Der Trupp

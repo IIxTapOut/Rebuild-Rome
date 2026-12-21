@@ -106,6 +106,18 @@ public final class ChronicleBook extends Item {
             }
             pages.add(p);
         }
+        // ---- requests of the settlements
+        var quests = io.github.iixtapout.rebuildrome.quest.QuestState.get(level).all().values().stream().toList();
+        for (int i = 0; i < quests.size(); i += 3) {
+            MutableComponent p = Component.translatable("rebuildrome.chronicle.book.quests").withStyle(ChatFormatting.BOLD).append(Component.literal("\n\n"));
+            for (var q : quests.subList(i, Math.min(quests.size(), i + 3))) {
+                var s = SettlementManager.get(level).get(q.settlement());
+                if (s.isEmpty()) continue;
+                p.append(Component.literal(s.get().name()).withStyle(ChatFormatting.BOLD)).append(Component.literal("\n"))
+                        .append(io.github.iixtapout.rebuildrome.quest.QuestService.describe(level, q)).append(Component.literal("\n\n"));
+            }
+            pages.add(p);
+        }
         // ---- chronicle
         var entries = DiplomacyState.get(level).chronicle();
         if (entries.isEmpty()) {

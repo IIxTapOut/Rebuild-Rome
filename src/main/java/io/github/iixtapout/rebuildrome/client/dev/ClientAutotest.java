@@ -42,7 +42,7 @@ public final class ClientAutotest {
     /** {dx, dz, height above the higher of terrain/centre, look-at height offset} – yaw/pitch are computed to face the centre. */
     private static final List<int[]> VIEWS = new ArrayList<>();
 
-    private enum State { WAIT_TITLE, LOADING, FOUNDING, BUILDING, VIEW_MOVE, VIEW_WAIT, MENU, GROWING, GALLERY, GALLERY_SHOT, MAP, CHRONICLE, BANDITS, BANDITS_CLOSE, DONE }
+    private enum State { WAIT_TITLE, LOADING, FOUNDING, BUILDING, VIEW_MOVE, VIEW_WAIT, MENU, GROWING, GALLERY, GALLERY_SHOT, MAP, CHRONICLE, BANDITS, BANDITS_CLOSE, CARAVAN, DONE }
 
     /** -Pscene=gallery: blueprints placed side by side on a levelled strip, one screenshot each. */
     private static final String[] DEFAULT_GALLERY = {
@@ -64,6 +64,7 @@ public final class ClientAutotest {
 
     private static int growSteps;
     private static BlockPos banditCamp;
+    private static BlockPos caravanPos;
     private static boolean banditClose;
 
     /** -Pscene=map: after the settlement, opens JourneyMap's fullscreen map and takes a screenshot. */
@@ -327,6 +328,7 @@ public final class ClientAutotest {
                 if (mapScene() && viewIndex >= 1) { state = State.MAP; ticks = 0; return; }
                 if (System.getProperty("rebuildrome.autotest.scene", "").equals("chronicle") && viewIndex >= 1) { state = State.CHRONICLE; ticks = 0; return; }
                 if (System.getProperty("rebuildrome.autotest.scene", "").equals("bandits") && viewIndex >= 1) { state = State.BANDITS; ticks = 0; return; }
+                if (System.getProperty("rebuildrome.autotest.scene", "").equals("caravan") && viewIndex >= 1) { state = State.CARAVAN; ticks = 0; return; }
                 if (viewIndex >= VIEWS.size()) { finish(mc); return; }
                 int[] v = VIEWS.get(viewIndex);
                 ServerLevel lvl = server.overworld();
@@ -390,6 +392,39 @@ public final class ClientAutotest {
                     ticks = 0;
                     state = State.BANDITS_CLOSE;
                 }
+            }
+            case CARAVAN -> {
+                if (ticks == 1) {
+                    caravanPos = server.submit(() -> {
+                        var lvl = server.overworld();
+                        var s = io.github.iixtapout.rebuildrome.settlement.sim.SettlementManager.get(lvl).nearest(center, 60).orElse(null);
+                        if (s == null) return null;
+                        var c = io.github.iixtapout.rebuildrome.trade.caravan.CaravanService.send(lvl, s, null, -1, center.offset(300, 0, 40));
+                        return c.fromPos;
+                    }).join();
+                    if (caravanPos == null) { finish(mc); return; }
+                }
+                if (ticks == 420) {   // the caravan has left the agora: freeze the world and frame the whole train
+                    command(mc, "tick freeze");
+                    var at = server.submit(() -> {
+                        var all = server.overworld().getEntities((net.minecraft.world.entity.Entity) null,
+                                new net.minecraft.world.phys.AABB(center).inflate(400),
+                                e -> e.getPersistentData().contains(io.github.iixtapout.rebuildrome.trade.caravan.CaravanService.TAG));
+                        if (all.isEmpty()) return null;
+                        double x = 0, y = 0, z = 0;
+                        for (var e : all) { x += e.getX(); y += e.getY(); z += e.getZ(); }
+                        RebuildRome.LOGGER.info("[Autotest] caravan entities {}", all.size());
+                        return new net.minecraft.world.phys.Vec3(x / all.size(), y / all.size(), z / all.size());
+                    }).join();
+                    if (at != null) {
+                        caravanPos = BlockPos.containing(at);
+                        command(mc, String.format(java.util.Locale.ROOT, "tp @s %.1f %.1f %.1f facing %.1f %.1f %.1f",
+                                at.x + 7, at.y + 5, at.z + 7, at.x, at.y + 0.5, at.z));
+                    } else {
+                        RebuildRome.LOGGER.warn("[Autotest] no caravan found");
+                    }
+                }
+                if (ticks > 440 && shotWhenReady(mc, 4, "autotest_caravan.png")) finish(mc);
             }
             case BANDITS_CLOSE -> {
                 if (ticks > 60 && shotWhenReady(mc, 3, "autotest_bandits_close.png")) finish(mc);

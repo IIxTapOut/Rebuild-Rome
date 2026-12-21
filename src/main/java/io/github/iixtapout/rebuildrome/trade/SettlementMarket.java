@@ -83,6 +83,11 @@ public final class SettlementMarket {
         if (s.isEmpty()) return;
         var culture = CultureRegistry.INSTANCE.get(ResourceLocation.fromNamespaceAndPath(RebuildRome.MOD_ID, s.get().culture()));
         if (culture.isEmpty()) return;
+        if (io.github.iixtapout.rebuildrome.quest.QuestService.tryDeliver(player, s.get())) {   // hand in a delivery request
+            event.setCancellationResult(InteractionResult.SUCCESS);
+            event.setCanceled(true);
+            return;
+        }
         var rel = DiplomacyService.relation(player, s.get());
         double factor = DiplomacyRules.priceFactor(rel);
         boolean own = DiplomacyService.playerFaction(player).map(f -> f.equals(s.get().factionId())).orElse(false);

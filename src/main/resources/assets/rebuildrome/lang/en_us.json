@@ -236,5 +236,19 @@
   "rebuildrome.compass.s": "south",
   "rebuildrome.compass.sw": "south-west",
   "rebuildrome.compass.w": "west",
-  "rebuildrome.compass.nw": "north-west"
+  "rebuildrome.compass.nw": "north-west",
+  "rebuildrome.caravan.name": "Caravan of %s",
+  "rebuildrome.caravan.arrived": "A caravan of %s has arrived: %s denarii and goods in the warehouse (%s).",
+  "rebuildrome.caravan.escorted": "You brought the caravan of %s safely to its goal: 10 denarii escort pay, its realm is grateful.",
+  "rebuildrome.caravan.robbed_by_you": "You robbed a caravan of %s – that will not be forgotten soon.",
+  "rebuildrome.chronicle.caravan_bandits": "Bandits robbed a caravan of %s.",
+  "rebuildrome.chronicle.caravan_robbed": "The caravan of %s was robbed.",
+  "rebuildrome.chronicle.caravan_robbed_player": "%s robbed a caravan of %s.",
+  "rebuildrome.quest.request": "The citizens of %s ask:",
+  "rebuildrome.quest.deliver": "Bring %s × %s to our merchant. Reward: %s denarii, +%s reputation.",
+  "rebuildrome.quest.bandits": "Clear the bandit camp, %s paces to the %s. Reward: %s denarii, +%s reputation.",
+  "rebuildrome.quest.escort": "Escort our caravan safely to its goal. Reward: %s denarii, +%s reputation.",
+  "rebuildrome.quest.done": "Request of %s done: %s denarii, +%s reputation.",
+  "rebuildrome.chronicle.quest_done": "%s fulfilled a request of %s.",
+  "rebuildrome.chronicle.book.quests": "Requests"
 }

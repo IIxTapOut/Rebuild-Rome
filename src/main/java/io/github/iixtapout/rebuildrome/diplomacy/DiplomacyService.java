@@ -184,6 +184,8 @@ public final class DiplomacyService {
         }
         WarSimulation.onNewDay(level, day);
         io.github.iixtapout.rebuildrome.military.raid.RaidService.onNewDay(level, day, new java.util.Random(level.getSeed() ^ day * 31L));
+        io.github.iixtapout.rebuildrome.trade.caravan.CaravanService.onNewDay(level, day, new java.util.Random(level.getSeed() ^ day * 37L));
+        io.github.iixtapout.rebuildrome.quest.QuestService.onNewDay(level, day, new java.util.Random(level.getSeed() ^ day * 41L));
         ConquestService.payTribute(level);
     }
 

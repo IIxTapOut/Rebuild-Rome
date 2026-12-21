@@ -53,6 +53,9 @@ KI-gegen-KI-Kriege als Hintergrundsimulation (ADR-0005).
 | Chronik-Buch | `chronicle/` | ✅ Item, Buchansicht mit Städten, Reichen, Einträgen | Autotest `-Pscene=chronicle` |
 | Ämter/Titel | `empire/OfficeService`, `city_tiers/*.json` | ✅ 6 Ämter mit Vorteilen, Titel vor dem Namen | GameTest `office_title_in_front_of_name` |
 | Räuberlager | `bandits/`, `blueprints/rebuildrome/bandits/` | ✅ Generierung, Latrones, Beute, Ausheben, Karte | GameTest `bandit_camp_is_manned_and_can_be_cleared`, Autotest `-Pscene=bandits` |
+| Überfälle + KI-Eroberungen | `military/raid/`, `diplomacy/WarRules` | ✅ Trupps der Angreifer-Kultur, Abwehr/Plünderung, KI erobert geschwächte Siedlungen | GameTest `raid_party_is_repelled_or_plunders`, Unit `RaidRulesTest`, `WarRulesTest` |
+| Karawanen | `trade/caravan/` | ✅ abstrakt unterwegs, echt in Spielernähe (Händler, Packmaultiere, Wachen), Eskorte, Raub | GameTest `caravan_materializes_and_arrives`, Unit `CaravanRulesTest`, Autotest `-Pscene=caravan` |
+| Aufträge | `quest/` | ✅ Liefern, Räuberlager, Eskorte; Denare + Ruf | über Karawanen-/Lager-GameTests mitgeprüft |
 | Modpack `.mrpack` | `tools/build_mrpack.py`, `pack/modlist.json` | ✅ 25 Modrinth-Mods (inkl. Better Combat, Small Ships, Supplementaries, Via Romana, JourneyMap, Chunky) + MineColonies-Jars als Overrides + Tectonic-Profil | Hash-Prüfung aller Downloads |
 | Weltgen-Vorschau | `gametest/WorldgenPreviewTests`, `tools/render_worldgen.py` | ✅ 4×4-km-Karte (Höhe + Biome inkl. Nature's Spirit) | nur mit `-PworldgenPreview` |
 | Hill-Fort/Streusiedlung (Barbaren) | – | ⬜ | M7 |
@@ -73,7 +76,7 @@ Legende: ✅ fertig · 🟡 begonnen · ⬜ offen · 🔴 kaputt
   Später: Kern schon bei der Chunk-Generierung (eigene Struktur).
 - Garnison: Ortseingänge haben noch kein sichtbares Tor/Wegzeichen (Idee: kleine Torpfosten mit Laternen/Bannern).
 - Kriegsdauer der KI-Kriege wird nicht gespeichert (nach Neustart beginnt die Friedenschance wieder niedrig).
-- KI-Kriege sind reine Zahlen (Plünderung = Wohlstand weg); KI-Eroberungen und echte Überfälle auf die Spieler-Kolonie fehlen noch.
+- KI-Kriege sind reine Zahlen (Plünderung = Wohlstand weg); KI-Eroberungen und Überfälle auf die Spieler-Kolonie sind inzwischen da (siehe oben).
 - Gefallene Garnisonssoldaten werden beim nächsten Wachstum ersetzt (noch kein regelmäßiger Nachschub ohne Wachstum).
 - Wachstum baut neue Parzellen; bestehende Gebäude werden noch nicht auf höhere Ausbaustufen umgebaut.
 - Rekrutierungstafel: Stadtstufe zählt aktuell Bürger, Rathaus-Stufe, Gebäudezahl, Kaserne – Provinzen/Forschung noch nicht.
