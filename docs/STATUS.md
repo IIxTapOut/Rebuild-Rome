@@ -1,6 +1,6 @@
 # Entwicklungsstand
 
-**Letzte Aktualisierung:** 2026-12-21 · **Meilenstein:** M10 (Prachtbauten & Boni) Schritte 1–14 ✅ · **Mod-Version:** 0.6.0 · 30 GameTests, 50 Unit-Tests
+**Letzte Aktualisierung:** 2026-12-21 · **Meilenstein:** M10 Schritte 1–14 ✅, Schritt 15 (Features) läuft · **Mod-Version:** 0.6.0+ · 32 GameTests, 52 Unit-Tests
 
 ## Kurzfassung
 Alle drei riskanten Integrationspunkte sind **im echten Spiel (kopfloser Testserver) bewiesen**:
@@ -49,6 +49,10 @@ KI-gegen-KI-Kriege als Hintergrundsimulation (ADR-0005).
 | Vanilla-Dörfer/Außenposten aus | `data/minecraft/worldgen/structure_set/` | ✅ frequency 0 (lädt nach Nature's Spirit) | GameTest `vanilla_villages_disabled` |
 | Retaining walls / Landmarken auf Agora-Höhe / Laub-Aufräumen | `SettlementBuilder` | ✅ (gefunden durch Client-Screenshots) | Autotest-Screenshots |
 | Prachtbauten-Vorteile | `monument/`, `data/rebuildrome/rebuildrome/monuments/` | ✅ 20 Definitionen, Erkennung über Bauaufträge + Blockzählung | Unit `MonumentRulesTest`, GameTest `monument_gives_bonus_and_is_lost_when_destroyed` |
+| Karte (JourneyMap) | `map/`, `client/MapMarkers`, `integration/journeymap/` | ✅ Siedlungen + entdeckte Räuberlager als Wegpunkte mit Status-Farbe | Autotest `-Pscene=map` |
+| Chronik-Buch | `chronicle/` | ✅ Item, Buchansicht mit Städten, Reichen, Einträgen | Autotest `-Pscene=chronicle` |
+| Ämter/Titel | `empire/OfficeService`, `city_tiers/*.json` | ✅ 6 Ämter mit Vorteilen, Titel vor dem Namen | GameTest `office_title_in_front_of_name` |
+| Räuberlager | `bandits/`, `blueprints/rebuildrome/bandits/` | ✅ Generierung, Latrones, Beute, Ausheben, Karte | GameTest `bandit_camp_is_manned_and_can_be_cleared`, Autotest `-Pscene=bandits` |
 | Modpack `.mrpack` | `tools/build_mrpack.py`, `pack/modlist.json` | ✅ 25 Modrinth-Mods (inkl. Better Combat, Small Ships, Supplementaries, Via Romana, JourneyMap, Chunky) + MineColonies-Jars als Overrides + Tectonic-Profil | Hash-Prüfung aller Downloads |
 | Weltgen-Vorschau | `gametest/WorldgenPreviewTests`, `tools/render_worldgen.py` | ✅ 4×4-km-Karte (Höhe + Biome inkl. Nature's Spirit) | nur mit `-PworldgenPreview` |
 | Hill-Fort/Streusiedlung (Barbaren) | – | ⬜ | M7 |

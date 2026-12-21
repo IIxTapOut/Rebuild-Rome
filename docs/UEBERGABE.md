@@ -1,8 +1,13 @@
 # Übergabe
 
-**Stand:** 2026-12-21 (13:20) · zuletzt bearbeitet von: Claude (Opus 5.5) · Version 0.6.0
+**Stand:** 2026-12-21 (15:55) · zuletzt bearbeitet von: Claude (Opus 5.5) · Version 0.6.0+
 
 ## Zuletzt erledigt
+- **21.12. nachmittags (Finn: „mach weiter, wie du meinst“):** Nachbesserungen (Ansehen → Stadtstufen, Pilaster an
+  Schrägfassaden, Gras-Erhalt per `blocksubstitution`, Supplementaries-Deko in alten Bauten, Small-Ships-Fehler geprüft
+  = harmlos). Features: **JourneyMap-Wegpunkte** (`map/`, `integration/journeymap/`), **Chronik-Buch**
+  (`chronicle/`), **Ämter/Titel** (`empire/OfficeService`, Stadtstufen-JSON `office`/`office_bonuses`),
+  **Räuberlager** (`bandits/`). Bilder an Finn: JourneyMap-Wegpunkte, Chronik-Buch, Raeuberlager.
 - **M10 Schritte 3–14 (0.6.0):** Alle von Finn gewählten Prachtbauten im Roma-Paket, jeweils im echten Client geprüft
   und nachgebessert: Triumphbogen, Aquädukt (+ Wasserschloss), Brücke (+ Rampe), Markthalle, Villa rustica,
   Limes-Turm, Palisade, Kastell, Theater, Amphitheater, Circus, Pantheon, Leuchtturm, Kaimauer, Hafenspeicher, Kran.
@@ -83,7 +88,10 @@
    feindlicher Reiche auf die Kolonie (Recruits-Trupps marschieren), Karawanen, Sold in Denaren, Kriegsdauer speichern.
 9. 🟡 M7 Barbaren – Teil 1 ✅ (Siedlungen). Rest: eigene Barbaren-Einheiten/Loot, Banditenlager, Überfälle auf die
    Kolonie; prüfen ob Caledonia „gallisch“ genug wirkt (Finn fragen), sonst eigene Gallier-Baupläne generieren.
-10. 🟡 **M10 Prachtbauten & Boni**: Schritte 1–14 ✅. Als Nächstes Schritt 15 = Features aus `docs/IDEEN.md`
+10. 🟡 **M10 Prachtbauten & Boni**: Schritte 1–14 ✅. Schritt 15 = Features, Reihenfolge mit Finn (21.12.) abgestimmt:
+    ✅ Karte, ✅ Chronik-Buch, ✅ Ämter, ✅ Räuberlager → **als Nächstes: Barbaren-Überfälle auf die Kolonie + KI-Eroberungen**,
+    dann Karawanen + Aufträge, Römerstraßen (RoadWeaver prüfen!), Aquila/Feldlager/Triumphzug, Soldatenkonzept
+    (`docs/systeme/militaer.md`), Belagerungen, danach M8 Feinschliff. Restliche Ideen aus `docs/IDEEN.md`
     (Ämter/Titel, Römerstraßen mit Via Romana, Aquila, Karawanen, Aufträge, Banditen, Überfälle, Karten-Wegpunkte für
     JourneyMap, Chronik-Buch, Triumphzug, Feldlager) – jeweils einzeln und gründlich. Außerdem: Finns Urteil zu den
     Bauten abwarten; Ansehen an Stadtstufen koppeln (z. B. Caput Imperii braucht Ansehen); Supplementaries-Deko in
