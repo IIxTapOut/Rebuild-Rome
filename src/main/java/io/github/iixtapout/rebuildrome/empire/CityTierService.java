@@ -35,7 +35,7 @@ public final class CityTierService {
         EmpireState empire = EmpireState.get(level);
         for (int id : empire.colonyIds()) if (!alive.contains(id)) empire.forgetColony(id);
         for (ColonyAccess.ColonyInfo c : colonies) {
-            CityTierDefinition tier = CityTiers.evaluate(CityTierRegistry.INSTANCE.all(), c.stats());
+            CityTierDefinition tier = CityTiers.evaluate(CityTierRegistry.INSTANCE.all(), stats(level, c));
             if (tier == null) continue;
             EmpireState state = EmpireState.get(level);
             int before = state.tierOrder(c.id());
@@ -49,8 +49,14 @@ public final class CityTierService {
     }
 
     /** Current tier of a colony (evaluated now, falls back to the lowest tier). */
-    public static Optional<CityTierDefinition> tierOf(ColonyAccess.ColonyInfo colony) {
-        return Optional.ofNullable(CityTiers.evaluate(CityTierRegistry.INSTANCE.all(), colony.stats()));
+    public static Optional<CityTierDefinition> tierOf(ServerLevel level, ColonyAccess.ColonyInfo colony) {
+        return Optional.ofNullable(CityTiers.evaluate(CityTierRegistry.INSTANCE.all(), stats(level, colony)));
+    }
+
+    /** The colony's stats plus the prestige of its finished Roma monuments. */
+    public static ColonyStats stats(ServerLevel level, ColonyAccess.ColonyInfo colony) {
+        return colony.stats().withPrestige(io.github.iixtapout.rebuildrome.monument.MonumentService.bonus(level, colony.id(),
+                io.github.iixtapout.rebuildrome.monument.Bonus.PRESTIGE));
     }
 
     private static void announce(ServerLevel level, ColonyAccess.ColonyInfo c, CityTierDefinition tier) {

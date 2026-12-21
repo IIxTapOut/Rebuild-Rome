@@ -894,6 +894,34 @@ def villa_rustica():
     return m
 
 
+# ===================================================================== Supplementaries detail pass
+def supplement(m):
+    """Detail pass for the older Roma buildings: wall sconces beside outer doors, glass jars on shop counters."""
+    added = 0
+    for (x, y, z), st in list(m.blocks.items()):
+        if "_door[" in st and "half=lower" in st:
+            f = st.split("facing=")[1].split(",")[0].split("]")[0]
+            for out in (f, d.OPP[f]):
+                dx, dz = d.STEP[out]
+                along = (1, 0) if out in ("north", "south") else (0, 1)
+                for sgn in (-1, 1):
+                    wx, wz = x + sgn * along[0], z + sgn * along[1]
+                    if "_door" in m.get(wx, y, wz):
+                        wx, wz = x + 2 * sgn * along[0], z + 2 * sgn * along[1]
+                    solid = m.get(wx, y + 2, wz) not in ("minecraft:air",) and "door" not in m.get(wx, y + 2, wz)
+                    if solid and m.get(wx + dx, y + 2, wz + dz) == "minecraft:air" and m.get(wx + dx, y, wz + dz) == "minecraft:air":
+                        m.set(wx + dx, y + 2, wz + dz, f"supplementaries:sconce_wall[facing={out},lit=true]")
+                        added += 1
+                        break                       # one sconce per door is enough
+                else:
+                    continue
+                break
+        elif st.startswith("minecraft:decorated_pot") and "spruce_slab[type=top" in m.get(x, y - 1, z) and (x + z) % 2 == 0:
+            m.set(x, y, z, "supplementaries:jar")
+            added += 1
+    return added
+
+
 # ===================================================================== output
 BUILDINGS = {
     "civil/domus{l}": (domus, range(1, 6)),
@@ -915,6 +943,8 @@ def main():
         for lvl in levels:
             rel = name.format(l=lvl) + ".blueprint"
             m = fn(lvl)
+            if name.split("/")[-1].split("{")[0] in ("domus", "insula", "forum", "basilica", "thermae", "temple"):
+                supplement(m)
             trim(m)
             os.makedirs(os.path.dirname(os.path.join(out, rel)), exist_ok=True)
             m.save(os.path.join(out, rel), rel, (m.sx // 2, 1, m.sz - 1 - M))

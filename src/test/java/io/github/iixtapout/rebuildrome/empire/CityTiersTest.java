@@ -36,4 +36,12 @@ class CityTiersTest {
         assertEquals("oppidum", CityTiers.next(TIERS, TIERS.get(1)).id());
         assertNull(CityTiers.next(TIERS, TIERS.get(2)));
     }
+
+    @Test
+    void prestigeGatesHigherTiers() {
+        var tiers = java.util.List.of(new CityTierDefinition("vicus", 0, 0, 0, 0, Map.of(), 4),
+                new CityTierDefinition("colonia", 1, 0, 0, 0, Map.of(), 8, 10));
+        assertEquals("vicus", CityTiers.evaluate(tiers, new ColonyStats(50, 5, 50, Map.of(), 9)).id());
+        assertEquals("colonia", CityTiers.evaluate(tiers, new ColonyStats(50, 5, 50, Map.of(), 10)).id());
+    }
 }

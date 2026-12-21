@@ -293,6 +293,8 @@ public final class RecruitmentScreen extends Screen {
         if (!data.getString("next").isEmpty()) {
             Component next = Component.translatable("rebuildrome.recruit.next", Component.translatable(data.getString("next")),
                     data.getInt("nextCitizens"), data.getInt("nextTownHall"), data.getInt("citizens"));
+            if (data.getInt("nextPrestige") > 0)
+                next = next.copy().append(Component.translatable("rebuildrome.recruit.next_prestige", data.getInt("nextPrestige"), data.getInt("prestige")));
             g.drawString(font, next, left + 8, iy + 12, MUTED, false);
         }
 

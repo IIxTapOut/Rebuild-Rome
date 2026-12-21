@@ -7,5 +7,6 @@
   "required_buildings": {
     "barracks": 3
   },
-  "army_limit": 22
+  "army_limit": 22,
+  "min_prestige": 10
 }

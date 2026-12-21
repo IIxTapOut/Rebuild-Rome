@@ -495,6 +495,19 @@ def bridge_preview():
 
 
 # ------------------------------------------------------------------ theatre
+def pilaster_corners(m, y0, y1, keep=(SMOOTH,)):
+    """Diagonal (stair-stepped) facades: every convex corner column becomes a marble pilaster with a small window
+    above the ground storey, so the steps read as a rhythm of pilasters instead of a zigzag."""
+    cells = {(x, z) for (x, y, z), st in m.blocks.items() if y == y0 and st == TRAV}
+    for (x, z) in cells:
+        out = [(dx, dz) for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)) if m.get(x + dx, y0, z + dz) == AIR]
+        if len(out) != 2 or out[0][0] == -out[1][0] and out[0][1] == -out[1][1]:
+            continue
+        for y in range(y0, y1 + 1):
+            if m.get(x, y, z) == TRAV:
+                m.set(x, y, z, MARBLE)
+
+
 import math as _m
 
 
@@ -574,6 +587,7 @@ def theatrum():
                 m.set(xx, 9, az + 1, _w.KEY)
                 m.set(xx, 4, az + 1, AIR)
             m.set(fx, 5, az + 1, _w.KEY)
+    pilaster_corners(m, 1, HT - 1)
     # velarium masts on the diagonal faces too
     for (dxm, dzm) in ((-14, 14), (14, 14)):
         mx, mz = cx + dxm, zc + dzm
@@ -740,6 +754,7 @@ def amphitheatrum():
                     m.set(xx, top + 1, az + 1, AIR); m.set(xx, top + 2, az + 1, _w.KEY)
             for (y0, hc) in ((1, 4), (6, 4), (11, 4)):
                 d.column(m, xo, az - 1, y0, hc)
+    pilaster_corners(m, 1, HT - 1)
     # gates at both ends: passage from outside to the arena at dz = 0, with arena doors
     for sgn in (-1, 1):
         for x in range(cx + sgn * (a - 1), cx + sgn * (A + 1), sgn):

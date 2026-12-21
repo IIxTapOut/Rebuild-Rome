@@ -181,5 +181,6 @@
   "rebuildrome.bonus.ration_saving": "−%s%% rations",
   "rebuildrome.bonus.reputation": "+%s reputation/day",
   "rebuildrome.bonus.prestige": "+%s prestige",
-  "rebuildrome.recruit.prestige": " · ✦ %s prestige (%s monuments)"
+  "rebuildrome.recruit.prestige": " · ✦ %s prestige (%s monuments)",
+  "rebuildrome.recruit.next_prestige": " · prestige %s (now %s)"
 }

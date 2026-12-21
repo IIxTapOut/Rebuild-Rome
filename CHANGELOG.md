@@ -2,6 +2,15 @@
 
 Neueste Einträge oben. Format: `## JJJJ-MM-TT – Kurztitel` + Stichpunkte.
 
+## 2026-12-21 – Nachbesserungen
+- Ansehen wirkt auf Stadtstufen: `min_prestige` (Colonia 10, Urbs 30, Caput Imperii 60); Tafel zeigt Bedarf + Stand.
+  `ColonyStats.prestige`, `CityTierService.stats/tierOf(level, …)`. Unit-Test `prestigeGatesHigherTiers`.
+- Theater/Amphitheater: Marmor-Pilaster an jeder Ecke der Schrägseiten (`pilaster_corners`).
+- Alle Roma-Baupläne: unberührte Zellen in den Bodenschichten = `structurize:blocksubstitution` (Gras/Wasser bleibt,
+  nur ausdrücklich Ausgehobenes wird gegraben; `voxel.Model.carved`).
+- Ältere Roma-Bauten (Domus, Insula, Forum, Basilika, Thermen, Tempel): Wandleuchter an Türen, Gläser auf Theken.
+- RoadWeaver als Kandidat für die Römerstraßen notiert (IDEEN.md).
+
 ## 2026-12-21 – Prachtbauten bringen Vorteile
 - `monument/`: `Bonus`, `MonumentDefinition`, `MonumentRules` (rein, 5 Unit-Tests), `MonumentRegistry` (JSON),
   `MonumentState` (SavedData), `MonumentService` (Bauaufträge beobachten, Bauplatz zählen, Titel + Chat, tägliche

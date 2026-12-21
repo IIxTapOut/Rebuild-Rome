@@ -4,5 +4,6 @@
   "min_citizens": 55,
   "min_town_hall": 5,
   "min_buildings": 30,
-  "army_limit": 32
+  "army_limit": 32,
+  "min_prestige": 30
 }

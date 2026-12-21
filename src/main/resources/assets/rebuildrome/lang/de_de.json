@@ -181,5 +181,6 @@
   "rebuildrome.bonus.ration_saving": "−%s %% Rationen",
   "rebuildrome.bonus.reputation": "+%s Ruf/Tag",
   "rebuildrome.bonus.prestige": "+%s Ansehen",
-  "rebuildrome.recruit.prestige": " · ✦ %s Ansehen (%s Prachtbauten)"
+  "rebuildrome.recruit.prestige": " · ✦ %s Ansehen (%s Prachtbauten)",
+  "rebuildrome.recruit.next_prestige": " · Ansehen %s (jetzt %s)"
 }

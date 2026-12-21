@@ -69,7 +69,7 @@ public final class RecruitmentService {
             if (tell) player.displayClientMessage(Component.translatable("rebuildrome.recruit.not_member").withStyle(ChatFormatting.RED), true);
             return Optional.empty();
         }
-        var tier = CityTierService.tierOf(colony.get());
+        var tier = CityTierService.tierOf(level, colony.get());
         var culture = playerCulture();
         if (tier.isEmpty() || culture.isEmpty()) return Optional.empty();
         int army = EmpireState.get(level).army(colony.get().id()).size();
@@ -90,6 +90,7 @@ public final class RecruitmentService {
         if (next != null) {
             t.putInt("nextCitizens", next.minCitizens());
             t.putInt("nextTownHall", next.minTownHall());
+            t.putInt("nextPrestige", next.minPrestige());
         }
         t.putInt("citizens", c.colony().stats().citizens());
         t.putInt("army", c.armySize());

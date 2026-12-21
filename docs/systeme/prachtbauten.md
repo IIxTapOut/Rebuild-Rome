@@ -47,4 +47,5 @@ erneut geprüft (< 50 % = zerstört, Vorteil weg). `/rebuildrome monuments` zeig
 
 Wirkung: Legion = Armeelimit der Rekrutierungstafel; Werbegeld = Denare beim Anwerben; Händlerpreise = Preise der
 Händler in fremden Siedlungen (bester Wert aller Kolonien des Spielers); Rationen = Essen pro Ration der Annona;
-Ruf/Tag = täglicher Ruf mit allen Reichen (nicht im Krieg); Ansehen = Anzeige auf der Tafel (später: Stadtstufen).
+Ruf/Tag = täglicher Ruf mit allen Reichen (nicht im Krieg); Ansehen = Bedingung der Stadtstufen Colonia (10), Urbs (30),
+Caput Imperii (60) und Anzeige auf der Tafel.

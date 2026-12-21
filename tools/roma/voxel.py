@@ -9,6 +9,7 @@ import nbtlib
 from nbtlib import Compound, List, String, Short, Int, IntArray, Byte
 
 AIR = "minecraft:air"
+KEEP = "structurize:blocksubstitution"
 
 
 def parse_state(s):
@@ -24,13 +25,16 @@ class Model:
     def __init__(self, sx, sy, sz):
         self.sx, self.sy, self.sz = sx, sy, sz
         self.blocks = {}
+        self.carved = set()          # cells explicitly set to air (dug out), see save()
 
     def set(self, x, y, z, state):
         if 0 <= x < self.sx and 0 <= y < self.sy and 0 <= z < self.sz:
             if state is None or state == AIR:
                 self.blocks.pop((x, y, z), None)
+                self.carved.add((x, y, z))
             else:
                 self.blocks[(x, y, z)] = state
+                self.carved.discard((x, y, z))
 
     def get(self, x, y, z):
         return self.blocks.get((x, y, z), AIR)
@@ -59,6 +63,8 @@ class Model:
             for z in range(self.sz):
                 for x in range(self.sx):
                     st = self.blocks.get((x, y, z), AIR)
+                    if st == AIR and y < offset[1] and (x, y, z) not in self.carved:
+                        st = KEEP    # ground layers: untouched cells keep the terrain (grass, water) instead of digging
                     if st not in index:
                         index[st] = len(palette)
                         palette.append(st)

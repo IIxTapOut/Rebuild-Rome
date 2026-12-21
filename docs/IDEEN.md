@@ -40,6 +40,9 @@ Mod-Verfügbarkeit für Minecraft 1.21.1 / NeoForge am 20.12.2026 über die Modr
   Thermen → Bürger zufriedener, Amphitheater → Spiele-Events, Castrum → größeres Armeelimit.
 - **Ämter/Titel** nach Stadtstufe (Aedil → Konsul → Imperator) mit kleinen Vorteilen und Titel im Chat.
 - **Römerstraßen**: Baumeister legen gepflasterte Straßen zwischen deinen Städten an; auf ihnen läuft man schneller.
+  Finn 21.12.: Mod **RoadWeaver** (MIT, NeoForge 1.21.1, ohne Abhängigkeiten) ansehen – verbindet Dörfer/Strukturen bei
+  der Weltgenerierung; prüfen, ob unsere Laufzeit-Siedlungen angebunden werden können (API/manuelle Links) und ob eigene
+  Blöcke gehen → „echte“ Römerstraßen (Basaltpflaster, Randsteine, Kies-Bankett) statt Standardblöcken.
 
 **Militär**
 - Schere-Stein-Papier + Elite-Einheiten (siehe `docs/systeme/militaer.md`).

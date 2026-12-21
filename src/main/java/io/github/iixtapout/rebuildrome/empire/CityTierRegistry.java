@@ -29,7 +29,8 @@ public final class CityTierRegistry extends SimpleJsonResourceReloadListener {
             Codec.INT.optionalFieldOf("min_town_hall", 0).forGetter(CityTierDefinition::minTownHall),
             Codec.INT.optionalFieldOf("min_buildings", 0).forGetter(CityTierDefinition::minBuildings),
             Codec.unboundedMap(Codec.STRING, Codec.INT).optionalFieldOf("required_buildings", Map.of()).forGetter(CityTierDefinition::requiredBuildings),
-            Codec.INT.optionalFieldOf("army_limit", 4).forGetter(CityTierDefinition::armyLimit)
+            Codec.INT.optionalFieldOf("army_limit", 4).forGetter(CityTierDefinition::armyLimit),
+            Codec.INT.optionalFieldOf("min_prestige", 0).forGetter(CityTierDefinition::minPrestige)
     ).apply(i, CityTierDefinition::new));
 
     private List<CityTierDefinition> tiers = List.of();
