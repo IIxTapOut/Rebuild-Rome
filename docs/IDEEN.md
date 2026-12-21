@@ -56,7 +56,7 @@ Mod-Verfügbarkeit für Minecraft 1.21.1 / NeoForge am 20.12.2026 über die Modr
 - **Karawanen** zwischen Siedlungen: echte Händlerzüge mit Eskorte, die überfallen werden können
   (oder die du eskortierst → Ruf + Denare).
 - **Aufträge der Siedlungen**: Ware liefern, Banditen vertreiben, verschollenen Händler finden.
-- **Barbaren-Überfälle** auf deine Kolonie (MineColonies-Überfälle mit gallischen/germanischen Einheiten).
+- ✅ **Barbaren-Überfälle** auf deine Kolonie (eigene Überfälle mit Einheiten der Angreifer-Kultur) + KI-Eroberungen.
 - ✅ **Karte**: Siedlungen automatisch als Wegpunkte auf JourneyMap (mit Status-Farbe). Xaero bei Bedarf später.
 - ✅ **Chronik als Buch** (Item), das sich selbst fortschreibt.
 

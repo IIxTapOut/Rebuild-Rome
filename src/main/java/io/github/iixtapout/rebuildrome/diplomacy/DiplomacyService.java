@@ -183,6 +183,7 @@ public final class DiplomacyService {
             }
         }
         WarSimulation.onNewDay(level, day);
+        io.github.iixtapout.rebuildrome.military.raid.RaidService.onNewDay(level, day, new java.util.Random(level.getSeed() ^ day * 31L));
         ConquestService.payTribute(level);
     }
 

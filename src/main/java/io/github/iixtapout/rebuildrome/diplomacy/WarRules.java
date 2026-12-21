@@ -33,6 +33,15 @@ public final class WarRules {
     }
 
     /** Daily chance that a war ends (wars get tiring). */
+    /**
+     * After a won battle: does the winner take the settlement? Only a settlement already beaten down (no prosperity
+     * left) can fall, never to a smaller realm; the chance grows with the tier difference.
+     */
+    public static boolean conquers(double loserProsperity, int winnerTier, int loserTier, double roll) {
+        if (loserProsperity > 0 || winnerTier < loserTier) return false;
+        return roll < 0.25 + 0.1 * Math.min(3, winnerTier - loserTier);
+    }
+
     public static double peaceChance(int daysAtWar) {
         return Math.min(0.9, 0.10 + 0.04 * daysAtWar);
     }

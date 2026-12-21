@@ -161,6 +161,12 @@ public final class RecruitsIntegration implements FactionAccess, io.github.iixta
         if (soldier instanceof com.talhanation.recruits.entities.AbstractRecruitEntity r) r.setAggroState(1);
     }
 
+    /** Recruits aggro state 2 = raid: everything not allied. */
+    @Override
+    public void setRaiding(net.minecraft.world.entity.Mob soldier) {
+        if (soldier instanceof com.talhanation.recruits.entities.AbstractRecruitEntity r) r.setAggroState(2);
+    }
+
     /** Uses Recruits' own hiring (owner, unit limit, player team), so recruited soldiers behave like hired ones. */
     @Override
     public boolean hire(net.minecraft.world.entity.Mob soldier, net.minecraft.server.level.ServerPlayer player) {

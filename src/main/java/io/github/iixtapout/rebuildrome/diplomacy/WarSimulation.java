@@ -64,6 +64,11 @@ public final class WarSimulation {
                 double sa = WarRules.strength(a.tier(), garrison(level, a)), sb = WarRules.strength(b.tier(), garrison(level, b));
                 int res = WarRules.battle(sa, sb, rnd.nextDouble(), rnd.nextDouble());
                 SettlementState winner = res > 0 ? a : b, loser = res > 0 ? b : a;
+                if (WarRules.conquers(loser.prosperity(), winner.tier(), loser.tier(), rnd.nextDouble())) {
+                    conquer(level, day, winner, loser);
+                    events++;
+                    continue;
+                }
                 loser.setProsperity(0);
                 winner.setProsperity(winner.prosperity() + 0.5);
                 SettlementManager.get(level).setDirty();
@@ -97,6 +102,23 @@ public final class WarSimulation {
             }
         }
         return events;
+    }
+
+    /** An AI realm takes a settlement (also a player's province): new faction, new garrison, chronicle. */
+    static void conquer(ServerLevel level, long day, SettlementState winner, SettlementState loser) {
+        String lostFaction = loser.factionId();
+        boolean wasProvince = DiplomacyState.get(level).playerFactionIds().contains(lostFaction);
+        loser.setFactionId(winner.factionId());
+        loser.setProsperity(0);
+        SettlementManager.get(level).setDirty();
+        WAR_DAYS.remove(DiplomacyState.key(winner.factionId(), lostFaction));
+        news(level, day, wasProvince ? "rebuildrome.chronicle.province_lost" : "rebuildrome.chronicle.ai_conquest", winner.name(), loser.name());
+        // the old garrison is gone, the conqueror's men hold the place
+        if (level.isLoaded(loser.center()))
+            level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, new net.minecraft.world.phys.AABB(loser.center()).inflate(90),
+                    m -> m.getPersistentData().getCompound(io.github.iixtapout.rebuildrome.military.Garrison.GARRISON_KEY)
+                            .getString("s").equals(loser.id().toString())).forEach(net.minecraft.world.entity.Mob::discard);
+        io.github.iixtapout.rebuildrome.settlement.SettlementGrowthService.reinforce(level, loser);
     }
 
     private static double aggression(SettlementState s) {

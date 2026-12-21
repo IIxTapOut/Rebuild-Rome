@@ -35,6 +35,9 @@ public interface UnitAccess {
     /** Makes the soldier attack players and foreign soldiers on sight (bandits), not animals or villagers. */
     default void setAggressive(Mob soldier) {}
 
+    /** Raiding: attacks everything that is not allied – citizens, guards, players, livestock (raid parties). */
+    default void setRaiding(Mob soldier) {}
+
     /** Owned soldier follows its owner. */
     default void followOwner(Mob soldier) {}
 

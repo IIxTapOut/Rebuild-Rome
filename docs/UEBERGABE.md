@@ -89,7 +89,7 @@
 9. 🟡 M7 Barbaren – Teil 1 ✅ (Siedlungen). Rest: eigene Barbaren-Einheiten/Loot, Banditenlager, Überfälle auf die
    Kolonie; prüfen ob Caledonia „gallisch“ genug wirkt (Finn fragen), sonst eigene Gallier-Baupläne generieren.
 10. 🟡 **M10 Prachtbauten & Boni**: Schritte 1–14 ✅. Schritt 15 = Features, Reihenfolge mit Finn (21.12.) abgestimmt:
-    ✅ Karte, ✅ Chronik-Buch, ✅ Ämter, ✅ Räuberlager → **als Nächstes: Barbaren-Überfälle auf die Kolonie + KI-Eroberungen**,
+    ✅ Karte, ✅ Chronik-Buch, ✅ Ämter, ✅ Räuberlager → ✅ Überfälle + KI-Eroberungen → **als Nächstes: Karawanen + Aufträge**,
     dann Karawanen + Aufträge, Römerstraßen (RoadWeaver prüfen!), Aquila/Feldlager/Triumphzug, Soldatenkonzept
     (`docs/systeme/militaer.md`), Belagerungen, danach M8 Feinschliff. Restliche Ideen aus `docs/IDEEN.md`
     (Ämter/Titel, Römerstraßen mit Via Romana, Aquila, Karawanen, Aufträge, Banditen, Überfälle, Karten-Wegpunkte für

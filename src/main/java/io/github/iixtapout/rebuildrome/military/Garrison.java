@@ -134,7 +134,7 @@ public final class Garrison {
         mob.getPersistentData().put(GARRISON_KEY, t);
     }
 
-    private static Mob spawnUnit(ServerLevel level, CultureDefinition.UnitRole role, BlockPos at, String factionId) {
+    public static Mob spawnUnit(ServerLevel level, CultureDefinition.UnitRole role, BlockPos at, String factionId) {
         EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.getOptional(role.entity()).orElse(null);
         if (type == null) {
             RebuildRome.LOGGER.warn("Unknown soldier entity {}", role.entity());

@@ -31,4 +31,13 @@ class WarRulesTest {
         assertTrue(WarRules.peaceChance(10) > WarRules.peaceChance(1));
         assertTrue(WarRules.peaceChance(100) <= 0.9);
     }
+
+    @Test
+    void onlyBeatenSettlementsFallAndNeverToSmallerRealms() {
+        assertFalse(WarRules.conquers(0.5, 3, 1, 0.0), "prosperous settlement holds");
+        assertFalse(WarRules.conquers(0.0, 1, 2, 0.0), "smaller realm cannot take it");
+        assertTrue(WarRules.conquers(0.0, 2, 2, 0.2));
+        assertFalse(WarRules.conquers(0.0, 2, 2, 0.3));
+        assertTrue(WarRules.conquers(0.0, 4, 1, 0.5));
+    }
 }

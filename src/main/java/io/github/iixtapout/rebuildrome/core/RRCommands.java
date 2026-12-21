@@ -36,6 +36,7 @@ public final class RRCommands {
                         .then(Commands.literal("list").executes(RRCommands::list))
                         .then(Commands.literal("grow").executes(RRCommands::grow)))
                 .then(Commands.literal("monuments").executes(RRCommands::monuments))
+                .then(Commands.literal("raid").executes(RRCommands::raid))
                 .then(Commands.literal("bandits")
                         .then(Commands.literal("spawn").executes(RRCommands::banditsSpawn))
                         .then(Commands.literal("list").executes(RRCommands::banditsList))));
@@ -132,5 +133,23 @@ public final class RRCommands {
             ctx.getSource().sendSuccess(() -> Component.literal(" - " + c.center.toShortString() + (c.cleared ? " (cleared)" : c.discovered ? " (discovered)" : "")
                     + " bandits: " + io.github.iixtapout.rebuildrome.bandits.BanditService.alive(level, c)), false);
         return camps.size();
+    }
+
+    /** Debug: the nearest foreign settlement sends a raid party against the colony the player stands in. */
+    private static int raid(com.mojang.brigadier.context.CommandContext<net.minecraft.commands.CommandSourceStack> ctx) {
+        var level = ctx.getSource().getLevel();
+        BlockPos here = BlockPos.containing(ctx.getSource().getPosition());
+        var col = io.github.iixtapout.rebuildrome.integration.Integrations.colonies().colonyAt(level, here);
+        var attacker = io.github.iixtapout.rebuildrome.settlement.sim.SettlementManager.get(level).all().stream()
+                .filter(s -> s.factionId() != null).min(java.util.Comparator.comparingDouble(s -> s.center().distSqr(here)));
+        if (col.isEmpty() || attacker.isEmpty()) {
+            ctx.getSource().sendFailure(Component.translatable("rebuildrome.raid.no_target"));
+            return 0;
+        }
+        var r = io.github.iixtapout.rebuildrome.military.raid.RaidService.announce(level, col.get().id(), attacker.get(),
+                io.github.iixtapout.rebuildrome.diplomacy.DiplomacyService.day(level));
+        io.github.iixtapout.rebuildrome.military.raid.RaidService.update(level);
+        ctx.getSource().sendSuccess(() -> Component.literal("Raid " + r.id + " by " + attacker.get().name()), true);
+        return 1;
     }
 }

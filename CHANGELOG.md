@@ -2,6 +2,17 @@
 
 Neueste Einträge oben. Format: `## JJJJ-MM-TT – Kurztitel` + Stichpunkte.
 
+## 2026-12-21 – Überfälle und KI-Eroberungen
+- `military/raid/`: `RaidRules` (rein, Unit-Test), `RaidState` (SavedData), `RaidService`. Täglich: Reiche im Krieg
+  mit dem Spieler (≤ 1500 Blöcke) kündigen mit 25–50 % einen Überfall an, feindselige Barbaren selten. Der Trupp
+  (3 + 2×Stufe, max. 12, Einheiten der Angreifer-Kultur) erscheint 70 Blöcke vor der Kolonie aus Richtung der Heimat,
+  sobald ein Mitglied in der Nähe ist: Titel „Überfall!“, Horn, Chronik. Aggro „Plündern“ (Recruits-Zustand 2:
+  Bürger, Wachen, Vieh), Marsch aufs Zentrum. Alle tot → abgewehrt (2 Denare je Krieger ins Lager, Angreifer
+  geschwächt). Nach 6 min noch Krieger da → Plünderung (Essen + Denare aus dem Lager), Rückzug, nach 2 min weg.
+  Befehl `/rebuildrome raid` (Test). GameTest `raid_party_is_repelled_or_plunders`.
+- KI-Eroberungen: `WarRules.conquers` (nur geschwächte Siedlungen, nie an kleinere Reiche); Sieger übernimmt die
+  Siedlung (Fraktion, Garnison neu). Auch Provinzen des Spielers können zurückerobert werden (eigene Chronik-Meldung).
+
 ## 2026-12-21 – Räuberlager
 - `bandits/`: `BanditService` (eigene Weltzellen 600 Blöcke, Chance 45 %, Abstand zu Spawn/Kolonie/Siedlungen,
   flaches Gelände), Bauplan `rebuildrome/bandits/castra_latronum` (Palisade, Zelte, Feuer, Ausguck, Käfig, 2 Beute-
