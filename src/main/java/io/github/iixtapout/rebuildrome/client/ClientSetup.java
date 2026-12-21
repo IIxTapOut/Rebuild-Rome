@@ -10,6 +10,7 @@ public final class ClientSetup {
 
     public static void register(IEventBus modBus) {
         modBus.addListener(ClientSetup::renderers);
+        io.github.iixtapout.rebuildrome.client.tactics.TacticsClient.register(modBus);
     }
 
     private static void renderers(EntityRenderersEvent.RegisterRenderers e) {

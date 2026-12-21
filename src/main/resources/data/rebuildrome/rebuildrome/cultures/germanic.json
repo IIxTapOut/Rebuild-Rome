@@ -113,7 +113,8 @@
   "personality": {
     "aggression": 0.9,
     "trade": 0.3,
-    "pride": 0.6
+    "pride": 0.6,
+    "tactics": ["shieldwall"]
   },
   "settlement_names": [
     "Marobudum",

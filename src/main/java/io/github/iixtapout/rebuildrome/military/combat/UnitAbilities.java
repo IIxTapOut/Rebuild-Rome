@@ -48,10 +48,14 @@ public final class UnitAbilities {
         boolean melee = event.getSource().getDirectEntity() == attacker;
         boolean spear = melee && isSpear(attacker.getMainHandItem());
         double m = CounterRules.multiplier(at, tt, spear, target.isPassenger());
-        if ("shieldwall".equals(ability(target))) {
-            double angle = angleTo(target, attacker);
-            m *= CounterRules.shieldwall(angle);
+        double wall = "shieldwall".equals(ability(target)) ? CounterRules.shieldwall(angleTo(target, attacker)) : 1.0;
+        Entity direct = event.getSource().getDirectEntity();
+        if (!melee && direct instanceof net.minecraft.world.entity.projectile.Projectile && FormationCombat.stopsMissile(target, attacker, direct)) {
+            event.setCanceled(true);                                    // the arrow glances off the shields
+            return;
         }
+        if (melee) m *= Math.min(wall, FormationCombat.meleeTaken(target, attacker, "sunder".equals(ability(attacker)))) * FormationCombat.meleeDealt(attacker, target);
+        else m *= wall;
         if (melee && "sunder".equals(ability(attacker))) {
             // rhomphaia/falx: the curved blade reaches round the shield
             if (target.isBlocking() || target.getOffhandItem().getItem() instanceof net.minecraft.world.item.ShieldItem) m *= 1.15;
@@ -120,6 +124,8 @@ public final class UnitAbilities {
             return;
         }
         double dist = m.distanceTo(target);
+        var formation = io.github.iixtapout.rebuildrome.military.tactics.FormationService.of(m);
+        if (formation != null && formation.tactic != io.github.iixtapout.rebuildrome.military.tactics.Tactic.SHIELDWALL) return; // no room to throw
         if (ammo <= 0 || dist < 5 || dist > 18 || now < t.getLong("cooldown") || !m.hasLineOfSight(target)) return;
         m.lookAt(target, 30, 30);
         ItemStack stack = new ItemStack(pilum ? RRRegistries.PILUM.get() : RRRegistries.JAVELIN.get());

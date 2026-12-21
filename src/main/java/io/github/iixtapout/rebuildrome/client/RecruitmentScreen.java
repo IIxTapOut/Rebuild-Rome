@@ -19,7 +19,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 /** Recruitment menu ("Tabula conscriptionis"): parchment panel with one row per unit role. */
 public final class RecruitmentScreen extends Screen {
-    private static final int W = 372, ROW = 30, HEADER = 62, INFO = 30, LEGION_ROW = 18, TAB_W = 110, TAB_H = 16, REALM_ROW = 15;
+    private static final int W = 372, ROW = 30, HEADER = 62, INFO = 30, LEGION_ROW = 18, LEGION_TOP = 62, TAB_W = 110, TAB_H = 16, REALM_ROW = 15;
     private static final int BORDER = 0xFF3B2414, GOLD = 0xFFC9A43A, PARCHMENT = 0xFFEFE2C0, PARCHMENT_DARK = 0xFFE2D1A6,
             CRIMSON = 0xFF7A1712, INK = 0x3B2414, MUTED = 0x7A6446, RED = 0xA01E14, GREEN = 0x2E6B1F;
 
@@ -200,6 +200,21 @@ public final class RecruitmentScreen extends Screen {
                 b.active = !legion().isEmpty();
                 addRenderableWidget(b);
             }
+            // second row: tactics the player's people knows, and falling out
+            ListTag tactics = data.getList("tactics", Tag.TAG_COMPOUND);
+            int tw = (W - 16 - tactics.size() * 4) / (tactics.size() + 1);
+            for (int i = 0; i <= tactics.size(); i++) {
+                boolean loose = i == tactics.size();
+                CompoundTag t = loose ? null : tactics.getCompound(i);
+                String id = loose ? "loose" : t.getString("id");
+                Button b = Button.builder(Component.translatable(loose ? "rebuildrome.tactics.order.loose" : "rebuildrome.tactic." + id),
+                                btn -> PacketDistributor.sendToServer(new RecruitmentNetwork.ArmyCommand(board, id)))
+                        .bounds(left + 8 + i * (tw + 4), top + HEADER + 37, tw, 20).build();
+                b.active = loose ? !legion().isEmpty() : t.getInt("men") >= t.getInt("min");
+                b.setTooltip(Tooltip.create(Component.translatable("rebuildrome.tactics.help." + id).append(loose ? Component.empty()
+                        : Component.literal("\n").append(Component.translatable("rebuildrome.tactics.men", t.getInt("men"), t.getInt("min")).withStyle(ChatFormatting.GOLD)))));
+                addRenderableWidget(b);
+            }
             return;
         }
         for (int i = 0; i < units().size(); i++) {
@@ -259,7 +274,7 @@ public final class RecruitmentScreen extends Screen {
                 if (i % 2 == 0) g.fill(left + 4, y, left + W - 4, y + ROW, PARCHMENT_DARK);
             }
         } else {
-            int y0 = top + HEADER + 40;
+            int y0 = top + HEADER + LEGION_TOP;
             for (int i = 0; i < visibleLegion(); i++)
                 if (i % 2 == 0) g.fill(left + 4, y0 + i * LEGION_ROW, left + W - 4, y0 + (i + 1) * LEGION_ROW, PARCHMENT_DARK);
         }
@@ -319,7 +334,7 @@ public final class RecruitmentScreen extends Screen {
     }
 
     private int visibleLegion() {
-        int rows = (height - HEADER - 40 - 8) / LEGION_ROW;
+        int rows = (height - HEADER - LEGION_TOP - 8) / LEGION_ROW;
         return Math.min(legion().size(), rows);
     }
 
@@ -335,7 +350,7 @@ public final class RecruitmentScreen extends Screen {
         }
         java.util.Map<String, String> icons = new java.util.HashMap<>();
         for (Tag t : units()) icons.put(((CompoundTag) t).getString("id"), ((CompoundTag) t).getString("icon"));
-        int y0 = iy + 40, shown = visibleLegion();
+        int y0 = iy + LEGION_TOP, shown = visibleLegion();
         for (int i = 0; i < shown; i++) {
             CompoundTag s = legion().getCompound(i);
             int y = y0 + i * LEGION_ROW;

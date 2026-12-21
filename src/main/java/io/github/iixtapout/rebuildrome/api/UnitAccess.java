@@ -43,6 +43,16 @@ public interface UnitAccess {
         return false;
     }
 
+    /** True if the soldier belongs to any player. */
+    default boolean owned(Mob soldier) {
+        return false;
+    }
+
+    /** True if the soldier would attack this creature on sight (enemy faction, monster, enemy player). */
+    default boolean hostile(Mob soldier, net.minecraft.world.entity.LivingEntity other) {
+        return other instanceof net.minecraft.world.entity.monster.Enemy;
+    }
+
     /** Owned soldier follows its owner. */
     default void followOwner(Mob soldier) {}
 

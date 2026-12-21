@@ -44,6 +44,8 @@ public final class UnitOutfitter {
         CompoundTag t = new CompoundTag();
         t.putString("id", role.id());
         t.putString("type", role.role());
+        for (var c : io.github.iixtapout.rebuildrome.culture.CultureRegistry.INSTANCE.all().entrySet())
+            if (c.getValue().unitRoles().contains(role)) { t.putString("culture", c.getKey().toString()); break; }
         t.putBoolean("elite", role.elite());
         if (role.officer() > 0) t.putBoolean("officer", true);
         if (!role.ability().isEmpty()) {

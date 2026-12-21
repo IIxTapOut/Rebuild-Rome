@@ -78,6 +78,7 @@ public final class Duty {
     static void tick(Mob mob) {
         CompoundTag t = mob.getPersistentData().getCompound(KEY);
         long[] route = t.getLongArray("route");
+        if (io.github.iixtapout.rebuildrome.military.tactics.FormationService.of(mob) != null) return; // serves in a formation
         if (route.length == 0 || Integrations.units().inCombat(mob)) return;
         int idx = Math.floorMod(t.getInt("idx"), route.length);
         BlockPos target = BlockPos.of(route[idx]);

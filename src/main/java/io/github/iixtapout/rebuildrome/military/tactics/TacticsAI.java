@@ -1,0 +1,164 @@
+package io.github.iixtapout.rebuildrome.military.tactics;
+
+import io.github.iixtapout.rebuildrome.RebuildRome;
+import io.github.iixtapout.rebuildrome.culture.CultureDefinition;
+import io.github.iixtapout.rebuildrome.culture.CultureRegistry;
+import io.github.iixtapout.rebuildrome.military.gear.UnitOutfitter;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.entity.EntityTypeTest;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+/**
+ * The commander of soldiers without a player: when an enemy comes in sight, nearby men of one faction form up in a
+ * tactic their people knows ({@link TacticChooser}), advance or hold, and break the formation when the fight is over
+ * or a charge is better.
+ */
+public final class TacticsAI {
+    private static final int CHECK = 20;
+    private static final double SIGHT = 32, GATHER = 14;
+    /** Men that just left a formation fight freely for a while, or they would form up and break up all the time. */
+    private static final String FREE_UNTIL = "rebuildrome_free_until";
+
+    private TacticsAI() {}
+
+    static void tick(ServerLevel level) {
+        long now = level.getGameTime();
+        if (now % CHECK != 7) return;
+        FormationState st = FormationState.get(level);
+        for (Formation f : st.all()) if (f.owner == null) command(level, st, f, now);
+
+        Map<String, List<Mob>> byTeam = new HashMap<>();
+        for (Mob m : level.getEntities(EntityTypeTest.forClass(Mob.class), m -> m.isAlive()
+                && m.getPersistentData().contains(UnitOutfitter.UNIT_KEY) && m.getTeam() != null
+                && FormationService.linesman(m) && st.of(m.getUUID()) == null
+                && !io.github.iixtapout.rebuildrome.integration.Integrations.units().owned(m)
+                && m.getPersistentData().getLong(FREE_UNTIL) < now)) {
+            byTeam.computeIfAbsent(m.getTeam().getName(), k -> new ArrayList<>()).add(m);
+        }
+        for (List<Mob> team : byTeam.values()) {
+            while (team.size() >= Tactic.SHIELDWALL.minMen) {
+                Mob seed = team.get(0);
+                List<Mob> troop = new ArrayList<>();
+                for (Mob m : team) if (m.distanceToSqr(seed) < GATHER * GATHER && Math.abs(m.getY() - seed.getY()) < 6) troop.add(m);
+                team.removeAll(troop);
+                if (troop.size() >= Tactic.SHIELDWALL.minMen) muster(level, troop);
+            }
+        }
+    }
+
+    private static void muster(ServerLevel level, List<Mob> troop) {
+        Vec3 c = centre(troop);
+        Enemy e = enemy(level, troop.get(0), c);
+        if (e.near == null) return;
+        CultureDefinition culture = culture(troop.get(0));
+        if (culture == null || culture.tactics().isEmpty()) return;
+        Tactic t = TacticChooser.choose(culture.tactics(), situation(troop, e, culture), Tactic.LOOSE);
+        if (t == Tactic.LOOSE || e.distance < 5) return;               // too late to form up
+        double yaw = Math.toDegrees(Math.atan2(-(e.x - c.x), e.z - c.z)), r = Math.toRadians(yaw);
+        Formation f = FormationService.form(level, null, t, troop, new Vec3(c.x - Math.sin(r) * 1.5, c.y, c.z + Math.cos(r) * 1.5), yaw);
+        RebuildRome.LOGGER.info("[Tactics] {} men of {} form a {} ({} enemies, nearest {})", troop.size(),
+                troop.get(0).getTeam().getName(), t.id(), e.missiles + e.melee + e.riders, (int) e.distance);
+        f.lastContact = level.getGameTime();
+    }
+
+    private static void command(ServerLevel level, FormationState st, Formation f, long now) {
+        List<Mob> men = new ArrayList<>();
+        for (UUID u : f.men) if (level.getEntity(u) instanceof Mob m && m.isAlive()) men.add(m);
+        if (men.isEmpty()) return;
+        Vec3 c = new Vec3(f.x, f.y, f.z);
+        Enemy e = enemy(level, men.get(0), c);
+        if (e.near == null) {
+            f.hold();
+            if (now - f.lastEnemy > 160) free(level, f, men, now, 0);
+            return;
+        }
+        f.lastEnemy = now;
+        CultureDefinition culture = culture(men.get(0));
+        if (culture == null) { free(level, f, men, now, 0); return; }
+        Tactic t = TacticChooser.choose(culture.tactics(), situation(men, e, culture), f.tactic);
+        if (t != f.tactic && now - f.created > 60) {
+            if (t == Tactic.LOOSE) { free(level, f, men, now, 200); return; }
+            RebuildRome.LOGGER.info("[Tactics] {} change from {} to {}", men.get(0).getTeam().getName(), f.tactic.id(), t.id());
+            f.tactic = t;
+            f.created = now;
+            f.dirtyLayout = true;
+        }
+        if (f.contact) { f.hold(); return; }
+        boolean ready = f.cohesion() >= 0.8;
+        boolean stale = now - f.lastContact > 200;                     // nobody comes: go and get them
+        switch (f.tactic) {
+            case TESTUDO -> { if (ready) f.march(e.shotX, e.near.getY(), e.shotZ); }
+            case PHALANX -> { if (ready && (e.distance > 9 || stale)) f.march(e.x, e.near.getY(), e.z); else if (!ready) f.hold(); }
+            default -> { if (ready && stale) f.march(e.x, e.near.getY(), e.z); }
+        }
+    }
+
+    private static void free(ServerLevel level, Formation f, List<Mob> men, long now, int ticks) {
+        FormationService.dissolve(level, f);
+        for (Mob m : men) m.getPersistentData().putLong(FREE_UNTIL, now + ticks);
+    }
+
+    // ------------------------------------------------------------------ reconnaissance
+
+    private static final class Enemy {
+        int missiles, melee, riders;
+        LivingEntity near;
+        double distance = Double.MAX_VALUE, x, z, shotX, shotZ;
+    }
+
+    private static Enemy enemy(ServerLevel level, Mob scout, Vec3 at) {
+        Enemy e = new Enemy();
+        int n = 0;
+        for (LivingEntity x : level.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(SIGHT, 12, SIGHT), LivingEntity::isAlive)) {
+            if (!(x instanceof Mob) && !(x instanceof Player)) continue;
+            if (!FormationService.hostile(scout, x)) continue;
+            double d = Math.hypot(x.getX() - at.x, x.getZ() - at.z);
+            if (d > SIGHT) continue;
+            String type = UnitOutfitter.type(x);
+            boolean shoots = "archer".equals(type) || "horse_archer".equals(type) || "skirmisher".equals(type)
+                    || (type == null && x.getMainHandItem().getItem() instanceof net.minecraft.world.item.ProjectileWeaponItem);
+            if (shoots) {
+                e.shotX += x.getX();
+                e.shotZ += x.getZ();
+                e.missiles++;
+            } else if ("cavalry".equals(type) || x.isPassenger()) e.riders++;
+            else e.melee++;
+            e.x += x.getX();
+            e.z += x.getZ();
+            n++;
+            if (d < e.distance) { e.distance = d; e.near = x; }
+        }
+        if (n > 0) { e.x /= n; e.z /= n; }
+        if (e.missiles > 0) { e.shotX /= e.missiles; e.shotZ /= e.missiles; }
+        else { e.shotX = e.x; e.shotZ = e.z; }
+        return e;
+    }
+
+    private static TacticChooser.Situation situation(List<Mob> men, Enemy e, CultureDefinition culture) {
+        // for a people that knows the testudo only men with the scutum count as shield bearers of a testudo
+        int shields = FormationService.suited(Tactic.SHIELDWALL, men), spears = FormationService.suited(Tactic.PHALANX, men);
+        return new TacticChooser.Situation(men.size(), shields, spears, e.missiles, e.melee, e.riders, e.distance, culture.personality().aggression());
+    }
+
+    static CultureDefinition culture(Mob m) {
+        String id = m.getPersistentData().getCompound(UnitOutfitter.UNIT_KEY).getString("culture");
+        return id.isEmpty() ? null : CultureRegistry.INSTANCE.get(ResourceLocation.parse(id)).orElse(null);
+    }
+
+    private static Vec3 centre(List<Mob> men) {
+        double x = 0, y = 0, z = 0;
+        for (Mob m : men) { x += m.getX(); y += m.getY(); z += m.getZ(); }
+        return new Vec3(x / men.size(), y / men.size(), z / men.size());
+    }
+}

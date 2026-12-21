@@ -25,6 +25,14 @@ public final class RRRegistries {
     public static final DeferredRegister<net.minecraft.world.entity.EntityType<?>> ENTITIES = DeferredRegister.create(Registries.ENTITY_TYPE, RebuildRome.MOD_ID);
     public static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, RebuildRome.MOD_ID);
 
+    public static final DeferredRegister<net.neoforged.neoforge.attachment.AttachmentType<?>> ATTACHMENTS =
+            DeferredRegister.create(net.neoforged.neoforge.registries.NeoForgeRegistries.Keys.ATTACHMENT_TYPES, RebuildRome.MOD_ID);
+
+    /** How a soldier in a formation holds shield and spear ({@code military.tactics.Stance} ordinal), synced to clients. */
+    public static final DeferredHolder<net.neoforged.neoforge.attachment.AttachmentType<?>, net.neoforged.neoforge.attachment.AttachmentType<Integer>> STANCE =
+            ATTACHMENTS.register("stance", () -> net.neoforged.neoforge.attachment.AttachmentType.builder(() -> 0)
+                    .sync(net.minecraft.network.codec.ByteBufCodecs.VAR_INT).build());
+
     /** The one currency of all systems (recruitment, trade, tribute). */
     public static final DeferredItem<Item> DENARIUS = ITEMS.registerSimpleItem("denarius", new Item.Properties().stacksTo(64));
 
@@ -77,5 +85,6 @@ public final class RRRegistries {
         ITEMS.register(modBus);
         ENTITIES.register(modBus);
         TABS.register(modBus);
+        ATTACHMENTS.register(modBus);
     }
 }

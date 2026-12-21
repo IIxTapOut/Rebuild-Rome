@@ -40,6 +40,11 @@ public class PilumEntity extends AbstractArrow {
         return SoundEvents.TRIDENT_HIT_GROUND;
     }
 
+    /** A real pilum (not a light javelin). */
+    boolean heavy() {
+        return getPickupItemStackOrigin().is(RRRegistries.PILUM.get());
+    }
+
     /** The stack it shows (pilum or javelin look). */
     public ItemStack shownItem() {
         return getPickupItemStackOrigin();

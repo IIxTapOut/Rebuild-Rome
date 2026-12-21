@@ -186,7 +186,8 @@
   "personality": {
     "aggression": 0.4,
     "trade": 0.9,
-    "pride": 0.7
+    "pride": 0.7,
+    "tactics": ["phalanx", "shieldwall"]
   },
   "settlement_names": [
     "Athenai",

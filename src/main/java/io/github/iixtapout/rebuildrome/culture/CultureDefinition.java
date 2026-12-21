@@ -29,6 +29,11 @@ public record CultureDefinition(
         List<MarketLot> marketBuy,
         java.util.Optional<Fortification> fortification
 ) {
+    /** Tactics the people's soldiers know, e.g. testudo and shield wall for the Romans. */
+    public List<io.github.iixtapout.rebuildrome.military.tactics.Tactic> tactics() {
+        return personality.tactics();
+    }
+
     /**
      * Ring wall of organic villages (hill forts): material, height, optional crest block (e.g. Dacian stone wall,
      * Illyrian dry-stone wall). Without it hill forts get the Gallic log palisade.
@@ -123,11 +128,18 @@ public record CultureDefinition(
         }
     }
 
-    public record Personality(float aggression, float trade, float pride) {
+    /** Temperament of a people and the tactics it knows (military/tactics). */
+    public record Personality(float aggression, float trade, float pride, List<io.github.iixtapout.rebuildrome.military.tactics.Tactic> tactics) {
+        private static final Codec<io.github.iixtapout.rebuildrome.military.tactics.Tactic> TACTIC = Codec.STRING.comapFlatMap(
+                s -> io.github.iixtapout.rebuildrome.military.tactics.Tactic.byId(s).map(com.mojang.serialization.DataResult::success)
+                        .orElseGet(() -> com.mojang.serialization.DataResult.error(() -> "Unknown tactic " + s)),
+                io.github.iixtapout.rebuildrome.military.tactics.Tactic::id);
+
         public static final Codec<Personality> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.FLOAT.fieldOf("aggression").forGetter(Personality::aggression),
                 Codec.FLOAT.fieldOf("trade").forGetter(Personality::trade),
-                Codec.FLOAT.fieldOf("pride").forGetter(Personality::pride)
+                Codec.FLOAT.fieldOf("pride").forGetter(Personality::pride),
+                TACTIC.listOf().optionalFieldOf("tactics", List.of()).forGetter(Personality::tactics)
         ).apply(i, Personality::new));
     }
 

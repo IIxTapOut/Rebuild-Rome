@@ -180,7 +180,8 @@
   "personality": {
     "aggression": 0.75,
     "trade": 0.5,
-    "pride": 0.8
+    "pride": 0.8,
+    "tactics": ["shieldwall"]
   },
   "settlement_names": [
     "Sarmizegetusa",

@@ -144,6 +144,7 @@ public final class RecruitmentService {
             legion.add(s);
         }
         t.put("legion", legion);
+        t.put("tactics", io.github.iixtapout.rebuildrome.military.tactics.TacticsOrders.menu(player).getList("tactics", net.minecraft.nbt.Tag.TAG_COMPOUND));
         t.putInt("warehouseFood", Integrations.colonies().countMatching(c.level(), c.colony().id(),
                 st -> st.has(net.minecraft.core.component.DataComponents.FOOD)));
         t.merge(io.github.iixtapout.rebuildrome.diplomacy.DiplomacyService.realmsTag(player));
@@ -264,6 +265,17 @@ public final class RecruitmentService {
         var facing = state.hasProperty(HorizontalDirectionalBlock.FACING) ? state.getValue(HorizontalDirectionalBlock.FACING)
                 : net.minecraft.core.Direction.NORTH;
         var side = facing.getClockWise();
+        // formations: line up on the drill ground in front of the board; "rally" ends a formation, the rest steers it
+        var tactic = io.github.iixtapout.rebuildrome.military.tactics.Tactic.byId(command);
+        var formation = io.github.iixtapout.rebuildrome.military.tactics.FormationState.get(c.level()).ownedBy(player.getUUID());
+        if (tactic.isPresent() || formation != null) {
+            var ground = net.minecraft.world.phys.Vec3.atBottomCenterOf(board.relative(facing, 8));
+            int men = io.github.iixtapout.rebuildrome.military.tactics.TacticsOrders.order(player, command.equals("rally") ? "loose" : command, ground, facing.toYRot());
+            if (!command.equals("rally")) {
+                open(player, board);
+                return men;
+            }
+        }
         int n = 0;
         for (var id : EmpireState.get(c.level()).army(c.colony().id())) {
             if (!(c.level().getEntity(id) instanceof Mob m) || !m.isAlive()) continue;

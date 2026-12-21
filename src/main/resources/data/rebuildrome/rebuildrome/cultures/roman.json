@@ -334,7 +334,8 @@
   "personality": {
     "aggression": 0.6,
     "trade": 0.6,
-    "pride": 0.9
+    "pride": 0.9,
+    "tactics": ["shieldwall", "testudo", "phalanx"]
   },
   "settlement_names": [
     "Aquae Sextiae",

@@ -203,6 +203,17 @@ public final class RecruitsIntegration implements FactionAccess, io.github.iixta
     }
 
     @Override
+    public boolean owned(net.minecraft.world.entity.Mob soldier) {
+        return soldier instanceof com.talhanation.recruits.entities.AbstractRecruitEntity r && r.isOwned();
+    }
+
+    @Override
+    public boolean hostile(net.minecraft.world.entity.Mob soldier, net.minecraft.world.entity.LivingEntity other) {
+        if (soldier instanceof com.talhanation.recruits.entities.AbstractRecruitEntity r) return r.canAttack(other) && r.shouldAttack(other);
+        return io.github.iixtapout.rebuildrome.api.UnitAccess.NONE.hostile(soldier, other);
+    }
+
+    @Override
     public void followOwner(net.minecraft.world.entity.Mob soldier) {
         if (soldier instanceof com.talhanation.recruits.entities.AbstractRecruitEntity r && r.isOwned()) {
             r.setShouldHoldPos(false);
