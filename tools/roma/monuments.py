@@ -1077,6 +1077,196 @@ def _face_to(dx, dz):
     return "south" if dz > 0 else "north"
 
 
+# ------------------------------------------------------------------ lighthouse and harbour
+def pharos():
+    """Lighthouse after the Pharos of Alexandria / Tower of Hercules: square base with a ramp-like stair inside,
+    octagonal middle stage, round lantern with an eternal fire behind glass, gilded statue on top."""
+    sx = 15
+    c = sx // 2
+    m = Model(sx, 33, sx)
+    for x in range(sx):
+        for z in range(sx):
+            m.set(x, 0, z, "minecraft:stone_bricks")
+    B1, B2, B3 = 14, 23, 28
+    for x in range(sx):
+        for z in range(sx):
+            dx, dz = abs(x - c), abs(z - c)
+            if dx <= 5 and dz <= 5:                                  # square base 11x11
+                for y in range(1, B1 + 1):
+                    edge = dx == 5 or dz == 5
+                    m.set(x, y, z, (SMOOTH if y in (1, 7, B1) else TRAV) if edge else AIR)
+            o = max(dx, dz, (dx + dz) * 0.7071)
+            if o <= 4.2:                                             # octagon middle stage
+                for y in range(B1 + 1, B2 + 1):
+                    edge = o > 3.2
+                    m.set(x, y, z, (SMOOTH if y in (B1 + 1, B2) else TRAV) if edge else AIR)
+            r = _m.hypot(dx, dz)
+            if r <= 3.0:                                             # round lantern
+                for y in range(B2 + 1, B3 + 1):
+                    edge = r > 2.0
+                    m.set(x, y, z, ("minecraft:glass" if 2 <= (y - B2) <= 4 and (x + z) % 2 == 0 else SMOOTH) if edge else AIR)
+    # floors, stair (ladders), windows, terraces with parapets
+    for y in (7, B1):
+        m.fill(c - 4, y, c - 4, c + 4, y, c + 4, "minecraft:smooth_stone")
+    m.fill(c - 3, B2, c - 3, c + 3, B2, c + 3, "minecraft:smooth_stone")
+    for y in range(1, B3):
+        if y < B2:
+            m.set(c + 2, y, c + 2, "minecraft:ladder[facing=west,waterlogged=false]")
+    for (x, z) in ((c, c - 5), (c, c + 5), (c - 5, c), (c + 5, c)):
+        for y in (4, 10):
+            m.set(x, y, z, "minecraft:iron_bars[east=false,north=false,south=false,waterlogged=false,west=false]")
+    m.set(c, 1, c + 5, "minecraft:spruce_door[facing=south,half=lower,hinge=left,open=false,powered=false]")
+    m.set(c, 2, c + 5, "minecraft:spruce_door[facing=south,half=upper,hinge=left,open=false,powered=false]")
+    m.set(c, 3, c + 5, _w.KEY)
+    for x in range(sx):
+        for z in range(sx):
+            dx, dz = abs(x - c), abs(z - c)
+            if dx <= 5 and dz <= 5 and (dx == 5 or dz == 5):
+                m.set(x, B1 + 1, z, _w.CUT if max(dx, dz, (dx + dz) * 0.7071) > 4.2 else m.get(x, B1 + 1, z))
+                if max(dx, dz, (dx + dz) * 0.7071) > 4.2 and (x + z) % 2 == 0:
+                    m.set(x, B1 + 2, z, slab("smooth_sandstone"))
+    # fire: campfires on a magma hearth inside the lantern, cupola and statue
+    m.set(c, B2 + 1, c, "minecraft:magma_block")
+    m.set(c, B2 + 2, c, "minecraft:campfire[facing=north,lit=true,signal_fire=false,waterlogged=false]")
+    for (x, z) in ((c - 1, c), (c + 1, c), (c, c - 1), (c, c + 1)):
+        m.set(x, B2 + 1, z, "minecraft:glowstone")
+    for x in range(c - 3, c + 4):
+        for z in range(c - 3, c + 4):
+            r = _m.hypot(x - c, z - c)
+            if r <= 3.4:
+                m.set(x, B3 + 1, z, slab("smooth_quartz") if r > 2.2 else SMOOTH)
+            if r <= 2.2:
+                m.set(x, B3 + 2, z, slab("smooth_quartz") if r > 1.2 else SMOOTH)
+    m.set(c, B3 + 3, c, GOLD)
+    m.set(c, B3 + 4, c, "minecraft:lightning_rod[facing=up,powered=false,waterlogged=false]")
+    # entrance stairs and harbour-side braziers
+    for x in (c - 2, c + 2):
+        d.brazier(m, x, 1, c + 7)
+    return m, (c, 1, c)
+
+
+G_Q = 3                          # quay pieces reach 3 layers below the ground (into the water)
+
+
+def crepido():
+    """Quay wall segment (8 long): masonry from the harbour bottom up to the paved quay, bollards with chains, a stair
+    down to the water every second piece is left to the builder (one stair per piece here), amphorae stacks.
+    Water side = south; no water in the blueprint (place it at the shore)."""
+    sx, sz = 8, 7
+    m = Model(sx, 10, sz)
+    for x in range(sx):
+        for z in range(sz):
+            for y in range(0, G_Q + 1):
+                m.set(x, y, z, _tuff(x, y, z) if z == sz - 1 else ("minecraft:stone_bricks" if y < G_Q else TILE))
+        m.set(x, G_Q, sz - 1, "minecraft:smooth_stone")
+        if x % 4 not in (1,):
+            m.set(x, G_Q + 1, sz - 1, slab("smooth_stone"))
+    for x in (1, 5):
+        m.set(x, G_Q + 1, sz - 1, "minecraft:stone_brick_wall[east=none,north=none,south=none,up=true,waterlogged=false,west=none]")
+        m.set(x, G_Q + 2, sz - 1, slab("stone_brick"))
+    # steps down to the water on the east end
+    z = sz - 1
+    for i in range(G_Q):
+        x, y = 6 - i, G_Q - 1 - i
+        m.set(x, y, z, stairs("stone_brick", "east"))
+        for yy in range(y + 1, G_Q + 2):
+            m.set(x, yy, z, AIR)
+    for (x, z) in ((1, 1), (2, 1), (1, 2)):
+        m.set(x, G_Q + 1, z, "minecraft:decorated_pot[cracked=false,facing=south,waterlogged=false]")
+    m.set(1, G_Q + 2, 1, "minecraft:decorated_pot[cracked=false,facing=south,waterlogged=false]")
+    m.set(4, G_Q + 1, 1, "supplementaries:sack[open=false]")
+    m.set(5, G_Q + 1, 1, "minecraft:barrel[facing=up,open=false]")
+    return m, (sx // 2, G_Q + 1, sz - 1)
+
+
+def horrea_portus():
+    """Harbour warehouse after the horrea of Ostia: brick, two storeys, travertine door frame, arcaded front onto the
+    quay, central yard with stores round it, amphorae, sacks and barrels."""
+    W, D = 19, 15
+    m = Model(W, 18, D)
+    x0, z0, x1, z1 = 1, 1, W - 2, D - 2
+    for x in range(W):
+        for z in range(D):
+            m.set(x, 0, z, TILE)
+    H = 9
+    for y in range(1, H + 1):
+        for x in range(x0, x1 + 1):
+            for z in range(z0, z1 + 1):
+                if x in (x0, x1) or z in (z0, z1):
+                    m.set(x, y, z, "minecraft:stone_bricks" if y == 1 else (TRAV if y in (5, H) else "minecraft:bricks"))
+    m.fill(x0 + 1, 5, z0 + 1, x1 - 1, 5, z1 - 1, "minecraft:spruce_planks")
+    # arcade on the quay side (south): brick arches on travertine piers
+    for ax in range(x0 + 1, x1 - 1, 4):
+        cut_arch(m, ax, 3, 1, z1, z1, ring=TRAV, key=_w.KEY, stair="sandstone", coffer=None)
+    for ax in range(x0 + 2, x1 - 1, 4):
+        m.set(ax, 7, z1, "minecraft:spruce_trapdoor[facing=south,half=top,open=true,powered=false,waterlogged=false]")
+    # main door on the land side (north) with travertine frame and pediment
+    cxm = W // 2
+    for y in (1, 2, 3):
+        m.set(cxm, y, z0, AIR)
+    for y in (1, 2, 3, 4):
+        m.set(cxm - 1, y, z0, TRAV); m.set(cxm + 1, y, z0, TRAV)
+    m.set(cxm, 4, z0, _w.KEY)
+    m.set(cxm - 1, 5, z0 - 1, stairs("smooth_quartz", "east")); m.set(cxm, 5, z0 - 1, SMOOTH); m.set(cxm + 1, 5, z0 - 1, stairs("smooth_quartz", "west"))
+    # stores: amphorae rows, sacks, barrels on both floors
+    for x in range(x0 + 1, x1):
+        for z in (z0 + 1, z0 + 2):
+            m.set(x, 1, z, "minecraft:decorated_pot[cracked=false,facing=south,waterlogged=false]" if (x + z) % 2 else "supplementaries:sack[open=false]")
+            m.set(x, 6, z, "minecraft:barrel[facing=up,open=false]" if x % 2 else "supplementaries:sack[open=false]")
+    for x in (x0 + 1, x1 - 1):
+        for z in range(z0 + 3, z1 - 1):
+            m.set(x, 1, z, "minecraft:barrel[facing=up,open=false]")
+            m.set(x, 6, z, "minecraft:hay_block[axis=y]" if z % 2 else "minecraft:barrel[facing=up,open=false]")
+    for y in range(1, 6):
+        m.set(x1 - 2, y, z0 + 3, "minecraft:ladder[facing=west,waterlogged=false]")
+    for x in (x0 + 4, x1 - 4):
+        m.set(x, 4, (z0 + z1) // 2, d.lantern(True)); m.set(x, H - 1, (z0 + z1) // 2, d.lantern(True))
+    d.cornice(m, x0, z0, x1, z1, H, block="sandstone")
+    d.low_hip_roof(m, x0, z0, x1, z1, H + 1)
+    return m, (cxm, 1, D - 1)
+
+
+def grus():
+    """Roman treadwheel crane (polyspastos) on a stone base: A-frame of logs, inclined jib with pulley and rope,
+    treadwheel on the side, a load of amphorae on a pallet."""
+    sx, sz = 11, 9
+    m = Model(sx, 18, sz)
+    for x in range(sx):
+        for z in range(sz):
+            m.set(x, 0, z, TILE)
+    m.fill(2, 1, 2, 6, 1, 6, "minecraft:stone_bricks")
+    # A-frame legs
+    for (x, z) in ((2, 2), (2, 6), (6, 2), (6, 6)):
+        m.set(x, 2, z, "minecraft:stripped_spruce_log[axis=y]")
+    for y in range(2, 12):
+        m.set(4, y, 4, "minecraft:spruce_log[axis=y]")
+    for (x, z) in ((3, 3), (3, 5), (5, 3), (5, 5)):
+        for y in (3, 4):
+            m.set(x, y, z, "minecraft:spruce_fence[east=false,north=false,south=false,waterlogged=false,west=false]")
+    # inclined jib towards the quay (south-east)
+    for i in range(0, 6):
+        m.set(4 + i, 11 + i // 2, 4, "minecraft:stripped_spruce_log[axis=x]")
+    tipx, tipy = 9, 13
+    m.set(tipx, tipy + 1, 4, "supplementaries:pulley_block")
+    for y in range(4, tipy):
+        m.set(tipx, y, 4, "supplementaries:rope")
+    for (x, z) in ((tipx, 3), (tipx, 5)):
+        m.set(x, 1, z, "minecraft:decorated_pot[cracked=false,facing=south,waterlogged=false]")
+    m.set(tipx, 1, 4, slab("spruce"))
+    m.set(tipx, 3, 4, "minecraft:decorated_pot[cracked=false,facing=south,waterlogged=false]")
+    # treadwheel (vertical ring of planks) on the west side, axle into the mast
+    wc_y, wc_x = 6, 1
+    for z in range(1, 8):
+        for y in range(2, 11):
+            r = _m.hypot(z - 4, y - wc_y)
+            if 2.6 <= r <= 3.6:
+                m.set(wc_x, y, z, "minecraft:spruce_planks" if (y + z) % 3 else "minecraft:stripped_spruce_wood[axis=y]")
+    for x in (2, 3):
+        m.set(x, wc_y, 4, "minecraft:stripped_spruce_log[axis=x]")
+    m.set(4, 11, 4, "minecraft:spruce_log[axis=y]")
+    return m, (4, 1, 4)
+
+
 PIECES = {
     "monuments/arcus": arcus,
     "aqueduct/aquaeductus": lambda: aquaeductus(False),
@@ -1088,4 +1278,8 @@ PIECES = {
     "entertainment/amphitheatrum": amphitheatrum,
     "entertainment/circus": circus,
     "religion/pantheon": pantheon,
+    "harbour/pharos": pharos,
+    "harbour/crepido": crepido,
+    "harbour/horrea_portus": horrea_portus,
+    "harbour/grus": grus,
 }

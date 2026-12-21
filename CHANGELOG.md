@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Format: `## JJJJ-MM-TT – Kurztitel` + Stichpunkte.
 
+## 2026-12-21 – Leuchtturm und Hafen
+- Roma-Paket: `harbour/pharos` (gestufter Leuchtturm: quadratisch, achteckig, runde Laterne mit Feuer, Goldspitze),
+  `harbour/crepido` (Kaimauer 8 lang, 3 tief ins Wasser, Poller, Treppe, Amphoren), `harbour/horrea_portus`
+  (Ziegel-Speicher nach Ostia, Arkaden zum Kai, zwei Lagergeschosse), `harbour/grus` (Tretradkran mit Flaschenzug).
+
 ## 2026-12-21 – Pantheon
 - Roma-Paket: `religion/pantheon` (27×37): Ziegelrotunde mit Kassettenkuppel, Oculus und Stufenringen, Marmorboden,
   sechs Exedren mit Statuen, Apsis mit Goldaltar, Bronzetüren, Zwischenbau und Portikus mit acht grauen Granitsäulen
