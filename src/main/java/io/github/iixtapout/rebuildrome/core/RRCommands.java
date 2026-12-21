@@ -39,7 +39,11 @@ public final class RRCommands {
                 .then(Commands.literal("raid").executes(RRCommands::raid))
                 .then(Commands.literal("bandits")
                         .then(Commands.literal("spawn").executes(RRCommands::banditsSpawn))
-                        .then(Commands.literal("list").executes(RRCommands::banditsList))));
+                        .then(Commands.literal("list").executes(RRCommands::banditsList)))
+                .then(Commands.literal("roads")
+                        .then(Commands.literal("list").executes(RRCommands::roadsList))
+                        .then(Commands.literal("here").executes(RRCommands::roadsHere))
+                        .then(Commands.literal("finish").executes(RRCommands::roadsFinish))));
     }
 
     private static int found(CommandContext<CommandSourceStack> ctx, int tier) {
@@ -133,6 +137,39 @@ public final class RRCommands {
             ctx.getSource().sendSuccess(() -> Component.literal(" - " + c.center.toShortString() + (c.cleared ? " (cleared)" : c.discovered ? " (discovered)" : "")
                     + " bandits: " + io.github.iixtapout.rebuildrome.bandits.BanditService.alive(level, c)), false);
         return camps.size();
+    }
+
+    private static int roadsList(com.mojang.brigadier.context.CommandContext<net.minecraft.commands.CommandSourceStack> ctx) {
+        var level = ctx.getSource().getLevel();
+        var roads = io.github.iixtapout.rebuildrome.road.RoadState.get(level).roads();
+        ctx.getSource().sendSuccess(() -> Component.literal(roads.size() + " roads"), false);
+        for (var r : roads)
+            ctx.getSource().sendSuccess(() -> Component.literal(" - ").append(io.github.iixtapout.rebuildrome.road.RoadService.describe(level, r)), false);
+        return roads.size();
+    }
+
+    /** Debug: plans (synchronously) a road from the nearest settlement to the player's position. */
+    private static int roadsHere(com.mojang.brigadier.context.CommandContext<net.minecraft.commands.CommandSourceStack> ctx) {
+        var level = ctx.getSource().getLevel();
+        BlockPos here = BlockPos.containing(ctx.getSource().getPosition());
+        var s = io.github.iixtapout.rebuildrome.settlement.sim.SettlementManager.get(level).all().stream()
+                .min(java.util.Comparator.comparingDouble(x -> x.center().distSqr(here)));
+        if (s.isEmpty()) { ctx.getSource().sendFailure(Component.literal("No settlement")); return 0; }
+        var from = io.github.iixtapout.rebuildrome.road.RoadService.node(level, io.github.iixtapout.rebuildrome.road.RoadState.settlementNode(s.get().id())).orElseThrow();
+        var to = io.github.iixtapout.rebuildrome.road.RoadService.pointNode(here, from.culture());
+        var road = io.github.iixtapout.rebuildrome.road.RoadService.planNow(level, from, to, false);
+        if (road.isEmpty()) { ctx.getSource().sendFailure(Component.literal("No route")); return 0; }
+        ctx.getSource().sendSuccess(() -> Component.literal("Road planned: " + road.get().points() + " blocks"), true);
+        return 1;
+    }
+
+    private static int roadsFinish(com.mojang.brigadier.context.CommandContext<net.minecraft.commands.CommandSourceStack> ctx) {
+        var level = ctx.getSource().getLevel();
+        var st = io.github.iixtapout.rebuildrome.road.RoadState.get(level);
+        for (var r : st.roads()) r.progress = r.points();
+        io.github.iixtapout.rebuildrome.road.RoadService.finishAll(level);
+        ctx.getSource().sendSuccess(() -> Component.literal("All roads finished"), true);
+        return 1;
     }
 
     /** Debug: the nearest foreign settlement sends a raid party against the colony the player stands in. */

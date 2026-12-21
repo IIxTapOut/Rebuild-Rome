@@ -250,5 +250,8 @@
   "rebuildrome.quest.escort": "Begleitet unsere Karawane sicher ans Ziel. Lohn: %s Denare, +%s Ruf.",
   "rebuildrome.quest.done": "Auftrag von %s erfüllt: %s Denare, +%s Ruf.",
   "rebuildrome.chronicle.quest_done": "%s hat einen Auftrag von %s erfüllt.",
-  "rebuildrome.chronicle.book.quests": "Aufträge"
+  "rebuildrome.chronicle.book.quests": "Aufträge",
+  "rebuildrome.road.started": "Straßenbauer beginnen die Straße %s – %s (%s Blöcke, etwa %s Tage).",
+  "rebuildrome.road.finished": "Die Straße von %s nach %s ist fertig!",
+  "rebuildrome.chronicle.road_finished": "Die Straße von %s nach %s wurde vollendet."
 }

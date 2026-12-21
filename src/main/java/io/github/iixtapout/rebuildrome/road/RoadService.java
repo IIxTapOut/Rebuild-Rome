@@ -1,0 +1,540 @@
+package io.github.iixtapout.rebuildrome.road;
+
+import io.github.iixtapout.rebuildrome.RebuildRome;
+import io.github.iixtapout.rebuildrome.bandits.BanditState;
+import io.github.iixtapout.rebuildrome.diplomacy.DiplomacyService;
+import io.github.iixtapout.rebuildrome.diplomacy.DiplomacyState;
+import io.github.iixtapout.rebuildrome.diplomacy.Relation;
+import io.github.iixtapout.rebuildrome.integration.Integrations;
+import io.github.iixtapout.rebuildrome.settlement.sim.SettlementManager;
+import io.github.iixtapout.rebuildrome.settlement.sim.SettlementState;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.RandomState;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+
+import java.util.ArrayList;
+import java.util.BitSet;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+/**
+ * The road network: plans roads between settlements (and between the player's colonies and friendly realms),
+ * lays them in loaded chunks a few hundred blocks per tick and tells the player when a road is finished.
+ * See docs/systeme/strassen.md.
+ *
+ * Planning runs on a background thread with the world generator's terrain (works for unloaded land); near the ends
+ * the real terrain is used. Building happens on the server thread, only in loaded chunks.
+ */
+public final class RoadService {
+    private RoadService() {}
+
+    private static final int LINK_CHECK = 200, PLAYER_CHECK = 1200, BUILD_CHECK = 10, BUILD_BUDGET = 900;
+    private static final int COLONY_END = 26, PLAYER_ROADS_PER_COLONY = 3;
+    /** Settlements get roads this long after founding (their construction and terrain must be done). */
+    private static final long SETTLE_DELAY = 1200;
+
+    private static final ExecutorService PLANNER = Executors.newSingleThreadExecutor(r -> {
+        Thread t = new Thread(r, "RebuildRome road planner");
+        t.setDaemon(true);
+        t.setPriority(Thread.MIN_PRIORITY);
+        return t;
+    });
+    private static final ConcurrentLinkedQueue<Result> DONE = new ConcurrentLinkedQueue<>();
+    private static final Set<String> PENDING = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    /** A node of the network: a settlement or a player colony. */
+    public record Node(String key, String name, BlockPos center, String culture, String faction,
+                       int minX, int minZ, int maxX, int maxZ, SettlementState settlement) {
+        boolean contains(int x, int z, int margin) {
+            return x >= minX - margin && x <= maxX + margin && z >= minZ - margin && z <= maxZ + margin;
+        }
+    }
+
+    private record Result(String a, String b, String style, boolean player, int[] px, int[] pz, String error) {}
+
+    // ------------------------------------------------------------------ nodes
+
+    public static List<Node> nodes(ServerLevel level) {
+        List<Node> out = new ArrayList<>();
+        for (SettlementState s : SettlementManager.get(level).all()) out.add(settlementNode(s));
+        for (var c : Integrations.colonies().colonies(level)) {
+            BlockPos p = c.center();
+            out.add(new Node(RoadState.colonyNode(c.id()), c.name(), p, "roman", null, p.getX() - 40, p.getZ() - 40, p.getX() + 40, p.getZ() + 40, null));
+        }
+        return out;
+    }
+
+    static Node settlementNode(SettlementState s) {
+        BlockPos o = s.planOrigin();
+        return new Node(RoadState.settlementNode(s.id()), s.name(), s.center(), s.culture(), s.factionId(),
+                o.getX(), o.getZ(), o.getX() + s.gridWidth() - 1, o.getZ() + s.gridDepth() - 1, s);
+    }
+
+    public static Optional<Node> node(ServerLevel level, String key) {
+        return nodes(level).stream().filter(n -> n.key.equals(key)).findFirst();
+    }
+
+    /** Where the road leaves a node towards {@code (tx,tz)}: a street cell at the edge of a settlement, or a point outside the colony centre. */
+    static int[] endpoint(Node n, int tx, int tz) {
+        SettlementState s = n.settlement;
+        if (s != null && s.roads() != null) {
+            boolean[] mask = s.roadMask();
+            int w = s.gridWidth(), d = s.gridDepth();
+            int[] best = null;
+            double bestD = Double.MAX_VALUE;
+            for (int gz = 0; gz < d; gz++) {
+                for (int gx = 0; gx < w; gx++) {
+                    if (!mask[gz * w + gx]) continue;
+                    int edge = Math.min(Math.min(gx, w - 1 - gx), Math.min(gz, d - 1 - gz));
+                    if (edge > 3) continue;
+                    int x = n.minX + gx, z = n.minZ + gz;
+                    double dd = Math.hypot(tx - x, tz - z);
+                    if (dd < bestD) { bestD = dd; best = new int[]{x, z}; }
+                }
+            }
+            if (best != null) return best;
+            // no street at the edge: nearest point of the plan border
+            return new int[]{Math.max(n.minX, Math.min(n.maxX, tx)), Math.max(n.minZ, Math.min(n.maxZ, tz))};
+        }
+        if (n.key.startsWith("p:")) return new int[]{n.center.getX(), n.center.getZ()};
+        double dx = tx - n.center.getX(), dz = tz - n.center.getZ(), len = Math.max(1, Math.hypot(dx, dz));
+        return new int[]{(int) Math.round(n.center.getX() + dx / len * COLONY_END), (int) Math.round(n.center.getZ() + dz / len * COLONY_END)};
+    }
+
+    // ------------------------------------------------------------------ planning
+
+    /** Plans a road between two nodes in the background (no-op if it exists, is being planned or failed before). */
+    public static boolean schedule(ServerLevel level, Node a, Node b, boolean player) {
+        RoadState st = RoadState.get(level);
+        String pair = a.key.compareTo(b.key) < 0 ? a.key + "|" + b.key : b.key + "|" + a.key;
+        if (st.between(a.key, b.key).isPresent() || st.failed(a.key, b.key) || !PENDING.add(pair)) return false;
+        RoadStyle sa = RoadStyle.forCulture(a.culture), sb = RoadStyle.forCulture(b.culture);
+        RoadStyle style = player ? RoadStyle.ROMAN : sa.rank() >= sb.rank() ? sa : sb;
+        int[] ea = endpoint(a, b.center.getX(), b.center.getZ());
+        int[] eb = endpoint(b, a.center.getX(), a.center.getZ());
+        Terrain terrain = terrain(level, a, b, ea, eb);
+        RebuildRome.LOGGER.info("Planning road {} – {} ({} blocks, {})", a.name, b.name, (int) Math.hypot(ea[0] - eb[0], ea[1] - eb[1]), style.id());
+        PLANNER.submit(() -> {
+            Result r;
+            long t0 = System.nanoTime();
+            try {
+                r = plan(terrain, a.key, b.key, style, player, ea, eb);
+                RebuildRome.LOGGER.info("Road {} – {} routed in {} ms ({} terrain samples)", a.name, b.name, (System.nanoTime() - t0) / 1_000_000, terrain.rough.size());
+            } catch (RuntimeException ex) {
+                RebuildRome.LOGGER.error("Road planning failed", ex);
+                r = new Result(a.key, b.key, style.id(), player, null, null, ex.toString());
+            }
+            DONE.add(r);
+        });
+        return true;
+    }
+
+    /** A bare point as road end (debug command, tests). */
+    public static Node pointNode(BlockPos p, String culture) {
+        return new Node("p:" + p.getX() + "," + p.getZ(), p.toShortString(), p, culture, null, p.getX(), p.getZ(), p.getX(), p.getZ(), null);
+    }
+
+    /** Debug: the road builders are done with every road. */
+    public static void finishAll(ServerLevel level) {
+        for (var r : RoadState.get(level).roads()) if (r.player) r.finishNow(level.getGameTime());
+        RoadState.get(level).setDirty();
+    }
+
+    /** Synchronous planning (GameTests and commands): adds the road and returns it. */
+    public static Optional<RoadState.Road> planNow(ServerLevel level, Node a, Node b, boolean player) {
+        RoadStyle style = player ? RoadStyle.ROMAN : RoadStyle.forCulture(a.culture);
+        int[] ea = endpoint(a, b.center.getX(), b.center.getZ());
+        int[] eb = endpoint(b, a.center.getX(), a.center.getZ());
+        Terrain t = terrain(level, a, b, ea, eb);
+        t.live = level;
+        Result r = plan(t, a.key, b.key, style, player, ea, eb);
+        return accept(level, r);
+    }
+
+    /** The route only: heights and the cross-section are worked out with the real terrain when a stretch is laid. */
+    private static Result plan(RoadRules.Terrain t, String a, String b, RoadStyle style, boolean player, int[] ea, int[] eb) {
+        List<int[]> path = RoadRules.findPath(t, ea[0], ea[1], eb[0], eb[1], 60000);
+        if (path.isEmpty()) return new Result(a, b, style.id(), player, null, null, "no route");
+        List<double[]> line = RoadRules.resample(RoadRules.smooth(path, 3), 1.0);
+        int run = 0, longest = 0;
+        for (int k = 0; k < line.size(); k += 2) {
+            boolean wet = t.roughWater((int) Math.floor(line.get(k)[0]), (int) Math.floor(line.get(k)[1])) != Integer.MIN_VALUE;
+            run = wet ? run + 2 : 0;
+            longest = Math.max(longest, run);
+        }
+        if (longest > RoadRules.MAX_BRIDGE) return new Result(a, b, style.id(), player, null, null, "water too wide");
+        int n = line.size();
+        int[] px = new int[n], pz = new int[n];
+        for (int k = 0; k < n; k++) { px[k] = (int) Math.floor(line.get(k)[0]); pz[k] = (int) Math.floor(line.get(k)[1]); }
+        return new Result(a, b, style.id(), player, px, pz, null);
+    }
+
+    private static Optional<RoadState.Road> accept(ServerLevel level, Result r) {
+        RoadState st = RoadState.get(level);
+        PENDING.remove(r.a.compareTo(r.b) < 0 ? r.a + "|" + r.b : r.b + "|" + r.a);
+        if (r.error != null) {
+            RebuildRome.LOGGER.info("No road {} – {}: {}", r.a, r.b, r.error);
+            st.markFailed(r.a, r.b);
+            return Optional.empty();
+        }
+        if (st.between(r.a, r.b).isPresent()) return st.between(r.a, r.b);
+        int[] ph = new int[r.px.length];
+        java.util.Arrays.fill(ph, Integer.MIN_VALUE);
+        var road = new RoadState.Road(UUID.randomUUID(), r.a, r.b, r.style, r.player, r.px, r.pz, ph,
+                new BitSet(), r.player ? 0 : r.px.length, !r.player, level.getGameTime());
+        st.add(road);
+        RebuildRome.LOGGER.info("Road {} – {} planned: {} blocks", r.a, r.b, r.px.length);
+        if (r.player) announceStart(level, road);
+        return Optional.of(road);
+    }
+
+    // ------------------------------------------------------------------ laying a stretch
+
+    /** Extra points on each side of a stretch that shape its profile (bridges up to MAX_BRIDGE fit inside). */
+    private static final int WINDOW = 64;
+    /** Half width of the land a stretch may touch (cross-section + banks). */
+    private static final int REACH = 12;
+
+    /** True when every chunk the stretch [k0,k1) and its window can touch is loaded. */
+    private static boolean loaded(ServerLevel level, RoadState.Road road, int w0, int w1) {
+        long last = Long.MIN_VALUE;
+        for (int k = w0; k < w1; k += 2) {
+            for (int dx = -REACH; dx <= REACH; dx += REACH) {
+                for (int dz = -REACH; dz <= REACH; dz += REACH) {
+                    int cx = (road.px[k] + dx) >> 4, cz = (road.pz[k] + dz) >> 4;
+                    long key = ((long) cx << 32) ^ (cz & 0xFFFFFFFFL);
+                    if (key == last) continue;
+                    last = key;
+                    if (!level.hasChunk(cx, cz)) return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    /** Works out heights and cells of stretch {@code seg} with the real terrain and lays it. Returns the edits. */
+    static int laySegment(ServerLevel level, RoadState.Road road, int seg) {
+        int n = road.points();
+        int k0 = seg * RoadState.Road.SEG, k1 = Math.min(n, k0 + RoadState.Road.SEG);
+        int w0 = Math.max(0, k0 - WINDOW), w1 = Math.min(n, k1 + WINDOW);
+        RoadStyle style = RoadStyle.byId(road.style);
+        LiveTerrain t = new LiveTerrain(level);
+        List<double[]> pts = new ArrayList<>();
+        int[] preset = new int[w1 - w0];
+        for (int k = w0; k < w1; k++) {
+            pts.add(new double[]{road.px[k] + 0.5, road.pz[k] + 0.5});
+            preset[k - w0] = road.ph[k];
+        }
+        int[][] prof = RoadRules.profile(t, pts, preset, w0 == 0, w1 == n);
+        for (int k = k0; k < k1; k++) road.ph[k] = prof[0][k - w0];
+        if (RebuildRome.LOGGER.isDebugEnabled() || Boolean.getBoolean("rebuildrome.roadDebug")) {
+            int wet = 0;
+            StringBuilder sb = new StringBuilder();
+            for (int k = k0; k < k1; k += 8) sb.append(t.ground(road.px[k], road.pz[k])).append('/').append(t.water(road.px[k], road.pz[k]) == Integer.MIN_VALUE ? "-" : "w").append('/').append(road.ph[k] / 2).append(' ');
+            for (int k = k0; k < k1; k++) if (prof[1][k - w0] == 1) wet++;
+            RebuildRome.LOGGER.info("Road {} stretch {}: {} wet, ground/water/road: {}", road.id.toString().substring(0, 8), seg, wet, sb);
+        }
+        List<int[]> cells = new ArrayList<>();
+        for (int[] c : RoadRules.cells(t, pts, prof[0], prof[1], style.pave(), style.curb(), style.shoulder())) {
+            int k = c[4] + w0;
+            if (k < k0 || k >= k1) continue;
+            c[4] = k;
+            cells.add(c);
+        }
+        // milestones beside the road, alternating sides
+        for (int k = k0; k < k1; k++) {
+            if (k % style.milestoneEvery() != style.milestoneEvery() / 2 || k > n - 20 || prof[1][k - w0] == 1) continue;
+            int side = (k / style.milestoneEvery()) % 2 == 0 ? 1 : -1;
+            double[] p0 = pts.get(Math.max(0, k - w0 - 2)), p1 = pts.get(Math.min(pts.size() - 1, k - w0 + 2));
+            double dx = p1[0] - p0[0], dz = p1[1] - p0[1], len = Math.hypot(dx, dz);
+            if (len == 0) continue;
+            int mx = (int) Math.floor(road.px[k] + 0.5 - dz / len * (style.shoulder() + 1) * side);
+            int mz = (int) Math.floor(road.pz[k] + 0.5 + dx / len * (style.shoulder() + 1) * side);
+            cells.removeIf(c -> c[0] == mx && c[1] == mz);
+            cells.add(new int[]{mx, mz, t.ground(mx, mz) * 2, RoadRules.MILESTONE, k, 0});
+        }
+        int edits = 0;
+        long salt = road.id.getLeastSignificantBits();
+        for (int[] c : cells) edits += RoadBuilder.build(level, style, salt, c);
+        road.built.set(seg);
+        return edits + 1;
+    }
+
+    /** Real terrain of loaded chunks (laying happens on the server thread). */
+    static final class LiveTerrain implements RoadRules.Terrain {
+        final ServerLevel level;
+        final Map<Long, int[]> cache = new HashMap<>();
+        LiveTerrain(ServerLevel level) { this.level = level; }
+        int[] column(int x, int z) {
+            return cache.computeIfAbsent(((long) x << 32) ^ (z & 0xFFFFFFFFL), k -> realColumn(level, x, z));
+        }
+        @Override public int ground(int x, int z) { return column(x, z)[0]; }
+        @Override public int water(int x, int z) { return column(x, z)[1]; }
+    }
+
+    // ------------------------------------------------------------------ terrain for the planner
+
+    private static final class Terrain implements RoadRules.Terrain {
+        final RandomState rs;
+        final int seaLevel;
+        final net.minecraft.world.level.LevelHeightAccessor heights;
+        final Map<Long, int[]> real = new HashMap<>();
+        final List<int[]> rects = new ArrayList<>();      // minX, minZ, maxX, maxZ
+        final List<int[]> circles = new ArrayList<>();    // x, z, r
+        final Map<Long, int[]> cache = new java.util.concurrent.ConcurrentHashMap<>();
+        /** Set only for synchronous planning on the server thread: loaded chunks are read directly. */
+        ServerLevel live;
+
+        Terrain(ServerLevel level) {
+            this.rs = level.getChunkSource().randomState();
+            this.seaLevel = level.getSeaLevel();
+            this.heights = net.minecraft.world.level.LevelHeightAccessor.create(level.getMinBuildHeight(), level.getHeight());
+        }
+
+        int[] column(int x, int z) {
+            long k = ((long) x << 32) ^ (z & 0xFFFFFFFFL);
+            int[] r = real.get(k);
+            if (r != null) return r;
+            if (live != null && live.hasChunk(x >> 4, z >> 4)) return cache.computeIfAbsent(k, q -> realColumn(live, x, z));
+            // generated land: the quick estimate (the real heights are used when a stretch is laid)
+            int g = roughGround(x, z);
+            return new int[]{g, g < seaLevel - 1 ? seaLevel - 1 : Integer.MIN_VALUE};
+        }
+
+        final Map<Long, Integer> rough = new java.util.concurrent.ConcurrentHashMap<>();
+
+        /**
+         * Surface estimate from the noise router's smooth density (no caves, no jagged peaks): a few density
+         * evaluations instead of a whole noise column. Good enough to choose the route; heights are exact later.
+         */
+        @Override public int roughGround(int x, int z) {
+            long k = ((long) x << 32) ^ (z & 0xFFFFFFFFL);
+            int[] r = real.get(k);
+            if (r != null) return r[0];
+            if (live != null && live.hasChunk(x >> 4, z >> 4)) return column(x, z)[0];
+            return rough.computeIfAbsent(k, q -> {
+                var f = rs.router().initialDensityWithoutJaggedness();
+                int top = heights.getMaxBuildHeight() - 8, bottom = heights.getMinBuildHeight() + 8;
+                int y = top;
+                while (y > bottom && f.compute(new net.minecraft.world.level.levelgen.DensityFunction.SinglePointContext(x, y, z)) <= 0) y -= 16;
+                int lo = y, hi = Math.min(top, y + 16);   // solid at lo, air at hi
+                while (hi - lo > 1) {
+                    int mid = (lo + hi) >>> 1;
+                    if (f.compute(new net.minecraft.world.level.levelgen.DensityFunction.SinglePointContext(x, mid, z)) > 0) lo = mid; else hi = mid;
+                }
+                return lo;
+            });
+        }
+
+        @Override public int roughWater(int x, int z) {
+            int[] r = real.get(((long) x << 32) ^ (z & 0xFFFFFFFFL));
+            if (r != null) return r[1];
+            if (live != null && live.hasChunk(x >> 4, z >> 4)) return column(x, z)[1];
+            return roughGround(x, z) < seaLevel - 1 ? seaLevel - 1 : Integer.MIN_VALUE;
+        }
+
+        @Override public int ground(int x, int z) { return column(x, z)[0]; }
+        @Override public int water(int x, int z) { return column(x, z)[1]; }
+
+        @Override public boolean blocked(int x, int z) {
+            for (int[] r : rects) if (x >= r[0] && x <= r[2] && z >= r[1] && z <= r[3]) return true;
+            for (int[] c : circles) if (Math.hypot(x - c[0], z - c[1]) < c[2]) return true;
+            return false;
+        }
+    }
+
+    private static Terrain terrain(ServerLevel level, Node a, Node b, int[] ea, int[] eb) {
+        Terrain t = new Terrain(level);
+        for (Node n : nodes(level)) {
+            if (n.key.equals(a.key) || n.key.equals(b.key)) continue;
+            if (n.settlement != null) t.rects.add(new int[]{n.minX - 8, n.minZ - 8, n.maxX + 8, n.maxZ + 8});
+            else t.circles.add(new int[]{n.center.getX(), n.center.getZ(), 48});
+        }
+        // the ends' own areas: the road may only touch them at the end point
+        for (Node n : List.of(a, b)) {
+            if (n.key.startsWith("p:")) continue;
+            if (n.settlement != null) t.rects.add(new int[]{n.minX + 4, n.minZ + 4, n.maxX - 4, n.maxZ - 4});
+            else t.circles.add(new int[]{n.center.getX(), n.center.getZ(), COLONY_END - 6});
+        }
+        for (var camp : BanditState.get(level).camps())
+            if (!camp.cleared) t.circles.add(new int[]{camp.center.getX(), camp.center.getZ(), 30});
+        // real terrain around the ends (already built settlements, flattened colony ground)
+        for (int[] e : List.of(ea, eb))
+            for (int dz = -28; dz <= 28; dz++)
+                for (int dx = -28; dx <= 28; dx++) {
+                    int x = e[0] + dx, z = e[1] + dz;
+                    if (!level.hasChunk(x >> 4, z >> 4)) continue;
+                    t.real.put(((long) x << 32) ^ (z & 0xFFFFFFFFL), realColumn(level, x, z));
+                }
+        return t;
+    }
+
+    /** {ground, water} of a loaded column, ignoring trees and plants. */
+    public static int[] realColumn(ServerLevel level, int x, int z) {
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos(x, level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z) - 1, z);
+        int water = Integer.MIN_VALUE;
+        while (p.getY() > level.getMinBuildHeight()) {
+            BlockState s = level.getBlockState(p);
+            if (!s.getFluidState().isEmpty() && s.getBlock() instanceof net.minecraft.world.level.block.LiquidBlock) {
+                if (water == Integer.MIN_VALUE) water = p.getY();
+            } else if (!(s.isAir() || s.canBeReplaced() || s.is(BlockTags.LOGS) || s.is(BlockTags.LEAVES) || s.is(net.minecraft.world.level.block.Blocks.BARRIER))) break;
+            p.move(0, -1, 0);
+        }
+        return new int[]{p.getY(), water};
+    }
+
+    // ------------------------------------------------------------------ network rules
+
+    /** AI roads: a settlement links to its natural neighbours once, some time after founding. */
+    private static void linkSettlements(ServerLevel level) {
+        RoadState st = RoadState.get(level);
+        List<Node> settlements = nodes(level).stream().filter(n -> n.settlement != null).toList();
+        long now = level.getGameTime();
+        for (Node n : settlements) {
+            if (st.linked(n.key) || now - n.settlement.foundedGameTime() < SETTLE_DELAY) continue;
+            st.markLinked(n.key);
+            List<Node> others = settlements.stream().filter(o -> o != n).toList();
+            List<int[]> xz = others.stream().map(o -> new int[]{o.center.getX(), o.center.getZ()}).toList();
+            for (int k : RoadRules.neighbours(n.center.getX(), n.center.getZ(), xz, 3)) schedule(level, n, others.get(k), false);
+            return;   // one settlement per check keeps the planner thread calm
+        }
+    }
+
+    /** Player roads: each colony to its other colonies and to friendly realms (trade, alliance, own provinces). */
+    private static void linkColonies(ServerLevel level) {
+        DiplomacyState ds = DiplomacyState.get(level);
+        RoadState st = RoadState.get(level);
+        List<Node> all = nodes(level);
+        for (var colony : Integrations.colonies().colonies(level)) {
+            Node cn = all.stream().filter(n -> n.key.equals(RoadState.colonyNode(colony.id()))).findFirst().orElse(null);
+            if (cn == null) continue;
+            Set<String> factions = new HashSet<>();
+            for (ServerPlayer p : level.getServer().getPlayerList().getPlayers()) {
+                if (!Integrations.colonies().isMember(level, colony.id(), p)) continue;
+                String pf = ds.playerFaction(p.getUUID());
+                if (pf != null) factions.add(pf);
+            }
+            List<Node> friends = new ArrayList<>();
+            for (Node n : all) {
+                if (n == cn) continue;
+                double d = Math.sqrt(n.center.distSqr(cn.center));
+                if (d > RoadRules.MAX_LENGTH || d < 60) continue;
+                if (n.settlement == null) { friends.add(n); continue; }   // own colonies (singleplayer: all colonies are Finn's)
+                if (n.faction == null) continue;
+                for (String pf : factions) {
+                    Relation r = ds.relation(pf, n.faction);
+                    if (pf.equals(n.faction) || r.status() == Relation.Status.TRADE || r.status() == Relation.Status.ALLIANCE) { friends.add(n); break; }
+                }
+            }
+            friends.sort((x, y) -> Double.compare(x.center.distSqr(cn.center), y.center.distSqr(cn.center)));
+            long have = st.roads().stream().filter(r -> r.touches(cn.key)).count();
+            for (Node f : friends) {
+                if (have >= PLAYER_ROADS_PER_COLONY) break;
+                if (st.between(cn.key, f.key).isPresent()) continue;
+                if (schedule(level, cn, f, true)) have++;
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------ ticking
+
+    public static void onServerTick(ServerTickEvent.Post event) {
+        ServerLevel level = event.getServer().overworld();
+        long now = level.getGameTime();
+        Result r;
+        while ((r = DONE.poll()) != null) accept(level, r);
+        if (level.getServer() instanceof net.minecraft.gametest.framework.GameTestServer) return;   // tests drive roads themselves
+        if (now % LINK_CHECK == 0) linkSettlements(level);
+        if (now % PLAYER_CHECK == 37) linkColonies(level);
+        if (now % BUILD_CHECK == 0) build(level, BUILD_BUDGET);
+    }
+
+    /** Points of a player road that the road builders have laid by now. */
+    public static int progress(ServerLevel level, RoadState.Road road) {
+        if (!road.player) return road.points();
+        long days = (level.getGameTime() - road.planned);
+        return (int) Math.min(road.points(), 30 + days * RoadRules.BUILD_PER_DAY / 24000);
+    }
+
+    /** Lays ready stretches whose land is loaded; returns the edits made. */
+    public static int build(ServerLevel level, int budget) {
+        RoadState st = RoadState.get(level);
+        int edits = 0;
+        for (RoadState.Road road : st.roads()) {
+            int progress = progress(level, road);
+            if (road.player && progress != road.progress) { road.progress = progress; st.setDirty(); }
+            if (road.player && !road.announced && progress >= road.points()) announceDone(level, road);
+            if (road.complete()) continue;
+            int n = road.points();
+            for (int seg = 0; seg < road.segments(); seg++) {
+                if (road.built.get(seg)) continue;
+                int k0 = seg * RoadState.Road.SEG, k1 = Math.min(n, k0 + RoadState.Road.SEG);
+                if (!RoadRules.ready(k0, n, progress) || !RoadRules.ready(k1 - 1, n, progress)) continue;
+                if (!loaded(level, road, Math.max(0, k0 - WINDOW), Math.min(n, k1 + WINDOW))) continue;   // the profile looks this far
+                edits += laySegment(level, road, seg);
+                st.setDirty();
+                if (edits >= budget) return edits;
+            }
+        }
+        return edits;
+    }
+
+    // ------------------------------------------------------------------ messages
+
+    private static String name(ServerLevel level, String key) {
+        return node(level, key).map(Node::name).orElse("?");
+    }
+
+    private static void announceStart(ServerLevel level, RoadState.Road road) {
+        String a = name(level, road.a), b = name(level, road.b);
+        int days = (int) Math.ceil(road.points() / (double) RoadRules.BUILD_PER_DAY);
+        level.players().forEach(p -> p.sendSystemMessage(Component.translatable("rebuildrome.road.started", a, b, road.points(), days)
+                .withStyle(ChatFormatting.GRAY)));
+    }
+
+    private static void announceDone(ServerLevel level, RoadState.Road road) {
+        road.announced = true;
+        RoadState.get(level).setDirty();
+        String a = name(level, road.a), b = name(level, road.b);
+        level.players().forEach(p -> p.sendSystemMessage(Component.translatable("rebuildrome.road.finished", a, b).withStyle(ChatFormatting.GOLD)));
+        DiplomacyState.get(level).addChronicle(DiplomacyService.day(level), "rebuildrome.chronicle.road_finished", a, b);
+    }
+
+    public static Component describe(ServerLevel level, RoadState.Road r) {
+        return Component.literal(name(level, r.a) + " – " + name(level, r.b) + ": " + r.points() + " Blöcke, "
+                + r.style + ", " + (100 * r.built.cardinality() / Math.max(1, r.segments())) + " % gelegt"
+                + (r.player ? ", Bau " + Math.min(100, 100 * progress(level, r) / r.points()) + " %" : ""));
+    }
+
+    // ------------------------------------------------------------------ for caravans
+
+    /** Route along the road from node {@code from} to node {@code to}: x/z pairs, or empty if no road. */
+    public static Optional<List<double[]>> route(ServerLevel level, String from, String to) {
+        return RoadState.get(level).between(from, to).filter(r -> progress(level, r) >= r.points()).map(r -> {
+            List<double[]> pts = new ArrayList<>();
+            boolean forward = r.a.equals(from);
+            for (int k = 0; k < r.points(); k += 4) {
+                int q = forward ? k : r.points() - 1 - k;
+                pts.add(new double[]{r.px[q] + 0.5, r.pz[q] + 0.5});
+            }
+            int last = forward ? r.points() - 1 : 0;
+            pts.add(new double[]{r.px[last] + 0.5, r.pz[last] + 0.5});
+            return pts;
+        });
+    }
+}

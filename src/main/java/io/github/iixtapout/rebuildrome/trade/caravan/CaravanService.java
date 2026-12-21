@@ -90,7 +90,21 @@ public final class CaravanService {
     public static CaravanState.Caravan send(ServerLevel level, SettlementState from, UUID toSettlement, int toColony, BlockPos toPos) {
         long now = level.getGameTime();
         double dist = Math.sqrt(from.center().distSqr(toPos));
-        var c = new CaravanState.Caravan(UUID.randomUUID(), from.id(), toSettlement, toColony, from.center(), toPos, now, now + CaravanRules.duration(dist));
+        // along a finished road if there is one: longer way, but quicker on the paving
+        String toNode = toSettlement != null ? io.github.iixtapout.rebuildrome.road.RoadState.settlementNode(toSettlement)
+                : io.github.iixtapout.rebuildrome.road.RoadState.colonyNode(toColony);
+        var road = io.github.iixtapout.rebuildrome.road.RoadService.route(level, io.github.iixtapout.rebuildrome.road.RoadState.settlementNode(from.id()), toNode);
+        List<double[]> route = null;
+        long duration = CaravanRules.duration(dist);
+        if (road.isPresent()) {
+            route = new ArrayList<>();
+            route.add(new double[]{from.center().getX() + 0.5, from.center().getZ() + 0.5});
+            route.addAll(road.get());
+            route.add(new double[]{toPos.getX() + 0.5, toPos.getZ() + 0.5});
+            duration = CaravanRules.durationOnRoad(io.github.iixtapout.rebuildrome.road.RoadRules.length(route));
+        }
+        var c = new CaravanState.Caravan(UUID.randomUUID(), from.id(), toSettlement, toColony, from.center(), toPos, now, now + duration);
+        c.route = route;
         CaravanState.get(level).add(c);
         RebuildRome.LOGGER.info("Caravan from {} to {} ({} blocks)", from.name(), toSettlement != null ? toSettlement : "colony " + toColony, (int) dist);
         return c;

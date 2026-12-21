@@ -250,5 +250,8 @@
   "rebuildrome.quest.escort": "Escort our caravan safely to its goal. Reward: %s denarii, +%s reputation.",
   "rebuildrome.quest.done": "Request of %s done: %s denarii, +%s reputation.",
   "rebuildrome.chronicle.quest_done": "%s fulfilled a request of %s.",
-  "rebuildrome.chronicle.book.quests": "Requests"
+  "rebuildrome.chronicle.book.quests": "Requests",
+  "rebuildrome.road.started": "Road builders begin the road %s – %s (%s blocks, about %s days).",
+  "rebuildrome.road.finished": "The road from %s to %s is finished!",
+  "rebuildrome.chronicle.road_finished": "The road from %s to %s was completed."
 }

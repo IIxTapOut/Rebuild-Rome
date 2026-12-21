@@ -42,7 +42,7 @@ public final class ClientAutotest {
     /** {dx, dz, height above the higher of terrain/centre, look-at height offset} – yaw/pitch are computed to face the centre. */
     private static final List<int[]> VIEWS = new ArrayList<>();
 
-    private enum State { WAIT_TITLE, LOADING, FOUNDING, BUILDING, VIEW_MOVE, VIEW_WAIT, MENU, GROWING, GALLERY, GALLERY_SHOT, MAP, CHRONICLE, BANDITS, BANDITS_CLOSE, CARAVAN, DONE }
+    private enum State { WAIT_TITLE, LOADING, FOUNDING, BUILDING, VIEW_MOVE, VIEW_WAIT, MENU, GROWING, GALLERY, GALLERY_SHOT, MAP, CHRONICLE, BANDITS, BANDITS_CLOSE, CARAVAN, ROAD, ROAD2, ROAD3, DONE }
 
     /** -Pscene=gallery: blueprints placed side by side on a levelled strip, one screenshot each. */
     private static final String[] DEFAULT_GALLERY = {
@@ -65,6 +65,7 @@ public final class ClientAutotest {
     private static int growSteps;
     private static BlockPos banditCamp;
     private static BlockPos caravanPos;
+    private static int[] roadView, roadFar;
     private static boolean banditClose;
 
     /** -Pscene=map: after the settlement, opens JourneyMap's fullscreen map and takes a screenshot. */
@@ -329,6 +330,7 @@ public final class ClientAutotest {
                 if (System.getProperty("rebuildrome.autotest.scene", "").equals("chronicle") && viewIndex >= 1) { state = State.CHRONICLE; ticks = 0; return; }
                 if (System.getProperty("rebuildrome.autotest.scene", "").equals("bandits") && viewIndex >= 1) { state = State.BANDITS; ticks = 0; return; }
                 if (System.getProperty("rebuildrome.autotest.scene", "").equals("caravan") && viewIndex >= 1) { state = State.CARAVAN; ticks = 0; return; }
+                if (System.getProperty("rebuildrome.autotest.scene", "").equals("road") && viewIndex >= 1) { state = State.ROAD; ticks = 0; return; }
                 if (viewIndex >= VIEWS.size()) { finish(mc); return; }
                 int[] v = VIEWS.get(viewIndex);
                 ServerLevel lvl = server.overworld();
@@ -425,6 +427,88 @@ public final class ClientAutotest {
                     }
                 }
                 if (ticks > 440 && shotWhenReady(mc, 4, "autotest_caravan.png")) finish(mc);
+            }
+            case ROAD -> {
+                if (ticks == 1) {
+                    roadView = server.submit(() -> {
+                        var lvl = server.overworld();
+                        var st = io.github.iixtapout.rebuildrome.settlement.sim.SettlementManager.get(lvl).nearest(center, 60).orElse(null);
+                        if (st == null) return null;
+                        var from = io.github.iixtapout.rebuildrome.road.RoadService.node(lvl, io.github.iixtapout.rebuildrome.road.RoadState.settlementNode(st.id())).orElseThrow();
+                        BlockPos target = center.offset(190, 0, 70);
+                        lvl.getChunkSource().getChunk(target.getX() >> 4, target.getZ() >> 4, true);
+                        var to = io.github.iixtapout.rebuildrome.road.RoadService.pointNode(target, "roman");
+                        var road = io.github.iixtapout.rebuildrome.road.RoadService.planNow(lvl, from, to, true).orElse(null);
+                        if (road == null) return null;
+                        road.finishNow(lvl.getGameTime());
+                        io.github.iixtapout.rebuildrome.road.RoadService.schedule(lvl, from,
+                                io.github.iixtapout.rebuildrome.road.RoadService.pointNode(center.offset(-600, 0, 450), "greek"), false);
+                        RebuildRome.LOGGER.info("[Autotest] road {} points", road.points());
+                        int k = road.points() / 3;
+                        return new int[]{road.px[k], lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, road.px[k], road.pz[k]), road.pz[k], road.px[k + 30], road.pz[k + 30]};
+                    }).join();
+                    if (roadView == null) { RebuildRome.LOGGER.warn("[Autotest] no road"); finish(mc); return; }
+                    // walk the camera along so every chunk of the road gets loaded and laid
+                    command(mc, String.format(java.util.Locale.ROOT, "tp @s %d %d %d", roadView[0], roadView[1] + 25, roadView[2]));
+                }
+                if (ticks == 100) {
+                    int built = server.submit(() -> io.github.iixtapout.rebuildrome.road.RoadService.build(server.overworld(), 200000)).join();
+                    RebuildRome.LOGGER.info("[Autotest] road laid {} edits", built);
+                    double dx = roadView[3] - roadView[0], dz = roadView[4] - roadView[2], len = Math.max(1, Math.hypot(dx, dz));
+                    // stand beside and behind the road, looking along it
+                    command(mc, String.format(java.util.Locale.ROOT, "tp @s %.1f %d %.1f facing %d %d %d",
+                            roadView[0] - dx / len * 14 - dz / len * 7, roadView[1] + 9, roadView[2] - dz / len * 14 + dx / len * 7,
+                            roadView[3], roadView[1], roadView[4]));
+                }
+                if (ticks > 140 && shotWhenReady(mc, 6, "autotest_road.png")) { state = State.ROAD2; ticks = 0; }
+            }
+            case ROAD2 -> {
+                if (ticks == 1) command(mc, String.format(java.util.Locale.ROOT, "tp @s %d %d %d facing %d %d %d",
+                        roadView[0] - 30, roadView[1] + 45, roadView[2] - 30, roadView[0] + 10, roadView[1], roadView[2] + 10));
+                if (ticks > 40 && shotWhenReady(mc, 6, "autotest_road_top.png")) { state = State.ROAD3; ticks = 0; }
+            }
+            case ROAD3 -> {   // wait for the background planner (long road) before quitting
+                var far = server.submit(() -> {
+                    var roads = io.github.iixtapout.rebuildrome.road.RoadState.get(server.overworld()).roads();
+                    if (roads.size() < 2) return null;
+                    var r = roads.get(1);
+                    int k = r.points() * 2 / 5;
+                    return new int[]{r.px[k], 0, r.pz[k], r.px[k + 25], r.pz[k + 25]};
+                }).join();
+                if (far != null && roadFar == null) {
+                    roadFar = far;
+                    ticks = 0;
+                    command(mc, String.format(java.util.Locale.ROOT, "tp @s %d 160 %d", far[0], far[2]));
+                }
+                if (roadFar != null && roadFar[1] == 0 && ticks % 20 == 0 && ticks > 0) {
+                    int[] ff = roadFar;
+                    int y = server.submit(() -> {
+                        var r = io.github.iixtapout.rebuildrome.road.RoadState.get(server.overworld()).roads().get(1);
+                        int k = r.points() * 2 / 5;
+                        if (ticks % 200 == 0) RebuildRome.LOGGER.info("[Autotest] far road laid {}/{} stretches", r.built.cardinality(), r.segments());
+                        if (r.ph[k] == Integer.MIN_VALUE) return 0;
+                        // prefer a bridge: a laid point over water
+                        for (int q = 0; q < r.points() - 30; q++) {
+                            if (r.ph[q] == Integer.MIN_VALUE || r.ph[q + 30] == Integer.MIN_VALUE) continue;
+                            if (io.github.iixtapout.rebuildrome.road.RoadService.realColumn(server.overworld(), r.px[q], r.pz[q])[1] != Integer.MIN_VALUE) {
+                                ff[0] = r.px[q]; ff[2] = r.pz[q]; ff[3] = r.px[q + 12]; ff[4] = r.pz[q + 12];
+                                RebuildRome.LOGGER.info("[Autotest] bridge at {} {}", ff[0], ff[2]);
+                                return Math.floorDiv(r.ph[q], 2);
+                            }
+                        }
+                        return Math.floorDiv(r.ph[k], 2);
+                    }).join();
+                    if (y == 0 && ticks < 1200) return;
+                    if (ticks < 600 && server.submit(() -> io.github.iixtapout.rebuildrome.road.RoadState.get(server.overworld()).roads().get(1).built.cardinality() < 14).join()) return;
+                    far = roadFar;
+                    far[1] = y;
+                    ticks = 0;
+                    double dx = far[3] - far[0], dz = far[4] - far[2], len = Math.max(1, Math.hypot(dx, dz));
+                    command(mc, String.format(java.util.Locale.ROOT, "tp @s %.1f %d %.1f facing %d %d %d",
+                            far[0] - dx / len * 6 - dz / len * 18, far[1] + 6, far[2] - dz / len * 6 + dx / len * 18, far[3], far[1] - 3, far[4]));
+                }
+                if (roadFar != null && roadFar[1] != 0 && ticks > 60 && shotWhenReady(mc, 6, "autotest_road_far.png")) finish(mc);
+                if (roadFar == null && ticks > 20 * 300) finish(mc);
             }
             case BANDITS_CLOSE -> {
                 if (ticks > 60 && shotWhenReady(mc, 3, "autotest_bandits_close.png")) finish(mc);

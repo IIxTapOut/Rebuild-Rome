@@ -24,6 +24,8 @@ public final class CaravanState extends SavedData {
         public final BlockPos fromPos, toPos;
         public final long start, end;
         public boolean materialized, banditCheckDone;
+        /** Way along a road (x/z points, from → to), or null for the straight line. */
+        public java.util.List<double[]> route;
 
         public Caravan(UUID id, UUID from, UUID to, int toColony, BlockPos fromPos, BlockPos toPos, long start, long end) {
             this.id = id;
@@ -37,10 +39,12 @@ public final class CaravanState extends SavedData {
         }
 
         public double x(long now) {
+            if (route != null) return io.github.iixtapout.rebuildrome.road.RoadRules.pointAt(route, CaravanRules.progress(start, end, now))[0];
             return fromPos.getX() + (toPos.getX() - fromPos.getX()) * CaravanRules.progress(start, end, now);
         }
 
         public double z(long now) {
+            if (route != null) return io.github.iixtapout.rebuildrome.road.RoadRules.pointAt(route, CaravanRules.progress(start, end, now))[1];
             return fromPos.getZ() + (toPos.getZ() - fromPos.getZ()) * CaravanRules.progress(start, end, now);
         }
     }
@@ -71,6 +75,11 @@ public final class CaravanState extends SavedData {
             t.putLong("start", c.start);
             t.putLong("end", c.end);
             t.putBoolean("banditCheck", c.banditCheckDone);
+            if (c.route != null) {
+                int[] r = new int[c.route.size() * 2];
+                for (int k = 0; k < c.route.size(); k++) { r[2 * k] = (int) Math.floor(c.route.get(k)[0]); r[2 * k + 1] = (int) Math.floor(c.route.get(k)[1]); }
+                t.putIntArray("route", r);
+            }
             l.add(t);
         }
         tag.put("caravans", l);
@@ -84,6 +93,11 @@ public final class CaravanState extends SavedData {
             Caravan c = new Caravan(t.getUUID("id"), t.getUUID("from"), t.hasUUID("to") ? t.getUUID("to") : null, t.getInt("toColony"),
                     BlockPos.of(t.getLong("fromPos")), BlockPos.of(t.getLong("toPos")), t.getLong("start"), t.getLong("end"));
             c.banditCheckDone = t.getBoolean("banditCheck");
+            if (t.contains("route")) {
+                int[] r = t.getIntArray("route");
+                c.route = new java.util.ArrayList<>();
+                for (int k = 0; k + 1 < r.length; k += 2) c.route.add(new double[]{r[k] + 0.5, r[k + 1] + 0.5});
+            }
             s.caravans.add(c);   // entities were not saved as "materialized": they are re-created near players
         }
         return s;

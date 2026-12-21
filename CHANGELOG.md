@@ -2,6 +2,17 @@
 
 Neueste Einträge oben. Format: `## JJJJ-MM-TT – Kurztitel` + Stichpunkte.
 
+## 2026-12-21 – Römerstraßen
+- RoadWeaver geprüft und verworfen (inkompatibel mit Tectonic v3, kennt unsere Siedlungen/Kolonien nicht) → eigenes
+  Straßennetz `road/` (siehe `docs/systeme/strassen.md`): KI-Siedlungen verbinden sich mit ihren Nachbarn, Kolonien mit
+  eigenen Kolonien und befreundeten Reichen (Straßenbauer, 240 Blöcke/Tag, Meldung + Chronik bei Fertigstellung).
+- Route per A* im Hintergrund mit Schätzhöhen aus dem Noise-Router; gelegt wird abschnittsweise mit echten Höhen,
+  sobald das Land geladen ist. Römisch: Basaltpflaster, Andesit-Randsteine, Kies-Bankett, Böschungen, Steinbrücken
+  mit Pfeilern, Meilensteine. Griechen: Steinweg; Gallier/Germanen: Erdweg mit Holzbrücken. Nur natürliche Blöcke
+  werden verändert.
+- Karawanen nutzen fertige Straßen (⅓ schneller). Befehle `/rebuildrome roads list|here|finish`, Autotest-Szene `road`,
+  GameTest `roman_road_crosses_hill_pond_and_wood`, Unit-Test `RoadRulesTest` (35 GameTests grün).
+
 ## 2026-12-21 – Karawanen und Aufträge
 - `trade/caravan/`: `CaravanRules` (rein, Unit-Test), `CaravanState` (SavedData), `CaravanService`. Täglich schicken
   Siedlungen Karawanen zu Kolonien mit Handel/Bündnis und (seltener) zu anderen Reichen, 150–1400 Blöcke. Die Karawane

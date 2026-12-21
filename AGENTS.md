@@ -69,7 +69,7 @@ python3 tools/render_scene.py "run/rr_exports/*.scene" --out renders   # Bilder 
 - Optische Ergebnisse (Terrain, Gebäude) zusätzlich als Szene exportieren (`SceneExporter`) und das gerenderte
   Bild selbst anschauen, bevor etwas als „fertig“ gilt.
 - Weltgen-Einstellungen (Tectonic) prüfen: `./gradlew runGameTestServer -PworldgenPreview` + `tools/render_worldgen.py`.
-- **Echter Client, kopflos:** `tools/autotest.sh [-Pculture=greek -Ptier=2] [-Pscene=growth|recruit|gallery|map|chronicle|bandits|caravan] [-Pgallery=pfad,…] [-PpackTest]` (startet Xvfb selbst, Log: `build/autotest.log`)
+- **Echter Client, kopflos:** `tools/autotest.sh [-Pculture=greek -Ptier=2] [-Pscene=growth|recruit|gallery|map|chronicle|bandits|caravan|road] [-Pgallery=pfad,…] [-PpackTest]` (startet Xvfb selbst, Log: `build/autotest.log`)
   → erstellt eine Welt, gründet eine Siedlung, macht Screenshots aus 4 Blickwinkeln nach `run/screenshots/autotest_*.png`
   und beendet sich (~5 min). Screenshots selbst ansehen! `-PpackTest` lädt zusätzlich JEI/Sodium/ModernFix/FerriteCore.
 - Modpack bauen: `./gradlew build && python3 tools/build_mrpack.py` → `build/pack/RebuildRome-<version>.mrpack` (nicht committen).

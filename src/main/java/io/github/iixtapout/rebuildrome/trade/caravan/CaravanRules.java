@@ -12,6 +12,11 @@ public final class CaravanRules {
         return Math.max(600, Math.round(distance / SPEED));
     }
 
+    /** Roads make caravans a third faster. */
+    public static long durationOnRoad(double distance) {
+        return Math.max(600, Math.round(distance / (SPEED * 1.33)));
+    }
+
     /** Share of the way done at {@code now} (0..1). */
     public static double progress(long start, long end, long now) {
         if (end <= start) return 1;

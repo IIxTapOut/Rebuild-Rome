@@ -1,6 +1,6 @@
 # Übergabe
 
-**Stand:** 2026-12-21 (17:05) · zuletzt bearbeitet von: Claude (Opus 5.5) · Version 0.6.0+
+**Stand:** 2026-12-21 (19:10) · zuletzt bearbeitet von: Claude (Opus 5.5) · Version 0.6.0+
 
 ## Zuletzt erledigt
 - **21.12. nachmittags (Finn: „mach weiter, wie du meinst“):** Nachbesserungen (Ansehen → Stadtstufen, Pilaster an
@@ -9,7 +9,9 @@
   (`chronicle/`), **Ämter/Titel** (`empire/OfficeService`, Stadtstufen-JSON `office`/`office_bonuses`),
   **Räuberlager** (`bandits/`), **Überfälle + KI-Eroberungen** (`military/raid/`), **Karawanen** (`trade/caravan/`,
   abstrakt unterwegs, echt erst in Spielernähe) und **Aufträge** (`quest/`). Bilder an Finn: JourneyMap-Wegpunkte,
-  Chronik-Buch, Raeuberlager, Karawane.
+  Chronik-Buch, Raeuberlager, Karawane, Roemerstrasse.
+- **21.12. abends:** Römerstraßen (`road/`): KI-Netz + Spieler-Straßen, Planung im Hintergrund (Noise-Router-Schätzhöhen),
+  Legen in 32er-Abschnitten mit echten Höhen. Tipp: `-ProadDebug` loggt jeden gelegten Abschnitt.
 - **M10 Schritte 3–14 (0.6.0):** Alle von Finn gewählten Prachtbauten im Roma-Paket, jeweils im echten Client geprüft
   und nachgebessert: Triumphbogen, Aquädukt (+ Wasserschloss), Brücke (+ Rampe), Markthalle, Villa rustica,
   Limes-Turm, Palisade, Kastell, Theater, Amphitheater, Circus, Pantheon, Leuchtturm, Kaimauer, Hafenspeicher, Kran.
@@ -92,7 +94,7 @@
    Kolonie; prüfen ob Caledonia „gallisch“ genug wirkt (Finn fragen), sonst eigene Gallier-Baupläne generieren.
 10. 🟡 **M10 Prachtbauten & Boni**: Schritte 1–14 ✅. Schritt 15 = Features, Reihenfolge mit Finn (21.12.) abgestimmt:
     ✅ Karte, ✅ Chronik-Buch, ✅ Ämter, ✅ Räuberlager → ✅ Überfälle + KI-Eroberungen → ✅ Karawanen + Aufträge →
-    **als Nächstes: Römerstraßen (RoadWeaver prüfen! Finn wünscht robuste Römerstraßen-Blöcke statt Standard)**, Aquila/Feldlager/Triumphzug, Soldatenkonzept
+    ✅ Römerstraßen (eigenes Netz, `docs/systeme/strassen.md`; RoadWeaver verworfen) → **als Nächstes: Aquila/Feldlager/Triumphzug**, Aquila/Feldlager/Triumphzug, Soldatenkonzept
     (`docs/systeme/militaer.md`), Belagerungen, danach M8 Feinschliff. Restliche Ideen aus `docs/IDEEN.md`
     (Ämter/Titel, Römerstraßen mit Via Romana, Aquila, Karawanen, Aufträge, Banditen, Überfälle, Karten-Wegpunkte für
     JourneyMap, Chronik-Buch, Triumphzug, Feldlager) – jeweils einzeln und gründlich. Außerdem: Finns Urteil zu den
