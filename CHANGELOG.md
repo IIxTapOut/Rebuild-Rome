@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Format: `## JJJJ-MM-TT – Kurztitel` + Stichpunkte.
 
+## 2026-12-21 – Amphitheater
+- Roma-Paket: `entertainment/amphitheatrum` (61×51, Kolosseum-Vorbild): Sandarena mit Falltüren (Hypogäum), Marmor-
+  Podium mit Gitter, elliptische Sitzringe mit Umgang und Treppengassen, Kaiserloge, Tore an beiden Enden; Außenschale
+  als abgeschrägtes Rechteck mit drei Bogengeschossen und vorgesetzten Säulen, Velarium-Masten.
+
 ## 2026-12-21 – Theater
 - Roma-Paket: `entertainment/theatrum` (47×36): Cavea mit Marmor-/Steinsitzen, Umgang und Treppengassen, Orchestra in
   Porphyr/Diorit mit Altar, Bühne mit Nischen, zweistöckige Scaenae frons (Säulen, drei Tore, Statuen), Bühnendach,

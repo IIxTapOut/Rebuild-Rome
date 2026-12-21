@@ -644,6 +644,135 @@ def theatrum():
     return m, (cx, 1, D - 1)
 
 
+# ------------------------------------------------------------------ amphitheatre
+def amphitheatrum():
+    """Amphitheatre after the Colosseum, scaled to Minecraft: sand arena with lift trapdoors, marble podium with a
+    railing, rising seat rings with walkway and stairways, emperor's box, gates at both ends; outer shell as a
+    chamfered rectangle so the long and short faces carry clean three-storey arcades with engaged columns."""
+    a, b, K = 13, 8, 14
+    A, B, C = a + K + 2, b + K + 2, 12
+    W, D = 2 * A + 3, 2 * B + 3
+    cx, cz = W // 2, D // 2
+    m = Model(W, 26, D)
+
+    def h(k):
+        return int(k * 0.7) + 4
+
+    HT = h(K) + 4
+
+    def ring(dx, dz):
+        for k in range(0, K + 1):
+            if (dx / (a + k)) ** 2 + (dz / (b + k)) ** 2 <= 1.0:
+                return k
+        return None
+
+    def inside(dx, dz, shrink=0):
+        return abs(dx) <= A - shrink and abs(dz) <= B - shrink and abs(dx) + abs(dz) <= A + B - C - shrink
+
+    for x in range(W):
+        for z in range(D):
+            m.set(x, 0, z, "minecraft:stone_bricks")
+            dx, dz = x - cx, z - cz
+            if not inside(dx, dz):
+                continue
+            k = ring(dx, dz)
+            if k == 0:
+                m.set(x, 0, z, "minecraft:sand")
+                continue
+            outer = not inside(dx, dz, 1)
+            shell = not inside(dx, dz, 2)
+            if k is not None and not shell:
+                hh = h(k)
+                for y in range(1, hh):
+                    m.set(x, y, z, "minecraft:stone_bricks")
+                if k == 1:
+                    for y in range(1, 4):
+                        m.set(x, y, z, MARBLE if y < 3 else SMOOTH)
+                    m.set(x, 4, z, "minecraft:iron_bars[east=true,north=true,south=true,waterlogged=false,west=true]")
+                    continue
+                ang = _m.degrees(_m.atan2(dz / (b + k), dx / (a + k))) % 360
+                aisle = any(abs(ang - a0) < 3.0 for a0 in range(0, 360, 30))
+                facing = ("south" if dz > 0 else "north") if abs(dz) * (a + k) >= abs(dx) * (b + k) else ("east" if dx > 0 else "west")
+                if k == 8:
+                    m.set(x, hh, z, "minecraft:smooth_stone")
+                elif aisle:
+                    m.set(x, hh, z, stairs("polished_andesite", facing))
+                else:
+                    m.set(x, hh, z, stairs("smooth_quartz" if k < 8 else "stone_brick", facing))
+                continue
+            # shell and the band between seats and shell
+            for y in range(1, HT + 1):
+                if outer:
+                    st = SMOOTH if y in (5, 10, 15, HT) else TRAV
+                elif shell:
+                    st = TRAV
+                else:
+                    st = "minecraft:stone_bricks" if y < h(K) else (AIR if y > h(K) else "minecraft:smooth_stone")
+                m.set(x, y, z, st)
+            if outer:
+                m.set(x, HT + 1, z, slab("smooth_sandstone"))
+    # arcades on the long faces (north/south) and short faces (east/west), engaged columns between the arches
+    lx = A - C // 2 - 1
+    for zf, zo, f in ((cz + B, cz + B + 1, "south"), (cz - B, cz - B - 1, "north")):
+        z0, z1 = (zf - 1, zf) if f == "south" else (zf, zf + 1)
+        for ax in range(cx - lx + 1, cx + lx - 2, 4):
+            cut_arch(m, ax, 3, 2, z0, z1, ring=SMOOTH, key=_w.KEY, stair="sandstone", coffer=None)
+            cut_arch(m, ax, 3, 1, z0, z1, ring=SMOOTH, key=_w.KEY, stair="sandstone", base=5, coffer=None)
+            cut_arch(m, ax, 3, 1, z0, z1, ring=SMOOTH, key=_w.KEY, stair="sandstone", base=10, coffer=None)
+            m.set(ax + 1, 17, zf, AIR)
+            px = ax - 1
+            for (y0, hc) in ((1, 4), (6, 4), (11, 4)):
+                d.column(m, px, zo, y0, hc)
+            if (ax - cx) % 8 == 1:
+                for y in range(HT + 1, HT + 4):
+                    m.set(ax + 1, y, zf, d.fence("spruce"))
+    for xf, xo, f in ((cx + A, cx + A + 1, "east"), (cx - A, cx - A - 1, "west")):
+        x0, x1 = (xf - 1, xf) if f == "east" else (xf, xf + 1)
+        lz = B - C // 2 - 1
+        for az in range(cz - lz + 1, cz + lz - 2, 4):
+            for (base, top) in ((0, 3), (5, 7), (10, 12)):
+                for z in range(az, az + 3):
+                    for xx in (x0, x1):
+                        for y in range(base + 1, top + 1):
+                            m.set(xx, y, z, AIR)
+                for xx in (x0, x1):
+                    m.set(xx, top + 1, az, stairs("sandstone", "north", "top")); m.set(xx, top + 1, az + 2, stairs("sandstone", "south", "top"))
+                    m.set(xx, top + 1, az + 1, AIR); m.set(xx, top + 2, az + 1, _w.KEY)
+            for (y0, hc) in ((1, 4), (6, 4), (11, 4)):
+                d.column(m, xo, az - 1, y0, hc)
+    # gates at both ends: passage from outside to the arena at dz = 0, with arena doors
+    for sgn in (-1, 1):
+        for x in range(cx + sgn * (a - 1), cx + sgn * (A + 1), sgn):
+            for z in range(cz - 1, cz + 2):
+                for y in range(1, 5):
+                    m.set(x, y, z, AIR)
+                m.set(x, 5, z, CHISEL if z == cz else SMOOTH)
+                m.set(x, 0, z, TILE)
+        for z in (cz - 2, cz + 2):
+            m.set(cx + sgn * (a + 1), 3, z, "supplementaries:sconce_wall[facing=" + ("west" if sgn > 0 else "east") + ",lit=true]")
+    # emperor's box on the south side
+    bz = cz + b + 2
+    for x in range(cx - 3, cx + 4):
+        for z in range(bz, bz + 3):
+            m.set(x, 4, z, PORPHYRY if (x + z) % 2 else BASE)
+            for y in range(5, 8):
+                m.set(x, y, z, AIR)
+        m.set(x, 5, bz, "minecraft:gold_block" if x == cx else "minecraft:iron_bars[east=true,north=false,south=false,waterlogged=false,west=true]")
+    for x in (cx - 3, cx + 3):
+        d.column(m, x, bz, 4, 4)
+    for x in range(cx - 3, cx + 4):
+        for z in range(bz, bz + 3):
+            m.set(x, 8, z, slab("smooth_quartz"))
+    m.set(cx, 5, bz + 2, stairs("quartz", "south"))
+    for x in (cx - 1, cx + 1):
+        m.set(x, 5, bz + 2, "minecraft:red_banner[rotation=8]")
+    # arena: lift trapdoors of the hypogeum, a few props
+    for (tx, tz) in ((cx - 6, cz), (cx + 6, cz), (cx, cz - 4), (cx, cz + 4)):
+        m.set(tx, 0, tz, "minecraft:spruce_trapdoor[facing=north,half=top,open=false,powered=false,waterlogged=false]")
+    m.set(cx, 1, cz, "minecraft:hay_block[axis=y]")
+    return m, (cx, 1, D - 1)
+
+
 PIECES = {
     "monuments/arcus": arcus,
     "aqueduct/aquaeductus": lambda: aquaeductus(False),
@@ -652,4 +781,5 @@ PIECES = {
     "bridge/pons": pons,
     "bridge/pons_caput": pons_caput,
     "entertainment/theatrum": theatrum,
+    "entertainment/amphitheatrum": amphitheatrum,
 }
