@@ -1,0 +1,10 @@
+{
+  "blueprints": [
+    "civil/villa_rustica"
+  ],
+  "max": 2,
+  "bonuses": {
+    "ration_saving": 15,
+    "prestige": 3
+  }
+}

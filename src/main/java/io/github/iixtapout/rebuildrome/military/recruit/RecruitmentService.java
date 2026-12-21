@@ -93,7 +93,10 @@ public final class RecruitmentService {
         }
         t.putInt("citizens", c.colony().stats().citizens());
         t.putInt("army", c.armySize());
-        t.putInt("armyLimit", c.tier().armyLimit());
+        t.putInt("armyLimit", armyLimit(c));
+        var mb = io.github.iixtapout.rebuildrome.monument.MonumentService.bonuses(c.level(), c.colony().id());
+        t.putInt("prestige", mb.getOrDefault(io.github.iixtapout.rebuildrome.monument.Bonus.PRESTIGE, 0));
+        t.putInt("monuments", io.github.iixtapout.rebuildrome.monument.MonumentState.get(c.level()).built(c.colony().id()).size());
         t.putInt("barracks", c.colony().stats().level("barracks"));
         t.putInt("denarii", have(c, player, RRRegistries.DENARIUS.get()));
         ListTag units = new ListTag();
@@ -106,7 +109,7 @@ public final class RecruitmentService {
                 var it = BuiltInRegistries.ITEM.get(id).getDefaultInstance();
                 return Garrison.slotOf(it) == net.minecraft.world.entity.EquipmentSlot.MAINHAND;
             }).findFirst().map(ResourceLocation::toString).orElse(""));
-            u.putInt("denarii", role.cost().denarii());
+            u.putInt("denarii", discounted(c, role.cost().denarii()));
             u.putString("needTier", CityTierRegistry.INSTANCE.byOrder(RecruitmentRules.requiredTierOrder(role.minTier()))
                     .map(CityTierDefinition::translationKey).orElse(""));
             u.putInt("needBarracks", RecruitmentRules.requiredBarracks(role.minTier()));
@@ -147,7 +150,7 @@ public final class RecruitmentService {
     }
 
     private static RecruitmentRules.Status status(Context c, ServerPlayer player, CultureDefinition.UnitRole role) {
-        var s = RecruitmentRules.check(role.minTier(), c.tier().order(), c.colony().stats().level("barracks"), c.armySize(), c.tier().armyLimit());
+        var s = RecruitmentRules.check(role.minTier(), c.tier().order(), c.colony().stats().level("barracks"), c.armySize(), armyLimit(c));
         if (s != RecruitmentRules.Status.OK) return s;
         return affordable(c, player, role.cost()) ? s : RecruitmentRules.Status.COST;
     }
@@ -156,21 +159,33 @@ public final class RecruitmentService {
         return player.getInventory().countItem(item) + Integrations.colonies().countInStorage(c.level(), c.colony().id(), item);
     }
 
-    private static Map<Item, Integer> needs(CultureDefinition.Cost cost) {
+    /** Army limit of the city tier plus the prestige buildings' bonus. */
+    private static int armyLimit(Context c) {
+        return c.tier().armyLimit() + io.github.iixtapout.rebuildrome.monument.MonumentService.bonus(c.level(), c.colony().id(),
+                io.github.iixtapout.rebuildrome.monument.Bonus.ARMY_LIMIT);
+    }
+
+    /** Denarii after the recruiting discount of the colony's prestige buildings (castellum, amphitheatre …). */
+    private static int discounted(Context c, int denarii) {
+        return io.github.iixtapout.rebuildrome.monument.MonumentRules.reduce(denarii, io.github.iixtapout.rebuildrome.monument.MonumentService
+                .bonus(c.level(), c.colony().id(), io.github.iixtapout.rebuildrome.monument.Bonus.RECRUIT_DISCOUNT));
+    }
+
+    private static Map<Item, Integer> needs(Context c, CultureDefinition.Cost cost) {
         Map<Item, Integer> m = new LinkedHashMap<>();
-        if (cost.denarii() > 0) m.put(RRRegistries.DENARIUS.get(), cost.denarii());
+        if (cost.denarii() > 0) m.put(RRRegistries.DENARIUS.get(), discounted(c, cost.denarii()));
         cost.items().forEach((id, n) -> BuiltInRegistries.ITEM.getOptional(id).ifPresent(item -> m.merge(item, n, Integer::sum)));
         return m;
     }
 
     private static boolean affordable(Context c, ServerPlayer player, CultureDefinition.Cost cost) {
-        for (var e : needs(cost).entrySet()) if (have(c, player, e.getKey()) < e.getValue()) return false;
+        for (var e : needs(c, cost).entrySet()) if (have(c, player, e.getKey()) < e.getValue()) return false;
         return true;
     }
 
     /** Pays the cost; denarii from the player first, goods from the warehouse first. */
     private static void pay(Context c, ServerPlayer player, CultureDefinition.Cost cost) {
-        for (var e : needs(cost).entrySet()) {
+        for (var e : needs(c, cost).entrySet()) {
             Item item = e.getKey();
             int left = e.getValue();
             boolean playerFirst = item == RRRegistries.DENARIUS.get();

@@ -1,0 +1,10 @@
+{
+  "blueprints": [
+    "religion/pantheon"
+  ],
+  "max": 1,
+  "bonuses": {
+    "reputation": 2,
+    "prestige": 20
+  }
+}

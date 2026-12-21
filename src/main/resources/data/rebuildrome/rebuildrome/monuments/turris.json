@@ -1,0 +1,11 @@
+{
+  "blueprints": [
+    "walls/turris",
+    "walls/turris_angularis"
+  ],
+  "max": 8,
+  "bonuses": {
+    "army_limit": 1,
+    "prestige": 1
+  }
+}

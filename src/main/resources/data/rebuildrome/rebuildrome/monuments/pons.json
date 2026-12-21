@@ -1,0 +1,10 @@
+{
+  "blueprints": [
+    "bridge/pons"
+  ],
+  "max": 3,
+  "bonuses": {
+    "trade_bonus": 2,
+    "prestige": 2
+  }
+}

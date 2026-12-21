@@ -1,0 +1,11 @@
+{
+  "blueprints": [
+    "civic/forum"
+  ],
+  "max": 1,
+  "bonuses": {
+    "trade_bonus": 5,
+    "reputation": 1,
+    "prestige": 8
+  }
+}

@@ -87,6 +87,8 @@ public final class SettlementMarket {
         double factor = DiplomacyRules.priceFactor(rel);
         boolean own = DiplomacyService.playerFaction(player).map(f -> f.equals(s.get().factionId())).orElse(false);
         if (own) factor = 0.75; // own province: best prices
+        int tradeBonus = io.github.iixtapout.rebuildrome.monument.MonumentService.bestBonus(player, io.github.iixtapout.rebuildrome.monument.Bonus.TRADE_BONUS);
+        if (factor > 0 && tradeBonus > 0) factor *= (100 - tradeBonus) / 100.0;   // macellum, harbour, forum …
         if (factor <= 0) {
             player.displayClientMessage(Component.translatable("rebuildrome.trader.refuses." + rel.status().name().toLowerCase(), s.get().name())
                     .withStyle(ChatFormatting.RED), true);

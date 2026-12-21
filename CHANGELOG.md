@@ -2,6 +2,14 @@
 
 Neueste Einträge oben. Format: `## JJJJ-MM-TT – Kurztitel` + Stichpunkte.
 
+## 2026-12-21 – Prachtbauten bringen Vorteile
+- `monument/`: `Bonus`, `MonumentDefinition`, `MonumentRules` (rein, 5 Unit-Tests), `MonumentRegistry` (JSON),
+  `MonumentState` (SavedData), `MonumentService` (Bauaufträge beobachten, Bauplatz zählen, Titel + Chat, tägliche
+  Prüfung). 20 Definitionen in `data/rebuildrome/rebuildrome/monuments/`. Wirkt auf Armeelimit, Werbegeld,
+  Händlerpreise, Annona-Rationen und täglichen Ruf; Ansehen im Tafel-Kopf. `/rebuildrome monuments`.
+- GameTest `monument_gives_bonus_and_is_lost_when_destroyed` (gedrehter Limes-Turm → +1 Legion; zerstört → weg).
+- Doku `docs/systeme/prachtbauten.md`.
+
 ## 2026-12-21 – Leuchtturm und Hafen
 - Roma-Paket: `harbour/pharos` (gestufter Leuchtturm: quadratisch, achteckig, runde Laterne mit Feuer, Goldspitze),
   `harbour/crepido` (Kaimauer 8 lang, 3 tief ins Wasser, Poller, Treppe, Amphoren), `harbour/horrea_portus`

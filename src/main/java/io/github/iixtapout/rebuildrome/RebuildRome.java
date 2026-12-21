@@ -39,6 +39,7 @@ public final class RebuildRome {
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.settlement.gen.SettlementSpawner::onServerTick);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.military.Duty::onServerTick);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.empire.CityTierService::onServerTick);
+        NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.monument.MonumentService::onServerTick);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.military.recruit.RecruitmentService::onDeath);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.military.recruit.Annona::onServerTick);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.settlement.SettlementGrowthService::onServerTick);
@@ -57,5 +58,6 @@ public final class RebuildRome {
         event.addListener(CultureRegistry.INSTANCE);
         event.addListener(BlueprintPoolRegistry.INSTANCE);
         event.addListener(io.github.iixtapout.rebuildrome.empire.CityTierRegistry.INSTANCE);
+        event.addListener(io.github.iixtapout.rebuildrome.monument.MonumentRegistry.INSTANCE);
     }
 }

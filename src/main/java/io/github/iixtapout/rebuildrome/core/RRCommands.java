@@ -34,7 +34,8 @@ public final class RRCommands {
                                         .then(Commands.argument("tier", IntegerArgumentType.integer(1, 5))
                                                 .executes(c -> found(c, IntegerArgumentType.getInteger(c, "tier"))))))
                         .then(Commands.literal("list").executes(RRCommands::list))
-                        .then(Commands.literal("grow").executes(RRCommands::grow))));
+                        .then(Commands.literal("grow").executes(RRCommands::grow)))
+                .then(Commands.literal("monuments").executes(RRCommands::monuments)));
     }
 
     private static int found(CommandContext<CommandSourceStack> ctx, int tier) {
@@ -82,5 +83,25 @@ public final class RRCommands {
         int n = exp.map(e -> e.plots().size()).orElse(0);
         ctx.getSource().sendSuccess(() -> Component.translatable("rebuildrome.command.grow_started", s.get().name(), s.get().tier(), n), true);
         return 1;
+    }
+
+    /** Lists the prestige buildings and bonuses of the colony the player stands in (checks pending orders first). */
+    private static int monuments(com.mojang.brigadier.context.CommandContext<net.minecraft.commands.CommandSourceStack> ctx) {
+        var level = ctx.getSource().getLevel();
+        io.github.iixtapout.rebuildrome.monument.MonumentService.update(level);
+        var col = io.github.iixtapout.rebuildrome.integration.Integrations.colonies().colonyAt(level, net.minecraft.core.BlockPos.containing(ctx.getSource().getPosition()));
+        if (col.isEmpty()) {
+            ctx.getSource().sendFailure(Component.translatable("rebuildrome.monument.no_colony"));
+            return 0;
+        }
+        var st = io.github.iixtapout.rebuildrome.monument.MonumentState.get(level);
+        var built = st.built(col.get().id());
+        ctx.getSource().sendSuccess(() -> Component.translatable("rebuildrome.monument.list", col.get().name(), built.size(),
+                io.github.iixtapout.rebuildrome.monument.MonumentService.describe(io.github.iixtapout.rebuildrome.monument.MonumentService.bonuses(level, col.get().id()))), false);
+        for (var s : built)
+            ctx.getSource().sendSuccess(() -> Component.literal(" - " + s.path() + " @ " + s.pos().toShortString()), false);
+        for (var s : st.pending(col.get().id()))
+            ctx.getSource().sendSuccess(() -> Component.translatable("rebuildrome.monument.pending", s.path(), s.pos().toShortString()), false);
+        return built.size();
     }
 }

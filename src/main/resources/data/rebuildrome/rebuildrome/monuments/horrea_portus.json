@@ -1,0 +1,11 @@
+{
+  "blueprints": [
+    "harbour/horrea_portus"
+  ],
+  "max": 2,
+  "bonuses": {
+    "trade_bonus": 3,
+    "ration_saving": 5,
+    "prestige": 2
+  }
+}

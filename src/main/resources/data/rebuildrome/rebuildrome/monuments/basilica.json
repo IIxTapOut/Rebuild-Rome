@@ -1,0 +1,10 @@
+{
+  "blueprints": [
+    "civic/basilica"
+  ],
+  "max": 1,
+  "bonuses": {
+    "recruit_discount": 5,
+    "prestige": 6
+  }
+}

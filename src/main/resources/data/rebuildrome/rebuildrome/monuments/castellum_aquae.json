@@ -1,0 +1,10 @@
+{
+  "blueprints": [
+    "aqueduct/castellum"
+  ],
+  "max": 1,
+  "bonuses": {
+    "ration_saving": 20,
+    "prestige": 5
+  }
+}

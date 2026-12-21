@@ -181,4 +181,14 @@ public final class MineColoniesIntegration implements ColonyAccess {
             for (int s = 0; s < h.getSlots(); s++) if (filter.test(h.getStackInSlot(s))) n += h.getStackInSlot(s).getCount();
         return n;
     }
+
+    @Override
+    public java.util.List<StructureOrder> structureOrders(ServerLevel level, int colonyId) {
+        IColony c = IColonyManager.getInstance().getColonyByWorld(colonyId, level);
+        if (c == null) return java.util.List.of();
+        java.util.List<StructureOrder> out = new java.util.ArrayList<>();
+        for (var wo : c.getWorkManager().getWorkOrders().values())
+            out.add(new StructureOrder(wo.getStructurePack(), wo.getStructurePath(), wo.getLocation()));
+        return out;
+    }
 }

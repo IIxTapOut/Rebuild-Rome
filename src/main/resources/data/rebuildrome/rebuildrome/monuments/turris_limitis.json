@@ -1,0 +1,10 @@
+{
+  "blueprints": [
+    "military/turris_limitis"
+  ],
+  "max": 4,
+  "bonuses": {
+    "army_limit": 1,
+    "prestige": 1
+  }
+}

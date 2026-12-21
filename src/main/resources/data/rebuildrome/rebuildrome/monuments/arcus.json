@@ -1,0 +1,10 @@
+{
+  "blueprints": [
+    "monuments/arcus"
+  ],
+  "max": 1,
+  "bonuses": {
+    "reputation": 1,
+    "prestige": 10
+  }
+}

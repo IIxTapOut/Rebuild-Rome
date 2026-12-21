@@ -269,7 +269,8 @@ public final class RecruitmentScreen extends Screen {
         super.render(g, mouseX, mouseY, partialTick);
         var font = this.font;
         g.drawCenteredString(font, Component.translatable("rebuildrome.recruit.title").withStyle(ChatFormatting.BOLD), left + W / 2, top + 7, 0xFFE8C766);
-        g.drawCenteredString(font, Component.literal(data.getString("colony")).append(" · ").append(Component.translatable(data.getString("tier"))),
+        g.drawCenteredString(font, Component.literal(data.getString("colony")).append(" · ").append(Component.translatable(data.getString("tier")))
+                        .append(data.getInt("prestige") > 0 ? Component.translatable("rebuildrome.recruit.prestige", data.getInt("prestige"), data.getInt("monuments")) : Component.empty()),
                 left + W / 2, top + 21, 0xFFF3E6C4);
         String[] tabs = {"rebuildrome.recruit.tab.recruit", "rebuildrome.recruit.tab.legion", "rebuildrome.recruit.tab.realms"};
         for (int t = 0; t < 3; t++) {

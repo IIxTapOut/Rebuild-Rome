@@ -1,0 +1,10 @@
+{
+  "blueprints": [
+    "entertainment/theatrum"
+  ],
+  "max": 1,
+  "bonuses": {
+    "reputation": 1,
+    "prestige": 8
+  }
+}

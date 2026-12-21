@@ -1,0 +1,10 @@
+{
+  "blueprints": [
+    "aqueduct/aquaeductus",
+    "aqueduct/aquaeductus_altus"
+  ],
+  "max": 10,
+  "bonuses": {
+    "prestige": 1
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "blueprints": [
+    "walls/porta"
+  ],
+  "max": 4,
+  "bonuses": {
+    "army_limit": 2,
+    "prestige": 5
+  }
+}

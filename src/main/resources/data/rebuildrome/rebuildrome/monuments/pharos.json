@@ -1,0 +1,10 @@
+{
+  "blueprints": [
+    "harbour/pharos"
+  ],
+  "max": 1,
+  "bonuses": {
+    "trade_bonus": 5,
+    "prestige": 6
+  }
+}

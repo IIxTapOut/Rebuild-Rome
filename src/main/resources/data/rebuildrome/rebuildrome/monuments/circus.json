@@ -1,0 +1,10 @@
+{
+  "blueprints": [
+    "entertainment/circus"
+  ],
+  "max": 1,
+  "bonuses": {
+    "reputation": 2,
+    "prestige": 15
+  }
+}

@@ -169,6 +169,19 @@ public final class DiplomacyService {
             if (after.status() != before.status()) set(level, fs[0], fs[1], after);
             else ds.setRelation(fs[0], fs[1], after);
         }
+        // prestige buildings (temple, theatre, circus, Pantheon …): reputation with every realm each day
+        for (ServerPlayer p : level.players()) {
+            int rep = io.github.iixtapout.rebuildrome.monument.MonumentService.bestBonus(p, io.github.iixtapout.rebuildrome.monument.Bonus.REPUTATION);
+            var pf = playerFaction(p);
+            if (rep <= 0 || pf.isEmpty()) continue;
+            for (var e : new java.util.ArrayList<>(ds.all().entrySet())) {
+                String[] fs = e.getKey().split("\\|", 2);
+                if (!fs[0].equals(pf.get()) && !fs[1].equals(pf.get())) continue;
+                Relation r = e.getValue();
+                if (r.war()) continue;
+                set(level, fs[0], fs[1], r.withReputation(r.reputation() + rep));
+            }
+        }
         WarSimulation.onNewDay(level, day);
         ConquestService.payTribute(level);
     }

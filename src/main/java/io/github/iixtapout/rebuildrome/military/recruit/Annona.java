@@ -39,7 +39,9 @@ public final class Annona {
             for (var id : empire.army(colony)) {
                 if (!(level.getEntity(id) instanceof Mob soldier) || !soldier.isAlive()) continue;
                 if (Integrations.units().foodCount(soldier) >= MIN_FOOD) continue;
-                ItemStack ration = Integrations.colonies().takeMatching(level, colony, FOOD, RATION);
+                int ration_n = io.github.iixtapout.rebuildrome.monument.MonumentRules.reduce(RATION, io.github.iixtapout.rebuildrome.monument.MonumentService
+                        .bonus(level, colony, io.github.iixtapout.rebuildrome.monument.Bonus.RATION_SAVING));
+                ItemStack ration = Integrations.colonies().takeMatching(level, colony, FOOD, ration_n);
                 if (ration.isEmpty()) { hungry = true; continue; }
                 if (Integrations.units().giveItem(soldier, ration)) fed++;
                 else Integrations.colonies().putInStorage(level, colony, ration); // pack full: back to the warehouse

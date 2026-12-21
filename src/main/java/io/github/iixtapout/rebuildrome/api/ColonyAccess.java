@@ -64,6 +64,12 @@ public interface ColonyAccess {
     /** Puts items into the colony's first warehouse; returns how many fit. */
     default int putInStorage(ServerLevel level, int colonyId, net.minecraft.world.item.ItemStack stack) { return 0; }
 
+    /** A build order of the colony's builders: Structurize pack name, blueprint path, position. */
+    record StructureOrder(String pack, String path, BlockPos pos) {}
+
+    /** Current build orders (huts and decorations) of the colony. */
+    default java.util.List<StructureOrder> structureOrders(ServerLevel level, int colonyId) { return java.util.List.of(); }
+
     /** Dev/test helper: removes a colony created by {@link #createColonyForTest}. */
     void deleteColonyForTest(ServerLevel level, int colonyId);
 

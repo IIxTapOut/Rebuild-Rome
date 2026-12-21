@@ -1,0 +1,11 @@
+{
+  "blueprints": [
+    "military/castellum"
+  ],
+  "max": 1,
+  "bonuses": {
+    "army_limit": 6,
+    "recruit_discount": 15,
+    "prestige": 8
+  }
+}
