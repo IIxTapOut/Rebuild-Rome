@@ -8,13 +8,19 @@
   `-Pscene=settlement -Pculture=thracian|scythian|illyrian -Ptier=3`).
 
 ## Für die nächste Session (Finn 23:07: „Session mit Opus 5.5 mit extra hohem Aufwand“)
-Finn möchte die aufwendigen Dinge in einer eigenen Sitzung mit hohem Aufwand machen. Vorschlag an Finn, in dieser
-Reihenfolge: (1) **Taktiken** Testudo/Schildwall/Phalanx – Formation halten, Schilde, Steuerung im Legion-Menü,
-KI nutzt sie; (2) **Belagerungen** – Rammbock/Leitern (evtl. Siegeworks), Mauern/Tore beschädigbar, Verteidiger auf
-Mauern, KI greift Städte an; (3) **Gebäude der neuen Völker** auf MineColonies-Niveau heben (mehr Details,
-Innenräume, Ausbaustufen 1–5, je ein Prachtbau); (4) Reiter-KI (Reiterbogenschützen umkreisen, Lanzenangriff mit
-Rückzug); (5) echte KI-Feldzüge über die Straßen; (6) Gesamt-Balance über viele Spieltage; (7) Kleinkram:
-Schabrackenfarbe, Roma-Bauten mit Stadtstufe ausbauen, eigene Gallier-Baupläne. Finns Antwort abwarten.
+Finn möchte die aufwendigen Dinge in einer eigenen Sitzung mit hohem Aufwand machen. **Reihenfolge von Finn bestätigt
+(21.12. 23:32, Belagerungen ans Ende):**
+1. **Taktiken** Testudo/Schildwall/Phalanx – Formation halten (eng, Ausrichtung), Schilde hoch/vorn, Steuerung im
+   Legion-Menü (ggf. Tasten), KI nutzt sie selbst; Recruits-FormationUtils nur als Basis. In echter Schlacht testen
+   (`-Pscene=battle`).
+2. **Gebäude der neuen Völker** (thracia/scythia/illyria, `tools/roma/peoples.py`) auf MineColonies-Niveau: mehr
+   Details, Innenräume, Gärten, Ausbaustufen 1–5 (Pool-Einträge `leveled`), je ein Prachtbau.
+3. **Reiter-KI**: Reiterbogenschützen umkreisen/weichen aus, Lanzenangriff mit Rückzug, Pferde nicht stehen lassen,
+   Better-Combat-Animationen beritten.
+4. **KI-Feldzüge**: echte Armeen marschieren über die Straßen, schlagen Feldlager auf.
+5. **Gesamt-Balance** über viele Spieltage (Wirtschaft, Denare, Tribut, Stadtstufen, Armeegrößen, Ausrüstung).
+6. Kleinkram: Schabrackenfarbe auf Pferderüstung, Roma-Bauten mit Stadtstufe ausbauen, eigene Gallier-Baupläne.
+7. **Belagerungen** (zuletzt): Rammbock/Leitern (evtl. Siegeworks), Mauern/Tore beschädigbar, Verteidiger auf Mauern.
 - **21.12. spät – Militär Teil 2:** Loot-Verteilung, mildes Konter-System, Elite-Fähigkeiten + Pilum, Reiter sitzen
   sofort auf (`Garrison.mount`), Kriegspferde 36 HP, Autotest `-Pscene=battle`. Finn hat **alle drei neuen Völker**
   gewählt (Thraker/Daker, Skythen, Illyrer) – nächste Aufgabe, siehe `docs/systeme/militaer.md`.
