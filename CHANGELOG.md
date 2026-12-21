@@ -2,6 +2,10 @@
 
 Neueste Einträge oben. Format: `## JJJJ-MM-TT – Kurztitel` + Stichpunkte.
 
+## 2026-12-21 – Circus
+- Roma-Paket: `entertainment/circus` (106×37): Sandbahn, Spina mit Obelisk, Wasserbecken, Rundenzählern und Metae,
+  Sitzreihen an beiden Längsseiten und der Kurve, Carceres mit 8 Startboxen und Türmen, Kaiserloge, Bogenfassaden.
+
 ## 2026-12-21 – Amphitheater
 - Roma-Paket: `entertainment/amphitheatrum` (61×51, Kolosseum-Vorbild): Sandarena mit Falltüren (Hypogäum), Marmor-
   Podium mit Gitter, elliptische Sitzringe mit Umgang und Treppengassen, Kaiserloge, Tore an beiden Enden; Außenschale
