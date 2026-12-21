@@ -61,6 +61,8 @@ public final class CityTierService {
 
     private static void announce(ServerLevel level, ColonyAccess.ColonyInfo c, CityTierDefinition tier) {
         RebuildRome.LOGGER.info("Colony {} ({}) is now {}", c.name(), c.id(), tier.id());
+        io.github.iixtapout.rebuildrome.diplomacy.DiplomacyState.get(level).addChronicle(
+                io.github.iixtapout.rebuildrome.diplomacy.DiplomacyService.day(level), "rebuildrome.chronicle.tier_up", c.name(), "#" + tier.translationKey());
         Component title = Component.translatable(tier.translationKey()).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD);
         Component sub = Component.translatable("rebuildrome.city_tier.promoted", c.name());
         for (var p : level.players()) {

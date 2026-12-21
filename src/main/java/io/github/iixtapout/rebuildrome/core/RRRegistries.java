@@ -27,6 +27,10 @@ public final class RRRegistries {
     /** The one currency of all systems (recruitment, trade, tribute). */
     public static final DeferredItem<Item> DENARIUS = ITEMS.registerSimpleItem("denarius", new Item.Properties().stacksTo(64));
 
+    /** The self-writing chronicle of the empire (opens as a book). */
+    public static final DeferredItem<io.github.iixtapout.rebuildrome.chronicle.ChronicleBook> CHRONICLE = ITEMS.register("chronicle",
+            () -> new io.github.iixtapout.rebuildrome.chronicle.ChronicleBook(new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON)));
+
     public static final DeferredBlock<RecruitmentBoardBlock> RECRUITMENT_BOARD = BLOCKS.register("recruitment_board",
             () -> new RecruitmentBoardBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.0f)
                     .sound(SoundType.WOOD).noOcclusion()));
@@ -39,6 +43,7 @@ public final class RRRegistries {
             .displayItems((params, out) -> {
                 out.accept(DENARIUS.get());
                 out.accept(RECRUITMENT_BOARD_ITEM.get());
+                out.accept(CHRONICLE.get());
             })
             .build());
 

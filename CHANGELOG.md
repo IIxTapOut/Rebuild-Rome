@@ -2,6 +2,14 @@
 
 Neueste Einträge oben. Format: `## JJJJ-MM-TT – Kurztitel` + Stichpunkte.
 
+## 2026-12-21 – Chronik-Buch
+- Item `rebuildrome:chronicle` („Chronik des Imperiums“, Rezept: Buch + Denar + roter Farbstoff, eigene Textur):
+  öffnet die Buchansicht mit aktuellem Inhalt – Städte (Stufe, Bürger, Legion, Ansehen, Prachtbauten), Reiche
+  (Kultur, Status, Ruf), alle Chronik-Einträge. Neue Einträge: Stadt-Aufstieg, Prachtbau vollendet. Chronik hält
+  jetzt 200 Einträge. Argumente mit „#“ werden übersetzt (`chronicle/ChronicleText`).
+- Hinweis für später: Vanilla `openItemGui` öffnet nur `written_book` → Paket selbst senden.
+- Autotest-Szene `-Pscene=chronicle`.
+
 ## 2026-12-21 – Karte: Siedlungen als JourneyMap-Wegpunkte
 - `map/MapService` + `MapNetwork` (optionales Paket): Siedlungsliste mit Status aus Spielersicht beim Login,
   Dimensionswechsel und alle 30 s. Client `client/MapMarkers` (Farben: Krieg rot, feindselig orange, neutral grau,

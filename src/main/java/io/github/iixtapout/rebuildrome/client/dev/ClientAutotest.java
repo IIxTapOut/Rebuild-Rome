@@ -42,7 +42,7 @@ public final class ClientAutotest {
     /** {dx, dz, height above the higher of terrain/centre, look-at height offset} – yaw/pitch are computed to face the centre. */
     private static final List<int[]> VIEWS = new ArrayList<>();
 
-    private enum State { WAIT_TITLE, LOADING, FOUNDING, BUILDING, VIEW_MOVE, VIEW_WAIT, MENU, GROWING, GALLERY, GALLERY_SHOT, MAP, DONE }
+    private enum State { WAIT_TITLE, LOADING, FOUNDING, BUILDING, VIEW_MOVE, VIEW_WAIT, MENU, GROWING, GALLERY, GALLERY_SHOT, MAP, CHRONICLE, DONE }
 
     /** -Pscene=gallery: blueprints placed side by side on a levelled strip, one screenshot each. */
     private static final String[] DEFAULT_GALLERY = {
@@ -323,6 +323,7 @@ public final class ClientAutotest {
                 if (growthScene() && viewIndex == 1 && growSteps < 3) { state = State.GROWING; ticks = 0; return; }
                 if (growthScene() && viewIndex >= 1 && growSteps >= 3) { finish(mc); return; }
                 if (mapScene() && viewIndex >= 1) { state = State.MAP; ticks = 0; return; }
+                if (System.getProperty("rebuildrome.autotest.scene", "").equals("chronicle") && viewIndex >= 1) { state = State.CHRONICLE; ticks = 0; return; }
                 if (viewIndex >= VIEWS.size()) { finish(mc); return; }
                 int[] v = VIEWS.get(viewIndex);
                 ServerLevel lvl = server.overworld();
@@ -361,6 +362,34 @@ public final class ClientAutotest {
                     state = State.VIEW_MOVE;
                     ticks = 0;
                 }
+            }
+            case CHRONICLE -> {
+                var sp = server.getPlayerList().getPlayers().get(0);
+                if (ticks == 1) server.execute(() -> {
+                    var ds = io.github.iixtapout.rebuildrome.diplomacy.DiplomacyState.get(sp.serverLevel());
+                    long day = io.github.iixtapout.rebuildrome.diplomacy.DiplomacyService.day(sp.serverLevel());
+                    ds.addChronicle(day, "rebuildrome.chronicle.tier_up", "Roma Nova", "#rebuildrome.city_tier.oppidum");
+                    ds.addChronicle(day, "rebuildrome.chronicle.monument", "Roma Nova", "#rebuildrome.monument.arcus");
+                    ds.addChronicle(day, "rebuildrome.chronicle.ai_war", "Thasos", "Alesia");
+                    var stack = new net.minecraft.world.item.ItemStack(io.github.iixtapout.rebuildrome.core.RRRegistries.CHRONICLE.get());
+                    sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, stack);
+                });
+                if (ticks == 20) server.execute(() -> {
+                    RebuildRome.LOGGER.info("[Autotest] chronicle in hand: {}", sp.getMainHandItem());
+                    var res = sp.getMainHandItem().use(sp.serverLevel(), sp, net.minecraft.world.InteractionHand.MAIN_HAND);
+                    RebuildRome.LOGGER.info("[Autotest] chronicle use: {} pages {}", res.getResult(),
+                            sp.getMainHandItem().get(net.minecraft.core.component.DataComponents.WRITTEN_BOOK_CONTENT) == null ? -1
+                                    : sp.getMainHandItem().get(net.minecraft.core.component.DataComponents.WRITTEN_BOOK_CONTENT).pages().size());
+                });
+                if (ticks == 40) RebuildRome.LOGGER.info("[Autotest] client hand {} has content {}", mc.player.getMainHandItem(),
+                        mc.player.getMainHandItem().has(net.minecraft.core.component.DataComponents.WRITTEN_BOOK_CONTENT));
+                if (ticks == 60) RebuildRome.LOGGER.info("[Autotest] screen {}", mc.screen);
+                if (ticks == 61) Screenshot.grab(mc.gameDirectory, "autotest_chronicle_1.png", mc.getMainRenderTarget(), msg -> RebuildRome.LOGGER.info("[Autotest] {}", msg.getString()));
+                if (ticks == 70 && mc.screen instanceof net.minecraft.client.gui.screens.inventory.BookViewScreen b) b.setPage(1);
+                if (ticks == 90) Screenshot.grab(mc.gameDirectory, "autotest_chronicle_2.png", mc.getMainRenderTarget(), msg -> RebuildRome.LOGGER.info("[Autotest] {}", msg.getString()));
+                if (ticks == 100 && mc.screen instanceof net.minecraft.client.gui.screens.inventory.BookViewScreen b) b.setPage(99);
+                if (ticks == 120) Screenshot.grab(mc.gameDirectory, "autotest_chronicle_3.png", mc.getMainRenderTarget(), msg -> RebuildRome.LOGGER.info("[Autotest] {}", msg.getString()));
+                if (ticks == 130) finish(mc);
             }
             case MAP -> {
                 if (ticks == 1 && mc.player != null) {

@@ -88,7 +88,12 @@ public final class MonumentService {
         double done = measure(level, s);
         RebuildRome.LOGGER.info("Monument check {} at {} in colony {}: {}%", s.path(), s.pos(), colonyId, Math.round(done * 100));
         if (done < MonumentRules.FINISHED) return false;
-        if (MonumentState.get(level).addBuilt(colonyId, s)) announce(level, colonyId, colonyName, s);
+        if (MonumentState.get(level).addBuilt(colonyId, s)) {
+            announce(level, colonyId, colonyName, s);
+            MonumentRules.definitionFor(s.path(), MonumentRegistry.INSTANCE.all()).ifPresent(d ->
+                    io.github.iixtapout.rebuildrome.diplomacy.DiplomacyState.get(level).addChronicle(
+                            io.github.iixtapout.rebuildrome.diplomacy.DiplomacyService.day(level), "rebuildrome.chronicle.monument", colonyName, "#" + d.translationKey()));
+        }
         return true;
     }
 

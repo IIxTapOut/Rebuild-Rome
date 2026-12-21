@@ -58,7 +58,7 @@ Mod-Verfügbarkeit für Minecraft 1.21.1 / NeoForge am 20.12.2026 über die Modr
 - **Aufträge der Siedlungen**: Ware liefern, Banditen vertreiben, verschollenen Händler finden.
 - **Barbaren-Überfälle** auf deine Kolonie (MineColonies-Überfälle mit gallischen/germanischen Einheiten).
 - ✅ **Karte**: Siedlungen automatisch als Wegpunkte auf JourneyMap (mit Status-Farbe). Xaero bei Bedarf später.
-- **Chronik als Buch** (Item), das sich selbst fortschreibt.
+- ✅ **Chronik als Buch** (Item), das sich selbst fortschreibt.
 
 **Später (Mythologie, M9)**: Opfer im Tempel → Segen (Ernte, Sieg, Wetter); Orakel in Delphi.
 

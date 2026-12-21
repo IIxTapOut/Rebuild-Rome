@@ -188,5 +188,14 @@
   "rebuildrome.map.status.neutral": "neutral",
   "rebuildrome.map.status.trade": "trade",
   "rebuildrome.map.status.alliance": "alliance",
-  "rebuildrome.map.status.province": "province"
+  "rebuildrome.map.status.province": "province",
+  "item.rebuildrome.chronicle": "Chronicle of the Empire",
+  "rebuildrome.chronicle.book.title": "Chronicle of the Empire",
+  "rebuildrome.chronicle.book.day": "written on day %s",
+  "rebuildrome.chronicle.book.city": "%s citizens · %s legionaries\n✦ %s prestige · %s monuments",
+  "rebuildrome.chronicle.book.no_city": "No city founded yet. Place a MineColonies town hall.",
+  "rebuildrome.chronicle.book.realms": "The Realms",
+  "rebuildrome.chronicle.book.empty": "The chronicle is still empty. The deeds of the realms will be written here.",
+  "rebuildrome.chronicle.tier_up": "%s is raised to the rank of %s.",
+  "rebuildrome.chronicle.monument": "A monument was completed in %s: %s."
 }

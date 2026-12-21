@@ -1,0 +1,3 @@
+{ "type": "minecraft:crafting_shapeless", "category": "misc",
+  "ingredients": [ {"item": "minecraft:book"}, {"item": "rebuildrome:denarius"}, {"item": "minecraft:red_dye"} ],
+  "result": { "id": "rebuildrome:chronicle", "count": 1 } }

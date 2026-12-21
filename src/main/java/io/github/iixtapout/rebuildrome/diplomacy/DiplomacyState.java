@@ -20,7 +20,7 @@ import java.util.UUID;
  */
 public final class DiplomacyState extends SavedData {
     private static final String NAME = "rebuildrome_diplomacy";
-    private static final int CHRONICLE_MAX = 60;
+    private static final int CHRONICLE_MAX = 200;
 
     private final Map<String, Relation> relations = new HashMap<>();
     private final Map<UUID, String> playerFactions = new HashMap<>();

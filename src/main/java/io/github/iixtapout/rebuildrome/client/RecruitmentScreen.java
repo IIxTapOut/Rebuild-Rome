@@ -136,9 +136,9 @@ public final class RecruitmentScreen extends Screen {
         int shown = 0;
         for (int i = ch.size() - 1; i >= 0 && shown < 3; i--, shown++) {
             CompoundTag c = ch.getCompound(i);
-            Object[] args = c.getList("args", Tag.TAG_STRING).stream().map(Tag::getAsString).toArray();
+            var args = c.getList("args", Tag.TAG_STRING).stream().map(Tag::getAsString).toList();
             Component line = Component.translatable("rebuildrome.realms.day", c.getLong("day") + 1).append(" ")
-                    .append(Component.translatable(c.getString("key"), args));
+                    .append(io.github.iixtapout.rebuildrome.chronicle.ChronicleText.line(c.getString("key"), args));
             g.drawString(font, font.plainSubstrByWidth(line.getString(), W - 16), left + 8, cy + 11 + shown * 10, MUTED, false);
         }
     }

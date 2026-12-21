@@ -188,5 +188,14 @@
   "rebuildrome.map.status.neutral": "neutral",
   "rebuildrome.map.status.trade": "Handel",
   "rebuildrome.map.status.alliance": "Bündnis",
-  "rebuildrome.map.status.province": "Provinz"
+  "rebuildrome.map.status.province": "Provinz",
+  "item.rebuildrome.chronicle": "Chronik des Imperiums",
+  "rebuildrome.chronicle.book.title": "Chronik des Imperiums",
+  "rebuildrome.chronicle.book.day": "geschrieben am Tag %s",
+  "rebuildrome.chronicle.book.city": "%s Bürger · %s Legionäre\n✦ %s Ansehen · %s Prachtbauten",
+  "rebuildrome.chronicle.book.no_city": "Noch keine Stadt gegründet. Setze ein Rathaus aus MineColonies.",
+  "rebuildrome.chronicle.book.realms": "Die Reiche",
+  "rebuildrome.chronicle.book.empty": "Die Chronik ist noch leer. Taten der Reiche werden hier verzeichnet.",
+  "rebuildrome.chronicle.tier_up": "%s wird zum Rang %s erhoben.",
+  "rebuildrome.chronicle.monument": "In %s wurde ein Prachtbau vollendet: %s."
 }
