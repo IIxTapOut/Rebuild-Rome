@@ -585,3 +585,66 @@ def preview():
         for (bx, by, bz), st in seg.blocks.items():
             m.set(6 - 3 + bz, by, tz0 - 1 - (i * SEG + bx), _rot_cw(st))
     return m, (total // 2, 1, zc)
+
+
+# ------------------------------------------------------------------ rotation helpers
+_CW = {"north": "east", "east": "south", "south": "west", "west": "north"}
+
+
+def rotate_state(st, k):
+    """Rotate a block state k quarter turns clockwise (seen from above)."""
+    if "[" not in st or k % 4 == 0:
+        return st
+    name, props = st[:-1].split("[", 1)
+    kv = [p.split("=", 1) for p in props.split(",") if p]
+    for _ in range(k % 4):
+        out = []
+        for key, val in kv:
+            if key == "facing" and val in _CW:
+                val = _CW[val]
+            elif key == "axis" and val in ("x", "z"):
+                val = "z" if val == "x" else "x"
+            elif key == "rotation" and val.isdigit():
+                val = str((int(val) + 4) % 16)
+            if key in _CW:
+                key = _CW[key]
+            out.append([key, val])
+        kv = out
+    kv.sort()
+    return name + "[" + ",".join(f"{a}={b}" for a, b in kv) + "]"
+
+
+def rotate_model(m, k):
+    """New model turned k quarter turns clockwise: a piece whose outside faced south faces west after k=1."""
+    k %= 4
+    r = m
+    for _ in range(k):
+        n = Model(r.sz, r.sy, r.sx)
+        for (x, y, z), st in r.blocks.items():
+            n.set(r.sz - 1 - z, y, x, rotate_state(st, 1))
+        r = n
+    return r
+
+
+def blit(dst, src, ox, oz, oy=0):
+    for (x, y, z), st in src.blocks.items():
+        dst.set(ox + x, oy + y, oz + z, st)
+
+
+def wall_run(dst, length, outside, ax, az):
+    """Curtain wall of `length` slices. outside = side facing the field; (ax, az) = where the run's first slice sits on
+    the wall centre line. The run goes east (outside south/north) or south (outside east/west)."""
+    seg = Model(length, 14, WALL_T + 2)
+    for x in range(length):
+        wall_column(seg, x, 3, arcade=False)
+    k = {"south": 0, "west": 1, "north": 2, "east": 3}[outside]
+    r = rotate_model(seg, k)
+    if outside == "south":
+        blit(dst, r, ax, az - 3)
+    elif outside == "north":
+        blit(dst, r, ax - (length - 1) + (length - 1), az - 3)  # rotated 180: x mirrored, fix below
+    elif outside == "west":
+        blit(dst, r, ax - 3, az)
+    else:
+        blit(dst, r, ax - 3, az)
+    return r

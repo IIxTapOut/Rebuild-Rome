@@ -2,6 +2,12 @@
 
 Neueste Einträge oben. Format: `## JJJJ-MM-TT – Kurztitel` + Stichpunkte.
 
+## 2026-12-21 – Limes und Kastell
+- Roma-Paket: `military/turris_limitis` (Limes-Wachturm: Eingang im 1. OG per Leiter, Holzgalerie, Signalfeuer),
+  `military/vallum` (Palisade + Wall + Graben, 8 lang, 2 Blöcke tief), `military/castellum` (53×63: Mauer mit
+  Zinnentürmen und vier Toren, Principia mit Fahnenheiligtum + Adler, Praetorium, Horreum auf Pfeilern, vier Kasernen).
+- `walls.py`: `rotate_model`, `rotate_state`, `wall_run` (Mauerläufe in alle vier Richtungen).
+
 ## 2026-12-21 – Villa rustica
 - Roma-Paket: `civil/villa_rustica` (43×35): Portikusvilla mit zwei Eckpavillons, Triclinium, Schlafraum,
   Statue; Scheune (Heu, Säcke), Stall mit Boxen + Weinpresse (Mühlstein, Kessel, Fässer); Hof mit Brunnen,
