@@ -141,6 +141,17 @@ final class AutotestConsole {
                     io.github.iixtapout.rebuildrome.client.RecruitmentScreen.show(t);
                     io.github.iixtapout.rebuildrome.client.RecruitmentScreen.selectTab(3);
                 }
+                case "marketmenu" -> {                                                   // marketmenu <counter>: the city market, without a colony
+                    var t = new net.minecraft.nbt.CompoundTag();
+                    t.putInt("denarii", 346);
+                    t.putDouble("factor", 0.88);
+                    t.putInt("off", 12);
+                    t.putInt("tier", 2);
+                    t.putInt("capacity", 16384);
+                    t.put("groups", io.github.iixtapout.rebuildrome.trade.market.CityMarket.groups(java.util.Map.of("minecraft:stone_bricks", 5376.0, "rebuildrome:marble", 1200.0)));
+                    io.github.iixtapout.rebuildrome.client.MarketScreen.show(t);
+                    io.github.iixtapout.rebuildrome.client.MarketScreen.select(arg.isEmpty() ? 0 : Integer.parseInt(arg));
+                }
                 case "forward" -> mc.options.keyUp.setDown(arg.equals("on"));
                 case "third" -> mc.options.setCameraType(arg.equals("off") ? net.minecraft.client.CameraType.FIRST_PERSON : arg.equals("front") ? net.minecraft.client.CameraType.THIRD_PERSON_FRONT : net.minecraft.client.CameraType.THIRD_PERSON_BACK);
                 case "keys" -> { for (var k : mc.options.keyMappings) RebuildRome.LOGGER.info("[Key] {};{};{}", k.getDefaultKey().getName(), k.getKeyModifier(), k.getName()); }

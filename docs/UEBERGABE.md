@@ -1,13 +1,12 @@
 # Übergabe
 
-**Stand:** 2026-12-22 (abends) · zuletzt bearbeitet von: Claude (Opus 5.6) · Version 0.6.0+
+**Stand:** 2026-12-23 (nachts) · zuletzt bearbeitet von: Claude (Opus 5.6) · Version 0.6.0+
 
 ## Zuletzt erledigt
-- **22.12. abends – Finns Liste von 19:48–19:54**, Reihenfolge: ✅ Fähigkeiten erweitert (`docs/systeme/faehigkeiten.md`) → ✅ Leibwächter +
-  eigenes Pferd (`gefolge.md`) → ✅ Veteranen (`veteranen.md`) → ✅ eigener Marmor (`prachtbauten.md`) → Übungsplatz (21:55: ja, die anderen
-  Vorschläge von 21:50 eher nicht) → Hilfstruppen → Gladiatorenkämpfe. Balance der Soldaten bleibt, wie sie ist (Römer am stärksten).
-  Tempo (20:27–20:31): nichts soll ein Grind sein, siehe `balance.md` Abschnitt Tempo; gilt auch für alles Neue. Einstellungsmenü ist da.
-  Berühmte Gegner nur als Idee (`IDEEN.md`), nicht bauen. Nach jedem fertigen Feature bekommt Finn eine kurze Zusammenfassung.
+- **22./23.12. nachts – Übungsplatz, sechs Rohstoffgebäude, Staatsspeicher, günstigere Prachtbauten, Marktplatz, Kriegsbeute.** Bilder an Finn:
+  `Uebungsplatz.jpg`, `Rohstoffgebaeude.jpg`, `Marktplatz.jpg` → Feedback _offen_.
+- **22.12. abends – Finns Liste von 19:48–19:54:** Fähigkeiten erweitert, Leibwächter, eigenes Pferd, Veteranen, eigener Marmor, Tempo und
+  Einstellungsmenü.
 - **22.12. nachmittags – eigene Bauten der Germanen** (`tools/roma/peoples_germania.py`), Terrassenmauern bei den Griechen, Leuchter in
   allen Völkerbauten repariert, Einheitenübersicht `docs/systeme/einheiten.md`. Bilder an Finn: `Germanen-Bauten.jpg` → Feedback _offen_.
 - **22.12. vormittags – Finns neue Wünsche** (Römerbauten, Balance, Fähigkeiten, Münzschmiede, sichere Dörfer), siehe unten.
@@ -24,36 +23,36 @@
   danach `python3 tools/roma/peoples.py`), Einheiten, Biomen, Ringmauern. Im Client geprüft (Autotest
   `-Pscene=settlement -Pculture=thracian|scythian|illyrian -Ptier=3`).
 
-## Für die nächste Session (Finn 23:07: „Session mit Opus 5.5 mit extra hohem Aufwand“)
-Finn möchte die aufwendigen Dinge in einer eigenen Sitzung mit hohem Aufwand machen. **Reihenfolge von Finn bestätigt
-(21.12. 23:32, Belagerungen ans Ende):**
-1. ✅ **Taktiken** Testudo/Schildwall/Phalanx – Formation halten (eng, Ausrichtung), Schilde hoch/vorn, Steuerung im
-   Legion-Menü (ggf. Tasten), KI nutzt sie selbst; Recruits-FormationUtils nur als Basis. In echter Schlacht testen
-   (`-Pscene=battle`).
-2. ✅ **Gebäude der neuen Völker** (thracia/scythia/illyria, `tools/roma/peoples_*.py`) auf MineColonies-Niveau: mehr
-   Details, Innenräume, Gärten, Ausbaustufen 1–5 (Pool-Einträge `leveled`), je ein Prachtbau.
-3. ✅ **Reiter-KI**: Reiterbogenschützen umkreisen/weichen aus, Lanzenangriff mit Rückzug, Pferde nicht stehen lassen,
-   Better-Combat-Animationen beritten.
-4. ✅ **KI-Feldzüge**: echte Armeen marschieren über die Straßen, schlagen Feldlager auf.
-5. ✅ **Gesamt-Balance** über viele Spieltage (Wirtschaft, Denare, Tribut, Stadtstufen, Armeegrößen, Ausrüstung).
-6. ✅ Kleinkram: Schabrackenfarbe auf Pferderüstung, Roma-Wohnhäuser mit Stadtstufe ausbauen (`/domus`), eigene
-   Gallier-Baupläne (`tools/roma/peoples_gallia.py`).
-7. **Belagerungen** – von Finn am 22.12. 08:37 **zurückgestellt**: Rammbock/Leitern (evtl. Siegeworks), Mauern/Tore
-   beschädigbar, Verteidiger auf Mauern.
+## Für die nächste Session – Reihenfolge von Finn (22.12. 22:58/23:05, 23.12. 00:03)
+**Arbeitsweise:** eigenständig bis zum Limit weitermachen, selbst testen, nach jedem fertigen Feature eine kurze Zusammenfassung auf Deutsch mit Bild
+schicken, committen und direkt nach `main` pushen. Finn liest am Handy: kurz, Ergebnis zuerst. Er möchte, dass Claude selbst entscheidet, wann ein neuer
+Chat sinnvoll ist, und ihm dann den genauen Text zum Einfügen gibt.
+**Maßstab:** Spielspaß vor Realismus, nichts darf ein Grind sein (`balance.md`, Tempo). Krieg soll wirklich reich machen (`balance.md`, Wirtschaft).
+Neues, das Zeit oder Geld kostet, immer daran messen. Balance der Soldaten bleibt (Römer am stärksten).
 
-**Wünsche von Finn vom 22.12. (08:37–10:24), alle umgesetzt, Rückmeldung nach dem Probespiel offen:**
-1. ✅ **Römische Gebäude** (`tools/roma/urbs.py`, `civic.py`, `ornament.py`). Begehbarkeit prüft `check_ways.py`.
-2. ✅ **Truppen-Balance**: Spieler gegen Soldaten, Völker gegeneinander, Formationsboni (`docs/systeme/balance.md`).
-3. ✅ **Fähigkeiten** (`docs/systeme/faehigkeiten.md`).
-4. ✅ **Wirtschaft**: Münzschmiede. Bergwerk und Holzfäller mit Nachpflanzen hat MineColonies schon.
-5. ✅ **Dörfer**: Wachen gegen Monster und Creeper, Reparaturen.
-6. ✅ **Spawnschutz** im Ort, ab 5 Blöcken vor der Mauer frei.
+1. ✅ Übungsplatz (`uebungsplatz.md`), ✅ Rohstoffgebäude + Staatsspeicher (`rohstoffe.md`), ✅ Marktplatz + Kriegsbeute (`markt.md`)
+2. **Hilfstruppen:** eroberte oder verbündete Völker stellen eigene Einheiten (über die Rekrutierungstafel, mit der Ausrüstung aus ihrer Kultur-JSON)
+3. **Gladiatorenkämpfe** im Amphitheater (selbst kämpfen, zuschauen, wetten; Löwen und Gefangene kommen mit Punkt 5 dazu)
+4. **Legendäre Waffen und Rüstungen**, zu finden in **alten Gräbern und Ruinen** mit Fallen und Schätzen
+5. **Großwildjagd** (Löwe, Bär, Eber, Trophäen), **Gefangene** (Lösegeld, Arena, Dienst), **Späher** (Garnison und Pläne eines Dorfs)
+6. **Karthager und Ägypter** als neue Völker, **Kriegselefanten** (zuerst prüfen, ob es für 1.21.1 NeoForge eine Mod als Grundlage gibt)
+7. **Feldherren-KI** (Flanken, Reserven, Rückzug) und **große Schlachten optimieren** (100+ Soldaten messen, dann beschleunigen)
 
-**Ideen und offene Punkte:**
-- Mauern, die von Hand oder vor dem 22.12. gebaut wurden, kennt der Spawnschutz nicht (dort gilt die Hülle um die Gebäude).
+**Nicht bauen:** Belagerungen (zurückgestellt), berühmte Gegner (nur Idee) und was Finn in `IDEEN.md` nicht gewählt hat.
+**Angeboten, Antwort offen:** Stadtplaner für die eigene Stadt (Forum setzen, die Mod schlägt Straßen und Plots im römischen Raster vor).
+
+**Offene Punkte:**
+- Finns Probespiel steht aus: Stundenangaben, Preise und Mengen sind gerechnet, nicht erspielt.
 - Ein Baumeister, der die neuen Bauten in einer laufenden Kolonie fertigstellt, ist noch nicht getestet.
-- Griechen nutzen weiter „Ancient Athens“ (Finn 22.12. 14:28: Häuser behalten, nur die Hangwände verkleiden – erledigt).
-- Danach: Belagerungen (zurückgestellt).
+- Mauern, die von Hand oder vor dem 22.12. gebaut wurden, kennt der Spawnschutz nicht (dort gilt die Hülle um die Gebäude).
+
+**Technik, die Zeit spart:**
+- Zwei Kerne, 8 GB: Client und GameTests nie gleichzeitig, vor dem Client `./gradlew --stop`. Alle GameTests dauern etwa 5–7 Minuten; eine einzelne
+  Klasse läuft in einer Kopie des Repos, in der bei den anderen Klassen `@GameTestHolder` entfernt ist.
+- Client-Konsole: `tools/autotest.sh -Pscene=console`, Befehle an `run/autotest.cmd` anhängen, Start dauert 4–6 Minuten (`taktiken.md`).
+- Neue Kolonien im Test haben Stadtstufe −1, FakePlayer sind nicht in der Spielerliste und können nicht reiten.
+- Villager Recruits nicht dekompilieren (ARR): nur `javap -public` und Tests im Spiel.
+- Germanen-Symbole: keine, die an extremistische erinnern (keine Runen, keine geflügelte Irminsul, kein Schwarz-Weiß-Rot).
 
 - **21.12. spät – Militär Teil 2:** Loot-Verteilung, mildes Konter-System, Elite-Fähigkeiten + Pilum, Reiter sitzen
   sofort auf (`Garrison.mount`), Kriegspferde 36 HP, Autotest `-Pscene=battle`. Finn hat **alle drei neuen Völker**

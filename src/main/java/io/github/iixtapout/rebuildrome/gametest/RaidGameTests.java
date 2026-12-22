@@ -52,7 +52,7 @@ public final class RaidGameTests {
             var ch = DiplomacyState.get(level).chronicle();
             helper.assertTrue(ch.get(ch.size() - 1).key().equals("rebuildrome.chronicle.raid_repelled"), "no repelled entry: " + ch.get(ch.size() - 1).key());
             int spoils = colonies.countInStorage(level, id, io.github.iixtapout.rebuildrome.core.RRRegistries.DENARIUS.get());
-            helper.assertTrue(spoils == RaidRules.partySize(2) * 2, "spoils " + spoils);
+            helper.assertTrue(spoils == RaidRules.partySize(2) * io.github.iixtapout.rebuildrome.diplomacy.WarSpoils.PER_ATTACKER, "spoils " + spoils);
 
             // 2) not stopped in time → plunder
             helper.assertTrue(colonies.putInStorage(level, id, new ItemStack(Items.BREAD, 20)) == 20, "bread");

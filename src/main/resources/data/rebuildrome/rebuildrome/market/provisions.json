@@ -1,0 +1,17 @@
+{
+  "order": 3,
+  "icon": "minecraft:bread",
+  "pocket": false,
+  "lots": [
+    {"item": "minecraft:bread", "count": 16, "price": 7 },
+    {"item": "minecraft:wheat", "count": 32, "price": 7 },
+    {"item": "minecraft:cooked_beef", "count": 8, "price": 6 },
+    {"item": "minecraft:golden_carrot", "count": 8, "price": 12 },
+    {"item": "minecraft:hay_block", "count": 8, "price": 16 },
+    {"item": "minecraft:leather", "count": 8, "price": 8 },
+    {"item": "minecraft:string", "count": 16, "price": 4 },
+    {"item": "minecraft:white_wool", "count": 16, "price": 7 },
+    {"item": "minecraft:arrow", "count": 32, "price": 5 },
+    {"item": "minecraft:honey_bottle", "count": 4, "price": 10 }
+  ]
+}

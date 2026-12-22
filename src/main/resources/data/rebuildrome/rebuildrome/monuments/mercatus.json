@@ -1,0 +1,9 @@
+{
+  "blueprints": [
+    "civic/mercatus"
+  ],
+  "max": 1,
+  "bonuses": {
+    "prestige": 4
+  }
+}

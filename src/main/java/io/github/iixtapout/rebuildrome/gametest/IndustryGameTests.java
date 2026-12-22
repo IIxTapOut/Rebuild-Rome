@@ -93,4 +93,61 @@ public final class IndustryGameTests {
             colonies.deleteColonyForTest(level, id);
         }
     }
+
+    /** The market: only for members and with a market square; pays from pocket and warehouse, delivers to the store or the pocket. */
+    @GameTest(template = "empty", timeoutTicks = 200)
+    public static void the_market_sells_for_denarii(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var colonies = Integrations.colonies();
+        var player = FakePlayerFactory.getMinecraft(level);
+        BlockPos center = helper.absolutePos(new BlockPos(22, 1, 22));
+        int id = colonies.createColonyForTest(level, center, player, "Mercatus");
+        helper.assertTrue(id >= 0, "colony not created");
+        var monuments = MonumentState.get(level);
+        var state = IndustryState.get(level);
+        var coin = io.github.iixtapout.rebuildrome.core.RRRegistries.DENARIUS.get();
+        monuments.forgetColony(id);
+        EmpireState.get(level).forgetColony(id);
+        state.forget(id);
+        player.getInventory().clearContent();
+        try {
+            helper.assertTrue(colonies.addBuildingForTest(level, center.offset(8, 0, 0), "warehouse", 1, player), "no warehouse");
+            var groups = io.github.iixtapout.rebuildrome.trade.market.MarketGroup.Registry.INSTANCE.all();
+            helper.assertTrue(groups.size() == 5, "counters: " + groups.size());
+            for (var g : groups) {
+                helper.assertTrue(g.lots().size() <= 18, g.id() + " does not fit into the menu");
+                for (var l : g.lots()) helper.assertTrue(BuiltInRegistries.ITEM.containsKey(ResourceLocation.parse(l.item())), g.id() + " sells unknown " + l.item());
+            }
+            player.getInventory().add(new net.minecraft.world.item.ItemStack(coin, 5));
+            colonies.putInStorage(level, id, new net.minecraft.world.item.ItemStack(coin, 30));
+            var stone = groups.getFirst();
+            int bricks = 0;
+            while (!stone.lots().get(bricks).item().equals("minecraft:stone_bricks")) bricks++;
+            helper.assertTrue(io.github.iixtapout.rebuildrome.trade.market.CityMarket.buy(player, id, stone.id(), bricks, 8, false) == 0, "bought without a market");
+            BlockPos site = center.offset(0, 0, 12);
+            monuments.addBuilt(id, new MonumentState.Site("civic/mercatus", site));
+            int n = io.github.iixtapout.rebuildrome.trade.market.CityMarket.buy(player, id, stone.id(), bricks, 8, false);
+            helper.assertTrue(n == 512 && state.of(id).goods.get("minecraft:stone_bricks") == 512, "bought " + n + ", store " + state.of(id).goods);
+            helper.assertTrue(player.getInventory().countItem(coin) == 0 && colonies.countInStorage(level, id, coin) == 27, "paid: pocket " + player.getInventory().countItem(coin)
+                    + ", warehouse " + colonies.countInStorage(level, id, coin));
+            n = io.github.iixtapout.rebuildrome.trade.market.CityMarket.buy(player, id, stone.id(), bricks, 2, true);
+            helper.assertTrue(n == 128 && player.getInventory().countItem(Items.STONE_BRICKS) == 128, "into the pocket: " + n);
+            var metal = groups.stream().filter(g -> g.id().equals("metal")).findFirst().orElseThrow();
+            for (int i = 0; i < metal.lots().size(); i++) if (metal.lots().get(i).tier() > 0)
+                helper.assertTrue(io.github.iixtapout.rebuildrome.trade.market.CityMarket.buy(player, id, "metal", i, 1, true) == 0, "sold too early: " + metal.lots().get(i));
+            // the merchant comes to his lectern and stays the only one
+            level.setBlock(site.offset(2, 0, 0), net.minecraft.world.level.block.Blocks.LECTERN.defaultBlockState(), 3);
+            var m = io.github.iixtapout.rebuildrome.trade.market.CityMarket.merchant(level, id, site);
+            helper.assertTrue(m.isPresent() && m.get().distanceToSqr(site.getCenter().add(2, 0, 0)) < 4, "no merchant at the lectern");
+            helper.assertTrue(io.github.iixtapout.rebuildrome.trade.market.CityMarket.merchant(level, id, site).orElseThrow() == m.get(), "a second merchant");
+            m.get().discard();
+            helper.succeed();
+        } finally {
+            player.getInventory().clearContent();
+            monuments.forgetColony(id);
+            EmpireState.get(level).forgetColony(id);
+            state.forget(id);
+            colonies.deleteColonyForTest(level, id);
+        }
+    }
 }

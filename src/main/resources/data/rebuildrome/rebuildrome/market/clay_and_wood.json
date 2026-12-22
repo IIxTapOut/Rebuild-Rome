@@ -1,0 +1,25 @@
+{
+  "order": 1,
+  "icon": "minecraft:bricks",
+  "pocket": false,
+  "lots": [
+    {"item": "minecraft:bricks", "count": 64, "price": 2 },
+    {"item": "minecraft:terracotta", "count": 64, "price": 2 },
+    {"item": "minecraft:red_terracotta", "count": 64, "price": 2 },
+    {"item": "minecraft:yellow_terracotta", "count": 64, "price": 2 },
+    {"item": "minecraft:sand", "count": 64, "price": 1 },
+    {"item": "minecraft:gravel", "count": 64, "price": 1 },
+    {"item": "minecraft:smooth_sandstone", "count": 64, "price": 1 },
+    {"item": "minecraft:cut_sandstone", "count": 64, "price": 1 },
+    {"item": "minecraft:sandstone_stairs", "count": 64, "price": 2 },
+    {"item": "minecraft:white_concrete", "count": 64, "price": 2 },
+    {"item": "minecraft:glass", "count": 64, "price": 2 },
+    {"item": "minecraft:glass_pane", "count": 64, "price": 1 },
+    {"item": "minecraft:oak_log", "count": 64, "price": 4 },
+    {"item": "minecraft:spruce_log", "count": 64, "price": 4 },
+    {"item": "minecraft:spruce_planks", "count": 64, "price": 1 },
+    {"item": "minecraft:spruce_trapdoor", "count": 32, "price": 2 },
+    {"item": "minecraft:lantern", "count": 16, "price": 6 },
+    {"item": "minecraft:waxed_oxidized_cut_copper", "count": 64, "price": 8 }
+  ]
+}

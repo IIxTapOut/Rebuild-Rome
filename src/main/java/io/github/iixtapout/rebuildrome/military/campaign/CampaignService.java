@@ -276,7 +276,7 @@ public final class CampaignService {
         double[] p = c.position();
         for (ServerPlayer pl : level.players()) {
             if (Math.hypot(pl.getX() - p[0], pl.getZ() - p[1]) > 200) continue;
-            int spoils = c.byPlayer ? io.github.iixtapout.rebuildrome.core.Pace.reward(c.full * 2) : 0;
+            int spoils = c.byPlayer ? io.github.iixtapout.rebuildrome.core.Pace.reward(c.full * io.github.iixtapout.rebuildrome.diplomacy.WarSpoils.PER_ATTACKER) : 0;
             pl.sendSystemMessage(Component.translatable(spoils > 0 ? "rebuildrome.campaign.beaten_reward" : "rebuildrome.campaign.beaten", from.name(), spoils)
                     .withStyle(ChatFormatting.GOLD));
             if (spoils == 0) continue;

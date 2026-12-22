@@ -70,6 +70,7 @@ Noch nicht geprüft: ein Baumeister, der so einen Auftrag in einer laufenden Kol
 | Villa rustica | `civil/villa_rustica` | 2 | Rationen −%15, Ansehen +3 |
 | Übungsplatz | `military/campus` | 1 | Soldaten üben (`uebungsplatz.md`), Ansehen +4 |
 | Rohstoffgebäude | `industry/*` (6) | 3 je Art | täglich Baumaterial (`rohstoffe.md`, dort zählen alle), Ansehen +1 |
+| Marktplatz | `civic/mercatus` | 1 | Baustoffe für Denare (`markt.md`), Ansehen +4 |
 | Staatsspeicher | `industry/horreum` | 2 | 16.384 Plätze je Sorte, Ansehen +3 |
 
 Wirkung: Legion = Armeelimit der Rekrutierungstafel; Werbegeld = Denare beim Anwerben; Händlerpreise = Preise der

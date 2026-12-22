@@ -1,0 +1,25 @@
+{
+  "order": 0,
+  "icon": "rebuildrome:marble",
+  "pocket": false,
+  "lots": [
+    {"item": "minecraft:cobblestone", "count": 128, "price": 1 },
+    {"item": "minecraft:stone", "count": 64, "price": 1 },
+    {"item": "minecraft:stone_bricks", "count": 64, "price": 1 },
+    {"item": "minecraft:smooth_stone", "count": 64, "price": 1 },
+    {"item": "minecraft:stone_brick_stairs", "count": 64, "price": 2 },
+    {"item": "supplementaries:stone_tile", "count": 64, "price": 1 },
+    {"item": "minecraft:polished_andesite", "count": 64, "price": 1 },
+    {"item": "minecraft:polished_diorite", "count": 64, "price": 1 },
+    {"item": "minecraft:polished_granite", "count": 64, "price": 1 },
+    {"item": "rebuildrome:marble", "count": 64, "price": 3 },
+    {"item": "rebuildrome:marble_bricks", "count": 64, "price": 3 },
+    {"item": "rebuildrome:smooth_marble", "count": 64, "price": 3 },
+    {"item": "rebuildrome:marble_stairs", "count": 64, "price": 4 },
+    {"item": "rebuildrome:smooth_marble_stairs", "count": 64, "price": 4 },
+    {"item": "rebuildrome:smooth_marble_slab", "count": 64, "price": 2 },
+    {"item": "rebuildrome:marble_pillar", "count": 64, "price": 3 },
+    {"item": "rebuildrome:chiseled_marble", "count": 64, "price": 4 },
+    {"item": "rebuildrome:gilded_stone", "count": 8, "price": 18 }
+  ]
+}

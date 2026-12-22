@@ -248,7 +248,11 @@ public final class RecruitmentScreen extends Screen {
             initRealms(board);
             return;
         }
-        if (tab == 3) return;
+        if (tab == 3) {
+            if (data.getBoolean("market")) addRenderableWidget(Button.builder(Component.translatable("rebuildrome.market.button"),
+                    b -> PacketDistributor.sendToServer(new io.github.iixtapout.rebuildrome.trade.market.MarketNetwork.Order(data.getInt("colony"), "open"))).bounds(left + W - 92, top + HEADER - 1, 86, 14).build());
+            return;
+        }
         if (tab == 1) {
             String[] cmds = {"rally", "follow", "hold"};
             int bw = (W - 24) / 3;

@@ -2,6 +2,13 @@
 
 Neueste Einträge oben. Format: `## JJJJ-MM-TT – Kurztitel` + Stichpunkte.
 
+## 2026-12-23 – Marktplatz, Krieg macht reich
+- **Marktplatz:** Am eigenen Markt gibt es Baustoffe, Metall, Vorräte und Luxus für Denare (64 Steinziegel für 1). Lieferung in den Staatsspeicher
+  oder in die Tasche. `docs/systeme/markt.md`.
+- **Kriegsbeute:** Eroberte Städte bringen 260 bis 2.100 Denare und ihre Waren, gefallene Soldaten lassen ihren Sold fallen, abgewehrte Heere
+  8 Denare je Mann, Provinzen 10 × Stufe Tribut am Tag.
+- Eisenhütte liefert weniger Metall, Marmor und Stämme sind bei fremden Händlern billiger. Alle Zahlen: `docs/systeme/balance.md`.
+
 ## 2026-12-22 – Übungsplatz, Rohstoffgebäude, Staatsspeicher
 - **Übungsplatz:** Soldaten üben tagsüber Schild, Wurf, Marsch oder Klinge und werden darin nach etwa 15 Minuten besser. `docs/systeme/uebungsplatz.md`.
 - **Sechs Rohstoffgebäude** (Steinbruch, Marmorbruch, Ziegelei, Forsthof, Sand- und Kalkgrube, Eisenhütte) liefern jeden Tag fertiges Baumaterial.

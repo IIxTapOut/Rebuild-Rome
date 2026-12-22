@@ -402,6 +402,12 @@ public final class SkillService {
         if (glory > 0) Deeds.count(lead, "led");
     }
 
+    /** The player whose victory this is: he struck himself or led the men who did; null if nobody. */
+    public static ServerPlayer victor(LivingEntity dead, net.minecraft.world.damagesource.DamageSource source) {
+        if (source.getEntity() instanceof ServerPlayer p) return p;
+        return dead.getKillCredit() instanceof ServerPlayer credit ? credit : source.getEntity() == null ? null : leader(source.getEntity(), SHARE);
+    }
+
     /** "Spiritus ultimus": once in a while a deadly blow leaves him standing. */
     private static boolean saved(ServerPlayer p, LivingDeathEvent event) {
         double pause = value(p, "last_stand");

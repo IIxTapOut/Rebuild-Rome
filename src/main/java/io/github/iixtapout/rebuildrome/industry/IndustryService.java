@@ -90,6 +90,21 @@ public final class IndustryService {
         return moved;
     }
 
+    /** How much more of a good finds room. */
+    public static int room(ServerLevel level, int colony, String id) {
+        return (int) Math.max(0, capacity(level, colony) - Math.ceil(IndustryState.get(level).of(colony).goods.getOrDefault(id, 0.0)));
+    }
+
+    /** Puts goods into the storehouse (bought or won); returns how many found room. */
+    public static int store(ServerLevel level, int colony, String id, int count) {
+        int n = item(id) == Items.AIR ? 0 : Math.min(count, room(level, colony, id));
+        if (n > 0) {
+            IndustryState.get(level).of(colony).goods.merge(id, (double) n, Double::sum);
+            IndustryState.get(level).setDirty();
+        }
+        return n;
+    }
+
     /** The player takes goods out of the storehouse himself. */
     public static int take(ServerPlayer p, int colony, String id, int count) {
         ServerLevel level = p.serverLevel();
@@ -140,6 +155,8 @@ public final class IndustryService {
         out.put("works", list);
         out.putInt("capacity", capacity(level, c.id()));
         out.putInt("storehouses", count(level, c.id(), STOREHOUSE));
+        out.putInt("colony", c.id());
+        out.putBoolean("market", io.github.iixtapout.rebuildrome.trade.market.CityMarket.site(level, c.id()).isPresent());
         out.putInt("keep", IndustryRules.keep(c.stats().level("warehouse")));
         return out;
     }

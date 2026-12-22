@@ -375,3 +375,79 @@ PIECES = {
     "industry/ferraria": ferraria,
     "industry/horreum": horreum,
 }
+
+
+# ---------------------------------------------------------------- the market square
+
+def mercatus():
+    """Market square: paved court with a fountain, six stalls under striped canvas and the merchant's tiled booth in the north.
+    The merchant stands behind the lectern on the counter (see trade/market/CityMarket)."""
+    W, D = 27, 25
+    m = Model(W, 13, D)
+    m.fill(0, 0, 0, W - 1, 0, D - 1, GRASS)
+    for x in range(1, W - 1):
+        for z in range(1, D - 1):
+            edge = x in (1, W - 2) or z in (1, D - 2)
+            band = x in (8, 18) or z in (8, 16)
+            m.set(x, 0, z, MC + "stone_bricks" if edge else MC + "polished_andesite" if band else pick(x, 0, z, (MC + "smooth_sandstone", MC + "smooth_sandstone", MC + "cut_sandstone")))
+    cx = W // 2
+    # merchant's booth: open front between columns, painted back wall, tiled roof with a pediment-like gable
+    x0, x1, z0, z1 = 8, 18, 2, 6
+    m.fill(x0, 0, z0, x1, 0, z1, MC + "polished_andesite")
+    for y in range(1, 6):
+        mat = MC + "stone_bricks" if y == 1 else MC + "red_terracotta" if y == 2 else MC + "smooth_sandstone" if y == 5 else MC + "white_concrete"
+        for x in range(x0, x1 + 1): m.set(x, y, z0, mat)
+        for z in range(z0, z1): m.set(x0, y, z, mat); m.set(x1, y, z, mat)
+    for x in (x0, x0 + 3, x1 - 3, x1): d.column(m, x, z1, 1, 4)
+    for x in range(x0, x1 + 1): m.set(x, 5, z1, MC + "smooth_quartz")
+    for x in (x0 + 1, x1 - 1): m.set(x, 5, z1, "rebuildrome:gilded_stone")
+    o.gable(m, x0, z0, x1, z1, 6, axis="x", overhang=1, fill=MC + "white_concrete")
+    for x in range(x0 + 1, x1):                                                         # counter, shelves
+        if x != x0 + 1: m.set(x, 1, 5, slab("spruce", "top"))
+        m.set(x, 1, 3, MC + "chiseled_bookshelf[facing=south,slot_0_occupied=true,slot_1_occupied=true,slot_2_occupied=false,slot_3_occupied=true,slot_4_occupied=true,slot_5_occupied=true]" if x % 3 == 0 else BARREL)
+        if x % 2: m.set(x, 2, 3, SU + "jar" if x % 4 == 1 else MC + "decorated_pot[cracked=false,facing=south,waterlogged=false]")
+    m.set(cx, 1, 5, MC + "lectern[facing=north,has_book=false,powered=false]")
+    m.set(cx - 2, 2, 5, SU + "jar"); m.set(cx + 3, 2, 5, MC + "decorated_pot[cracked=false,facing=south,waterlogged=false]")
+    for x in (x0 + 2, x1 - 2): m.set(x, 5, 4, BEAM.format("x")); m.set(x, 4, 4, d.lantern(True))
+    for x in range(x0 + 1, x1): m.set(x, 5, 4, BEAM.format("x"))
+    # stalls: three on each side, open to the court
+    goods = [(BARREL, SU + "sack[open=false]"), (MC + "melon", MC + "pumpkin"), (SU + "jar", MC + "decorated_pot[cracked=false,facing=north,waterlogged=false]"),
+             (MC + "hay_block[axis=y]", SU + "sack[open=false]"), (MC + "bricks", MC + "terracotta"), (MC + "spruce_log[axis=z]", MC + "oak_log[axis=z]")]
+    wool = ["red", "yellow", "green", "blue", "orange", "red"]
+    for k in range(6):
+        west = k < 3
+        sz = 9 + (k % 3) * 5
+        xs = [3, 4, 5] if west else [W - 4, W - 5, W - 6]                               # back … front
+        g1, g2 = goods[k]
+        for z in range(sz, sz + 4):
+            m.set(xs[0], 1, z, g1 if (z - sz) % 2 else g2)
+            if z in (sz + 1, sz + 2): m.set(xs[0], 2, z, g2)
+            for i, x in enumerate(xs): m.set(x, 4, z, f"{MC}{wool[k] if (z - sz) % 2 == 0 else 'white'}_wool")
+            front = xs[2] + (1 if west else -1)
+            m.set(front, 4, z, f"{SU}awning_{wool[k] if (z - sz) % 2 == 0 else 'white'}[bottom=true,facing={'east' if west else 'west'},slanted=true]")
+            if z != sz + 3: m.set(xs[2], 1, z, slab("spruce", "top"))
+        m.set(xs[2], 2, sz + 1, g1 if "log" not in g1 and "bricks" not in g1 else SU + "jar")
+        for z in (sz, sz + 3):
+            for x in (xs[0], xs[2]):
+                for y in range(1, 4):
+                    if x == xs[2] and y == 1 and z == sz: continue
+                    m.set(x, y, z, FENCE)
+        m.set(xs[1], 3, sz + 1, d.lantern(True))
+    # fountain in the middle of the court
+    fx, fz, r = cx, 14, 2
+    for x in range(fx - r, fx + r + 1):
+        for z in range(fz - r, fz + r + 1):
+            q = math.hypot(x - fx, z - fz)
+            if q <= r + 0.3: m.set(x, 0, z, MC + "smooth_quartz"); m.set(x, 1, z, slab("smooth_quartz") if q > r - 0.7 else MC + "water[level=0]")
+    m.set(fx, 1, fz, MC + "smooth_quartz"); m.set(fx, 2, fz, MC + "chiseled_quartz_block"); m.set(fx, 3, fz, SU + "statue[facing=south,powered=false,waterlogged=false]")
+    # lamps, planters and a cart at the entrance
+    for x in (9, 17):
+        for z in (11, 17): m.set(x, 1, z, MC + "stone_brick_wall[east=none,north=none,south=none,up=true,waterlogged=false,west=none]"); m.set(x, 2, z, d.lantern(False))
+    for x in (2, W - 3): m.set(x, 1, 2, MC + "potted_red_tulip"); m.set(x, 1, 4, SU + "urn")
+    for x in (3, 4): m.set(x, 1, 3, BARREL)
+    m.set(3, 2, 3, BARREL); m.set(W - 5, 1, 3, MC + "hay_block[axis=x]"); m.set(W - 4, 1, 3, MC + "hay_block[axis=x]"); m.set(W - 4, 2, 3, MC + "hay_block[axis=x]")
+    cart(m, 8, 21, SU + "sack[open=false]")
+    return m, (cx, 1, D - 3)
+
+
+PIECES["civic/mercatus"] = mercatus

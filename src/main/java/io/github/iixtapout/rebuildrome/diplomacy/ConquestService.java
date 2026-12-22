@@ -25,7 +25,7 @@ public final class ConquestService {
     private static final int INTERVAL = 100;
     static final int AGORA_RADIUS = 14;
     /** Denarii per in-game day and settlement tier. */
-    public static final int TRIBUTE_PER_TIER = 3;
+    public static final int TRIBUTE_PER_TIER = 10;
 
     private ConquestService() {}
 
@@ -70,6 +70,7 @@ public final class ConquestService {
         by.connection.send(new ClientboundSetTitleTextPacket(Component.translatable("rebuildrome.conquest.title").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD)));
         by.connection.send(new ClientboundSetSubtitleTextPacket(Component.translatable("rebuildrome.conquest.subtitle", s.name())));
         by.sendSystemMessage(Component.translatable("rebuildrome.conquest.chat", s.name(), TRIBUTE_PER_TIER * s.tier()).withStyle(ChatFormatting.GOLD));
+        SpoilsService.plunder(level, s, by);
         level.playSound(null, by.blockPosition(), SoundEvents.RAID_HORN.value(), SoundSource.PLAYERS, 1f, 1.2f);
         SettlementGrowthService.reinforce(level, s); // the new garrison serves the player
     }

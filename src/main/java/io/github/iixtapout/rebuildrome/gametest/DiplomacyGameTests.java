@@ -124,7 +124,11 @@ public final class DiplomacyGameTests {
         p.setPos(center.getX() + 0.5, center.getY(), center.getZ() + 0.5);
         helper.assertTrue(ConquestService.check(level, List.of(p)) == 0, "conquered without war");
         DiplomacyService.set(level, pf, s.factionId(), Relation.NEUTRAL.withFlags(true, false, false));
+        p.getInventory().clearContent();
         int n = ConquestService.check(level, List.of(p));
+        helper.assertTrue(p.getInventory().countItem(RRRegistries.DENARIUS.get()) == io.github.iixtapout.rebuildrome.diplomacy.WarSpoils.treasury(2),
+                "treasury: " + p.getInventory().countItem(RRRegistries.DENARIUS.get()));
+        p.getInventory().clearContent();
         helper.assertTrue(n == 1, "not conquered although at war, no garrison and on the agora (player at " + p.blockPosition()
                 + ", centre " + center + ", war " + DiplomacyState.get(level).relation(pf, s.factionId()).war() + ")");
         helper.assertTrue(pf.equals(s.factionId()), "settlement did not join the player faction");
@@ -132,7 +136,8 @@ public final class DiplomacyGameTests {
         ConquestService.payTribute(level, java.util.Set.of(pf));
         helper.assertTrue(DiplomacyState.get(level).tribute(pf) == ConquestService.TRIBUTE_PER_TIER * 2, "tribute " + DiplomacyState.get(level).tribute(pf));
         int got = DiplomacyService.collectTribute(p);
-        helper.assertTrue(got == 6 && p.getInventory().countItem(RRRegistries.DENARIUS.get()) == 6, "tribute not handed out");
+        helper.assertTrue(got == 20 && p.getInventory().countItem(RRRegistries.DENARIUS.get()) == 20, "tribute not handed out");
+        p.getInventory().clearContent();
         SettlementManager.get(level).all().removeIf(x -> x == s);
         helper.succeed();
     }

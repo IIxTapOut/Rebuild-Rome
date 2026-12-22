@@ -1,0 +1,17 @@
+{
+  "order": 2,
+  "icon": "minecraft:iron_ingot",
+  "pocket": false,
+  "lots": [
+    {"item": "minecraft:iron_ingot", "count": 8, "price": 20 },
+    {"item": "minecraft:copper_ingot", "count": 16, "price": 8 },
+    {"item": "minecraft:gold_ingot", "count": 2, "price": 32 },
+    {"item": "minecraft:coal", "count": 32, "price": 5 },
+    {"item": "minecraft:lapis_lazuli", "count": 8, "price": 5 },
+    {"item": "minecraft:redstone", "count": 16, "price": 5 },
+    {"item": "minecraft:quartz", "count": 32, "price": 6 },
+    {"item": "minecraft:obsidian", "count": 4, "price": 10, "tier": 1 },
+    {"item": "minecraft:diamond", "count": 1, "price": 24, "tier": 2 },
+    {"item": "minecraft:netherite_scrap", "count": 1, "price": 150, "tier": 4 }
+  ]
+}

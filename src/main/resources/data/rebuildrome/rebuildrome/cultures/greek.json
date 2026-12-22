@@ -225,7 +225,7 @@
     "Kroton"
   ],
   "market_sell": [
-    { "item": "rebuildrome:marble", "count": 16, "price": 4 },
+    { "item": "rebuildrome:marble", "count": 64, "price": 3 },
     {
       "item": "minecraft:honey_bottle",
       "count": 2,
@@ -280,7 +280,7 @@
     },
     {
       "item": "minecraft:oak_log",
-      "count": 8,
+      "count": 32,
       "price": 2
     },
     {

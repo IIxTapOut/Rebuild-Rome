@@ -36,8 +36,11 @@ nur gerechnet, nicht in echt ausgefochten; Handel und Karawanen (+0,3 Wohlstand 
 | Markt | je Angebot 2 + 2 × Stufe Geschäfte am Tag (4 … 12). Alles verkauft, was Griechen kaufen: 64 (Stufe 1) … 192 (Stufe 5) |
 | Lieferauftrag | etwa 12–48, Räuberlager 30–50, Geleit 15 |
 | Karawane zur Kolonie | 4 + 2 × Stufe, dazu 10 fürs Geleiten |
-| Tribut | 3 × Stufe je Provinz und Tag |
-| Überfall abgewehrt / Heer geschlagen | 2 je Angreifer |
+| Tribut | 10 × Stufe je Provinz und Tag (bis 22.12.: 3) |
+| Überfall abgewehrt / Heer geschlagen | 8 je Angreifer (bis 22.12.: 2) |
+| Eroberung | Stadtkasse 260 / 540 / 940 / 1.460 / 2.100 (Stufe 1–5), dazu Waren des Volkes in den Staatsspeicher |
+| Gefallener Soldat | 1–7, Elite bis 13 |
+| Münzschmiede | 32 (Vicus) … 112 (Caput Imperii) am Tag, eine Eisenhütte liefert dafür genau genug Gold |
 | Prägen | 1 Eisenbarren + 1 Goldnugget → **2** (vorher 4) |
 
 Prägen bringt jetzt weniger als Eisen zu verkaufen (2,5–3 je Barren) und ist damit der Notnagel, nicht die Geldquelle. Vorher
@@ -56,6 +59,38 @@ begrenzt es.
 
 Schätzung, nicht gemessen: Wer nebenbei ein Viertel des Marktes bedient und jeden zweiten Tag einen Auftrag erledigt, nimmt
 anfangs rund 30 und später 100–150 Denare am Tag ein. Eine verlorene Legion kostet damit zwei bis sieben Tage Einnahmen.
+
+## Wirtschaft: Betriebe, Markt und Krieg
+Finn (23.12. 00:03): Krieg soll reich machen, wie Cäsar in Gallien. Rechnung mit `tools/economy.py` und `CityMarketRulesTest`, noch nicht im Spiel erprobt.
+
+| Eroberte Stadt | Kasse | volle Legion der eigenen Stufe | Kasse ÷ Legion |
+|---|---|---|---|
+| Stufe 1 | 260 | 48 | 5,4 |
+| Stufe 2 | 540 | 156 | 3,5 |
+| Stufe 3 | 940 | 342 | 2,7 |
+| Stufe 4 | 1.460 | 513 | 2,8 |
+| Stufe 5 | 2.100 | 915 | 2,3 |
+
+| Material am Marktplatz | Denare |
+|---|---|
+| Pantheon | 330 |
+| Triumphbogen | 300 |
+| Circus | 270 |
+| Forum, Markthalle | je 230 |
+| Amphitheater | 230 |
+| Thermen | 190 |
+| Basilika | 150 |
+| Theater | 150 |
+| Tempel | 120 |
+| Domus Stufe 1 | 45 |
+
+- Eine Stadt der Stufe 3 bezahlt damit Forum, Basilika, Tempel, Thermen und Theater auf einmal.
+- **Betriebe** liefern Ware, keine Denare. Der Tageswert zu Marktpreisen in einem Vicus: Steinbruch 26, Ziegelei 30, Sandgrube 32, Forsthof 44,
+  Marmorbruch 51, Eisenhütte 263 (Eisen und Gold), zusammen 446. Zu Geld wird davon nur, was Münze und fremde Händler am Tag abnehmen.
+- **Friedliche Einnahmen** (geschätzt): 60–100 Denare am Tag im Vicus, rund 380 in der Hauptstadt mit Münze, Handel und Provinzen. Eine Eroberung
+  bringt drei bis sechs solcher Tage auf einmal, danach zahlt die Provinz jeden Tag.
+- Ware vom eigenen Markt zu fremden Händlern zu tragen bringt am Tag weniger als die Hälfte einer Eroberung (Test).
+- Teures für reiche Feldherren: Diamanten 24, Netheritplatten 150, Totem 220, goldener Zauberapfel 260.
 
 ## Tempo
 Finn (22.12. 20:27–20:31): nichts soll ein Grind sein; 30 Punkte nach 2,5–3 Stunden, 60 nach etwa 5, der höchste Titel nach etwa 10; ein Leibwächter

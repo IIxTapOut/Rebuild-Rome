@@ -12,9 +12,9 @@ Menge je Tag in einem Vicus; je Stadtstufe +30 % (Caput Imperii ×2,5). Daten: `
 | Steinbruch | `lapicidina` | 512 Bruchstein, 768 Steinziegel, 256 glatter Stein, 192 polierter Andesit, 192 Steinfliesen |
 | Marmorbruch | `marmor` | 256 Marmor, 384 Marmorquader, 384 glatter Marmor, 64 Marmorsäulen |
 | Ziegelei | `figlina` | 512 Ziegelblöcke, 256 Terrakotta, 192 rote Terrakotta, 128 Tonklumpen |
-| Forsthof | `silva` | 256 Eichen- und 256 Fichtenstämme, 768 Fichtenbretter, 64 Holzkohle |
+| Forsthof | `silva` | 256 Eichen- und 256 Fichtenstämme, 768 Fichtenbretter, 96 Holzkohle |
 | Sandgrube (mit Kalkofen) | `arenaria` | 256 Sand, 512 glatter Sandstein, 256 geschnittener Sandstein, 384 weißer Beton, 128 Glas |
-| Eisenhütte | `ferraria` | 96 Eisen, 96 Kupfer, 128 Kohle, 24 Gold |
+| Eisenhütte | `ferraria` | 48 Eisen, 64 Kupfer, 96 Kohle, 6 Gold (genug für eine Münzschmiede) |
 
 Ein Tag sind 20 Minuten. Eine verschlafene Nacht zählt mit, mehr als ein Tag auf einmal nicht. Arbeiter braucht kein Betrieb. Regler: „Ertrag der
 Rohstoffgebäude“ im Einstellungsmenü.
@@ -23,6 +23,7 @@ Rohstoffgebäude“ im Einstellungsmenü.
 - Eigener Platz je Sorte: 16.384 Stück je Speicher, ein zweiter verdoppelt. Ohne Speicher bleiben 2.048 je Sorte an den Betrieben liegen.
 - Alle 10 Sekunden wird das MineColonies-Lagerhaus aufgefüllt, je Sorte bis 256 / 384 / 640 / 1.024 / 1.536 (Lagerhaus Stufe 1–5). So bekommen die
   Baumeister ihr Material über die Kuriere wie sonst, und kleine Lagerhäuser verstopfen nicht.
+- Gekaufte Ware vom Marktplatz (`markt.md`) und Kriegsbeute kommen auch hierher.
 - Rekrutierungstafel → „Rohstoffe“: Bestand und Tagesmenge, Klick nimmt 64 heraus, Umschalt-Klick 320.
 - Das MineColonies-Lagerhaus allein fasst je nach Stil rund 20.000–40.000 Teile auf Stufe 1 und rund 220.000 auf Stufe 5 (gezählt an den Regalen in den
   mitgelieferten Bauplänen).

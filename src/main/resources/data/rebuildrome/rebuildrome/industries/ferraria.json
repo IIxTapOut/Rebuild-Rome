@@ -3,9 +3,9 @@
   "blueprint": "industry/ferraria",
   "icon": "minecraft:iron_ingot",
   "products": {
-    "minecraft:iron_ingot": 96,
-    "minecraft:copper_ingot": 96,
-    "minecraft:coal": 128,
-    "minecraft:gold_ingot": 24
+    "minecraft:iron_ingot": 48,
+    "minecraft:copper_ingot": 64,
+    "minecraft:coal": 96,
+    "minecraft:gold_ingot": 6
   }
 }

@@ -33,6 +33,7 @@ public final class RebuildRome {
         modBus.addListener(io.github.iixtapout.rebuildrome.military.tactics.TacticsNetwork::register);
         modBus.addListener(io.github.iixtapout.rebuildrome.skill.SkillNetwork::register);
         modBus.addListener(io.github.iixtapout.rebuildrome.retinue.RetinueNetwork::register);
+        modBus.addListener(io.github.iixtapout.rebuildrome.trade.market.MarketNetwork::register);
 
         modBus.addListener(this::onCommonSetup);
         if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
@@ -88,6 +89,9 @@ public final class RebuildRome {
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.core.RRCommands::register);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.trade.MintService::onServerTick);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.industry.IndustryService::onServerTick);
+        NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.trade.market.CityMarket::onServerTick);
+        NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.trade.market.CityMarket::onInteract);
+        NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.diplomacy.SpoilsService::onDrops);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.settlement.safety.SpawnGuard::onPosition);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.settlement.safety.SpawnGuard::onSpawn);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.settlement.safety.RepairService::onDetonate);
@@ -119,5 +123,6 @@ public final class RebuildRome {
         event.addListener(io.github.iixtapout.rebuildrome.skill.SkillRegistry.INSTANCE);
         event.addListener(io.github.iixtapout.rebuildrome.retinue.RetinueRegistry.INSTANCE);
         event.addListener(io.github.iixtapout.rebuildrome.industry.Industry.Registry.INSTANCE);
+        event.addListener(io.github.iixtapout.rebuildrome.trade.market.MarketGroup.Registry.INSTANCE);
     }
 }
