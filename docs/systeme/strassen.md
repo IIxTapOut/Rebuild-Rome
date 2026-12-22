@@ -14,7 +14,9 @@ Spieler – deshalb ein eigenes Netz.
   (max. 3 je Kolonie, Prüfung jede Minute). Straßenbauer legen 240 Blöcke pro Spieltag, von beiden Enden her;
   Meldung beim Start, Meldung + Chronik bei Fertigstellung. Immer römischer Stil.
 - Stil einer KI-Straße: der höher entwickelte der beiden Enden (Römer > Griechen > Barbaren).
-- Enden: eine Straßenzelle am Rand der Siedlung (nächste zum Ziel) bzw. 26 Blöcke vor dem Kolonie-Zentrum.
+- Enden (seit 22.12.): das **Ende der Hauptstraße vor dem günstigsten Tor** (`MainStreets.exits`), danach 14 Blöcke
+  geradeaus. Bei Kolonien das eigene Stadttor (`walls/porta` aus dem Roma-Paket, nächstes zum Ziel), sonst 26 Blöcke
+  vor dem Kolonie-Zentrum. Vorher endeten Straßen irgendwo am Planrand, ohne Verbindung zur Dorfstraße.
 - Gemieden: andere Siedlungen (+8), Kolonien (r 48), Räuberlager (r 30).
 
 ## Planung (Hintergrund-Thread)
@@ -37,6 +39,8 @@ Brüstung. **Wegweiser-Tafeln** 8 Blöcke nach jedem Ende und alle 500 Blöcke: 
 Plattendach, quer zur Straße; auf jeder Seite große leuchtende Schrift (Text-Display-Entity, Maßstab 1,6) für die
 Reisenden, die darauf zufahren („↑ Thasos / 640 m“). Erst waren es Supplementaries-Wegweiser – Finn fand sie zu klein. **Baumkronen** über der Straße (Blätter, Ranken, Äste bis 24 Blöcke
 hoch, auch Dschungel) werden entfernt; Stämme neben der Straße bleiben.
+„Natürlich“ = Tag `rebuildrome:natural_ground` (enthält auch Nature's Spirit: Kaolin, Kreide, Sandboden, Travertin …)
+plus Wildpflanzen. Vorher ließ die Straße solche Biome einfach aus (36 unpassierbare Stellen auf 470 Blöcken, jetzt 0).
 Es werden nur **natürliche** Blöcke verändert (Gelände, Pflanzen, ganze Bäume, Wasser) – Gebäude, andere Straßen und
 Spielerbauten bleiben unberührt.
 

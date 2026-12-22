@@ -72,3 +72,17 @@ Parzelle (Parzelle wird bei Gründung für die größte Stufe reserviert). Nach 
 
 ## Offene Designfragen
 - Wie viele Siedlungen pro Region? (Config, Start: ~1 pro 1000×1000 Blöcke)
+
+
+## Tore und Hauptstraßen (22.12.2026)
+- **Fehler vorher:** Die Hauptstraßen endeten bei Radius 56, die Ringmauer stand geschlossen bei 58 – Gallier, Daker und
+  Illyrer hatten **kein einziges Tor**. Jetzt laufen alle Hauptstraßen (N/O/S/W) durch ein Tor bis an den Planrand.
+- `plan/MainStreets` (rein, Unit-Test): verlängert die Straßen; kein Tor zum Meer oder an einer Klippe (Steigung > 0,85),
+  aber immer mindestens zwei Tore.
+- `build/GateBuilder`: Holz-Torhaus (Gallier), Stein-Torhaus mit Zinnen und Fallgitter (Daker, Illyrer), Propylon
+  (Griechen), geschnitzte Pfosten (Germanen, Skythen). 5 Blöcke frei, 4 hoch – Reiter und Formationen passen durch.
+- Straßenhöhen: Mittel aus „nur graben“ und „nur aufschütten“ (Dämme max. 4), Ränder 1:1 abgeböscht (`banks`) – keine
+  Schluchten und keine Erdwände mehr.
+- Wachstum gräbt nicht mehr an Ringmauer und Toren (`protectRing`).
+- Tests: jeder Dorf-GameTest läuft alle Hauptstraßen vom Platz bis nach draußen ab (`waysOut`). Im Client:
+  `-Pscene=console` mit `village <kultur> <stufe> <dx> <dz>`, `busy`, `link`, `walk`, `gate <dorf> <n>`, `vcam …`.

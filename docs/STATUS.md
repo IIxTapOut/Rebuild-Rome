@@ -1,6 +1,6 @@
 # Entwicklungsstand
 
-**Letzte Aktualisierung:** 2026-12-21 · **Meilenstein:** M10 Schritte 1–14 ✅, Schritt 15 (Features) läuft · **Mod-Version:** 0.6.0+ · 43 GameTests, 71 Unit-Tests
+**Letzte Aktualisierung:** 2026-12-22 · **Meilenstein:** M10 Schritte 1–14 ✅, Schritt 15 (Features) läuft · **Mod-Version:** 0.6.0+ · 48 GameTests, 87 Unit-Tests
 
 ## Kurzfassung
 Alle drei riskanten Integrationspunkte sind **im echten Spiel (kopfloser Testserver) bewiesen**:
@@ -67,7 +67,9 @@ KI-gegen-KI-Kriege als Hintergrundsimulation (ADR-0005).
 | Loot (antike Ausrüstung in Truhen) | `tools/gen_loot.py`, `loot_table/gear_*`, GLMs | ✅ 30 Vanilla-Truhen + Räuberlager | GameTest `ancient_gear_in_loot` |
 | Konter-System (mild, 0,85–1,25) + Schildwall | `military/combat/CounterRules` | ✅ | Unit `CounterRulesTest`; GameTest `pikes_hurt_riders_more` |
 | Elite-Fähigkeiten (Pilum/Speerwurf, Raserei, Sammeln, Adler) | `military/combat/UnitAbilities`, `PilumEntity` | ✅ | GameTest `praetorians_throw_pila_then_close_in`; Autotest `-Pscene=battle` |
-| Militär/Loadouts | `military/` | 🟡 Loadouts je Kultur, Garnison, Anwerbung, Reiter sitzen sofort auf (Kriegspferde 36 HP); offen: Taktiken (Testudo/Phalanx), neue Völker | – |
+| Taktiken (Schildwall, Testudo, Phalanx) | `military/tactics/`, `client/tactics/` | ✅ Spielerbefehle (H), Tafel, HUD, KI | Unit `FormationLayoutTest`, `TacticRulesTest`; GameTests `testudo_…`, `shieldwall_…`, `ai_greeks_…`, `player_orders_…`; Client `-Pscene=console` |
+| Tore + durchgehende Hauptstraßen | `settlement/plan/MainStreets`, `settlement/build/GateBuilder` | ✅ | Unit `MainStreetsTest`; alle Dorf-GameTests (`waysOut`); Client `walk` |
+| Militär/Loadouts | `military/` | 🟡 Loadouts je Kultur, Garnison, Anwerbung, Reiter sitzen sofort auf (Kriegspferde 36 HP); offen: Reiter-KI | – |
 | Loot/Gegner | `loot/` | ⬜ | M7 |
 
 
@@ -81,7 +83,8 @@ Legende: ✅ fertig · 🟡 begonnen · ⬜ offen · 🔴 kaputt
 - Stadtrand wirkt noch locker; ggf. Felder/Weiden als Füller am Rand.
 - Siedlungen entstehen zur Laufzeit, sobald man ~150 Blöcke herankommt → Bau kann man in der Ferne „wachsen“ sehen.
   Später: Kern schon bei der Chunk-Generierung (eigene Struktur).
-- Garnison: Ortseingänge haben noch kein sichtbares Tor/Wegzeichen (Idee: kleine Torpfosten mit Laternen/Bannern).
+- Rom ist im direkten Vergleich deutlich stärker als alle anderen (12 gegen 12 meist ohne große Verluste) → Gesamt-Balance.
+- Phalanx gegen reine Reiterei ist schwächer als dieselben Männer in lockerer Ordnung (KI löst sie nach Umgehung auf).
 - Kriegsdauer der KI-Kriege wird nicht gespeichert (nach Neustart beginnt die Friedenschance wieder niedrig).
 - KI-Kriege sind reine Zahlen (Plünderung = Wohlstand weg); KI-Eroberungen und Überfälle auf die Spieler-Kolonie sind inzwischen da (siehe oben).
 - Gefallene Garnisonssoldaten werden beim nächsten Wachstum ersetzt (noch kein regelmäßiger Nachschub ohne Wachstum).

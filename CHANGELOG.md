@@ -2,6 +2,20 @@
 
 Neueste Einträge oben. Format: `## JJJJ-MM-TT – Kurztitel` + Stichpunkte.
 
+## 2026-12-22 – Taktiken, bemalte Schilde, Tore und durchgehende Straßen
+- **Taktiken** Schildwall, Testudo, Phalanx (`military/tactics/`, Doku `docs/systeme/taktiken.md`): echte geschlossene
+  Formationen, die marschieren, schwenken, Lücken schließen und sich an Toren verengen. Befehlsmenü (Taste **H**),
+  Knöpfe im Reiter „Legion“, Anzeige am Bildschirmrand, KI-Kommandant für alle Völker. Eigene Haltungen für Schild und
+  Speer (zwei Client-Mixins, ADR-0006). Sarissa trifft jetzt härter (`balance_gear.py`).
+- **Bemalte Schilde** für Römer, Griechen, Gallier, Germanen, Illyrer (`GearSpec`: `item@farbe;muster/farbe|…`).
+- **Tore** (Finn 23:35): Ringmauern von Galliern, Dakern und Illyrern waren rundum geschlossen – jetzt Torhäuser je Volk,
+  Griechen mit Propylon, Germanen/Skythen mit Pfostentor. Hauptstraßen laufen durch bis zur Römerstraße.
+- **Römerstraßen** enden am Tor (bzw. an der eigenen `porta`), erkennen Nature's-Spirit-Gelände als natürlich und sind
+  durchgehend begehbar. Dorfstraßen graben keine Schluchten mehr und bekommen Böschungen.
+- Werkzeuge: ferngesteuerter Test-Client (`-Pscene=console`), Schlachten-Messung (`-PtacticsBalance`);
+  `tools/autotest.sh` läuft auch in einem frischen Klon. Mindestversion NeoForge 21.1.268.
+- Tests: 48 GameTests, 87 Unit-Tests grün.
+
 ## 2026-12-21 – Drei neue Völker: Thraker/Daker, Skythen, Illyrer (Finn: „Dann machen wir alle drei.“)
 - Kulturen `thracian`, `scythian`, `illyrian` (JSON): eigene Biom-Tags (`data/rebuildrome/tags/worldgen/biome/`,
   eigene Tags gelten als spezifischste), Namen, Märkte, Persönlichkeit, Einheiten mit Elite und Fähigkeiten:

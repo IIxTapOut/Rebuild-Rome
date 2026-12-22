@@ -1,8 +1,12 @@
 # Übergabe
 
-**Stand:** 2026-12-21 (23:30) · zuletzt bearbeitet von: Claude (Opus 5.5) · Version 0.6.0+
+**Stand:** 2026-12-22 (nachts) · zuletzt bearbeitet von: Claude (Opus 5.6) · Version 0.6.0+
 
 ## Zuletzt erledigt
+- **22.12. nachts – Taktiken** (Punkt 1 der Liste) fertig, dazu bemalte Schilde. `docs/systeme/taktiken.md`.
+- **22.12. nachts – Straßen/Tore** (Finn 23:35 „ob unsere Wege zu den Dörfern funktionieren und ob in den Stadtmauern
+  auch Tore entstehen“): beides war kaputt und ist repariert, siehe `docs/systeme/siedlungen.md` (Abschnitt Tore) und
+  `strassen.md`.
 - **21.12. nachts – drei neue Völker** (Thraker/Daker, Skythen, Illyrer) mit eigenen Bauplänen (`tools/roma/peoples.py`,
   danach `python3 tools/roma/peoples.py`), Einheiten, Biomen, Ringmauern. Im Client geprüft (Autotest
   `-Pscene=settlement -Pculture=thracian|scythian|illyrian -Ptier=3`).
@@ -10,7 +14,7 @@
 ## Für die nächste Session (Finn 23:07: „Session mit Opus 5.5 mit extra hohem Aufwand“)
 Finn möchte die aufwendigen Dinge in einer eigenen Sitzung mit hohem Aufwand machen. **Reihenfolge von Finn bestätigt
 (21.12. 23:32, Belagerungen ans Ende):**
-1. **Taktiken** Testudo/Schildwall/Phalanx – Formation halten (eng, Ausrichtung), Schilde hoch/vorn, Steuerung im
+1. ✅ **Taktiken** Testudo/Schildwall/Phalanx – Formation halten (eng, Ausrichtung), Schilde hoch/vorn, Steuerung im
    Legion-Menü (ggf. Tasten), KI nutzt sie selbst; Recruits-FormationUtils nur als Basis. In echter Schlacht testen
    (`-Pscene=battle`).
 2. **Gebäude der neuen Völker** (thracia/scythia/illyria, `tools/roma/peoples.py`) auf MineColonies-Niveau: mehr

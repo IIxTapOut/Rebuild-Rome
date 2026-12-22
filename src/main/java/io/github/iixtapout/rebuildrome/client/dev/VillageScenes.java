@@ -123,6 +123,13 @@ final class VillageScenes {
             p0 = p;
             double ref = Double.isNaN(y) ? io.github.iixtapout.rebuildrome.military.Duty.surface(level, (int) Math.floor(p[0]), (int) Math.floor(p[1])).getY() : y;
             double g = FormationService.ground(level, p[0], p[1], ref);
+            if ((Double.isNaN(g) || Math.abs(g - ref) > 1.1) && i > 0) {     // the sampled line may jump a corner: try the cell between
+                double[] q = way.get(i - 1);
+                for (double t = 0.25; t < 1; t += 0.25) {
+                    double m = FormationService.ground(level, q[0] + (p[0] - q[0]) * t, q[1] + (p[1] - q[1]) * t, ref);
+                    if (!Double.isNaN(m) && Math.abs(m - ref) <= 1.1) { ref = m; g = FormationService.ground(level, p[0], p[1], ref); }
+                }
+            }
             if (Double.isNaN(g) || Math.abs(g - ref) > 1.1) {
                 if (bad++ < 12) RebuildRome.LOGGER.warn("[Console] walk: blocked at {} ({},{}) from {} to {}: {}", i, (int) p[0], (int) p[1], ref, g,
                         level.getBlockState(BlockPos.containing(p[0], ref, p[1])));
