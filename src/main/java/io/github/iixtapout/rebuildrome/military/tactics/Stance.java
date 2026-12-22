@@ -18,7 +18,11 @@ public enum Stance {
     SPEAR_HIGH,
     SPEAR_UP,
     /** Standard bearers, officers without a shield: in the block, normal arms. */
-    CARRIED;
+    CARRIED,
+    /** Riders: lance couched for the charge, lance upright, blade raised to strike. */
+    LANCE,
+    LANCE_UP,
+    BLADE_HIGH;
 
     private static final Stance[] ALL = values();
 
@@ -27,6 +31,6 @@ public enum Stance {
     }
 
     public boolean spear() {
-        return this == SPEAR_LOW || this == SPEAR_MID || this == SPEAR_HIGH || this == SPEAR_UP;
+        return this == SPEAR_LOW || this == SPEAR_MID || this == SPEAR_HIGH || this == SPEAR_UP || this == LANCE || this == LANCE_UP;
     }
 }

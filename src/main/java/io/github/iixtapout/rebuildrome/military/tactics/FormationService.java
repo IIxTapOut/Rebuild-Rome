@@ -3,6 +3,7 @@ package io.github.iixtapout.rebuildrome.military.tactics;
 import io.github.iixtapout.rebuildrome.RebuildRome;
 import io.github.iixtapout.rebuildrome.core.RRRegistries;
 import io.github.iixtapout.rebuildrome.integration.Integrations;
+import io.github.iixtapout.rebuildrome.military.ai.GoalSwap;
 import io.github.iixtapout.rebuildrome.military.gear.UnitOutfitter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -17,8 +18,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.ai.goal.FloatGoal;
-import net.minecraft.world.entity.ai.goal.WrappedGoal;
 import net.minecraft.world.item.ShieldItem;
 import net.minecraft.world.level.pathfinder.Node;
 import net.minecraft.world.level.pathfinder.Path;
@@ -32,9 +31,7 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
-import java.util.WeakHashMap;
 
 /** Runs all formations: marches and wheels the blocks, closes gaps, enlists and releases the men. */
 public final class FormationService {
@@ -44,9 +41,6 @@ public final class FormationService {
     public static final String SHIELD_DOWN = "rebuildrome_shield_down";
     private static final ResourceLocation STEP = ResourceLocation.fromNamespaceAndPath(RebuildRome.MOD_ID, "formation_step");
     private static final ResourceLocation STAND = ResourceLocation.fromNamespaceAndPath(RebuildRome.MOD_ID, "formation_stand");
-
-    /** Goals of the men in service, given back on release. Weak: an unloaded soldier comes back with fresh goals. */
-    private static final Map<Mob, List<WrappedGoal>> STASH = new WeakHashMap<>();
 
     // ------------------------------------------------------------------ queries
 
@@ -75,7 +69,7 @@ public final class FormationService {
         return Stance.of(e.getExistingData(RRRegistries.STANCE.get()).orElse(0));
     }
 
-    static void stance(Mob mob, Stance s) {
+    public static void stance(Mob mob, Stance s) {
         if (stanceOf(mob) != s) mob.setData(RRRegistries.STANCE.get(), s.ordinal());
     }
 
@@ -153,26 +147,13 @@ public final class FormationService {
 
     /** Takes over the soldier's behaviour: all goals but swimming make room for {@link FormationGoal}. */
     static void enlist(Mob m) {
-        if (STASH.containsKey(m)) return;
-        List<WrappedGoal> kept = new ArrayList<>();
-        for (WrappedGoal g : List.copyOf(m.goalSelector.getAvailableGoals())) {
-            if (g.getGoal() instanceof FloatGoal) continue;
-            kept.add(g);
-            m.goalSelector.removeGoal(g.getGoal());
-        }
-        STASH.put(m, kept);
-        m.goalSelector.addGoal(0, new FormationGoal(m));
-        m.getNavigation().stop();
+        if (!GoalSwap.take(m, new FormationGoal(m))) return;
         modifier(m, Attributes.STEP_HEIGHT, STEP, 0.5);              // the ranks climb a block without hopping
         modifier(m, Attributes.KNOCKBACK_RESISTANCE, STAND, 0.4);    // the men behind push against the shield
     }
 
     static void release(Mob m) {
-        List<WrappedGoal> kept = STASH.remove(m);
-        if (kept == null) return;
-        for (WrappedGoal g : List.copyOf(m.goalSelector.getAvailableGoals()))
-            if (g.getGoal() instanceof FormationGoal) m.goalSelector.removeGoal(g.getGoal());
-        for (WrappedGoal g : kept) m.goalSelector.addGoal(g.getPriority(), g.getGoal());
+        if (!GoalSwap.giveBack(m, FormationGoal.class)) return;
         for (var a : List.of(Attributes.STEP_HEIGHT, Attributes.KNOCKBACK_RESISTANCE)) {
             var inst = m.getAttribute(a);
             if (inst != null) { inst.removeModifier(STEP); inst.removeModifier(STAND); }

@@ -190,7 +190,7 @@ public final class Garrison {
     public static void mount(Mob rider, net.minecraft.world.entity.animal.horse.Horse horse) {
         if (rider == null || horse == null) return;
         horse.moveTo(rider.getX(), rider.getY(), rider.getZ(), rider.getYRot(), 0);
-        rider.startRiding(horse, true);
+        if (rider.startRiding(horse, true)) io.github.iixtapout.rebuildrome.military.cavalry.RiderService.belong(rider, horse);
     }
 
     /** Armor goes to its slot, everything else to the main hand (second hand item to the off hand in {@link #equip}). */

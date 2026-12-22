@@ -63,6 +63,7 @@ public final class UnitAbilities {
             if (target instanceof net.minecraft.world.entity.player.Player pl && pl.isBlocking())
                 pl.getCooldowns().addCooldown(pl.getUseItem().getItem(), 60);
         }
+        if (melee) m *= io.github.iixtapout.rebuildrome.military.cavalry.RiderService.chargeFactor(attacker);
         if (m != 1.0) event.setAmount((float) (event.getAmount() * m));
     }
 

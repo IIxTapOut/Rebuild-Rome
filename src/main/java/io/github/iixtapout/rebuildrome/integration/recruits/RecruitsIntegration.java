@@ -209,6 +209,13 @@ public final class RecruitsIntegration implements FactionAccess, io.github.iixta
     }
 
     @Override
+    public net.minecraft.world.phys.Vec3 post(net.minecraft.world.entity.Mob soldier) {
+        if (!(soldier instanceof com.talhanation.recruits.entities.AbstractRecruitEntity r)) return null;
+        if (r.getShouldFollow() && r.getOwner() != null) return r.getOwner().position();
+        return r.getShouldHoldPos() ? r.getHoldPos() : null;
+    }
+
+    @Override
     public boolean owned(net.minecraft.world.entity.Mob soldier) {
         return soldier instanceof com.talhanation.recruits.entities.AbstractRecruitEntity r && r.isOwned();
     }

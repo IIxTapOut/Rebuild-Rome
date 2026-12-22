@@ -73,6 +73,9 @@ public final class StancePoses {
                     ? new float[]{-0.95f, -0.35f, 0, -1.45f, 0.45f, 0}
                     : new float[]{-1.35f, -0.1f, 0, shield ? -1.05f : -1.45f, 0.55f, 0};
             case SPEAR_UP -> new float[]{-1.15f, -0.25f, 0, shield ? -0.9f : -1.5f, 0.45f, 0};
+            case LANCE -> new float[]{-1.0f, -0.15f, 0.15f, -0.95f, 0.35f, 0};
+            case LANCE_UP -> new float[]{-0.75f, -0.2f, 0.1f, -0.85f, 0.35f, 0};
+            case BLADE_HIGH -> new float[]{-2.7f, 0.1f, 0.25f, -0.95f, 0.35f, 0};
             default -> null;
         };
     }
@@ -87,6 +90,7 @@ public final class StancePoses {
             case SHIELD_RIGHT -> new float[]{-0.46f, 0.38f, -0.05f, 0, 90, 0, 1.2f};
             case SHIELD_ROOF -> new float[]{0.0f, -1.0f, -0.6f, -80, 0, 0, 1.25f};
             case SPEAR_MID, SPEAR_HIGH, SPEAR_UP -> new float[]{0.28f, 0.6f, -0.4f, 4, -20, 0, 1.0f};
+            case LANCE, LANCE_UP, BLADE_HIGH -> new float[]{0.36f, 0.42f, -0.36f, 4, -38, 0, 1.0f};
             default -> null;
         };
     }
@@ -98,6 +102,8 @@ public final class StancePoses {
             case SPEAR_MID -> pike ? new float[]{-0.33f, 0.3f, -0.3f, 5, 0.2f} : new float[]{-0.36f, 0.02f, -0.3f, 8, 0.42f};
             case SPEAR_HIGH -> pike ? new float[]{-0.33f, 0.28f, -0.3f, 16, 0.22f} : new float[]{-0.36f, 0.05f, -0.25f, 32, 0.4f};
             case SPEAR_UP -> pike ? new float[]{-0.36f, 0.45f, -0.35f, 76, 0.28f} : new float[]{-0.38f, 0.35f, -0.3f, 80, 0.42f};
+            case LANCE -> new float[]{-0.42f, 0.42f, -0.3f, -4, 0.3f};
+            case LANCE_UP -> new float[]{-0.42f, 0.4f, -0.3f, 68, 0.35f};
             default -> null;
         };
     }
@@ -153,6 +159,7 @@ public final class StancePoses {
                 m.rightArm.xRot -= thrust * 0.9f;
                 m.rightArm.yRot -= thrust * 0.25f;
             } else m.rightArm.xRot -= thrust * 0.2f;
+            if (e.isPassenger()) return;
             float brace = p * (1 - Mth.clamp(limbSwingAmount * 4, 0, 1));   // feet apart while standing
             m.leftLeg.xRot -= 0.28f * brace;
             m.rightLeg.xRot += 0.28f * brace;

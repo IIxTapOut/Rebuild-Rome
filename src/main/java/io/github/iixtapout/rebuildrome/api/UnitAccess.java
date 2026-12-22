@@ -58,6 +58,11 @@ public interface UnitAccess {
         return other instanceof net.minecraft.world.entity.monster.Enemy;
     }
 
+    /** Where the soldier has to stay near: his post, or his commander while he follows him; null = free. */
+    default net.minecraft.world.phys.Vec3 post(Mob soldier) {
+        return null;
+    }
+
     /** Owned soldier follows its owner. */
     default void followOwner(Mob soldier) {}
 

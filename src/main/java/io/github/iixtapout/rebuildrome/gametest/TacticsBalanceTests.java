@@ -28,7 +28,14 @@ public final class TacticsBalanceTests {
             new Match("phalanx vs riders", new Side("greek", "hoplite", 5, "phalangite", 7), new Side("gallic", "noble_rider", 8)),
             new Match("legion vs archers", new Side("roman", "hastati", 6, "principes", 6), new Side("scythian", "archer", 12)),
             new Match("legion vs gauls+slingers", new Side("roman", "hastati", 6, "principes", 6), new Side("gallic", "warrior", 9, "slinger", 5)),
-            new Match("germans vs legion", new Side("germanic", "spearman", 12), new Side("roman", "hastati", 6, "principes", 6)));
+            new Match("germans vs legion", new Side("germanic", "spearman", 12), new Side("roman", "hastati", 6, "principes", 6)),
+            // "riders: …" compares the rider behaviour with that of the Recruits mod instead (tactics stay on)
+            new Match("riders: horse archers vs legion", new Side("scythian", "horse_archer", 8), new Side("roman", "hastati", 8)),
+            new Match("riders: horse archers vs gallic riders", new Side("scythian", "horse_archer", 8), new Side("gallic", "noble_rider", 8)),
+            new Match("riders: equites vs gauls", new Side("roman", "equites", 8), new Side("gallic", "warrior", 8)),
+            new Match("riders: equites vs archers", new Side("roman", "equites", 8), new Side("scythian", "archer", 10)),
+            new Match("riders: equites vs hoplites", new Side("roman", "equites", 8), new Side("greek", "hoplite", 8)),
+            new Match("riders: cataphracts vs legion", new Side("scythian", "cataphract", 5), new Side("roman", "hastati", 8)));
     /** "true" = all battles, any other text = only battles whose name contains it. */
     private static final String FILTER = System.getProperty("rebuildrome.tacticsBalance", "false");
     private static final int RUNS = 4, LIMIT = 1500;
@@ -43,12 +50,13 @@ public final class TacticsBalanceTests {
         TacticsGameTests.floor(h);
         FactionAccess fa = Integrations.factions();
         h.onEachTick(() -> {
-            if (match >= MATCHES.size()) { TacticsAI.enabled = true; h.succeed(); return; }
+            if (match >= MATCHES.size()) { TacticsAI.enabled = io.github.iixtapout.rebuildrome.military.cavalry.RiderService.enabled = true; h.succeed(); return; }
             Match m = MATCHES.get(match);
             if (!FILTER.equals("true") && !m.name.contains(FILTER)) { match++; return; }
             if (a.isEmpty()) {
-                boolean tactics = run % 2 == 0;
-                TacticsAI.enabled = tactics;
+                boolean first = run % 2 == 0, riders = m.name.startsWith("riders:");
+                TacticsAI.enabled = first || riders;
+                io.github.iixtapout.rebuildrome.military.cavalry.RiderService.enabled = first || !riders;
                 String fa1 = fa.createAiFaction("Balance A", m.a.culture).orElseThrow(), fb1 = fa.createAiFaction("Balance B", m.b.culture).orElseThrow();
                 fa.setRelation(fa1, fb1, FactionAccess.Relation.ENEMY);
                 a = TacticsGameTests.troop(h, m.a.culture, fa1, 16, 6, m.a.units);
@@ -67,8 +75,8 @@ public final class TacticsBalanceTests {
             h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.animal.horse.Horse.class, h.getBounds().inflate(20)).forEach(net.minecraft.world.entity.Entity::discard);
             a = List.of();
             if (++run < RUNS * 2) return;
-            for (int k = 0; k < 2; k++) RebuildRome.LOGGER.info(String.format(java.util.Locale.ROOT, "[Balance] %-26s %-8s left %.1f : %.1f after %.0f ticks",
-                    m.name, k == 0 ? "tactics" : "loose", sum[k][0] / RUNS, sum[k][1] / RUNS, sum[k][2] / RUNS));
+            for (int k = 0; k < 2; k++) RebuildRome.LOGGER.info(String.format(java.util.Locale.ROOT, "[Balance] %-38s %-8s left %.1f : %.1f after %.0f ticks",
+                    m.name, k == 0 ? "ours" : m.name.startsWith("riders:") ? "recruits" : "loose", sum[k][0] / RUNS, sum[k][1] / RUNS, sum[k][2] / RUNS));
             for (double[] x : sum) java.util.Arrays.fill(x, 0);
             run = 0;
             match++;

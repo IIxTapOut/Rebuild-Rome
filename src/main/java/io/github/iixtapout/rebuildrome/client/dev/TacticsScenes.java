@@ -67,6 +67,18 @@ final class TacticsScenes {
                 troop(level, "greek", greece, 0, -16, "hoplite", 7, "phalangite", 11);
                 troop(level, "gallic", gaul, 0, 14, "warrior", 14, "noble_rider", 4);
             }
+            case "riders" -> {                                          // lancers against a loose troop
+                troop(level, "gallic", gaul, 0, -16, "noble_rider", 6);
+                troop(level, "roman", rome, 0, 12, "hastati", 6);
+            }
+            case "parthian" -> {                                        // horse archers circling a legion
+                troop(level, "scythian", steppe, 0, -16, "horse_archer", 7);
+                troop(level, "roman", rome, 0, 8, "hastati", 6, "principes", 6);
+            }
+            case "cataphracts" -> {
+                troop(level, "scythian", steppe, 0, -18, "cataphract", 5);
+                troop(level, "roman", rome, 0, 10, "velites", 6);
+            }
             case "legion" -> {                                          // the player's own men, for the menu and orders
                 for (Mob m : troop(level, "roman", null, 0, -6, "hastati", 6, "principes", 8, "centurio", 1, "triarii", 7, "sagittarii", 6, "equites", 4))
                     if (!Integrations.units().hire(m, player)) RebuildRome.LOGGER.warn("[Console] {} not hired", m);
