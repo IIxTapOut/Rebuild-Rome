@@ -10,7 +10,7 @@ import java.util.Map;
 public final class SkillRules {
     private SkillRules() {}
 
-    public static final int FIRST = 30, STEP = 10, MOST = 200;
+    public static final int FIRST = 30, STEP = 10, MOST = 300;
     /** Share of the glory when one of the player's soldiers strikes the enemy down. */
     public static final double SOLDIERS_SHARE = 0.2;
     /** Denarii for starting over. */
@@ -50,24 +50,70 @@ public final class SkillRules {
         return maxHealth >= 150 ? 100 : Math.min(15, Math.ceil(maxHealth / 10));
     }
 
-    public enum Answer { OK, MAXED, NO_POINTS, LOCKED }
+    /**
+     * Why a skill can (not) be learnt: LOCKED = needs another skill, GATE = more ranks in this branch, POINTS = more points
+     * gathered altogether, WAY = another way of life was chosen, EARNED = only deeds bring it.
+     */
+    public enum Answer { OK, MAXED, NO_POINTS, LOCKED, GATE, POINTS, WAY, EARNED }
 
-    public static Answer check(Skill s, Map<String, Integer> ranks, int free) {
+    public static Answer check(Skill s, Skill.Branch b, Map<String, Integer> ranks, int free, int points, Collection<Skill.Branch> all) {
+        if (s.earned()) return Answer.EARNED;
         if (ranks.getOrDefault(s.id(), 0) >= s.ranks()) return Answer.MAXED;
+        if (points < b.points()) return Answer.POINTS;
+        if (b.way()) for (Skill.Branch o : all) if (o.way() && !o.id().equals(b.id()) && inBranch(o, ranks, Integer.MAX_VALUE) > 0) return Answer.WAY;
         for (String r : s.requires()) if (ranks.getOrDefault(r, 0) < 1) return Answer.LOCKED;
+        if (inBranch(b, ranks, s.row()) < b.gate(s.row())) return Answer.GATE;
         return free < 1 ? Answer.NO_POINTS : Answer.OK;
     }
 
-    /** Sum of an effect over all learnt ranks. */
-    public static double total(Collection<Skill> skills, Map<String, Integer> ranks, String effect) {
-        double sum = 0;
-        for (Skill s : skills) if (s.effect().equals(effect)) sum += s.amount() * Math.min(s.ranks(), ranks.getOrDefault(s.id(), 0));
-        return sum;
+    /** Ranks bought in the rows of a branch above {@code row}. */
+    public static int inBranch(Skill.Branch b, Map<String, Integer> ranks, int row) {
+        int n = 0;
+        for (Skill s : b.skills()) if (s.row() < row) n += Math.min(s.ranks(), ranks.getOrDefault(s.id(), 0));
+        return n;
+    }
+
+    /** Deeds needed for the n-th rank of an earned skill. */
+    public static int goal(Skill s, int rank) {
+        return s.goal() * rank * (rank + 1) / 2;
+    }
+
+    /** Ranks that so many deeds have earned. */
+    public static int earned(Skill s, double deeds) {
+        int r = 0;
+        while (r < s.ranks() && deeds + 1e-6 >= goal(s, r + 1)) r++;
+        return r;
+    }
+
+    /** Ranks of a skill, bought or earned by deeds. */
+    public static int rank(Skill s, Map<String, Integer> ranks, Map<String, Double> deeds) {
+        return s.earned() ? earned(s, deeds.getOrDefault(s.deed(), 0.0)) : Math.min(s.ranks(), ranks.getOrDefault(s.id(), 0));
+    }
+
+    /** Puts an active skill on key {@code slot} (below 0: takes it off); whatever was there moves to its old key. */
+    public static java.util.List<String> bind(java.util.List<String> slots, int size, String id, int slot) {
+        java.util.List<String> s = new java.util.ArrayList<>(slots);
+        while (s.size() < size) s.add("");
+        boolean on = slot >= 0 && slot < size;
+        int old = s.indexOf(id);
+        if (old >= 0) s.set(old, on ? s.get(slot) : "");
+        if (on) s.set(slot, id);
+        return java.util.List.copyOf(s);
+    }
+
+    /** Sums of all effects for these ranks and deeds. */
+    public static Map<String, Double> totals(Collection<Skill> skills, Map<String, Integer> ranks, Map<String, Double> deeds) {
+        Map<String, Double> sums = new java.util.HashMap<>();
+        for (Skill s : skills) {
+            int r = rank(s, ranks, deeds);
+            if (r > 0) sums.merge(s.effect(), s.amount() * r, Double::sum);
+        }
+        return sums;
     }
 
     /** Title for the points gathered so far. */
     public static String title(int points) {
-        return points >= 80 ? "imperator" : points >= 60 ? "legatus" : points >= 42 ? "tribunus" : points >= 28 ? "centurio" : points >= 16 ? "optio"
+        return points >= 110 ? "imperator" : points >= 80 ? "legatus" : points >= 55 ? "tribunus" : points >= 35 ? "centurio" : points >= 18 ? "optio"
                 : points >= 6 ? "miles" : "tiro";
     }
 }

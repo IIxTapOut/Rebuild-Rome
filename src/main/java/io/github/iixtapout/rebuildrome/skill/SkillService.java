@@ -62,13 +62,29 @@ public final class SkillService {
 
     public static SkillData data(Player p) { return p.getData(RRRegistries.SKILLS); }
 
-    /** Sum of an effect the player has learnt. */
+    /** Sums per player, kept as long as neither his data nor the tree changed (asked several times per blow). */
+    private record Sums(SkillData data, Object tree, java.util.Map<String, Double> values) {}
+    private static final java.util.Map<Player, Sums> SUMS = new java.util.WeakHashMap<>();
+
+    /** Sum of an effect the player has learnt or earned. */
     public static double value(Player p, String effect) {
+        if (!(p instanceof ServerPlayer) || !RRConfig.SKILLS_ENABLED.get()) return 0;
         SkillData d = data(p);
-        return d.ranks().isEmpty() ? 0 : SkillRules.total(SkillRegistry.INSTANCE.skills().values(), d.ranks(), effect);
+        if (d.empty()) return 0;
+        Object tree = SkillRegistry.INSTANCE.skills();
+        Sums s = SUMS.get(p);
+        if (s == null || s.data != d || s.tree != tree)
+            SUMS.put(p, s = new Sums(d, tree, SkillRules.totals(SkillRegistry.INSTANCE.skills().values(), d.ranks(), d.deeds())));
+        return s.values.getOrDefault(effect, 0.0);
     }
 
-    private static void set(ServerPlayer p, SkillData d) {
+    /** An amount (denarii, reputation …) with the player's percentage for this effect on top; at least one more if it counts at all. */
+    public static int more(Player p, String effect, int base) {
+        double v = value(p, effect);
+        return v <= 0 || base <= 0 ? base : base + Math.max(1, (int) Math.round(base * v));
+    }
+
+    static void set(ServerPlayer p, SkillData d) {
         p.setData(RRRegistries.SKILLS, d);
     }
 
@@ -89,14 +105,36 @@ public final class SkillService {
         Skill s = SkillRegistry.INSTANCE.skills().get(id);
         if (s == null || !RRConfig.SKILLS_ENABLED.get()) return SkillRules.Answer.LOCKED;
         SkillData d = data(p);
-        var a = SkillRules.check(s, d.ranks(), d.free());
+        var a = check(s, d);
         if (a != SkillRules.Answer.OK) return a;
-        set(p, d.learn(id));
+        d = d.learn(id);
+        if (s.active() && !d.slots().contains(id)) {                   // a new active skill takes the first free key
+            int free = 0;
+            while (free < SkillData.SLOTS && !d.slot(free).isEmpty()) free++;
+            if (free < SkillData.SLOTS) d = d.bind(id, free);
+        }
+        set(p, d);
+        ActiveSkills.sync(p);
         float room = p.getMaxHealth();
         applyAttributes(p);
         if (p.getMaxHealth() > room) p.heal(p.getMaxHealth() - room);
         p.playNotifySound(SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.PLAYERS, 0.8f, 1.1f);
         return a;
+    }
+
+    private static SkillRules.Answer check(Skill s, SkillData d) {
+        var reg = SkillRegistry.INSTANCE;
+        return SkillRules.check(s, reg.byId(s.branch()), d.ranks(), d.free(), d.points(), reg.branches());
+    }
+
+    /** The menu's right click: the active skill goes to the next key, after the last one it comes off. */
+    public static void nextSlot(ServerPlayer p, String id) {
+        Skill s = SkillRegistry.INSTANCE.skills().get(id);
+        SkillData d = data(p);
+        if (s == null || !s.active() || d.rank(s) < 1) return;
+        int now = d.slots().indexOf(id);
+        set(p, d.bind(id, now + 1 >= SkillData.SLOTS ? -1 : now + 1));
+        ActiveSkills.sync(p);
     }
 
     /** Gives all points back for a few denarii. */
@@ -110,6 +148,7 @@ public final class SkillService {
         }
         set(p, d.reset());
         applyAttributes(p);
+        ActiveSkills.sync(p);
         p.playNotifySound(SoundEvents.GRINDSTONE_USE, SoundSource.PLAYERS, 0.8f, 1f);
         return true;
     }
@@ -124,7 +163,7 @@ public final class SkillService {
             if (inst == null) { RebuildRome.LOGGER.warn("Skill {}: no attribute {}", s.id(), s.attribute()); continue; }
             ResourceLocation key = ResourceLocation.fromNamespaceAndPath(RebuildRome.MOD_ID, "skill/" + s.id());
             inst.removeModifier(key);
-            int rank = RRConfig.SKILLS_ENABLED.get() ? Math.min(s.ranks(), d.rank(s.id())) : 0;
+            int rank = RRConfig.SKILLS_ENABLED.get() ? d.rank(s) : 0;
             if (rank > 0) inst.addTransientModifier(new AttributeModifier(key, s.amount() * rank, operation(s.operation())));
         }
         if (p.getHealth() > p.getMaxHealth()) p.setHealth(p.getMaxHealth());
@@ -155,6 +194,9 @@ public final class SkillService {
             bt.putString("id", b.id());
             bt.putString("icon", b.icon());
             bt.putInt("color", b.color());
+            bt.putString("page", b.page());
+            bt.putBoolean("way", b.way());
+            bt.putInt("points", b.points());
             ListTag skills = new ListTag();
             for (Skill s : b.skills()) {
                 CompoundTag st = new CompoundTag();
@@ -163,10 +205,19 @@ public final class SkillService {
                 st.putInt("column", s.column());
                 st.putString("icon", s.icon());
                 st.putInt("ranks", s.ranks());
-                st.putInt("rank", d.rank(s.id()));
+                st.putInt("rank", d.rank(s));
+                st.putInt("cooldown", s.cooldown());
+                st.putInt("slot", d.slots().indexOf(s.id()));
+                st.putInt("gate", Math.max(0, b.gate(s.row()) - SkillRules.inBranch(b, d.ranks(), s.row())));
+                if (s.earned()) {
+                    st.putString("deed", s.deed());
+                    st.putInt("done", (int) (double) d.deeds().getOrDefault(s.deed(), 0.0));
+                    st.putInt("goal", SkillRules.goal(s, Math.min(s.ranks(), d.rank(s) + 1)));
+                    st.putInt("before", SkillRules.goal(s, d.rank(s)));
+                }
                 st.putDouble("amount", s.amount());
                 st.putString("unit", s.unit());
-                st.putString("answer", SkillRules.check(s, d.ranks(), free).name());
+                st.putString("answer", check(s, d).name());
                 ListTag req = new ListTag();
                 s.requires().forEach(r -> req.add(StringTag.valueOf(r)));
                 st.put("requires", req);
@@ -182,12 +233,15 @@ public final class SkillService {
     // ------------------------------------------------------------------ player life cycle
 
     public static void onLogin(PlayerEvent.PlayerLoggedInEvent e) {
-        if (e.getEntity() instanceof ServerPlayer p) applyAttributes(p);
+        if (!(e.getEntity() instanceof ServerPlayer p)) return;
+        applyAttributes(p);
+        ActiveSkills.sync(p);
     }
 
     public static void onRespawn(PlayerEvent.PlayerRespawnEvent e) {
         if (!(e.getEntity() instanceof ServerPlayer p)) return;
         applyAttributes(p);
+        ActiveSkills.sync(p);
         if (!e.isEndConquered()) p.setHealth(p.getMaxHealth());
     }
 
@@ -196,7 +250,7 @@ public final class SkillService {
     }
 
     public static void onTick(PlayerTickEvent.Post e) {
-        if (!(e.getEntity() instanceof ServerPlayer p) || data(p).ranks().isEmpty()) return;
+        if (!(e.getEntity() instanceof ServerPlayer p) || data(p).empty()) return;
         var t = p.getPersistentData();
         long now = p.level().getGameTime();
         double saving = value(p, "hunger");
@@ -225,7 +279,7 @@ public final class SkillService {
         if (!(target.level() instanceof ServerLevel level)) return;
         Entity attacker = event.getSource().getEntity(), direct = event.getSource().getDirectEntity();
         double m = 1;
-        if (target instanceof ServerPlayer p && attacker != null && attacker != p && !data(p).ranks().isEmpty()) {
+        if (target instanceof ServerPlayer p && attacker != null && attacker != p && !data(p).empty()) {
             if (level.getRandom().nextDouble() < value(p, "dodge")) {
                 event.setCanceled(true);
                 level.playSound(null, p, SoundEvents.PLAYER_ATTACK_NODAMAGE, SoundSource.PLAYERS, 0.8f, 1.4f);
@@ -233,12 +287,16 @@ public final class SkillService {
                 return;
             }
             m *= 1 - value(p, direct instanceof Projectile ? "missile_guard" : "melee_guard");
+            if (p.isPassenger()) m *= 1 - value(p, "mounted_guard");
+            var unit = attacker.getPersistentData().getCompound(UnitOutfitter.UNIT_KEY);
+            if (unit.getBoolean("elite") || unit.getBoolean("officer")) m *= 1 - value(p, "elite_guard");
+            if (value(p, "crowd_guard") > 0 && ActiveSkills.foes(p, 6).size() >= 4) m *= 1 - value(p, "crowd_guard");
         } else if (attacker != null && attacker != target) {
             if (target.getControllingPassenger() instanceof ServerPlayer p) m *= 1 - value(p, "horse_guard");
             ServerPlayer lead = leader(target, LEAD);
             if (lead != null) m *= 1 - value(lead, "troop_guard");
         }
-        if (attacker instanceof ServerPlayer p && target != p && !data(p).ranks().isEmpty()) m *= 1 + dealt(level, p, target, direct);
+        if (attacker instanceof ServerPlayer p && target != p && !data(p).empty()) m *= 1 + dealt(level, p, target, direct);
         else if (attacker != null && attacker != target) {
             ServerPlayer lead = leader(attacker, LEAD);
             if (lead != null) m *= 1 + value(lead, "troop_damage");
@@ -249,8 +307,13 @@ public final class SkillService {
     /** What the player's skills add to a blow or shot of his. */
     private static double dealt(ServerLevel level, ServerPlayer p, LivingEntity target, Entity direct) {
         double plus = 0;
+        WeaponClass weapon = weapon(p, direct);
+        if (weapon != null) plus += value(p, weapon.effect());
+        if (target.isPassenger() || target.isVehicle()) plus += value(p, "vs_mounted");
+        if (target instanceof Enemy && UnitOutfitter.type(target) == null) plus += value(p, "monster_damage");
         if (direct == p) {
             plus += value(p, "melee_damage");
+            if (value(p, "crowd_damage") > 0) plus += value(p, "crowd_damage") * Math.min(5, ActiveSkills.foes(p, 6).size());
             if (target.getHealth() < target.getMaxHealth() * 0.35f) plus += value(p, "execute");
             if (p.getPersistentData().getLong(RIPOSTE) > level.getGameTime()) {
                 plus += value(p, "riposte");
@@ -266,6 +329,13 @@ public final class SkillService {
         return plus;
     }
 
+    /** The weapon behind a blow or shot of the player, or null. */
+    static WeaponClass weapon(ServerPlayer p, Entity direct) {
+        if (direct == p) return WeaponClass.of(BuiltInRegistries.ITEM.getKey(p.getMainHandItem().getItem()).getPath());
+        if (direct instanceof PilumEntity || direct instanceof ThrownTrident) return WeaponClass.SPEAR;
+        return direct instanceof AbstractArrow ? WeaponClass.BOW : null;
+    }
+
     public static void onCrit(CriticalHitEvent event) {
         if (event.isCriticalHit() && event.getEntity() instanceof ServerPlayer p)
             event.setDamageMultiplier(event.getDamageMultiplier() + (float) value(p, "crit_damage"));
@@ -279,8 +349,10 @@ public final class SkillService {
     public static void onDamaged(LivingDamageEvent.Post event) {
         LivingEntity target = event.getEntity();
         if (target instanceof ServerPlayer hurt) hurt.getPersistentData().putLong(HURT, hurt.level().getGameTime());
-        if (!(event.getSource().getEntity() instanceof ServerPlayer p) || p == target || data(p).ranks().isEmpty()) return;
+        if (!(event.getSource().getEntity() instanceof ServerPlayer p) || p == target) return;
         Entity direct = event.getSource().getDirectEntity();
+        if (event.getNewDamage() >= 1 && worth(target, p) > 0) Deeds.hit(p, weapon(p, direct));
+        if (data(p).ranks().isEmpty()) return;
         if (direct == p) {
             double steal = value(p, "lifesteal");
             long now = p.level().getGameTime();
@@ -311,6 +383,9 @@ public final class SkillService {
             double glory = worth(dead, p);
             if (glory <= 0) return;
             gain(p, glory);
+            Entity direct = event.getSource().getDirectEntity();
+            Deeds.killed(p, dead, event.getSource().getEntity() == p ? weapon(p, direct) : null, direct instanceof Projectile);
+            ActiveSkills.quicken(p, value(p, "cooldown_kill"));
             double heal = value(p, "kill_heal"), fury = value(p, "frenzy");
             if (heal > 0) p.heal((float) heal);
             if (fury > 0) {
@@ -320,7 +395,10 @@ public final class SkillService {
             return;
         }
         ServerPlayer lead = leader(killer, SHARE);
-        if (lead != null) gain(lead, worth(dead, lead) * (SkillRules.SOLDIERS_SHARE + value(lead, "troop_glory")));
+        if (lead == null) return;
+        double glory = worth(dead, lead);
+        gain(lead, glory * (SkillRules.SOLDIERS_SHARE + value(lead, "troop_glory")));
+        if (glory > 0) Deeds.count(lead, "led");
     }
 
     /** "Spiritus ultimus": once in a while a deadly blow leaves him standing. */
@@ -349,6 +427,32 @@ public final class SkillService {
 
     // ------------------------------------------------------------------ for other systems
 
+    /** Archers of the way "Venator": the bow is drawn faster (every so often one tick counts double). */
+    public static void onDraw(net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent.Tick event) {
+        if (!(event.getEntity() instanceof ServerPlayer p) || !(event.getItem().getItem() instanceof net.minecraft.world.item.ProjectileWeaponItem)) return;
+        double faster = value(p, "draw_speed");
+        if (faster <= 0) return;
+        int used = event.getItem().getUseDuration(p) - event.getDuration();
+        if ((int) ((used + 1) * faster) > (int) (used * faster)) event.setDuration(event.getDuration() - 1);
+    }
+
+    /** The rider's skill makes the horse under him faster. */
+    public static void onMount(net.neoforged.neoforge.event.entity.EntityMountEvent event) {
+        if (!(event.getEntityMounting() instanceof ServerPlayer p) || !(event.getEntityBeingMounted() instanceof LivingEntity horse)) return;
+        AttributeInstance speed = horse.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
+        if (speed == null) return;
+        ResourceLocation key = ResourceLocation.fromNamespaceAndPath(RebuildRome.MOD_ID, "skill/horse_speed");
+        speed.removeModifier(key);
+        double v = value(p, "horse_speed");
+        if (event.isMounting() && v > 0) speed.addTransientModifier(new AttributeModifier(key, v, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+    }
+
+    /** A finished building of the player's colony: master builders win glory with it. */
+    public static void onBuilt(ServerLevel level, int colony) {
+        for (ServerPlayer p : level.players())
+            if (value(p, "build_glory") > 0 && Integrations.colonies().isMember(level, colony, p)) gain(p, value(p, "build_glory"));
+    }
+
     /** Percent off the recruiting price, and extra places in the legion. */
     public static int recruitDiscount(Player p) { return (int) Math.round(value(p, "recruit_discount")); }
 
@@ -356,6 +460,6 @@ public final class SkillService {
 
     /** Dev/tests/commands: sets glory directly. */
     public static void setGlory(ServerPlayer p, double glory) {
-        set(p, new SkillData(Math.max(0, glory), data(p).ranks()));
+        set(p, data(p).withGlory(Math.max(0, glory)));
     }
 }

@@ -109,7 +109,10 @@ public final class DiplomacyService {
                 }
             }
             case OFFER_PEACE, BUY_PEACE -> ds.addChronicle(today, "rebuildrome.chronicle.player_peace", me, st.name());
-            case ALLIANCE -> ds.addChronicle(today, "rebuildrome.chronicle.player_alliance", me, st.name());
+            case ALLIANCE -> {
+                ds.addChronicle(today, "rebuildrome.chronicle.player_alliance", me, st.name());
+                io.github.iixtapout.rebuildrome.skill.Deeds.count(player, "alliances");
+            }
             case TRADE_AGREEMENT -> ds.addChronicle(today, "rebuildrome.chronicle.player_trade", me, st.name());
             default -> { }
         }

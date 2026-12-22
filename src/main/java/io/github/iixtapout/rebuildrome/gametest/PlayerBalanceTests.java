@@ -65,7 +65,10 @@ public final class PlayerBalanceTests {
             // a player after a dozen battles, and one who has seen it all (20 and 60 points for fighting on foot)
             new Kit("diamond, 20 points", set("diamond"), 0, 0, false, "constitutio 5", "armatura 4", "ars_gladii 5", "celeritas 3", "sanguis 3"),
             new Kit("netherite, 60 points", set("netherite"), 4, 5, false, "constitutio 5", "recreatio 3", "robur 4", "medicus 2", "spiritus_ultimus 1", "armatura 5", "duritia 4",
-                    "stabilitas 4", "sub_scuto 3", "murus 1", "ars_gladii 5", "celeritas 4", "ictus_gravis 4", "sanguis 4", "carnifex 3", "furor 2", "pes_velox 5", "declinatio 1"));
+                    "stabilitas 4", "sub_scuto 3", "murus 1", "ars_gladii 5", "celeritas 4", "ictus_gravis 4", "sanguis 4", "carnifex 3", "furor 2", "pes_velox 5", "declinatio 1"),
+            new Kit("netherite, gladiator with 90 points", set("netherite"), 4, 5, false, "constitutio 5", "recreatio 3", "robur 4", "medicus 2", "spiritus_ultimus 1", "armatura 5", "duritia 4",
+                    "stabilitas 4", "sub_scuto 3", "ictus_scuti 3", "murus 1", "ars_gladii 5", "celeritas 4", "ictus_gravis 4", "sanguis 4", "carnifex 3", "furor 2", "incursus 3", "fomentum 3",
+                    "pes_velox 5", "declinatio 4", "turbo 1", "saevitia 3", "pugnator 2", "cutis_dura 3", "plausus 3"));
 
     /** A real player as far as fighting goes (armour, cooldown, food, crits), only without a client. */
     private static final class Duelist extends FakePlayer {

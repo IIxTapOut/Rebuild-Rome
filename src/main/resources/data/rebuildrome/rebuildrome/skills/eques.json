@@ -2,87 +2,14 @@
   "order": 4,
   "icon": "minecraft:saddle",
   "color": "8A6A12",
+  "gates": [0, 2, 5, 8, 12],
   "skills": [
-    {
-      "id": "pes_velox",
-      "row": 0,
-      "column": 1,
-      "icon": "minecraft:leather_boots",
-      "ranks": 5,
-      "effect": "attribute",
-      "amount": 0.03,
-      "unit": "percent",
-      "attribute": "minecraft:generic.movement_speed",
-      "operation": "add_multiplied_base"
-    },
-    {
-      "id": "casus",
-      "row": 1,
-      "column": 0,
-      "icon": "minecraft:hay_block",
-      "ranks": 3,
-      "effect": "attribute",
-      "amount": -0.2,
-      "unit": "percent",
-      "requires": [
-        "pes_velox"
-      ],
-      "attribute": "minecraft:generic.fall_damage_multiplier",
-      "operation": "add_value"
-    },
-    {
-      "id": "declinatio",
-      "row": 1,
-      "column": 2,
-      "icon": "minecraft:rabbit_foot",
-      "ranks": 4,
-      "effect": "dodge",
-      "amount": 0.03,
-      "unit": "percent",
-      "requires": [
-        "pes_velox"
-      ]
-    },
-    {
-      "id": "impetus",
-      "row": 2,
-      "column": 1,
-      "icon": "minecraft:golden_horse_armor",
-      "ranks": 4,
-      "effect": "mounted_damage",
-      "amount": 0.08,
-      "unit": "percent",
-      "requires": [
-        "casus"
-      ]
-    },
-    {
-      "id": "cataphractus",
-      "row": 3,
-      "column": 0,
-      "icon": "minecraft:diamond_horse_armor",
-      "ranks": 3,
-      "effect": "horse_guard",
-      "amount": 0.15,
-      "unit": "percent",
-      "requires": [
-        "impetus"
-      ]
-    },
-    {
-      "id": "gradus",
-      "row": 4,
-      "column": 2,
-      "icon": "minecraft:stone_stairs",
-      "ranks": 1,
-      "effect": "attribute",
-      "amount": 0.5,
-      "unit": "number",
-      "requires": [
-        "declinatio"
-      ],
-      "attribute": "minecraft:generic.step_height",
-      "operation": "add_value"
-    }
+    {"id": "pes_velox", "row": 0, "column": 1, "icon": "minecraft:leather_boots", "ranks": 5, "effect": "attribute", "amount": 0.03, "unit": "percent", "attribute": "minecraft:generic.movement_speed", "operation": "add_multiplied_base"},
+    {"id": "casus", "row": 1, "column": 0, "icon": "minecraft:hay_block", "ranks": 3, "effect": "attribute", "amount": -0.2, "unit": "percent", "requires": ["pes_velox"], "attribute": "minecraft:generic.fall_damage_multiplier", "operation": "add_value"},
+    {"id": "declinatio", "row": 1, "column": 2, "icon": "minecraft:rabbit_foot", "ranks": 4, "effect": "dodge", "amount": 0.03, "unit": "percent", "requires": ["pes_velox"]},
+    {"id": "impetus", "row": 2, "column": 1, "icon": "minecraft:lead", "ranks": 4, "effect": "mounted_damage", "amount": 0.08, "unit": "percent", "requires": ["casus"]},
+    {"id": "cataphractus", "row": 3, "column": 0, "icon": "minecraft:diamond_horse_armor", "ranks": 3, "effect": "horse_guard", "amount": 0.15, "unit": "percent", "requires": ["impetus"]},
+    {"id": "tonitrus", "row": 3, "column": 2, "icon": "minecraft:golden_horse_armor", "ranks": 3, "effect": "thunder", "amount": 3, "unit": "seconds", "requires": ["impetus"], "cooldown": 50},
+    {"id": "gradus", "row": 4, "column": 2, "icon": "minecraft:stone_stairs", "ranks": 1, "effect": "attribute", "amount": 0.5, "unit": "number", "requires": ["declinatio"], "attribute": "minecraft:generic.step_height", "operation": "add_value"}
   ]
 }

@@ -1,0 +1,16 @@
+{
+  "order": 6,
+  "icon": "minecraft:brick",
+  "color": "9A5A1E",
+  "gates": [0, 2, 5, 8, 12],
+  "skills": [
+    {"id": "manus_strenuae", "row": 0, "column": 1, "icon": "minecraft:iron_pickaxe", "ranks": 5, "effect": "attribute", "amount": 0.08, "unit": "percent", "attribute": "minecraft:player.block_break_speed", "operation": "add_multiplied_base"},
+    {"id": "mercatura", "row": 1, "column": 0, "icon": "rebuildrome:denarius", "ranks": 5, "effect": "trade_price", "amount": 0.03, "unit": "percent", "requires": ["manus_strenuae"]},
+    {"id": "longa_manus", "row": 1, "column": 2, "icon": "minecraft:scaffolding", "ranks": 2, "effect": "attribute", "amount": 0.5, "unit": "number", "requires": ["manus_strenuae"], "attribute": "minecraft:player.block_interaction_range", "operation": "add_value"},
+    {"id": "fama", "row": 2, "column": 0, "icon": "minecraft:writable_book", "ranks": 3, "effect": "reputation_gain", "amount": 0.1, "unit": "percent", "requires": ["mercatura"]},
+    {"id": "magister_operum", "row": 2, "column": 2, "icon": "minecraft:brick_stairs", "ranks": 4, "effect": "train_builders", "amount": 40, "unit": "number", "requires": ["longa_manus"]},
+    {"id": "moneta_plena", "row": 3, "column": 0, "icon": "minecraft:gold_ingot", "ranks": 3, "effect": "mint", "amount": 0.08, "unit": "percent", "requires": ["fama"]},
+    {"id": "opus_magnum", "row": 3, "column": 2, "icon": "minecraft:chiseled_quartz_block", "ranks": 3, "effect": "build_glory", "amount": 20, "unit": "number", "requires": ["magister_operum"]},
+    {"id": "merces", "row": 4, "column": 1, "icon": "minecraft:emerald", "ranks": 3, "effect": "quest_reward", "amount": 0.15, "unit": "percent", "requires": ["moneta_plena"]}
+  ]
+}

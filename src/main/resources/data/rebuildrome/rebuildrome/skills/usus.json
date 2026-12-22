@@ -1,0 +1,12 @@
+{
+  "order": 20,
+  "icon": "minecraft:iron_sword",
+  "color": "4A4A52",
+  "page": "deeds",
+  "skills": [
+    {"id": "usus_gladii", "row": 0, "column": 0, "icon": "antiquelegacy:iron_gladius", "ranks": 10, "effect": "mastery_sword", "amount": 0.015, "unit": "percent", "deed": "practice_sword", "goal": 40},
+    {"id": "usus_hastae", "row": 0, "column": 2, "icon": "antiquelegacy:iron_antique_spear", "ranks": 10, "effect": "mastery_spear", "amount": 0.015, "unit": "percent", "deed": "practice_spear", "goal": 40},
+    {"id": "usus_securis", "row": 1, "column": 0, "icon": "minecraft:iron_axe", "ranks": 10, "effect": "mastery_axe", "amount": 0.015, "unit": "percent", "deed": "practice_axe", "goal": 40},
+    {"id": "usus_arcus", "row": 1, "column": 2, "icon": "minecraft:bow", "ranks": 10, "effect": "mastery_bow", "amount": 0.015, "unit": "percent", "deed": "practice_bow", "goal": 40}
+  ]
+}

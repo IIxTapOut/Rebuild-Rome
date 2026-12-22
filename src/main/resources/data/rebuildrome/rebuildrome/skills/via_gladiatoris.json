@@ -1,0 +1,16 @@
+{
+  "order": 11,
+  "icon": "antiquelegacy:iron_gladiator_sword",
+  "color": "7A1712",
+  "page": "ways",
+  "way": true,
+  "points": 30,
+  "gates": [0, 1, 3, 5],
+  "skills": [
+    {"id": "turbo", "row": 0, "column": 1, "icon": "antiquelegacy:iron_gladiator_sword", "ranks": 1, "effect": "whirl", "amount": 1.2, "unit": "percent", "cooldown": 22},
+    {"id": "saevitia", "row": 1, "column": 0, "icon": "minecraft:blaze_powder", "ranks": 3, "effect": "crowd_damage", "amount": 0.01, "unit": "percent", "requires": ["turbo"]},
+    {"id": "pugnator", "row": 1, "column": 2, "icon": "antiquelegacy:iron_sica", "ranks": 2, "effect": "attribute", "amount": 0.25, "unit": "number", "requires": ["turbo"], "attribute": "minecraft:player.entity_interaction_range", "operation": "add_value"},
+    {"id": "cutis_dura", "row": 2, "column": 1, "icon": "minecraft:leather", "ranks": 3, "effect": "melee_guard", "amount": 0.03, "unit": "percent", "requires": ["saevitia"]},
+    {"id": "plausus", "row": 3, "column": 1, "icon": "minecraft:bell", "ranks": 3, "effect": "cooldown_kill", "amount": 1, "unit": "seconds", "requires": ["cutis_dura"]}
+  ]
+}

@@ -26,8 +26,19 @@ public final class MintService {
             boolean first = st.lastMintDay() < 0;
             st.setLastMintDay(day);
             if (first) continue;                                       // not already on the day the mod is installed
-            for (var c : Integrations.colonies().colonies(level)) strike(level, c.id());
+            for (var c : Integrations.colonies().colonies(level)) {
+                strike(level, c.id());
+                double lessons = best(level, c.id(), "train_builders");
+                if (lessons > 0) Integrations.colonies().trainBuilders(level, c.id(), lessons);
+            }
         }
+    }
+
+    /** The highest value of a skill among the members of the colony who are online. */
+    private static double best(ServerLevel level, int colony, String effect) {
+        double v = 0;
+        for (var p : level.players()) if (Integrations.colonies().isMember(level, colony, p)) v = Math.max(v, io.github.iixtapout.rebuildrome.skill.SkillService.value(p, effect));
+        return v;
     }
 
     /** One day's work; returns the denarii that went into the warehouse. */
@@ -42,6 +53,8 @@ public final class MintService {
             if (in > 0) colonies.takeFromStorage(level, colony, Items.GOLD_INGOT, 1);
             if (in < MintRules.COINS) break;                           // the warehouse is full
         }
+        int extra = (int) Math.round(coins * best(level, colony, "mint"));   // the owner's skill gets more out of the same gold
+        if (extra > 0) coins += colonies.putInStorage(level, colony, new ItemStack(RRRegistries.DENARIUS.get(), extra));
         if (coins > 0) for (var p : level.players()) if (colonies.isMember(level, colony, p))
             p.sendSystemMessage(Component.translatable("rebuildrome.mint.struck", coins, (coins + MintRules.COINS - 1) / MintRules.COINS).withStyle(ChatFormatting.GOLD));
         return coins;

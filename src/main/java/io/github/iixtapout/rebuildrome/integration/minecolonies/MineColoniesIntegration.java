@@ -196,6 +196,20 @@ public final class MineColoniesIntegration implements ColonyAccess {
     }
 
     @Override
+    public int trainBuilders(ServerLevel level, int colonyId, double experience) {
+        IColony c = IColonyManager.getInstance().getColonyByWorld(colonyId, level);
+        if (c == null) return 0;
+        int n = 0;
+        for (var citizen : c.getCitizenManager().getCitizens()) {
+            if (citizen.getJob() == null || citizen.getJob().getJobRegistryEntry() != com.minecolonies.api.colony.jobs.ModJobs.builder.get()) continue;
+            citizen.getCitizenSkillHandler().addXpToSkill(com.minecolonies.api.entity.citizen.Skill.Adaptability, experience, citizen);
+            citizen.getCitizenSkillHandler().addXpToSkill(com.minecolonies.api.entity.citizen.Skill.Athletics, experience / 2, citizen);
+            n++;
+        }
+        return n;
+    }
+
+    @Override
     public java.util.List<StructureOrder> structureOrders(ServerLevel level, int colonyId) {
         IColony c = IColonyManager.getInstance().getColonyByWorld(colonyId, level);
         if (c == null) return java.util.List.of();

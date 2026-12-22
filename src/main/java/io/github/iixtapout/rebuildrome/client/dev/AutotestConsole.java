@@ -78,6 +78,8 @@ final class AutotestConsole {
                 case "order" -> PacketDistributor.sendToServer(new TacticsNetwork.Order(arg));
                 case "skill" -> PacketDistributor.sendToServer(new io.github.iixtapout.rebuildrome.skill.SkillNetwork.Request(arg));
                 case "skillhover" -> io.github.iixtapout.rebuildrome.client.SkillScreen.devHover = arg;
+                case "skillpage" -> io.github.iixtapout.rebuildrome.client.SkillScreen.devPage(Integer.parseInt(arg));
+                case "keys" -> { for (var k : mc.options.keyMappings) RebuildRome.LOGGER.info("[Key] {};{};{}", k.getDefaultKey().getName(), k.getKeyModifier(), k.getName()); }
                 case "poses" -> StancePoses.loadOverrides(mc.gameDirectory.toPath().resolve("stances.properties"));
                 case "gui" -> mc.options.hideGui = !arg.equals("on");
                 case "close" -> mc.setScreen(null);

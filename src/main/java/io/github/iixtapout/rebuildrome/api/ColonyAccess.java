@@ -79,6 +79,9 @@ public interface ColonyAccess {
      */
     default boolean orderUpgrade(ServerLevel level, int colonyId, StructureOrder to, String name, int fromLevel) { return false; }
 
+    /** Gives every builder of the colony experience in his craft; returns how many learnt something. */
+    default int trainBuilders(ServerLevel level, int colonyId, double experience) { return 0; }
+
     /** Current build orders (huts and decorations) of the colony. */
     default java.util.List<StructureOrder> structureOrders(ServerLevel level, int colonyId) { return java.util.List.of(); }
 

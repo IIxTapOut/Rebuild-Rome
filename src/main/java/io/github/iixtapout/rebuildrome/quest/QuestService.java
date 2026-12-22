@@ -138,13 +138,14 @@ public final class QuestService {
 
     private static void complete(ServerLevel level, ServerPlayer player, SettlementState s, QuestState.Quest q) {
         QuestState.get(level).remove(s.id());
-        player.getInventory().add(new ItemStack(RRRegistries.DENARIUS.get(), q.reward()));
+        int reward = io.github.iixtapout.rebuildrome.skill.SkillService.more(player, "quest_reward", q.reward()), rep = io.github.iixtapout.rebuildrome.skill.SkillService.more(player, "reputation_gain", q.reputation());
+        player.getInventory().add(new ItemStack(RRRegistries.DENARIUS.get(), reward));
         DiplomacyService.playerFaction(player).ifPresent(pf -> {
             if (s.factionId() == null || pf.equals(s.factionId())) return;
             var r = DiplomacyState.get(level).relation(pf, s.factionId());
-            DiplomacyService.set(level, pf, s.factionId(), r.withReputation(r.reputation() + q.reputation()));
+            DiplomacyService.set(level, pf, s.factionId(), r.withReputation(r.reputation() + rep));
         });
-        player.sendSystemMessage(Component.translatable("rebuildrome.quest.done", s.name(), q.reward(), q.reputation()).withStyle(ChatFormatting.GOLD));
+        player.sendSystemMessage(Component.translatable("rebuildrome.quest.done", s.name(), reward, rep).withStyle(ChatFormatting.GOLD));
         DiplomacyState.get(level).addChronicle(DiplomacyService.day(level), "rebuildrome.chronicle.quest_done", player.getGameProfile().getName(), s.name());
     }
 

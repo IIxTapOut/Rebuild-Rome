@@ -1,6 +1,6 @@
 # Entwicklungsstand
 
-**Letzte Aktualisierung:** 2026-12-22 · **Meilenstein:** M10 Schritte 1–14 ✅, Schritt 15 (Features) läuft · **Mod-Version:** 0.6.0+ · 68 GameTests, 119 Unit-Tests
+**Letzte Aktualisierung:** 2026-12-22 · **Meilenstein:** M10 Schritte 1–14 ✅, Schritt 15 (Features) läuft · **Mod-Version:** 0.6.0+ · 71 GameTests, 122+ Unit-Tests
 
 ## Kurzfassung
 Alle drei riskanten Integrationspunkte sind **im echten Spiel (kopfloser Testserver) bewiesen**:
@@ -71,7 +71,7 @@ KI-gegen-KI-Kriege als Hintergrundsimulation (ADR-0005).
 | Loot (antike Ausrüstung in Truhen) | `tools/gen_loot.py`, `loot_table/gear_*`, GLMs | ✅ 30 Vanilla-Truhen + Räuberlager | GameTest `ancient_gear_in_loot` |
 | Konter-System (mild, 0,85–1,25) + Schildwall | `military/combat/CounterRules` | ✅ | Unit `CounterRulesTest`; GameTest `pikes_hurt_riders_more` |
 | Elite-Fähigkeiten (Pilum/Speerwurf, Raserei, Sammeln, Adler) | `military/combat/UnitAbilities`, `PilumEntity` | ✅ | GameTest `praetorians_throw_pila_then_close_in`; Autotest `-Pscene=battle` |
-| Fähigkeiten des Spielers (Ruhm, Skillbaum, Taste K) | `skill/`, `client/SkillScreen`, `skills/*.json` | ✅ `docs/systeme/faehigkeiten.md`; Tempo nach dem Probespiel prüfen | Unit `SkillRulesTest`; GameTests `SkillGameTests` |
+| Fähigkeiten des Spielers (Ruhm, Skillbaum, Taste K; aktive Fähigkeiten auf Y/X/C/Alt, Wege, Taten) | `skill/`, `client/SkillScreen`, `client/SkillBar`, `skills/*.json` | ✅ `docs/systeme/faehigkeiten.md`; Tempo nach dem Probespiel prüfen | Unit `SkillRulesTest`; GameTests `SkillGameTests` |
 | Spawnschutz, Dorfwachen, Reparaturen | `settlement/safety/`, `military/Duty` | ✅ `docs/systeme/siedlungen.md` (Sicherheit) | Unit `SafeZoneTest`; GameTests `SafetyGameTests` |
 | Münzschmiede | `trade/MintService`, `civic/moneta` | ✅ | Unit `MintRulesTest`; GameTest `the_mint_strikes_denarii` |
 | Taktiken (Schildwall, Testudo, Phalanx) | `military/tactics/`, `client/tactics/` | ✅ Spielerbefehle (H), Tafel, HUD, KI | Unit `FormationLayoutTest`, `TacticRulesTest`; GameTests `testudo_…`, `shieldwall_…`, `ai_greeks_…`, `player_orders_…`; Client `-Pscene=console` |

@@ -2,6 +2,14 @@
 
 Neueste Einträge oben. Format: `## JJJJ-MM-TT – Kurztitel` + Stichpunkte.
 
+## 2026-12-22 – Fähigkeiten erweitert
+- **Aktive Fähigkeiten** auf vier Tasten (Y, X, C, Alt) mit Leiste neben dem Schnellzugriff: Kriegsruf, Schildstoß, Sturmlauf, Pilumsalve,
+  Verband, Donnerritt.
+- **Wege:** Ab 30 Punkten wählst du einen von vier: Legat, Gladiator, Reiterfürst oder Jäger, jeder mit eigener großer Fähigkeit.
+- **Taten:** Meisterschaft mit Schwert, Speer, Axt und Bogen durch Benutzen; dazu 12 Fähigkeiten, die es nur für Erfolge gibt.
+- Neuer Zweig **Baumeister** (Abbautempo, Marktpreise, Münze, Lehrmeister für die Baumeister der Stadt, Ruhm für fertige Gebäude).
+- Langsamerer Weg nach oben: Punkte kosten bis zu 300 Ruhm, tiefere Reihen brauchen Ränge darüber. `docs/systeme/faehigkeiten.md`.
+
 ## 2026-12-22 – Eigene Bauten für die Germanen
 - **Germanen** wohnen in eigenen Hallenhäusern (Mensch und Vieh unter einem tiefen Reetdach), dazu Grubenhäuser, Speicher auf Pfosten,
   Methalle des Häuptlings in 5 Stufen, Schmiede, Weber, Bootsbauer, Metbrauer, Ausguck, Opfermoor und als Prachtbau der heilige Hain

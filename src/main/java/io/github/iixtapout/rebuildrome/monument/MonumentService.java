@@ -106,6 +106,7 @@ public final class MonumentService {
         }
         if (MonumentState.get(level).addBuilt(colonyId, s)) {
             announce(level, colonyId, colonyName, s);
+            io.github.iixtapout.rebuildrome.skill.Deeds.countForColony(level, colonyId, "monuments");
             MonumentRules.definitionFor(s.path(), MonumentRegistry.INSTANCE.all()).ifPresent(d ->
                     io.github.iixtapout.rebuildrome.diplomacy.DiplomacyState.get(level).addChronicle(
                             io.github.iixtapout.rebuildrome.diplomacy.DiplomacyService.day(level), "rebuildrome.chronicle.monument", colonyName, "#" + d.translationKey()));

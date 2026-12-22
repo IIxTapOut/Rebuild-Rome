@@ -15,7 +15,7 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 public final class SkillNetwork {
     private SkillNetwork() {}
 
-    /** Client → server: "menu", "learn &lt;id&gt;" or "reset". */
+    /** Client → server: "menu", "learn &lt;id&gt;", "slot &lt;id&gt;" (next key), "use &lt;0-3&gt;" or "reset". */
     public record Request(String command) implements CustomPacketPayload {
         public static final Type<Request> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(RebuildRome.MOD_ID, "skill_request"));
         public static final StreamCodec<ByteBuf, Request> CODEC = ByteBufCodecs.STRING_UTF8.map(Request::new, Request::command);
@@ -29,17 +29,31 @@ public final class SkillNetwork {
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 
+    /** Server → client: the active skills on the four keys with what is left of their pauses. */
+    public record Bar(CompoundTag data) implements CustomPacketPayload {
+        public static final Type<Bar> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(RebuildRome.MOD_ID, "skill_bar"));
+        public static final StreamCodec<ByteBuf, Bar> CODEC = ByteBufCodecs.COMPOUND_TAG.map(Bar::new, Bar::data);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
     public static void register(RegisterPayloadHandlersEvent event) {
         var r = event.registrar("1");
         r.playToServer(Request.TYPE, Request.CODEC, (payload, ctx) -> ctx.enqueueWork(() -> {
             if (!(ctx.player() instanceof ServerPlayer sp)) return;
             String c = payload.command();
+            if (c.startsWith("use ")) {
+                try { ActiveSkills.use(sp, Integer.parseInt(c.substring(4))); } catch (NumberFormatException ignored) { }
+                return;
+            }
             if (c.startsWith("learn ")) SkillService.learn(sp, c.substring(6));
+            else if (c.startsWith("slot ")) SkillService.nextSlot(sp, c.substring(5));
             else if (c.equals("reset")) SkillService.reset(sp);
             PacketDistributor.sendToPlayer(sp, new Menu(SkillService.menu(sp)));
         }));
         // the handler only touches client classes when a packet arrives on the client
         r.playToClient(Menu.TYPE, Menu.CODEC, (payload, ctx) -> ctx.enqueueWork(
                 () -> io.github.iixtapout.rebuildrome.client.SkillScreen.show(payload.data())));
+        r.playToClient(Bar.TYPE, Bar.CODEC, (payload, ctx) -> ctx.enqueueWork(
+                () -> io.github.iixtapout.rebuildrome.client.SkillBar.update(payload.data())));
     }
 }

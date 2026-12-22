@@ -96,6 +96,7 @@ public final class SettlementMarket {
         if (own) factor = 0.75; // own province: best prices
         int tradeBonus = io.github.iixtapout.rebuildrome.monument.MonumentService.bestBonus(player, io.github.iixtapout.rebuildrome.monument.Bonus.TRADE_BONUS);
         if (factor > 0 && tradeBonus > 0) factor *= (100 - tradeBonus) / 100.0;   // macellum, harbour, forum …
+        factor *= 1 - Math.min(0.25, io.github.iixtapout.rebuildrome.skill.SkillService.value(player, "trade_price"));
         if (factor <= 0) {
             player.displayClientMessage(Component.translatable("rebuildrome.trader.refuses." + rel.status().name().toLowerCase(), s.get().name())
                     .withStyle(ChatFormatting.RED), true);
@@ -119,6 +120,9 @@ public final class SettlementMarket {
 
     public static void onTrade(TradeWithVillagerEvent event) {
         if (!(event.getAbstractVillager() instanceof WanderingTrader t) || !(event.getEntity() instanceof ServerPlayer player)) return;
-        settlementOf(t).ifPresent(s -> DiplomacyService.onTrade(player, s));
+        settlementOf(t).ifPresent(s -> {
+            DiplomacyService.onTrade(player, s);
+            io.github.iixtapout.rebuildrome.skill.Deeds.count(player, "trades");
+        });
     }
 }

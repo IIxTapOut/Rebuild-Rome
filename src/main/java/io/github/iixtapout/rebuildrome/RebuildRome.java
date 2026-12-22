@@ -93,6 +93,10 @@ public final class RebuildRome {
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.skill.SkillService::onCrit);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.skill.SkillService::onBlock);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.skill.SkillService::onDeath);
+        NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.skill.SkillService::onDraw);
+        NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.skill.SkillService::onMount);
+        NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.skill.ActiveSkills::onServerTick);
+        NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.skill.ActiveSkills::onServerStopped);
     }
 
     private void onCommonSetup(FMLCommonSetupEvent event) {

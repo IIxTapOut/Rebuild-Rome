@@ -233,6 +233,7 @@ public final class BanditService {
                 .min(java.util.Comparator.comparingDouble(s -> s.center().distSqr(c.center))).map(SettlementState::name).orElse("?");
         DiplomacyState.get(level).addChronicle(day, "rebuildrome.chronicle.bandits_cleared", who, near);
         if (hero != null) {
+            io.github.iixtapout.rebuildrome.skill.Deeds.count(hero, "camps");
             hero.sendSystemMessage(Component.translatable("rebuildrome.bandits.cleared").withStyle(ChatFormatting.GOLD));
             var pf = DiplomacyService.playerFaction(hero);
             pf.ifPresent(f -> {

@@ -25,9 +25,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/** The skill tree: one banner per branch on a wide parchment that can be dragged. */
+/** The skill tree: three pages (skills, ways of life, deeds), one banner per branch on a wide parchment that can be dragged. */
 public final class SkillScreen extends Screen {
-    private static final int BRANCH = 86, GAP = 6, NODE = 24, ROW = 38, COLUMN = 27, BANNER = 20, HEADER = 40, FOOTER = 22;
+    private static final int BRANCH = 86, GAP = 6, NODE = 24, ROW = 38, COLUMN = 27, BANNER = 20, HEADER = 58, FOOTER = 22, TAB = 74;
     private static final int BORDER = 0xFF3B2414, GOLD = 0xFFC9A43A, PARCHMENT = 0xFFEFE2C0, DARK = 0xFFE2D1A6, CRIMSON = 0xFF7A1712, INK = 0x3B2414, MUTED = 0x7A6446;
 
     /** A skill as drawn: position on the parchment (before dragging). */
@@ -44,6 +44,8 @@ public final class SkillScreen extends Screen {
     private final Map<String, ItemStack> icons = new HashMap<>();
     private int left, top, w, h, treeW, treeH;
     private static double panX, panY;
+    private static final String[] PAGES = {"tree", "ways", "deeds"};
+    private static int page;
     private double dragged;
     /** Pictures for the documentation: this skill counts as pointed at. */
     public static String devHover = "";
@@ -62,7 +64,19 @@ public final class SkillScreen extends Screen {
         } else mc.setScreen(new SkillScreen(data));
     }
 
-    private ListTag branches() { return data.getList("branches", Tag.TAG_COMPOUND); }
+    /** The branches of the open page. */
+    private ListTag branches() {
+        ListTag all = data.getList("branches", Tag.TAG_COMPOUND), out = new ListTag();
+        for (Tag t : all) if (((CompoundTag) t).getString("page").equals(PAGES[page])) out.add(t);
+        return out;
+    }
+
+    /** Pictures for the documentation: opens a page. */
+    public static void devPage(int p) {
+        page = Math.floorMod(p, PAGES.length);
+        panX = panY = 0;
+        if (Minecraft.getInstance().screen instanceof SkillScreen open) open.rebuildWidgets();
+    }
 
     @Override
     protected void init() {
@@ -82,8 +96,8 @@ public final class SkillScreen extends Screen {
         }
         treeW = n * (BRANCH + GAP) - GAP;
         treeH = BANNER + 8 + rows * ROW;
-        w = Math.min(width - 16, treeW + 16);
-        h = Math.min(height - 16, HEADER + treeH + 8 + FOOTER);
+        w = Math.min(width - 16, Math.max(6 * (BRANCH + GAP) + 10, treeW + 16));
+        h = Math.min(height - 16, HEADER + BANNER + 8 + 5 * ROW + 8 + FOOTER);          // the same size on every page
         left = (width - w) / 2;
         top = (height - h) / 2;
         clampPan();
@@ -104,7 +118,8 @@ public final class SkillScreen extends Screen {
     private int viewH() { return h - HEADER - FOOTER; }
 
     private void clampPan() {
-        panX = Math.max(Math.min(0, viewW() - treeW), Math.min(0, panX));
+        if (treeW < viewW()) panX = (viewW() - treeW) / 2.0;                              // few banners stand in the middle
+        else panX = Math.max(viewW() - treeW, Math.min(0, panX));
         panY = Math.max(Math.min(0, viewH() - treeH), Math.min(0, panY));
     }
 
@@ -136,12 +151,23 @@ public final class SkillScreen extends Screen {
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
         dragged = 0;
+        for (int i = 0; i < PAGES.length; i++)
+            if (my >= top + 19 && my < top + 34 && mx >= left + 8 + i * TAB && mx < left + 8 + i * TAB + TAB - 2 && page != i) {
+                Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PAGE_TURN, 1f));
+                devPage(i);
+                return true;
+            }
         return super.mouseClicked(mx, my, button) || at(mx, my) != null;
     }
 
     @Override
     public boolean mouseReleased(double mx, double my, int button) {
         Node n = at(mx, my);
+        if (n != null && dragged < 4 && button == 1 && n.s.getInt("cooldown") > 0 && n.rank() > 0) {
+            PacketDistributor.sendToServer(new SkillNetwork.Request("slot " + n.id()));
+            Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1f));
+            return true;
+        }
         if (n != null && dragged < 4 && button == 0) {
             if (n.answer().equals("OK")) PacketDistributor.sendToServer(new SkillNetwork.Request("learn " + n.id()));
             else Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.VILLAGER_NO, 1f, 0.5f));
@@ -166,6 +192,14 @@ public final class SkillScreen extends Screen {
         g.fill(left, top, left + w, top + h, PARCHMENT);
         g.fill(left, top, left + w, top + 19, CRIMSON);
         g.fill(left, top + 18, left + w, top + 19, GOLD);
+        for (int i = 0; i < PAGES.length; i++) {                                           // tabs
+            int x = left + 8 + i * TAB;
+            boolean on = i == page;
+            g.fill(x, top + 19, x + TAB - 2, top + 34, on ? GOLD : BORDER);
+            g.fill(x + 1, top + 19, x + TAB - 3, top + 33, on ? CRIMSON : 0xFFCDB887);
+            Component name = Component.translatable("rebuildrome.skill.page." + PAGES[i]);
+            g.drawString(font, name, x + (TAB - 2 - font.width(name)) / 2, top + 22, on ? 0xFFF6E3A8 : 0xFF000000 | INK, false);
+        }
     }
 
     @Override
@@ -200,7 +234,7 @@ public final class SkillScreen extends Screen {
         Component points = Component.translatable("rebuildrome.skill.free", free);
         g.drawString(font, points, left + w - 8 - font.width(points), top + 6, free > 0 ? 0xFFFFE27A : 0xFFCBB48A, false);
         // glory towards the next point
-        int bx = left + 8, bw = w - 16, by = top + 24, next = data.getInt("next"), cost = Math.max(1, data.getInt("cost"));
+        int bx = left + 8, bw = w - 16, by = top + 40, next = data.getInt("next"), cost = Math.max(1, data.getInt("cost"));
         g.fill(bx - 1, by - 1, bx + bw + 1, by + 9, BORDER);
         g.fill(bx, by, bx + bw, by + 8, 0xFFBFAF8A);
         int len = (int) (bw * Math.min(1, next / (double) cost));
@@ -236,7 +270,7 @@ public final class SkillScreen extends Screen {
     }
 
     private void node(GuiGraphics g, Node n, boolean hover) {
-        boolean locked = n.answer().equals("LOCKED"), maxed = n.answer().equals("MAXED"), ready = n.answer().equals("OK");
+        boolean locked = java.util.Set.of("LOCKED", "GATE", "POINTS", "WAY").contains(n.answer()) && n.rank() == 0, maxed = maxed(n), ready = n.answer().equals("OK");
         if (ready) {
             int glow = (int) (90 + 80 * Math.sin(Util.getMillis() / 260.0));
             g.fill(n.x - 3, n.y - 3, n.x + NODE + 3, n.y + NODE + 3, glow << 24 | 0xFFC83A);
@@ -251,11 +285,41 @@ public final class SkillScreen extends Screen {
             g.fill(n.x + 1, n.y + 1, n.x + NODE - 1, n.y + NODE - 1, 0x908A7A5C);
             g.pose().popPose();
         }
-        int pw = n.ranks() * 5 - 1, px = n.x + (NODE - pw) / 2, py = n.y + NODE + 2;
+        int slot = n.s.getInt("slot"), cd = n.s.getInt("cooldown");
+        if (cd > 0) {                                                                       // active: marked corner with its key
+            g.pose().pushPose();
+            g.pose().translate(0, 0, 210);
+            g.fill(n.x + NODE - 9, n.y - 3, n.x + NODE + 3, n.y + 7, CRIMSON);
+            String k = n.rank() > 0 && slot >= 0 ? key(slot) : "✦";
+            g.drawString(font, k, n.x + NODE - 3 - font.width(k) / 2, n.y - 2, 0xFFFFE27A, false);
+            g.pose().popPose();
+        }
+        int py = n.y + NODE + 2;
+        if (!n.s.getString("deed").isEmpty()) {                                              // a deed grows: bar towards the next rank, rank beside the icon
+            int done = n.s.getInt("done"), before = n.s.getInt("before"), goal = Math.max(before + 1, n.s.getInt("goal"));
+            float part = maxed(n) ? 1 : Math.min(1, (done - before) / (float) (goal - before));
+            g.fill(n.x - 1, py - 1, n.x + NODE + 1, py + 4, BORDER);
+            g.fill(n.x, py, n.x + NODE, py + 3, 0xFFBFAF8A);
+            g.fill(n.x, py, n.x + (int) (NODE * part), py + 3, 0xFFFFD24A);
+            String r = Integer.toString(n.rank());
+            g.pose().pushPose();
+            g.pose().translate(0, 0, 210);
+            g.drawString(font, r, n.x + NODE - 1 - font.width(r), n.y + NODE - 9, 0xFFFFFFFF, true);
+            g.pose().popPose();
+            return;
+        }
+        int pw = n.ranks() * 5 - 1, px = n.x + (NODE - pw) / 2;
         for (int i = 0; i < n.ranks(); i++) {
             g.fill(px + i * 5 - 1, py - 1, px + i * 5 + 4, py + 4, BORDER);
             g.fill(px + i * 5, py, px + i * 5 + 3, py + 3, i < n.rank() ? 0xFFFFD24A : 0xFFBFAF8A);
         }
+    }
+
+    private static boolean maxed(Node n) { return n.rank() >= n.ranks(); }
+
+    private static String key(int slot) {
+        String k = io.github.iixtapout.rebuildrome.client.tactics.TacticsClient.ACTIVE[slot].getTranslatedKeyMessage().getString();
+        return k.length() > 3 ? k.substring(0, 3) : k;
     }
 
     private ItemStack icon(String id) {
@@ -288,15 +352,31 @@ public final class SkillScreen extends Screen {
         int shown = Math.max(1, n.rank());
         String text = Component.translatable("rebuildrome.skill." + n.id() + ".desc", amount(n, shown)).getString();
         font.getSplitter().splitLines(text, 190, net.minecraft.network.chat.Style.EMPTY).forEach(l -> out.add(Component.literal(l.getString()).withStyle(ChatFormatting.WHITE)));
+        int cd = n.s.getInt("cooldown"), slot = n.s.getInt("slot");
+        if (cd > 0) {
+            out.add(Component.translatable("rebuildrome.skill.active", cd).withStyle(ChatFormatting.LIGHT_PURPLE));
+            if (n.rank() > 0) out.add((slot >= 0 ? Component.translatable("rebuildrome.skill.slot", key(slot)) : Component.translatable("rebuildrome.skill.slot.none")).withStyle(ChatFormatting.GRAY));
+        }
         if (n.rank() > 0 && n.rank() < n.ranks()) out.add(Component.translatable("rebuildrome.skill.next", amount(n, n.rank() + 1)).withStyle(ChatFormatting.AQUA));
         MutableComponent state = switch (n.answer()) {
             case "OK" -> Component.translatable("rebuildrome.skill.learn").withStyle(ChatFormatting.GREEN);
             case "MAXED" -> Component.translatable("rebuildrome.skill.maxed").withStyle(ChatFormatting.GOLD);
             case "LOCKED" -> Component.translatable("rebuildrome.skill.locked", needs(n)).withStyle(ChatFormatting.RED);
+            case "GATE" -> Component.translatable("rebuildrome.skill.gate", n.s.getInt("gate")).withStyle(ChatFormatting.RED);
+            case "POINTS" -> Component.translatable("rebuildrome.skill.points_needed", branchPoints(n)).withStyle(ChatFormatting.RED);
+            case "WAY" -> Component.translatable("rebuildrome.skill.way_taken").withStyle(ChatFormatting.RED);
+            case "EARNED" -> maxed(n) ? Component.translatable("rebuildrome.skill.maxed").withStyle(ChatFormatting.GOLD)
+                    : Component.translatable("rebuildrome.deed." + n.s.getString("deed"), n.s.getInt("done"), n.s.getInt("goal")).withStyle(ChatFormatting.GREEN);
             default -> Component.translatable("rebuildrome.skill.no_points").withStyle(ChatFormatting.GRAY);
         };
-        out.add(state);
+        font.getSplitter().splitLines(state, 210, net.minecraft.network.chat.Style.EMPTY).forEach(l -> out.add(Component.literal(l.getString()).withStyle(state.getStyle())));
+        if (n.answer().equals("EARNED")) out.add(Component.translatable("rebuildrome.skill.by_deed").withStyle(ChatFormatting.DARK_GRAY));
         return out;
+    }
+
+    private int branchPoints(Node n) {
+        for (Tag b : branches()) for (Tag t : ((CompoundTag) b).getList("skills", Tag.TAG_COMPOUND)) if (t == n.s) return ((CompoundTag) b).getInt("points");
+        return 0;
     }
 
     private String needs(Node n) {
