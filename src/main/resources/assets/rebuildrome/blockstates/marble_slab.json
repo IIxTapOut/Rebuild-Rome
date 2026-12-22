@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "rebuildrome:block/marble_slab"
+    },
+    "type=top": {
+      "model": "rebuildrome:block/marble_slab_top"
+    },
+    "type=double": {
+      "model": "rebuildrome:block/marble"
+    }
+  }
+}

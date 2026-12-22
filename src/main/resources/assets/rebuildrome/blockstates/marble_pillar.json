@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "rebuildrome:block/marble_pillar"
+    },
+    "axis=x": {
+      "model": "rebuildrome:block/marble_pillar_horizontal",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z": {
+      "model": "rebuildrome:block/marble_pillar_horizontal",
+      "x": 90
+    }
+  }
+}

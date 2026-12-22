@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "rebuildrome:block/smooth_marble"
+      },
+      {
+        "model": "rebuildrome:block/smooth_marble",
+        "y": 90
+      },
+      {
+        "model": "rebuildrome:block/smooth_marble",
+        "y": 180
+      },
+      {
+        "model": "rebuildrome:block/smooth_marble",
+        "y": 270
+      }
+    ]
+  }
+}

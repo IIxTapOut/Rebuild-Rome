@@ -74,6 +74,28 @@ public final class RRRegistries {
             BlockBehaviour.Properties.of().mapColor(MapColor.GOLD).strength(1.5f, 6f).sound(SoundType.STONE).requiresCorrectToolForDrops());
     public static final DeferredItem<BlockItem> GILDED_STONE_ITEM = ITEMS.registerSimpleBlockItem(GILDED_STONE);
 
+    // Marble of our own (tools/marble.py): from calcite or diorite in the furnace, or from the mountains; the white of all Roman buildings.
+    private static final BlockBehaviour.Properties MARBLE_STONE = BlockBehaviour.Properties.of().mapColor(MapColor.QUARTZ).strength(1.2f, 6f).sound(SoundType.STONE).requiresCorrectToolForDrops();
+    public static final java.util.List<DeferredItem<BlockItem>> MARBLE = new java.util.ArrayList<>();
+    static {
+        for (String full : new String[]{"marble", "smooth_marble", "marble_bricks"}) {
+            DeferredBlock<Block> block = marble(full, () -> new Block(MARBLE_STONE));
+            String shape = full.equals("marble_bricks") ? "marble_brick" : full;
+            marble(shape + "_stairs", () -> new net.minecraft.world.level.block.StairBlock(block.get().defaultBlockState(), MARBLE_STONE));
+            marble(shape + "_slab", () -> new net.minecraft.world.level.block.SlabBlock(MARBLE_STONE));
+        }
+        marble("marble_brick_wall", () -> new net.minecraft.world.level.block.WallBlock(BlockBehaviour.Properties.of().mapColor(MapColor.QUARTZ).strength(1.2f, 6f).sound(SoundType.STONE)
+                .requiresCorrectToolForDrops().forceSolidOn()));
+        marble("marble_pillar", () -> new net.minecraft.world.level.block.RotatedPillarBlock(MARBLE_STONE));
+        marble("chiseled_marble", () -> new Block(MARBLE_STONE));
+    }
+
+    private static <B extends Block> DeferredBlock<B> marble(String id, java.util.function.Supplier<B> block) {
+        DeferredBlock<B> b = BLOCKS.register(id, block);
+        MARBLE.add(ITEMS.registerSimpleBlockItem(b));
+        return b;
+    }
+
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = TABS.register("main", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.rebuildrome"))
             .icon(() -> DENARIUS.get().getDefaultInstance())
@@ -82,6 +104,7 @@ public final class RRRegistries {
                 out.accept(RECRUITMENT_BOARD_ITEM.get());
                 out.accept(CHRONICLE.get());
                 out.accept(GILDED_STONE_ITEM.get());
+                MARBLE.forEach(i -> out.accept(i.get()));
                 out.accept(AQUILA.get());
                 out.accept(CASTRA_KIT.get());
                 out.accept(PILUM.get());

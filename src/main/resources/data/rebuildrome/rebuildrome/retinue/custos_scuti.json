@@ -8,7 +8,8 @@
   "recovery_minutes": 8,
   "attributes": { "minecraft:generic.knockback_resistance": 0.6, "minecraft:generic.follow_range": 40, "minecraft:generic.movement_speed": 0.3, "minecraft:generic.attack_damage": 3 },
   "guard": {
-    "entity": "recruits:recruit_shieldman", "type": "heavy_infantry",
+    "entity": "recruits:recruit_shieldman", "type": "heavy_infantry", "ability": "pilum", "ammo": 4,
+    "mount": { "coat": 4, "armor": "magistuarmory:barding@{dye};border/yellow;magistuarmory:eagle/yellow" },
     "dealt": 0.10, "taken": 0.20,
     "gear": [
       { "level": 1, "loadout": [

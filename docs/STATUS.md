@@ -1,6 +1,6 @@
 # Entwicklungsstand
 
-**Letzte Aktualisierung:** 2026-12-22 · **Meilenstein:** M10 Schritte 1–14 ✅, Schritt 15 (Features) läuft · **Mod-Version:** 0.6.0+ · 77 GameTests, 131 Unit-Tests
+**Letzte Aktualisierung:** 2026-12-22 · **Meilenstein:** M10 Schritte 1–14 ✅, Schritt 15 (Features) läuft · **Mod-Version:** 0.6.0+ · 80 GameTests, 134 Unit-Tests
 
 ## Kurzfassung
 Alle drei riskanten Integrationspunkte sind **im echten Spiel (kopfloser Testserver) bewiesen**:
@@ -74,6 +74,8 @@ KI-gegen-KI-Kriege als Hintergrundsimulation (ADR-0005).
 | Fähigkeiten des Spielers (Ruhm, Skillbaum, Taste K; aktive Fähigkeiten auf Y/X/C/Alt, Wege, Taten) | `skill/`, `client/SkillScreen`, `client/SkillBar`, `skills/*.json` | ✅ `docs/systeme/faehigkeiten.md`; Tempo nach dem Probespiel prüfen | Unit `SkillRulesTest`; GameTests `SkillGameTests` |
 | Gefolge: Leibwache und eigenes Pferd (Tasten O, N) | `retinue/`, `client/RetinueScreen`, `retinue/*.json` | ✅ `docs/systeme/gefolge.md`; Probespiel offen | Unit `RetinueRulesTest`; GameTests `RetinueGameTests` |
 | Einstellungsmenü, Tempo | `client/SettingsScreen`, `core/Pace`, `core/RRConfig` | ✅ Stunden sind geschätzt, nach dem Probespiel prüfen | Unit `SkillRulesTest.theClimbTakesHoursNotWeeks` |
+| Veteranen | `military/veteran/` | ✅ `docs/systeme/veteranen.md`; Probespiel offen | Unit `VeteranRulesTest`; GameTest `soldiers_become_veterans` |
+| Marmor | `tools/marble.py`, `core/RRRegistries` | ✅ `docs/systeme/prachtbauten.md` | GameTest `marble_without_quartz` |
 | Spawnschutz, Dorfwachen, Reparaturen | `settlement/safety/`, `military/Duty` | ✅ `docs/systeme/siedlungen.md` (Sicherheit) | Unit `SafeZoneTest`; GameTests `SafetyGameTests` |
 | Münzschmiede | `trade/MintService`, `civic/moneta` | ✅ | Unit `MintRulesTest`; GameTest `the_mint_strikes_denarii` |
 | Taktiken (Schildwall, Testudo, Phalanx) | `military/tactics/`, `client/tactics/` | ✅ Spielerbefehle (H), Tafel, HUD, KI | Unit `FormationLayoutTest`, `TacticRulesTest`; GameTests `testudo_…`, `shieldwall_…`, `ai_greeks_…`, `player_orders_…`; Client `-Pscene=console` |

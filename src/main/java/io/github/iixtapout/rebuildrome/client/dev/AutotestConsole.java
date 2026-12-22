@@ -88,6 +88,33 @@ final class AutotestConsole {
                     if (arg.equals("off")) sp.stopRiding();
                     else horses.stream().min(java.util.Comparator.comparingDouble(h -> h.distanceToSqr(sp))).ifPresent(h -> { h.setTamed(true); sp.startRiding(h, true); });
                 }).join();
+                case "legionmenu" -> {                                                   // the legion page with men of every rank, without a colony
+                    var t = new net.minecraft.nbt.CompoundTag();
+                    var men = new net.minecraft.nbt.ListTag();
+                    String[] who = {"triarii", "principes", "sagittarii", "principes", "hastati", "hastati", "velites"}, names = {"Titus", "Gaius", "Varro", "Lucius", "Macer", "", ""};
+                    int[] ranks = {3, 2, 2, 1, 1, 0, 0};
+                    for (int i = 0; i < who.length; i++) {
+                        var s1 = new net.minecraft.nbt.CompoundTag();
+                        s1.putString("role", who[i]);
+                        s1.putString("name", names[i]);
+                        s1.putInt("rank", ranks[i]);
+                        s1.putDouble("progress", ranks[i] == 3 ? 1 : 0.15 + 0.13 * i);
+                        s1.putFloat("health", 30 - 3 * i);
+                        s1.putFloat("maxHealth", 34);
+                        s1.putInt("dist", 4 + 3 * i);
+                        s1.putInt("food", 3 + i);
+                        s1.putBoolean("loaded", true);
+                        men.add(s1);
+                    }
+                    t.put("legion", men);
+                    t.putInt("army", 7);
+                    t.putInt("armyLimit", 14);
+                    t.putInt("warehouseFood", 120);
+                    io.github.iixtapout.rebuildrome.client.RecruitmentScreen.show(t);
+                    io.github.iixtapout.rebuildrome.client.RecruitmentScreen.selectTab(1);
+                }
+                case "forward" -> mc.options.keyUp.setDown(arg.equals("on"));
+                case "third" -> mc.options.setCameraType(arg.equals("off") ? net.minecraft.client.CameraType.FIRST_PERSON : arg.equals("front") ? net.minecraft.client.CameraType.THIRD_PERSON_FRONT : net.minecraft.client.CameraType.THIRD_PERSON_BACK);
                 case "keys" -> { for (var k : mc.options.keyMappings) RebuildRome.LOGGER.info("[Key] {};{};{}", k.getDefaultKey().getName(), k.getKeyModifier(), k.getName()); }
                 case "poses" -> StancePoses.loadOverrides(mc.gameDirectory.toPath().resolve("stances.properties"));
                 case "gui" -> mc.options.hideGui = !arg.equals("on");

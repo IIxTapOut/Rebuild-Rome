@@ -12,6 +12,7 @@
   "unit_roles": [
     {
       "id": "velites",
+      "promotes_to": "hastati",
       "role": "skirmisher",
       "min_tier": 1,
       "entity": "recruits:recruit",
@@ -49,6 +50,7 @@
     },
     {
       "id": "hastati",
+      "promotes_to": "principes",
       "role": "infantry",
       "min_tier": 2,
       "entity": "recruits:recruit_shieldman",
@@ -86,6 +88,7 @@
     },
     {
       "id": "principes",
+      "promotes_to": "triarii",
       "role": "infantry",
       "min_tier": 3,
       "entity": "recruits:recruit_shieldman",

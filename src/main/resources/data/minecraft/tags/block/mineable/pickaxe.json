@@ -1,5 +1,17 @@
 {
   "values": [
-    "rebuildrome:gilded_stone"
+    "rebuildrome:gilded_stone",
+    "rebuildrome:marble",
+    "rebuildrome:smooth_marble",
+    "rebuildrome:marble_bricks",
+    "rebuildrome:chiseled_marble",
+    "rebuildrome:marble_pillar",
+    "rebuildrome:marble_stairs",
+    "rebuildrome:marble_slab",
+    "rebuildrome:smooth_marble_stairs",
+    "rebuildrome:smooth_marble_slab",
+    "rebuildrome:marble_brick_stairs",
+    "rebuildrome:marble_brick_slab",
+    "rebuildrome:marble_brick_wall"
   ]
 }

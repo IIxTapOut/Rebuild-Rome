@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab",
+  "textures": {
+    "bottom": "rebuildrome:block/marble",
+    "top": "rebuildrome:block/marble",
+    "side": "rebuildrome:block/marble"
+  }
+}

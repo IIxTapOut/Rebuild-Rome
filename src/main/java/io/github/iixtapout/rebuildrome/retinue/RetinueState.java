@@ -33,6 +33,9 @@ public final class RetinueState extends SavedData {
         public int generation;
         /** The entity in the world, or null while he is put away. */
         public UUID live;
+        /** Guards: the horse under him, and from when on he can have another one. */
+        public UUID mount;
+        public long mountAt;
         /** Guards: keeps to the player (else he holds his post). */
         public boolean follow = true;
         /** Game time of the wound and of the recovery; healedAt 0 = well. */
@@ -97,6 +100,7 @@ public final class RetinueState extends SavedData {
             t.put("body", c.body);
             t.putInt("generation", c.generation);
             if (c.live != null) t.putUUID("live", c.live);
+            if (c.mount != null) t.putUUID("mount", c.mount);
             t.putBoolean("follow", c.follow);
             t.putLong("wounded", c.woundedAt);
             t.putLong("healed", c.healedAt);
@@ -121,6 +125,7 @@ public final class RetinueState extends SavedData {
             c.body = t.getCompound("body");
             c.generation = t.getInt("generation");
             c.live = t.hasUUID("live") ? t.getUUID("live") : null;
+            c.mount = t.hasUUID("mount") ? t.getUUID("mount") : null;
             c.follow = t.getBoolean("follow");
             c.woundedAt = t.getLong("wounded");
             c.healedAt = t.getLong("healed");

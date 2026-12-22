@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "rebuildrome:block/marble"
+      },
+      {
+        "model": "rebuildrome:block/marble",
+        "y": 90
+      },
+      {
+        "model": "rebuildrome:block/marble",
+        "y": 180
+      },
+      {
+        "model": "rebuildrome:block/marble",
+        "y": 270
+      }
+    ]
+  }
+}

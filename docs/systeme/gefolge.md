@@ -48,7 +48,10 @@ Leibwächtern wird der Zufall entfernt. Kämpfe allein gegen mehrere Prätoriane
   oder der andere Wächter), beim Pferd voll für Siege aus dem Sattel. Rang n→n+1 kostet 40·n, höchster Rang 12 bei 2.640.
 - Je Rang ein Punkt (12 Punkte, 15–19 mögliche Ränge), +4 / +3,5 / +1 Leben, Wächter +2 % Schaden. Neue Ausrüstung bei Rang 5 und 9.
 - Immer dabei: Der Schildwächter fängt neben dir (7 Blöcke) 10 % jedes Schlags ab. Beide greifen an, wer dich angreift und wen du angreifst,
-  schlagen mit 30 % Chance einen abwehrenden Schild beiseite und stehen nie untätig vor dem Feind. Der Schwertwächter wirft Pila (4).
+  schlagen mit 30 % Chance einen abwehrenden Schild beiseite und stehen nie untätig vor dem Feind. Beide werfen 4 Pila je Kampf.
+- **Zu Pferd (Finn 22.12. 21:41):** Steigt der Spieler auf ein Pferd, sitzen beide auf eigenen Pferden auf (Schabracke in der gewählten Farbe, `mount` im
+  JSON), reiten links und rechts eine Pferdelänge hinter ihm (`EscortGoal`) und kämpfen aus dem Sattel (`RiderGoal`). Steigt er ab, steigen sie ab, und die
+  Pferde werden weggeführt. Ein gefallenes Pferd ist nach einer Minute ersetzt.
 
 | Schildwächter | | Schwertwächter | | Pferd | |
 |---|---|---|---|---|---|

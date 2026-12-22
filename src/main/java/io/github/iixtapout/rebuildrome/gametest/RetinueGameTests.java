@@ -42,6 +42,10 @@ public final class RetinueGameTests {
             getAbilities().instabuild = true;                             // no town here: creative masters pay nothing
         }
 
+        /** Fake players cannot ride; for the guards it is enough that he seems to. */
+        net.minecraft.world.entity.Entity seat;
+
+        @Override public net.minecraft.world.entity.Entity getVehicle() { return seat; }
         @Override public boolean isCreative() { return true; }
         @Override public boolean isInvulnerableTo(net.minecraft.world.damagesource.DamageSource s) { return false; }
     }
@@ -149,6 +153,34 @@ public final class RetinueGameTests {
         h.assertTrue(level.getEntity(copy.getUUID()) == null, "an old copy came in");
         h.assertTrue(!RetinueNetwork.menu(p).getList("places", 10).isEmpty(), "menu");
         h.succeed();
+    }
+
+    /** The guards mount with their master, stay in the saddle, and get off with him; their horses are gone then. */
+    @GameTest(template = "empty", timeoutTicks = 200)
+    public static void bodyguards_ride_with_their_master(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        Master p = new Master(h, 12, 12);
+        java.util.List<RetinueState.Companion> guards = new java.util.ArrayList<>();
+        for (String id : new String[]{"custos_scuti", "custos_gladii"}) guards.add(RetinueService.hire(p, id).orElseThrow(() -> new GameTestAssertException("not hired")));
+        for (var c : guards) h.assertTrue(live(level, c).getPersistentData().getCompound("rebuildrome_unit").getString("ability").equals("pilum"), c.id + " has no pila");
+        Horse own = h.spawn(EntityType.HORSE, 13, 1, 13);
+        own.setTamed(true);
+        h.runAfterDelay(5, () -> {
+            p.seat = own;
+            RetinueService.ride(p);
+            for (var c : guards) h.assertTrue(live(level, c).getVehicle() instanceof Horse x && !x.getBodyArmorItem().isEmpty(), c.id + " on foot");
+        });
+        h.runAfterDelay(80, () -> {
+            for (var c : guards) h.assertTrue(live(level, c).getVehicle() instanceof Horse, c.id + " fell off");
+            p.seat = null;
+            RetinueService.ride(p);
+            for (var c : guards) {
+                h.assertTrue(!live(level, c).isPassenger() && c.mount == null, c.id + " still rides");
+                live(level, c).discard();
+            }
+            h.assertTrue(level.getEntitiesOfClass(Horse.class, own.getBoundingBox().inflate(30), x -> x != own && x.getPersistentData().contains(RetinueService.MOUNT_TAG)).isEmpty(), "horses left behind");
+            h.succeed();
+        });
     }
 
     /** Any tame horse becomes the own one, wears any armour, carries nobody else, and cannot be killed. */

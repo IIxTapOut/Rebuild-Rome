@@ -22,6 +22,9 @@ public interface UnitAccess {
         return true;
     }
 
+    /** Releases the soldier from the player's service (Recruits: owner and unit count). */
+    default void dismiss(Mob soldier, net.minecraft.server.level.ServerPlayer player) {}
+
     /** Food items the soldier carries (Recruits eat from their own inventory when hungry). */
     default int foodCount(Mob soldier) {
         return 0;

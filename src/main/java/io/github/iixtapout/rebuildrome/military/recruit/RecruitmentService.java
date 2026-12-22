@@ -133,6 +133,9 @@ public final class RecruitmentService {
             CompoundTag s = new CompoundTag();
             if (c.level().getEntity(id) instanceof Mob m && m.isAlive()) {
                 s.putString("role", m.getPersistentData().getCompound(ARMY_KEY).getString("role"));
+                s.putInt("rank", io.github.iixtapout.rebuildrome.military.veteran.VeteranService.rank(m));
+                s.putDouble("progress", io.github.iixtapout.rebuildrome.military.veteran.VeteranRules.progress(io.github.iixtapout.rebuildrome.military.veteran.VeteranService.xp(m)));
+                s.putString("name", m.getPersistentData().getCompound(io.github.iixtapout.rebuildrome.military.veteran.VeteranService.TAG).getString("name"));
                 s.putFloat("health", m.getHealth());
                 s.putFloat("maxHealth", m.getMaxHealth());
                 s.putInt("dist", (int) Math.sqrt(m.blockPosition().distSqr(board)));
@@ -143,6 +146,7 @@ public final class RecruitmentService {
             }
             legion.add(s);
         }
+        legion.sort((a, b) -> Integer.compare(((CompoundTag) b).getInt("rank"), ((CompoundTag) a).getInt("rank")));      // veterans first
         t.put("legion", legion);
         t.put("tactics", io.github.iixtapout.rebuildrome.military.tactics.TacticsOrders.menu(player).getList("tactics", net.minecraft.nbt.Tag.TAG_COMPOUND));
         t.putInt("warehouseFood", Integrations.colonies().countMatching(c.level(), c.colony().id(),

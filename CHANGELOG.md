@@ -2,6 +2,12 @@
 
 Neueste Einträge oben. Format: `## JJJJ-MM-TT – Kurztitel` + Stichpunkte.
 
+## 2026-12-22 – Veteranen, Marmor, berittene Leibwache
+- **Veteranen:** Soldaten sammeln Erfahrung, bekommen Namen, Sterne und Lorbeerkränze und rücken auf (Veles → Hastatus → Princeps → Triarius).
+  `docs/systeme/veteranen.md`.
+- **Eigener Marmor** aus Diorit oder Kalzit statt Quarz: zwölf Blöcke, alle römischen Bauten umgestellt, Adern in neuen Gebirgen.
+- **Leibwache:** Beide Leibwächter werfen Pila, sitzen mit dir auf und ab, reiten neben dir und kämpfen vom Pferd.
+
 ## 2026-12-22 – Leibwache, eigenes Pferd, Einstellungen
 - **Zwei Leibwächter** (Schildwächter ab Municipium, Schwertwächter ab Colonia): stärker als Prätorianer, sterben nicht, sondern erholen sich im
   Feldlager oder in der Stadt. Zwölf Ränge, 15 Eigenschaften, drei Stufen vergoldeter Ausrüstung, eigene Farbe und Namen. Taste O.

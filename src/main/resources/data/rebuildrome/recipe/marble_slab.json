@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "rebuildrome:marble"
+    }
+  },
+  "result": {
+    "id": "rebuildrome:marble_slab",
+    "count": 6
+  }
+}

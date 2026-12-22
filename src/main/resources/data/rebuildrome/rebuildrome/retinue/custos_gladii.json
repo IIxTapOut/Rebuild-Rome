@@ -9,6 +9,7 @@
   "attributes": { "minecraft:generic.knockback_resistance": 0.4, "minecraft:generic.follow_range": 40, "minecraft:generic.movement_speed": 0.33, "minecraft:generic.attack_damage": 5 },
   "guard": {
     "entity": "recruits:recruit_shieldman", "type": "heavy_infantry", "ability": "pilum", "ammo": 4,
+    "mount": { "coat": 0, "armor": "magistuarmory:barding@black;border/yellow;magistuarmory:eagle/{dye}" },
     "dealt": 0.30, "taken": 0.15,
     "gear": [
       { "level": 1, "loadout": [

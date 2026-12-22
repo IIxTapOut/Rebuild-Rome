@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "rebuildrome:block/marble_pillar_top",
+    "side": "rebuildrome:block/chiseled_marble"
+  }
+}

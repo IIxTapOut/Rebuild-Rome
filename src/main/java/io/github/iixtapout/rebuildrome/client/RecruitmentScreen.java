@@ -360,9 +360,14 @@ public final class RecruitmentScreen extends Screen {
             }
             String role = s.getString("role");
             g.renderItem(stack(icons.getOrDefault(role, "minecraft:iron_helmet")), left + 8, y + 1);
-            g.drawString(font, Component.translatable("rebuildrome.unit." + role), left + 30, y + 5, INK, false);
+            int rank = s.getInt("rank");
+            if (rank > 0) g.drawString(font, "★".repeat(rank), left + 30, y + 1, 0xB07A10, false);
+            g.drawString(font, s.getString("name").isEmpty() ? Component.translatable("rebuildrome.unit." + role)
+                    : Component.translatable("rebuildrome.veteran.name", s.getString("name"), Component.translatable("rebuildrome.unit." + role)), left + 30 + (rank > 0 ? rank * 8 + 3 : 0), y + (rank > 0 ? 1 : 3), INK, false);
+            g.fill(left + 30, y + 13, left + 130, y + 15, 0xFFBFAF8A);                                                   // way to the next rank
+            g.fill(left + 30, y + 13, left + 30 + (int) (100 * s.getDouble("progress")), y + 15, GOLD);
             // health bar
-            int bx = left + 140, bw = 80;
+            int bx = left + 156, bw = 68;
             float hp = s.getFloat("health") / Math.max(1f, s.getFloat("maxHealth"));
             g.fill(bx - 1, y + 5, bx + bw + 1, y + 12, BORDER);
             g.fill(bx, y + 6, bx + (int) (bw * hp), y + 11, hp > 0.5f ? 0xFF4F8F2F : hp > 0.25f ? 0xFFC9A43A : 0xFFA01E14);

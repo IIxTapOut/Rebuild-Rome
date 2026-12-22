@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "rebuildrome:smooth_marble"
+  },
+  "result": {
+    "id": "rebuildrome:smooth_marble_stairs",
+    "count": 1
+  }
+}

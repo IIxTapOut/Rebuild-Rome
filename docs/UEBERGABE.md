@@ -4,7 +4,8 @@
 
 ## Zuletzt erledigt
 - **22.12. abends – Finns Liste von 19:48–19:54**, Reihenfolge: ✅ Fähigkeiten erweitert (`docs/systeme/faehigkeiten.md`) → ✅ Leibwächter +
-  eigenes Pferd (`gefolge.md`) → Veteranen → Hilfstruppen → Gladiatorenkämpfe. Balance der Soldaten bleibt, wie sie ist (Römer am stärksten).
+  eigenes Pferd (`gefolge.md`) → ✅ Veteranen (`veteranen.md`) → ✅ eigener Marmor (`prachtbauten.md`) → Übungsplatz (21:55: ja, die anderen
+  Vorschläge von 21:50 eher nicht) → Hilfstruppen → Gladiatorenkämpfe. Balance der Soldaten bleibt, wie sie ist (Römer am stärksten).
   Tempo (20:27–20:31): nichts soll ein Grind sein, siehe `balance.md` Abschnitt Tempo; gilt auch für alles Neue. Einstellungsmenü ist da.
   Berühmte Gegner nur als Idee (`IDEEN.md`), nicht bauen. Nach jedem fertigen Feature bekommt Finn eine kurze Zusammenfassung.
 - **22.12. nachmittags – eigene Bauten der Germanen** (`tools/roma/peoples_germania.py`), Terrassenmauern bei den Griechen, Leuchter in
@@ -49,7 +50,6 @@ Finn möchte die aufwendigen Dinge in einer eigenen Sitzung mit hohem Aufwand ma
 6. ✅ **Spawnschutz** im Ort, ab 5 Blöcken vor der Mauer frei.
 
 **Ideen und offene Punkte:**
-- Römerbauten brauchen viel Quarz. Idee: eigener günstiger Marmor (Rezept aus Kalzit oder Diorit).
 - Mauern, die von Hand oder vor dem 22.12. gebaut wurden, kennt der Spawnschutz nicht (dort gilt die Hülle um die Gebäude).
 - Ein Baumeister, der die neuen Bauten in einer laufenden Kolonie fertigstellt, ist noch nicht getestet.
 - Griechen nutzen weiter „Ancient Athens“ (Finn 22.12. 14:28: Häuser behalten, nur die Hangwände verkleiden – erledigt).

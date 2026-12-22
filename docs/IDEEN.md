@@ -69,6 +69,12 @@ Mod-Verfügbarkeit für Minecraft 1.21.1 / NeoForge am 20.12.2026 über die Modr
 - Name und Lebensleiste; beim ersten Mal flieht er verletzt und kommt stärker zurück, erst der zweite Sieg zählt endgültig.
 - Belohnung: einzigartige Waffe, Titel, viel Ruhm, läuft beim Triumphzug gefesselt mit.
 
+**Mehr Tiefe für Soldaten und Stadt** (Vorschläge vom 22.12. 21:50; Finn 21:55: **Übungsplatz ja, der Rest eher nicht** – nicht bauen)
+- Soldaten: Lazarett (ein Teil der Gefallenen kommt verwundet zurück), Legionen mit Namen, Zeichen und Ehrentiteln, Übungsplatz mit Schwerpunkt,
+  Waffenkammer (Truppenarten in Stufen aufrüsten), Moral und Sold.
+- Stadt: Brot und Spiele (Volksstimmung aus Wasser, Essen, Thermen, Tempel, Spielen), Schutzgott mit Opfern und Festtagen, Senat mit
+  Entscheidungen, Ereignisse mit Wahl, Provinzen mit Statthalter und Garnison, Luxuswaren (Wein, Öl, Marmor).
+
 **Später (Mythologie, M9)**: Opfer im Tempel → Segen (Ernte, Sieg, Wetter); Orakel in Delphi.
 
 ## Mods, die passen würden (alle für 1.21.1 NeoForge verfügbar)

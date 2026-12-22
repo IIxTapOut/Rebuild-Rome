@@ -100,6 +100,49 @@ final class TacticsScenes {
                 for (Mob m : troop(level, "roman", null, 0, -6, "hastati", 6, "principes", 8, "centurio", 1, "triarii", 7, "sagittarii", 6, "equites", 4))
                     if (!Integrations.units().hire(m, player)) RebuildRome.LOGGER.warn("[Console] {} not hired", m);
             }
+            case "veterans" -> {                                        // the ranks 0-3 side by side; argument: unit
+                String id = name.contains(" ") ? name.split(" ")[1] : "hastati";
+                var role = CultureRegistry.INSTANCE.get(ResourceLocation.fromNamespaceAndPath(RebuildRome.MOD_ID, "roman")).orElseThrow().unitRoles().stream().filter(r -> r.id().equals(id)).findFirst().orElseThrow();
+                int col = 0;
+                for (double xp : new double[]{0, 40, 130, 270}) {
+                    Mob m = Garrison.spawnUnit(level, role, BlockPos.containing(origin.add(3 - col++ * 2, 0, 5)), null);
+                    Integrations.units().hire(m, player);
+                    Integrations.units().holdPosition(m, m.blockPosition());
+                    var t = new net.minecraft.nbt.CompoundTag();
+                    t.putDouble("xp", xp);
+                    m.getPersistentData().put(io.github.iixtapout.rebuildrome.military.veteran.VeteranService.TAG, t);
+                    io.github.iixtapout.rebuildrome.military.veteran.VeteranService.distinguish(m);
+                    m.setCustomNameVisible(true);
+                    m.setNoAi(true);
+                    m.setYRot(180);
+                    m.setYHeadRot(180);
+                    m.setYBodyRot(180);
+                }
+            }
+            case "marble" -> {                                          // every kind of marble, and quartz beside it
+                int col = 0;
+                for (var item : io.github.iixtapout.rebuildrome.core.RRRegistries.MARBLE) {
+                    BlockPos p = BlockPos.containing(origin.add(col % 6 * 2 - 5, 0, 5 + col / 6 * 3));
+                    for (int y = 0; y < (col / 6 + 1) * 2; y++) level.setBlockAndUpdate(p.above(y), y < col / 6 * 2 ? Blocks.STONE_BRICKS.defaultBlockState() : item.get().getBlock().defaultBlockState());
+                    col++;
+                }
+                for (int x = 0; x < 6; x++) for (int y = 0; y < 5; y++) {
+                    level.setBlockAndUpdate(BlockPos.containing(origin.add(x - 9, y, 11)), io.github.iixtapout.rebuildrome.core.RRRegistries.MARBLE.getFirst().get().getBlock().defaultBlockState());
+                    level.setBlockAndUpdate(BlockPos.containing(origin.add(x + 4, y, 11)), Blocks.QUARTZ_BLOCK.defaultBlockState());
+                }
+            }
+            case "ride" -> {                                             // the retinue as it is in the game: free to move
+                prepare(level, player, "retinue 1500 red");
+                for (var c : io.github.iixtapout.rebuildrome.retinue.RetinueState.get(level.getServer()).of(player.getUUID()))
+                    if (io.github.iixtapout.rebuildrome.retinue.RetinueService.live(level.getServer(), c) instanceof Mob m) {
+                        m.setNoAi(false);
+                        if (!c.def().horse()) Integrations.units().followOwner(m);
+                        else {
+                            m.moveTo(player.getX(), player.getY(), player.getZ() - 30, 0, 0);
+                            player.startRiding(m, true);
+                        }
+                    }
+            }
             case "retinue", "retinue_camp" -> {                         // bodyguards and horse; argument: experience
                 player.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
                 player.teleportTo(level, origin.x, origin.y, origin.z, 0, 5);

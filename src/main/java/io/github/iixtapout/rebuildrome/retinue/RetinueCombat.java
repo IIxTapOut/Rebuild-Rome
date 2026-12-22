@@ -265,6 +265,7 @@ public final class RetinueCombat {
             RetinueService.second(server, tick - 7);
             for (ServerPlayer p : server.getPlayerList().getPlayers()) fight(p);
         }
+        if (tick % 10 == 4) for (ServerPlayer p : server.getPlayerList().getPlayers()) RetinueService.ride(p);
         if (tick % 2 == 0) for (ServerPlayer p : server.getPlayerList().getPlayers()) {
             trample(p);
             strike(p);
@@ -319,6 +320,10 @@ public final class RetinueCombat {
     /** Old copies in chunks that were not loaded when he was called elsewhere vanish. */
     public static void onJoin(EntityJoinLevelEvent event) {
         Entity e = event.getEntity();
+        if (!event.getLevel().isClientSide && e.getPersistentData().contains(RetinueService.MOUNT_TAG) && event.loadedFromDisk() && !RetinueService.carries(e)) {
+            event.setCanceled(true);
+            return;
+        }
         if (event.getLevel().isClientSide || !RetinueService.is(e)) return;
         if (RetinueService.of(e) == null) event.setCanceled(true);
     }

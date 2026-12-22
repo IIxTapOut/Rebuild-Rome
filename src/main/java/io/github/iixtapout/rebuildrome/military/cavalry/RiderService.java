@@ -71,7 +71,14 @@ public final class RiderService {
 
     public static boolean rider(Mob m) {
         String t = UnitOutfitter.type(m);
-        return "cavalry".equals(t) || "horse_archer".equals(t);
+        return "cavalry".equals(t) || "horse_archer".equals(t)
+                || io.github.iixtapout.rebuildrome.retinue.RetinueService.is(m) && m.getVehicle() instanceof AbstractHorse;      // bodyguards beside their riding master
+    }
+
+    /** He gets off for good: no more riding in his head. */
+    public static void off(Mob m) {
+        RiderGoal g = fighting(m);
+        if (g != null) release(m, g);
     }
 
     static RiderGoal fighting(Mob m) {

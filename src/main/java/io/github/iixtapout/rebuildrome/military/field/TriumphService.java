@@ -93,6 +93,8 @@ public final class TriumphService {
     /** Starts the procession from the player's position to {@code center} (debug command uses it directly). */
     public static void start(ServerLevel level, ServerPlayer p, int colony, BlockPos center, List<Mob> own, long now) {
         io.github.iixtapout.rebuildrome.skill.Deeds.count(p, "triumphs");
+        io.github.iixtapout.rebuildrome.military.veteran.VeteranService.triumph(own, p);
+        own.removeIf(net.minecraft.world.entity.Entity::isRemoved);
         List<double[]> route = new ArrayList<>();
         route.add(new double[]{p.getX(), p.getZ()});
         boolean arch = false;

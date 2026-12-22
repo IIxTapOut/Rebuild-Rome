@@ -225,6 +225,7 @@
     "Kroton"
   ],
   "market_sell": [
+    { "item": "rebuildrome:marble", "count": 16, "price": 4 },
     {
       "item": "minecraft:honey_bottle",
       "count": 2,

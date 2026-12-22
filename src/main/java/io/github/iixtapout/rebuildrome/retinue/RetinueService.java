@@ -10,6 +10,7 @@ import io.github.iixtapout.rebuildrome.diplomacy.DiplomacyState;
 import io.github.iixtapout.rebuildrome.empire.CityTierRegistry;
 import io.github.iixtapout.rebuildrome.empire.CityTierService;
 import io.github.iixtapout.rebuildrome.integration.Integrations;
+import io.github.iixtapout.rebuildrome.military.ai.GoalSwap;
 import io.github.iixtapout.rebuildrome.military.field.CastraState;
 import io.github.iixtapout.rebuildrome.military.gear.UnitOutfitter;
 import io.github.iixtapout.rebuildrome.retinue.RetinueState.Companion;
@@ -30,6 +31,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.animal.horse.AbstractHorse;
@@ -60,6 +62,9 @@ public final class RetinueService {
 
     /** On the entity: {owner, id, generation}. */
     public static final String TAG = "rebuildrome_retinue";
+    /** On a bodyguard's horse: {owner, id}. */
+    public static final String MOUNT_TAG = "rebuildrome_guard_horse";
+    private static final int NEW_HORSE = 1200;
     static final double STAY = 40;
     private static final int CALL_PAUSE = 60;
     /** Colours for crest, cloak, shield and caparison: dye name → cloth colour. */
@@ -129,6 +134,7 @@ public final class RetinueService {
 
     /** Takes the entity out of the world; the snapshot stays. */
     static void putAway(Companion c, LivingEntity e) {
+        if (e.getVehicle() != null && e instanceof Mob m && c.mount != null) dismount(c, m);
         e.ejectPassengers();
         e.stopRiding();
         if (e.isSleeping()) e.stopSleeping();
@@ -462,7 +468,9 @@ public final class RetinueService {
             return false;
         }
         Long last = CALLED.get(live(server, c) == null ? c.owner : c.live);
-        if (last != null && now(server) - last < CALL_PAUSE && now(server) >= last) return false;
+        LivingEntity there = live(server, c);
+        boolean near = there != null && there.level() == p.level() && there.distanceTo(p) < 16;
+        if (!near && last != null && now(server) - last < CALL_PAUSE && now(server) >= last) return false;
         LivingEntity e = bring(p, c);
         if (e == null) {
             hint(p, "no_room", c.name);
@@ -489,6 +497,7 @@ public final class RetinueService {
         Optional<Vec3> at = placeNear(p.serverLevel(), p, horse ? 12 : 4, horse ? 18 : 8, type);
         if (at.isEmpty()) return null;
         float yaw = (float) Math.toDegrees(Math.atan2(-(p.getX() - at.get().x), p.getZ() - at.get().z));
+        if (e instanceof Mob m && c.mount != null) dismount(c, m);
         if (e != null && e.level() == p.level()) {
             e.ejectPassengers();
             e.stopRiding();
@@ -647,6 +656,86 @@ public final class RetinueService {
         c.follow = !c.def().horse();
         RetinueState.get(server).setDirty();
         tell(owner(server, c), ChatFormatting.GREEN, c.def().horse() ? "healed_horse" : "healed", c.name);
+    }
+
+    // ------------------------------------------------------------------ on horseback
+
+    /** Does this horse still carry its guard? Copies from old chunks do not. */
+    static boolean carries(Entity horse) {
+        CompoundTag t = horse.getPersistentData().getCompound(MOUNT_TAG);
+        Companion c = RetinueState.get(horse.getServer()).of(t.getUUID("owner"), t.getString("id"));
+        return c != null && horse.getUUID().equals(c.mount);
+    }
+
+    /** The guards mount when their master does, and get off with him; a fallen horse is replaced after a minute. */
+    public static void ride(ServerPlayer p) {
+        boolean riding = p.getVehicle() instanceof AbstractHorse;
+        long now = now(p.getServer());
+        for (Companion c : RetinueState.get(p.getServer()).of(p.getUUID())) {
+            if (c.def() == null || c.def().horse() || c.wounded() || !(live(p.getServer(), c) instanceof Mob m) || m.level() != p.level()) continue;
+            boolean up = m.getVehicle() instanceof AbstractHorse h && h.getPersistentData().contains(MOUNT_TAG);
+            if (!up && c.mount != null) {                                                         // shot from under him
+                sendAway(p.serverLevel(), c, m);
+                c.mountAt = now + NEW_HORSE;
+            }
+            if (riding && !up && !m.isPassenger() && Integrations.units().following(m) && now >= c.mountAt && m.distanceTo(p) < STAY) mount(p, c, m);
+            else if (!riding && up) dismount(c, m);
+            else if (up) {                                                                        // beside his master, unless there is somebody to fight
+                boolean fights = m.getTarget() != null && m.getTarget().isAlive() && m.getTarget().distanceTo(m) < STAY;
+                Goal in = GoalSwap.active(m);
+                if (in instanceof EscortGoal && (fights || !Integrations.units().following(m))) GoalSwap.giveBack(m, EscortGoal.class);
+                else if (in == null && !fights && Integrations.units().following(m)) GoalSwap.take(m, new EscortGoal(m, p, c.def().order() % 2 == 0 ? 1 : -1));
+            }
+        }
+    }
+
+    private static void mount(ServerPlayer p, Companion c, Mob m) {
+        ServerLevel level = p.serverLevel();
+        if (!level.noCollision(m, EntityType.HORSE.getSpawnAABB(m.getX(), m.getY() + 0.01, m.getZ()).expandTowards(0, 1.2, 0))) return;      // no room under a low roof
+        RetinueDefinition.Mount look = c.def().mount();
+        var horse = io.github.iixtapout.rebuildrome.military.Garrison.spawnHorse(level, m.blockPosition(), new java.util.Random(c.owner.hashCode()),
+                look.armor().replace("{dye}", c.color));
+        if (horse == null) return;
+        horse.moveTo(m.getX(), m.getY(), m.getZ(), m.getYRot(), 0);
+        horse.setVariant(Variant.byId(look.coat()));
+        AttributeInstance speed = horse.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED), hp = horse.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH),
+                jump = horse.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.JUMP_STRENGTH);
+        if (speed != null && p.getVehicle() instanceof LivingEntity master)                        // keeps up with his master
+            speed.setBaseValue(Math.max(0.27, master.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED) * 1.1));
+        if (hp != null) hp.setBaseValue(40 + 2 * c.level());
+        if (jump != null) jump.setBaseValue(0.8);
+        horse.setHealth(horse.getMaxHealth());
+        CompoundTag t = new CompoundTag();
+        t.putUUID("owner", c.owner);
+        t.putString("id", c.id);
+        horse.getPersistentData().put(MOUNT_TAG, t);
+        c.mount = horse.getUUID();
+        RetinueState.get(p.getServer()).setDirty();
+        if (!m.startRiding(horse, true)) {
+            horse.discard();
+            c.mount = null;
+            c.mountAt = now(p.getServer()) + 100;
+            return;
+        }
+        horse.playSound(SoundEvents.HORSE_SADDLE, 0.7f, 1);
+    }
+
+    private static void dismount(Companion c, Mob m) {
+        io.github.iixtapout.rebuildrome.military.cavalry.RiderService.off(m);
+        GoalSwap.giveBack(m, EscortGoal.class);
+        m.stopRiding();
+        if (m.level() instanceof ServerLevel l) sendAway(l, c, m);
+        if (c.follow) Integrations.units().followOwner(m);
+    }
+
+    /** A groom leads the horse away. */
+    private static void sendAway(ServerLevel level, Companion c, Mob m) {
+        if (c.mount != null && level.getEntity(c.mount) instanceof AbstractHorse h) {
+            level.sendParticles(ParticleTypes.CLOUD, h.getX(), h.getY(0.5), h.getZ(), 8, 0.5, 0.5, 0.5, 0.02);
+            h.discard();
+        }
+        c.mount = null;
+        RetinueState.get(level.getServer()).setDirty();
     }
 
     // ------------------------------------------------------------------ every second

@@ -235,6 +235,11 @@ public final class RecruitsIntegration implements FactionAccess, io.github.iixta
     }
 
     @Override
+    public void dismiss(net.minecraft.world.entity.Mob soldier, net.minecraft.server.level.ServerPlayer player) {
+        if (soldier instanceof com.talhanation.recruits.entities.AbstractRecruitEntity r && r.isOwned()) r.disband(player, true, false);
+    }
+
+    @Override
     public boolean following(net.minecraft.world.entity.Mob soldier) {
         return soldier instanceof com.talhanation.recruits.entities.AbstractRecruitEntity r && r.getFollowState() == 1;
     }

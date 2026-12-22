@@ -1,5 +1,13 @@
 # Prachtbauten & Vorteile (M10)
 
+## Marmor
+Finn (22.12. 21:55): eigener Marmor, der nicht auf Quarz beruht. Zwölf Blöcke (Marmor, glatt, Quader, gemeißelt, Säule, dazu Treppen, Stufen und eine Mauer),
+alles aus `tools/marble.py` (Texturen, Modelle, Rezepte, Tags, Weltgenerierung).
+- **Woher:** Diorit oder Kalzit im Ofen (1 → 1), große Adern im Gebirge neuer Gebiete (wie Granit), bei Griechen auf dem Markt (16 für 4 Denare).
+- **Verarbeiten:** Werkbank oder Steinsäge; in der Kolonie Steinmetz und Steinschmelzer (Tags `minecolonies:stonemason_product` u. a.).
+- **Baupläne:** Die Generatoren sprechen weiter von Quarz, `voxel.py` schreibt Marmor in die Datei. Ein Pantheon braucht 2.359 Blöcke, früher rund
+  9.400 Netherquarz. Fertige Bauten aus Quarz bleiben, wie sie sind.
+
 ## Baupläne
 Alle Prachtbauten liegen im Structurize-Paket **„Roma“** (`src/main/resources/blueprints/rebuildrome/roma/`), erzeugt von
 `python3 tools/roma/gen_roma.py` (Module: `urbs.py` = Domus/Insula/Forum, `civic.py` = Basilika/Thermen, `gen_roma.py` =

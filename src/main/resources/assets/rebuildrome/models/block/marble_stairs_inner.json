@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/inner_stairs",
+  "textures": {
+    "bottom": "rebuildrome:block/marble",
+    "top": "rebuildrome:block/marble",
+    "side": "rebuildrome:block/marble"
+  }
+}

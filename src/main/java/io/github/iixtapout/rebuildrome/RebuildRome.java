@@ -41,6 +41,8 @@ public final class RebuildRome {
         }
         NeoForge.EVENT_BUS.addListener(this::onAddReloadListeners);
         io.github.iixtapout.rebuildrome.retinue.RetinueCombat.register(NeoForge.EVENT_BUS);
+        NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.military.veteran.VeteranService::onIncoming);
+        NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.military.veteran.VeteranService::onDeath);
         NeoForge.EVENT_BUS.addListener(PlacementQueue::onServerTick);
         NeoForge.EVENT_BUS.addListener(PlacementQueue::onServerStopped);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.settlement.gen.SettlementSpawner::onServerTick);

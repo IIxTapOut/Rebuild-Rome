@@ -14,6 +14,18 @@ AIR = "minecraft:air"
 KEEP = "structurize:blocksubstitution"
 
 
+# The generators speak of quartz (the look they were drawn with); what is built is our own marble, see tools/marble.py.
+MARBLE = {"minecraft:quartz_block": "rebuildrome:marble", "minecraft:smooth_quartz": "rebuildrome:smooth_marble", "minecraft:quartz_bricks": "rebuildrome:marble_bricks",
+          "minecraft:quartz_pillar": "rebuildrome:marble_pillar", "minecraft:chiseled_quartz_block": "rebuildrome:chiseled_marble",
+          "minecraft:quartz_stairs": "rebuildrome:marble_stairs", "minecraft:quartz_slab": "rebuildrome:marble_slab",
+          "minecraft:smooth_quartz_stairs": "rebuildrome:smooth_marble_stairs", "minecraft:smooth_quartz_slab": "rebuildrome:smooth_marble_slab"}
+
+
+def marble(state):
+    name, bracket, props = state.partition("[")
+    return MARBLE.get(name, name) + bracket + props
+
+
 def split_materials(s):
     """state{part=material;…} → (state, {part: material})"""
     if not s.endswith("}"):
@@ -76,6 +88,7 @@ class Model:
                     if st == AIR and y < offset[1] and (x, y, z) not in self.carved:
                         st = KEEP    # ground layers: untouched cells keep the terrain (grass, water) instead of digging
                     st, mats = split_materials(st)
+                    st, mats = marble(st), {k: MARBLE.get(v, v) for k, v in mats.items()}
                     if mats:
                         tiles.append(Compound({"x": Short(x), "y": Short(y), "z": Short(z), "id": String("domum_ornamentum:materially_retexturable"),
                                                "textureData": Compound({k: String(v) for k, v in mats.items()})}))

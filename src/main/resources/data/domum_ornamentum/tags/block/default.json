@@ -1,5 +1,10 @@
 {
   "values": [
-    "rebuildrome:gilded_stone"
+    "rebuildrome:gilded_stone",
+    "rebuildrome:marble",
+    "rebuildrome:smooth_marble",
+    "rebuildrome:marble_bricks",
+    "rebuildrome:chiseled_marble",
+    "rebuildrome:marble_pillar"
   ]
 }

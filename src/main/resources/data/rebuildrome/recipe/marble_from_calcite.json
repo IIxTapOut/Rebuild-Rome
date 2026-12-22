@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smelting",
+  "category": "blocks",
+  "ingredient": {
+    "item": "minecraft:calcite"
+  },
+  "result": {
+    "id": "rebuildrome:marble"
+  },
+  "experience": 0.1,
+  "cookingtime": 200
+}

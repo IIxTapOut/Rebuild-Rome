@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/outer_stairs",
+  "textures": {
+    "bottom": "rebuildrome:block/smooth_marble",
+    "top": "rebuildrome:block/smooth_marble",
+    "side": "rebuildrome:block/smooth_marble"
+  }
+}
