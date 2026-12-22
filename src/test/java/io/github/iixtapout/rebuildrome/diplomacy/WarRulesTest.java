@@ -34,10 +34,13 @@ class WarRulesTest {
 
     @Test
     void onlyBeatenSettlementsFallAndNeverToSmallerRealms() {
-        assertFalse(WarRules.conquers(0.5, 3, 1, 0.0), "prosperous settlement holds");
-        assertFalse(WarRules.conquers(0.0, 1, 2, 0.0), "smaller realm cannot take it");
-        assertTrue(WarRules.conquers(0.0, 2, 2, 0.2));
-        assertFalse(WarRules.conquers(0.0, 2, 2, 0.3));
-        assertTrue(WarRules.conquers(0.0, 4, 1, 0.5));
+        assertFalse(WarRules.conquers(false, 3, 1, 0.0), "the first defeat never costs the town");
+        assertFalse(WarRules.conquers(true, 1, 2, 0.0), "smaller realm cannot take it");
+        assertTrue(WarRules.conquers(true, 2, 2, 0.3));
+        assertFalse(WarRules.conquers(true, 2, 2, 0.4));
+        assertTrue(WarRules.conquers(true, 4, 1, 0.6));
+        assertTrue(WarRules.ravaged(10, 10 + WarRules.RAVAGED_DAYS));
+        assertFalse(WarRules.ravaged(10, 11 + WarRules.RAVAGED_DAYS), "healed");
+        assertFalse(WarRules.ravaged(-1, 3), "never beaten");
     }
 }

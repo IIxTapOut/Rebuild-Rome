@@ -36,6 +36,7 @@ import java.util.UUID;
  */
 public final class SettlementMarket {
     public static final String KEY = "rebuildrome_trader";
+    private static final String STOCK_DAY = "rebuildrome_stock_day";
 
     private SettlementMarket() {}
 
@@ -53,19 +54,20 @@ public final class SettlementMarket {
     }
 
     /** Offers for a culture at a price factor (selling: price × factor; buying from the player: price ÷ factor). */
-    public static MerchantOffers offers(CultureDefinition culture, double factor) {
+    public static MerchantOffers offers(CultureDefinition culture, double factor, int tier) {
         MerchantOffers o = new MerchantOffers();
+        int deals = MarketRules.dealsPerDay(tier);
         for (var lot : culture.marketSell()) {
             var item = BuiltInRegistries.ITEM.getOptional(lot.item());
             if (item.isEmpty()) continue;
-            int price = Math.max(1, (int) Math.round(lot.price() * factor));
-            o.add(new MerchantOffer(new ItemCost(RRRegistries.DENARIUS.get(), price), new ItemStack(item.get(), lot.count()), 9999, 0, 0f));
+            int price = MarketRules.price(lot.price(), factor);
+            o.add(new MerchantOffer(new ItemCost(RRRegistries.DENARIUS.get(), price), new ItemStack(item.get(), lot.count()), deals, 0, 0f));
         }
         for (var lot : culture.marketBuy()) {
             var item = BuiltInRegistries.ITEM.getOptional(lot.item());
             if (item.isEmpty()) continue;
-            int pay = Math.max(1, (int) Math.round(lot.price() / factor));
-            o.add(new MerchantOffer(new ItemCost(item.get(), lot.count()), new ItemStack(RRRegistries.DENARIUS.get(), pay), 9999, 0, 0f));
+            int pay = MarketRules.pay(lot.price(), factor);
+            o.add(new MerchantOffer(new ItemCost(item.get(), lot.count()), new ItemStack(RRRegistries.DENARIUS.get(), pay), deals, 0, 0f));
         }
         return o;
     }
@@ -101,8 +103,18 @@ public final class SettlementMarket {
             event.setCanceled(true);
             return;
         }
-        t.getOffers().clear();
-        t.getOffers().addAll(offers(culture.get(), factor));
+        restock(t, offers(culture.get(), factor, s.get().tier()), DiplomacyService.day(player.serverLevel()));
+    }
+
+    /** New prices; what was already traded today stays traded. */
+    public static void restock(WanderingTrader t, MerchantOffers fresh, long day) {
+        MerchantOffers old = t.getOffers();
+        if (t.getPersistentData().getLong(STOCK_DAY) == day && old.size() == fresh.size())
+            for (int i = 0; i < old.size(); i++)
+                for (int n = Math.min(old.get(i).getUses(), fresh.get(i).getMaxUses()); n > 0; n--) fresh.get(i).increaseUses();
+        t.getPersistentData().putLong(STOCK_DAY, day);
+        old.clear();
+        old.addAll(fresh);
     }
 
     public static void onTrade(TradeWithVillagerEvent event) {

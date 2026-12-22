@@ -67,6 +67,8 @@ public final class SettlementState {
     private double prosperity;
     private long lastGrowthTick = -1;
     private int builtTier;
+    /** Day of the last battle lost at home (−1 = never or long healed), last time the garrison was filled up. */
+    private long lastDefeat = -1, lastMuster = -1;
     /** Street mask of the masterplan (grid w × d), needed to re-level streets after an expansion; null for old saves. */
     private int gridWidth, gridDepth;
     private java.util.BitSet roads;
@@ -103,6 +105,10 @@ public final class SettlementState {
     public void setLastGrowthTick(long t) { this.lastGrowthTick = t; }
     public int builtTier() { return builtTier; }
     public void setBuiltTier(int t) { this.builtTier = t; }
+    public long lastDefeat() { return lastDefeat; }
+    public void setLastDefeat(long day) { this.lastDefeat = day; }
+    public long lastMuster() { return lastMuster; }
+    public void setLastMuster(long t) { this.lastMuster = t; }
     public Rect plaza() { return plaza; }
     public void setPlaza(Rect r) { this.plaza = r; }
     public int gridWidth() { return gridWidth; }
@@ -138,6 +144,8 @@ public final class SettlementState {
         t.put("plots", list);
         t.putDouble("prosperity", prosperity);
         t.putLong("lastGrowth", lastGrowthTick);
+        if (lastDefeat >= 0) t.putLong("lastDefeat", lastDefeat);
+        if (lastMuster >= 0) t.putLong("lastMuster", lastMuster);
         t.putInt("builtTier", builtTier);
         if (plaza != null) t.putIntArray("plaza", new int[]{plaza.minX(), plaza.minZ(), plaza.maxX(), plaza.maxZ()});
         if (roads != null) {
@@ -156,6 +164,8 @@ public final class SettlementState {
         for (int i = 0; i < list.size(); i++) s.plots.add(PlotState.load(list.getCompound(i)));
         s.prosperity = t.getDouble("prosperity");
         s.lastGrowthTick = t.contains("lastGrowth") ? t.getLong("lastGrowth") : -1;
+        if (t.contains("lastDefeat")) s.lastDefeat = t.getLong("lastDefeat");
+        if (t.contains("lastMuster")) s.lastMuster = t.getLong("lastMuster");
         s.builtTier = t.contains("builtTier") ? t.getInt("builtTier") : s.tier;
         if (t.contains("plaza")) {
             int[] r = t.getIntArray("plaza");

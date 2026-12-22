@@ -41,7 +41,7 @@
   (Bürgerzahl, Rathaus-Stufe, Gebäude, Kaserne). Beim Aufstieg erscheint ein Titel.
 - Baue eine **Rekrutierungstafel** (Rezept: Dunkeleichen-Stufe, roter Farbstoff, Papier, Bretter, Stöcke) und stelle sie
   in deine Kolonie. Rechtsklick öffnet das Anwerbe-Menü.
-- Soldaten kosten **Denare** (vorläufiges Rezept: 1 Eisenbarren + 1 Goldnugget → 4 Denare) und Vorräte; die Vorräte
+- Soldaten kosten **Denare** (Rezept: 1 Eisenbarren + 1 Goldnugget → 2 Denare; Verkaufen beim Händler bringt mehr) und Vorräte; die Vorräte
   kommen zuerst aus deinem Lager (Warenhaus), dann aus deinem Inventar.
 - Achte darauf: Passen Kosten und Stufen? Ist das Menü verständlich? Verhalten sich die angeworbenen Soldaten gut?
 - Reiter **Legion** in der Tafel: Übersicht deiner Soldaten und Befehle (Antreten, Mir folgen, Stillgestanden).

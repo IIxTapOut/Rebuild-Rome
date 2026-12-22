@@ -64,6 +64,11 @@ public final class CampaignService {
         return CampaignState.get(level).campaigns().stream().anyMatch(c -> c.attacker.equals(attacker));
     }
 
+    /** True while an army storms this settlement. */
+    public static boolean storming(ServerLevel level, UUID settlement) {
+        return CampaignState.get(level).campaigns().stream().anyMatch(c -> c.phase == Phase.ASSAULT && settlement.equals(c.target));
+    }
+
     /** True while an army is on its way between these two. */
     public static boolean between(ServerLevel level, UUID a, UUID b) {
         return CampaignState.get(level).campaigns().stream().anyMatch(c -> c.target != null

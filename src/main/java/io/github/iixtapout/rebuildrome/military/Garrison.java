@@ -71,6 +71,13 @@ public final class Garrison {
     public static List<Soldier> deploy(ServerLevel level, BlockPos origin, GuardPlan guards, CultureDefinition culture,
                                        int tier, String factionId, long seed, java.util.UUID settlement,
                                        int haveFoot, int haveRiders) {
+        return deploy(level, origin, guards, culture, tier, factionId, seed, settlement, haveFoot, haveRiders, Integer.MAX_VALUE);
+    }
+
+    /** The same with at most {@code most} new men. */
+    public static List<Soldier> deploy(ServerLevel level, BlockPos origin, GuardPlan guards, CultureDefinition culture,
+                                       int tier, String factionId, long seed, java.util.UUID settlement,
+                                       int haveFoot, int haveRiders, int most) {
         List<CultureDefinition.UnitRole> roles = culture.unitRoles().stream().filter(r -> r.minTier() <= tier).toList();
         List<CultureDefinition.UnitRole> foot = roles.stream().filter(r -> !r.mounted()).toList();
         List<CultureDefinition.UnitRole> cavalry = roles.stream().filter(r -> r.mounted() && !r.elite() && r.officer() == 0).toList();
@@ -103,6 +110,7 @@ public final class Garrison {
             }
             int round = duty.equals("plaza_round") ? (roundSlot++) * 3 : 0;
             if (i < haveFoot) continue; // slot still manned
+            if (out.size() >= most) break;
             Mob mob = spawnUnit(level, role, at, factionId);
             if (mob == null) continue;
             tag(mob, settlement, role);
@@ -116,6 +124,7 @@ public final class Garrison {
                 int start = (i * streetRound.size()) / Math.max(1, riders(tier));
                 BlockPos at = streetRound.get(start);
                 if (i < haveRiders) continue;
+                if (out.size() >= most) break;
                 Mob mob = spawnUnit(level, role, at, factionId);
                 if (mob == null) continue;
                 tag(mob, settlement, role);

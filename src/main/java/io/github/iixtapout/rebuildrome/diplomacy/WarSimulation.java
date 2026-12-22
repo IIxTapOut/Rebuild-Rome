@@ -72,11 +72,12 @@ public final class WarSimulation {
 
     /** A battle at a settlement is over: the loser is plundered or, if the attacker won, perhaps taken. */
     public static void outcome(ServerLevel level, long day, SettlementState winner, SettlementState loser, boolean attackerWon) {
-        if (attackerWon && WarRules.conquers(loser.prosperity(), winner.tier(), loser.tier(), level.getRandom().nextDouble())) {
+        if (attackerWon && WarRules.conquers(WarRules.ravaged(loser.lastDefeat(), day), winner.tier(), loser.tier(), level.getRandom().nextDouble())) {
             conquer(level, day, winner, loser);
             return;
         }
         loser.setProsperity(0);
+        if (attackerWon) loser.setLastDefeat(day);
         winner.setProsperity(winner.prosperity() + 0.5);
         SettlementManager.get(level).setDirty();
         news(level, day, "rebuildrome.chronicle.ai_battle", winner.name(), loser.name());
@@ -114,6 +115,7 @@ public final class WarSimulation {
         boolean wasProvince = DiplomacyState.get(level).playerFactionIds().contains(lostFaction);
         loser.setFactionId(winner.factionId());
         loser.setProsperity(0);
+        loser.setLastDefeat(-1);
         SettlementManager.get(level).setDirty();
         WAR_DAYS.remove(DiplomacyState.key(winner.factionId(), lostFaction));
         news(level, day, wasProvince ? "rebuildrome.chronicle.province_lost" : "rebuildrome.chronicle.ai_conquest", winner.name(), loser.name());

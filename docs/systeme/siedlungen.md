@@ -28,10 +28,10 @@ Kulturtypische Dörfer und Städte, die (a) natürlich ins Gelände passen, (b) 
   Gebäude und Füller getrennt nach Abstand zur Agora sortiert; die innersten 35 % ab Stufe 1, dann +15 % je Stufe
   (Stufe 5 = alles). Landmarken immer ab Stufe 1. Eine Parzelle existiert ab max(Gebäude-`min_tier`, Ring).
 - **Wohlstand:** `SettlementGrowth` (reine Logik) – Wohlstand wächst pro Ingame-Tag × `settlements.growthSpeed`;
-  Stufe 1→2 nach 2 Tagen, 2→3 nach 4, 3→4 nach 7, 4→5 nach 11. Läuft auch ohne Spieler in der Nähe (nur Zahlen).
+  Stufe 1→2 nach 4 Tagen, 2→3 nach 8, 3→4 nach 16, 4→5 nach 32 (warum: `balance.md`). Läuft auch ohne Spieler in der Nähe (nur Zahlen).
 - **Ausbau:** `SettlementGrowthService` baut die freigeschalteten Parzellen, sobald ein Spieler ≤ 220 Blöcke entfernt
   und das Gebiet geladen ist (`SettlementBuilder.expand`): fertige Gebäude + Agora geschützt, danach Straßen neu
-  angeglichen (Straßennetz wird jetzt gespeichert). Garnison wird auf die neue Stufe aufgefüllt (ersetzt auch Gefallene).
+  angeglichen (Straßennetz wird jetzt gespeichert). Garnison wird auf die neue Stufe aufgefüllt; zwischendurch ersetzt der tägliche Appell Gefallene (`MusterRules`).
 - Meldung an Spieler im Umkreis von 600 Blöcken; Befehl `/rebuildrome settlement grow` (nächste Siedlung, sofort).
 - Noch offen: bestehende Gebäude auf höhere Ausbaustufen umbauen; Simulation mit Nahrung/Krieg (M6).
 

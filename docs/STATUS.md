@@ -1,6 +1,6 @@
 # Entwicklungsstand
 
-**Letzte Aktualisierung:** 2026-12-22 · **Meilenstein:** M10 Schritte 1–14 ✅, Schritt 15 (Features) läuft · **Mod-Version:** 0.6.0+ · 54 GameTests, 100 Unit-Tests
+**Letzte Aktualisierung:** 2026-12-22 · **Meilenstein:** M10 Schritte 1–14 ✅, Schritt 15 (Features) läuft · **Mod-Version:** 0.6.0+ · 57 GameTests, 104 Unit-Tests
 
 ## Kurzfassung
 Alle drei riskanten Integrationspunkte sind **im echten Spiel (kopfloser Testserver) bewiesen**:
@@ -25,12 +25,13 @@ KI-gegen-KI-Kriege als Hintergrundsimulation (ADR-0005).
 | MineColonies-Brücke | `integration/minecolonies` | 🟡 Event-Abo → Terrain-Pass; Kolonie-Positionen für Abstand | GameTests `integrations_active`, `spawner_keeps_distance_to_player_colony` (echte Kolonie); Bau-Event selbst noch ungetestet |
 | Recruits-Brücke | `integration/recruits` | ✅ KI-Fraktion anlegen, Diplomatie, Entity zuordnen | GameTests `recruits_ai_factions`, `recruits_enemy_soldiers_fight`, `recruits_allied_soldiers_stay_peaceful` |
 | Stadtstufen | `empire/CityTier*`, `EmpireState`, `city_tiers/*.json` | ✅ Aufstieg mit Titel/Chat/Sound | Unit `CityTiersTest`; GameTest (echte Kolonie = Vicus) |
-| Denar (Währung) | `core/RRRegistries` | ✅ Item + Textur + Rezept (vorläufig: Eisenbarren + Goldnugget → 4) | – |
+| Denar (Währung) | `core/RRRegistries` | ✅ Item + Textur + Rezept (Eisenbarren + Goldnugget → 2, `docs/systeme/balance.md`) | – |
 | Wachstum KI-Siedlungen (Ringe, Wohlstand, Ausbau, Garnison-Nachschub) | `settlement/sim/SettlementGrowth`, `settlement/SettlementGrowthService`, `SettlementBuilder.expand` | ✅ | Unit `SettlementGrowthTest`, `GridPlannerTest.settlementsGrowOutwardsTierByTier`; GameTest `settlement_grows_and_builds`; Client-Autotest `-Pscene=growth` (vorher/nachher) |
 | Roma-Prachtbauten (Structurize-Paket „Roma“) | `tools/roma/`, `blueprints/rebuildrome/roma/` | ✅ 48 Baupläne: Tempel, Forum, Basilika, Thermen, Markthalle, Domus/Insula 1–5, Villa rustica, Mauerset (5), Triumphbogen, Aquädukt (3), Brücke (2), Limes (2), Kastell, Theater, Amphitheater, Circus, Pantheon, Hafen (4) | GameTest `roma_pack_readable_by_structurize`; Galerie `tools/autotest.sh -Pscene=gallery` |
 | Barbaren-Siedlungen: Gallier (Caledonia, Hügelfestung + Palisade), Germanen (Nordic, verstreute Gehöfte) | `settlement/plan/OrganicPlanner`, `blueprint_pools/gallic|germanic.json` | ✅ | Unit `OrganicPlannerTest`; GameTests `gallic_village_on_hills`, `germanic_village_on_hills`; Client-Autotest |
 | Diplomatie (Ruf, Verträge, Krieg/Frieden, Recruits-Sync, Spieler-Fraktion) | `diplomacy/` | ✅ | Unit `DiplomacyRulesTest`; GameTest `diplomacy_actions_sync_with_recruits` |
 | Händler auf der Agora (Preise nach Status) | `trade/SettlementMarket` | ✅ | GameTest `merchant_prices_follow_diplomacy` |
+| Balance: Tagesvorrat der Händler, Nachschub der Garnison, Verwüstung | `trade/MarketRules`, `settlement/sim/MusterRules`, `diplomacy/WarRules` | ✅ `docs/systeme/balance.md` | GameTests `EconomyGameTests`, Unit `MarketRulesTest`; Messung `-PworldBalance` |
 | Eroberung + Tribut | `diplomacy/ConquestService` | ✅ | GameTest `conquest_makes_a_province_that_pays_tribute` |
 | KI-Kriege im Hintergrund + Chronik, KI erklärt Spieler Krieg | `diplomacy/WarSimulation`, `WarRules` | ✅ | Unit `WarRulesTest`; GameTest `ai_settlements_wage_background_wars` |
 | Reiter „Reiche“ in der Tafel | `client/RecruitmentScreen` | ✅ | Client-Autotest `autotest_realms.png` |
@@ -53,7 +54,7 @@ KI-gegen-KI-Kriege als Hintergrundsimulation (ADR-0005).
 | Chronik-Buch | `chronicle/` | ✅ Item, Buchansicht mit Städten, Reichen, Einträgen | Autotest `-Pscene=chronicle` |
 | Ämter/Titel | `empire/OfficeService`, `city_tiers/*.json` | ✅ 6 Ämter mit Vorteilen, Titel vor dem Namen | GameTest `office_title_in_front_of_name` |
 | Räuberlager | `bandits/`, `blueprints/rebuildrome/bandits/` | ✅ Generierung, Latrones, Beute, Ausheben, Karte | GameTest `bandit_camp_is_manned_and_can_be_cleared`, Autotest `-Pscene=bandits` |
-| Überfälle + KI-Eroberungen | `military/raid/`, `diplomacy/WarRules` | ✅ Trupps der Angreifer-Kultur, Abwehr/Plünderung, KI erobert geschwächte Siedlungen | GameTest `raid_party_is_repelled_or_plunders`, Unit `RaidRulesTest`, `WarRulesTest` |
+| Überfälle + KI-Eroberungen | `military/raid/`, `diplomacy/WarRules` | ✅ Trupps der Angreifer-Kultur, Abwehr/Plünderung, KI erobert verwüstete Siedlungen | GameTest `raid_party_is_repelled_or_plunders`, Unit `RaidRulesTest`, `WarRulesTest` |
 | Karawanen | `trade/caravan/` | ✅ abstrakt unterwegs, echt in Spielernähe (Händler, Packmaultiere, Wachen), Eskorte, Raub | GameTest `caravan_materializes_and_arrives`, Unit `CaravanRulesTest`, Autotest `-Pscene=caravan` |
 | Aufträge | `quest/` | ✅ Liefern, Räuberlager, Eskorte; Denare + Ruf | über Karawanen-/Lager-GameTests mitgeprüft |
 | Römerstraßen | `road/` | ✅ Netz KI + Spieler, Hintergrund-Planung, Legen mit echten Höhen, Brücken, Meilensteine, Karawanen nutzen Straßen | Unit `RoadRulesTest`, GameTest `roman_road_crosses_hill_pond_and_wood`, Autotest `-Pscene=road` |
@@ -92,7 +93,6 @@ Legende: ✅ fertig · 🟡 begonnen · ⬜ offen · 🔴 kaputt
 - Gefallene Garnisonssoldaten werden beim nächsten Wachstum ersetzt (noch kein regelmäßiger Nachschub ohne Wachstum).
 - Wachstum baut neue Parzellen; bestehende Gebäude werden noch nicht auf höhere Ausbaustufen umgebaut.
 - Rekrutierungstafel: Stadtstufe zählt aktuell Bürger, Rathaus-Stufe, Gebäudezahl, Kaserne – Provinzen/Forschung noch nicht.
-- Denar-Rezept ist vorläufig, bis Handel/Tribut (M6) Denare liefern.
 - Recruits-Sold (`RecruitsPayment`) ist standardmäßig aus; Recruits-Upkeep-Kisten funktionieren nicht mit dem
   MineColonies-Warenhaus (braucht vanilla `Container`) → eigene Annona-Versorgung. Recruits-Einheitenlimit (100) bleibt.
 - Natürliche Klippen innerhalb der Böschungszone bleiben bestehen (gewollt, aber noch nicht feinjustiert).

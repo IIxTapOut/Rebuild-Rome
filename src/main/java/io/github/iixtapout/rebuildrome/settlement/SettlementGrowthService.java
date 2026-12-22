@@ -9,6 +9,7 @@ import io.github.iixtapout.rebuildrome.settlement.build.SettlementBuilder;
 import io.github.iixtapout.rebuildrome.settlement.plan.GridPlanner;
 import io.github.iixtapout.rebuildrome.settlement.plan.Rect;
 import io.github.iixtapout.rebuildrome.settlement.plan.SettlementPlan;
+import io.github.iixtapout.rebuildrome.settlement.sim.MusterRules;
 import io.github.iixtapout.rebuildrome.settlement.sim.SettlementGrowth;
 import io.github.iixtapout.rebuildrome.settlement.sim.SettlementManager;
 import io.github.iixtapout.rebuildrome.settlement.sim.SettlementState;
@@ -60,7 +61,9 @@ public final class SettlementGrowthService {
                 announce(level, s);
             }
             manager.setDirty();
-            if (s.builtTier() < s.tier() && playerNear(level, s.center()) && areaLoaded(level, s.center())) startExpansion(level, s);
+            if (!playerNear(level, s.center()) || !areaLoaded(level, s.center())) continue;
+            if (s.builtTier() < s.tier()) startExpansion(level, s);
+            else muster(level, s, now);
         }
     }
 
@@ -90,14 +93,50 @@ public final class SettlementGrowthService {
         reinforce(level, s);
     }
 
+    /**
+     * Daily roll call: fallen soldiers are replaced by and by ({@link MusterRules}). Not while the town is fought over –
+     * a besieger who stays cuts it off from new men.
+     */
+    public static int muster(ServerLevel level, SettlementState s, long now) {
+        if (BUSY.contains(s.id()) || s.roads() == null || s.factionId() == null) return 0;
+        if (s.lastMuster() < 0) { s.setLastMuster(now); return 0; }
+        double days = (now - s.lastMuster()) / 24000.0;
+        if (days < 1 || !entitiesLoaded(level, s.center()) || foughtOver(level, s)) return 0;
+        s.setLastMuster(now);
+        int[] have = Garrison.count(level, s.center(), s.id());
+        int men = MusterRules.recruits(Garrison.footSoldiers(s.tier()) + Garrison.riders(s.tier()), have[0] + have[1], days);
+        return men == 0 ? 0 : reinforce(level, s, men);
+    }
+
+    /** Enemies in the town: an army of another realm, or a player who is at war with it. */
+    private static boolean foughtOver(ServerLevel level, SettlementState s) {
+        if (io.github.iixtapout.rebuildrome.military.campaign.CampaignService.storming(level, s.id())) return true;
+        var ds = io.github.iixtapout.rebuildrome.diplomacy.DiplomacyState.get(level);
+        return level.players().stream().anyMatch(p -> !p.isSpectator() && p.blockPosition().distSqr(s.center()) < 130.0 * 130.0
+                && ds.playerFaction(p.getUUID()) != null && !ds.playerFaction(p.getUUID()).equals(s.factionId())
+                && ds.relation(ds.playerFaction(p.getUUID()), s.factionId()).war());
+    }
+
+    /** Entities arrive later than their chunks; counting too early would take the whole garrison for dead. */
+    public static boolean entitiesLoaded(ServerLevel level, BlockPos c) {
+        for (int x = (c.getX() - 104) >> 4; x <= (c.getX() + 104) >> 4; x++)
+            for (int z = (c.getZ() - 104) >> 4; z <= (c.getZ() + 104) >> 4; z++)
+                if (!level.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(x, z))) return false;
+        return true;
+    }
+
     /** Fills up the garrison to the strength of the current tier (also replaces fallen soldiers). */
     public static int reinforce(ServerLevel level, SettlementState s) {
+        return reinforce(level, s, Integer.MAX_VALUE);
+    }
+
+    private static int reinforce(ServerLevel level, SettlementState s, int most) {
         var culture = CultureRegistry.INSTANCE.get(ResourceLocation.fromNamespaceAndPath(RebuildRome.MOD_ID, s.culture()));
         if (culture.isEmpty() || s.roads() == null) return 0;
         int[] have = Garrison.count(level, s.center(), s.id());
         var guards = GuardPlan.of(planOf(s));
         var added = Garrison.deploy(level, s.planOrigin(), guards, culture.get(), s.tier(), s.factionId(),
-                s.id().getLeastSignificantBits() ^ s.tier(), s.id(), have[0], have[1]);
+                s.id().getLeastSignificantBits() ^ s.tier(), s.id(), have[0], have[1], most);
         RebuildRome.LOGGER.info("Garrison of {} reinforced: {} new (had {} foot, {} riders)", s.name(), added.size(), have[0], have[1]);
         return added.size();
     }

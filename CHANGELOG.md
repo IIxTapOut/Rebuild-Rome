@@ -2,6 +2,17 @@
 
 Neueste Einträge oben. Format: `## JJJJ-MM-TT – Kurztitel` + Stichpunkte.
 
+## 2026-12-22 – Gesamt-Balance
+- **Dörfer wachsen langsamer** (4/8/16/32 Tage je Stufe statt 2/4/7/11), etwa im Takt der eigenen Stadt.
+- **Eroberungen:** Nur ein Ort, der in den letzten 16 Tagen schon eine Schlacht daheim verloren hat, kann fallen, jetzt auf
+  jeder Stufe. Vorher traf es nur Großstädte, und die schon beim ersten Mal.
+- **Garnisonen** ersetzen ihre Gefallenen, ein Viertel pro Tag, außer während eines Angriffs.
+- **Händler** haben einen Tagesvorrat (4–12 Geschäfte je Angebot). **Prägen** ergibt 2 statt 4 Denare.
+- **Sturm auf ein Dorf:** Das Fußvolk rückt weiter vor, wenn die Reiter schon kämpfen; vorher blieb es draußen stehen.
+- Messung `-PworldBalance=<Tage>` und alle Zahlen in `docs/systeme/balance.md`.
+- Tests: 57 GameTests (neu: `merchant_has_a_daily_stock`, `fallen_garrison_is_replaced_day_by_day`, Messung `world`),
+  104 Unit-Tests (neu: `MarketRulesTest`). Zwei wackelige GameTests repariert.
+
 ## 2026-12-22 – Feldzüge der KI-Reiche
 - **Echte Heere:** Reiche im Krieg schicken Armeen über die Straßen, gegen andere Reiche und gegen den Spieler. In Spielernähe
   zieht eine Kolonne mit Reitern und Packtieren vorbei, sonst rechnet das Spiel nur mit. `docs/systeme/feldzug.md`, ADR-0007.

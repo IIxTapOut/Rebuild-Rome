@@ -32,16 +32,23 @@ public final class WarRules {
         return strengthA + rollA * 15 >= strengthB + rollB * 15 ? 1 : -1;
     }
 
-    /** Daily chance that a war ends (wars get tiring). */
-    /**
-     * After a won battle: does the winner take the settlement? Only a settlement already beaten down (no prosperity
-     * left) can fall, never to a smaller realm; the chance grows with the tier difference.
-     */
-    public static boolean conquers(double loserProsperity, int winnerTier, int loserTier, double roll) {
-        if (loserProsperity > 0 || winnerTier < loserTier) return false;
-        return roll < 0.25 + 0.1 * Math.min(3, winnerTier - loserTier);
+    /** So many days a town that lost a battle at home lies open: another defeat may cost it its freedom. */
+    public static final int RAVAGED_DAYS = 16;
+
+    public static boolean ravaged(long lastDefeat, long today) {
+        return lastDefeat >= 0 && today - lastDefeat <= RAVAGED_DAYS;
     }
 
+    /**
+     * After a won attack: does the winner take the settlement? Only a town still ravaged by an earlier defeat can fall,
+     * never to a smaller realm; the chance grows with the tier difference.
+     */
+    public static boolean conquers(boolean ravaged, int winnerTier, int loserTier, double roll) {
+        if (!ravaged || winnerTier < loserTier) return false;
+        return roll < 0.35 + 0.1 * Math.min(3, winnerTier - loserTier);
+    }
+
+    /** Daily chance that a war ends (wars get tiring). */
     public static double peaceChance(int daysAtWar) {
         return Math.min(0.9, 0.10 + 0.04 * daysAtWar);
     }

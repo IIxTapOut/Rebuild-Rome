@@ -60,6 +60,7 @@ public final class ConquestService {
         String old = s.factionId();
         long day = DiplomacyService.day(level);
         s.setFactionId(playerFaction);
+        s.setLastDefeat(-1);
         SettlementManager.get(level).setDirty();
         DiplomacyState.get(level).addChronicle(day, "rebuildrome.chronicle.conquest", by.getGameProfile().getName(), s.name());
         io.github.iixtapout.rebuildrome.military.field.TriumphService.earn(level, by, s.name());
