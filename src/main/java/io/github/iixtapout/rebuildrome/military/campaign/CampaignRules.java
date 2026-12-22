@@ -15,8 +15,8 @@ public final class CampaignRules {
     public static final int PATIENCE = 48000;
     /** Longest real battle at a settlement; then the balance of forces decides. */
     public static final int BATTLE_LIMIT = 4800;
-    /** Distance between two ranks of the column and half its width. */
-    public static final double RANK = 1.9, FILE = 0.85;
+    /** Distance between two ranks on foot and half the width of the column; distance between beasts, which go in single file. */
+    public static final double RANK = 1.9, FILE = 0.75, BEAST = 2.9;
 
     public static int men(int tier) {
         return Math.min(MAX_MEN, 6 + 3 * Math.max(1, tier));
@@ -52,9 +52,15 @@ public final class CampaignRules {
         return won ? Math.max(1, (int) Math.ceil(men * 0.7)) : (int) (men * 0.35);
     }
 
-    /** Place of man {@code i} in the column: {blocks behind the head, blocks to the right}. */
-    public static double[] place(int i) {
-        return new double[]{(i / 2) * RANK, i % 2 == 0 ? -FILE : FILE};
+    /**
+     * Place {@code i} in the column: {blocks behind the head, blocks to the right}. The riders lead in single file (two horses
+     * abreast do not fit on a bridge), then the {@code foot} soldiers two by two, then the pack mules.
+     */
+    public static double[] place(int i, int riders, int foot) {
+        if (i < riders) return new double[]{i * BEAST, 0};
+        int k = i - riders;
+        if (k < foot) return new double[]{riders * BEAST + (k / 2) * RANK, k % 2 == 0 ? -FILE : FILE};
+        return new double[]{riders * BEAST + ((foot + 1) / 2) * RANK + (k - foot) * BEAST + 1, 0};
     }
 
     /**

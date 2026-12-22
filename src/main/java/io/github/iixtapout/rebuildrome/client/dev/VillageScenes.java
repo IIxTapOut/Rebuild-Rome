@@ -55,10 +55,16 @@ final class VillageScenes {
             case "army" -> army(level, Double.parseDouble(a[1]));
             case "column" -> {                                         // look at the army: "out" = direction of march
                 var c = io.github.iixtapout.rebuildrome.military.campaign.CampaignState.get(level).campaigns().get(0);
+                // the autotest player is a spectator and does not call armies into the world
+                io.github.iixtapout.rebuildrome.military.campaign.CampaignService.materialize(level, c, VILLAGES.get(0));
                 double[] p = c.position(), q = c.at(c.done + 3);
+                StringBuilder at = new StringBuilder();
+                for (java.util.UUID u : c.soldiers) if (level.getEntity(u) instanceof net.minecraft.world.entity.Mob m)
+                    at.append(String.format(java.util.Locale.ROOT, " %.0f%s", Math.hypot(m.getX() - p[0], m.getZ() - p[1]), m.isPassenger() ? "r" : ""));
+                RebuildRome.LOGGER.info("[Console] army {} at {} of {}, closed up {}, halt {}, distances to the head:{}", c.phase, (int) c.done, (int) c.length, c.closedUp, c.halt, at);
                 double len = Math.max(0.01, Math.hypot(q[0] - p[0], q[1] - p[1]));
-                BlockPos at = c.camp != null ? c.camp.center : BlockPos.containing(p[0], 0, p[1]);
-                origin = Vec3.atBottomCenterOf(io.github.iixtapout.rebuildrome.military.Duty.surface(level, at.getX(), at.getZ()));
+                BlockPos look = c.camp != null ? c.camp.center : BlockPos.containing(p[0], 0, p[1]);
+                origin = Vec3.atBottomCenterOf(io.github.iixtapout.rebuildrome.military.Duty.surface(level, look.getX(), look.getZ()));
                 dx = (q[0] - p[0]) / len;
                 dz = (q[1] - p[1]) / len;
             }

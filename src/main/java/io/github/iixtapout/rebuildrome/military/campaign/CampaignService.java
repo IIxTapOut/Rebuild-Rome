@@ -133,7 +133,7 @@ public final class CampaignService {
         if (st.campaigns().isEmpty() && st.abandoned().isEmpty()) return;
         long now = level.getGameTime();
         for (Campaign c : List.copyOf(st.campaigns())) {
-            if (c.materialized && c.marching() && c.halt == 0 && c.closedUp) c.done += c.direction() * c.pace();
+            if (c.materialized && c.advancing() && c.halt == 0 && c.closedUp) c.done = Math.max(0, Math.min(c.length, c.done + c.direction() * c.pace()));
             if (now % STEP == 5) step(level, st, c, now);
         }
         if (now % 100 == 11) st.abandoned().removeIf(b -> {
@@ -155,7 +155,7 @@ public final class CampaignService {
         if (c.materialized) {
             c.men = c.soldiers.size();
             if (c.men == 0) { beaten(level, st, c, from); return; }
-            ranks(level, c);
+            ranks(level, c, now);
         }
         st.setDirty();
         switch (c.phase) {
@@ -180,7 +180,7 @@ public final class CampaignService {
         }
         if (out && left <= (c.target == null ? CampaignRules.DEPLOY_COLONY : CampaignRules.DEPLOY_SETTLEMENT)) {
             c.enter(Phase.ASSAULT, now);
-            if (c.materialized) release(level, c);
+            c.lastFight = now;
             return;
         }
         if (!out && left <= 60) {
@@ -224,13 +224,10 @@ public final class CampaignService {
         if (c.materialized && level.isLoaded(to.center())) {
             int[] g = Garrison.count(level, to.center(), to.id());
             int defenders = g[0] + g[1];
-            if (now - c.since < 40) {                                  // the attack begins
-                for (UUID u : c.soldiers) if (level.getEntity(u) instanceof Mob m) Integrations.units().holdPosition(m, to.center());
-                return;
-            }
-            boolean over = defenders == 0 || now - c.since > CampaignRules.BATTLE_LIMIT;
-            if (!over) return;
-            boolean won = defenders == 0 || c.men / (double) c.full > defenders / (double) (Garrison.footSoldiers(to.tier()) + Garrison.riders(to.tier()));
+            // the column goes in through the gate; whoever holds the plaza for half a minute has the town
+            boolean plaza = c.done > c.length - 6 && now - c.lastFight > 600;
+            if (defenders > 0 && !plaza && now - c.since <= CampaignRules.BATTLE_LIMIT) return;
+            boolean won = defenders == 0 || plaza || c.men / (double) c.full > defenders / (double) (Garrison.footSoldiers(to.tier()) + Garrison.riders(to.tier()));
             RebuildRome.LOGGER.info("[Campaign] battle of {} fought out: {} men left, {} defenders", to.name(), c.men, defenders);
             WarSimulation.outcome(level, day, won ? from : to, won ? to : from, won);
             turnHome(level, c, now);
@@ -328,6 +325,8 @@ public final class CampaignService {
         var foot = roles.stream().filter(u -> !u.mounted()).toList();
         var horse = roles.stream().filter(CultureDefinition.UnitRole::mounted).toList();
         int riders = horse.isEmpty() ? 0 : CampaignRules.riders(c.men, from.culture().equals("scythian"));
+        c.riders = riders;
+        c.foot = c.men - riders;
         Random rnd = new Random(c.id.getMostSignificantBits());
         if (c.phase == Phase.CAMP) camp(level, c, from);
         for (int i = 0; i < c.men; i++) {
@@ -349,7 +348,7 @@ public final class CampaignService {
         }
         int packs = Math.max(1, c.men / 8);
         for (int i = 0; i < packs; i++) {
-            Mule mule = EntityType.MULE.spawn(level, spot(level, c, c.men + 1 + i * 2), MobSpawnType.EVENT);
+            Mule mule = EntityType.MULE.spawn(level, spot(level, c, c.riders + c.foot + i), MobSpawnType.EVENT);
             if (mule == null) continue;
             mule.setTamed(true);
             mule.setChest(true);
@@ -360,7 +359,7 @@ public final class CampaignService {
         }
         if (c.soldiers.isEmpty()) { c.materialized = false; return; }
         if (c.phase == Phase.CAMP) quarters(level, c);
-        else if (c.marching()) ranks(level, c);
+        else if (c.advancing()) ranks(level, c, level.getGameTime());
         RebuildRome.LOGGER.info("[Campaign] {} men of {} appear ({}, {} of {} blocks)", c.soldiers.size(), from.name(), c.phase, (int) c.done, (int) c.length);
     }
 
@@ -390,17 +389,18 @@ public final class CampaignService {
     }
 
     /** Keeps the men at their places while they march; lets them fight as they like when an enemy is near. */
-    private static void ranks(ServerLevel level, Campaign c) {
+    private static void ranks(ServerLevel level, Campaign c, long now) {
         boolean fight = false;
         for (UUID u : c.soldiers) if (level.getEntity(u) instanceof Mob m && m.getTarget() instanceof LivingEntity t && t.isAlive() && t.distanceTo(m) < 34) { fight = true; break; }
         if (fight) {
             if (c.halt == 0) release(level, c);
-            c.halt = 10;
+            c.halt = c.phase == Phase.ASSAULT ? 5 : 10;
+            c.lastFight = now;
             return;
         }
         if (c.halt > 0 && --c.halt > 0) return;
         if (c.phase == Phase.CAMP) { quarters(level, c); return; }
-        if (!c.marching()) return;
+        if (!c.advancing()) return;
         int i = 0, marching = 0, behind = 0;
         for (UUID u : c.soldiers) {
             if (level.getEntity(u) instanceof Mob m) behind += enlist(m, c, i) ? 1 : 0;
@@ -408,7 +408,7 @@ public final class CampaignService {
             i++;
         }
         int mule = 0;
-        for (UUID u : c.train) if (level.getEntity(u) instanceof Mule m) enlist(m, c, c.men + 1 + mule++ * 2);
+        for (UUID u : c.train) if (level.getEntity(u) instanceof Mule m) enlist(m, c, c.riders + c.foot + mule++);
         c.closedUp = behind <= marching / 5;                           // the head waits for the rear
     }
 

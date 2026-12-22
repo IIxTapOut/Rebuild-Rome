@@ -47,6 +47,10 @@ public final class CampaignState extends SavedData {
         /** Seconds until the men return to the ranks after a fight. */
         public int halt;
         public boolean closedUp = true;
+        /** Riders and foot soldiers when the army appeared (order of the column). */
+        public int riders, foot;
+        /** Game time of the last fight. */
+        public long lastFight;
 
         public Campaign(UUID id, UUID attacker, UUID target, int colony, String targetName, int tier, int men, List<double[]> route, boolean road) {
             this.id = id;
@@ -64,6 +68,8 @@ public final class CampaignState extends SavedData {
         public double[] at(double distance) { return RoadRules.pointAt(route, distance / length); }
         public double[] position() { return at(done); }
         public boolean marching() { return phase == Phase.MARCH || phase == Phase.RETURN; }
+        /** Moves along its route: on the march, and in the attack on a settlement (through the gate to the plaza). */
+        public boolean advancing() { return marching() || phase == Phase.ASSAULT && target != null; }
         public int direction() { return (phase == Phase.CAMP ? afterCamp : phase) == Phase.RETURN ? -1 : 1; }
         public double pace() { return road ? CampaignRules.PACE_ROAD : CampaignRules.PACE_FIELD; }
 

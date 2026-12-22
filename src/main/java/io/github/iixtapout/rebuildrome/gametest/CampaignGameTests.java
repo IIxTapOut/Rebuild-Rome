@@ -44,7 +44,7 @@ public final class CampaignGameTests {
         double worst = 0;
         int i = 0;
         for (UUID u : c.soldiers) {
-            double[] p = CampaignRules.place(i++), w = c.at(c.done - p[0]);
+            double[] p = CampaignRules.place(i++, c.riders, c.foot), w = c.at(c.done - p[0]);
             if (level.getEntity(u) instanceof Mob m) worst = Math.max(worst, Math.hypot(m.getX() - w[0], m.getZ() - w[1]) - CampaignRules.FILE);
         }
         return worst;

@@ -18,6 +18,8 @@ final class MarchGoal extends Goal {
     private int next;
     /** Blocks he is behind his place. */
     double lag;
+    private net.minecraft.world.phys.Vec3 before = net.minecraft.world.phys.Vec3.ZERO;
+    private int stuck;
 
     MarchGoal(Mob mob, CampaignState.Campaign army, int index) {
         this.mob = mob;
@@ -32,7 +34,7 @@ final class MarchGoal extends Goal {
 
     /** {x, z, direction x, direction z} of place {@code index}, {@code ahead} blocks further on. */
     static double[] place(CampaignState.Campaign army, int index, double ahead) {
-        double[] s = CampaignRules.place(index);
+        double[] s = CampaignRules.place(index, army.riders, army.foot);
         int dir = army.direction();
         double at = Math.max(0, Math.min(army.length, army.done + dir * (ahead - s[0])));
         double[] p = army.at(at), q = army.at(Math.max(0, Math.min(army.length, at + dir * 2))), o = army.at(Math.max(0, Math.min(army.length, at - dir * 2)));
@@ -52,6 +54,16 @@ final class MarchGoal extends Goal {
         double dx = here[0] - mover.getX(), dz = here[1] - mover.getZ(), dist = Math.hypot(dx, dz);
         lag = dx * here[2] + dz * here[3];
         double pace = CampaignRules.pace(army.pace(), lag);
+        // someone caught between a fence and a horse would hold up the whole army
+        if (mover.tickCount % 20 < 4) {
+            stuck = dist > 4 && mover.position().distanceToSqr(before) < 1 ? stuck + 1 : 0;
+            before = mover.position();
+            if (stuck > 10 && mob.level() instanceof ServerLevel l) {
+                double y = FormationService.ground(l, here[0], here[1], mover.getY());
+                if (!Double.isNaN(y)) mover.teleportTo(here[0], y, here[1]);
+                stuck = 0;
+            }
+        }
         if (pace == 0 && dist < 6) { mob.getNavigation().stop(); return; }
         double[] to = dist > 6 ? here : place(army, index, 3.5);
         if (!(mob.level() instanceof ServerLevel level) || !level.hasChunk((int) Math.floor(to[0]) >> 4, (int) Math.floor(to[1]) >> 4)) return;

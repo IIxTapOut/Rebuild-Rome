@@ -28,6 +28,21 @@ class CampaignRulesTest {
         assertTrue(field > road);
     }
 
+    /** Nobody shares a place, horses have room, and the column is no wider than a bridge. */
+    @Test
+    void everybodyHasRoomInTheColumn() {
+        int riders = 4, foot = 13, mules = 2;
+        for (int i = 0; i < riders + foot + mules; i++) {
+            double[] a = CampaignRules.place(i, riders, foot);
+            assertTrue(Math.abs(a[1]) <= 0.9, "beside the bridge: " + a[1]);
+            for (int j = 0; j < i; j++) {
+                double[] b = CampaignRules.place(j, riders, foot);
+                boolean beast = i < riders || i >= riders + foot || j < riders || j >= riders + foot;
+                assertTrue(Math.hypot(a[0] - b[0], a[1] - b[1]) >= (beast ? 1.8 : 1.4), i + " and " + j + " collide");
+            }
+        }
+    }
+
     /** Men who start scattered behind or before their places end up in them and stay there. */
     @Test
     void theColumnClosesUpByItself() {
