@@ -2,6 +2,16 @@
 
 Neueste Einträge oben. Format: `## JJJJ-MM-TT – Kurztitel` + Stichpunkte.
 
+## 2026-12-22 – Feldzüge der KI-Reiche
+- **Echte Heere:** Reiche im Krieg schicken Armeen über die Straßen, gegen andere Reiche und gegen den Spieler. In Spielernähe
+  zieht eine Kolonne mit Reitern und Packtieren vorbei, sonst rechnet das Spiel nur mit. `docs/systeme/feldzug.md`, ADR-0007.
+- **Nachtlager** je Volk am Straßenrand; morgens wird es spurlos abgebaut.
+- **Schlacht am Ziel** wird vor den Augen des Spielers wirklich ausgefochten, ohne Zeugen entscheiden die Zahlen.
+- Warnung an den Spieler mit Stärke, Richtung und Ankunft; Heere auf der Karte; Beute und Ruf, wenn man eines schlägt.
+- Befehl `/rebuildrome campaign`.
+- Tests: 54 GameTests (neu: `army_marches_camps_and_leaves_no_trace`, `unseen_campaign_ends_with_a_decision`,
+  `army_fights_the_garrison_for_real`), 100 Unit-Tests (neu: `CampaignRulesTest`).
+
 ## 2026-12-22 – Reiter-KI
 - **Reiterbogenschützen** umkreisen den Feind und schießen im Galopp, weichen aus, wenn er näher kommt.
 - **Lanzenreiter** greifen im Galopp an, reiten durch, wenden und greifen erneut an; Phalangen umreiten sie. Stoßkraft

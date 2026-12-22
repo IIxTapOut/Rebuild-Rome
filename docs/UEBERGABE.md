@@ -3,6 +3,7 @@
 **Stand:** 2026-12-22 (nachts) · zuletzt bearbeitet von: Claude (Opus 5.6) · Version 0.6.0+
 
 ## Zuletzt erledigt
+- **22.12. morgens – KI-Feldzüge** (Punkt 4 der Liste) fertig, `docs/systeme/feldzug.md`. Bild an Finn: `KI-Feldzuege.png`.
 - **22.12. nachts – Reiter-KI** (Punkt 3 der Liste) fertig, `docs/systeme/reiterei.md`. Bild an Finn: `Reiter-KI.png`.
 - **22.12. nachts – Bauten der neuen Völker** (Punkt 2 der Liste) fertig, `docs/systeme/siedlungen.md` (Abschnitt „Bauten
   der drei neuen Völker“). Bild an Finn: `Neue-Voelker-Bauten.png` → Feedback _offen_.
@@ -24,7 +25,7 @@ Finn möchte die aufwendigen Dinge in einer eigenen Sitzung mit hohem Aufwand ma
    Details, Innenräume, Gärten, Ausbaustufen 1–5 (Pool-Einträge `leveled`), je ein Prachtbau.
 3. ✅ **Reiter-KI**: Reiterbogenschützen umkreisen/weichen aus, Lanzenangriff mit Rückzug, Pferde nicht stehen lassen,
    Better-Combat-Animationen beritten.
-4. **KI-Feldzüge**: echte Armeen marschieren über die Straßen, schlagen Feldlager auf.
+4. ✅ **KI-Feldzüge**: echte Armeen marschieren über die Straßen, schlagen Feldlager auf.
 5. **Gesamt-Balance** über viele Spieltage (Wirtschaft, Denare, Tribut, Stadtstufen, Armeegrößen, Ausrüstung).
 6. Kleinkram: Schabrackenfarbe auf Pferderüstung, Roma-Bauten mit Stadtstufe ausbauen, eigene Gallier-Baupläne.
 7. **Belagerungen** (zuletzt): Rammbock/Leitern (evtl. Siegeworks), Mauern/Tore beschädigbar, Verteidiger auf Mauern.

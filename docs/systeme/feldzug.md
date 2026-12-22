@@ -1,4 +1,4 @@
-# Feldzug: Aquila, Feldlager, Triumphzug
+# Feldzug: Aquila, Feldlager, Triumphzug, KI-Heere
 
 Stand 2026-12-21. Code: `military/field/` (`CastraRules` rein + Unit-Test, `CastraState`, `CastraService`,
 `CastraKitItem`, `AquilaItem`, `TriumphState`, `TriumphService`). GameTest `field_camp_and_triumph`,
@@ -31,3 +31,29 @@ Autotest-Szene `castra`.
   Kolonie einen hat (Prachtbau `arcus`) –, unterwegs Feuerwerk in Rot/Gold.
 - Danach: Ruf bei allen Reichen + (4 + 3 × Siege, max. 15), durch den Triumphbogen doppelt; Chronik.
 - Test: `/rebuildrome triumph` gibt einen Triumph.
+
+## Heere der KI-Reiche (`military/campaign/`, Stand 2026-12-22)
+`CampaignRules` (Zahlen, Unit-Test), `CampaignState` (gespeichert), `CampaignService` (Ablauf), `MarchGoal` (Kolonne),
+`ArmyCamp` (Nachtlager), `military/ai/Gait` (echtes Marschtempo). Grundsatzentscheidung: ADR-0007.
+
+- **Aufbruch:** Reiche im Krieg schicken pro Tag mit 35–75 % Wahrscheinlichkeit ein Heer (6 + 3 × Stufe Mann, höchstens 24),
+  gegen andere Siedlungen oder ab Stufe 2 gegen die Kolonie des Spielers. Der Betroffene bekommt eine Warnung mit Kopfzahl,
+  Richtung und Ankunft. Kleine und nur feindselige Reiche schicken weiter Plünderer (`military/raid/`).
+- **Marsch:** auf der Römerstraße 2,2 Blöcke/s, sonst 1,7 querfeldein. Ordnung: Reiter einzeln hintereinander, Fußvolk zu zweit,
+  Packmaultiere. Die Spitze wartet, wenn mehr als ein Fünftel zurückhängt; wer 10 s festhängt, wird an seinen Platz geholt.
+- **Nacht:** ab Tageszeit 11800 schlägt das Heer neben der Straße ein Lager auf (Zelte je Volk aus `tools/roma/army_camps.py`,
+  Kommandozelt mit Kasse, Feuer, Vorräte, Pfahlring). Morgens wird es abgebaut, der Boden sieht aus wie vorher. Ohne ebenen Platz
+  rastet das Heer an der Straße.
+- **Feindkontakt:** Die Männer verlassen die Kolonne und kämpfen mit Taktiken und Reiter-KI, danach treten sie wieder an.
+- **Am Ziel:** Die Kolonne geht durchs Tor zum Platz. Gewonnen hat, wer die Besatzung schlägt oder den Platz 30 s hält. Danach
+  Plünderung oder Eroberung (`WarSimulation.outcome`) und Heimmarsch. Vor der Spielerkolonie wartet das Heer bis zu zwei Tage, bis
+  jemand zu Hause ist, dann greift es an (als Überfall mit seiner ganzen Stärke).
+- **Friede** unterwegs: Das Heer kehrt um.
+- **Vernichtet der Spieler ein Heer:** Beute (2 Denare je Mann) und +15 Ruf beim bedrohten Reich.
+- Gesehene Heere und solche gegen den Spieler stehen auf der Karte (JourneyMap).
+- **Testen:** `/rebuildrome campaign` (nächste Siedlung gegen die Kolonie, in der man steht, sonst gegen die zweitnächste);
+  Konsolen-Autotest `village …`, `village …`, `link`, `army 0.4`, `column`.
+
+### Offen
+- Im echten Gelände wurden Marsch, Lager und Einbruch in die Stadt beobachtet, das Ende der Schlacht nur im GameTest auf ebenem Boden.
+- Belagerungsgerät und beschädigbare Tore: Punkt „Belagerungen“.
