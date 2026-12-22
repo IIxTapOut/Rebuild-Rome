@@ -7,13 +7,27 @@
       "weight": 1,
       "min_tier": 1,
       "leveled": true
+    },
+    {
+      "path": "royal_tombs",
+      "role": "culture",
+      "weight": 1,
+      "min_tier": 4,
+      "leveled": false
     }
   ],
   "buildings": [
     {
       "path": "house",
       "role": "residential",
-      "weight": 8,
+      "weight": 6,
+      "min_tier": 1,
+      "leveled": true
+    },
+    {
+      "path": "hut",
+      "role": "residential",
+      "weight": 7,
       "min_tier": 1,
       "leveled": true
     },
@@ -37,16 +51,17 @@
       "weight": 1,
       "min_tier": 3,
       "leveled": false
-    },
+    }
+  ],
+  "fillers": [
     {
-      "path": "royal_tombs",
-      "role": "culture",
+      "path": "olive_grove",
+      "role": "decor",
       "weight": 1,
-      "min_tier": 4,
+      "min_tier": 1,
       "leveled": false
     }
   ],
-  "fillers": [],
   "plaza_center": "cistern",
   "road_blocks": [
     "minecraft:cobblestone",

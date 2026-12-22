@@ -7,13 +7,27 @@
       "weight": 1,
       "min_tier": 1,
       "leveled": true
+    },
+    {
+      "path": "great_sanctuary",
+      "role": "culture",
+      "weight": 1,
+      "min_tier": 4,
+      "leveled": false
     }
   ],
   "buildings": [
     {
       "path": "house",
       "role": "residential",
-      "weight": 8,
+      "weight": 6,
+      "min_tier": 1,
+      "leveled": true
+    },
+    {
+      "path": "hut",
+      "role": "residential",
+      "weight": 7,
       "min_tier": 1,
       "leveled": true
     },
@@ -44,18 +58,18 @@
       "weight": 1,
       "min_tier": 3,
       "leveled": false
-    },
-    {
-      "path": "great_sanctuary",
-      "role": "culture",
-      "weight": 1,
-      "min_tier": 4,
-      "leveled": false
     }
   ],
   "fillers": [
     {
       "path": "vineyard",
+      "role": "decor",
+      "weight": 1,
+      "min_tier": 1,
+      "leveled": false
+    },
+    {
+      "path": "orchard",
       "role": "decor",
       "weight": 1,
       "min_tier": 1,

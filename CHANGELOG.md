@@ -2,6 +2,18 @@
 
 Neueste Einträge oben. Format: `## JJJJ-MM-TT – Kurztitel` + Stichpunkte.
 
+## 2026-12-22 – Bauten der neuen Völker auf MineColonies-Niveau
+- **60 neue Baupläne** für Daker, Illyrer und Skythen, alle eingerichtet und mit Hof/Garten: großes Wohnhaus und
+  Fürstensitz in 5 Ausbaustufen, kleines Wohnhaus in 3 Stufen, Werkstätten, Türme, Schreine, Platzmitten, Füller.
+  Baustoffe aus Supplementaries (Lehmfachwerk) und Nature's Spirit (Reet, Travertin, Kreide, Kaolin, Olive, Zypresse).
+- **Prachtbauten** ab Dorfstufe 4: großes Heiligtum von Sarmizegetusa, illyrische Königsgräber (Felsfassaden mit
+  Kammern, Votivschiff), Großkurgan (Kraggang, Grabkammer). Sie haben als Landmarke immer einen festen Platz.
+- **`OrganicPlanner`:** Wohnhäuser zuerst, jeder andere Bautyp bleibt bei seinem Anteil (`share`), Restflächen werden mit
+  Häusern gefüllt. Vorher verdrängte der kleinste Bau alle anderen (Skythenlager bestand fast nur aus Wagen).
+- Generatoren `tools/roma/peoples_{parts,dacia,illyria,scythia,crafts}.py`; Baupläne entstehen jetzt bytegleich
+  (kein Zeitstempel). Konsolen-Autotest: `gallery <pfad,…>` und `building <n>`.
+- Tests: 48 GameTests, 90 Unit-Tests grün (neu: `largeHomesAreNotCrowdedOutBySmallTypes`).
+
 ## 2026-12-22 – Taktiken, bemalte Schilde, Tore und durchgehende Straßen
 - **Taktiken** Schildwall, Testudo, Phalanx (`military/tactics/`, Doku `docs/systeme/taktiken.md`): echte geschlossene
   Formationen, die marschieren, schwenken, Lücken schließen und sich an Toren verengen. Befehlsmenü (Taste **H**),

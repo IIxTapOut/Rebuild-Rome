@@ -3,6 +3,8 @@
 **Stand:** 2026-12-22 (nachts) · zuletzt bearbeitet von: Claude (Opus 5.6) · Version 0.6.0+
 
 ## Zuletzt erledigt
+- **22.12. nachts – Bauten der neuen Völker** (Punkt 2 der Liste) fertig, `docs/systeme/siedlungen.md` (Abschnitt „Bauten
+  der drei neuen Völker“). Bild an Finn: `Neue-Voelker-Bauten.png` → Feedback _offen_.
 - **22.12. nachts – Taktiken** (Punkt 1 der Liste) fertig, dazu bemalte Schilde. `docs/systeme/taktiken.md`.
 - **22.12. nachts – Straßen/Tore** (Finn 23:35 „ob unsere Wege zu den Dörfern funktionieren und ob in den Stadtmauern
   auch Tore entstehen“): beides war kaputt und ist repariert, siehe `docs/systeme/siedlungen.md` (Abschnitt Tore) und
@@ -17,7 +19,7 @@ Finn möchte die aufwendigen Dinge in einer eigenen Sitzung mit hohem Aufwand ma
 1. ✅ **Taktiken** Testudo/Schildwall/Phalanx – Formation halten (eng, Ausrichtung), Schilde hoch/vorn, Steuerung im
    Legion-Menü (ggf. Tasten), KI nutzt sie selbst; Recruits-FormationUtils nur als Basis. In echter Schlacht testen
    (`-Pscene=battle`).
-2. **Gebäude der neuen Völker** (thracia/scythia/illyria, `tools/roma/peoples.py`) auf MineColonies-Niveau: mehr
+2. ✅ **Gebäude der neuen Völker** (thracia/scythia/illyria, `tools/roma/peoples_*.py`) auf MineColonies-Niveau: mehr
    Details, Innenräume, Gärten, Ausbaustufen 1–5 (Pool-Einträge `leveled`), je ein Prachtbau.
 3. **Reiter-KI**: Reiterbogenschützen umkreisen/weichen aus, Lanzenangriff mit Rückzug, Pferde nicht stehen lassen,
    Better-Combat-Animationen beritten.

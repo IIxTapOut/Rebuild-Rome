@@ -5,7 +5,10 @@ import io.github.iixtapout.rebuildrome.terrain.HeightGrid;
 import io.github.iixtapout.rebuildrome.terrain.TerrainFitter;
 
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 
 /**
@@ -18,8 +21,11 @@ public final class OrganicPlanner {
     /** @param margin free space around every plot (scattered Germanic farmsteads use more) */
     public record Params(int radius, int greenRadius, int margin, int maxSiteSpan) {
         public static final Params GALLIC = new Params(56, 7, 2, 7);
-        public static final Params GERMANIC = new Params(58, 6, 4, 8);
+        public static final Params GERMANIC = new Params(58, 6, 3, 8);
     }
+
+    /** Homes placed before anything else, so a village of large compounds is still a village. */
+    private static final int FIRST_HOMES = 5;
 
     private OrganicPlanner() {}
 
@@ -46,36 +52,89 @@ public final class OrganicPlanner {
         for (PlotSpec spec : landmarks) {
             SettlementPlan.Plot plot = place(grid, blocked, w, d, cx, cz, spec, p, plots.size(), true, rnd,
                     p.greenRadius() + 2, (int) (p.radius() * 0.6));
+            if (plot == null) plot = anywhere(grid, blocked, w, d, cx, cz, spec, p, plots.size());   // the great monuments
             if (plot != null) add(plots, plot, blocked, w, d, p);
         }
-        // buildings: rings outwards, weighted random type per attempt
-        int failures = 0;
+        // buildings: rings outwards, weighted random type per attempt. Every type but the commonest home keeps to its
+        // share – otherwise the smallest type fills the village once the large plots no longer fit.
+        List<PlotSpec> homes = buildings.stream().filter(x -> x.role().equals("residential")).toList();
+        PlotSpec home = homes.stream().max(Comparator.comparingInt(PlotSpec::weight)).orElse(null);
+        int total = buildings.stream().mapToInt(x -> Math.max(1, x.weight())).sum(), failures = 0, built = 0;
+        Map<PlotSpec, Integer> counts = new HashMap<>();
         while (failures < 300 && !buildings.isEmpty()) {
-            PlotSpec spec = weighted(buildings, rnd);
-            SettlementPlan.Plot plot = place(grid, blocked, w, d, cx, cz, spec, p, plots.size(), false, rnd,
+            PlotSpec spec = weighted(!homes.isEmpty() && built < FIRST_HOMES && failures < 40 ? homes : buildings, rnd);
+            boolean full = spec != home && counts.getOrDefault(spec, 0) >= share(spec, total, built);
+            SettlementPlan.Plot plot = full ? null : place(grid, blocked, w, d, cx, cz, spec, p, plots.size(), false, rnd,
                     p.greenRadius() + 3, p.radius() - 2);
-            if (plot == null) failures++;
-            else add(plots, plot, blocked, w, d, p);
+            if (plot == null) {
+                failures++;
+                continue;
+            }
+            add(plots, plot, blocked, w, d, p);
+            counts.merge(spec, 1, Integer::sum);
+            built++;
         }
+        // the rings are coarse: look at every remaining spot once for further homes
+        if (home != null) built += fillWithHomes(grid, blocked, w, d, cx, cz, home, p, plots);
         // footpaths (2 wide) from each door to the nearest main path or the green
         for (SettlementPlan.Plot plot : plots) footpath(road, blocked, plots, w, d, cx, cz, plot, p, unusable);
         // fillers in the gaps
         if (!fillers.isEmpty()) {
-            int fails = 0;
+            int fails = 0, most = Math.max(2, built / 4);
             while (fails < 200) {
                 PlotSpec spec = fillers.get(rnd.nextInt(fillers.size()));
-                SettlementPlan.Plot plot = place(grid, blocked, w, d, cx, cz, spec, p, plots.size(), false, rnd,
+                SettlementPlan.Plot plot = counts.getOrDefault(spec, 0) >= most ? null : place(grid, blocked, w, d, cx, cz, spec, p, plots.size(), false, rnd,
                         p.greenRadius() + 2, p.radius() - 2);
-                if (plot == null) fails++;
-                else add(plots, plot, blocked, w, d, p);
+                if (plot == null) {
+                    fails++;
+                    continue;
+                }
+                add(plots, plot, blocked, w, d, p);
+                counts.merge(spec, 1, Integer::sum);
             }
         }
         return new SettlementPlan(w, d, cx, cz, green, road, List.copyOf(plots));
     }
 
+    /** How many plots of a type a village with {@code built} buildings may have: at least one, then a little above its weight. */
+    static int share(PlotSpec spec, int totalWeight, int built) {
+        return Math.max(1, (int) (1.4 * Math.max(1, spec.weight()) / totalWeight * (built + 4)));
+    }
+
+    /** Every spot of the village as offset from the centre, nearest first. */
+    private static List<int[]> spots(Params p) {
+        List<int[]> spots = new ArrayList<>();
+        for (int z = -p.radius(); z <= p.radius(); z++)
+            for (int x = -p.radius(); x <= p.radius(); x++)
+                if (x * x + z * z <= p.radius() * p.radius()) spots.add(new int[]{x, z});
+        spots.sort(Comparator.comparingInt(s -> s[0] * s[0] + s[1] * s[1]));
+        return spots;
+    }
+
+    private static SettlementPlan.Plot anywhere(HeightGrid grid, boolean[] blocked, int w, int d, int cx, int cz, PlotSpec landmark, Params p,
+                                                int index) {
+        for (int[] s : spots(p)) {
+            SettlementPlan.Plot plot = at(grid, blocked, w, d, cx, cz, landmark, p, index, true, cx + s[0], cz + s[1], 0);
+            if (plot != null) return plot;
+        }
+        return null;
+    }
+
+    private static int fillWithHomes(HeightGrid grid, boolean[] blocked, int w, int d, int cx, int cz, PlotSpec home, Params p,
+                                     List<SettlementPlan.Plot> plots) {
+        int n = 0;
+        for (int[] s : spots(p)) {
+            SettlementPlan.Plot plot = at(grid, blocked, w, d, cx, cz, home, p, plots.size(), false, cx + s[0], cz + s[1], 0);
+            if (plot == null) continue;
+            add(plots, plot, blocked, w, d, p);
+            n++;
+        }
+        return n;
+    }
+
     private static void add(List<SettlementPlan.Plot> plots, SettlementPlan.Plot plot, boolean[] blocked, int w, int d, Params p) {
         plots.add(plot);
-        mark(blocked, w, d, plot.footprint(), p.margin());
+        mark(blocked, w, d, plot.footprint(), margin(plot.footprint(), p));
     }
 
     /** Side of a rectangle that faces the point (0 north, 1 east, 2 south, 3 west). */
@@ -93,20 +152,31 @@ public final class OrganicPlanner {
             for (int t = 0; t < tries; t++) {
                 double a = a0 + t * (Math.PI * 2 / tries);
                 int px = cx + (int) Math.round(Math.cos(a) * r), pz = cz + (int) Math.round(Math.sin(a) * r);
-                // the door shall face the centre: side (0..3) towards the centre from this spot
-                int wantSide = Math.abs(cx - px) > Math.abs(cz - pz) ? (cx > px ? 1 : 3) : (cz > pz ? 2 : 0);
-                int turns = spec.entranceSide() < 0 ? rnd.nextInt(4) : Math.floorMod(wantSide - spec.entranceSide(), 4);
-                int sx = turns % 2 == 1 ? spec.sizeZ() : spec.sizeX(), sz = turns % 2 == 1 ? spec.sizeX() : spec.sizeZ();
-                Rect rect = Rect.ofSize(px - sx / 2, pz - sz / 2, sx, sz);
-                if (!fits(grid, blocked, w, d, cx, cz, rect, p, landmark)) continue;
-                return new SettlementPlan.Plot(index, rect, spec, turns, landmark);
+                SettlementPlan.Plot plot = at(grid, blocked, w, d, cx, cz, spec, p, index, landmark, px, pz,
+                        spec.entranceSide() < 0 ? rnd.nextInt(4) : 0);
+                if (plot != null) return plot;
             }
         }
         return null;
     }
 
+    /** The plot centred on (px, pz) with its door towards the centre, or null if it does not fit there. */
+    private static SettlementPlan.Plot at(HeightGrid grid, boolean[] blocked, int w, int d, int cx, int cz, PlotSpec spec, Params p,
+                                          int index, boolean landmark, int px, int pz, int turnsIfUnknown) {
+        int wantSide = Math.abs(cx - px) > Math.abs(cz - pz) ? (cx > px ? 1 : 3) : (cz > pz ? 2 : 0);
+        int turns = spec.entranceSide() < 0 ? turnsIfUnknown : Math.floorMod(wantSide - spec.entranceSide(), 4);
+        int sx = turns % 2 == 1 ? spec.sizeZ() : spec.sizeX(), sz = turns % 2 == 1 ? spec.sizeX() : spec.sizeZ();
+        Rect rect = Rect.ofSize(px - sx / 2, pz - sz / 2, sx, sz);
+        return fits(grid, blocked, w, d, cx, cz, rect, p, landmark) ? new SettlementPlan.Plot(index, rect, spec, turns, landmark) : null;
+    }
+
+    /** Large compounds bring their own yard, so scattered villages do not need the wide gap around them. */
+    private static int margin(Rect plot, Params p) {
+        return plot.sizeX() * plot.sizeZ() >= 280 ? Math.min(2, p.margin()) : p.margin();
+    }
+
     private static boolean fits(HeightGrid grid, boolean[] blocked, int w, int d, int cx, int cz, Rect rect, Params p, boolean landmark) {
-        Rect m = rect.expand(p.margin());
+        Rect m = rect.expand(margin(rect, p));
         if (m.minX() < 0 || m.minZ() < 0 || m.maxX() >= w || m.maxZ() >= d) return false;
         int lim = p.radius();
         for (int[] c : new int[][]{{rect.minX(), rect.minZ()}, {rect.maxX(), rect.minZ()}, {rect.minX(), rect.maxZ()}, {rect.maxX(), rect.maxZ()}})

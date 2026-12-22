@@ -76,7 +76,7 @@ def cottage(m, level, c):
     zm = (z0 + z1) // 2
     # smoke hole and crossed gable poles
     for x in (x0 - 1, x1 + 1):
-        m.set(x, top + 1, zm, fence(SP))
+        finial(m, x, zm, SP)
     m.set(x0, top - 2, zm, tr(DO, "west", "top", True)); m.set(x1, top - 2, zm, tr(DO, "east", "top", True))
     furnish(m, x0 + 1, z0 + 1, x1 - 1, z1 - 1, 1, level)
     m.set(c, 4, z0 + 2, None); m.set(c, 4, zm, SU + "rope_chandelier")
@@ -113,7 +113,7 @@ def longhouse(m, c):
     top = roof(m, x0, z0, x1, z1, 6, SP, DO, over=1, gable=lambda x, y, z: SU + "daub_frame" if y > 7 else DAUB, ridge=sl(DO))
     m.fill(x0 + 1, 5, z0 + 1, x1 - 1, 5, z1 - 1, sl(SP, "top"))
     for x in (x0 - 1, x1 + 1):
-        m.set(x, top + 1, (z0 + z1) // 2, fence(DO))
+        finial(m, x, (z0 + z1) // 2, DO)
     furnish(m, x0 + 1, z0 + 1, x1 - 1, z1 - 1, 1, 3)
     m.set(c, 5, (z0 + z1) // 2, None); m.set(c, 4, (z0 + z1) // 2, SU + "rope_chandelier")
     m.set(c, 5, (z0 + z1) // 2, BEAM + "[axis=z]")
@@ -168,7 +168,7 @@ def two_storeys(m, c):
         window(m, x, 6, Z0, "north", DO)
     window(m, X0, 6, 5, "west", DO); window(m, X1, 6, 5, "east", DO); window(m, X1, 6, 9, "east", DO)
     top = roof(m, X0, Z0, X1, Z1, 9, SP, DO, over=1, gable=lambda x, y, z: SU + ("daub_cross_brace" if y == 10 else "daub_frame"), ridge=sl(DO))
-    m.set(X0 - 1, top + 1, 7, fence(DO)); m.set(X1 + 1, top + 1, 7, fence(DO))
+    finial(m, X0 - 1, 7, DO); finial(m, X1 + 1, 7, DO)
     # balcony over the door on two posts, door to it
     door(m, c, 5, Z1, wood="spruce")
     m.set(c, 7, Z1, BEAM + "[axis=x]")
@@ -260,7 +260,7 @@ def tower_house(m, c):
                 put(m, x, 13, z, st(SP, "west" if (x - X0) % 4 == 1 else "east", "top"))
     top = hip(m, X0, Z0, X1, Z1, 15, SP, DO, over=1)
     for x in range(X0 + 6, X1 - 5):
-        m.set(x, top + 1, 7, fence(DO))
+        finial(m, x, 7, DO)
     # rooms
     m.set(x0 + 1, 1, z0 + 1, chest()); m.set(x0 + 2, 1, z0 + 1, barrel()); m.set(x0 + 3, 1, z0 + 1, barrel()); m.set(x0 + 2, 2, z0 + 1, barrel("south"))
     m.set(x1 - 1, 1, z0 + 1, MC + "smithing_table"); m.set(x1 - 2, 1, z0 + 1, SU + "sack[open=false]"); m.set(x1 - 3, 1, z0 + 1, SU + "urn")
@@ -334,6 +334,60 @@ def yard(m, level, c):
                 m.set(x, 4, e, d.lantern(False))
 
 
+def hut(level):
+    """Small home (13 × 13) for the gaps: pit hut, plinth house, house with a sleeping loft and gable balcony."""
+    n, c = 13, 6
+    m = Model(n, 18, n)
+    m.fill(0, 0, 0, n - 1, 0, n - 1, GRASS)
+    x0, z0, x1, z1 = (3, 2, 9, 7) if level == 1 else (2, 2, 10, 8)
+    ground(m, c - 1, z1 + 1, c + 1, n - 1, YARD)
+    m.fill(x0, 0, z0, x1, 0, z1, MC + ("packed_mud" if level < 3 else "spruce_planks"))
+    y0 = 1 if level == 1 else 2
+    if level > 1:
+        masonry(m, x0, z0, x1, z1, 1, 1, RUBBLE if level == 2 else STONES)
+    timber(m, x0, z0, x1, z1, y0, 3, log("spruce") if level < 3 else POST, DAUB, BRACE, every=4)
+    ring_beam(m, x0, z0, x1, z1, 4, BEAM if level == 3 else MC + "spruce_log")
+    door(m, c, 1, z1); m.set(c, 3, z1, BEAM + "[axis=x]")
+    if level > 1:
+        window(m, x0 + 2, 2, z1, "south", SP, box=level == 3); window(m, x1 - 2, 2, z1, "south", SP, box=level == 3)
+    window(m, x0, 2, 5, "west", SP); window(m, x1, 2, 5, "east", SP)
+    mat, trim_ = {1: (THATCH, THATCH2), 2: (THATCH2, SP), 3: (SP, DO)}[level]
+    axis = "x" if level < 3 else "z"
+    top = roof(m, x0, z0, x1, z1, 5, mat, trim_, axis=axis, over=1, gable=lambda x, y, z: SU + "daub_frame" if level == 3 else DAUB, ridge=sl(trim_))
+    zm = (z0 + z1) // 2
+    for p in (((x0 - 1, zm), (x1 + 1, zm)) if axis == "x" else ((c, z0 - 1), (c, z1 + 1))):
+        finial(m, p[0], p[1], SP)
+    # inside
+    hearth(m, c, 4, MC + "andesite"); bed(m, x0 + 1, 1, z0 + 1, "brown"); m.set(x1 - 1, 1, z0 + 1, chest()); m.set(x1 - 2, 1, z0 + 1, barrel())
+    m.set(x1 - 1, 1, z1 - 1, pot()); m.set(x0 + 1, 1, z1 - 1, SU + "sack[open=false]")
+    if level > 1:
+        m.set(x1 - 1, 1, 5, MC + "loom[facing=west]"); shelf(m, x0 + 1, 3, 5, "east")
+        for x in range(x0 + 1, x1):
+            put(m, x, 4, 5, BEAM + "[axis=x]")
+        m.set(c, 3, 5, d.lantern())
+    if level == 3:                                                     # loft, balcony in the south gable
+        for x in range(x0 + 1, x1):
+            for z in range(z0 + 1, z1):
+                put(m, x, 4, z, sl(SP, "top"))
+        m.set(c, 4, 4, None); bed(m, c + 1, 5, z0 + 1, "red"); m.set(c - 1, 5, z0 + 1, chest())
+        for y in range(1, 5):
+            m.set(x1 - 1, y, 6, f"{MC}ladder[facing=west,waterlogged=false]")
+        door(m, c, 5, z1)
+        for x in (c - 1, c, c + 1):
+            m.set(x, 4, z1 + 1, sl(SP, "top")); m.set(x, 4, z1 + 2, sl(SP, "top")); m.set(x, 5, z1 + 2, fence(SP))
+        for x in (c - 1, c + 1):
+            m.set(x, 5, z1 + 1, fence(SP))
+            for y in (1, 2, 3):
+                m.set(x, y, z1 + 2, POST)
+        m.set(c, 3, z1 + 2, d.lantern())
+    # yard
+    if level < 3:
+        garden(m, 1, 10, 4, 11, edge=None); woodpile_(m, 8, 10) if level == 2 else m.set(9, 1, 10, MC + "hay_block[axis=y]")
+    else:
+        garden(m, 0, 9, 3, 11); m.set(9, 1, 10, barrel()); m.set(10, 1, 10, MC + "composter[level=4]"); m.set(12, 1, 3, MC + "beehive[facing=south,honey_level=2]")
+    return m, (c, 1, n - 2)
+
+
 def hall(level):
     """Residence of the chieftain: hall on a dressed-stone podium; from level 3 a high porch, from 4 two gate towers."""
     WX, WZ = 29, 25
@@ -375,7 +429,7 @@ def hall(level):
     top = roof(m, x0, z0, x1, z1, ry, main, trim_, over=1, gable=lambda x, y, z: SU + ("daub_cross_brace" if (y - ry) % 3 == 1 else "daub_frame"), ridge=sl(trim_))
     zm = (z0 + z1) // 2
     for x in (x0 - 1, x1 + 1):                                         # crossed wolf-head finials
-        m.set(x, top + 1, zm, fence(SP)); m.set(x, top + 2, zm, tr(DO, "east" if x > c else "west", "bottom"))
+        m.set(x, finial(m, x, zm, SP) + 1, zm, tr(DO, "east" if x > c else "west", "bottom"))
     # hall: rows of posts, hearths, long tables, high seat
     for x in range(x0 + 4, x1 - 2, 4):
         for z in (z0 + 3, z1 - 3):
@@ -471,7 +525,7 @@ def corner_tower(m, x, z, n, h, face, pod):
                 m.set(a, y, b, log("spruce"))
     ring_beam(m, x - 1, z - 1, x1 + 1, z1 + 1, h + 1, MC + "spruce_log")
     top = hip(m, x - 1, z - 1, x1 + 1, z1 + 1, h + 2, DO, SP, over=1)
-    m.set(c, top + 1, z + n // 2, fence(DO))
+    finial(m, c, z + n // 2, DO)
     for y in range(1, h - 2):
         m.set(c, y, z + 1, MC + "ladder[facing=south,waterlogged=false]")
     m.set(c, h - 3, z + 1, tr(SP, "south", "top"))
@@ -597,6 +651,7 @@ def great_sanctuary():
 
 PIECES = {f"house{l}": (lambda l=l: house(l)) for l in range(1, 6)}
 PIECES.update({f"chief_hall{l}": (lambda l=l: hall(l)) for l in range(1, 6)})
+PIECES.update({f"hut{l}": (lambda l=l: hut(l)) for l in range(1, 4)})
 PIECES["great_sanctuary"] = great_sanctuary
 
 if __name__ == "__main__":

@@ -32,7 +32,7 @@ def granary():
     door(m, c, 4, z1); m.set(c, 6, z1, D.BEAM + "[axis=x]")
     top = roof(m, x0, z0, x1, z1, 8, D.THATCH, D.THATCH2, over=1, gable=lambda x, y, z: SU + "daub_frame", ridge=sl(D.THATCH2))
     for x in (x0 - 1, x1 + 1):
-        m.set(x, top + 1, (z0 + z1) // 2 if (z1 - z0) % 2 == 0 else z0 + 2, fence(SP))
+        finial(m, x, (z0 + z1) // 2 if (z1 - z0) % 2 == 0 else z0 + 2, SP)
     for x in range(c - 2, c + 3):                                      # loading platform with a stair
         for z in (z1 + 1, z1 + 2):
             m.set(x, 3, z, sl(SP, "top"))
@@ -438,10 +438,69 @@ def scythian_fire():
     return m, (c, 1, 10)
 
 
+# -------------------------------------------------------------------------------------------------------- fillers
+
+def orchard():
+    """Bee garden with fruit trees and a bench."""
+    m = plot(13, 11, 9)
+    for x, z in ((2, 2), (6, 3), (10, 2), (3, 7), (10, 7)):
+        m.set(x, 0, z, MC + "coarse_dirt")
+        for y in (1, 2, 3):
+            m.set(x, y, z, log("oak"))
+        for dx in range(-2, 3):
+            for dz in range(-2, 3):
+                for y, r in ((3, 2.3), (4, 2.0), (5, 1.0)):
+                    if math.hypot(dx, dz) <= r and 0 <= x + dx < 13 and 0 <= z + dz < 11:
+                        put(m, x + dx, y, z + dz, MC + ("flowering_azalea" if (dx * 3 + dz + x) % 4 == 0 else "oak") + "_leaves[distance=1,persistent=true,waterlogged=false]")
+    for x in (5, 7):
+        m.set(x, 1, 6, fence(SP)); m.set(x, 2, 6, MC + "beehive[facing=south,honey_level=3]"); m.set(x, 3, 6, sl(SP))
+    m.set(6, 1, 9, st(SP, "south")); m.set(7, 1, 9, st(SP, "south")); m.set(0, 1, 9, barrel())
+    return m, (6, 1, 9)
+
+
+def olive_grove():
+    """Terrace with olives, a press and oil jars."""
+    m = plot(15, 11, 9)
+    I.drystone(m, 0, 0, 14, 0); I.drystone(m, 0, 0, 0, 10); I.drystone(m, 14, 0, 14, 10)
+    for x, z in ((3, 3), (10, 3), (3, 8)):
+        I.olive(m, x, z)
+    ground(m, 9, 6, 12, 9, I.PAVE)
+    m.set(10, 1, 7, NS + "polished_travertine"); m.set(10, 2, 7, wall(I.BRICK)); m.set(11, 1, 7, MC + "cauldron"); m.set(9, 1, 7, sl(I.BRICK))
+    I.jars(m, [(12, 7), (12, 8), (12, 9), (9, 9)])
+    return m, (7, 1, 9)
+
+
+def hide_racks():
+    """Drying racks, fodder and a kettle fire."""
+    m = plot(11, 9, 6)
+    S.rack(m, 1, 1); S.rack(m, 6, 2); S.rack(m, 2, 4)
+    m.set(8, 0, 6, MC + "cobblestone"); m.set(8, 1, 6, campfire()); m.set(9, 1, 7, log("spruce", "x")); m.set(7, 1, 7, SU + "sack[open=false]")
+    m.set(1, 1, 7, MC + "hay_block[axis=x]"); m.set(2, 1, 7, MC + "hay_block[axis=x]"); m.set(1, 2, 7, MC + "hay_block[axis=z]"); m.set(3, 1, 7, SU + "fodder[layers=5]")
+    return m, (5, 1, 7)
+
+
+def stone_warriors():
+    """Three stone warriors over a small grave mound."""
+    m = plot(9, 9, 8)
+    for x in range(9):
+        for z in range(9):
+            r = math.hypot(x - 4, z - 4)
+            if r < 3.6:
+                m.set(x, 1, z, GRASS)
+                if r < 2.1:
+                    m.set(x, 2, z, GRASS)
+            elif r < 4.3 and (x + z) % 2:
+                m.set(x, 1, z, sl(MC + "andesite"))
+    S.stele(m, 4, 4, 3, True); S.stele(m, 1, 6, 1, False) if free(m, 1, 1, 6) else S.stele(m, 1, 6, 2, False); S.stele(m, 7, 6, 2 if not free(m, 7, 1, 6) else 1, False)
+    m.set(4, 1, 8, campfire())
+    return m, (4, 1, 8)
+
+
 ALL = {
-    "thracia": {"granary": granary, "smithy": smithy, "tower": dacian_tower, "vineyard": vineyard},
-    "illyria": {"fisher": boatyard, "watchtower": illyrian_watch, "shrine": illyrian_shrine, "cistern": illyrian_cistern},
-    "scythia": {"wagon": wagon_camp, "corral": horse_ring, "smith": scythian_smith, "lookout": scythian_lookout, "sword_altar": scythian_altar, "fire": scythian_fire},
+    "thracia": {"granary": granary, "smithy": smithy, "tower": dacian_tower, "vineyard": vineyard, "orchard": orchard},
+    "illyria": {"fisher": boatyard, "watchtower": illyrian_watch, "shrine": illyrian_shrine, "cistern": illyrian_cistern, "olive_grove": olive_grove},
+    "scythia": {"wagon": wagon_camp, "corral": horse_ring, "smith": scythian_smith, "lookout": scythian_lookout, "sword_altar": scythian_altar, "fire": scythian_fire,
+                "hide_racks": hide_racks, "stone_warriors": stone_warriors},
 }
 
 if __name__ == "__main__":

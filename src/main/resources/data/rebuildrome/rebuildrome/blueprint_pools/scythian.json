@@ -7,13 +7,27 @@
       "weight": 1,
       "min_tier": 1,
       "leveled": true
+    },
+    {
+      "path": "great_kurgan",
+      "role": "culture",
+      "weight": 1,
+      "min_tier": 4,
+      "leveled": false
     }
   ],
   "buildings": [
     {
       "path": "yurt",
       "role": "residential",
-      "weight": 9,
+      "weight": 6,
+      "min_tier": 1,
+      "leveled": true
+    },
+    {
+      "path": "tent",
+      "role": "residential",
+      "weight": 7,
       "min_tier": 1,
       "leveled": true
     },
@@ -46,23 +60,30 @@
       "leveled": false
     },
     {
+      "path": "sword_altar",
+      "role": "culture",
+      "weight": 1,
+      "min_tier": 2,
+      "leveled": false
+    },
+    {
       "path": "kurgan",
       "role": "culture",
       "weight": 1,
       "min_tier": 3,
       "leveled": false
-    },
-    {
-      "path": "great_kurgan",
-      "role": "culture",
-      "weight": 1,
-      "min_tier": 4,
-      "leveled": false
     }
   ],
   "fillers": [
     {
-      "path": "wagon",
+      "path": "hide_racks",
+      "role": "decor",
+      "weight": 1,
+      "min_tier": 1,
+      "leveled": false
+    },
+    {
+      "path": "stone_warriors",
       "role": "decor",
       "weight": 1,
       "min_tier": 1,

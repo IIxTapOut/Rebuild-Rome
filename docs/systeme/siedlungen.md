@@ -86,3 +86,21 @@ Parzelle (Parzelle wird bei Gründung für die größte Stufe reserviert). Nach 
 - Wachstum gräbt nicht mehr an Ringmauer und Toren (`protectRing`).
 - Tests: jeder Dorf-GameTest läuft alle Hauptstraßen vom Platz bis nach draußen ab (`waysOut`). Im Client:
   `-Pscene=console` mit `village <kultur> <stufe> <dx> <dz>`, `busy`, `link`, `walk`, `gate <dorf> <n>`, `vcam …`.
+
+## Bauten der drei neuen Völker
+Generatoren in `tools/roma/`: `peoples_parts.py` (gemeinsame Bauteile), `peoples_dacia.py`, `peoples_illyria.py`,
+`peoples_scythia.py` (Wohnhäuser, Fürstensitze, Prachtbau), `peoples_crafts.py` (Werkstätten, Türme, Schreine, Füller).
+Ändern: Skript anpassen, ausführen (schreibt nach `blueprints/rebuildrome/<volk>/`), im Konsolen-Autotest ansehen:
+`gallery illyria/house5,…` → `building 0` → `vcam …` → `shot name` (liest die Dateien ohne Neustart neu ein).
+
+| Volk | Großes Haus (19×19) | Kleines Haus (13×13) | Fürstensitz (29×25) | Prachtbau (33×33, ab Stufe 4) |
+|---|---|---|---|---|
+| Daker | `house1–5`: Reethütte → Turmhaus mit Galerie | `hut1–3` | `chief_hall1–5` | `great_sanctuary` (Sarmizegetusa) |
+| Illyrer | `house1–5`: Trockensteinhütte → Turmgehöft | `hut1–3` | `chief_tower1–5` | `royal_tombs` (Selca e Poshtme) |
+| Skythen | `yurt1–5`: Hirtenzelt → Jurte eines Adligen | `tent1–3` | `royal_yurt1–5` | `great_kurgan` (Kraggang, Grabkammer) |
+
+- Alle Stufen eines Baus haben denselben Grundriss; fehlt eine Stufe, nimmt `blueprintFor` die nächstkleinere.
+- Prachtbauten stehen in den Pools unter `landmarks`: Ihr Platz wird bei der Gründung reserviert und ab Dorfstufe 4 bebaut.
+- `OrganicPlanner`: zuerst 5 Wohnhäuser, dann nach Gewicht. Jeder Typ außer dem häufigsten Wohnhaus ist auf seinen Anteil
+  begrenzt (`share`), danach wird jede freie Stelle einmal auf ein weiteres Haus geprüft. Große Höfe (ab 280 Blöcken
+  Grundfläche) brauchen weniger Abstand, weil sie ihren Hof mitbringen.

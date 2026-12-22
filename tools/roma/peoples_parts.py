@@ -124,6 +124,16 @@ def roof(m, x0, z0, x1, z1, y, main, trim, axis="x", over=1, gable=None, ridge=N
     return top
 
 
+def finial(m, x, z, wood):
+    """Post on the ridge above (x, z); a half slab below becomes a full one so the post does not hover. Returns its y."""
+    y = max(b[1] for b in m.blocks if b[0] == x and b[2] == z)
+    s = m.get(x, y, z)
+    if "_slab[type=bottom" in s:
+        m.set(x, y, z, s.replace("type=bottom", "type=double"))
+    m.set(x, y + 1, z, fence(wood))
+    return y + 1
+
+
 def hip(m, x0, z0, x1, z1, y, main, trim, over=1, cap=None, max_h=99):
     """Hipped roof; stops flat at max_h (platform)."""
     X0, Z0, X1, Z1 = x0 - over, z0 - over, x1 + over, z1 + over

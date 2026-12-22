@@ -239,6 +239,24 @@ def camp(level):
     return m, (c, 1, W - 2)
 
 
+def tent(level):
+    """Small yurt (13 × 13) for the gaps between the camps."""
+    n, c = 13, 6
+    m = Model(n, 16, n)
+    m.fill(0, 0, 0, n - 1, 0, n - 1, GRASS)
+    R, cz, scheme = {1: (3, 4, PLAIN), 2: (4, 5, FELT), 3: (4, 5, NOBLE)}[level]
+    ground(m, c - 1, cz + R + 1, c + 1, n - 1, EARTH)
+    yurt(m, c, cz, R, scheme, walls=2 if level == 1 else 3)
+    furnish(m, c, cz, R, 1, level + 1); rugs(m, c, cz, R, 1, ("brown", "orange") if level < 3 else ("red", "orange", "red"))
+    if level == 1:
+        rack(m, 0, 9); m.set(9, 1, 9, campfire()); m.set(9, 0, 9, MC + "cobblestone"); m.set(10, 1, 10, log("spruce", "x"))
+    elif level == 2:
+        hitching(m, 9, 10, 3); m.set(10, 1, 11, MC + "hay_block[axis=x]"); m.set(2, 1, 10, barrel()); m.set(3, 1, 10, SU + "sack[open=false]")
+    else:
+        hitching(m, 0, 10, 3); m.set(1, 1, 11, MC + "hay_block[axis=x]"); standard(m, 9, 10, 5); m.set(11, 1, 10, MC + "polished_andesite"); m.set(11, 2, 10, campfire())
+    return m, (c, 1, n - 2)
+
+
 # ------------------------------------------------------------------------------------------------------- the king
 
 def royal_yurt(level):
@@ -467,6 +485,7 @@ def stele(m, x, z, y, big):
 
 PIECES = {f"yurt{l}": (lambda l=l: camp(l)) for l in range(1, 6)}
 PIECES.update({f"royal_yurt{l}": (lambda l=l: royal_yurt(l)) for l in range(1, 6)})
+PIECES.update({f"tent{l}": (lambda l=l: tent(l)) for l in range(1, 4)})
 PIECES["great_kurgan"] = great_kurgan
 
 if __name__ == "__main__":

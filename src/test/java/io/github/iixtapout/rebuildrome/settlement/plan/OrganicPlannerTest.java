@@ -41,6 +41,26 @@ class OrganicPlannerTest {
         assertTrue(p.isRoad(N / 2, N / 2 - 50) && p.isRoad(N / 2 + 50, N / 2), "main paths missing");
     }
 
+    /** Large compounds, one monument, small wagons: homes must dominate, the monument has its place, small types keep to their share. */
+    @Test
+    void largeHomesAreNotCrowdedOutBySmallTypes() {
+        var home = new PlotSpec("tent", "residential", 7, 1, 13, 13, 2);
+        var camp = new PlotSpec("yurt", "residential", 6, 1, 19, 19, 2);
+        var wagon = new PlotSpec("wagon", "residential", 2, 1, 11, 13, 2);
+        var types = List.of(home, camp, wagon, new PlotSpec("corral", "craft", 2, 1, 21, 17, 2), new PlotSpec("smith", "craft", 1, 1, 17, 15, 2),
+                new PlotSpec("lookout", "military", 1, 2, 13, 13, 2), new PlotSpec("altar", "culture", 1, 2, 17, 17, 2));
+        var landmarks = List.of(new PlotSpec("royal_yurt", "townhall", 1, 1, 29, 25, 2), new PlotSpec("great_kurgan", "culture", 1, 4, 33, 33, 2));
+        for (var params : List.of(OrganicPlanner.Params.GALLIC, OrganicPlanner.Params.GERMANIC))
+            for (int seed = 0; seed < 12; seed++) {
+                SettlementPlan p = OrganicPlanner.plan(HeightGrid.of(N, N, (x, z) -> 64), N / 2, N / 2, landmarks, types,
+                        List.of(new PlotSpec("racks", "decor", 1, 1, 9, 9, 2)), params, seed, null);
+                long homes = p.plots().stream().filter(x -> x.spec() == home || x.spec() == camp).count(), wagons = p.plots().stream().filter(x -> x.spec() == wagon).count();
+                System.out.println("[OrganicPlannerTest] margin " + params.margin() + ": homes " + homes + " (camps " + p.plots().stream().filter(x -> x.spec() == camp).count() + "), wagons " + wagons + ", plots " + p.plots().size());
+                assertTrue(homes >= 6 && homes > 2 * wagons, "homes " + homes + ", wagons " + wagons);
+                assertTrue(p.plots().stream().anyMatch(x -> x.spec().id().equals("great_kurgan")), "no place for the monument");
+            }
+    }
+
     @Test
     void sameSeedSamePlan() {
         var a = OrganicPlanner.plan(HeightGrid.of(N, N, (x, z) -> 64), N / 2, N / 2, List.of(), HOUSES, DECOR, OrganicPlanner.Params.GERMANIC, 5, null);

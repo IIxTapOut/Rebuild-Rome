@@ -427,6 +427,54 @@ def estate(m, c):
     m.set(c, 7, W - 1, None)
 
 
+def hut(level):
+    """Small home (13 × 13): dry-stone cabin, cabin with vine arbour, narrow two-storey town house with a balcony."""
+    n, c = 13, 6
+    m = Model(n, 20, n)
+    m.fill(0, 0, 0, n - 1, 0, n - 1, GRASS)
+    x0, z0, x1, z1 = {1: (3, 2, 9, 7), 2: (2, 2, 10, 7), 3: (2, 1, 10, 7)}[level]
+    ground(m, x0, z0, x1, z1, PAVE); ground(m, c - 1, z1 + 1, c + 1, n - 1, YARD if level < 3 else PAVE)
+    walls_box(m, x0, z0, x1, z1, 1, 3, DRY if level == 1 else RUBBLE)
+    portal(m, c, z1)
+    window(m, x0, 2, 5, "west", CY); window(m, x1, 2, 5, "east", CY)
+    if level > 1:
+        window(m, x0 + 2, 2, z1, "south", CY); window(m, x1 - 2, 2, z1, "south", CY)
+    y = 4
+    if level == 3:
+        masonry(m, x0, z0, x1, z1, 4, 4, [QUOIN]); m.fill(x0 + 1, 4, z0 + 1, x1 - 1, 4, z1 - 1, f"{CY}_planks")
+        masonry(m, x0, z0, x1, z1, 5, 7, [PLASTER], QUOIN); y = 8
+        door(m, c, 5, z1, "spruce"); m.set(c, 7, z1, NS + "chiseled_travertine")
+        for x in (x0 + 2, x1 - 2):
+            window(m, x, 6, z1, "south", CY, box=True); window(m, x, 6, z0, "north", CY)
+        window(m, x0, 6, 4, "west", CY); window(m, x1, 6, 4, "east", CY)
+        for x in range(c - 2, c + 3):                                  # balcony on stone brackets
+            m.set(x, 4, z1 + 1, NS + "polished_travertine"); m.set(x, 4, z1 + 2, NS + "polished_travertine"); m.set(x, 5, z1 + 2, wall(BRICK))
+        for x in (c - 2, c + 2):
+            m.set(x, 5, z1 + 1, wall(BRICK)); m.set(x, 3, z1 + 1, st(BRICK, "north", "top"))
+            for q in (1, 2, 3):
+                m.set(x, q, z1 + 2, wall(BRICK) if q < 3 else QUOIN)
+        for q in range(1, 5):
+            m.set(x1 - 1, q, 3, f"{MC}ladder[facing=west,waterlogged=false]")
+        m.set(c, 3, 4, d.lantern()); m.set(c, 3, z1 + 1, d.lantern())
+        for i, x in enumerate(range(x0 + 1, x1 - 1)):
+            m.set(x, 1, z0 + 1, [barrel(), pot(), SU + "urn", SU + "sack[open=false]"][i % 4])
+    top = slab_roof(m, x0, z0, x1, z1, y, fill=DRY if level == 1 else RUBBLE if level == 2 else [PLASTER])
+    chimney(m, c - 1, z0, y, top) if level > 1 else None
+    fy = 5 if level == 3 else 1
+    m.set(c, fy, z0 + 1, campfire()); bed(m, x0 + 1, fy, z0 + 1, "blue"); put(m, x1 - 1, fy, z0 + 1, chest()); put(m, x1 - 2, fy, z0 + 1, barrel())
+    put(m, x0 + 1, fy, z1 - 1, pot()); put(m, x1 - 1, fy, z1 - 1, MC + "loom[facing=west]"); shelf(m, x0 + 1, fy + 2, z1 - 2, "east")
+    if level == 3:
+        m.fill(x0 + 1, 8, z0 + 1, x1 - 1, 8, z1 - 1, sl(CY, "top")); m.set(c, 7, 4, d.lantern()); table(m, c + 1, 5, 5, CY, chairs=("west",))
+    gap = {(x, n - 1) for x in (c - 1, c, c + 1)}
+    if level == 1:
+        olive(m, 2, 10); jars(m, [(9, 8), (10, 8), (9, 10)])
+    elif level == 2:
+        pergola(m, 8, 9, 11, 11, CY); table(m, 9, 10, 1, CY, chairs=("west",)); drystone(m, 0, 9, n - 1, n - 1, gap=gap | {(x, 9) for x in range(1, n - 1)}); jars(m, [(2, 9), (3, 9)])
+    else:
+        drystone(m, 0, 8, n - 1, n - 1, gap=gap | {(x, 8) for x in range(1, n - 1)}); jars(m, [(1, 8), (2, 8), (10, 9), (11, 9)]); m.set(2, 1, 11, NS + "lavender"); m.set(10, 1, 11, NS + "lavender"); m.set(1, 1, 11, NS + "lavender"); m.set(11, 1, 11, NS + "lavender")
+    return m, (c, 1, n - 2)
+
+
 # ------------------------------------------------------------------------------------------------------- chieftain
 
 def stronghold(level):
@@ -751,6 +799,7 @@ def royal_tombs():
 
 PIECES = {f"house{l}": (lambda l=l: house(l)) for l in range(1, 6)}
 PIECES.update({f"chief_tower{l}": (lambda l=l: stronghold(l)) for l in range(1, 6)})
+PIECES.update({f"hut{l}": (lambda l=l: hut(l)) for l in range(1, 4)})
 PIECES["royal_tombs"] = royal_tombs
 
 if __name__ == "__main__":

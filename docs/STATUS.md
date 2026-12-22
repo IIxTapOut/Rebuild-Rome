@@ -1,6 +1,6 @@
 # Entwicklungsstand
 
-**Letzte Aktualisierung:** 2026-12-22 · **Meilenstein:** M10 Schritte 1–14 ✅, Schritt 15 (Features) läuft · **Mod-Version:** 0.6.0+ · 48 GameTests, 89 Unit-Tests
+**Letzte Aktualisierung:** 2026-12-22 · **Meilenstein:** M10 Schritte 1–14 ✅, Schritt 15 (Features) läuft · **Mod-Version:** 0.6.0+ · 48 GameTests, 90 Unit-Tests
 
 ## Kurzfassung
 Alle drei riskanten Integrationspunkte sind **im echten Spiel (kopfloser Testserver) bewiesen**:
@@ -63,7 +63,7 @@ KI-gegen-KI-Kriege als Hintergrundsimulation (ADR-0005).
 | Weltgen-Vorschau | `gametest/WorldgenPreviewTests`, `tools/render_worldgen.py` | ✅ 4×4-km-Karte (Höhe + Biome inkl. Nature's Spirit) | nur mit `-PworldgenPreview` |
 | Hill-Fort/Streusiedlung (Barbaren) | – | ⬜ | M7 |
 | Diplomatie/Handel/Krieg | `diplomacy/` | ⬜ | M6 |
-| Völker Thraker/Daker, Skythen, Illyrer | Kultur-JSONs, `tools/roma/peoples.py`, `blueprints/rebuildrome/{thracia,scythia,illyria}/` | 🟡 spielbar (Siedlungen, Einheiten, Ringmauern); Gebäude noch Entwurf | GameTests `thracian_village_on_hills`, `scythian_camp`, `illyrian_village`, `spawner_chooses_culture_by_biome`; Autotest `-Pculture=…` |
+| Völker Thraker/Daker, Skythen, Illyrer | Kultur-JSONs, `tools/roma/peoples*.py`, `blueprints/rebuildrome/{thracia,scythia,illyria}/` | ✅ Siedlungen, Einheiten, Ringmauern, Bauten mit Ausbaustufen, je ein Prachtbau | GameTests `thracian_village_on_hills`, `scythian_camp`, `illyrian_village`, `spawner_chooses_culture_by_biome`; Autotest `-Pculture=…` |
 | Loot (antike Ausrüstung in Truhen) | `tools/gen_loot.py`, `loot_table/gear_*`, GLMs | ✅ 30 Vanilla-Truhen + Räuberlager | GameTest `ancient_gear_in_loot` |
 | Konter-System (mild, 0,85–1,25) + Schildwall | `military/combat/CounterRules` | ✅ | Unit `CounterRulesTest`; GameTest `pikes_hurt_riders_more` |
 | Elite-Fähigkeiten (Pilum/Speerwurf, Raserei, Sammeln, Adler) | `military/combat/UnitAbilities`, `PilumEntity` | ✅ | GameTest `praetorians_throw_pila_then_close_in`; Autotest `-Pscene=battle` |

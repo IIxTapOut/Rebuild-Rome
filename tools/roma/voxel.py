@@ -97,7 +97,10 @@ class Model:
             "optional_data": Compound({"structurize": Compound({"primary_offset": Compound(
                 {"x": Int(offset[0]), "y": Int(offset[1]), "z": Int(offset[2])})})}),
         })
-        nbtlib.File(root).save(path, gzipped=True)
+        raw = io.BytesIO()
+        nbtlib.File(root).write(raw)
+        with open(path, "wb") as f:                                    # no timestamp: same model → same bytes
+            f.write(gzip.compress(raw.getvalue(), mtime=0))
 
 
 # ---------------------------------------------------------------- helpers for roofs and details
