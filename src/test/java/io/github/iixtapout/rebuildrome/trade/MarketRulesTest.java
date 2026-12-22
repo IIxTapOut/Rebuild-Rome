@@ -57,17 +57,20 @@ class MarketRulesTest {
     void mintingIsNoGoldmine() throws IOException {
         var recipe = read(DATA.resolve("recipe/denarius.json"));
         double coins = recipe.getAsJsonObject("result").get("count").getAsDouble();
-        double iron = 99, nugget = 99, sold = 99;
+        double iron = 99, nugget = 99, sold = 99, soldGold = 0;
         try (var files = Files.list(DATA.resolve("rebuildrome/cultures"))) {
             for (Path p : files.toList()) {
                 var c = read(p);
                 var sells = prices(c, "market_sell", BEST);
                 iron = Math.min(iron, sells.getOrDefault("minecraft:iron_ingot", 99.0));
                 nugget = Math.min(nugget, Math.min(sells.getOrDefault("minecraft:gold_nugget", 99.0), sells.getOrDefault("minecraft:gold_ingot", 999.0) / 9));
+                soldGold = Math.max(soldGold, prices(c, "market_buy", 1).getOrDefault("minecraft:gold_ingot", 0.0));
                 sold = Math.min(sold, prices(c, "market_buy", 1).getOrDefault("minecraft:iron_ingot", 99.0));
             }
         }
         assertTrue(iron + nugget >= coins, "metal bought even at the best price is not worth minting: " + (iron + nugget));
+        assertTrue(nugget * 9 >= MintRules.COINS, "gold bought for the mint: " + nugget * 9 + " denarii an ingot");
+        assertTrue(soldGold < MintRules.COINS, "striking the own gold pays better than selling it: " + soldGold);
         assertTrue(sold > coins, "selling iron pays better than minting it: " + sold);
     }
 }

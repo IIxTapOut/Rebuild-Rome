@@ -520,6 +520,7 @@ BUILDINGS = {
     "civic/basilica": (lambda _: civic.basilica(), [0]),
     "civic/thermae": (lambda _: civic.thermae(), [0]),
     "civic/macellum": (lambda _: macellum(), [0]),
+    "civic/moneta": (lambda _: civic.moneta(), [0]),
     "civil/villa_rustica": (lambda _: villa_rustica(), [0]),
 }
 

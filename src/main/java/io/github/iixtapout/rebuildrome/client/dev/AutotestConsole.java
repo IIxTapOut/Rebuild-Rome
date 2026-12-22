@@ -76,6 +76,8 @@ final class AutotestConsole {
                 case "ready" -> { if (!ClientAutotest.pictureReady(mc, arg.isEmpty() ? 6 : Integer.parseInt(arg))) { line--; wait = 1; } }
                 case "shot" -> Screenshot.grab(mc.gameDirectory, arg + ".png", mc.getMainRenderTarget(), m -> RebuildRome.LOGGER.info("[Console] {}", m.getString()));
                 case "order" -> PacketDistributor.sendToServer(new TacticsNetwork.Order(arg));
+                case "skill" -> PacketDistributor.sendToServer(new io.github.iixtapout.rebuildrome.skill.SkillNetwork.Request(arg));
+                case "skillhover" -> io.github.iixtapout.rebuildrome.client.SkillScreen.devHover = arg;
                 case "poses" -> StancePoses.loadOverrides(mc.gameDirectory.toPath().resolve("stances.properties"));
                 case "gui" -> mc.options.hideGui = !arg.equals("on");
                 case "close" -> mc.setScreen(null);

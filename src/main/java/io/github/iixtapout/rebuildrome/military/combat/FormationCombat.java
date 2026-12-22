@@ -31,7 +31,7 @@ final class FormationCombat {
         double chance;
         if (f != null) chance = shieldDown(target) ? 0 : TacticRules.missileBlock(f.tactic, angle(f, shooter), f.cohesion());
         else if (target instanceof Player p && (f = FormationService.sheltering(level, p)) != null)
-            chance = 0.7 * TacticRules.missileBlock(f.tactic, angle(f, shooter), f.cohesion());   // the commander under his men's shields
+            chance = 0.9 * TacticRules.missileBlock(f.tactic, angle(f, shooter), f.cohesion());   // the commander under his men's shields
         else return false;
         if (level.getRandom().nextDouble() >= chance) return false;
         level.playSound(null, target, SoundEvents.SHIELD_BLOCK, SoundSource.HOSTILE, 0.7f, 0.9f + level.getRandom().nextFloat() * 0.3f);

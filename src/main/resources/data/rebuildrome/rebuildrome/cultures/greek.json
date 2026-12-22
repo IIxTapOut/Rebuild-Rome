@@ -19,7 +19,7 @@
       "role": "infantry",
       "min_tier": 1,
       "entity": "recruits:recruit_shieldman",
-      "loadout": [
+      "attributes": {"minecraft:generic.max_health": 25.0}, "loadout": [
         "antiquelegacy:corinthian_helmet+antiquelegacy:greek_crest_decoration#1E1A18",
         "antiquelegacy:bronze_muscle_cuirass+antiquelegacy:chiton_decoration#E8E2D0",
         "antiquelegacy:greek_greaves",
@@ -53,7 +53,7 @@
       "role": "skirmisher",
       "min_tier": 1,
       "entity": "recruits:recruit",
-      "loadout": [
+      "attributes": {"minecraft:generic.max_health": 23.0}, "loadout": [
         "antiquelegacy:thracian_helmet",
         "antiquelegacy:linothorax+antiquelegacy:chiton_decoration#A0782A",
         "antiquelegacy:sandals",
@@ -105,7 +105,7 @@
       "role": "pikeman",
       "min_tier": 3,
       "entity": "recruits:recruit",
-      "loadout": [
+      "attributes": {"minecraft:generic.max_health": 24.0}, "loadout": [
         "antiquelegacy:open_attic_helmet+antiquelegacy:greek_crest_decoration#B01818",
         "antiquelegacy:linothorax+antiquelegacy:chiton_decoration#9E1B1B",
         "antiquelegacy:greek_greaves",

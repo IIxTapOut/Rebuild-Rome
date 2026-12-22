@@ -9,7 +9,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class TacticRulesTest {
     @Test
     void testudoStopsArrowsButFightsPoorly() {
-        assertTrue(TacticRules.missileBlock(Tactic.TESTUDO, 0, 1) >= 0.8);
+        assertTrue(TacticRules.missileBlock(Tactic.TESTUDO, 0, 1) >= 0.95);
         assertTrue(TacticRules.missileBlock(Tactic.TESTUDO, 0, 1) < 1, "never invulnerable");
         assertTrue(TacticRules.meleeDealt(Tactic.TESTUDO, false, 1) < 1);
     }

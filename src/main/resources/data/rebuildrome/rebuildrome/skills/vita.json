@@ -1,0 +1,86 @@
+{
+  "order": 0,
+  "icon": "minecraft:golden_apple",
+  "color": "A01E14",
+  "skills": [
+    {
+      "id": "constitutio",
+      "row": 0,
+      "column": 1,
+      "icon": "minecraft:apple",
+      "ranks": 5,
+      "effect": "attribute",
+      "amount": 2,
+      "unit": "hearts",
+      "attribute": "minecraft:generic.max_health",
+      "operation": "add_value"
+    },
+    {
+      "id": "recreatio",
+      "row": 1,
+      "column": 0,
+      "icon": "minecraft:glistering_melon_slice",
+      "ranks": 3,
+      "effect": "regeneration",
+      "amount": 1,
+      "unit": "number",
+      "requires": [
+        "constitutio"
+      ]
+    },
+    {
+      "id": "frugalitas",
+      "row": 1,
+      "column": 2,
+      "icon": "minecraft:bread",
+      "ranks": 3,
+      "effect": "hunger",
+      "amount": 0.15,
+      "unit": "percent",
+      "requires": [
+        "constitutio"
+      ]
+    },
+    {
+      "id": "robur",
+      "row": 2,
+      "column": 1,
+      "icon": "minecraft:golden_carrot",
+      "ranks": 4,
+      "effect": "attribute",
+      "amount": 2,
+      "unit": "hearts",
+      "requires": [
+        "recreatio"
+      ],
+      "attribute": "minecraft:generic.max_health",
+      "operation": "add_value"
+    },
+    {
+      "id": "medicus",
+      "row": 3,
+      "column": 0,
+      "icon": "minecraft:honey_bottle",
+      "ranks": 2,
+      "effect": "kill_heal",
+      "amount": 1,
+      "unit": "hearts",
+      "requires": [
+        "recreatio"
+      ]
+    },
+    {
+      "id": "spiritus_ultimus",
+      "row": 4,
+      "column": 1,
+      "icon": "minecraft:totem_of_undying",
+      "ranks": 1,
+      "effect": "last_stand",
+      "amount": 600,
+      "unit": "seconds",
+      "requires": [
+        "robur"
+      ]
+    }
+  ]
+}

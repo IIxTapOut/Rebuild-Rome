@@ -1,0 +1,10 @@
+{
+  "blueprints": [
+    "civic/moneta"
+  ],
+  "max": 1,
+  "bonuses": {
+    "mint": 4,
+    "prestige": 5
+  }
+}

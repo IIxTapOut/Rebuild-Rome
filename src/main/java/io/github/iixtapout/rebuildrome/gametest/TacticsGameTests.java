@@ -38,7 +38,7 @@ public final class TacticsGameTests {
 
     // each test has its own batch: soldiers see 32 blocks far, further than the gap between two test areas
 
-    private static CultureDefinition culture(String id) {
+    static CultureDefinition culture(String id) {
         return CultureRegistry.INSTANCE.get(ResourceLocation.fromNamespaceAndPath(RebuildRome.MOD_ID, id)).orElseThrow();
     }
 

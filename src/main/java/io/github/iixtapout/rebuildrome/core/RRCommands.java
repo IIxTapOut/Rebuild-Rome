@@ -35,6 +35,10 @@ public final class RRCommands {
                 .executes(c -> io.github.iixtapout.rebuildrome.monument.HouseService.list(c.getSource().getPlayerOrException()))
                 .then(Commands.literal("upgrade").executes(c -> io.github.iixtapout.rebuildrome.monument.HouseService.upgrade(c.getSource().getPlayerOrException()))));
         event.getDispatcher().register(Commands.literal("rebuildrome").requires(s -> s.hasPermission(2))
+                .then(Commands.literal("glory").then(Commands.argument("amount", IntegerArgumentType.integer(0)).executes(c -> {
+                    io.github.iixtapout.rebuildrome.skill.SkillService.setGlory(c.getSource().getPlayerOrException(), IntegerArgumentType.getInteger(c, "amount"));
+                    return 1;
+                })))
                 .then(Commands.literal("settlement")
                         .then(Commands.literal("found")
                                 .then(Commands.argument("culture", StringArgumentType.word())

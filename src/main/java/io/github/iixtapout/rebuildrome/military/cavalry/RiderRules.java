@@ -82,9 +82,35 @@ public final class RiderRules {
         };
     }
 
-    /** Damage of a blow struck at the gallop ({@code speed} in blocks per tick); levelled spears in front take its force. */
-    public static double chargeDamage(double speed, boolean ontoSpears) {
-        double force = 1 + 0.75 * Math.max(0, Math.min(1, (speed - 0.2) / 0.35));
-        return ontoSpears ? Math.min(0.8, force) : force;
+    /** What a charge runs into. */
+    public enum Front { NONE, SHIELDS, SPEARS }
+
+    /** Strongest charge there is, and strongest against a player (who should not fall to a single blow). */
+    public static final double FORCE = 0.45, FORCE_PLAYER = 0.25;
+
+    /** Damage of a blow struck at the gallop ({@code speed} in blocks per tick); an ordered front takes its force. */
+    public static double chargeDamage(double speed, Front front, boolean player) {
+        double force = 1 + (player ? FORCE_PLAYER : FORCE) * Math.max(0, Math.min(1, (speed - 0.2) / 0.35));
+        return switch (front) {
+            case SPEARS -> Math.min(0.8, force);
+            case SHIELDS -> Math.min(0.95, force);
+            case NONE -> force;
+        };
     }
+
+    /**
+     * The blow a foot soldier gets in as the rider thunders past him, as a share of his normal damage. This is what a
+     * charge costs: against spears more than against swords, least of all against men caught from behind.
+     *
+     * @param off angle between his facing and the rider, degrees
+     */
+    public static double riposte(boolean spear, boolean archer, Front front, double off) {
+        if (archer) return 0;
+        double share = spear ? 0.9 : 0.85;
+        if (front != Front.NONE) share += 0.1;
+        return Math.abs(off) > 110 ? share * 0.4 : share;
+    }
+
+    /** Arrows in the quiver of a horse archer, and ticks until he has gathered new ones. Meanwhile he fights with the sword. */
+    public static final int QUIVER = 16, REFILL = 400;
 }

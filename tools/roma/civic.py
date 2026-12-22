@@ -469,3 +469,99 @@ def court(m, x0, x1, bz, z1, cx):
     m.set(cx, 10, z1, STATUE.format("south"))
     for x in (cx - 4, cx + 4):
         m.set(x, 9, z1, QUARTZ); m.set(x, 10, z1, URN)
+
+
+# ===================================================================== moneta (mint)
+def moneta():
+    """Mint after the Moneta by the Colosseum: porch with four columns, counting hall, forge with striking anvils, vault."""
+    W, D = 17, 19
+    m = Model(W, 20, D)
+    x0, x1, z0, z1, cx = 1, 15, 1, 14, 8
+    H = 6
+    m.fill(0, 0, 0, W - 1, 0, D - 1, STONE)
+    m.fill(x0, 0, z0, x1, 0, z1, MC + "polished_andesite")
+    painted(m, x0, z0, x1, z1, 1, H)
+    m.walls(x0, H, z0, x1, H, z1, QUARTZ)
+    d.pilasters(m, x0, z0, x1, z1, 2, H - 1, every=7)
+    for x in (x0, x1):                                                 # strong corners of rusticated stone
+        for z in (z0, z1):
+            for y in range(1, H):
+                m.set(x, y, z, STONE if y % 2 else MC + "chiseled_stone_bricks")
+    d.plinth_step(m, x0, z0, x1, z1, 1)
+    # vault in the back: thick walls, iron bars, gold up to the ceiling
+    vz = 5
+    for x in range(x0 + 1, x1):
+        for y in range(1, H):
+            m.set(x, y, vz, STONE if y in (1, H - 1) or x % 4 == 0 else MC + "polished_andesite")
+    for x in (6, 10):
+        for z in range(z0 + 1, vz):
+            for y in range(1, H):
+                m.set(x, y, z, STONE)
+    m.set(8, 1, vz, MC + "iron_door[facing=south,half=lower,hinge=left,open=true,powered=false]"); m.set(8, 2, vz, MC + "iron_door[facing=south,half=upper,hinge=left,open=true,powered=false]")
+    bars = MC + "iron_bars[east=true,north=false,south=false,waterlogged=false,west=true]"
+    for x in (3, 4, 12, 13):
+        m.set(x, 2, vz, bars); m.set(x, 3, vz, bars)
+    for x, n in ((7, 2), (9, 3)):
+        for y in range(1, n + 1):
+            m.set(x, y, 2, GOLD)
+        m.set(x, 1, 3, MC + "chest[facing=%s,type=single,waterlogged=false]" % ("east" if x == 7 else "west"))
+    m.set(8, 1, 2, GOLD); m.set(8, 2, 2, STATUE.format("south")); m.set(8, 4, 3, d.lantern()); m.set(8, 5, 3, STONE)
+    for x in (2, 3, 4, 5, 11, 12, 13, 14):                             # ore and metal behind bars on both sides
+        m.set(x, 1, 2, [MC + "raw_gold_block", BARREL, MC + "raw_iron_block", MC + "chest[facing=south,type=single,waterlogged=false]"][x % 4])
+        if x % 2:
+            m.set(x, 2, 2, BARREL)
+    for a in (2, 13):                                                  # doors to the side stores
+        m.set(a, 1, vz, None); m.set(a, 2, vz, None); door(m, a, 1, vz, wood="dark_oak")
+    m.set(3, 5, 3, d.lantern()); m.set(13, 5, 3, d.lantern())
+    # forge (west) and striking benches (east) in the hall
+    mosaic(m, 6, 7, 10, 13, border=BLACK, dot=PORPHYRY)
+    for z, b in ((7, "blast_furnace"), (8, "furnace"), (9, "blast_furnace")):
+        m.set(2, 1, z, MC + b + "[facing=east,lit=true]"); m.set(2, 2, z, BRICK); m.set(2, 3, z, BRICK if z == 8 else stairs("brick", "west"))
+    for y in range(3, 13):
+        m.set(2, y, 8, BRICK)
+    m.set(2, 13, 8, MC + "campfire[facing=north,lit=true,signal_fire=false,waterlogged=false]")
+    m.set(2, 1, 11, MC + "water_cauldron[level=3]"); m.set(2, 1, 12, MC + "smithing_table")
+    for z in (7, 9, 11):
+        m.set(12, 1, z, MC + "anvil[facing=north]"); m.set(14, 1, z, stairs("dark_oak", "east")) if False else m.set(14, 1, z, [BARREL, MC + "smooth_stone", GOLD][z % 3])
+        m.set(14, 2, z, [SU + "urn[treasure=false,waterlogged=false]", JAR, MC + "light_weighted_pressure_plate[power=0]"][(z + 1) % 3])
+    for x in (5, 11):                                                  # counting tables by the entrance
+        m.set(x, 1, 12, stairs("quartz", "north", "top")); m.set(x + (-1 if x < cx else 1), 1, 12, stairs("quartz", "north", "top"))
+        m.set(x, 2, 12, MC + "light_weighted_pressure_plate[power=0]")
+    for x in (5, 11):
+        for z in (7, 10):
+            o.shaft(m, x, z, 1, H - 1, PORPHYRY, GOLD)
+    for z in (7, 9, 12):
+        window(m, x0, 3, z, "west", h=2) if z != 9 else None
+        window(m, x1, 3, z, "east", h=2)
+    for z in range(z0 + 1, z1):
+        for x in range(x0 + 1, x1):
+            m.set(x, H, z, WOOD)
+    m.set(cx, H - 1, 9, d.lantern()); m.set(4, H - 1, 10, d.lantern()); m.set(12, H - 1, 10, d.lantern())
+    # door and porch
+    for x in (cx - 1, cx, cx + 1):
+        for y in range(1, 5):
+            m.set(x, y, z1, None)
+    m.set(cx - 1, 4, z1, stairs("quartz", "west", "top")); m.set(cx + 1, 4, z1, stairs("quartz", "east", "top")); m.set(cx, 5, z1, GOLD)
+    for x in (cx - 1, cx, cx + 1):
+        m.set(x, 1, z1 + 1, None)
+    p0, p1, pz = 2, 14, 17
+    m.fill(p0 - 1, 0, z1 + 1, p1 + 1, 0, pz, MARBLE)
+    for x in (p0, p0 + 4, p1 - 4, p1):
+        o.shaft(m, x, pz, 1, H, PORPHYRY, GOLD)
+    d.entablature(m, p0, z1 + 1, p1, pz, H + 1)
+    d.cornice(m, x0, z0, x1, z1, H)
+    d.gable_roof(m, x0, z0, x1, pz, H + 3, axis="z", overhang=1, gable=None)
+    for x in range(x0, x1 + 1):                                        # the walls go up to the roof
+        for z in range(z0, z1 + 1):
+            if x in (x0, x1) or z in (z0, z1):
+                for y in (H + 1, H + 2):
+                    put(m, x, y, z, OCHRE if y == H + 1 else QUARTZ)
+    d.pediment(m, x0, x1, pz, H + 3)
+    for x in range(x0, x1 + 1):
+        for y in range(H + 3, H + 3 + (min(x - x0, x1 - x) + 1) // 2):
+            m.set(x, y, z0, QUARTZ)
+    for x in (4, 12):
+        sconce(m, x, 3, z1 + 1, "south")
+    for x in (p0 + 2, p1 - 2):
+        pedestal(m, x, 1, z1 + 1, "south")
+    return m

@@ -54,6 +54,9 @@ public interface ColonyAccess {
     /** Centres of all player colonies in this level (AI settlements keep their distance). */
     java.util.List<BlockPos> colonyCenters(ServerLevel level);
 
+    /** Two opposite corners of every finished building. */
+    default java.util.List<BlockPos[]> buildingAreas(ServerLevel level, int colonyId) { return java.util.List.of(); }
+
     /** Dev/test helper: founds a real colony (GameTests only); returns its id or -1. */
     int createColonyForTest(ServerLevel level, BlockPos pos, net.minecraft.world.entity.player.Player owner, String name);
 

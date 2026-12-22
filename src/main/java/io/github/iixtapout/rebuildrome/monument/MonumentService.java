@@ -59,7 +59,7 @@ public final class MonumentService {
             for (var o : Integrations.colonies().structureOrders(level, c.id())) {
                 if (o.pack() == null || !o.pack().toLowerCase(java.util.Locale.ROOT).contains("roma")) continue;
                 String path = MonumentRules.normalise(o.path());
-                if (MonumentRules.definitionFor(path, defs).isEmpty()) continue;
+                if (MonumentRules.definitionFor(path, defs).isEmpty() && !wall(path)) continue;
                 MonumentState.Site s = new MonumentState.Site(path, o.pos());
                 current.add(s);
                 st.addPending(c.id(), s);
@@ -83,6 +83,9 @@ public final class MonumentService {
         }
     }
 
+    /** Piece of the city wall: remembered even without a bonus, see {@link io.github.iixtapout.rebuildrome.settlement.safety.SpawnGuard}. */
+    private static boolean wall(String path) { return path.startsWith("walls/"); }
+
     /** Compares a finished building with how it was at the last check; false = destroyed. */
     static boolean stands(ServerLevel level, MonumentState.Site s) {
         MonumentState st = MonumentState.get(level);
@@ -97,6 +100,10 @@ public final class MonumentService {
         double done = measure(level, s);
         RebuildRome.LOGGER.info("Monument check {} at {} in colony {}: {}%", s.path(), s.pos(), colonyId, Math.round(done * 100));
         if (done < MonumentRules.FINISHED) return false;
+        if (wall(s.path())) {
+            MonumentState.get(level).addWall(colonyId, s);
+            if (MonumentRules.definitionFor(s.path(), MonumentRegistry.INSTANCE.all()).isEmpty()) return true;
+        }
         if (MonumentState.get(level).addBuilt(colonyId, s)) {
             announce(level, colonyId, colonyName, s);
             MonumentRules.definitionFor(s.path(), MonumentRegistry.INSTANCE.all()).ifPresent(d ->

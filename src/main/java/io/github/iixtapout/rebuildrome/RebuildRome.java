@@ -31,6 +31,7 @@ public final class RebuildRome {
         modBus.addListener(io.github.iixtapout.rebuildrome.map.MapNetwork::register);
 
         modBus.addListener(io.github.iixtapout.rebuildrome.military.tactics.TacticsNetwork::register);
+        modBus.addListener(io.github.iixtapout.rebuildrome.skill.SkillNetwork::register);
 
         modBus.addListener(this::onCommonSetup);
         if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
@@ -78,6 +79,20 @@ public final class RebuildRome {
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.diplomacy.ConquestService::onServerTick);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.trade.SettlementMarket::onTrade);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.core.RRCommands::register);
+        NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.trade.MintService::onServerTick);
+        NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.settlement.safety.SpawnGuard::onPosition);
+        NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.settlement.safety.SpawnGuard::onSpawn);
+        NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.settlement.safety.RepairService::onDetonate);
+        NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.settlement.safety.RepairService::onServerTick);
+        NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.skill.SkillService::onLogin);
+        NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.skill.SkillService::onRespawn);
+        NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.skill.SkillService::onDimension);
+        NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.skill.SkillService::onTick);
+        NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.skill.SkillService::onIncomingDamage);
+        NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.skill.SkillService::onDamaged);
+        NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.skill.SkillService::onCrit);
+        NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.skill.SkillService::onBlock);
+        NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.skill.SkillService::onDeath);
     }
 
     private void onCommonSetup(FMLCommonSetupEvent event) {
@@ -89,5 +104,6 @@ public final class RebuildRome {
         event.addListener(BlueprintPoolRegistry.INSTANCE);
         event.addListener(io.github.iixtapout.rebuildrome.empire.CityTierRegistry.INSTANCE);
         event.addListener(io.github.iixtapout.rebuildrome.monument.MonumentRegistry.INSTANCE);
+        event.addListener(io.github.iixtapout.rebuildrome.skill.SkillRegistry.INSTANCE);
     }
 }

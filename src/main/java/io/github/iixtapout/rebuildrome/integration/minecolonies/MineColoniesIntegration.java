@@ -61,6 +61,19 @@ public final class MineColoniesIntegration implements ColonyAccess {
     }
 
     @Override
+    public java.util.List<BlockPos[]> buildingAreas(ServerLevel level, int colonyId) {
+        IColony c = IColonyManager.getInstance().getColonyByWorld(colonyId, level);
+        if (c == null) return java.util.List.of();
+        java.util.List<BlockPos[]> out = new java.util.ArrayList<>();
+        for (var b : c.getServerBuildingManager().getBuildings().values()) {
+            if (b.getBuildingLevel() <= 0) continue;
+            Tuple<BlockPos, BlockPos> t = b.getCorners();
+            out.add(new BlockPos[]{t.getA(), t.getB()});
+        }
+        return out;
+    }
+
+    @Override
     public int createColonyForTest(net.minecraft.server.level.ServerLevel level, net.minecraft.core.BlockPos pos,
                                    net.minecraft.world.entity.player.Player owner, String name) {
         // Structurize pack *name* (pack.json "name"), here the Roman pack of the player

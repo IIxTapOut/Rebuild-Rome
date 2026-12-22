@@ -197,6 +197,7 @@ public final class PlayerBalanceTests {
 
     /** One tick of the plain fighter. */
     private static void fight(ServerLevel level, int took) {
+        if (player.invulnerableTime > 0) player.invulnerableTime--;      // the rest of ServerPlayer.tick, which a FakePlayer skips
         player.doTick();
         LivingEntity foe = foes.stream().filter(Mob::isAlive).min(Comparator.comparingDouble(m -> m.distanceToSqr(player))).orElse(null);
         if (foe == null || player.getHealth() <= 0) return;

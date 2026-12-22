@@ -47,6 +47,7 @@ import java.util.UUID;
  * cleared: chronicle, reputation with the settlements nearby, the loot chests are the reward; the leader drops denarii.
  */
 public final class BanditService {
+    /** Persistent tag on every bandit. */
     public static final String TAG = "rebuildrome_bandit";
     public static final String FACTION_NAME = "Latrones";
     private static final int CHECK = 100, RADIUS = 13, SALT = 7;

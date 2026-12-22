@@ -78,6 +78,40 @@ public final class MonumentGameTests {
         }
     }
 
+    /** The mint turns gold from the warehouse into denarii and leaves the reserve. */
+    @GameTest(template = "empty", timeoutTicks = 200)
+    public static void the_mint_strikes_denarii(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var colonies = Integrations.colonies();
+        var player = FakePlayerFactory.getMinecraft(level);
+        BlockPos center = helper.absolutePos(new BlockPos(22, 1, 22));
+        int id = colonies.createColonyForTest(level, center, player, "Moneta");
+        helper.assertTrue(id >= 0, "colony not created");
+        var st = MonumentState.get(level);
+        st.forgetColony(id);
+        EmpireState.get(level).forgetColony(id);
+        try {
+            helper.assertTrue(colonies.addBuildingForTest(level, center.offset(8, 0, 0), "warehouse", 1, player), "no warehouse");
+            var gold = net.minecraft.world.item.Items.GOLD_INGOT;
+            var coin = io.github.iixtapout.rebuildrome.core.RRRegistries.DENARIUS.get();
+            colonies.putInStorage(level, id, new net.minecraft.world.item.ItemStack(gold, 20));
+            helper.assertTrue(io.github.iixtapout.rebuildrome.trade.MintService.strike(level, id) == 0, "coins without a mint");
+            st.addBuilt(id, new MonumentState.Site("civic/moneta", center.offset(0, 0, 12)));
+            EmpireState.get(level).setTierOrder(id, 1);
+            int struck = io.github.iixtapout.rebuildrome.trade.MintService.strike(level, id);
+            helper.assertTrue(struck == 48 && colonies.countInStorage(level, id, coin) == 48 && colonies.countInStorage(level, id, gold) == 14,
+                    "struck " + struck + ", coins " + colonies.countInStorage(level, id, coin) + ", gold " + colonies.countInStorage(level, id, gold));
+            io.github.iixtapout.rebuildrome.trade.MintService.strike(level, id);
+            io.github.iixtapout.rebuildrome.trade.MintService.strike(level, id);
+            helper.assertTrue(colonies.countInStorage(level, id, gold) == 8, "the reserve was struck: " + colonies.countInStorage(level, id, gold));
+            helper.succeed();
+        } finally {
+            st.forgetColony(id);
+            EmpireState.get(level).forgetColony(id);
+            colonies.deleteColonyForTest(level, id);
+        }
+    }
+
     /** Town houses grow with the city: recognised in any orientation, ordered from the builders once the tier allows it. */
     @GameTest(template = "empty", timeoutTicks = 400)
     public static void houses_grow_with_the_city(GameTestHelper helper) {

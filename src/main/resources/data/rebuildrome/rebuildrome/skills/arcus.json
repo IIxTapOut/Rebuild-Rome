@@ -1,0 +1,82 @@
+{
+  "order": 3,
+  "icon": "minecraft:bow",
+  "color": "2E6B1F",
+  "skills": [
+    {
+      "id": "ars_sagittandi",
+      "row": 0,
+      "column": 1,
+      "icon": "minecraft:arrow",
+      "ranks": 5,
+      "effect": "bow_damage",
+      "amount": 0.06,
+      "unit": "percent"
+    },
+    {
+      "id": "pharetra",
+      "row": 1,
+      "column": 0,
+      "icon": "minecraft:bundle",
+      "ranks": 3,
+      "effect": "arrow_return",
+      "amount": 0.2,
+      "unit": "percent",
+      "requires": [
+        "ars_sagittandi"
+      ]
+    },
+    {
+      "id": "pilum_grave",
+      "row": 1,
+      "column": 2,
+      "icon": "rebuildrome:pilum",
+      "ranks": 4,
+      "effect": "spear_damage",
+      "amount": 0.12,
+      "unit": "percent",
+      "requires": [
+        "ars_sagittandi"
+      ]
+    },
+    {
+      "id": "sagitta_lenta",
+      "row": 2,
+      "column": 1,
+      "icon": "minecraft:tipped_arrow",
+      "ranks": 2,
+      "effect": "slow_shot",
+      "amount": 2,
+      "unit": "seconds",
+      "requires": [
+        "pharetra"
+      ]
+    },
+    {
+      "id": "oculus",
+      "row": 3,
+      "column": 0,
+      "icon": "minecraft:spyglass",
+      "ranks": 3,
+      "effect": "far_shot",
+      "amount": 0.1,
+      "unit": "percent",
+      "requires": [
+        "pharetra"
+      ]
+    },
+    {
+      "id": "penetratio",
+      "row": 4,
+      "column": 1,
+      "icon": "minecraft:spectral_arrow",
+      "ranks": 2,
+      "effect": "pierce",
+      "amount": 0.15,
+      "unit": "percent",
+      "requires": [
+        "sagitta_lenta"
+      ]
+    }
+  ]
+}

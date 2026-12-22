@@ -43,6 +43,24 @@ public final class RRConfig {
     public static final ModConfigSpec.DoubleValue SETTLEMENT_GROWTH_SPEED = BUILDER
             .defineInRange("settlements.growthSpeed", 1.0, 0.0, 10.0);
 
+    public static final ModConfigSpec.BooleanValue SPAWN_PROTECTION = BUILDER
+            .comment("No monsters spawn inside villages and cities (foreign ones and the player's), day or night.")
+            .define("settlements.spawnProtection", true);
+    public static final ModConfigSpec.IntValue SPAWN_MARGIN = BUILDER
+            .comment("Blocks before the walls (or houses) from which monsters may spawn again.")
+            .defineInRange("settlements.spawnMargin", 5, 0, 64);
+    public static final ModConfigSpec.BooleanValue VILLAGE_REPAIRS = BUILDER
+            .comment("The people of foreign villages close the holes explosions leave.")
+            .define("settlements.repairs", true);
+
+    // --- Skills of the player (docs/systeme/faehigkeiten.md) ---
+    public static final ModConfigSpec.BooleanValue SKILLS_ENABLED = BUILDER
+            .comment("Skill tree of the player: glory for defeated enemies buys skills.")
+            .define("skills.enabled", true);
+    public static final ModConfigSpec.DoubleValue SKILLS_GLORY = BUILDER
+            .comment("Factor on all glory gained.")
+            .defineInRange("skills.gloryFactor", 1.0, 0.0, 100.0);
+
     // --- Bandits ---
     public static final ModConfigSpec.BooleanValue BANDITS_ENABLED = BUILDER
             .comment("Generate bandit camps while exploring.")

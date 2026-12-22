@@ -22,7 +22,7 @@ public final class TacticsBalanceTests {
     private record Side(String culture, Object... units) {}
     private record Match(String name, Side a, Side b) {}
 
-    private static final List<Match> MATCHES = List.of(
+    private static final List<Match> MATCHES = new java.util.ArrayList<>(List.of(
             new Match("phalanx vs gauls", new Side("greek", "hoplite", 5, "phalangite", 7), new Side("gallic", "warrior", 12)),
             new Match("phalanx vs legion", new Side("greek", "hoplite", 5, "phalangite", 7), new Side("roman", "hastati", 6, "principes", 6)),
             new Match("phalanx vs riders", new Side("greek", "hoplite", 5, "phalangite", 7), new Side("gallic", "noble_rider", 8)),
@@ -35,7 +35,9 @@ public final class TacticsBalanceTests {
             new Match("riders: equites vs gauls", new Side("roman", "equites", 8), new Side("gallic", "warrior", 8)),
             new Match("riders: equites vs archers", new Side("roman", "equites", 8), new Side("scythian", "archer", 10)),
             new Match("riders: equites vs hoplites", new Side("roman", "equites", 8), new Side("greek", "hoplite", 8)),
-            new Match("riders: cataphracts vs legion", new Side("scythian", "cataphract", 5), new Side("roman", "hastati", 8)));
+            new Match("riders: cataphracts vs legion", new Side("scythian", "cataphract", 5), new Side("roman", "hastati", 8))));
+    private static final List<String> PEOPLES = List.of("roman", "greek", "gallic", "germanic", "thracian", "scythian", "illyrian");
+    private static final int ARMY = 12;
     /** "true" = all battles, any other text = only battles whose name contains it. */
     private static final String FILTER = System.getProperty("rebuildrome.tacticsBalance", "false");
     private static final int RUNS = 4, LIMIT = 1500;
@@ -49,12 +51,16 @@ public final class TacticsBalanceTests {
         if (FILTER.equals("false")) { h.succeed(); return; }
         TacticsGameTests.floor(h);
         FactionAccess fa = Integrations.factions();
+        // "army3", "army5": every people against every other, twelve men as a village of that tier would send them
+        for (int tier : new int[]{3, 5}) for (int i = 0; i < PEOPLES.size(); i++) for (int j = i + 1; j < PEOPLES.size(); j++)
+            MATCHES.add(new Match("army" + tier + ": " + PEOPLES.get(i) + " vs " + PEOPLES.get(j), army(PEOPLES.get(i), tier), army(PEOPLES.get(j), tier)));
+        java.util.Map<String, double[]> table = new java.util.TreeMap<>();
         TacticsGameTests.loop(() -> {
-            if (match >= MATCHES.size()) { TacticsAI.enabled = io.github.iixtapout.rebuildrome.military.cavalry.RiderService.enabled = true; h.succeed(); return true; }
+            if (match >= MATCHES.size()) { table.forEach((k, v) -> RebuildRome.LOGGER.info(String.format(java.util.Locale.ROOT, "[Table] %-16s won %.0f of %.0f, men left %.1f", k, v[0], v[1], v[2] / v[1]))); TacticsAI.enabled = io.github.iixtapout.rebuildrome.military.cavalry.RiderService.enabled = true; h.succeed(); return true; }
             Match m = MATCHES.get(match);
             if (!FILTER.equals("true") && !m.name.contains(FILTER)) { match++; return false; }
             if (a.isEmpty()) {
-                boolean first = run % 2 == 0, riders = m.name.startsWith("riders:");
+                boolean first = run % 2 == 0 || m.name.startsWith("army"), riders = m.name.startsWith("riders:");
                 TacticsAI.enabled = first || riders;
                 io.github.iixtapout.rebuildrome.military.cavalry.RiderService.enabled = first || !riders;
                 String fa1 = fa.createAiFaction("Balance A", m.a.culture).orElseThrow(), fb1 = fa.createAiFaction("Balance B", m.b.culture).orElseThrow();
@@ -68,19 +74,33 @@ public final class TacticsBalanceTests {
             long la = a.stream().filter(Mob::isAlive).count(), lb = b.stream().filter(Mob::isAlive).count();
             int took = (int) h.getTick() - started;
             if (la > 0 && lb > 0 && took < LIMIT) return false;
-            double[] s = sum[run % 2];
+            boolean army = m.name.startsWith("army");
+            double[] s = sum[army ? 0 : run % 2];
+            if (army) for (int k = 0; k < 2; k++) {
+                double[] row = table.computeIfAbsent(m.name.substring(0, 5) + " " + (k == 0 ? m.a : m.b).culture, x -> new double[3]);
+                row[0] += (k == 0 ? la > lb : lb > la) ? 1 : 0;
+                row[1]++;
+                row[2] += k == 0 ? la : lb;
+            }
             s[0] += la; s[1] += lb; s[2] += took;
             a.forEach(Mob::discard);
             b.forEach(Mob::discard);
             h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.animal.horse.Horse.class, h.getBounds().inflate(20)).forEach(net.minecraft.world.entity.Entity::discard);
             a = List.of();
-            if (++run < RUNS * 2) return false;
-            for (int k = 0; k < 2; k++) RebuildRome.LOGGER.info(String.format(java.util.Locale.ROOT, "[Balance] %-38s %-8s left %.1f : %.1f after %.0f ticks",
+            if (++run < (army ? RUNS : RUNS * 2)) return false;
+            for (int k = 0; k < (army ? 1 : 2); k++) RebuildRome.LOGGER.info(String.format(java.util.Locale.ROOT, "[Balance] %-38s %-8s left %.1f : %.1f after %.0f ticks",
                     m.name, k == 0 ? "ours" : m.name.startsWith("riders:") ? "recruits" : "loose", sum[k][0] / RUNS, sum[k][1] / RUNS, sum[k][2] / RUNS));
             for (double[] x : sum) java.util.Arrays.fill(x, 0);
             run = 0;
             match++;
             return false;
         });
+    }
+
+    private static Side army(String culture, int tier) {
+        var roles = TacticsGameTests.culture(culture).unitRoles().stream().filter(r -> r.minTier() <= tier).toList();
+        Object[] units = new Object[ARMY * 2];
+        for (int i = 0; i < ARMY; i++) { units[2 * i] = io.github.iixtapout.rebuildrome.military.Garrison.pick(roles, i).id(); units[2 * i + 1] = 1; }
+        return new Side(culture, units);
     }
 }

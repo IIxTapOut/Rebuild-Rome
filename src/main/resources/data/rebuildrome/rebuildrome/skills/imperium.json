@@ -1,0 +1,82 @@
+{
+  "order": 5,
+  "icon": "rebuildrome:aquila",
+  "color": "6A3A8A",
+  "skills": [
+    {
+      "id": "exemplum",
+      "row": 0,
+      "column": 1,
+      "icon": "minecraft:goat_horn",
+      "ranks": 5,
+      "effect": "troop_damage",
+      "amount": 0.03,
+      "unit": "percent"
+    },
+    {
+      "id": "disciplina",
+      "row": 1,
+      "column": 0,
+      "icon": "minecraft:iron_helmet",
+      "ranks": 5,
+      "effect": "troop_guard",
+      "amount": 0.03,
+      "unit": "percent",
+      "requires": [
+        "exemplum"
+      ]
+    },
+    {
+      "id": "dilectus",
+      "row": 1,
+      "column": 2,
+      "icon": "rebuildrome:denarius",
+      "ranks": 4,
+      "effect": "recruit_discount",
+      "amount": 5,
+      "unit": "points",
+      "requires": [
+        "exemplum"
+      ]
+    },
+    {
+      "id": "legio_magna",
+      "row": 2,
+      "column": 1,
+      "icon": "minecraft:red_banner",
+      "ranks": 4,
+      "effect": "army_limit",
+      "amount": 2,
+      "unit": "number",
+      "requires": [
+        "disciplina"
+      ]
+    },
+    {
+      "id": "gloria",
+      "row": 3,
+      "column": 2,
+      "icon": "minecraft:golden_helmet",
+      "ranks": 3,
+      "effect": "glory",
+      "amount": 0.1,
+      "unit": "percent",
+      "requires": [
+        "dilectus"
+      ]
+    },
+    {
+      "id": "triumphator",
+      "row": 4,
+      "column": 1,
+      "icon": "minecraft:nether_star",
+      "ranks": 3,
+      "effect": "troop_glory",
+      "amount": 0.1,
+      "unit": "percent",
+      "requires": [
+        "legio_magna"
+      ]
+    }
+  ]
+}

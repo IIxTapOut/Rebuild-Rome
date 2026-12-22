@@ -33,6 +33,11 @@ public final class RRRegistries {
             ATTACHMENTS.register("stance", () -> net.neoforged.neoforge.attachment.AttachmentType.builder(() -> 0)
                     .sync(net.minecraft.network.codec.ByteBufCodecs.VAR_INT).build());
 
+    /** Glory and learnt skills of a player. */
+    public static final DeferredHolder<net.neoforged.neoforge.attachment.AttachmentType<?>, net.neoforged.neoforge.attachment.AttachmentType<io.github.iixtapout.rebuildrome.skill.SkillData>> SKILLS =
+            ATTACHMENTS.register("skills", () -> net.neoforged.neoforge.attachment.AttachmentType.builder(() -> io.github.iixtapout.rebuildrome.skill.SkillData.NONE)
+                    .serialize(io.github.iixtapout.rebuildrome.skill.SkillData.CODEC).copyOnDeath().build());
+
     /** The one currency of all systems (recruitment, trade, tribute). */
     public static final DeferredItem<Item> DENARIUS = ITEMS.registerSimpleItem("denarius", new Item.Properties().stacksTo(64));
 

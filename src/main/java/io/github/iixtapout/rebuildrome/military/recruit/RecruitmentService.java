@@ -56,7 +56,7 @@ public final class RecruitmentService {
 
     /** Context shared by the menu and the actual recruitment. */
     private record Context(ServerLevel level, ColonyAccess.ColonyInfo colony, CityTierDefinition tier, CultureDefinition culture,
-                           int armySize) {}
+                           int armySize, ServerPlayer player) {}
 
     private static Optional<Context> context(ServerPlayer player, BlockPos board, boolean tell) {
         ServerLevel level = player.serverLevel();
@@ -73,7 +73,7 @@ public final class RecruitmentService {
         var culture = playerCulture();
         if (tier.isEmpty() || culture.isEmpty()) return Optional.empty();
         int army = EmpireState.get(level).army(colony.get().id()).size();
-        return Optional.of(new Context(level, colony.get(), tier.get(), culture.get(), army));
+        return Optional.of(new Context(level, colony.get(), tier.get(), culture.get(), army, player));
     }
 
     /** Menu content: colony, tier, army, and every unit role with status and costs (have/need). */
@@ -161,16 +161,17 @@ public final class RecruitmentService {
         return player.getInventory().countItem(item) + Integrations.colonies().countInStorage(c.level(), c.colony().id(), item);
     }
 
-    /** Army limit of the city tier plus the prestige buildings' bonus. */
+    /** Army limit of the city tier plus the bonus of the prestige buildings and of the player's skills. */
     private static int armyLimit(Context c) {
         return c.tier().armyLimit() + io.github.iixtapout.rebuildrome.monument.MonumentService.bonus(c.level(), c.colony().id(),
-                io.github.iixtapout.rebuildrome.monument.Bonus.ARMY_LIMIT);
+                io.github.iixtapout.rebuildrome.monument.Bonus.ARMY_LIMIT) + io.github.iixtapout.rebuildrome.skill.SkillService.armyLimit(c.player());
     }
 
     /** Denarii after the recruiting discount of the colony's prestige buildings (castellum, amphitheatre …). */
     private static int discounted(Context c, int denarii) {
         return io.github.iixtapout.rebuildrome.monument.MonumentRules.reduce(denarii, io.github.iixtapout.rebuildrome.monument.MonumentService
-                .bonus(c.level(), c.colony().id(), io.github.iixtapout.rebuildrome.monument.Bonus.RECRUIT_DISCOUNT));
+                .bonus(c.level(), c.colony().id(), io.github.iixtapout.rebuildrome.monument.Bonus.RECRUIT_DISCOUNT)
+                + io.github.iixtapout.rebuildrome.skill.SkillService.recruitDiscount(c.player()));
     }
 
     private static Map<Item, Integer> needs(Context c, CultureDefinition.Cost cost) {

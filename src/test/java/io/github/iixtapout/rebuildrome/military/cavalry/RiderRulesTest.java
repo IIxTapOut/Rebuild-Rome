@@ -69,8 +69,19 @@ class RiderRulesTest {
 
     @Test
     void speedGivesTheBlowItsForce() {
-        assertEquals(1, RiderRules.chargeDamage(0, false), 1e-6);
-        assertEquals(1.75, RiderRules.chargeDamage(0.56, false), 1e-6);
-        assertTrue(RiderRules.chargeDamage(0.56, true) < 1);
+        assertEquals(1, RiderRules.chargeDamage(0, RiderRules.Front.NONE, false), 1e-6);
+        assertEquals(1 + RiderRules.FORCE, RiderRules.chargeDamage(0.56, RiderRules.Front.NONE, false), 1e-6);
+        assertTrue(RiderRules.chargeDamage(0.56, RiderRules.Front.NONE, true) < 1.3, "no player falls to one blow");
+        assertTrue(RiderRules.chargeDamage(0.56, RiderRules.Front.SHIELDS, false) < 1);
+        assertTrue(RiderRules.chargeDamage(0.56, RiderRules.Front.SPEARS, false) < RiderRules.chargeDamage(0.56, RiderRules.Front.SHIELDS, false));
+    }
+
+    @Test
+    void aChargeCostsSomething() {
+        double sword = RiderRules.riposte(false, false, RiderRules.Front.NONE, 0), spear = RiderRules.riposte(true, false, RiderRules.Front.NONE, 0);
+        assertTrue(spear > sword && sword > 0);
+        assertTrue(RiderRules.riposte(false, false, RiderRules.Front.NONE, 170) < sword, "caught from behind");
+        assertTrue(RiderRules.riposte(false, false, RiderRules.Front.SHIELDS, 0) > sword);
+        assertEquals(0, RiderRules.riposte(false, true, RiderRules.Front.NONE, 0), "archers are run down");
     }
 }

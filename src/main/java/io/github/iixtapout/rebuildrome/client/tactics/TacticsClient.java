@@ -20,6 +20,7 @@ public final class TacticsClient {
 
     private static final String CATEGORY = "key.categories.rebuildrome";
     public static final KeyMapping MENU = new KeyMapping("key.rebuildrome.legion_menu", GLFW.GLFW_KEY_H, CATEGORY);
+    public static final KeyMapping SKILLS = new KeyMapping("key.rebuildrome.skills", GLFW.GLFW_KEY_K, CATEGORY);
     /** Direct orders without the menu; unbound until the player wants them. */
     private static final KeyMapping ADVANCE = new KeyMapping("key.rebuildrome.legion_advance", GLFW.GLFW_KEY_UNKNOWN, CATEGORY);
     private static final KeyMapping FOLLOW = new KeyMapping("key.rebuildrome.legion_follow", GLFW.GLFW_KEY_UNKNOWN, CATEGORY);
@@ -28,6 +29,7 @@ public final class TacticsClient {
     public static void register(IEventBus modBus) {
         modBus.addListener((RegisterKeyMappingsEvent e) -> {
             e.register(MENU);
+            e.register(SKILLS);
             e.register(ADVANCE);
             e.register(FOLLOW);
             e.register(HOLD);
@@ -37,6 +39,7 @@ public final class TacticsClient {
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> {
             if (Minecraft.getInstance().player == null) return;
             while (MENU.consumeClick()) send("menu");
+            while (SKILLS.consumeClick()) PacketDistributor.sendToServer(new io.github.iixtapout.rebuildrome.skill.SkillNetwork.Request("menu"));
             while (ADVANCE.consumeClick()) send("advance");
             while (FOLLOW.consumeClick()) send("follow");
             while (HOLD.consumeClick()) send("hold");

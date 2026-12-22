@@ -1,0 +1,88 @@
+{
+  "order": 1,
+  "icon": "antiquelegacy:bronze_imperial_scutum",
+  "color": "3A5A8A",
+  "skills": [
+    {
+      "id": "armatura",
+      "row": 0,
+      "column": 1,
+      "icon": "minecraft:iron_chestplate",
+      "ranks": 5,
+      "effect": "attribute",
+      "amount": 1,
+      "unit": "number",
+      "attribute": "minecraft:generic.armor",
+      "operation": "add_value"
+    },
+    {
+      "id": "duritia",
+      "row": 1,
+      "column": 0,
+      "icon": "minecraft:netherite_scrap",
+      "ranks": 4,
+      "effect": "attribute",
+      "amount": 1,
+      "unit": "number",
+      "requires": [
+        "armatura"
+      ],
+      "attribute": "minecraft:generic.armor_toughness",
+      "operation": "add_value"
+    },
+    {
+      "id": "stabilitas",
+      "row": 1,
+      "column": 2,
+      "icon": "minecraft:anvil",
+      "ranks": 4,
+      "effect": "attribute",
+      "amount": 0.1,
+      "unit": "percent",
+      "requires": [
+        "armatura"
+      ],
+      "attribute": "minecraft:generic.knockback_resistance",
+      "operation": "add_value"
+    },
+    {
+      "id": "sub_scuto",
+      "row": 2,
+      "column": 1,
+      "icon": "minecraft:shield",
+      "ranks": 3,
+      "effect": "missile_guard",
+      "amount": 0.08,
+      "unit": "percent",
+      "requires": [
+        "duritia"
+      ]
+    },
+    {
+      "id": "ictus_scuti",
+      "row": 3,
+      "column": 2,
+      "icon": "minecraft:iron_axe",
+      "ranks": 3,
+      "effect": "riposte",
+      "amount": 0.15,
+      "unit": "percent",
+      "requires": [
+        "stabilitas"
+      ]
+    },
+    {
+      "id": "murus",
+      "row": 4,
+      "column": 1,
+      "icon": "minecraft:obsidian",
+      "ranks": 1,
+      "effect": "melee_guard",
+      "amount": 0.12,
+      "unit": "percent",
+      "requires": [
+        "sub_scuto"
+      ]
+    }
+  ]
+}

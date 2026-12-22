@@ -20,9 +20,9 @@ public final class TacticRules {
     public static double missileBlock(Tactic t, double angle, double cohesion) {
         double a = Math.abs(angle);
         double chance = switch (t) {
-            case TESTUDO -> a <= REAR ? 0.85 : 0.6;                 // the roof also helps against shots from behind
-            case SHIELDWALL -> a <= FRONT ? 0.55 : 0;
-            case PHALANX -> a <= FRONT ? 0.25 : 0;
+            case TESTUDO -> a <= REAR ? 0.97 : 0.9;                 // closed on all sides: the answer to archers, on foot or on horseback
+            case SHIELDWALL -> a <= FRONT ? 0.7 : 0;
+            case PHALANX -> a <= FRONT ? 0.35 : 0;
             case LOOSE -> 0;
         };
         return chance * effect(cohesion);

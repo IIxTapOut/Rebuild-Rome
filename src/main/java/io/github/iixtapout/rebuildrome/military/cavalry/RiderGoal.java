@@ -49,7 +49,7 @@ public final class RiderGoal extends Goal {
     RiderGoal(Mob mob) {
         this.mob = mob;
         this.archer = "horse_archer".equals(UnitOutfitter.type(mob)) && mob instanceof RangedAttackMob
-                && mob.getMainHandItem().getItem() instanceof ProjectileWeaponItem;
+                && (mob.getMainHandItem().getItem() instanceof ProjectileWeaponItem || mob.getPersistentData().contains(BOW));
         setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK, Flag.JUMP));
         heading = mob.getVehicle() == null ? mob.getYRot() : mob.getVehicle().getYRot();
         // riders of one side turn the same way, so a troop forms a real circle
@@ -86,7 +86,8 @@ public final class RiderGoal extends Goal {
         }
         lost = 0;
         mob.getLookControl().setLookAt(target, 60, 60);
-        if (archer) circle(level, horse);
+        if (archer) quiver(level);
+        if (archer && !swordOut) circle(level, horse);
         else charge(level, horse);
     }
 
@@ -105,6 +106,37 @@ public final class RiderGoal extends Goal {
     }
 
     // ------------------------------------------------------------------ horse archers
+
+    /** On a horse archer: arrows left, when the quiver is full again, and the bow while he holds the sword. */
+    private static final String ARROWS = "rebuildrome_arrows", REFILL_AT = "rebuildrome_refill", BOW = "rebuildrome_bow";
+    private boolean swordOut;
+
+    /** Empty quiver: out with the sword, and into reach of the enemy; a while later there are new arrows. */
+    private void quiver(ServerLevel level) {
+        var t = mob.getPersistentData();
+        if (!t.contains(ARROWS)) t.putInt(ARROWS, RiderRules.QUIVER);
+        long now = level.getGameTime();
+        swordOut = t.contains(BOW);
+        if (!swordOut && t.getInt(ARROWS) <= 0 && drawing == 0) {
+            var bow = mob.getMainHandItem();
+            t.put(BOW, bow.save(level.registryAccess()));
+            t.putLong(REFILL_AT, now + RiderRules.REFILL + mob.getRandom().nextInt(100));
+            var sword = UnitOutfitter.stack("antiquelegacy:iron_sica");
+            mob.setItemInHand(InteractionHand.MAIN_HAND, sword.isEmpty() ? new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_SWORD) : sword);
+            swordOut = true;
+            phase = Phase.POSITION;
+            ticks = 0;
+        } else if (swordOut && now >= t.getLong(REFILL_AT)) stow(mob, now);
+    }
+
+    /** Puts the bow back into the hand and fills the quiver. */
+    static void stow(Mob m, long now) {
+        var t = m.getPersistentData();
+        if (!t.contains(BOW) || now < t.getLong(REFILL_AT)) return;
+        m.setItemInHand(InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.parseOptional(m.level().registryAccess(), t.getCompound(BOW)));
+        t.remove(BOW);
+        t.putInt(ARROWS, RiderRules.QUIVER);
+    }
 
     private void circle(ServerLevel level, Mob horse) {
         double d = Math.hypot(target.getX() - horse.getX(), target.getZ() - horse.getZ());
@@ -133,7 +165,10 @@ public final class RiderGoal extends Goal {
             if (--drawing == 0) {
                 mob.stopUsingItem();
                 if (mob.getSensing().hasLineOfSight(target))
+                {
                     ((RangedAttackMob) mob).performRangedAttack(target, BowItem.getPowerForTime(20));
+                    mob.getPersistentData().putInt(ARROWS, mob.getPersistentData().getInt(ARROWS) - 1);
+                }
                 reload = 10 + mob.getRandom().nextInt(14);
             }
             return;
@@ -150,6 +185,12 @@ public final class RiderGoal extends Goal {
     private Double spearFront() {
         Formation f = FormationService.protecting(target);
         return f != null && f.tactic == Tactic.PHALANX ? (Double) f.yaw : null;
+    }
+
+    /** Riding into a closed shield wall or testudo from in front. */
+    private RiderRules.Front shields(double bearing) {
+        Formation f = FormationService.protecting(target);
+        return f != null && f.tactic != Tactic.LOOSE && f.cohesion() > 0.7 && Math.abs(RiderRules.wrap(bearing - f.yaw)) < 70 ? RiderRules.Front.SHIELDS : RiderRules.Front.NONE;
     }
 
     private void charge(ServerLevel level, Mob horse) {
@@ -197,10 +238,11 @@ public final class RiderGoal extends Goal {
     }
 
     private void strike(ServerLevel level, Mob horse, Double front, double bearing) {
-        boolean ontoSpears = front != null && Math.abs(RiderRules.wrap(bearing - front)) < 70;
+        RiderRules.Front onto = front != null && Math.abs(RiderRules.wrap(bearing - front)) < 70 ? RiderRules.Front.SPEARS : shields(bearing);
         mob.swing(InteractionHand.MAIN_HAND);
-        boolean hurt = RiderService.strikeAtGallop(mob, target, RiderRules.chargeDamage(speed, ontoSpears));
-        if (hurt && !ontoSpears) {
+        boolean hurt = RiderService.strikeAtGallop(mob, target, RiderRules.chargeDamage(speed, onto, target instanceof net.minecraft.world.entity.player.Player));
+        RiderService.riposte(target, mob, onto);
+        if (hurt && onto == RiderRules.Front.NONE) {
             Vec3 v = dir(heading);
             target.knockback(0.5 + Math.min(0.7, speed * 1.6), -v.x, -v.z);
             level.playSound(null, target, SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.HOSTILE, 1.0f, 0.8f);

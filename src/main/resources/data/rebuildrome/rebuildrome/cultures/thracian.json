@@ -20,7 +20,7 @@
       "role": "skirmisher",
       "min_tier": 1,
       "entity": "recruits:recruit",
-      "loadout": [
+      "attributes": {"minecraft:generic.max_health": 23.0}, "loadout": [
         "antiquelegacy:phrygian_cap",
         "antiquelegacy:linothorax",
         "antiquelegacy:red_celtic_pants",
@@ -50,7 +50,7 @@
       "role": "infantry",
       "min_tier": 1,
       "entity": "recruits:recruit_shieldman",
-      "loadout": [
+      "attributes": {"minecraft:generic.max_health": 25.0}, "loadout": [
         "antiquelegacy:bronze_phrygian_helmet",
         "antiquelegacy:scale_thorax",
         "antiquelegacy:red_celtic_pants",
@@ -213,7 +213,7 @@
     {
       "item": "minecraft:gold_nugget",
       "count": 6,
-      "price": 4
+      "price": 9
     },
     {
       "item": "minecraft:honey_bottle",

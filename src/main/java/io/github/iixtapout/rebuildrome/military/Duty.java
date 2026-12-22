@@ -21,6 +21,7 @@ public final class Duty {
     private static final int WAIT_CHECKS = 3;       // seconds at a waypoint
     private static final int STUCK_CHECKS = 60;     // seconds until a waypoint is skipped
     private static final double REACHED = 2.5;      // blocks (horizontal)
+    private static final double WATCH = 20;         // blocks a guard keeps an eye on
     private static final double GUARD_LEASH = 12;   // a guard further away gets its post re-issued
 
     private Duty() {}
@@ -75,11 +76,27 @@ public final class Duty {
         }
     }
 
+    /** Monsters near the post are attacked before they reach the houses – creepers too, which the Recruits mod would leave alone. */
+    private static boolean alarm(Mob mob) {
+        net.minecraft.world.entity.LivingEntity best = null;
+        double bd = WATCH * WATCH;
+        for (var e : mob.level().getEntitiesOfClass(Mob.class, mob.getBoundingBox().inflate(WATCH, 6, WATCH),
+                e -> e instanceof net.minecraft.world.entity.monster.Enemy && e.isAlive() && io.github.iixtapout.rebuildrome.military.gear.UnitOutfitter.type(e) == null)) {
+            double d = e.distanceToSqr(mob);
+            if (d < bd && mob.getSensing().hasLineOfSight(e)) { bd = d; best = e; }
+        }
+        if (best == null) return false;
+        mob.setTarget(best);
+        return true;
+    }
+
     static void tick(Mob mob) {
         CompoundTag t = mob.getPersistentData().getCompound(KEY);
         long[] route = t.getLongArray("route");
         if (io.github.iixtapout.rebuildrome.military.tactics.FormationService.of(mob) != null) return; // serves in a formation
         if (route.length == 0 || Integrations.units().inCombat(mob)) return;
+        if (mob.getPersistentData().getLong(io.github.iixtapout.rebuildrome.settlement.safety.RepairService.WORK) > mob.level().getGameTime()) return;   // mends the village
+        if (alarm(mob)) return;
         int idx = Math.floorMod(t.getInt("idx"), route.length);
         BlockPos target = BlockPos.of(route[idx]);
         double dist = Math.hypot(mob.getX() - (target.getX() + 0.5), mob.getZ() - (target.getZ() + 0.5));

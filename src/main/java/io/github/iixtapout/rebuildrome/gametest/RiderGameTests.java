@@ -36,7 +36,7 @@ public final class RiderGameTests {
         m.setHealth((float) health);
     }
 
-    @GameTest(template = "empty", timeoutTicks = 900, batch = "riders_archers")
+    @GameTest(template = "empty", timeoutTicks = 1200, batch = "riders_archers")
     public static void horse_archers_circle_and_shoot(GameTestHelper h) {
         TacticsGameTests.floor(h);
         String[] f = enemies("Horda Orbis", "scythian", "Cohors Orbis", "roman");
@@ -60,7 +60,20 @@ public final class RiderGameTests {
             h.assertTrue(mounted >= 3, "riders lost: " + mounted);
             h.assertTrue(mean > 7, "too near the enemy: " + mean);
             h.assertTrue(sum[2] > 80, "they stand about: " + sum[2]);
-            h.assertTrue(lost > 40, "they hardly shoot: " + lost);
+            h.assertTrue(lost > 20, "they hardly shoot: " + lost);
+        });
+        // the quiver runs out: they draw the sword and come within reach, until there are new arrows
+        boolean[] sword = new boolean[2];
+        for (int t = 520; t <= 1100; t += 10) h.runAfterDelay(t, () -> {
+            for (Mob a : archers) {
+                boolean bow = a.getMainHandItem().getItem() instanceof net.minecraft.world.item.BowItem;
+                if (!bow && a.isAlive()) sword[0] = true;
+                else if (bow && sword[0]) sword[1] = true;
+            }
+        });
+        h.runAfterDelay(1110, () -> {
+            h.assertTrue(sword[0], "their arrows never run out");
+            h.assertTrue(sword[1], "they never get new arrows");
             clear(archers, foot);
             h.succeed();
         });
@@ -92,7 +105,7 @@ public final class RiderGameTests {
         });
     }
 
-    @GameTest(template = "empty", timeoutTicks = 600, batch = "riders_remount")
+    @GameTest(template = "empty", timeoutTicks = 1400, batch = "riders_remount")
     public static void rider_gets_back_on_his_horse(GameTestHelper h) {
         TacticsGameTests.floor(h);
         String side = Integrations.factions().createAiFaction("Ala Amissa", "gallic").orElseThrow();

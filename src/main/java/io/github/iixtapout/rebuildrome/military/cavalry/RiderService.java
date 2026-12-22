@@ -50,6 +50,18 @@ public final class RiderService {
         }
     }
 
+    /** The man struck by a rider strikes back while the horse is within reach; returns whether it hurt. */
+    static boolean riposte(LivingEntity target, Mob rider, RiderRules.Front front) {
+        if (!(target instanceof Mob man) || !man.isAlive() || man.isPassenger() || UnitOutfitter.type(man) == null) return false;
+        String type = UnitOutfitter.type(man), weapon = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(man.getMainHandItem().getItem()).getPath();
+        boolean spear = weapon.contains("spear") || weapon.contains("doru") || weapon.contains("sarissa") || weapon.contains("pike");
+        double off = RiderRules.wrap(RiderRules.yawTo(man.getX(), man.getZ(), rider.getX(), rider.getZ()) - man.getYRot());
+        double share = RiderRules.riposte(spear, "archer".equals(type), front, off);
+        if (share <= 0) return false;
+        man.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+        return strikeAtGallop(man, rider, share);
+    }
+
     /** Damage factor of the blow being struck right now (1 unless it is part of a charge). */
     public static double chargeFactor(Entity attacker) {
         return striking != null && striking == attacker ? force : 1;
@@ -114,6 +126,7 @@ public final class RiderService {
             boolean fights = t != null && t.isAlive() && t.distanceToSqr(m) < 40 * 40;
             if (!fights && slow && !Integrations.units().owned(m)) fights = nearestEnemy(m, 20) != null;
             if (fights) GoalSwap.take(m, new RiderGoal(m));
+            else if (slow) RiderGoal.stow(m, now);                      // out of battle: the bow back into the hand
             return;
         }
         if (goal != null) release(m, goal);

@@ -12,6 +12,8 @@ public enum Bonus {
     RATION_SAVING("ration_saving", 60),
     /** + reputation per in-game day with every realm. */
     REPUTATION("reputation", 5),
+    /** Gold ingots the mint works up per day (see MintRules). */
+    MINT("mint", 16),
     /** Prestige points (shown on the board; grow with the city's splendour). */
     PRESTIGE("prestige", Integer.MAX_VALUE);
 
