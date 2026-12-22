@@ -2,6 +2,15 @@
 
 Neueste Einträge oben. Format: `## JJJJ-MM-TT – Kurztitel` + Stichpunkte.
 
+## 2026-12-22 – Reiter-KI
+- **Reiterbogenschützen** umkreisen den Feind und schießen im Galopp, weichen aus, wenn er näher kommt.
+- **Lanzenreiter** greifen im Galopp an, reiten durch, wenden und greifen erneut an; Phalangen umreiten sie. Stoßkraft
+  wächst mit dem Tempo, wer im Weg steht, wird umgeritten. Eigene Haltungen: Lanze eingelegt, Klinge erhoben.
+- **Pferde** bleiben nicht mehr stehen: Reiter holen ihr Pferd oder das eines Gefallenen, herrenlose Pferde gehen durch.
+- Pferde laufen jetzt mit echter Galoppgeschwindigkeit. Doku mit Messwerten: `docs/systeme/reiterei.md`.
+- Tests: 51 GameTests (neu: `horse_archers_circle_and_shoot`, `lancers_charge_ride_through_and_wheel`,
+  `rider_gets_back_on_his_horse`), 94 Unit-Tests (neu: `RiderRulesTest`).
+
 ## 2026-12-22 – Bauten der neuen Völker auf MineColonies-Niveau
 - **60 neue Baupläne** für Daker, Illyrer und Skythen, alle eingerichtet und mit Hof/Garten: großes Wohnhaus und
   Fürstensitz in 5 Ausbaustufen, kleines Wohnhaus in 3 Stufen, Werkstätten, Türme, Schreine, Platzmitten, Füller.
