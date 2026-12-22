@@ -112,4 +112,4 @@ Legende: ✅ fertig · 🟡 begonnen · ⬜ offen · 🔴 kaputt
 
 ## Letzter Testlauf
 2026-12-23 00:10: alle GameTests, zwei schlugen fehl (Beute im Überfall-Test war noch der alte Wert, Markt in neuer Kolonie ohne Stadtstufe). Beide behoben
-und einzeln wiederholt: bestanden (00:13, 00:15). Unit-Tests 00:35: BUILD SUCCESSFUL. Client: Marktplatz, Marktseiten, Rohstoffseite, Rohstoffgebäude angesehen.
+und einzeln wiederholt: bestanden (00:13, 00:15). Unit-Tests 00:30: BUILD SUCCESSFUL. Client: Marktplatz, Marktseiten, Rohstoffseite, Rohstoffgebäude angesehen.

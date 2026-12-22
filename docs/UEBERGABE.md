@@ -50,7 +50,7 @@ Neues, das Zeit oder Geld kostet, immer daran messen. Balance der Soldaten bleib
 
 **Technik, die Zeit spart:**
 - Zwei Kerne, 8 GB: Client und GameTests nie gleichzeitig, vor dem Client `./gradlew --stop`. Alle GameTests dauern etwa 5–7 Minuten; eine einzelne
-  Klasse läuft in einer Kopie des Repos, in der bei den anderen Klassen `@GameTestHolder` entfernt ist.
+  Klasse läuft mit `tools/gametests.sh KlassenName` (in einer Kopie, Ergebnis in `/tmp/gametests.log`).
 - Client-Konsole: `tools/autotest.sh -Pscene=console`, Befehle an `run/autotest.cmd` anhängen, Start dauert 4–6 Minuten (`taktiken.md`). `cam` nimmt x y z, `vcam` dagegen
   „vor, rechts, hoch“ (vor = weg vom Gebäude, zum Betrachter).
 - Neue Kolonien im Test haben Stadtstufe −1, FakePlayer sind nicht in der Spielerliste und können nicht reiten.
