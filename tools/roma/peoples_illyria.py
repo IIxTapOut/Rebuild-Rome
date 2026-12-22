@@ -330,8 +330,9 @@ def tower(m, x0, z0, x1, z1, h, floors, plaster_from=99):
                 m.set(x, h + 2, z, QUOIN if (x + z - X0 - Z0) % 2 == 0 else sl(BRICK))
                 if (x + z - X0 - Z0) % 2 == 0:
                     m.set(x, h + 3, z, sl(BRICK))
-    for y in range(1, h + 2):
+    for y in range(1, h + 1):
         m.set(x0 + 1, y, z0 + 1, f"{MC}ladder[facing=south,waterlogged=false]")
+    m.set(x0 + 1, h + 1, z0 + 1, tr(MC + "spruce", "south", "top"))    # hatch to the platform, keeps the rain out
     return cx, cz
 
 

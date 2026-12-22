@@ -20,11 +20,13 @@ W = 19
 
 # ------------------------------------------------------------------------------------------------------------- parts
 
-def reed(m, x0, z0, x1, z1, y, over=2, hips=2, main=REED, edge=REED2, axis="x", gable=None, clear=True):
+def reed(m, x0, z0, x1, z1, y, over=2, hips=2, main=REED, edge=REED2, axis="x", gable=None):
     """Half-hipped reed roof over the walls x0..x1, z0..z1: `hips` courses run round all four sides, above them the short
-    sides end in a small gable (`gable`) with the smoke hole. `y` = eaves, `over` blocks outside the walls. Returns the ridge y."""
+    sides end in a small gable (`gable`, else boards with a smoke shutter). `y` = eaves, `over` blocks outside the walls. Returns the ridge y."""
     X0, Z0, X1, Z1 = x0 - over, z0 - over, x1 + over, z1 + over
-    gable = gable or tr(DO, "south", "top", True)
+
+    def gable_at(q, lo, hi, facing):                                   # boards with a shutter for the smoke in the middle
+        return gable or (tr(DO, facing, "top", True) if q in ((lo + hi) // 2, (lo + hi + 1) // 2) else DO + "_planks")
     span = (Z1 - Z0 if axis == "x" else X1 - X0) + 1
     n = span // 2
     for i in range(n):
@@ -32,11 +34,6 @@ def reed(m, x0, z0, x1, z1, y, over=2, hips=2, main=REED, edge=REED2, axis="x", 
         a0, a1 = (X0 + k, X1 - k) if axis == "x" else (X0 + i, X1 - i)
         c0, c1 = (Z0 + i, Z1 - i) if axis == "x" else (Z0 + k, Z1 - k)
         blk = edge if i == 0 else main
-        if clear and i > 0:
-            for x in range(a0 + 1, a1):
-                for z in range(c0 + 1, c1):
-                    if x0 < x < x1 and z0 < z < z1:
-                        continue
         if i < hips:
             for x in range(a0 + 1, a1):
                 m.set(x, y + i, c0, st(blk, "south")); m.set(x, y + i, c1, st(blk, "north"))
@@ -50,14 +47,26 @@ def reed(m, x0, z0, x1, z1, y, over=2, hips=2, main=REED, edge=REED2, axis="x", 
                 m.set(x, y + i, c0, st(b, "south")); m.set(x, y + i, c1, st(b, "north"))
             for z in range(c0 + 1, c1):
                 for x, f in ((a0 + 1, "west"), (a1 - 1, "east")):
-                    m.set(x, y + i, z, gable if not gable.startswith(DO + "_trapdoor") else tr(DO, f, "top", True))
+                    m.set(x, y + i, z, gable_at(z, c0, c1, f))
+            if i == hips and hips > 0:                                 # shelf that closes the gap below the gable
+                for z in range(c0, c1 + 1):
+                    for x in (a0, a0 + 1, a1 - 1, a1):
+                        put(m, x, y + i - 1, z, sl(edge, "top"))
         else:
             for z in range(c0, c1 + 1):
                 b = edge if z in (c0, c1) else blk
                 m.set(a0, y + i, z, st(b, "east")); m.set(a1, y + i, z, st(b, "west"))
             for x in range(a0 + 1, a1):
                 for z, f in ((c0 + 1, "north"), (c1 - 1, "south")):
-                    m.set(x, y + i, z, gable if not gable.startswith(DO + "_trapdoor") else tr(DO, f, "top", True))
+                    m.set(x, y + i, z, gable_at(x, a0, a1, f))
+            if i == hips and hips > 0:
+                for x in range(a0, a1 + 1):
+                    for z in (c0, c0 + 1, c1 - 1, c1):
+                        put(m, x, y + i - 1, z, sl(edge, "top"))
+    for x in range(x0, x1 + 1):                                        # the walls go up to the underside of the roof
+        for z in range(z0, z1 + 1):
+            if x in (x0, x1) or z in (z0, z1):
+                close_up(m, x, y, z)
     top = y + n
     if span % 2:
         mid = (Z0 + Z1) // 2 if axis == "x" else (X0 + X1) // 2
@@ -68,6 +77,15 @@ def reed(m, x0, z0, x1, z1, y, over=2, hips=2, main=REED, edge=REED2, axis="x", 
             p = (q, mid) if axis == "x" else (mid, q)
             m.set(p[0], top, p[1], sl(edge, "double")); m.set(p[0], top + 1, p[1], fence(SP))
     return top
+
+
+def close_up(m, x, y, z, fill=OA + "_planks"):
+    """Fills the wall line from y up to the roof above it (nothing if there is no roof)."""
+    if not any(not free(m, x, q, z) for q in range(y + 1, m.sy)):
+        return
+    while free(m, x, y, z) or m.get(x, y, z).startswith(BEAM):
+        put(m, x, y, z, fill)
+        y += 1
 
 
 def dormer(m, c, z1, y, half=2, depth=3, eaves=None, over=2, face=DAUB, main=REED, edge=REED2, lamp=True):
@@ -420,6 +438,8 @@ def gallery_house(m, c):
             if (x - x0) % 4 == s:
                 put(m, x, 8, z1 + 2, st(OA, "west" if s == 1 else "east", "top"))
     reed(m, x0, z0, x1, z1 + 2, 9, over=1, hips=3)
+    for x in range(x0 + 1, x1):
+        close_up(m, x, 9, z1, WHITE if x % 4 != 3 else SPOST)
     for x in (x0, x1):                                                 # stairs to the gallery along the west side
         pass
     for i in range(5):
@@ -479,7 +499,7 @@ def hut(level):
     if level < 3:
         reed(m, x0, z0, x1, z1, 4, over=1, hips=2, main=REED if level == 2 else REED2, edge=REED2 if level == 2 else SP)
     else:
-        top = reed(m, x0, z0, x1, z1, 5, over=1, hips=1, axis="z", gable=FRAME)
+        top = reed(m, x0, z0, x1, z1, 5, over=1, hips=0, axis="z", gable=FRAME)
         m.set(c, 8, z1 - 0, PANE) if m.get(c, 8, z1) != AIR else None
     hearth(m, c, 4, MC + "cobblestone"); bed(m, x0 + 1, 1, z0 + 1, "green"); m.set(x1 - 1, 1, z0 + 1, chest()); m.set(x1 - 2, 1, z0 + 1, barrel())
     m.set(x1 - 1, 1, z1 - 1, pot()); m.set(x0 + 1, 1, z1 - 1, SU + "sack[open=false]")

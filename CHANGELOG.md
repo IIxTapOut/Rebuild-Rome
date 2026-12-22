@@ -8,6 +8,9 @@ Neueste Einträge oben. Format: `## JJJJ-MM-TT – Kurztitel` + Stichpunkte.
   heiliger Hain, Schweinekoben, Obstgarten, Versammlungseiche als Dorfmitte. Tiefe Reetdächer mit Rauchgiebel,
   Eichenfachwerk, Murus Gallicus (Bruchstein mit Balkenköpfen). **Prachtbau** ab Stufe 4: Heiligtum nach Gournay.
 - Vor dem Umbau gegründete Gallierdörfer behalten ihren Stil und wachsen darin weiter (`gallic_old.json`).
+- **Behoben:** Löcher zwischen Wand und Dach (von Finn auf dem Bild entdeckt): Rauchgiebel und Vordächer der Gallier, eine
+  Dakerschmiede, offene Leiterluken der Illyrertürme. `tools/roma/check_holes.py` prüft jetzt jedes Haus mit Schlafplatz,
+  ob man von innen den Himmel sieht.
 - **Behoben:** Abgesenkter Boden blieb pechschwarz, wenn ein Dorf vor den Augen des Spielers entstand. Der Server schickt das
   Licht nach jedem Bau neu.
 - **Behoben:** Karomuster auf Gallierschilden (falscher Name, wurde nie gemalt); ein Test prüft jetzt alle Wappen.

@@ -85,6 +85,10 @@ def smithy():
         for y in range(1, 5):
             m.set(x, y, z1, D.DARKPOST)
     top = roof(m, x0, z0, x1, z1, 6, DO, SP, over=1, gable=lambda x, y, z: SU + "daub_frame", ridge=sl(SP))
+    for z in range(z0, z1 + 1):                                        # the wall between house and forge goes up to the roof
+        for y in range(5, top + 1):
+            if free(m, 8, y, z) and any(not free(m, 8, q, z) for q in range(y + 1, top + 2)):
+                m.set(8, y, z, D.DAUB)
     # forge with a tall brick chimney
     for x in (10, 11, 12):
         m.set(x, 1, 3, MC + "bricks"); m.set(x, 2, 3, MC + "bricks" if x != 11 else campfire()); m.set(x, 0, 3, MC + "bricks")
