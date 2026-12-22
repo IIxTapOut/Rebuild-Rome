@@ -48,6 +48,7 @@ class Model:
         self.sx, self.sy, self.sz = sx, sy, sz
         self.blocks = {}
         self.carved = set()          # cells explicitly set to air (dug out), see save()
+        self.kept = set()            # hidden cells left out by hollow(): whatever is there may stay
 
     def set(self, x, y, z, state):
         if 0 <= x < self.sx and 0 <= y < self.sy and 0 <= z < self.sz:
@@ -85,7 +86,7 @@ class Model:
             for z in range(self.sz):
                 for x in range(self.sx):
                     st = self.blocks.get((x, y, z), AIR)
-                    if st == AIR and y < offset[1] and (x, y, z) not in self.carved:
+                    if st == AIR and ((x, y, z) in self.kept or y < offset[1] and (x, y, z) not in self.carved):
                         st = KEEP    # ground layers: untouched cells keep the terrain (grass, water) instead of digging
                     st, mats = split_materials(st)
                     st, mats = marble(st), {k: MARBLE.get(v, v) for k, v in mats.items()}
@@ -128,6 +129,29 @@ class Model:
         nbtlib.File(root).write(raw)
         with open(path, "wb") as f:                                    # no timestamp: same model → same bytes
             f.write(gzip.compress(raw.getvalue(), mtime=0))
+
+
+def solid(state):
+    """A full opaque cube (nobody sees what is behind it)."""
+    n = state.split("[")[0].split("{")[0]
+    return any(n.endswith(e) for e in SOLID) and not n.endswith(("slab", "stairs", "wall", "fence", "pane"))
+
+
+SOLID = ("stone_bricks", "sandstone", ":bricks", "smooth_stone", "quartz_block", "smooth_quartz", "quartz_bricks", "quartz_pillar", "white_concrete", "terracotta", "planks", "stone_tile",
+         "tuff_bricks", "polished_tuff", "polished_andesite", "polished_diorite", "polished_granite", "calcite", ":andesite", ":granite", ":diorite", ":tuff", "gilded_stone", ":stone", ":cobblestone",
+         "dirt", "cut_copper", "mud_bricks", "_ore")
+FALLS = ("sand", "gravel", "concrete_powder")
+
+
+def hollow(m):
+    """Leaves out what is walled in on all six sides: a builder needs every block, and these nobody would ever see.
+    Not under sand or gravel, and not in the ground layer. Returns how many blocks that saves."""
+    gone = [(x, y, z) for (x, y, z), s in m.blocks.items() if y > 0 and solid(s) and not m.get(x, y + 1, z).split("[")[0].endswith(FALLS)
+            and all(solid(m.get(x + a, y + b, z + c)) for a, b, c in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)))]
+    for c in gone:
+        m.blocks.pop(c)
+        m.kept.add(c)
+    return len(gone)
 
 
 # ---------------------------------------------------------------- helpers for roofs and details

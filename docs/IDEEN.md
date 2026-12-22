@@ -75,6 +75,13 @@ Mod-Verfügbarkeit für Minecraft 1.21.1 / NeoForge am 20.12.2026 über die Modr
 - Stadt: Brot und Spiele (Volksstimmung aus Wasser, Essen, Thermen, Tempel, Spielen), Schutzgott mit Opfern und Festtagen, Senat mit
   Entscheidungen, Ereignisse mit Wahl, Provinzen mit Statthalter und Garnison, Luxuswaren (Wein, Öl, Marmor).
 
+**Zwanzig Ideen vom 22.12. 22:55, Auswahl von Finn (22:58)**
+- **Ja, in dieser Reihenfolge:** Rohstoffgebäude (auf jeden Fall) und günstigere Bauten → Hilfstruppen, Gladiatoren → legendäre Waffen und Rüstungen,
+  alte Gräber → Großwildjagd, Gefangene, Späher → Karthager, Ägypter, Kriegselefanten (nach einer Mod als Grundlage suchen) → Feldherren-KI,
+  große Schlachten optimieren.
+- **Nicht gewählt** (nicht bauen): Duell der Anführer, wachsende Kaiserrüstung, Adler, Hund/Wolf, Streitwagen, nächtliche Überfälle, Signalfeuer,
+  Seeschlachten, Minotaurus/Hydra/Zyklop, Weltwunder, Legionäre als Bauhelfer, Statuen, Kaiserpalast.
+
 **Später (Mythologie, M9)**: Opfer im Tempel → Segen (Ernte, Sieg, Wetter); Orakel in Delphi.
 
 ## Mods, die passen würden (alle für 1.21.1 NeoForge verfügbar)

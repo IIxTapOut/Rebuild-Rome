@@ -1,0 +1,9 @@
+{
+  "blueprints": [
+    "military/campus"
+  ],
+  "max": 1,
+  "bonuses": {
+    "prestige": 4
+  }
+}

@@ -119,6 +119,22 @@ final class TacticsScenes {
                     m.setYBodyRot(180);
                 }
             }
+            case "drill" -> {                                           // the training ground with twenty men on it
+                var bp = io.github.iixtapout.rebuildrome.settlement.build.BlueprintLocator.load("rebuildrome/roma/military/campus.blueprint").orElseThrow();
+                BlockPos at = BlockPos.containing(origin).offset(-16, -1, 8);
+                for (int x = -2; x < 36; x++) for (int z = -2; z < 33; z++) level.setBlock(at.offset(x, -1, z), Blocks.DIRT.defaultBlockState(), 2);
+                io.github.iixtapout.rebuildrome.settlement.build.BlueprintPlacer.place(level, bp, at, net.minecraft.world.level.block.Rotation.NONE);
+                BlockPos site = at.offset(16, 1, 15);
+                List<Mob> men = new ArrayList<>(troop(level, "roman", null, 0, 24, "hastati", 6, "principes", 6, "sagittarii", 3, "velites", 2, "centurio", 1));
+                var drills = io.github.iixtapout.rebuildrome.military.training.TrainingRules.Focus.values();
+                int k = 0;
+                for (Mob m : men) {
+                    Integrations.units().hire(m, player);
+                    var f = "archer".equals(io.github.iixtapout.rebuildrome.military.gear.UnitOutfitter.type(m)) ? drills[1] : drills[new int[]{0, 0, 3, 2}[k++ % 4]];
+                    io.github.iixtapout.rebuildrome.military.training.TrainingService.enlist(m, site, f);
+                    io.github.iixtapout.rebuildrome.empire.EmpireState.get(level).addSoldier(9999, m.getUUID());
+                }
+            }
             case "marble" -> {                                          // every kind of marble, and quartz beside it
                 int col = 0;
                 for (var item : io.github.iixtapout.rebuildrome.core.RRRegistries.MARBLE) {

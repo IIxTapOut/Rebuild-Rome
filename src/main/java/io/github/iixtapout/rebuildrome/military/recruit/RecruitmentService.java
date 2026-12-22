@@ -136,6 +136,10 @@ public final class RecruitmentService {
                 s.putInt("rank", io.github.iixtapout.rebuildrome.military.veteran.VeteranService.rank(m));
                 s.putDouble("progress", io.github.iixtapout.rebuildrome.military.veteran.VeteranRules.progress(io.github.iixtapout.rebuildrome.military.veteran.VeteranService.xp(m)));
                 s.putString("name", m.getPersistentData().getCompound(io.github.iixtapout.rebuildrome.military.veteran.VeteranService.TAG).getString("name"));
+                var focus = io.github.iixtapout.rebuildrome.military.training.TrainingService.focus(m);
+                s.putString("focus", focus == null ? "" : focus.id);
+                s.putInt("mastery", (int) Math.round(100 * io.github.iixtapout.rebuildrome.military.training.TrainingService.mastery(m)));
+                s.putBoolean("drilling", io.github.iixtapout.rebuildrome.military.training.TrainingService.drilling(m));
                 s.putFloat("health", m.getHealth());
                 s.putFloat("maxHealth", m.getMaxHealth());
                 s.putInt("dist", (int) Math.sqrt(m.blockPosition().distSqr(board)));
@@ -148,10 +152,12 @@ public final class RecruitmentService {
         }
         legion.sort((a, b) -> Integer.compare(((CompoundTag) b).getInt("rank"), ((CompoundTag) a).getInt("rank")));      // veterans first
         t.put("legion", legion);
+        t.putBoolean("campus", io.github.iixtapout.rebuildrome.military.training.TrainingService.campus(c.level(), c.colony().id()).isPresent());
         t.put("tactics", io.github.iixtapout.rebuildrome.military.tactics.TacticsOrders.menu(player).getList("tactics", net.minecraft.nbt.Tag.TAG_COMPOUND));
         t.putInt("warehouseFood", Integrations.colonies().countMatching(c.level(), c.colony().id(),
                 st -> st.has(net.minecraft.core.component.DataComponents.FOOD)));
         t.merge(io.github.iixtapout.rebuildrome.diplomacy.DiplomacyService.realmsTag(player));
+        t.merge(io.github.iixtapout.rebuildrome.industry.IndustryService.menu(c.level(), c.colony()));
         return Optional.of(t);
     }
 
@@ -270,6 +276,22 @@ public final class RecruitmentService {
         var facing = state.hasProperty(HorizontalDirectionalBlock.FACING) ? state.getValue(HorizontalDirectionalBlock.FACING)
                 : net.minecraft.core.Direction.NORTH;
         var side = facing.getClockWise();
+        if (command.startsWith("take:")) {                                                  // goods from the storehouse: take:<count>:<item id>
+            String[] a = command.split(":", 3);
+            int n = a.length < 3 ? 0 : io.github.iixtapout.rebuildrome.industry.IndustryService.take(player, c.colony().id(), a[2], Math.min(640, Integer.parseInt(a[1])));
+            open(player, board);
+            return n;
+        }
+        if (command.startsWith("drill:")) {
+            var focus = io.github.iixtapout.rebuildrome.military.training.TrainingRules.Focus.byId(command.substring(6));
+            int men = focus == null ? 0 : io.github.iixtapout.rebuildrome.military.training.TrainingService.send(c.level(), c.colony().id(), focus);
+            player.displayClientMessage(Component.translatable(men == 0 ? "rebuildrome.drill.nobody" : "rebuildrome.drill.sent", men,
+                    Component.translatable("rebuildrome.drill." + (focus == null ? "shield" : focus.id))).withStyle(men == 0 ? ChatFormatting.RED : ChatFormatting.GOLD), true);
+            open(player, board);
+            return men;
+        }
+        for (var id : EmpireState.get(c.level()).army(c.colony().id()))                    // every other order ends the drill
+            if (c.level().getEntity(id) instanceof Mob m) io.github.iixtapout.rebuildrome.military.training.TrainingService.dismiss(m);
         // formations: line up on the drill ground in front of the board; "rally" ends a formation, the rest steers it
         var tactic = io.github.iixtapout.rebuildrome.military.tactics.Tactic.byId(command);
         var formation = io.github.iixtapout.rebuildrome.military.tactics.FormationState.get(c.level()).ownedBy(player.getUUID());

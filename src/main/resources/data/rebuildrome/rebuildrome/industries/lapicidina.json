@@ -1,0 +1,12 @@
+{
+  "order": 0,
+  "blueprint": "industry/lapicidina",
+  "icon": "minecraft:stone_bricks",
+  "products": {
+    "minecraft:cobblestone": 512,
+    "minecraft:stone_bricks": 768,
+    "minecraft:smooth_stone": 256,
+    "minecraft:polished_andesite": 192,
+    "supplementaries:stone_tile": 192
+  }
+}

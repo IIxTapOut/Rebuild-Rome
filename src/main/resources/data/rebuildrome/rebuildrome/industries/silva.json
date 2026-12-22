@@ -1,0 +1,11 @@
+{
+  "order": 3,
+  "blueprint": "industry/silva",
+  "icon": "minecraft:spruce_log",
+  "products": {
+    "minecraft:oak_log": 256,
+    "minecraft:spruce_log": 256,
+    "minecraft:spruce_planks": 768,
+    "minecraft:charcoal": 64
+  }
+}

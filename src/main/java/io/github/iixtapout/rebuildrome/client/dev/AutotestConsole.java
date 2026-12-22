@@ -113,6 +113,34 @@ final class AutotestConsole {
                     io.github.iixtapout.rebuildrome.client.RecruitmentScreen.show(t);
                     io.github.iixtapout.rebuildrome.client.RecruitmentScreen.selectTab(1);
                 }
+                case "worksmenu" -> {                                                    // the page of the resource buildings, without a colony
+                    var t = new net.minecraft.nbt.CompoundTag();
+                    var works = new net.minecraft.nbt.ListTag();
+                    int k = 0;
+                    for (var i : io.github.iixtapout.rebuildrome.industry.Industry.Registry.INSTANCE.all()) {
+                        var w = new net.minecraft.nbt.CompoundTag();
+                        w.putString("id", i.id());
+                        w.putString("icon", i.icon());
+                        w.putInt("count", k == 4 ? 0 : 1 + k % 2);
+                        var goods = new net.minecraft.nbt.ListTag();
+                        for (var e : i.products().entrySet()) {
+                            var g = new net.minecraft.nbt.CompoundTag();
+                            g.putString("id", e.getKey());
+                            g.putInt("day", (int) (e.getValue() * 1.6 * (1 + k % 2)));
+                            g.putInt("stock", k == 4 ? 0 : Math.min(16384, e.getValue() * (7 + 5 * k)));
+                            goods.add(g);
+                        }
+                        w.put("goods", goods);
+                        works.add(w);
+                        k++;
+                    }
+                    t.put("works", works);
+                    t.putInt("capacity", 16384);
+                    t.putInt("storehouses", 1);
+                    t.putInt("keep", 640);
+                    io.github.iixtapout.rebuildrome.client.RecruitmentScreen.show(t);
+                    io.github.iixtapout.rebuildrome.client.RecruitmentScreen.selectTab(3);
+                }
                 case "forward" -> mc.options.keyUp.setDown(arg.equals("on"));
                 case "third" -> mc.options.setCameraType(arg.equals("off") ? net.minecraft.client.CameraType.FIRST_PERSON : arg.equals("front") ? net.minecraft.client.CameraType.THIRD_PERSON_FRONT : net.minecraft.client.CameraType.THIRD_PERSON_BACK);
                 case "keys" -> { for (var k : mc.options.keyMappings) RebuildRome.LOGGER.info("[Key] {};{};{}", k.getDefaultKey().getName(), k.getKeyModifier(), k.getName()); }

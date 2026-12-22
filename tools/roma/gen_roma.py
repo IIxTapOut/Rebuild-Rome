@@ -8,11 +8,12 @@ overhangs, cornices, sills and awnings. Entrances face south (+z).
 """
 import os, sys, json, math
 sys.path.insert(0, os.path.dirname(__file__))
-from voxel import Model, stairs, slab
+from voxel import Model, stairs, slab, hollow
 import details as d
 import walls
 import monuments
 import military
+import industry
 import bandits
 import castra
 import urbs
@@ -536,12 +537,14 @@ def main():
             if name.split("/")[-1].split("{")[0] == "temple":
                 supplement(m)
             trim(m)
+            hollow(m)
             os.makedirs(os.path.dirname(os.path.join(out, rel)), exist_ok=True)
             m.save(os.path.join(out, rel), rel, (m.sx // 2, 1, m.sz - 1 - M))
             print("wrote", rel, f"{m.sx}x{m.sy}x{m.sz}")
-    for rel, fn in {**walls.PIECES, **monuments.PIECES, **military.PIECES}.items():
+    for rel, fn in {**walls.PIECES, **monuments.PIECES, **military.PIECES, **industry.PIECES}.items():
         m, off = fn()
         trim(m)
+        hollow(m)
         path = os.path.join(out, rel + ".blueprint")
         os.makedirs(os.path.dirname(path), exist_ok=True)
         m.save(path, rel + ".blueprint", off)

@@ -1,0 +1,9 @@
+{
+  "blueprints": [
+    "industry/silva"
+  ],
+  "max": 3,
+  "bonuses": {
+    "prestige": 1
+  }
+}

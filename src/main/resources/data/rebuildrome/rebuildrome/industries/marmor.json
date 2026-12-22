@@ -1,0 +1,11 @@
+{
+  "order": 1,
+  "blueprint": "industry/marmor",
+  "icon": "rebuildrome:marble",
+  "products": {
+    "rebuildrome:marble": 256,
+    "rebuildrome:marble_bricks": 384,
+    "rebuildrome:smooth_marble": 384,
+    "rebuildrome:marble_pillar": 64
+  }
+}

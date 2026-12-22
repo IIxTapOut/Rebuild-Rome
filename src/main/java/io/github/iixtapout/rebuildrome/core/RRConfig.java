@@ -79,6 +79,9 @@ public final class RRConfig {
     public static final ModConfigSpec.DoubleValue PRICE_FACTOR = BUILDER
             .comment("Factor on what soldiers and bodyguards cost (denarii and goods).")
             .defineInRange("economy.priceFactor", 1.0, 0.05, 20.0);
+    public static final ModConfigSpec.DoubleValue INDUSTRY_FACTOR = BUILDER
+            .comment("Factor on what the resource buildings (quarry, brickworks ...) bring per day.")
+            .defineInRange("economy.industryFactor", 1.0, 0.0, 50.0);
     public static final ModConfigSpec.DoubleValue REWARD_FACTOR = BUILDER
             .comment("Factor on denarii from orders, escorts, bandits and beaten armies (not from trading).")
             .defineInRange("economy.rewardFactor", 1.0, 0.0, 20.0);

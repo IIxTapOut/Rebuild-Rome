@@ -75,6 +75,8 @@ KI-gegen-KI-Kriege als Hintergrundsimulation (ADR-0005).
 | Gefolge: Leibwache und eigenes Pferd (Tasten O, N) | `retinue/`, `client/RetinueScreen`, `retinue/*.json` | ✅ `docs/systeme/gefolge.md`; Probespiel offen | Unit `RetinueRulesTest`; GameTests `RetinueGameTests` |
 | Einstellungsmenü, Tempo | `client/SettingsScreen`, `core/Pace`, `core/RRConfig` | ✅ Stunden sind geschätzt, nach dem Probespiel prüfen | Unit `SkillRulesTest.theClimbTakesHoursNotWeeks` |
 | Veteranen | `military/veteran/` | ✅ `docs/systeme/veteranen.md`; Probespiel offen | Unit `VeteranRulesTest`; GameTest `soldiers_become_veterans` |
+| Übungsplatz | `military/training/`, `military/campus` | ✅ `docs/systeme/uebungsplatz.md`; Probespiel offen | Unit `TrainingRulesTest`; GameTests `TrainingGameTests` |
+| Rohstoffgebäude, Staatsspeicher | `industry/`, `tools/roma/industry.py`, `industries/*.json` | ✅ `docs/systeme/rohstoffe.md`; Mengen nach dem Probespiel prüfen | Unit `IndustryRulesTest`; GameTests `IndustryGameTests` |
 | Marmor | `tools/marble.py`, `core/RRRegistries` | ✅ `docs/systeme/prachtbauten.md` | GameTest `marble_without_quartz` |
 | Spawnschutz, Dorfwachen, Reparaturen | `settlement/safety/`, `military/Duty` | ✅ `docs/systeme/siedlungen.md` (Sicherheit) | Unit `SafeZoneTest`; GameTests `SafetyGameTests` |
 | Münzschmiede | `trade/MintService`, `civic/moneta` | ✅ | Unit `MintRulesTest`; GameTest `the_mint_strikes_denarii` |

@@ -1,0 +1,12 @@
+{
+  "order": 4,
+  "blueprint": "industry/arenaria",
+  "icon": "minecraft:sand",
+  "products": {
+    "minecraft:sand": 256,
+    "minecraft:smooth_sandstone": 512,
+    "minecraft:cut_sandstone": 256,
+    "minecraft:white_concrete": 384,
+    "minecraft:glass": 128
+  }
+}

@@ -23,21 +23,21 @@ import java.util.Map;
 public final class SettingsScreen extends Screen {
     private static final double[] STEPS = {0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 3, 4, 5};
     private static final int BORDER = 0xFF3B2414, GOLD = 0xFFC9A43A, PARCHMENT = 0xFFEFE2C0, DARK = 0xFFE2D1A6, CRIMSON = 0xFF7A1712, INK = 0x3B2414, MUTED = 0x7A6446;
-    private static final int ROW = 21, W = 420, H = 256;
+    private static final int ROW = 19, W = 420, H = 259;
 
     private record Factor(String key, ModConfigSpec.DoubleValue value) {}
     private record Switch(String key, ModConfigSpec.BooleanValue value) {}
 
     private static final List<Factor> FACTORS = List.of(new Factor("glory", RRConfig.SKILLS_GLORY), new Factor("monsters", RRConfig.MONSTER_GLORY),
             new Factor("deeds", RRConfig.DEED_SPEED), new Factor("retinue", RRConfig.RETINUE_XP), new Factor("prices", RRConfig.PRICE_FACTOR),
-            new Factor("rewards", RRConfig.REWARD_FACTOR), new Factor("recovery", RRConfig.RETINUE_RECOVERY), new Factor("growth", RRConfig.SETTLEMENT_GROWTH_SPEED));
+            new Factor("rewards", RRConfig.REWARD_FACTOR), new Factor("industry", RRConfig.INDUSTRY_FACTOR), new Factor("recovery", RRConfig.RETINUE_RECOVERY), new Factor("growth", RRConfig.SETTLEMENT_GROWTH_SPEED));
     private static final List<Switch> SWITCHES = List.of(new Switch("spawn", RRConfig.SPAWN_PROTECTION), new Switch("repairs", RRConfig.VILLAGE_REPAIRS), new Switch("bandits", RRConfig.BANDITS_ENABLED));
     /** Ready-made mixtures, in the order of {@link #FACTORS}. */
     private static final Map<String, double[]> MIXTURES = new java.util.LinkedHashMap<>();
     static {
-        MIXTURES.put("easy", new double[]{2, 1.5, 2, 2, 0.5, 1.5, 0.5, 1});
-        MIXTURES.put("normal", new double[]{1, 1, 1, 1, 1, 1, 1, 1});
-        MIXTURES.put("hard", new double[]{0.5, 0.75, 0.5, 0.5, 1.5, 0.75, 1.5, 1.25});
+        MIXTURES.put("easy", new double[]{2, 1.5, 2, 2, 0.5, 1.5, 2, 0.5, 1});
+        MIXTURES.put("normal", new double[]{1, 1, 1, 1, 1, 1, 1, 1, 1});
+        MIXTURES.put("hard", new double[]{0.5, 0.75, 0.5, 0.5, 1.5, 0.75, 0.5, 1.5, 1.25});
     }
 
     private final Screen before;
@@ -69,7 +69,7 @@ public final class SettingsScreen extends Screen {
         private final Factor f;
 
         Slider(Factor f, int x, int y, int w) {
-            super(x, y, w, 18, Component.empty(), step(f.value.get()) / (double) (STEPS.length - 1));
+            super(x, y, w, 17, Component.empty(), step(f.value.get()) / (double) (STEPS.length - 1));
             this.f = f;
             updateMessage();
             setTooltip(Tooltip.create(Component.translatable("rebuildrome.settings." + f.key + ".hint")));
@@ -149,7 +149,7 @@ public final class SettingsScreen extends Screen {
         super.render(g, mx, my, partial);
         g.drawCenteredString(font, title, left + W / 2, top + 6, 0xFFE8C766);
         for (int k = 0; k < FACTORS.size(); k++)
-            g.drawString(font, Component.translatable("rebuildrome.settings." + FACTORS.get(k).key), left + 10, top + 53 + k * ROW, INK, false);
+            g.drawString(font, Component.translatable("rebuildrome.settings." + FACTORS.get(k).key), left + 10, top + 52 + k * ROW, INK, false);
         if (!mine()) g.drawCenteredString(font, Component.translatable("rebuildrome.settings.server").withColor(MUTED), left + W / 2, top + H - 8, MUTED);
     }
 }

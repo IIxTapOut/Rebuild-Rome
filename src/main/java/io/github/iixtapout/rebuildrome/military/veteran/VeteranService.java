@@ -126,6 +126,15 @@ public final class VeteranService {
         return now;
     }
 
+    /** Experience from the training ground; brings the rank Miles, but nobody is promoted there. */
+    public static void practise(Mob m, double xp) {
+        if (xp <= 0 || !counts(m)) return;
+        CompoundTag t = tag(m);
+        double before = t.getDouble("xp");
+        t.putDouble("xp", before + xp * RRConfig.RETINUE_XP.get());
+        if (VeteranRules.rank(before + xp * RRConfig.RETINUE_XP.get()) > VeteranRules.rank(before)) distinguish(m);
+    }
+
     /** Whether he just moved up without changing his body (then his experience was set back). */
     private static boolean changed(Mob m, CompoundTag t) {
         boolean c = t.getBoolean("moved");

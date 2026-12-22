@@ -42,6 +42,9 @@ public final class RebuildRome {
         NeoForge.EVENT_BUS.addListener(this::onAddReloadListeners);
         io.github.iixtapout.rebuildrome.retinue.RetinueCombat.register(NeoForge.EVENT_BUS);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.military.veteran.VeteranService::onIncoming);
+        NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.military.training.TrainingService::onServerTick);
+        NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.military.training.TrainingService::onIncoming);
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerStoppedEvent e) -> io.github.iixtapout.rebuildrome.military.training.TrainingService.clear());
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.military.veteran.VeteranService::onDeath);
         NeoForge.EVENT_BUS.addListener(PlacementQueue::onServerTick);
         NeoForge.EVENT_BUS.addListener(PlacementQueue::onServerStopped);
@@ -84,6 +87,7 @@ public final class RebuildRome {
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.trade.SettlementMarket::onTrade);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.core.RRCommands::register);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.trade.MintService::onServerTick);
+        NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.industry.IndustryService::onServerTick);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.settlement.safety.SpawnGuard::onPosition);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.settlement.safety.SpawnGuard::onSpawn);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.settlement.safety.RepairService::onDetonate);
@@ -114,5 +118,6 @@ public final class RebuildRome {
         event.addListener(io.github.iixtapout.rebuildrome.monument.MonumentRegistry.INSTANCE);
         event.addListener(io.github.iixtapout.rebuildrome.skill.SkillRegistry.INSTANCE);
         event.addListener(io.github.iixtapout.rebuildrome.retinue.RetinueRegistry.INSTANCE);
+        event.addListener(io.github.iixtapout.rebuildrome.industry.Industry.Registry.INSTANCE);
     }
 }

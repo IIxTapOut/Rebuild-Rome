@@ -66,6 +66,7 @@ public final class TacticsOrders {
         var tactic = Tactic.byId(cmd);
         if (tactic.isPresent() && tactic.get() != Tactic.LOOSE) return formUp(p, tactic.get(), f, place, yaw);
         List<Mob> all = soldiers(p);
+        all.forEach(io.github.iixtapout.rebuildrome.military.training.TrainingService::dismiss);
         if (all.isEmpty()) {
             say(p, Component.translatable("rebuildrome.tactics.nobody").withStyle(ChatFormatting.RED));
             return 0;

@@ -68,6 +68,9 @@ Noch nicht geprüft: ein Baumeister, der so einen Auftrag in einer laufenden Kol
 | Mauerturm | `walls/turris, walls/turris_angularis` | 8 | Legion +1, Ansehen +1 |
 | Limes-Wachturm | `military/turris_limitis` | 4 | Legion +1, Ansehen +1 |
 | Villa rustica | `civil/villa_rustica` | 2 | Rationen −%15, Ansehen +3 |
+| Übungsplatz | `military/campus` | 1 | Soldaten üben (`uebungsplatz.md`), Ansehen +4 |
+| Rohstoffgebäude | `industry/*` (6) | 3 je Art | täglich Baumaterial (`rohstoffe.md`, dort zählen alle), Ansehen +1 |
+| Staatsspeicher | `industry/horreum` | 2 | 16.384 Plätze je Sorte, Ansehen +3 |
 
 Wirkung: Legion = Armeelimit der Rekrutierungstafel; Werbegeld = Denare beim Anwerben; Händlerpreise = Preise der
 Händler in fremden Siedlungen (bester Wert aller Kolonien des Spielers); Rationen = Essen pro Ration der Annona;

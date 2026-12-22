@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "marble_veneer",
+  "pattern": [
+    "SSS",
+    "SMS",
+    "SSS"
+  ],
+  "key": {
+    "S": {
+      "item": "minecraft:stone"
+    },
+    "M": {
+      "item": "rebuildrome:marble"
+    }
+  },
+  "result": {
+    "id": "rebuildrome:marble",
+    "count": 8
+  }
+}

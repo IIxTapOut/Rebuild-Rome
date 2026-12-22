@@ -1,0 +1,11 @@
+{
+  "order": 2,
+  "blueprint": "industry/figlina",
+  "icon": "minecraft:bricks",
+  "products": {
+    "minecraft:bricks": 512,
+    "minecraft:terracotta": 256,
+    "minecraft:red_terracotta": 192,
+    "minecraft:clay_ball": 128
+  }
+}

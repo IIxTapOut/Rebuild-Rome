@@ -1,0 +1,9 @@
+{
+  "blueprints": [
+    "industry/lapicidina"
+  ],
+  "max": 3,
+  "bonuses": {
+    "prestige": 1
+  }
+}

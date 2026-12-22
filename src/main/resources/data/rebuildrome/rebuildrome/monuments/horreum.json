@@ -1,0 +1,9 @@
+{
+  "blueprints": [
+    "industry/horreum"
+  ],
+  "max": 2,
+  "bonuses": {
+    "prestige": 3
+  }
+}

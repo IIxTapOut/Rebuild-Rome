@@ -338,8 +338,106 @@ def castellum_fort():
     return m, (cxm, 1, wz1)
 
 
+def campus():
+    """Training ground (campus): sand yard behind a low wall with a gate, tiled portico with weapon racks at the back, a
+    tribunal for the drill master, posts (pali) for sword practice, three butts for the pila, ten marked places for shield
+    drill and a marching track around everything. The game finds the stations by their blocks, see TrainingService:
+    stripped spruce wood = post, target = butt, smooth sandstone in the sand = drill place, packed mud = track."""
+    W, D = 33, 30
+    m = Model(W, 11, D)
+    MC, SAND, TRACK, SPOT = "minecraft:", "minecraft:sand", "minecraft:packed_mud", "minecraft:smooth_sandstone"
+    x0, x1, z0, z1 = 2, W - 3, 2, D - 4                       # outer wall
+    m.fill(0, 0, 0, W - 1, 0, D - 1, GRASS)
+    m.fill(x0, 0, z0, x1, 0, z1, SAND)
+    cx = W // 2
+    # track: two wide, just inside the wall and before the portico
+    tx0, tx1, tz0, tz1 = x0 + 2, x1 - 2, z0 + 6, z1 - 2
+    for x in range(tx0, tx1 + 1):
+        for z in range(tz0, tz1 + 1):
+            if x < tx0 + 2 or x > tx1 - 2 or z < tz0 + 2 or z > tz1 - 2: m.set(x, 0, z, TRACK)
+    # enclosure: plinth, white wall, tile coping; posts with lanterns every six blocks
+    def wall_cell(x, z, along, post):
+        m.set(x, 0, z, PLINTH); m.set(x, 1, z, PLINTH)
+        if post:
+            m.set(x, 2, z, MC + "chiseled_quartz_block"); m.set(x, 3, z, MC + "smooth_quartz_slab[type=bottom,waterlogged=false]")
+        else: m.set(x, 2, z, MC + "brick_slab[type=bottom,waterlogged=false]")
+    for x in range(x0, x1 + 1):
+        if abs(x - cx) > 2: wall_cell(x, z1, "x", (x - x0) % 7 == 0 or x == x1)
+    for z in range(z0, z1 + 1):
+        for x in (x0, x1): wall_cell(x, z, "z", (z - z0) % 6 == 0 or z == z1)
+    for (x, z) in ((x0, z1), (x1, z1), (x0, z0 + 12), (x1, z0 + 12)): m.set(x, 3, z, PLINTH); m.set(x, 4, z, d.lantern(False))
+    # gate: two piers, beam with gilded letters' band, pediment of tiles
+    for sx in (-3, 3):
+        for y in range(0, 6): m.set(cx + sx, y, z1, PLINTH if y < 2 else MC + "quartz_bricks")
+        m.set(cx + sx, 1, z1 + 1, stairs("stone_brick", "north")); m.set(cx + sx, 4, z1 + 1, w.BANNER.format("south"))
+        for y in range(0, 6): m.set(cx + sx, y, z1 - 1, PLINTH if y < 2 else MC + "quartz_bricks")
+    for x in range(cx - 3, cx + 4):
+        for z in (z1 - 1, z1): m.set(x, 6, z, "rebuildrome:gilded_stone" if z == z1 and abs(x - cx) < 3 and (x - cx) % 2 == 0 else MC + "smooth_quartz")
+        m.set(x, 6, z1 + 1, stairs("smooth_quartz", "north", "top"))
+    o.gable(m, cx - 3, z1 - 1, cx + 3, z1, 7, axis="x", overhang=1, fill=MC + "smooth_quartz")
+    for x in (cx - 2, cx + 2): m.set(x, 5, z1, stairs("quartz", "west" if x < cx else "east", "top"))
+    for x in range(cx - 2, cx + 3):
+        for z in (z1 - 1, z1, z1 + 1): m.set(x, 0, z, MC + "smooth_stone" if abs(x - cx) < 2 else PLINTH)
+        m.set(x, 0, z1 + 2, MC + "gravel")
+    # portico along the back
+    px0, px1, back, front = x0, x1, z0, z0 + 4
+    m.fill(px0, 0, back, px1, 0, front, MC + "smooth_stone")
+    for x in range(px0, px1 + 1):
+        m.set(x, 0, front, MC + "stone_bricks")
+        for y in range(1, 6): m.set(x, y, back, PLINTH if y == 1 else MC + "red_terracotta" if y == 2 else MC + "white_concrete" if y < 5 else MC + "smooth_sandstone")
+    for z in range(back, front):
+        for x in (px0, px1):
+            for y in range(1, 6): m.set(x, y, z, PLINTH if y == 1 else MC + "white_concrete" if y < 5 else MC + "smooth_sandstone")
+    for x in range(px0, px1 + 1, 4):
+        d.column(m, x, front, 1, 4, trim="rebuildrome:gilded_stone")
+        for y in range(1, 6): m.set(x, y, back, MC + ("chiseled_quartz_block" if y in (1, 5) else "quartz_pillar[axis=y]"))
+    for x in range(px0, px1 + 1): m.set(x, 5, front, MC + "smooth_quartz")
+    o.shed(m, px0 - 1, back - 1, px1 + 1, front + 1, 6, "north")
+    for x in range(px0, px1 + 1):
+        for z in range(back, front):
+            if m.get(x, 6, z) == AIR: m.set(x, 6, z, MC + "spruce_planks")
+        for y in range(6, 9):
+            if m.get(x, y, back) == AIR: m.set(x, y, back, MC + "white_concrete")
+    for z in range(back, front + 1):                        # closed gables of the lean-to
+        for x in (px0, px1):
+            for y in range(6, 9):
+                if m.get(x, y, z) == AIR and any(m.get(x, yy, z) != AIR for yy in range(y + 1, 10)): m.set(x, y, z, MC + "white_concrete")
+    # racks of pila (lightning rods look like iron shanks), chests, armourer's corner, water
+    for x in range(px0 + 1, px1):
+        k = (x - px0) % 8
+        if k in (1, 2, 3): m.set(x, 1, back + 1, MC + "spruce_planks"); m.set(x, 2, back + 1, MC + "lightning_rod[facing=up,powered=false,waterlogged=false]")
+        elif k == 5: m.set(x, 1, back + 1, MC + "barrel[facing=up,open=false]")
+        elif k == 6: m.set(x, 1, back + 1, MC + ("grindstone[face=floor,facing=south]" if x < cx else "smithing_table"))
+        elif k == 7 and x > cx: m.set(x, 1, back + 1, MC + "water_cauldron[level=3]")
+        if k == 4 and (x - px0) % 4 == 0: m.set(x, 3, back + 1, w.BANNER.format("south"))
+    for x in range(px0 + 2, px1, 4): m.set(x, 4, front - 1, d.lantern(True)); m.set(x, 5, front - 1, MC + "spruce_planks")
+    for x in range(px0 + 2, px1, 4): m.set(x, 1, front - 1, stairs("spruce", "south"))
+    # tribunal between track and butts: platform for the drill master with a standard
+    bx, bz = cx, tz0 + 3
+    for x in range(bx - 1, bx + 2):
+        for z in (bz, bz + 1): m.set(x, 0, z, PLINTH); m.set(x, 1, z, MC + "smooth_quartz")
+    m.set(bx, 1, bz + 2, stairs("smooth_quartz", "north")); m.set(bx - 1, 1, bz + 2, PLINTH); m.set(bx + 1, 1, bz + 2, PLINTH)
+    m.set(bx - 1, 2, bz + 2, MC + "campfire[facing=north,lit=true,signal_fire=false,waterlogged=false]"); m.set(bx + 1, 2, bz + 2, MC + "campfire[facing=north,lit=true,signal_fire=false,waterlogged=false]")
+    m.set(bx, 2, bz, d.fence("dark_oak")); m.set(bx, 3, bz, d.fence("dark_oak")); m.set(bx, 4, bz, "rebuildrome:gilded_stone"); m.set(bx, 3, bz + 1, w.BANNER.format("south"))
+    # sword posts in the west, wrapped in straw
+    for x in (tx0 + 4, tx0 + 8):
+        for z in (tz0 + 4, tz0 + 8):
+            m.set(x, 0, z, MC + "coarse_dirt"); m.set(x, 1, z, MC + "stripped_spruce_wood[axis=y]"); m.set(x, 2, z, MC + "hay_block[axis=y]"); m.set(x, 3, z, slab("spruce"))
+    # butts for the pila in the east, thrown at from the south
+    for i, x in enumerate((tx1 - 9, tx1 - 6, tx1 - 3)):
+        z = tz0 + 3
+        m.set(x, 1, z, MC + "hay_block[axis=x]"); m.set(x, 2, z, MC + "target[power=0]"); m.set(x, 3, z, slab("spruce"))
+        for dx in (-1, 1): m.set(x + dx, 1, z, MC + "hay_block[axis=x]") if (i + dx) % 2 else m.set(x + dx, 1, z, d.fence("spruce"))
+        m.set(x, 0, z + 9, PLINTH); m.set(x - 1, 0, z + 9, PLINTH); m.set(x + 1, 0, z + 9, PLINTH)
+    # ten places for shield drill
+    for x in range(tx0 + 4, tx0 + 13, 2):
+        for z in (tz1 - 6, tz1 - 4): m.set(x, 0, z, SPOT)
+    return m, (cx, 1, z1 + 1)
+
+
 PIECES = {
     "military/turris_limitis": turris_limitis,
     "military/vallum": vallum,
     "military/castellum": castellum_fort,
+    "military/campus": campus,
 }

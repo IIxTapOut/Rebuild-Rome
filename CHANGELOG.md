@@ -2,6 +2,13 @@
 
 Neueste Einträge oben. Format: `## JJJJ-MM-TT – Kurztitel` + Stichpunkte.
 
+## 2026-12-22 – Übungsplatz, Rohstoffgebäude, Staatsspeicher
+- **Übungsplatz:** Soldaten üben tagsüber Schild, Wurf, Marsch oder Klinge und werden darin nach etwa 15 Minuten besser. `docs/systeme/uebungsplatz.md`.
+- **Sechs Rohstoffgebäude** (Steinbruch, Marmorbruch, Ziegelei, Forsthof, Sand- und Kalkgrube, Eisenhütte) liefern jeden Tag fertiges Baumaterial.
+- **Staatsspeicher** mit eigenem Platz je Sorte; das Lagerhaus wird daraus von selbst aufgefüllt. Neue Seite „Rohstoffe“ an der Rekrutierungstafel.
+- **Prachtbauten günstiger:** Unsichtbare Blöcke im Inneren entfallen (Amphitheater 26.922 → 11.715). 1 Marmor + 8 Stein ergeben 8 Marmor.
+  `docs/systeme/rohstoffe.md`.
+
 ## 2026-12-22 – Veteranen, Marmor, berittene Leibwache
 - **Veteranen:** Soldaten sammeln Erfahrung, bekommen Namen, Sterne und Lorbeerkränze und rücken auf (Veles → Hastatus → Princeps → Triarius).
   `docs/systeme/veteranen.md`.
