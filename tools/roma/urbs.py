@@ -689,6 +689,7 @@ def light_well(m, top, cx):
         for z in (6, 7):
             m.set(5, y + 2, z, PANE); m.set(11, y + 2, z, PANE)
     door(m, cx, 1, 9, "south", "spruce"); m.set(cx, 3, 9, MC + "chiseled_quartz_block")
+    door(m, cx, 1, 4, "south", "spruce"); m.set(cx, 3, 4, MC + "chiseled_quartz_block")     # to the back rooms and the ladder
     m.set(cx, 1, 6, MC + "water_cauldron[level=3]"); m.set(cx, 0, 6, STONE)
     for x in (6, 10):
         m.set(x, 1, 5, MC + "potted_azalea_bush"); m.set(x, 1, 8, POT)

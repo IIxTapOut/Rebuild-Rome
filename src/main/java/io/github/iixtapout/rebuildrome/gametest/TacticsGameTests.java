@@ -59,6 +59,19 @@ public final class TacticsGameTests {
         return out;
     }
 
+    /**
+     * Runs {@code step} every tick until it returns true. For long measurements: {@code h.onEachTick} enters one task per tick
+     * of the whole time limit and walks through all of them every tick.
+     */
+    static void loop(java.util.function.BooleanSupplier step) {
+        var listener = new java.util.function.Consumer<net.neoforged.neoforge.event.tick.ServerTickEvent.Post>() {
+            @Override public void accept(net.neoforged.neoforge.event.tick.ServerTickEvent.Post e) {
+                if (step.getAsBoolean()) net.neoforged.neoforge.common.NeoForge.EVENT_BUS.unregister(this);
+            }
+        };
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.tick.ServerTickEvent.Post.class, listener);
+    }
+
     static boolean rider(Mob m) {
         String t = io.github.iixtapout.rebuildrome.military.gear.UnitOutfitter.type(m);
         return "cavalry".equals(t) || "horse_archer".equals(t);

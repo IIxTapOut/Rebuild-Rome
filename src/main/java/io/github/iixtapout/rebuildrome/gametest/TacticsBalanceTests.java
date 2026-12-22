@@ -49,10 +49,10 @@ public final class TacticsBalanceTests {
         if (FILTER.equals("false")) { h.succeed(); return; }
         TacticsGameTests.floor(h);
         FactionAccess fa = Integrations.factions();
-        h.onEachTick(() -> {
-            if (match >= MATCHES.size()) { TacticsAI.enabled = io.github.iixtapout.rebuildrome.military.cavalry.RiderService.enabled = true; h.succeed(); return; }
+        TacticsGameTests.loop(() -> {
+            if (match >= MATCHES.size()) { TacticsAI.enabled = io.github.iixtapout.rebuildrome.military.cavalry.RiderService.enabled = true; h.succeed(); return true; }
             Match m = MATCHES.get(match);
-            if (!FILTER.equals("true") && !m.name.contains(FILTER)) { match++; return; }
+            if (!FILTER.equals("true") && !m.name.contains(FILTER)) { match++; return false; }
             if (a.isEmpty()) {
                 boolean first = run % 2 == 0, riders = m.name.startsWith("riders:");
                 TacticsAI.enabled = first || riders;
@@ -63,23 +63,24 @@ public final class TacticsBalanceTests {
                 b = TacticsGameTests.troop(h, m.b.culture, fb1, 16, 34, m.b.units);
                 for (var side : List.of(a, b)) for (Mob x : side) if (TacticsGameTests.rider(x)) TacticsGameTests.horse(h, x);
                 started = (int) h.getTick();
-                return;
+                return false;
             }
             long la = a.stream().filter(Mob::isAlive).count(), lb = b.stream().filter(Mob::isAlive).count();
             int took = (int) h.getTick() - started;
-            if (la > 0 && lb > 0 && took < LIMIT) return;
+            if (la > 0 && lb > 0 && took < LIMIT) return false;
             double[] s = sum[run % 2];
             s[0] += la; s[1] += lb; s[2] += took;
             a.forEach(Mob::discard);
             b.forEach(Mob::discard);
             h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.animal.horse.Horse.class, h.getBounds().inflate(20)).forEach(net.minecraft.world.entity.Entity::discard);
             a = List.of();
-            if (++run < RUNS * 2) return;
+            if (++run < RUNS * 2) return false;
             for (int k = 0; k < 2; k++) RebuildRome.LOGGER.info(String.format(java.util.Locale.ROOT, "[Balance] %-38s %-8s left %.1f : %.1f after %.0f ticks",
                     m.name, k == 0 ? "ours" : m.name.startsWith("riders:") ? "recruits" : "loose", sum[k][0] / RUNS, sum[k][1] / RUNS, sum[k][2] / RUNS));
             for (double[] x : sum) java.util.Arrays.fill(x, 0);
             run = 0;
             match++;
+            return false;
         });
     }
 }

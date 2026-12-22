@@ -13,6 +13,9 @@ Neueste Einträge oben. Format: `## JJJJ-MM-TT – Kurztitel` + Stichpunkte.
   Reliefs. Damit kostet eine Domus Stufe 5 rund 9 Goldbarren statt gut 60 Goldblöcke.
 - **Schon Gebautes bleibt gültig:** Ändert eine neue Version einen Bauplan, zählen stehende Prachtbauten und Wohnhäuser
   weiter. Als zerstört gilt nur, was deutlich weniger geworden ist als bei der letzten Prüfung.
+- **Behoben (Finn, 22.12.):** Die Tempeltreppe war verkehrt herum gebaut, man kam nicht hinein. `tools/roma/check_ways.py` geht
+  jetzt jeden Bau zu Fuß ab; dabei gefunden und behoben: Sockelstufen vor Türen (Kopf stieß an den Sturz), fehlende Tür zu den
+  oberen Wohnungen der Insula, zugestellte Läden der Markthalle, versperrte Leiter am Limesturm.
 - Tests: 110 Unit-Tests (neu: `BaselineTest`).
 
 ## 2026-12-22 – Eigene Bauten für die Gallier

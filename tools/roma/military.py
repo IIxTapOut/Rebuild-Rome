@@ -49,7 +49,6 @@ def turris_limitis():
     m.set(cx, F1 + 2, z0, f"minecraft:spruce_door[facing=north,half=upper,hinge=left,open=false,powered=false]")
     for y in range(1, F1 + 1):
         m.set(cx, y, z0 - 1, "minecraft:ladder[facing=north,waterlogged=false]")
-    m.set(cx, F1, z0 - 1, slab("spruce", "top"))
     m.set(cx, F1 + 3, z0, "minecraft:chiseled_sandstone")
     # small windows, ladder inside to the top floor
     for (x, z, f) in ((cx, z1, "south"), (x0, cx, "west"), (x1, cx, "east")):

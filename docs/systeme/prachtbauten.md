@@ -14,7 +14,8 @@ Regeln für neue Baupläne: Eingang nach Süden (+z); gerade Fassaden für Böge
 Theater/Amphitheater nutzen deshalb Achteck-Schalen); Dächer nur über `ornament.gable/hipped/shed/tiles` (1:2, echte Ziegel);
 Freistehende Säulen über `details.column(mat=, trim=)`, Pilaster in Wänden aus vollen Blöcken (schmale lassen Schlitze offen);
 Gold immer als `rebuildrome:gilded_stone` (⅛ Goldbarren je Block, in der Domum-Materialliste); Wände Sockel Stein, Streifen
-Rot, Putz weiß, Fries Ocker. Danach `python3 tools/roma/check_holes.py roma/civ` laufen lassen; Teile, die ins
+Rot, Putz weiß, Fries Ocker. Danach `python3 tools/roma/check_holes.py roma/civ` (Löcher) und
+`python3 tools/roma/check_ways.py roma` (kommt man zu Fuß überall hin?, `-m` zeichnet Karten) laufen lassen; Teile, die ins
 Wasser/den Boden reichen, setzen den Bodenhorizont per Anker-Y (Brücke, Kai: 3 Schichten, Limes: 2).
 
 ## Erkennung

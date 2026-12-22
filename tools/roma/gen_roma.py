@@ -92,7 +92,20 @@ def fountain(m, cx, cz, y=1, r=1):
     m.set(cx, y - 1, cz, "minecraft:sea_lantern")
 
 
+def clear_doors(m):
+    """The stepped foot of the walls must not run past a door: one would stand half a block up and hit the lintel."""
+    for (x, y, z), st in list(m.blocks.items()):
+        if "_door[" in st and "half=lower" in st:
+            f = st.split("facing=")[1].split(",")[0]
+            for g in (f, d.OPP[f]):
+                dx, dz = d.STEP[g]
+                step = m.get(x + dx, y, z + dz)
+                if "_stairs[" in step and "half=bottom" in step and m.get(x + dx, y - 1, z + dz) != "minecraft:air":
+                    m.set(x + dx, y, z + dz, None)
+
+
 def trim(m):
+    clear_doors(m)
     ys = [y for (_, y, _) in m.blocks]
     m.sy = max(ys) + 2 if ys else 1
     return m
@@ -112,10 +125,12 @@ def temple():
     m.fill(x0, P, z0, x1, P, z1, "minecraft:smooth_stone")
     m.walls(x0, P, z0, x1, P, z1, TRIM)
     # monumental stairs at the front between the side walls of the podium
-    for i in range(P):
+    for i in range(P):                                                 # lowest step in front, the top one level with the floor
         z = z1 - i
-        m.fill(x0 + 2, P - i, z, x1 - 2, P - i, z, stairs("stone_brick", "north"))
-        m.fill(x0 + 2, 1, z, x1 - 2, P - i - 1, z, PLINTH)
+        m.fill(x0 + 2, 1, z, x1 - 2, P, z, None)
+        m.fill(x0 + 2, i + 1, z, x1 - 2, i + 1, z, stairs("quartz", "north"))
+        if i:
+            m.fill(x0 + 2, 1, z, x1 - 2, i, z, PLINTH)
     for (x, z) in ((x0 + 1, z1), (x1 - 1, z1)):
         m.fill(x, 1, z - 2, x, P, z, PLINTH)
         d.brazier(m, x, P + 1, z)
@@ -127,13 +142,14 @@ def temple():
     zs = list(range(z0 + 1, z1 - 3, 2))
     red = "minecraft:polished_granite"
     for i, x in enumerate(xs):
-        d.column(m, x, z1 - 4, base, CH, mat=red if i % 2 else None, trim=o.GOLD)
+        if x != (x0 + x1) // 2:                                        # the middle stays open: way and view to the door
+            d.column(m, x, z1 - 4, base, CH, mat=red if i % 2 else None, trim=o.GOLD)
         d.column(m, x, z0 + 1, base, CH, mat=red if i % 2 else None, trim=o.GOLD)
     for z in zs:
         d.column(m, x0 + 1, z, base, CH, flare=True)
         d.column(m, x1 - 1, z, base, CH, flare=True)
     # second front row (pronaos depth)
-    for x in xs[1:-1]:
+    for x in [q for q in xs[1:-1] if q != (x0 + x1) // 2]:
         d.column(m, x, z1 - 7, base, CH, mat=red, trim=o.GOLD)
     # cella
     cx0, cz0, cx1, cz1 = x0 + 4, z0 + 4, x1 - 4, z1 - 10
@@ -143,8 +159,7 @@ def temple():
     d.pilasters(m, cx0, cz0, cx1, cz1, base + 1, base + CH - 2, every=3, trim=o.GOLD)
     cx = (x0 + x1) // 2
     m.clear(cx - 1, base, cz1, cx + 1, base + 4, cz1)
-    door(m, cx - 1, base, cz1, double=True, wood="dark_oak")
-    m.set(cx + 1, base, cz1, TRIM); m.set(cx + 1, base + 1, cz1, TRIM)
+    m.set(cx - 1, base + 3, cz1, stairs("quartz", "west", "top")); m.set(cx + 1, base + 3, cz1, stairs("quartz", "east", "top"))
     m.fill(cx - 1, base + 4, cz1, cx + 1, base + 4, cz1, d.FRIEZE)
     m.fill(x0 + 2, P + 1 - 1, z1 - 3, x1 - 2, P, z1 - 3, TRIM)
     mosaic(m, cx0 + 1, cz0 + 1, cx1 - 1, cz1 - 1, y=P, c="rebuildrome:gilded_stone")
@@ -193,8 +208,9 @@ def _shop(m, cells, front, facing, idx, H):
     for (x, z) in front:
         for y in (1, 2, 3):
             m.set(x, y, z, "minecraft:air")
-        m.set(x, 1, z, slab("spruce", "top"))
-        m.set(x, 2, z, goods[0] if (x + z) % 2 else "supplementaries:jar")
+        if (x, z) != front[0]:                                         # the other half is the way in
+            m.set(x, 1, z, slab("spruce", "top"))
+            m.set(x, 2, z, goods[0] if (x + z) % 2 else "supplementaries:jar")
         m.set(x, 4, z, stairs("smooth_quartz", d.OPP[facing], "top"))
         m.set(x + dx, 4, z + dz, f"supplementaries:awning_{AWNINGS[idx % len(AWNINGS)]}[bottom=true,facing={facing},slanted=true]")
     cx = sum(x for x, _ in cells) // len(cells); cz = sum(z for _, z in cells) // len(cells)
@@ -242,6 +258,7 @@ def macellum():
         idx += 1
     for (cx, cz) in ((x0 + 2, z0 + 2), (x1 - 3, z0 + 2)):
         m.fill(cx, 1, cz, cx + 1, 1, cz + 1, "minecraft:barrel[facing=up,open=false]")
+        m.fill(cx + (2 if cx < tc else -1), 1, z0 + 5, cx + (2 if cx < tc else -1), 2, z0 + 5, None)    # store room behind the corner shop
     # entrance passage, mosaic, porch with pediment
     e0, e1 = tc - 2, tc + 2
     m.clear(e0, 1, fz1, e1, 4, z1)
