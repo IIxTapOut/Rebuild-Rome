@@ -14,7 +14,7 @@ Neueste Einträge oben. Format: `## JJJJ-MM-TT – Kurztitel` + Stichpunkte.
   durchgehend begehbar. Dorfstraßen graben keine Schluchten mehr und bekommen Böschungen.
 - Werkzeuge: ferngesteuerter Test-Client (`-Pscene=console`), Schlachten-Messung (`-PtacticsBalance`);
   `tools/autotest.sh` läuft auch in einem frischen Klon. Mindestversion NeoForge 21.1.268.
-- Tests: 48 GameTests, 87 Unit-Tests grün.
+- Tests: 48 GameTests, 89 Unit-Tests grün.
 
 ## 2026-12-21 – Drei neue Völker: Thraker/Daker, Skythen, Illyrer (Finn: „Dann machen wir alle drei.“)
 - Kulturen `thracian`, `scythian`, `illyrian` (JSON): eigene Biom-Tags (`data/rebuildrome/tags/worldgen/biome/`,

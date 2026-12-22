@@ -21,6 +21,7 @@ import java.util.List;
  * cmd &lt;command&gt;    Minecraft command, e.g. cmd tp @s 0 100 0 facing 5 98 5
  * cam &lt;x y z tx ty tz&gt; camera relative to the scene's origin
  * village &lt;culture&gt; &lt;tier&gt; &lt;dx&gt; &lt;dz&gt;, link, walk, gate &lt;settlement&gt; &lt;n&gt;   (see VillageScenes); vcam &lt;out right up  out right up&gt;
+ * gallery &lt;path,path,…&gt; (e.g. thracia/house1; re-reads the files), building &lt;n&gt; then vcam
  * ready [radius]: waits until the chunks around the camera are drawn; busy: waits until nothing is under construction
  * wait &lt;ticks&gt;, shot &lt;name&gt;, order &lt;tactic order&gt;, poses (re-reads run/stances.properties), gui on|off, close, quit
  * </pre>
@@ -60,7 +61,7 @@ final class AutotestConsole {
                     mc.player.connection.sendCommand(String.format(java.util.Locale.ROOT, "tp @s %.2f %.2f %.2f %.1f %.1f", x, y - mc.player.getEyeHeight(), z,
                             Math.toDegrees(Math.atan2(-dx, dz)), -Math.toDegrees(Math.atan2(dy, Math.hypot(dx, dz)))));
                 }
-                case "village", "link", "walk", "gate", "centre", "grow", "roadpoint" -> server.submit(() -> VillageScenes.run(server.overworld(), server.getPlayerList().getPlayers().get(0), s)).join();
+                case "village", "link", "walk", "gate", "centre", "grow", "roadpoint", "gallery", "building" -> server.submit(() -> VillageScenes.run(server.overworld(), server.getPlayerList().getPlayers().get(0), s)).join();
                 case "vcam" -> {
                     String[] c = arg.split("\\s+");
                     var a = VillageScenes.at(Double.parseDouble(c[0]), Double.parseDouble(c[1]), Double.parseDouble(c[2]));

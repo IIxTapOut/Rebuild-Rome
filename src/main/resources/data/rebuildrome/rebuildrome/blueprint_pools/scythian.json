@@ -6,23 +6,16 @@
       "role": "townhall",
       "weight": 1,
       "min_tier": 1,
-      "leveled": false
+      "leveled": true
     }
   ],
   "buildings": [
     {
       "path": "yurt",
       "role": "residential",
-      "weight": 6,
+      "weight": 9,
       "min_tier": 1,
-      "leveled": false
-    },
-    {
-      "path": "yurt_large",
-      "role": "residential",
-      "weight": 3,
-      "min_tier": 1,
-      "leveled": false
+      "leveled": true
     },
     {
       "path": "wagon",
@@ -57,6 +50,13 @@
       "role": "culture",
       "weight": 1,
       "min_tier": 3,
+      "leveled": false
+    },
+    {
+      "path": "great_kurgan",
+      "role": "culture",
+      "weight": 1,
+      "min_tier": 4,
       "leveled": false
     }
   ],

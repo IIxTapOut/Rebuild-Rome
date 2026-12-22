@@ -6,23 +6,16 @@
       "role": "townhall",
       "weight": 1,
       "min_tier": 1,
-      "leveled": false
+      "leveled": true
     }
   ],
   "buildings": [
     {
       "path": "house",
       "role": "residential",
-      "weight": 5,
+      "weight": 8,
       "min_tier": 1,
-      "leveled": false
-    },
-    {
-      "path": "house_long",
-      "role": "residential",
-      "weight": 3,
-      "min_tier": 1,
-      "leveled": false
+      "leveled": true
     },
     {
       "path": "granary",
@@ -50,6 +43,13 @@
       "role": "culture",
       "weight": 1,
       "min_tier": 3,
+      "leveled": false
+    },
+    {
+      "path": "great_sanctuary",
+      "role": "culture",
+      "weight": 1,
+      "min_tier": 4,
       "leveled": false
     }
   ],
