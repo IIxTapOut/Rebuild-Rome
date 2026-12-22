@@ -61,6 +61,14 @@ Mod-Verfügbarkeit für Minecraft 1.21.1 / NeoForge am 20.12.2026 über die Modr
 - ✅ **Karte**: Siedlungen automatisch als Wegpunkte auf JourneyMap (mit Status-Farbe). Xaero bei Bedarf später.
 - ✅ **Chronik als Buch** (Item), das sich selbst fortschreibt.
 
+**Berühmte Gegner** (Idee, Finn 22.12. 19:50: „erstmal raus lassen, aber als Idee aufnehmen“ – nicht bauen, bis er es sagt)
+- Je Volk ein Anführer: Vercingetorix (Gallier), Arminius (Germanen), Decebalus (Daker), Pyrrhos (Griechen), Teuta (Illyrer), Ateas (Skythen).
+- Taucht erst auf, wenn die Stadt groß genug ist und mit seinem Volk Krieg herrscht (Meldung + Chronik); zieht mit eigener Armee und
+  Leibgarde über die Straßen, abfangbar oder zu Hause zu erwarten.
+- Eigener Trick: Hinterhalt im Wald (Arminius), Kampfrausch (Vercingetorix), Umkreisen mit Reiterbogenschützen (Ateas).
+- Name und Lebensleiste; beim ersten Mal flieht er verletzt und kommt stärker zurück, erst der zweite Sieg zählt endgültig.
+- Belohnung: einzigartige Waffe, Titel, viel Ruhm, läuft beim Triumphzug gefesselt mit.
+
 **Später (Mythologie, M9)**: Opfer im Tempel → Segen (Ernte, Sieg, Wetter); Orakel in Delphi.
 
 ## Mods, die passen würden (alle für 1.21.1 NeoForge verfügbar)
