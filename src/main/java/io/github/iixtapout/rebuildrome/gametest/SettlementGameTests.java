@@ -84,6 +84,43 @@ public final class SettlementGameTests {
         });
     }
 
+    /** {open, main streets, narrowest passage}: walks each main street from the plaza to the plan's edge, 3 cells to each side. */
+    static int[] waysOut(net.minecraft.server.level.ServerLevel level, SettlementPlan plan, BlockPos origin) {
+        int open = 0, streets = 0, narrow = 99;
+        int half = plan.plaza().sizeX() / 2 + 1, edge = plan.width() / 2 - 2;
+        for (int[] d : new int[][]{{0, -1}, {1, 0}, {0, 1}, {-1, 0}}) {
+            if (!plan.isRoad(plan.centerX() + d[0] * 40, plan.centerZ() + d[1] * 40)) continue;       // no street this way (water)
+            streets++;
+            double[] feet = new double[7];                                                             // reachable height per lane, NaN = not reachable
+            java.util.Arrays.fill(feet, Double.NaN);
+            boolean ok = true;
+            for (int i = half; i <= edge && ok; i++) {
+                double[] now = new double[7];
+                int lanes = 0;
+                for (int k = -3; k <= 3; k++) {
+                    int x = origin.getX() + plan.centerX() + d[0] * i + d[1] * k, z = origin.getZ() + plan.centerZ() + d[1] * i + d[0] * k;
+                    now[k + 3] = Double.NaN;
+                    for (int n = -1; n <= 1; n++) {
+                        double ref = i == half ? io.github.iixtapout.rebuildrome.military.Duty.surface(level, x, z).getY()
+                                : k + n < -3 || k + n > 3 ? Double.NaN : feet[k + n + 3];
+                        if (Double.isNaN(ref)) continue;
+                        double g = io.github.iixtapout.rebuildrome.military.tactics.FormationService.ground(level, x + 0.5, z + 0.5, ref);
+                        if (!Double.isNaN(g) && Math.abs(g - ref) <= 1.01) { now[k + 3] = g; break; }
+                    }
+                    if (!Double.isNaN(now[k + 3])) lanes++;
+                }
+                feet = now;
+                narrow = Math.min(narrow, lanes);
+                if (lanes == 0) {
+                    ok = false;
+                    RebuildRome.LOGGER.warn("[GameTest] street towards {},{} is blocked {} blocks from the centre", d[0], d[1], i);
+                }
+            }
+            if (ok) open++;
+        }
+        return new int[]{open, streets, narrow};
+    }
+
     private static void checkVillage(net.minecraft.gametest.framework.GameTestHelper helper, SettlementBuilder.Built built, long buildings) {
         {
             var level = helper.getLevel();
@@ -119,8 +156,15 @@ public final class SettlementGameTests {
             int steep = 0;
             for (int z = 0; z < plan.depth(); z++)
                 for (int x = 0; x < plan.width() - 1; x++)
-                    if (plan.isRoad(x, z) && plan.isRoad(x + 1, z) && Math.abs(after.get(x, z) - after.get(x + 1, z)) > 1) steep++;
+                    if (Math.abs(Math.max(Math.abs(x - plan.centerX()), Math.abs(z - plan.centerZ()))
+                            - io.github.iixtapout.rebuildrome.settlement.plan.MainStreets.GATE_RADIUS) > 4       // gatehouses span the street
+                            && plan.isRoad(x, z) && plan.isRoad(x + 1, z) && Math.abs(after.get(x, z) - after.get(x + 1, z)) > 1) steep++;
             helper.assertTrue(steep <= 3, steep + " street steps higher than one block");
+            // 2b) every main street leads out of the settlement: through the gate in the ring wall to the edge of the plan
+            int[] out = waysOut(level, plan, base);
+            RebuildRome.LOGGER.info("[GameTest] ways out of the settlement: {} of {} main streets, narrowest {} blocks", out[0], out[1], out[2]);
+            helper.assertTrue(out[1] >= 3 && out[0] == out[1], "only " + out[0] + "/" + out[1] + " main streets lead out");
+            helper.assertTrue(out[2] >= 3, "gate only " + out[2] + " blocks wide");
             // 3) no hut blocks anywhere
             int huts = 0, placeholders = 0;
             for (BlockPos q : BlockPos.betweenClosed(helper.absolutePos(new BlockPos(0, 1, 0)), helper.absolutePos(new BlockPos(SIZE - 1, 47, SIZE - 1)))) {

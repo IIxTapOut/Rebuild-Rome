@@ -63,6 +63,8 @@ public final class GridPlanner {
             }
         }
 
+        MainStreets.extend(road, blocked, grid, w, d, cx, cz, p.radius(), p.mainRoadWidth() / 2, unusable);   // out to the overland roads
+
         List<SettlementPlan.Plot> plots = new ArrayList<>();
 
         // Landmarks: as close to the plaza as possible.

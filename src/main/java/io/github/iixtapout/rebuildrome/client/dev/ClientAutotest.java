@@ -856,6 +856,19 @@ public final class ClientAutotest {
         return missing;
     }
 
+    private static int readyTicks, waited;
+
+    /** For the console: true once the chunks around the camera are drawn (or after a minute). */
+    static boolean pictureReady(Minecraft mc, int radius) {
+        waited++;
+        int missing = missingSections(mc, Math.min(radius, mc.options.getEffectiveRenderDistance() - 1));
+        readyTicks = missing == 0 && mc.levelRenderer.hasRenderedAllSections() ? readyTicks + 1 : 0;
+        if (readyTicks < 15 && waited < 1500) return false;
+        readyTicks = 0;
+        waited = 0;
+        return true;
+    }
+
     private static void command(Minecraft mc, String cmd) {
         mc.player.connection.sendCommand(cmd);
     }

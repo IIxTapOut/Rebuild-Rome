@@ -20,6 +20,8 @@ import java.util.List;
  * scene &lt;name&gt;     prepares a TacticsScenes scene
  * cmd &lt;command&gt;    Minecraft command, e.g. cmd tp @s 0 100 0 facing 5 98 5
  * cam &lt;x y z tx ty tz&gt; camera relative to the scene's origin
+ * village &lt;culture&gt; &lt;tier&gt; &lt;dx&gt; &lt;dz&gt;, link, walk, gate &lt;settlement&gt; &lt;n&gt;   (see VillageScenes); vcam &lt;out right up  out right up&gt;
+ * ready [radius]: waits until the chunks around the camera are drawn; busy: waits until nothing is under construction
  * wait &lt;ticks&gt;, shot &lt;name&gt;, order &lt;tactic order&gt;, poses (re-reads run/stances.properties), gui on|off, close, quit
  * </pre>
  */
@@ -43,7 +45,7 @@ final class AutotestConsole {
         while (line < lines.size() && wait <= 0) {
             String s = lines.get(line++).trim();
             if (s.isEmpty() || s.startsWith("#")) continue;
-            RebuildRome.LOGGER.info("[Console] {}", s);
+            if (!s.startsWith("ready") && !s.startsWith("busy")) RebuildRome.LOGGER.info("[Console] {}", s);
             String[] p = s.split(" ", 2);
             String arg = p.length > 1 ? p[1].trim() : "";
             switch (p[0]) {
@@ -58,7 +60,18 @@ final class AutotestConsole {
                     mc.player.connection.sendCommand(String.format(java.util.Locale.ROOT, "tp @s %.2f %.2f %.2f %.1f %.1f", x, y - mc.player.getEyeHeight(), z,
                             Math.toDegrees(Math.atan2(-dx, dz)), -Math.toDegrees(Math.atan2(dy, Math.hypot(dx, dz)))));
                 }
+                case "village", "link", "walk", "gate", "centre", "grow", "roadpoint" -> server.submit(() -> VillageScenes.run(server.overworld(), server.getPlayerList().getPlayers().get(0), s)).join();
+                case "vcam" -> {
+                    String[] c = arg.split("\\s+");
+                    var a = VillageScenes.at(Double.parseDouble(c[0]), Double.parseDouble(c[1]), Double.parseDouble(c[2]));
+                    var b = VillageScenes.at(Double.parseDouble(c[3]), Double.parseDouble(c[4]), Double.parseDouble(c[5]));
+                    double dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z;
+                    mc.player.connection.sendCommand(String.format(java.util.Locale.ROOT, "tp @s %.2f %.2f %.2f %.1f %.1f", a.x, a.y - mc.player.getEyeHeight(), a.z,
+                            Math.toDegrees(Math.atan2(-dx, dz)), -Math.toDegrees(Math.atan2(dy, Math.hypot(dx, dz)))));
+                }
+                case "busy" -> { if (io.github.iixtapout.rebuildrome.settlement.build.PlacementQueue.pending() > 0) { line--; wait = 20; } }
                 case "wait" -> wait = Integer.parseInt(arg);
+                case "ready" -> { if (!ClientAutotest.pictureReady(mc, arg.isEmpty() ? 6 : Integer.parseInt(arg))) { line--; wait = 1; } }
                 case "shot" -> Screenshot.grab(mc.gameDirectory, arg + ".png", mc.getMainRenderTarget(), m -> RebuildRome.LOGGER.info("[Console] {}", m.getString()));
                 case "order" -> PacketDistributor.sendToServer(new TacticsNetwork.Order(arg));
                 case "poses" -> StancePoses.loadOverrides(mc.gameDirectory.toPath().resolve("stances.properties"));

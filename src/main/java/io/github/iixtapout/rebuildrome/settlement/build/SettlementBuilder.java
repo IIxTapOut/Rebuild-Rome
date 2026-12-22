@@ -124,10 +124,12 @@ public final class SettlementBuilder {
             }));
         }
         jobs.add(PlacementQueue.lazy("streets", () -> roadJob(level, base, plan, pool, minY, origin.getY())));
+        jobs.add(banks(base, plan, minY, origin.getY()));
         if (layout == io.github.iixtapout.rebuildrome.culture.CultureDefinition.Layout.HILL_FORT) {
-            jobs.add(palisade(base, plan, io.github.iixtapout.rebuildrome.settlement.plan.OrganicPlanner.Params.GALLIC.radius() + 2, water,
+            jobs.add(palisade(base, plan, io.github.iixtapout.rebuildrome.settlement.plan.MainStreets.GATE_RADIUS, water,
                     cultureDef.flatMap(io.github.iixtapout.rebuildrome.culture.CultureDefinition::fortification).orElse(null)));
         }
+        jobs.add(gates(base, plan, layout, cultureId, cultureDef.flatMap(io.github.iixtapout.rebuildrome.culture.CultureDefinition::fortification).orElse(null), pool));
         jobs.add(floatingLeavesCleanup(base, size, minY, origin.getY()));
         Built[] self = new Built[1];
         if (onComplete != null) jobs.add(PlacementQueue.once("settlement complete", lvl -> onComplete.accept(lvl, self[0])));
@@ -190,6 +192,8 @@ public final class SettlementBuilder {
         }
         if (todo.isEmpty() && upgrades.isEmpty()) return Optional.empty();
 
+        if (state.roads() != null) protectRing(protectedRects, new SettlementPlan(state.gridWidth(), state.gridDepth(), half, half, plaza, state.roadMask(), all));
+
         List<PlacementQueue.Job> jobs = new ArrayList<>();
         List<Placed> placed = Collections.synchronizedList(new ArrayList<>());
         List<Integer> indices = new ArrayList<>();
@@ -240,7 +244,12 @@ public final class SettlementBuilder {
             upgraded++;
         }
         if (roadMask != null) {
-            SettlementPlan plan = new SettlementPlan(state.gridWidth(), state.gridDepth(), half, half, plaza, roadMask, all);
+            // only up to the gates: beyond them the street is finished, and the gatehouse would count as ground
+            boolean[] inner = roadMask.clone();
+            int lim = io.github.iixtapout.rebuildrome.settlement.plan.MainStreets.GATE_RADIUS - 4;
+            for (int z = 0; z < state.gridDepth(); z++) for (int x = 0; x < state.gridWidth(); x++)
+                if (Math.max(Math.abs(x - half), Math.abs(z - half)) > lim) inner[z * state.gridWidth() + x] = false;
+            SettlementPlan plan = new SettlementPlan(state.gridWidth(), state.gridDepth(), half, half, plaza, inner, all);
             jobs.add(PlacementQueue.lazy("streets (growth)", () -> roadJob(level, base, plan, pool, minY, top)));
         }
         jobs.add(PlacementQueue.once("record floors", lvl2 -> recordFloors(state, placed)));
@@ -461,6 +470,7 @@ public final class SettlementBuilder {
             BlockState accent = fort == null ? null : fort.accent().flatMap(BuiltInRegistries.BLOCK::getOptional).map(Block::defaultBlockState).orElse(null);
             BlockState crest = fort == null ? null : fort.crest().flatMap(BuiltInRegistries.BLOCK::getOptional).map(Block::defaultBlockState).orElse(null);
             java.util.Set<Long> done = new java.util.HashSet<>();
+            var gates = io.github.iixtapout.rebuildrome.settlement.plan.MainStreets.gates(plan);
             int steps = (int) (2 * Math.PI * radius * 2);
             for (int i = 0; i < steps; i++) {
                 double a = i * 2 * Math.PI / steps;
@@ -468,12 +478,8 @@ public final class SettlementBuilder {
                 int z = plan.centerZ() + (int) Math.round(Math.sin(a) * radius);
                 if (x < 0 || z < 0 || x >= plan.width() || z >= plan.depth() || !done.add(((long) x << 32) | (z & 0xffffffffL))) continue;
                 if (water != null && water[z * plan.width() + x]) continue;
-                // gate: keep the main paths (and one block beside them) open
-                boolean gate = false;
-                for (int dz = -1; dz <= 1 && !gate; dz++)
-                    for (int dx = -1; dx <= 1 && !gate; dx++)
-                        if (plan.isRoad(x + dx, z + dz)) gate = true;
-                if (gate) continue;
+                // the gatehouses fill the gaps where the main streets cross (see gates)
+                if (atGate(gates, x, z)) continue;
                 BlockPos ground = io.github.iixtapout.rebuildrome.military.Duty.surface(lvl, base.getX() + x, base.getZ() + z);
                 if (fort == null) {
                     int h = 3 + ((x + z) % 2 == 0 ? 1 : 0);
@@ -494,6 +500,37 @@ public final class SettlementBuilder {
         });
     }
 
+    private static boolean atGate(List<io.github.iixtapout.rebuildrome.settlement.plan.MainStreets.Exit> gates, int x, int z) {
+        for (var g : gates) {
+            int across = Math.abs((x - g.x()) * g.dz() + (z - g.z()) * g.dx()), along = Math.abs((x - g.x()) * g.dx() + (z - g.z()) * g.dz());
+            if (across < GateBuilder.HALF && along <= 4) return true;
+        }
+        return false;
+    }
+
+    /** A gate on every main street: gatehouse in a ring wall, otherwise a free-standing entrance. */
+    private static PlacementQueue.Job gates(BlockPos base, SettlementPlan plan, io.github.iixtapout.rebuildrome.culture.CultureDefinition.Layout layout,
+                                            String culture, io.github.iixtapout.rebuildrome.culture.CultureDefinition.Fortification fort, BlueprintPool pool) {
+        List<PlacementQueue.Job> jobs = new ArrayList<>();
+        BlockState paving = resolve(pool.roadBlocks(), Blocks.GRAVEL).get(0);
+        for (var g : io.github.iixtapout.rebuildrome.settlement.plan.MainStreets.gates(plan))
+            jobs.add(PlacementQueue.once("gate", lvl -> GateBuilder.build(lvl, base, g, GateBuilder.style(layout, fort), culture, fort, paving)));
+        return PlacementQueue.sequence(jobs);
+    }
+
+    /** Ring wall and gates as protected areas (3×3 per ring cell, whole gatehouses), so growth never digs into them. */
+    private static void protectRing(List<Rect> protectedRects, SettlementPlan plan) {
+        int r = io.github.iixtapout.rebuildrome.settlement.plan.MainStreets.GATE_RADIUS;
+        for (int i = 0; i < 180; i++) {
+            int x = plan.centerX() + (int) Math.round(Math.cos(i * Math.PI / 90) * r), z = plan.centerZ() + (int) Math.round(Math.sin(i * Math.PI / 90) * r);
+            protectedRects.add(new Rect(x - 1, z - 1, x + 1, z + 1));
+        }
+        for (var g : io.github.iixtapout.rebuildrome.settlement.plan.MainStreets.gates(plan)) {
+            int hx = g.dx() != 0 ? 3 : GateBuilder.HALF, hz = g.dz() != 0 ? 3 : GateBuilder.HALF;
+            protectedRects.add(new Rect(g.x() - hx, g.z() - hz, g.x() + hx, g.z() + hz));
+        }
+    }
+
     /** Streets follow the (already shaped) terrain, smoothed so every step is walkable. */
     private static PlacementQueue.Job roadJob(ServerLevel level, BlockPos base, SettlementPlan plan, BlueprintPool pool,
                                               int minY, int top) {
@@ -509,15 +546,14 @@ public final class SettlementBuilder {
                         if (plan.isRoad(x + dx, z + dz)) { sum += g.get(x + dx, z + dz); n++; }
                 h[z * w + x] = Math.round((float) sum / n);
             }
-        for (int pass = 0; pass < 12; pass++)
-            for (int z = 0; z < d; z++)
-                for (int x = 0; x < w; x++) {
-                    if (!plan.isRoad(x, z)) continue;
-                    int i = z * w + x;
-                    int[][] nb = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
-                    for (int[] o : nb)
-                        if (plan.isRoad(x + o[0], z + o[1])) h[i] = Math.min(h[i], h[(z + o[1]) * w + x + o[0]] + 1);
-                }
+        // steps of at most one block: between the lowest (cut only) and the highest (fill only) such profile, so a slope
+        // is neither cut into a gorge nor buried under a dam; dams at most MAX_DAM high
+        int[] cut = envelope(plan, h, w, d, 1), dam = envelope(plan, h, w, d, -1);
+        int worst = 0;
+        for (int i = 0; i < h.length; i++) if (plan.roads()[i]) worst = Math.max(worst, dam[i] - h[i]);
+        double mix = worst <= 0 ? 0.5 : Math.min(0.5, MAX_DAM / (double) worst);
+        for (int i = 0; i < h.length; i++) if (plan.roads()[i]) h[i] = (int) Math.floor(cut[i] + (dam[i] - cut[i]) * mix);
+        envelopeInPlace(plan, h, w, d, 1);
         List<BlockState> surface = resolve(pool.roadBlocks(), Blocks.GRAVEL);
         List<int[]> cells = new ArrayList<>();
         for (int z = 0; z < d; z++) for (int x = 0; x < w; x++) if (plan.isRoad(x, z)) cells.add(new int[]{x, z});
@@ -544,6 +580,70 @@ public final class SettlementBuilder {
             }
             @Override public String describe() { return "streets"; }
         };
+    }
+
+    private static final int MAX_DAM = 4;
+
+    /** Nearest profile with steps ≤ 1 below ({@code sign} 1) or above (−1) the given heights. */
+    private static int[] envelope(SettlementPlan plan, int[] h, int w, int d, int sign) {
+        int[] e = h.clone();
+        envelopeInPlace(plan, e, w, d, sign);
+        return e;
+    }
+
+    private static void envelopeInPlace(SettlementPlan plan, int[] e, int w, int d, int sign) {
+        int[][] nb = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+        boolean changed = true;
+        for (int pass = 0; pass < 200 && changed; pass++) {
+            changed = false;
+            for (int n = 0; n < w * d; n++) {
+                int i = pass % 2 == 0 ? n : w * d - 1 - n, x = i % w, z = i / w;
+                if (!plan.isRoad(x, z)) continue;
+                for (int[] o : nb) {
+                    if (!plan.isRoad(x + o[0], z + o[1])) continue;
+                    int lim = e[(z + o[1]) * w + x + o[0]] + sign;
+                    if (sign > 0 ? e[i] > lim : e[i] < lim) { e[i] = lim; changed = true; }
+                }
+            }
+        }
+    }
+
+    /**
+     * Banks beside the outer main streets (no plots there): slopes of one block per block instead of vertical faces where
+     * the street runs in a cutting or on a dam. Only natural ground is moved.
+     */
+    private static PlacementQueue.Job banks(BlockPos base, SettlementPlan plan, int minY, int top) {
+        return PlacementQueue.once("street banks", lvl -> {
+            HeightGrid g = TerrainSampler.sample(lvl, new BlockPos(base.getX(), top, base.getZ()), plan.width(), plan.depth(), minY);
+            BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+            for (int[] dir : new int[][]{{0, -1}, {1, 0}, {0, 1}, {-1, 0}})
+                for (int i = 34; ; i++) {
+                    int x = plan.centerX() + dir[0] * i, z = plan.centerZ() + dir[1] * i;
+                    if (!plan.isRoad(x, z)) break;
+                    int street = g.get(x, z);
+                    for (int side = -1; side <= 1; side += 2)
+                        for (int k = 2; k <= 9; k++) {
+                            int bx = x + dir[1] * k * side, bz = z + dir[0] * k * side;
+                            if (!g.contains(bx, bz) || plan.isRoad(bx, bz) || plan.plaza().expand(1).contains(bx, bz)
+                                    || plan.plots().stream().anyMatch(q -> q.footprint().expand(1).contains(bx, bz))) break;
+                            int ground = g.get(bx, bz), hi = street + k - 1, lo = street - k + 1;
+                            if (ground <= hi && ground >= lo) break;       // natural slope reached
+                            int wx = base.getX() + bx, wz = base.getZ() + bz;
+                            BlockState turf = lvl.getBlockState(p.set(wx, ground, wz));
+                            if (!io.github.iixtapout.rebuildrome.road.RoadBuilder.natural(turf)) break;
+                            if (!lvl.getFluidState(p.set(wx, ground + 1, wz)).isEmpty()) break;
+                            for (int y = ground; y > hi; y--) lvl.setBlock(p.set(wx, y, wz), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+                            for (int y = ground; y < lo; y++) lvl.setBlock(p.set(wx, y, wz), Blocks.DIRT.defaultBlockState(), Block.UPDATE_CLIENTS);
+                            int now = Math.max(lo, Math.min(hi, ground));
+                            for (int y = ground + 1; y <= ground + 2; y++) {   // plants that lost their ground
+                                BlockState s = lvl.getBlockState(p.set(wx, y, wz));
+                                if (y > now && !s.isAir() && !s.blocksMotion() && s.getFluidState().isEmpty()) lvl.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+                            }
+                            BlockState cover = turf.is(Blocks.GRASS_BLOCK) || turf.is(BlockTags.SAND) || turf.is(BlockTags.DIRT) || turf.is(BlockTags.TERRACOTTA) ? turf : null;
+                            if (cover != null) lvl.setBlock(p.set(wx, now, wz), cover, Block.UPDATE_CLIENTS);
+                        }
+                }
+        });
     }
 
     /** Columns whose ground lies under water (sea, lakes, rivers) – never built on. */

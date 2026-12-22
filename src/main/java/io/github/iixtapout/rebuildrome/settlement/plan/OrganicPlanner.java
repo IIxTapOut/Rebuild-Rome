@@ -40,6 +40,7 @@ public final class OrganicPlanner {
                 setRoad(road, blocked, w, d, cx + i, cz + k, unusable);
             }
         }
+        MainStreets.extend(road, blocked, grid, w, d, cx, cz, p.radius(), 1, unusable);     // through the gates and out
         List<SettlementPlan.Plot> plots = new ArrayList<>();
         // landmarks as close to the green as possible
         for (PlotSpec spec : landmarks) {

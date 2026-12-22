@@ -31,8 +31,10 @@ public record GuardPlan(List<int[]> gates, List<int[]> gatePosts, List<int[]> pl
         List<int[]> gates = new ArrayList<>();
         List<int[]> gatePosts = new ArrayList<>();
         for (int[] d : dirs) {
-            int x = cx, z = cz, lastX = -1, lastZ = -1;
-            while (x >= 0 && z >= 0 && x < plan.width() && z < plan.depth()) {
+            int x = cx, z = cz, lastX = -1, lastZ = -1, steps = 0;
+            // the street runs on beyond the gate to the overland road: the guards stand at the gate
+            while (steps++ <= io.github.iixtapout.rebuildrome.settlement.plan.MainStreets.GATE_RADIUS
+                    && x >= 0 && z >= 0 && x < plan.width() && z < plan.depth()) {
                 if (plan.isRoad(x, z)) { lastX = x; lastZ = z; }
                 else if (!pz.contains(x, z)) break;
                 x += d[0];
@@ -48,6 +50,15 @@ public record GuardPlan(List<int[]> gates, List<int[]> gatePosts, List<int[]> pl
                 gatePosts.add(new int[]{inX - d[1] * side, inZ - d[0] * side});
             }
         }
+        // streets that end inside the ring (cliff outside) are no entrances, if there are real ones
+        int ring = io.github.iixtapout.rebuildrome.settlement.plan.MainStreets.GATE_RADIUS;
+        if (gates.stream().anyMatch(g -> Math.max(Math.abs(g[0] - cx), Math.abs(g[1] - cz)) >= ring))
+            for (int i = gates.size() - 1; i >= 0; i--)
+                if (Math.max(Math.abs(gates.get(i)[0] - cx), Math.abs(gates.get(i)[1] - cz)) < ring) {
+                    gates.remove(i);
+                    gatePosts.remove(2 * i + 1);
+                    gatePosts.remove(2 * i);
+                }
         List<int[]> posts = List.of(
                 new int[]{pz.minX() + 1, pz.minZ() + 1}, new int[]{pz.maxX() - 1, pz.minZ() + 1},
                 new int[]{pz.maxX() - 1, pz.maxZ() - 1}, new int[]{pz.minX() + 1, pz.maxZ() - 1});

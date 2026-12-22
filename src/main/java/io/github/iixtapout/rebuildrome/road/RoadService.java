@@ -89,12 +89,29 @@ public final class RoadService {
         return nodes(level).stream().filter(n -> n.key.equals(key)).findFirst();
     }
 
-    /** Where the road leaves a node towards {@code (tx,tz)}: a street cell at the edge of a settlement, or a point outside the colony centre. */
-    static int[] endpoint(Node n, int tx, int tz) {
+    /** Blocks a road runs straight on after leaving a gate before it may turn. */
+    private static final int STRAIGHT = 14;
+
+    /**
+     * Where the road leaves a node towards {@code (tx,tz)}, as {x, z, dx, dz}: the end of the main street outside the
+     * best gate of a settlement, the city gate (porta) of a colony, or a point outside the colony centre.
+     * {@code dx, dz} is the direction out of the gate (0,0 = none).
+     */
+    static int[] endpoint(ServerLevel level, Node n, int tx, int tz) {
         SettlementState s = n.settlement;
         if (s != null && s.roads() != null) {
             boolean[] mask = s.roadMask();
             int w = s.gridWidth(), d = s.gridDepth();
+            // main streets that run out through a gate: the one with the shortest way to the goal
+            int[] gate = null;
+            double shortest = Double.MAX_VALUE;
+            for (var e : io.github.iixtapout.rebuildrome.settlement.plan.MainStreets.exits(mask, w, d, s.center().getX() - n.minX,
+                    s.center().getZ() - n.minZ, io.github.iixtapout.rebuildrome.settlement.plan.MainStreets.GATE_RADIUS, Math.max(w, d))) {
+                int x = n.minX + e.x(), z = n.minZ + e.z();
+                double way = Math.hypot(tx - (x + e.dx() * STRAIGHT), tz - (z + e.dz() * STRAIGHT));
+                if (way < shortest) { shortest = way; gate = new int[]{x, z, e.dx(), e.dz()}; }
+            }
+            if (gate != null) return gate;
             int[] best = null;
             double bestD = Double.MAX_VALUE;
             for (int gz = 0; gz < d; gz++) {
@@ -104,16 +121,45 @@ public final class RoadService {
                     if (edge > 3) continue;
                     int x = n.minX + gx, z = n.minZ + gz;
                     double dd = Math.hypot(tx - x, tz - z);
-                    if (dd < bestD) { bestD = dd; best = new int[]{x, z}; }
+                    if (dd < bestD) { bestD = dd; best = new int[]{x, z, 0, 0}; }
                 }
             }
             if (best != null) return best;
             // no street at the edge: nearest point of the plan border
-            return new int[]{Math.max(n.minX, Math.min(n.maxX, tx)), Math.max(n.minZ, Math.min(n.maxZ, tz))};
+            return new int[]{Math.max(n.minX, Math.min(n.maxX, tx)), Math.max(n.minZ, Math.min(n.maxZ, tz)), 0, 0};
         }
-        if (n.key.startsWith("p:")) return new int[]{n.center.getX(), n.center.getZ()};
+        if (n.key.startsWith("p:")) return new int[]{n.center.getX(), n.center.getZ(), 0, 0};
+        int[] porta = porta(level, n, tx, tz);
+        if (porta != null) return porta;
         double dx = tx - n.center.getX(), dz = tz - n.center.getZ(), len = Math.max(1, Math.hypot(dx, dz));
-        return new int[]{(int) Math.round(n.center.getX() + dx / len * COLONY_END), (int) Math.round(n.center.getZ() + dz / len * COLONY_END)};
+        return new int[]{(int) Math.round(n.center.getX() + dx / len * COLONY_END), (int) Math.round(n.center.getZ() + dz / len * COLONY_END), 0, 0};
+    }
+
+    /** The colony's own city gate (Roma blueprint walls/porta) nearest to the goal: the road ends right before it. */
+    private static int[] porta(ServerLevel level, Node n, int tx, int tz) {
+        int[] best = null;
+        double shortest = Double.MAX_VALUE;
+        for (var c : Integrations.colonies().colonies(level)) {
+            if (!n.key.equals(RoadState.colonyNode(c.id()))) continue;
+            for (var site : io.github.iixtapout.rebuildrome.monument.MonumentState.get(level).built(c.id())) {
+                if (!site.path().contains("porta")) continue;
+                int ox = site.pos().getX() - n.center.getX(), oz = site.pos().getZ() - n.center.getZ();
+                int dx = Math.abs(ox) >= Math.abs(oz) ? Integer.signum(ox) : 0, dz = dx == 0 ? Integer.signum(oz) : 0;
+                if (dx == 0 && dz == 0) continue;
+                int x = site.pos().getX() + dx * 7, z = site.pos().getZ() + dz * 7;
+                double way = Math.hypot(tx - (x + dx * STRAIGHT), tz - (z + dz * STRAIGHT));
+                if (way < shortest) { shortest = way; best = new int[]{x, z, dx, dz}; }
+            }
+        }
+        return best;
+    }
+
+    /** The way point straight outside a gate, or the end itself where water or no gate is. */
+    private static int[] outside(RoadRules.Terrain t, int[] e) {
+        if (e[2] == 0 && e[3] == 0) return e;
+        for (int i = 2; i <= STRAIGHT; i += 2)
+            if (t.roughWater(e[0] + e[2] * i, e[1] + e[3] * i) != Integer.MIN_VALUE) return e;
+        return new int[]{e[0] + e[2] * STRAIGHT, e[1] + e[3] * STRAIGHT, e[2], e[3]};
     }
 
     // ------------------------------------------------------------------ planning
@@ -125,8 +171,8 @@ public final class RoadService {
         if (st.between(a.key, b.key).isPresent() || st.failed(a.key, b.key) || !PENDING.add(pair)) return false;
         RoadStyle sa = RoadStyle.forCulture(a.culture), sb = RoadStyle.forCulture(b.culture);
         RoadStyle style = player ? RoadStyle.ROMAN : sa.rank() >= sb.rank() ? sa : sb;
-        int[] ea = endpoint(a, b.center.getX(), b.center.getZ());
-        int[] eb = endpoint(b, a.center.getX(), a.center.getZ());
+        int[] ea = endpoint(level, a, b.center.getX(), b.center.getZ());
+        int[] eb = endpoint(level, b, a.center.getX(), a.center.getZ());
         Terrain terrain = terrain(level, a, b, ea, eb);
         RebuildRome.LOGGER.info("Planning road {} – {} ({} blocks, {})", a.name, b.name, (int) Math.hypot(ea[0] - eb[0], ea[1] - eb[1]), style.id());
         PLANNER.submit(() -> {
@@ -158,8 +204,8 @@ public final class RoadService {
     /** Synchronous planning (GameTests and commands): adds the road and returns it. */
     public static Optional<RoadState.Road> planNow(ServerLevel level, Node a, Node b, boolean player) {
         RoadStyle style = player ? RoadStyle.ROMAN : RoadStyle.forCulture(a.culture);
-        int[] ea = endpoint(a, b.center.getX(), b.center.getZ());
-        int[] eb = endpoint(b, a.center.getX(), a.center.getZ());
+        int[] ea = endpoint(level, a, b.center.getX(), b.center.getZ());
+        int[] eb = endpoint(level, b, a.center.getX(), a.center.getZ());
         Terrain t = terrain(level, a, b, ea, eb);
         t.live = level;
         Result r = plan(t, a.key, b.key, style, player, ea, eb);
@@ -168,12 +214,16 @@ public final class RoadService {
 
     /** The route only: heights and the cross-section are worked out with the real terrain when a stretch is laid. */
     private static Result plan(RoadRules.Terrain t, String a, String b, RoadStyle style, boolean player, int[] ea, int[] eb) {
-        List<int[]> path = RoadRules.findPath(t, ea[0], ea[1], eb[0], eb[1], 60000);
+        int[] oa = outside(t, ea), ob = outside(t, eb);
+        List<int[]> path = RoadRules.findPath(t, oa[0], oa[1], ob[0], ob[1], 60000);
         if (path.isEmpty()) {
             RebuildRome.LOGGER.info("Road {} – {}: no gentle route, allowing steep ramps", a, b);
-            path = RoadRules.findPath(t, ea[0], ea[1], eb[0], eb[1], 60000, 1.6);   // only cliffs around: steep ramps
+            path = RoadRules.findPath(t, oa[0], oa[1], ob[0], ob[1], 60000, 1.6);   // only cliffs around: steep ramps
         }
         if (path.isEmpty()) return new Result(a, b, style.id(), player, null, null, "no route");
+        path = new ArrayList<>(path);
+        if (oa != ea) path.add(0, ea);                                     // straight out of the gate
+        if (ob != eb) path.add(eb);
         List<double[]> line = RoadRules.resample(RoadRules.smooth(path, 3), 1.0);
         int run = 0, longest = 0;
         for (int k = 0; k < line.size(); k += 2) {
