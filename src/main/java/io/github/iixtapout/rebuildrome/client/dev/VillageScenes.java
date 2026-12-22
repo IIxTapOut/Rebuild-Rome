@@ -24,7 +24,7 @@ final class VillageScenes {
     private static BlockPos start;
     /** Local frame of the camera: a point on the ground and the direction "out". */
     private static Vec3 origin = Vec3.ZERO;
-    private static int dx = 0, dz = 1;
+    private static double dx = 0, dz = 1;
 
     static Vec3 at(double out, double right, double up) {
         return origin.add(dx * out - dz * right, up, dz * out + dx * right);
