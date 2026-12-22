@@ -5,10 +5,10 @@
   "page": "deeds",
   "skills": [
     {"id": "malleus_latronum", "row": 0, "column": 0, "icon": "minecraft:campfire", "ranks": 3, "effect": "quest_reward", "amount": 0.05, "unit": "percent", "deed": "camps", "goal": 2},
-    {"id": "expugnator", "row": 0, "column": 2, "icon": "minecraft:white_banner", "ranks": 3, "effect": "army_limit", "amount": 2, "unit": "number", "deed": "conquests", "goal": 1},
-    {"id": "currus_triumphalis", "row": 1, "column": 0, "icon": "minecraft:golden_horse_armor", "ranks": 3, "effect": "glory", "amount": 0.04, "unit": "percent", "deed": "triumphs", "goal": 1},
-    {"id": "aedificator", "row": 1, "column": 2, "icon": "minecraft:chiseled_quartz_block", "ranks": 3, "effect": "build_glory", "amount": 10, "unit": "number", "deed": "monuments", "goal": 3},
-    {"id": "mercator", "row": 2, "column": 0, "icon": "rebuildrome:denarius", "ranks": 3, "effect": "trade_price", "amount": 0.02, "unit": "percent", "deed": "trades", "goal": 40},
-    {"id": "pacator", "row": 2, "column": 2, "icon": "minecraft:poppy", "ranks": 3, "effect": "reputation_gain", "amount": 0.05, "unit": "percent", "deed": "alliances", "goal": 1}
+    {"id": "expugnator", "row": 0, "column": 2, "icon": "minecraft:white_banner", "ranks": 2, "effect": "army_limit", "amount": 3, "unit": "number", "deed": "conquests", "goal": 1},
+    {"id": "currus_triumphalis", "row": 1, "column": 0, "icon": "minecraft:golden_horse_armor", "ranks": 2, "effect": "glory", "amount": 0.06, "unit": "percent", "deed": "triumphs", "goal": 1},
+    {"id": "aedificator", "row": 1, "column": 2, "icon": "minecraft:chiseled_quartz_block", "ranks": 3, "effect": "build_glory", "amount": 10, "unit": "number", "deed": "monuments", "goal": 2},
+    {"id": "mercator", "row": 2, "column": 0, "icon": "rebuildrome:denarius", "ranks": 3, "effect": "trade_price", "amount": 0.02, "unit": "percent", "deed": "trades", "goal": 25},
+    {"id": "pacator", "row": 2, "column": 2, "icon": "minecraft:poppy", "ranks": 2, "effect": "reputation_gain", "amount": 0.075, "unit": "percent", "deed": "alliances", "goal": 1}
   ]
 }

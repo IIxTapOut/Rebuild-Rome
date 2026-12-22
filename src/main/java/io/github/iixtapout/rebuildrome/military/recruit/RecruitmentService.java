@@ -118,7 +118,7 @@ public final class RecruitmentService {
             for (var e : role.cost().items().entrySet()) {
                 CompoundTag it = new CompoundTag();
                 it.putString("id", e.getKey().toString());
-                it.putInt("count", e.getValue());
+                it.putInt("count", io.github.iixtapout.rebuildrome.core.Pace.price(e.getValue()));
                 it.putInt("have", BuiltInRegistries.ITEM.getOptional(e.getKey()).map(item -> have(c, player, item)).orElse(0));
                 items.add(it);
             }
@@ -169,7 +169,7 @@ public final class RecruitmentService {
 
     /** Denarii after the recruiting discount of the colony's prestige buildings (castellum, amphitheatre …). */
     private static int discounted(Context c, int denarii) {
-        return io.github.iixtapout.rebuildrome.monument.MonumentRules.reduce(denarii, io.github.iixtapout.rebuildrome.monument.MonumentService
+        return io.github.iixtapout.rebuildrome.monument.MonumentRules.reduce(io.github.iixtapout.rebuildrome.core.Pace.price(denarii), io.github.iixtapout.rebuildrome.monument.MonumentService
                 .bonus(c.level(), c.colony().id(), io.github.iixtapout.rebuildrome.monument.Bonus.RECRUIT_DISCOUNT)
                 + io.github.iixtapout.rebuildrome.skill.SkillService.recruitDiscount(c.player()));
     }
@@ -177,7 +177,7 @@ public final class RecruitmentService {
     private static Map<Item, Integer> needs(Context c, CultureDefinition.Cost cost) {
         Map<Item, Integer> m = new LinkedHashMap<>();
         if (cost.denarii() > 0) m.put(RRRegistries.DENARIUS.get(), discounted(c, cost.denarii()));
-        cost.items().forEach((id, n) -> BuiltInRegistries.ITEM.getOptional(id).ifPresent(item -> m.merge(item, n, Integer::sum)));
+        cost.items().forEach((id, n) -> BuiltInRegistries.ITEM.getOptional(id).ifPresent(item -> m.merge(item, io.github.iixtapout.rebuildrome.core.Pace.price(n), Integer::sum)));
         return m;
     }
 

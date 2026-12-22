@@ -60,6 +60,28 @@ public final class RRConfig {
     public static final ModConfigSpec.DoubleValue SKILLS_GLORY = BUILDER
             .comment("Factor on all glory gained.")
             .defineInRange("skills.gloryFactor", 1.0, 0.0, 100.0);
+    public static final ModConfigSpec.DoubleValue MONSTER_GLORY = BUILDER
+            .comment("Additional factor on the glory for monsters (soldiers and bandits not included).")
+            .defineInRange("skills.monsterGloryFactor", 1.0, 0.0, 100.0);
+    public static final ModConfigSpec.DoubleValue DEED_SPEED = BUILDER
+            .comment("How fast skills grow that are earned by deeds (weapon mastery, battles, empire).")
+            .defineInRange("skills.deedFactor", 1.0, 0.0, 100.0);
+
+    // --- Bodyguards and horse (docs/systeme/gefolge.md) ---
+    public static final ModConfigSpec.DoubleValue RETINUE_XP = BUILDER
+            .comment("How fast bodyguards and the own horse rise in rank.")
+            .defineInRange("retinue.experienceFactor", 1.0, 0.0, 100.0);
+    public static final ModConfigSpec.DoubleValue RETINUE_RECOVERY = BUILDER
+            .comment("Factor on the time a wounded bodyguard or horse needs to recover.")
+            .defineInRange("retinue.recoveryFactor", 1.0, 0.0, 10.0);
+
+    // --- Money ---
+    public static final ModConfigSpec.DoubleValue PRICE_FACTOR = BUILDER
+            .comment("Factor on what soldiers and bodyguards cost (denarii and goods).")
+            .defineInRange("economy.priceFactor", 1.0, 0.05, 20.0);
+    public static final ModConfigSpec.DoubleValue REWARD_FACTOR = BUILDER
+            .comment("Factor on denarii from orders, escorts, bandits and beaten armies (not from trading).")
+            .defineInRange("economy.rewardFactor", 1.0, 0.0, 20.0);
 
     // --- Bandits ---
     public static final ModConfigSpec.BooleanValue BANDITS_ENABLED = BUILDER

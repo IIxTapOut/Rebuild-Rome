@@ -8,7 +8,8 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 public final class ClientSetup {
     private ClientSetup() {}
 
-    public static void register(IEventBus modBus) {
+    public static void register(IEventBus modBus, net.neoforged.fml.ModContainer container) {
+        container.registerExtensionPoint(net.neoforged.neoforge.client.gui.IConfigScreenFactory.class, (mod, before) -> new SettingsScreen(before));
         modBus.addListener(ClientSetup::renderers);
         io.github.iixtapout.rebuildrome.client.tactics.TacticsClient.register(modBus);
     }

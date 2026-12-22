@@ -1,11 +1,11 @@
 {
   "id": "urbs",
   "order": 4,
-  "min_citizens": 55,
+  "min_citizens": 40,
   "min_town_hall": 5,
-  "min_buildings": 30,
+  "min_buildings": 24,
   "army_limit": 32,
-  "min_prestige": 30,
+  "min_prestige": 25,
   "office": "consul",
   "office_bonuses": {
     "reputation": 1

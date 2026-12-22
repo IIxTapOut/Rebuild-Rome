@@ -66,5 +66,17 @@ public interface UnitAccess {
     /** Owned soldier follows its owner. */
     default void followOwner(Mob soldier) {}
 
+    /** True while the soldier is told to follow his owner. */
+    default boolean following(Mob soldier) { return false; }
+
+    /** Bodyguards: never hungry, never disheartened. */
+    default void tend(Mob soldier) {}
+
+    /** Knocks his shield aside for a while. */
+    default void disableShield(Mob soldier) { soldier.stopUsingItem(); }
+
+    /** Attacks nobody by himself (a wounded man in camp), or everybody hostile again. */
+    default void setPassive(Mob soldier, boolean passive) {}
+
     UnitAccess NONE = (soldier, pos) -> soldier.getNavigation().moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 1.0);
 }

@@ -3,8 +3,9 @@
 **Stand:** 2026-12-22 (abends) · zuletzt bearbeitet von: Claude (Opus 5.6) · Version 0.6.0+
 
 ## Zuletzt erledigt
-- **22.12. abends – Finns Liste von 19:48–19:54**, Reihenfolge: ✅ Fähigkeiten erweitert (`docs/systeme/faehigkeiten.md`) → Leibwächter +
-  eigenes Pferd → Veteranen → Hilfstruppen → Gladiatorenkämpfe. Balance der Soldaten bleibt, wie sie ist (Römer am stärksten).
+- **22.12. abends – Finns Liste von 19:48–19:54**, Reihenfolge: ✅ Fähigkeiten erweitert (`docs/systeme/faehigkeiten.md`) → ✅ Leibwächter +
+  eigenes Pferd (`gefolge.md`) → Veteranen → Hilfstruppen → Gladiatorenkämpfe. Balance der Soldaten bleibt, wie sie ist (Römer am stärksten).
+  Tempo (20:27–20:31): nichts soll ein Grind sein, siehe `balance.md` Abschnitt Tempo; gilt auch für alles Neue. Einstellungsmenü ist da.
   Berühmte Gegner nur als Idee (`IDEEN.md`), nicht bauen. Nach jedem fertigen Feature bekommt Finn eine kurze Zusammenfassung.
 - **22.12. nachmittags – eigene Bauten der Germanen** (`tools/roma/peoples_germania.py`), Terrassenmauern bei den Griechen, Leuchter in
   allen Völkerbauten repariert, Einheitenübersicht `docs/systeme/einheiten.md`. Bilder an Finn: `Germanen-Bauten.jpg` → Feedback _offen_.

@@ -1,0 +1,155 @@
+package io.github.iixtapout.rebuildrome.client;
+
+import io.github.iixtapout.rebuildrome.RebuildRome;
+import io.github.iixtapout.rebuildrome.core.RRConfig;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.AbstractSliderButton;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
+import net.neoforged.fml.ModList;
+import net.neoforged.neoforge.client.gui.ConfigurationScreen;
+import net.neoforged.neoforge.common.ModConfigSpec;
+
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Settings of the mod in plain words: how fast one rises, what things cost, how the world behaves – with three ready-made
+ * mixtures. Opened from the mod list and by the button in the skill menu; everything else is in NeoForge's own list of values.
+ */
+public final class SettingsScreen extends Screen {
+    private static final double[] STEPS = {0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 3, 4, 5};
+    private static final int BORDER = 0xFF3B2414, GOLD = 0xFFC9A43A, PARCHMENT = 0xFFEFE2C0, DARK = 0xFFE2D1A6, CRIMSON = 0xFF7A1712, INK = 0x3B2414, MUTED = 0x7A6446;
+    private static final int ROW = 21, W = 420, H = 256;
+
+    private record Factor(String key, ModConfigSpec.DoubleValue value) {}
+    private record Switch(String key, ModConfigSpec.BooleanValue value) {}
+
+    private static final List<Factor> FACTORS = List.of(new Factor("glory", RRConfig.SKILLS_GLORY), new Factor("monsters", RRConfig.MONSTER_GLORY),
+            new Factor("deeds", RRConfig.DEED_SPEED), new Factor("retinue", RRConfig.RETINUE_XP), new Factor("prices", RRConfig.PRICE_FACTOR),
+            new Factor("rewards", RRConfig.REWARD_FACTOR), new Factor("recovery", RRConfig.RETINUE_RECOVERY), new Factor("growth", RRConfig.SETTLEMENT_GROWTH_SPEED));
+    private static final List<Switch> SWITCHES = List.of(new Switch("spawn", RRConfig.SPAWN_PROTECTION), new Switch("repairs", RRConfig.VILLAGE_REPAIRS), new Switch("bandits", RRConfig.BANDITS_ENABLED));
+    /** Ready-made mixtures, in the order of {@link #FACTORS}. */
+    private static final Map<String, double[]> MIXTURES = new java.util.LinkedHashMap<>();
+    static {
+        MIXTURES.put("easy", new double[]{2, 1.5, 2, 2, 0.5, 1.5, 0.5, 1});
+        MIXTURES.put("normal", new double[]{1, 1, 1, 1, 1, 1, 1, 1});
+        MIXTURES.put("hard", new double[]{0.5, 0.75, 0.5, 0.5, 1.5, 0.75, 1.5, 1.25});
+    }
+
+    private final Screen before;
+    private int left, top;
+
+    public SettingsScreen(Screen before) {
+        super(Component.translatable("rebuildrome.settings.title"));
+        this.before = before;
+    }
+
+    /** On somebody else's server the values belong to the server. */
+    private static boolean mine() {
+        Minecraft mc = Minecraft.getInstance();
+        return mc.level == null || mc.hasSingleplayerServer();
+    }
+
+    private static int step(double v) {
+        int best = 0;
+        for (int i = 1; i < STEPS.length; i++) if (Math.abs(STEPS[i] - v) < Math.abs(STEPS[best] - v)) best = i;
+        return best;
+    }
+
+    private static Component factor(double v) {
+        String s = (v == Math.rint(v) ? Integer.toString((int) v) : Double.toString(v)).replace('.', Component.translatable("rebuildrome.settings.comma").getString().charAt(0));
+        return Component.literal("× " + s);
+    }
+
+    private final class Slider extends AbstractSliderButton {
+        private final Factor f;
+
+        Slider(Factor f, int x, int y, int w) {
+            super(x, y, w, 18, Component.empty(), step(f.value.get()) / (double) (STEPS.length - 1));
+            this.f = f;
+            updateMessage();
+            setTooltip(Tooltip.create(Component.translatable("rebuildrome.settings." + f.key + ".hint")));
+        }
+
+        @Override protected void updateMessage() { setMessage(factor(f.value.get())); }
+
+        @Override protected void applyValue() {
+            int i = (int) Math.round(value * (STEPS.length - 1));
+            value = i / (double) (STEPS.length - 1);
+            if (f.value.get() != STEPS[i]) f.value.set(STEPS[i]);
+        }
+    }
+
+    @Override
+    protected void init() {
+        left = (width - W) / 2;
+        top = Math.max(4, (height - H) / 2);
+        boolean mine = mine();
+        int bw = (W - 24) / 3, i = 0;
+        for (var m : MIXTURES.entrySet()) {
+            Button b = Button.builder(Component.translatable("rebuildrome.settings.mix." + m.getKey()), x -> {
+                for (int k = 0; k < FACTORS.size(); k++) FACTORS.get(k).value.set(m.getValue()[k]);
+                rebuildWidgets();
+            }).bounds(left + 8 + i++ * (bw + 4), top + 24, bw, 18).build();
+            b.setTooltip(Tooltip.create(Component.translatable("rebuildrome.settings.mix." + m.getKey() + ".hint")));
+            b.active = mine;
+            addRenderableWidget(b);
+        }
+        for (int k = 0; k < FACTORS.size(); k++) {
+            Slider s = new Slider(FACTORS.get(k), left + W - 168, top + 48 + k * ROW, 160);
+            s.active = mine;
+            addRenderableWidget(s);
+        }
+        for (int k = 0; k < SWITCHES.size(); k++) {
+            Switch s = SWITCHES.get(k);
+            Button b = Button.builder(label(s), x -> {
+                s.value.set(!s.value.get());
+                x.setMessage(label(s));
+            }).bounds(left + 8 + k * (bw + 4), top + 50 + FACTORS.size() * ROW, bw, 18).build();
+            b.setTooltip(Tooltip.create(Component.translatable("rebuildrome.settings." + s.key + ".hint")));
+            b.active = mine;
+            addRenderableWidget(b);
+        }
+        Button all = Button.builder(Component.translatable("rebuildrome.settings.all"), x -> ModList.get().getModContainerById(RebuildRome.MOD_ID)
+                .ifPresent(c -> minecraft.setScreen(new ConfigurationScreen(c, this)))).bounds(left + 8, top + H - 13, bw, 18).build();
+        all.active = mine;
+        addRenderableWidget(all);
+        addRenderableWidget(Button.builder(Component.translatable("gui.done"), x -> onClose()).bounds(left + W - 8 - bw, top + H - 13, bw, 18).build());
+    }
+
+    private static Component label(Switch s) {
+        return Component.translatable("rebuildrome.settings." + s.key).append(": ").append(Component.translatable(s.value.get() ? "options.on" : "options.off"));
+    }
+
+    @Override
+    public void onClose() {
+        if (mine()) RRConfig.SPEC.save();
+        minecraft.setScreen(before);
+    }
+
+    @Override
+    public void renderBackground(GuiGraphics g, int mx, int my, float partial) {
+        if (minecraft.level == null) super.renderBackground(g, mx, my, partial);
+        else renderTransparentBackground(g);
+        int bottom = top + H + 10;
+        g.fill(left - 4, top - 4, left + W + 4, bottom + 4, BORDER);
+        g.fill(left - 2, top - 2, left + W + 2, bottom + 2, GOLD);
+        g.fill(left, top, left + W, bottom, PARCHMENT);
+        g.fill(left, top, left + W, top + 19, CRIMSON);
+        g.fill(left, top + 18, left + W, top + 19, GOLD);
+        for (int k = 0; k < FACTORS.size(); k += 2) g.fill(left + 4, top + 47 + k * ROW, left + W - 4, top + 47 + (k + 1) * ROW, DARK);
+    }
+
+    @Override
+    public void render(GuiGraphics g, int mx, int my, float partial) {
+        super.render(g, mx, my, partial);
+        g.drawCenteredString(font, title, left + W / 2, top + 6, 0xFFE8C766);
+        for (int k = 0; k < FACTORS.size(); k++)
+            g.drawString(font, Component.translatable("rebuildrome.settings." + FACTORS.get(k).key), left + 10, top + 53 + k * ROW, INK, false);
+        if (!mine()) g.drawCenteredString(font, Component.translatable("rebuildrome.settings.server").withColor(MUTED), left + W / 2, top + H - 8, MUTED);
+    }
+}

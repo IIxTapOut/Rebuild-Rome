@@ -92,7 +92,7 @@ public final class SkillGameTests {
             m.setNoAi(true);
             return m;
         };
-        SkillService.setGlory(p, 29);
+        SkillService.setGlory(p, 900);
         h.assertTrue(SkillService.learn(p, "turbo") == SkillRules.Answer.POINTS, "a way without points");
         SkillService.setGlory(p, 1e6);
         p.learn("turbo", 1);
@@ -147,8 +147,8 @@ public final class SkillGameTests {
         h.assertTrue(d.deeds().get("streak") == 2, "twice five in a row: " + d.deeds());
         h.assertTrue(Math.abs(SkillService.value(p, "mastery_sword") - 0.015) < 1e-9, "one rank: " + SkillService.value(p, "mastery_sword"));
         h.assertTrue(SkillService.learn(p, "usus_gladii") == SkillRules.Answer.EARNED, "bought practice");
-        io.github.iixtapout.rebuildrome.skill.Deeds.count(p, "riders", 75);
-        h.assertTrue(Math.abs(SkillService.value(p, "vs_mounted") - 0.10) < 1e-9, "75 riders: " + SkillService.value(p, "vs_mounted"));
+        io.github.iixtapout.rebuildrome.skill.Deeds.count(p, "riders", 30);
+        h.assertTrue(Math.abs(SkillService.value(p, "vs_mounted") - 0.10) < 1e-9, "30 riders: " + SkillService.value(p, "vs_mounted"));
         h.succeed();
     }
 
@@ -164,7 +164,9 @@ public final class SkillGameTests {
         LivingEntity sheep = h.spawn(EntityType.SHEEP, 3, 1, 3);
         sheep.hurt(h.getLevel().damageSources().playerAttack(p), 1000);
         var d = SkillService.data(p);
-        h.assertTrue(d.glory() == 30 && d.free() == 1, "glory " + d.glory() + ", free " + d.free());
+        double each = io.github.iixtapout.rebuildrome.skill.SkillRules.glory(true, false, false, false, false, 20, 0, 0);
+        h.assertTrue(d.glory() >= 3 * each && d.glory() < 60 && d.free() >= 1, "glory " + d.glory() + ", free " + d.free());
+        SkillService.setGlory(p, 20);
         h.assertTrue(SkillService.learn(p, "robur") == SkillRules.Answer.LOCKED, "robur without constitutio");
         p.learn("constitutio", 1);
         h.assertTrue(p.getMaxHealth() == 22 && SkillService.data(p).free() == 0, "health " + p.getMaxHealth());
@@ -214,8 +216,32 @@ public final class SkillGameTests {
         // the commander: his men strike harder beside him
         p.learn("exemplum", 5);
         Mob man = Garrison.spawnUnit(level, TacticsGameTests.culture("roman").unitRoles().getFirst(), h.absolutePos(new BlockPos(4, 1, 2)), null);
-        h.assertTrue(SkillService.worth(man, p) == 8, "a velites is worth " + SkillService.worth(man, p));
+        h.assertTrue(SkillService.worth(man, p) >= 8 && SkillService.worth(man, p) <= 14, "a velites is worth " + SkillService.worth(man, p));
         man.discard();
+        h.succeed();
+    }
+
+    /** Glory for every monster and soldier (log lines {@code [Worth]}, table in docs/systeme/balance.md); the stronger, the more. */
+    @GameTest(template = "empty")
+    public static void everybody_is_worth_his_strength(GameTestHelper h) {
+        var level = h.getLevel();
+        Hero p = new Hero(h);
+        var worth = new java.util.TreeMap<String, Double>();
+        for (EntityType<?> t : net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE) {
+            if (t.getCategory() != net.minecraft.world.entity.MobCategory.MONSTER) continue;
+            if (!(t.create(level) instanceof Mob m)) continue;
+            worth.put(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(t).toString(), SkillService.worth(m, p));
+        }
+        for (var c : io.github.iixtapout.rebuildrome.culture.CultureRegistry.INSTANCE.all().entrySet())
+            for (var r : c.getValue().unitRoles()) {
+                Mob m = Garrison.spawnUnit(level, r, h.absolutePos(new BlockPos(4, 1, 4)), null);
+                worth.put("~" + c.getKey().getPath() + "/" + r.id(), SkillService.worth(m, p));
+                m.discard();
+            }
+        worth.forEach((k, v) -> RebuildRome.LOGGER.info("[Worth] {} {}", k, v));
+        double zombie = worth.get("minecraft:zombie"), enderman = worth.get("minecraft:enderman"), warden = worth.get("minecraft:warden");
+        h.assertTrue(zombie >= 4 && zombie < enderman && enderman < warden, zombie + " " + enderman + " " + warden);
+        h.assertTrue(worth.get("~roman/velites") > zombie && worth.get("~roman/praetoriani") > 1.8 * worth.get("~roman/velites"), "soldiers");
         h.succeed();
     }
 }

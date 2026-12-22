@@ -21,6 +21,7 @@ import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
@@ -421,8 +422,12 @@ public final class SkillService {
         if (dead instanceof Mob m && (Integrations.units().owned(m) || m.getSpawnType() == MobSpawnType.SPAWNER)) return 0;
         if (type != null && dead.isAlliedTo(p)) return 0;
         var t = dead.getPersistentData().getCompound(UnitOutfitter.UNIT_KEY);
-        if (type == null && dead.getPersistentData().contains(io.github.iixtapout.rebuildrome.bandits.BanditService.TAG)) type = "infantry";
-        return SkillRules.glory(type, t.getBoolean("elite"), t.getBoolean("officer"), dead.getMaxHealth(), dead instanceof Enemy);
+        boolean soldier = type != null || dead.getPersistentData().contains(io.github.iixtapout.rebuildrome.bandits.BanditService.TAG);
+        AttributeInstance blow = dead.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE);
+        double glory = SkillRules.glory(soldier, "cavalry".equals(type) || "horse_archer".equals(type), t.getBoolean("officer"), t.getBoolean("elite"), dead instanceof Enemy,
+                dead.getMaxHealth(), dead.getArmorValue(), blow == null ? 0 : blow.getValue());
+        if (soldier) return glory;
+        return Math.max(glory, dead instanceof Enemy ? SkillRules.special(EntityType.getKey(dead.getType()).getPath()) : 0) * RRConfig.MONSTER_GLORY.get();
     }
 
     // ------------------------------------------------------------------ for other systems
@@ -447,10 +452,10 @@ public final class SkillService {
         if (event.isMounting() && v > 0) speed.addTransientModifier(new AttributeModifier(key, v, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
     }
 
-    /** A finished building of the player's colony: master builders win glory with it. */
+    /** A finished building of the player's colony brings glory, more to master builders. */
     public static void onBuilt(ServerLevel level, int colony) {
         for (ServerPlayer p : level.players())
-            if (value(p, "build_glory") > 0 && Integrations.colonies().isMember(level, colony, p)) gain(p, value(p, "build_glory"));
+            if (Integrations.colonies().isMember(level, colony, p)) gain(p, SkillRules.deedGlory("buildings") + value(p, "build_glory"));
     }
 
     /** Percent off the recruiting price, and extra places in the legion. */

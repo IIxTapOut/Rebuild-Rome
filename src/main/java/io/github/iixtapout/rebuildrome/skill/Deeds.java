@@ -33,7 +33,8 @@ public final class Deeds {
     /** Adds to a count and tells the player when that earned him a rank. */
     public static void count(ServerPlayer p, String deed, double times) {
         if (times <= 0 || !RRConfig.SKILLS_ENABLED.get()) return;
-        SkillData before = SkillService.data(p), after = before.did(deed, times);
+        SkillService.gain(p, SkillRules.deedGlory(deed) * times);
+        SkillData before = SkillService.data(p), after = before.did(deed, times * RRConfig.DEED_SPEED.get());
         SkillService.set(p, after);
         for (Skill s : SkillRegistry.INSTANCE.skills().values()) {
             if (!s.deed().equals(deed) || after.rank(s) <= before.rank(s)) continue;

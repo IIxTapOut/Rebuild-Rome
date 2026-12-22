@@ -1,14 +1,14 @@
 {
   "id": "colonia",
   "order": 3,
-  "min_citizens": 32,
+  "min_citizens": 25,
   "min_town_hall": 4,
-  "min_buildings": 20,
+  "min_buildings": 16,
   "required_buildings": {
-    "barracks": 3
+    "barracks": 2
   },
   "army_limit": 22,
-  "min_prestige": 10,
+  "min_prestige": 8,
   "office": "praetor",
   "office_bonuses": {
     "army_limit": 2,

@@ -1,0 +1,40 @@
+{
+  "order": 0,
+  "icon": "antiquelegacy:gilded_gallea",
+  "names": ["Marcus Valerius", "Titus Cassius", "Lucius Varro", "Gaius Aquila"],
+  "city_tier": 2,
+  "cost": { "denarii": 200, "items": { "minecraft:gold_ingot": 16, "minecraft:diamond": 4, "minecraft:iron_ingot": 24 } },
+  "health": 80, "health_per_level": 4,
+  "recovery_minutes": 8,
+  "attributes": { "minecraft:generic.knockback_resistance": 0.6, "minecraft:generic.follow_range": 40, "minecraft:generic.movement_speed": 0.3, "minecraft:generic.attack_damage": 3 },
+  "guard": {
+    "entity": "recruits:recruit_shieldman", "type": "heavy_infantry",
+    "dealt": 0.10, "taken": 0.20,
+    "gear": [
+      { "level": 1, "loadout": [
+        "antiquelegacy:gilded_gallea+antiquelegacy:roman_crest_decoration#{hex}",
+        "antiquelegacy:musculata+antiquelegacy:chiton_decoration#E8E2D0+antiquelegacy:antique_cloak_decoration#{hex}+antiquelegacy:subarmalis_decoration#C9A227",
+        "antiquelegacy:bronze_roman_greaves", "antiquelegacy:sandals", "antiquelegacy:iron_spatha",
+        "antiquelegacy:bronze_imperial_scutum@{dye};border/yellow;magistuarmory:eagle/yellow" ] },
+      { "level": 5, "loadout": [
+        "antiquelegacy:roman_parade_helmet+antiquelegacy:roman_crest_decoration#{hex}",
+        "antiquelegacy:officer_squamata+antiquelegacy:chiton_decoration#E8E2D0+antiquelegacy:antique_cloak_decoration#{hex}+antiquelegacy:subarmalis_decoration#C9A227",
+        "antiquelegacy:bronze_roman_greaves", "antiquelegacy:sandals", "antiquelegacy:iron_spatha",
+        "antiquelegacy:bronze_imperial_scutum@{dye};border/yellow;curly_border/yellow;magistuarmory:eagle/yellow" ] },
+      { "level": 9, "loadout": [
+        "antiquelegacy:roman_parade_helmet+antiquelegacy:golden_laurel_wreath_decoration+antiquelegacy:roman_crest_decoration#{hex}",
+        "antiquelegacy:musculata+magistuarmory:lion_decoration+antiquelegacy:chiton_decoration#E8E2D0+antiquelegacy:antique_cloak_decoration#{hex}+antiquelegacy:subarmalis_decoration#C9A227",
+        "antiquelegacy:bronze_roman_greaves", "antiquelegacy:sandals", "antiquelegacy:iron_spatha",
+        "antiquelegacy:bronze_imperial_scutum@{dye};border/yellow;curly_border/yellow;circle/white;magistuarmory:eagle/yellow" ] }
+    ]
+  },
+  "traits": [
+    { "id": "tutela", "icon": "minecraft:shield", "ranks": 3, "amount": 0.07, "unit": "percent" },
+    { "id": "robur", "icon": "minecraft:golden_apple", "ranks": 3, "amount": 10 },
+    { "id": "ferrum", "icon": "minecraft:iron_chestplate", "ranks": 3, "amount": 0.05, "unit": "percent" },
+    { "id": "provocatio", "icon": "minecraft:goat_horn", "amount": 9, "unit": "blocks", "level": 3 },
+    { "id": "vigor", "icon": "minecraft:glistering_melon_slice", "ranks": 2, "amount": 1, "level": 4 },
+    { "id": "ultimum", "icon": "minecraft:totem_of_undying", "amount": 5, "unit": "seconds", "level": 6 },
+    { "id": "medicina", "icon": "minecraft:honey_bottle", "ranks": 2, "amount": 0.25, "unit": "percent" }
+  ]
+}

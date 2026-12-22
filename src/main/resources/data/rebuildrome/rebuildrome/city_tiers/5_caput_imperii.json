@@ -1,14 +1,14 @@
 {
   "id": "caput_imperii",
   "order": 5,
-  "min_citizens": 90,
+  "min_citizens": 60,
   "min_town_hall": 5,
-  "min_buildings": 45,
+  "min_buildings": 34,
   "required_buildings": {
-    "barracks": 5
+    "barracks": 4
   },
   "army_limit": 50,
-  "min_prestige": 60,
+  "min_prestige": 50,
   "office": "imperator",
   "office_bonuses": {
     "army_limit": 5,

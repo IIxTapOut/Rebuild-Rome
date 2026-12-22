@@ -39,6 +39,12 @@ public final class RRCommands {
                     io.github.iixtapout.rebuildrome.skill.SkillService.setGlory(c.getSource().getPlayerOrException(), IntegerArgumentType.getInteger(c, "amount"));
                     return 1;
                 })))
+                .then(Commands.literal("retinue").then(Commands.argument("amount", IntegerArgumentType.integer(0)).executes(c -> {
+                    var p = c.getSource().getPlayerOrException();                          // experience for bodyguards and horse
+                    for (var o : io.github.iixtapout.rebuildrome.retinue.RetinueState.get(c.getSource().getServer()).of(p.getUUID()))
+                        io.github.iixtapout.rebuildrome.retinue.RetinueService.gain(c.getSource().getServer(), o, IntegerArgumentType.getInteger(c, "amount"));
+                    return 1;
+                })))
                 .then(Commands.literal("settlement")
                         .then(Commands.literal("found")
                                 .then(Commands.argument("culture", StringArgumentType.word())

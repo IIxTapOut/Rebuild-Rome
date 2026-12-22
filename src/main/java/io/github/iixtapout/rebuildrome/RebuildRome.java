@@ -32,13 +32,15 @@ public final class RebuildRome {
 
         modBus.addListener(io.github.iixtapout.rebuildrome.military.tactics.TacticsNetwork::register);
         modBus.addListener(io.github.iixtapout.rebuildrome.skill.SkillNetwork::register);
+        modBus.addListener(io.github.iixtapout.rebuildrome.retinue.RetinueNetwork::register);
 
         modBus.addListener(this::onCommonSetup);
         if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
             io.github.iixtapout.rebuildrome.client.dev.ClientAutotest.init();
-            io.github.iixtapout.rebuildrome.client.ClientSetup.register(modBus);
+            io.github.iixtapout.rebuildrome.client.ClientSetup.register(modBus, container);
         }
         NeoForge.EVENT_BUS.addListener(this::onAddReloadListeners);
+        io.github.iixtapout.rebuildrome.retinue.RetinueCombat.register(NeoForge.EVENT_BUS);
         NeoForge.EVENT_BUS.addListener(PlacementQueue::onServerTick);
         NeoForge.EVENT_BUS.addListener(PlacementQueue::onServerStopped);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.settlement.gen.SettlementSpawner::onServerTick);
@@ -109,5 +111,6 @@ public final class RebuildRome {
         event.addListener(io.github.iixtapout.rebuildrome.empire.CityTierRegistry.INSTANCE);
         event.addListener(io.github.iixtapout.rebuildrome.monument.MonumentRegistry.INSTANCE);
         event.addListener(io.github.iixtapout.rebuildrome.skill.SkillRegistry.INSTANCE);
+        event.addListener(io.github.iixtapout.rebuildrome.retinue.RetinueRegistry.INSTANCE);
     }
 }

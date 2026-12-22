@@ -37,7 +37,7 @@ public final class TacticsOrders {
     /** All loaded soldiers of the player nearby. */
     public static List<Mob> soldiers(ServerPlayer p) {
         return p.serverLevel().getEntitiesOfClass(Mob.class, new AABB(p.blockPosition()).inflate(EARSHOT, 40, EARSHOT),
-                m -> m.isAlive() && m.getPersistentData().contains(UnitOutfitter.UNIT_KEY) && Integrations.units().isOwnedBy(m, p.getUUID()));
+                m -> m.isAlive() && m.getPersistentData().contains(UnitOutfitter.UNIT_KEY) && !io.github.iixtapout.rebuildrome.retinue.RetinueService.is(m) && Integrations.units().isOwnedBy(m, p.getUUID()));
     }
 
     private static List<Tactic> known() {

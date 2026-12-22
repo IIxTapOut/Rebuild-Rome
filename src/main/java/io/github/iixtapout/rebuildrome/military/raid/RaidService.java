@@ -186,7 +186,7 @@ public final class RaidService {
     }
 
     private static void repelled(ServerLevel level, RaidState.Raid r, io.github.iixtapout.rebuildrome.api.ColonyAccess.ColonyInfo colony, SettlementState attacker) {
-        int spoils = RaidRules.partySize(attacker.tier()) * 2;
+        int spoils = io.github.iixtapout.rebuildrome.core.Pace.reward(RaidRules.partySize(attacker.tier()) * 2);
         Integrations.colonies().putInStorage(level, colony.id(), new ItemStack(RRRegistries.DENARIUS.get(), spoils));
         attacker.setProsperity(0);
         SettlementManager.get(level).setDirty();

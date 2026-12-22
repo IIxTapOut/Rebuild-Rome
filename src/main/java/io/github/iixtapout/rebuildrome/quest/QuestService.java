@@ -63,8 +63,8 @@ public final class QuestService {
         var lot = culture.get().marketBuy().get(rnd.nextInt(culture.get().marketBuy().size()));
         if (BuiltInRegistries.ITEM.getOptional(lot.item()).isEmpty()) return java.util.Optional.empty();
         int count = Math.min(64, lot.count() * (3 + rnd.nextInt(3)));
-        int reward = (int) Math.round(lot.price() * (count / (double) lot.count()) * 1.5) + 3;
-        return java.util.Optional.of(new QuestState.Quest(s.id(), QuestState.Type.DELIVER, lot.item(), count, null, reward, 10, day));
+        int reward = (int) Math.round(lot.price() * (count / (double) lot.count()) * 2) + 4;
+        return java.util.Optional.of(new QuestState.Quest(s.id(), QuestState.Type.DELIVER, lot.item(), count, null, io.github.iixtapout.rebuildrome.core.Pace.reward(reward), 10, day));
     }
 
     // ------------------------------------------------------------------ telling and finishing
@@ -139,7 +139,8 @@ public final class QuestService {
     private static void complete(ServerLevel level, ServerPlayer player, SettlementState s, QuestState.Quest q) {
         QuestState.get(level).remove(s.id());
         int reward = io.github.iixtapout.rebuildrome.skill.SkillService.more(player, "quest_reward", q.reward()), rep = io.github.iixtapout.rebuildrome.skill.SkillService.more(player, "reputation_gain", q.reputation());
-        player.getInventory().add(new ItemStack(RRRegistries.DENARIUS.get(), reward));
+        player.getInventory().placeItemBackInInventory(new ItemStack(RRRegistries.DENARIUS.get(), reward));
+        io.github.iixtapout.rebuildrome.skill.Deeds.count(player, "orders");
         DiplomacyService.playerFaction(player).ifPresent(pf -> {
             if (s.factionId() == null || pf.equals(s.factionId())) return;
             var r = DiplomacyState.get(level).relation(pf, s.factionId());

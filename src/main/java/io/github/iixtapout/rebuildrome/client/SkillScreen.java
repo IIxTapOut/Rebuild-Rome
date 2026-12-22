@@ -108,6 +108,9 @@ public final class SkillScreen extends Screen {
         reset.active = data.getBoolean("mayReset");
         reset.setTooltip(Tooltip.create(Component.translatable("rebuildrome.skill.reset.hint", data.getInt("reset"))));
         addRenderableWidget(reset);
+        Component settings = Component.translatable("rebuildrome.settings.button");
+        int sw = font.width(settings) + 14;
+        addRenderableWidget(Button.builder(settings, b -> minecraft.setScreen(new SettingsScreen(this))).bounds(left + w - rw - sw - 10, top + h - FOOTER + 3, sw, 16).build());
     }
 
     // ------------------------------------------------------------------ the parchment
@@ -151,6 +154,11 @@ public final class SkillScreen extends Screen {
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
         dragged = 0;
+        if (my >= top + 19 && my < top + 34 && mx >= left + 8 + 3 * TAB && mx < left + 6 + 4 * TAB) {
+            PacketDistributor.sendToServer(new io.github.iixtapout.rebuildrome.retinue.RetinueNetwork.Order("menu"));
+            Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PAGE_TURN, 1f));
+            return true;
+        }
         for (int i = 0; i < PAGES.length; i++)
             if (my >= top + 19 && my < top + 34 && mx >= left + 8 + i * TAB && mx < left + 8 + i * TAB + TAB - 2 && page != i) {
                 Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PAGE_TURN, 1f));
@@ -192,12 +200,12 @@ public final class SkillScreen extends Screen {
         g.fill(left, top, left + w, top + h, PARCHMENT);
         g.fill(left, top, left + w, top + 19, CRIMSON);
         g.fill(left, top + 18, left + w, top + 19, GOLD);
-        for (int i = 0; i < PAGES.length; i++) {                                           // tabs
+        for (int i = 0; i <= PAGES.length; i++) {                                          // tabs; the last one leads to the retinue
             int x = left + 8 + i * TAB;
             boolean on = i == page;
             g.fill(x, top + 19, x + TAB - 2, top + 34, on ? GOLD : BORDER);
             g.fill(x + 1, top + 19, x + TAB - 3, top + 33, on ? CRIMSON : 0xFFCDB887);
-            Component name = Component.translatable("rebuildrome.skill.page." + PAGES[i]);
+            Component name = Component.translatable("rebuildrome.skill.page." + (i < PAGES.length ? PAGES[i] : "retinue"));
             g.drawString(font, name, x + (TAB - 2 - font.width(name)) / 2, top + 22, on ? 0xFFF6E3A8 : 0xFF000000 | INK, false);
         }
     }

@@ -233,4 +233,28 @@ public final class RecruitsIntegration implements FactionAccess, io.github.iixta
             r.setFollowState(1);
         }
     }
+
+    @Override
+    public boolean following(net.minecraft.world.entity.Mob soldier) {
+        return soldier instanceof com.talhanation.recruits.entities.AbstractRecruitEntity r && r.getFollowState() == 1;
+    }
+
+    @Override
+    public void tend(net.minecraft.world.entity.Mob soldier) {
+        if (!(soldier instanceof com.talhanation.recruits.entities.AbstractRecruitEntity r)) return;
+        if (r.getHunger() < 100) r.setHunger(100);
+        if (r.getMorale() < 100) r.setMoral(100);
+    }
+
+    @Override
+    public void disableShield(net.minecraft.world.entity.Mob soldier) {
+        if (soldier instanceof com.talhanation.recruits.entities.AbstractRecruitEntity r) r.disableShield();
+        else soldier.stopUsingItem();
+    }
+
+    /** Recruits aggro state 0 = neutral (monsters and enemies), 3 = passive. */
+    @Override
+    public void setPassive(net.minecraft.world.entity.Mob soldier, boolean passive) {
+        if (soldier instanceof com.talhanation.recruits.entities.AbstractRecruitEntity r) r.setAggroState(passive ? 3 : 0);
+    }
 }

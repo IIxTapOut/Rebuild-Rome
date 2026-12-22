@@ -1,0 +1,18 @@
+{
+  "order": 2,
+  "horse": true,
+  "icon": "minecraft:saddle",
+  "names": ["Bucephalus", "Incitatus", "Celer", "Aquilo", "Volucer"],
+  "health": 34, "health_per_level": 1,
+  "recovery_minutes": 4,
+  "attributes": { "minecraft:generic.movement_speed": 0.27, "minecraft:generic.jump_strength": 0.75 },
+  "traits": [
+    { "id": "pernicitas", "icon": "minecraft:sugar", "ranks": 3, "amount": 0.05, "unit": "percent" },
+    { "id": "cor", "icon": "minecraft:golden_carrot", "ranks": 3, "amount": 8 },
+    { "id": "saltus", "icon": "minecraft:rabbit_foot", "ranks": 2, "amount": 0.12, "unit": "percent" },
+    { "id": "cutis", "icon": "minecraft:diamond_horse_armor", "ranks": 3, "amount": 2 },
+    { "id": "calcatio", "icon": "minecraft:anvil", "ranks": 3, "amount": 3, "level": 3 },
+    { "id": "audacia", "icon": "minecraft:diamond_sword", "ranks": 3, "amount": 0.05, "unit": "percent", "level": 4 },
+    { "id": "medicina", "icon": "minecraft:honey_bottle", "ranks": 2, "amount": 0.25, "unit": "percent" }
+  ]
+}

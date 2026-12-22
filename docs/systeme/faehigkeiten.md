@@ -7,8 +7,13 @@ eines fertigen Mods, siehe ADR-0008. Paket `skill/`, Menü `client/SkillScreen`.
 - **Ruhm** gibt es für besiegte Feinde: Fußsoldat 10, Schütze/Plänkler 8, Reiter und schwere Infanterie 14, Offizier 20, Elite 25,
   Räuber 10. Monster je nach Leben 1–15, Bosse 100. Nichts gibt es für Verbündete, eigene Leute, Tiere und Monster aus Spawnern.
 - Fällt der Feind durch einen **eigenen Soldaten** im Umkreis von 48 Blöcken, bekommt der Spieler 20 % davon.
-- Der erste **Punkt** kostet 30 Ruhm, jeder weitere 10 mehr, höchstens 300. Zwölf Punkte entsprechen etwa 100 Soldaten, 60 Punkte
-  gut 1.000 – die ganze Pracht braucht lange (Finn 22.12.: „am Ende deutlich stärker, aber nicht zu schnell zu leicht“).
+- Der erste **Punkt** kostet 20 Ruhm, jeder weitere 1 mehr, höchstens 40. Ziel (Finn 22.12. 20:31): 30 Punkte nach 2,5–3 Stunden, 60 nach
+  etwa 5, der höchste Titel nach etwa 10. Rechnung und Annahmen in `balance.md` (Abschnitt Tempo).
+- **Ruhm nach Stärke:** Leben, Rüstung und Schlagkraft des Gegners (`SkillRules.glory`), Soldaten mehr als Monster, Reiter, Offiziere und Elite am
+  meisten. Dazu Ruhm für Eroberungen (150), Triumphe (80), Prachtbauten und Bündnisse (60), Räuberlager (40), Aufträge (20), jedes fertige
+  Gebäude (15) und Handel (1).
+- **Einstellungen** (Knopf im Menü oder über die Mod-Liste, `client/SettingsScreen`): Faktoren für Ruhm, Monster, Taten, Gefolge, Preise,
+  Belohnungen, Erholung und Dorfwachstum, drei fertige Mischungen; auf fremden Servern gelten die Werte des Servers.
 - Tiefere Reihen eines Zweigs brauchen zusätzlich Ränge darüber (2, 5, 8, 12; Feld `gates`).
 - **Taste K** öffnet das Menü mit drei Seiten: **Fähigkeiten**, **Wege**, **Taten**. Klick lernt einen Rang, Rechtsklick legt eine aktive
   Fähigkeit auf die nächste Taste, Ziehen oder Mausrad verschiebt das Pergament. **Neu verteilen** kostet 25 Denare (Taten bleiben).

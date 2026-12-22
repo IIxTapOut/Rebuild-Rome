@@ -79,6 +79,15 @@ final class AutotestConsole {
                 case "skill" -> PacketDistributor.sendToServer(new io.github.iixtapout.rebuildrome.skill.SkillNetwork.Request(arg));
                 case "skillhover" -> io.github.iixtapout.rebuildrome.client.SkillScreen.devHover = arg;
                 case "skillpage" -> io.github.iixtapout.rebuildrome.client.SkillScreen.devPage(Integer.parseInt(arg));
+                case "retinue" -> PacketDistributor.sendToServer(new io.github.iixtapout.rebuildrome.retinue.RetinueNetwork.Order(arg));
+                case "retinuehover" -> io.github.iixtapout.rebuildrome.client.RetinueScreen.devHover = arg;
+                case "settings" -> mc.setScreen(new io.github.iixtapout.rebuildrome.client.SettingsScreen(null));
+                case "ride" -> server.submit(() -> {
+                    var sp = server.getPlayerList().getPlayers().get(0);
+                    var horses = sp.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.animal.horse.AbstractHorse.class, sp.getBoundingBox().inflate(24));
+                    if (arg.equals("off")) sp.stopRiding();
+                    else horses.stream().min(java.util.Comparator.comparingDouble(h -> h.distanceToSqr(sp))).ifPresent(h -> { h.setTamed(true); sp.startRiding(h, true); });
+                }).join();
                 case "keys" -> { for (var k : mc.options.keyMappings) RebuildRome.LOGGER.info("[Key] {};{};{}", k.getDefaultKey().getName(), k.getKeyModifier(), k.getName()); }
                 case "poses" -> StancePoses.loadOverrides(mc.gameDirectory.toPath().resolve("stances.properties"));
                 case "gui" -> mc.options.hideGui = !arg.equals("on");

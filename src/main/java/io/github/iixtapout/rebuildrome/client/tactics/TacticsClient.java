@@ -25,6 +25,9 @@ public final class TacticsClient {
     public static final KeyMapping[] ACTIVE = {
             new KeyMapping("key.rebuildrome.skill1", GLFW.GLFW_KEY_Z, CATEGORY), new KeyMapping("key.rebuildrome.skill2", GLFW.GLFW_KEY_X, CATEGORY),
             new KeyMapping("key.rebuildrome.skill3", GLFW.GLFW_KEY_C, CATEGORY), new KeyMapping("key.rebuildrome.skill4", GLFW.GLFW_KEY_LEFT_ALT, CATEGORY)};
+    /** Whistle for the own horse (or make the ridden one the own), and the bodyguards: to me / stay here. */
+    public static final KeyMapping HORSE = new KeyMapping("key.rebuildrome.horse", GLFW.GLFW_KEY_N, CATEGORY);
+    public static final KeyMapping GUARDS = new KeyMapping("key.rebuildrome.guards", GLFW.GLFW_KEY_O, CATEGORY);
     /** Direct orders without the menu; unbound until the player wants them. */
     private static final KeyMapping ADVANCE = new KeyMapping("key.rebuildrome.legion_advance", GLFW.GLFW_KEY_UNKNOWN, CATEGORY);
     private static final KeyMapping FOLLOW = new KeyMapping("key.rebuildrome.legion_follow", GLFW.GLFW_KEY_UNKNOWN, CATEGORY);
@@ -35,6 +38,8 @@ public final class TacticsClient {
             e.register(MENU);
             e.register(SKILLS);
             for (KeyMapping k : ACTIVE) e.register(k);
+            e.register(HORSE);
+            e.register(GUARDS);
             e.register(ADVANCE);
             e.register(FOLLOW);
             e.register(HOLD);
@@ -49,6 +54,8 @@ public final class TacticsClient {
             while (SKILLS.consumeClick()) PacketDistributor.sendToServer(new io.github.iixtapout.rebuildrome.skill.SkillNetwork.Request("menu"));
             for (int i = 0; i < ACTIVE.length; i++)
                 while (ACTIVE[i].consumeClick()) PacketDistributor.sendToServer(new io.github.iixtapout.rebuildrome.skill.SkillNetwork.Request("use " + i));
+            while (HORSE.consumeClick()) PacketDistributor.sendToServer(new io.github.iixtapout.rebuildrome.retinue.RetinueNetwork.Order("whistle"));
+            while (GUARDS.consumeClick()) PacketDistributor.sendToServer(new io.github.iixtapout.rebuildrome.retinue.RetinueNetwork.Order("guards"));
             while (ADVANCE.consumeClick()) send("advance");
             while (FOLLOW.consumeClick()) send("follow");
             while (HOLD.consumeClick()) send("hold");

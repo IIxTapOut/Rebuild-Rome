@@ -71,13 +71,29 @@ class SkillRulesTest {
 
     @Test
     void pointsGetDearer() {
-        assertEquals(0, SkillRules.points(29));
-        assertEquals(1, SkillRules.points(30));
-        assertEquals(2, SkillRules.points(70));
-        assertEquals(5, SkillRules.towardsNext(75), 1e-6);
+        assertEquals(0, SkillRules.points(19));
+        assertEquals(1, SkillRules.points(20));
+        assertEquals(2, SkillRules.points(41));
+        assertEquals(5, SkillRules.towardsNext(46), 1e-6);
         assertEquals(SkillRules.MOST, SkillRules.cost(500));
-        assertTrue(SkillRules.points(1000) >= 10 && SkillRules.points(1000) <= 14, "a hundred soldiers: about a dozen points");
-        assertTrue(SkillRules.points(14000) < 62 && SkillRules.points(14000) > 55, "the great heights take long: " + SkillRules.points(14000));
+    }
+
+    /**
+     * Finn, 22.12.: 30 points after 2.5 to 3 hours, 60 after about 5, the highest title after about 10. An hour of ordinary play
+     * is taken as 400 glory (estimate, see docs/systeme/balance.md).
+     */
+    @Test
+    void theClimbTakesHoursNotWeeks() {
+        double hour = 400;
+        assertTrue(hours(30, hour) >= 2 && hours(30, hour) <= 3, "30 points: " + hours(30, hour));
+        assertTrue(hours(60, hour) >= 4.5 && hours(60, hour) <= 6, "60 points: " + hours(60, hour));
+        assertTrue(hours(110, hour) >= 9 && hours(110, hour) <= 11, "110 points: " + hours(110, hour));
+    }
+
+    private static double hours(int points, double glory) {
+        double sum = 0;
+        for (int n = 1; n <= points; n++) sum += SkillRules.cost(n);
+        return sum / glory;
     }
 
     @Test
@@ -93,10 +109,19 @@ class SkillRulesTest {
     }
 
     @Test
-    void soldiersCountMoreThanMonsters() {
-        assertTrue(SkillRules.glory("infantry", false, false, 30, false) > SkillRules.glory(null, false, false, 20, true));
-        assertTrue(SkillRules.glory("infantry", true, false, 60, false) > SkillRules.glory("cavalry", false, false, 40, false));
-        assertEquals(0, SkillRules.glory(null, false, false, 10, false), "no glory for sheep");
-        assertEquals(100, SkillRules.glory(null, false, false, 300, true));
+    void everybodyCountsByHisStrength() {
+        double zombie = monster(20, 2, 3), enderman = monster(40, 0, 7), ravager = monster(100, 0, 12), spider = monster(16, 0, 2);
+        double velite = soldier(20, 4, 5), legionary = soldier(26, 12, 6), praetorian = SkillRules.glory(true, false, false, true, false, 40, 14, 7);
+        assertTrue(zombie >= 5 && zombie <= 8, "zombie " + zombie);
+        assertTrue(spider < zombie && zombie < enderman && enderman < ravager, spider + " " + zombie + " " + enderman + " " + ravager);
+        assertTrue(zombie < velite && velite < legionary && legionary < praetorian, velite + " " + legionary + " " + praetorian);
+        assertTrue(SkillRules.glory(true, true, false, false, false, 26, 12, 6) > legionary, "riders");
+        assertEquals(0, SkillRules.glory(false, false, false, false, false, 10, 0, 0), "no glory for sheep");
+        assertEquals(150, monster(500, 0, 30), "even a warden has a price");
+        assertEquals(1, monster(4, 0, 0));
     }
+
+    private static double monster(double health, double armor, double damage) { return SkillRules.glory(false, false, false, false, true, health, armor, damage); }
+
+    private static double soldier(double health, double armor, double damage) { return SkillRules.glory(true, false, false, false, false, health, armor, damage); }
 }

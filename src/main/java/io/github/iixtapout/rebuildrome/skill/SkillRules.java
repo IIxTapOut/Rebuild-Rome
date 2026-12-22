@@ -10,9 +10,9 @@ import java.util.Map;
 public final class SkillRules {
     private SkillRules() {}
 
-    public static final int FIRST = 30, STEP = 10, MOST = 300;
+    public static final int FIRST = 20, STEP = 1, MOST = 40;
     /** Share of the glory when one of the player's soldiers strikes the enemy down. */
-    public static final double SOLDIERS_SHARE = 0.2;
+    public static final double SOLDIERS_SHARE = 0.3;
     /** Denarii for starting over. */
     public static final int RESET_PRICE = 25;
 
@@ -39,15 +39,41 @@ public final class SkillRules {
         return ranks.values().stream().mapToInt(Integer::intValue).sum();
     }
 
-    /** A soldier is worth more the better he is; monsters little, so that nobody has to farm them. */
-    public static double glory(String type, boolean elite, boolean officer, double maxHealth, boolean monster) {
-        if (type != null) return (elite ? 25 : officer ? 20 : switch (type) {
-            case "cavalry", "horse_archer", "heavy_infantry" -> 14;
-            case "archer", "skirmisher" -> 8;
-            default -> 10;
-        });
-        if (!monster) return 0;
-        return maxHealth >= 150 ? 100 : Math.min(15, Math.ceil(maxHealth / 10));
+    /**
+     * Glory by strength: health, armour and the force of a blow. Trained soldiers count more than beasts, riders, officers and
+     * elites most; the great monsters are capped. Nothing for peaceful creatures.
+     */
+    public static double glory(boolean soldier, boolean mounted, boolean officer, boolean elite, boolean monster, double health, double armor, double damage) {
+        if (!soldier && !monster) return 0;
+        if (!soldier && health >= 150) return 150;                       // dragon, wither, warden
+        double v = health / 6 + armor * 0.35 + damage * (soldier ? 0.5 : 0.7);
+        if (soldier) v = (v + 4 + (mounted ? 4 : 0)) * (elite ? 1.6 : officer ? 1.4 : 1);
+        return Math.min(150, Math.max(1, Math.round(v)));
+    }
+
+    /** Monsters whose danger does not show in health and blow: they shoot, burst, cast spells or bring others. 0 = use {@link #glory}. */
+    public static double special(String monster) {
+        return switch (monster) {
+            case "creeper" -> 7;
+            case "ghast", "shulker", "witch", "wither_skeleton" -> 9;
+            case "breeze", "evoker" -> 12;
+            case "elder_guardian" -> 40;
+            default -> 0;
+        };
+    }
+
+    /** Glory for deeds that are no single victory. */
+    public static double deedGlory(String deed) {
+        return switch (deed) {
+            case "conquests" -> 150;
+            case "triumphs" -> 80;
+            case "monuments", "alliances" -> 60;
+            case "camps" -> 40;
+            case "orders" -> 20;
+            case "buildings" -> 15;
+            case "trades" -> 1;
+            default -> 0;
+        };
     }
 
     /**

@@ -57,6 +57,33 @@ begrenzt es.
 Schätzung, nicht gemessen: Wer nebenbei ein Viertel des Marktes bedient und jeden zweiten Tag einen Auftrag erledigt, nimmt
 anfangs rund 30 und später 100–150 Denare am Tag ein. Eine verlorene Legion kostet damit zwei bis sieben Tage Einnahmen.
 
+## Tempo
+Finn (22.12. 20:27–20:31): nichts soll ein Grind sein; 30 Punkte nach 2,5–3 Stunden, 60 nach etwa 5, der höchste Titel nach etwa 10; ein Leibwächter
+kostet keine 5 Stunden. Annahme für eine Stunde gewöhnliches Spiel (**geschätzt**, nach dem Probespiel prüfen): 25 Monster zu 6, 10 Soldaten zu 13,
+10 Siege der eigenen Soldaten (30 %), ein bis zwei Aufträge, Bauten oder Lager → rund 400 Ruhm.
+
+| Ziel | Ruhm | Stunden |
+|---|---|---|
+| Weg wählen (30 Punkte) | 990 | 2,5 |
+| 60 Punkte | 2.190 | 5,5 |
+| Imperator (110 Punkte) | 4.190 | 10,5 |
+| alles im Baum und ein Weg (181 Punkte) | 7.030 | 17,5 |
+| Waffen-Meisterschaft Rang 10 | 1.650 Übung, etwa 180 Gegner | 5 |
+| Leibwächter und Pferd Rang 12 | 2.640 Erfahrung | 10 |
+| Schildwächter (200 Denare, ab Municipium) | – | etwa 1 |
+| Schwertwächter (400 Denare, ab Colonia) | – | 1–1,5 |
+
+| Ruhm je Gegner (gemessen, `[Worth]`, ohne Rüstung) | |
+|---|---|
+| Spinne 4 · Skelett 5 · Zombie 6 · Creeper 7 · Hexe, Ghast, Shulker 9 · Endermann 12 · Piglin-Barbar 13 · Verwüster 25 · Großer Wächter 40 · Wither, Warden, Drache 150 | |
+| leichte Fußsoldaten 9–12 · Reiter 14–16 · Offiziere 17–20 · Elite 23–33 | Rüstung bringt je 3 Punkte etwa 1 dazu |
+
+- **Stadtstufen** brauchen weniger (Bürger / Gebäude / Ansehen): Municipium 15/10/–, Colonia 25/16/8, Urbs 40/24/25, Caput Imperii 60/34/50
+  (vorher 18/12, 32/20/10, 55/30/30, 90/45/60).
+- **Aufträge** zahlen ein Drittel mehr (Lieferung 2 × Warenwert + 4), Geleit 15 statt 10.
+- **Taten** brauchen 25–60 % weniger, Eroberungen, Triumphe und Bündnisse haben zwei statt drei Ränge.
+- Alles hat einen Faktor im Einstellungsmenü (`Pace`, `RRConfig`).
+
 ## Heere im Vergleich
 | Dorfstufe | Garnison (zu Fuß + Reiter) | Überfall | Feldzug |
 |---|---|---|---|

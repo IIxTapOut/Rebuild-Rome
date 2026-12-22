@@ -44,7 +44,7 @@ final class TacticsScenes {
         fa.setRelation(rome, greece, FactionAccess.Relation.ENEMY);
         fa.setRelation(greece, gaul, FactionAccess.Relation.ENEMY);
         fa.setRelation(rome, steppe, FactionAccess.Relation.ENEMY);
-        switch (name) {
+        switch (name.split(" ")[0]) {
             case "testudo" -> FormationService.form(level, nobody, Tactic.TESTUDO,
                     troop(level, "roman", rome, 0, -4, "principes", 18, "centurio", 1, "aquilifer", 1), origin.add(0, 0, 2), 0);
             case "shieldwall" -> FormationService.form(level, nobody, Tactic.SHIELDWALL,
@@ -99,6 +99,37 @@ final class TacticsScenes {
             case "legion" -> {                                          // the player's own men, for the menu and orders
                 for (Mob m : troop(level, "roman", null, 0, -6, "hastati", 6, "principes", 8, "centurio", 1, "triarii", 7, "sagittarii", 6, "equites", 4))
                     if (!Integrations.units().hire(m, player)) RebuildRome.LOGGER.warn("[Console] {} not hired", m);
+            }
+            case "retinue", "retinue_camp" -> {                         // bodyguards and horse; argument: experience
+                player.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+                player.teleportTo(level, origin.x, origin.y, origin.z, 0, 5);
+                var st = io.github.iixtapout.rebuildrome.retinue.RetinueState.get(level.getServer());
+                String[] arg = name.split(" ");
+                for (String id : List.of("custos_scuti", "custos_gladii")) if (st.of(player.getUUID(), id) == null) io.github.iixtapout.rebuildrome.retinue.RetinueService.hire(player, id);
+                if (st.of(player.getUUID(), "equus") == null) {
+                    var h = Garrison.spawnHorse(level, BlockPos.containing(origin.add(4, 0, 4)), new java.util.Random(3), "magistuarmory:barding@red;border/yellow;magistuarmory:eagle/yellow");
+                    io.github.iixtapout.rebuildrome.retinue.RetinueService.claimHorse(player, h);
+                }
+                int i = 0;
+                for (var c : st.of(player.getUUID())) {
+                    c.healedAt = 0;
+                    c.color = arg.length > 2 ? arg[2] : c.color;
+                    if (arg.length > 1) c.xp = Double.parseDouble(arg[1]) - 1;
+                    io.github.iixtapout.rebuildrome.retinue.RetinueService.call(player, c);
+                    if (!(io.github.iixtapout.rebuildrome.retinue.RetinueService.live(level.getServer(), c) instanceof Mob m)) continue;
+                    io.github.iixtapout.rebuildrome.retinue.RetinueService.refresh(level.getServer(), c);
+                    m.setNoAi(true);
+                    m.moveTo(origin.x + (i - 1) * 2.1, origin.y, origin.z + 5, i == 2 ? 115 : 180 - (i * 2 - 1) * 12, 0);
+                    m.setYHeadRot(m.getYRot());
+                    m.setYBodyRot(m.getYRot());
+                    Integrations.units().holdPosition(m, m.blockPosition());
+                    i++;
+                }
+                if (name.startsWith("retinue_camp")) {
+                    io.github.iixtapout.rebuildrome.military.field.CastraService.pitch(player, BlockPos.containing(origin));
+                    for (var c : st.of(player.getUUID()))
+                        if (io.github.iixtapout.rebuildrome.retinue.RetinueService.live(level.getServer(), c) instanceof Mob m) m.hurt(level.damageSources().generic(), 10000);
+                }
             }
             default -> RebuildRome.LOGGER.warn("[Console] unknown scene {}", name);
         }

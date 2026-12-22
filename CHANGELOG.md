@@ -2,6 +2,15 @@
 
 Neueste Einträge oben. Format: `## JJJJ-MM-TT – Kurztitel` + Stichpunkte.
 
+## 2026-12-22 – Leibwache, eigenes Pferd, Einstellungen
+- **Zwei Leibwächter** (Schildwächter ab Municipium, Schwertwächter ab Colonia): stärker als Prätorianer, sterben nicht, sondern erholen sich im
+  Feldlager oder in der Stadt. Zwölf Ränge, 15 Eigenschaften, drei Stufen vergoldeter Ausrüstung, eigene Farbe und Namen. Taste O.
+- **Eigenes Pferd:** Taste N macht das gerittene Pferd zum eigenen und pfeift es danach von überall herbei. Alle Rossharnische, Schabracke in
+  deiner Farbe, Fell und Name wählbar, sieben Eigenschaften. `docs/systeme/gefolge.md`.
+- **Tempo:** Ruhm richtet sich nach der Stärke des Gegners, Monster zählen deutlich mehr, auch Bauten, Aufträge und Handel bringen Ruhm. 30 Punkte nach
+  etwa 2,5 Stunden, der höchste Titel nach etwa 10. Stadtstufen, Taten und Preise angepasst, Aufträge zahlen mehr.
+- **Einstellungsmenü** mit Reglern und drei fertigen Mischungen.
+
 ## 2026-12-22 – Fähigkeiten erweitert
 - **Aktive Fähigkeiten** auf vier Tasten (Y, X, C, Alt) mit Leiste neben dem Schnellzugriff: Kriegsruf, Schildstoß, Sturmlauf, Pilumsalve,
   Verband, Donnerritt.

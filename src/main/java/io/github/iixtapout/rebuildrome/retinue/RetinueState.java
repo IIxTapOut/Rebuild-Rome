@@ -1,0 +1,133 @@
+package io.github.iixtapout.rebuildrome.retinue;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.level.saveddata.SavedData;
+
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+/**
+ * Bodyguards and horse of every player. They live here and not in the entity: the body is a snapshot that can be set
+ * down anywhere again, and {@link Companion#generation} tells the one valid entity from copies left in unloaded chunks.
+ */
+public final class RetinueState extends SavedData {
+    private static final String NAME = "rebuildrome_retinue";
+
+    public static final class Companion {
+        public final UUID owner;
+        public final String id;
+        public String name = "", color = "purple";
+        public double xp;
+        public final Map<String, Integer> ranks = new HashMap<>();
+        /** The entity as last seen (with gear and pack). */
+        public CompoundTag body = new CompoundTag();
+        public int generation;
+        /** The entity in the world, or null while he is put away. */
+        public UUID live;
+        /** Guards: keeps to the player (else he holds his post). */
+        public boolean follow = true;
+        /** Game time of the wound and of the recovery; healedAt 0 = well. */
+        public long woundedAt, healedAt;
+        /** Where he recovers; null = nowhere in particular. */
+        public BlockPos place;
+        public String placeName = "";
+
+        Companion(UUID owner, String id) {
+            this.owner = owner;
+            this.id = id;
+        }
+
+        public boolean wounded() { return healedAt > 0; }
+
+        public int level() { return RetinueRules.level(xp); }
+
+        public RetinueDefinition def() { return RetinueRegistry.INSTANCE.byId(id); }
+
+        /** Value of a trait: rank times amount, 0 if not learnt. */
+        public double trait(String t) {
+            int r = ranks.getOrDefault(t, 0);
+            if (r == 0) return 0;
+            var d = def();
+            var x = d == null ? null : d.trait(t);
+            return x == null ? 0 : Math.min(r, x.ranks()) * x.amount();
+        }
+    }
+
+    private final Map<UUID, Map<String, Companion>> all = new HashMap<>();
+
+    public static RetinueState get(MinecraftServer server) {
+        return server.overworld().getDataStorage().computeIfAbsent(new SavedData.Factory<>(RetinueState::new, RetinueState::load, null), NAME);
+    }
+
+    public Collection<Companion> of(UUID owner) { return List.copyOf(all.getOrDefault(owner, Map.of()).values()); }
+
+    public Companion of(UUID owner, String id) { return all.getOrDefault(owner, Map.of()).get(id); }
+
+    public List<Companion> everybody() { return all.values().stream().flatMap(m -> m.values().stream()).toList(); }
+
+    public Companion add(UUID owner, String id) {
+        Companion c = new Companion(owner, id);
+        all.computeIfAbsent(owner, k -> new LinkedHashMap<>()).put(id, c);
+        setDirty();
+        return c;
+    }
+
+    @Override
+    public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
+        ListTag l = new ListTag();
+        for (Companion c : everybody()) {
+            CompoundTag t = new CompoundTag();
+            t.putUUID("owner", c.owner);
+            t.putString("id", c.id);
+            t.putString("name", c.name);
+            t.putString("color", c.color);
+            t.putDouble("xp", c.xp);
+            CompoundTag r = new CompoundTag();
+            c.ranks.forEach(r::putInt);
+            t.put("ranks", r);
+            t.put("body", c.body);
+            t.putInt("generation", c.generation);
+            if (c.live != null) t.putUUID("live", c.live);
+            t.putBoolean("follow", c.follow);
+            t.putLong("wounded", c.woundedAt);
+            t.putLong("healed", c.healedAt);
+            if (c.place != null) t.putLong("place", c.place.asLong());
+            t.putString("placeName", c.placeName);
+            l.add(t);
+        }
+        tag.put("companions", l);
+        return tag;
+    }
+
+    private static RetinueState load(CompoundTag tag, HolderLookup.Provider registries) {
+        RetinueState s = new RetinueState();
+        for (Tag e : tag.getList("companions", Tag.TAG_COMPOUND)) {
+            CompoundTag t = (CompoundTag) e;
+            Companion c = s.add(t.getUUID("owner"), t.getString("id"));
+            c.name = t.getString("name");
+            c.color = t.getString("color");
+            c.xp = t.getDouble("xp");
+            CompoundTag r = t.getCompound("ranks");
+            for (String k : r.getAllKeys()) c.ranks.put(k, r.getInt(k));
+            c.body = t.getCompound("body");
+            c.generation = t.getInt("generation");
+            c.live = t.hasUUID("live") ? t.getUUID("live") : null;
+            c.follow = t.getBoolean("follow");
+            c.woundedAt = t.getLong("wounded");
+            c.healedAt = t.getLong("healed");
+            c.place = t.contains("place") ? BlockPos.of(t.getLong("place")) : null;
+            c.placeName = t.getString("placeName");
+        }
+        s.setDirty(false);
+        return s;
+    }
+}

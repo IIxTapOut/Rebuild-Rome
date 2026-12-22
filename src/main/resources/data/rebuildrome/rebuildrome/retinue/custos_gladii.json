@@ -1,0 +1,41 @@
+{
+  "order": 1,
+  "icon": "antiquelegacy:iron_spatha",
+  "names": ["Quintus Drusus", "Publius Corvus", "Aulus Lupus", "Sextus Ferox"],
+  "city_tier": 3,
+  "cost": { "denarii": 400, "items": { "minecraft:gold_ingot": 32, "minecraft:diamond": 8, "minecraft:iron_ingot": 32 } },
+  "health": 70, "health_per_level": 3.5,
+  "recovery_minutes": 8,
+  "attributes": { "minecraft:generic.knockback_resistance": 0.4, "minecraft:generic.follow_range": 40, "minecraft:generic.movement_speed": 0.33, "minecraft:generic.attack_damage": 5 },
+  "guard": {
+    "entity": "recruits:recruit_shieldman", "type": "heavy_infantry", "ability": "pilum", "ammo": 4,
+    "dealt": 0.30, "taken": 0.15,
+    "gear": [
+      { "level": 1, "loadout": [
+        "antiquelegacy:gilded_gallea+antiquelegacy:roman_crest_alt_decoration#{hex}",
+        "antiquelegacy:segmentata+antiquelegacy:chiton_decoration#{hex}+antiquelegacy:antique_cloak_decoration#2B2B2B+antiquelegacy:subarmalis_decoration#C9A227",
+        "antiquelegacy:bronze_roman_greaves", "antiquelegacy:sandals", "antiquelegacy:iron_gladius",
+        "antiquelegacy:bronze_republic_scutum@black;border/yellow;magistuarmory:eagle/yellow" ] },
+      { "level": 5, "loadout": [
+        "antiquelegacy:golden_ridge_helmet+antiquelegacy:roman_crest_alt_decoration#{hex}",
+        "antiquelegacy:officer_squamata+antiquelegacy:chiton_decoration#{hex}+antiquelegacy:antique_cloak_decoration#2B2B2B+antiquelegacy:subarmalis_decoration#C9A227",
+        "antiquelegacy:bronze_roman_greaves", "antiquelegacy:sandals", "antiquelegacy:iron_gladius",
+        "antiquelegacy:bronze_republic_scutum@black;border/yellow;curly_border/yellow;magistuarmory:eagle/yellow" ] },
+      { "level": 9, "loadout": [
+        "antiquelegacy:golden_ridge_helmet+antiquelegacy:golden_laurel_wreath_decoration+antiquelegacy:roman_crest_alt_decoration#{hex}",
+        "antiquelegacy:musculata+magistuarmory:lion_decoration+antiquelegacy:chiton_decoration#{hex}+antiquelegacy:antique_cloak_decoration#2B2B2B+antiquelegacy:subarmalis_decoration#C9A227",
+        "antiquelegacy:bronze_roman_greaves", "antiquelegacy:sandals", "antiquelegacy:iron_gladius",
+        "antiquelegacy:bronze_republic_scutum@black;border/yellow;curly_border/yellow;circle/{dye};magistuarmory:eagle/yellow" ] }
+    ]
+  },
+  "traits": [
+    { "id": "acies", "icon": "minecraft:iron_sword", "ranks": 3, "amount": 0.08, "unit": "percent" },
+    { "id": "celeritas", "icon": "minecraft:feather", "ranks": 2, "amount": 0.06, "unit": "percent" },
+    { "id": "mors", "icon": "minecraft:redstone", "ranks": 3, "amount": 0.08, "unit": "percent" },
+    { "id": "pila", "icon": "rebuildrome:pilum", "ranks": 2, "amount": 2 },
+    { "id": "explorator", "icon": "minecraft:spyglass", "amount": 24, "unit": "blocks", "level": 3 },
+    { "id": "exitium", "icon": "minecraft:wither_skeleton_skull", "ranks": 2, "amount": 0.15, "unit": "percent", "level": 4 },
+    { "id": "ultio", "icon": "minecraft:blaze_powder", "amount": 8, "unit": "seconds", "level": 6 },
+    { "id": "medicina", "icon": "minecraft:honey_bottle", "ranks": 2, "amount": 0.25, "unit": "percent" }
+  ]
+}

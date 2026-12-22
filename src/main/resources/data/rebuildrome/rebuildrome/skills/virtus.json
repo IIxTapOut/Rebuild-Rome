@@ -4,11 +4,11 @@
   "color": "7A1712",
   "page": "deeds",
   "skills": [
-    {"id": "domitor_equitum", "row": 0, "column": 0, "icon": "minecraft:saddle", "ranks": 3, "effect": "vs_mounted", "amount": 0.05, "unit": "percent", "deed": "riders", "goal": 25},
-    {"id": "victor_optimorum", "row": 0, "column": 2, "icon": "minecraft:netherite_helmet", "ranks": 3, "effect": "elite_guard", "amount": 0.04, "unit": "percent", "deed": "elites", "goal": 10},
-    {"id": "venator_bestiarum", "row": 1, "column": 0, "icon": "minecraft:zombie_head", "ranks": 3, "effect": "monster_damage", "amount": 0.06, "unit": "percent", "deed": "monsters", "goal": 75},
-    {"id": "sagittator", "row": 1, "column": 2, "icon": "minecraft:spyglass", "ranks": 3, "effect": "far_shot", "amount": 0.05, "unit": "percent", "deed": "far", "goal": 15},
-    {"id": "unus_contra_omnes", "row": 2, "column": 0, "icon": "minecraft:totem_of_undying", "ranks": 3, "effect": "crowd_guard", "amount": 0.04, "unit": "percent", "deed": "streak", "goal": 3},
-    {"id": "dux_bellorum", "row": 2, "column": 2, "icon": "minecraft:red_banner", "ranks": 3, "effect": "troop_damage", "amount": 0.02, "unit": "percent", "deed": "led", "goal": 50}
+    {"id": "domitor_equitum", "row": 0, "column": 0, "icon": "minecraft:saddle", "ranks": 3, "effect": "vs_mounted", "amount": 0.05, "unit": "percent", "deed": "riders", "goal": 10},
+    {"id": "victor_optimorum", "row": 0, "column": 2, "icon": "minecraft:netherite_helmet", "ranks": 3, "effect": "elite_guard", "amount": 0.04, "unit": "percent", "deed": "elites", "goal": 5},
+    {"id": "venator_bestiarum", "row": 1, "column": 0, "icon": "minecraft:zombie_head", "ranks": 3, "effect": "monster_damage", "amount": 0.06, "unit": "percent", "deed": "monsters", "goal": 50},
+    {"id": "sagittator", "row": 1, "column": 2, "icon": "minecraft:spyglass", "ranks": 3, "effect": "far_shot", "amount": 0.05, "unit": "percent", "deed": "far", "goal": 10},
+    {"id": "unus_contra_omnes", "row": 2, "column": 0, "icon": "minecraft:totem_of_undying", "ranks": 3, "effect": "crowd_guard", "amount": 0.04, "unit": "percent", "deed": "streak", "goal": 2},
+    {"id": "dux_bellorum", "row": 2, "column": 2, "icon": "minecraft:red_banner", "ranks": 3, "effect": "troop_damage", "amount": 0.02, "unit": "percent", "deed": "led", "goal": 25}
   ]
 }

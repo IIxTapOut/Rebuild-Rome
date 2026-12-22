@@ -272,7 +272,7 @@ public final class CaravanService {
                     p.sendSystemMessage(Component.translatable("rebuildrome.caravan.arrived", from.name(), coins, String.join(", ", goods)).withStyle(ChatFormatting.GREEN));
         }
         if (escort instanceof ServerPlayer sp) {
-            sp.getInventory().add(new ItemStack(RRRegistries.DENARIUS.get(), io.github.iixtapout.rebuildrome.skill.SkillService.more(sp, "quest_reward", 10)));
+            sp.getInventory().add(new ItemStack(RRRegistries.DENARIUS.get(), io.github.iixtapout.rebuildrome.skill.SkillService.more(sp, "quest_reward", io.github.iixtapout.rebuildrome.core.Pace.reward(15))));
             DiplomacyService.playerFaction(sp).ifPresent(pf -> {
                 if (from.factionId() == null || pf.equals(from.factionId())) return;
                 var r = DiplomacyState.get(level).relation(pf, from.factionId());
