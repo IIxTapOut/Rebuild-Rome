@@ -126,7 +126,7 @@
         "antiquelegacy:iron_antique_spear",
         "antiquelegacy:bronze_hoplon@cyan;magistuarmory:horse/white;border/white"
       ],
-      "horse": "magistuarmory:horse_decoration#16606A"
+      "horse": "minecraft:leather_horse_armor#16606A@cyan;border/yellow|cyan;magistuarmory:snake/white|cyan;stripe_bottom/white"
     },
     {
       "id": "ardiaioi",

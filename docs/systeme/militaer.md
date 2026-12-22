@@ -6,7 +6,9 @@
    Better Combat (Kompatibilität Epic Knights / Antique Legacy prüfen).
 2. **Jeder Typ vollständig und individuell ausgerüstet** (Helm, Körper, Beine, Füße, Waffe, Schild passend zur Rolle),
    2–3 Varianten je Typ, Offiziere (Centurio, Signifer, Aquilifer).
-3. **Pferderüstung** für alle Reiter (Epic Knights: Kettenpanzer, Schabracke/Caparison, Barding).
+3. **Pferderüstung** für alle Reiter (Epic Knights: Kettenpanzer, Schabracke/Caparison, Barding). Epic Knights malt die
+   Schabracke aus Grundfarbe + Bannermustern; die Angabe ist deshalb wie bei Schilden `rüstung@farbe;muster/farbe|…`
+   (mehrere Bemalungen je Volk). Leichte Reiter tragen gefärbtes Lederzeug als Träger der Schabracke.
 4. **Elite-Einheit je Nation**, deutlich stärker.
 5. **Waffen und Rüstungen im Loot** verstreut (Räuberlager, Siedlungstruhen, Ruinen) und **wirklich stark**: nicht
    schwächer als Eisen/Diamant, sonst nimmt man einfach Diamant. → Werte von Antique Legacy prüfen und ggf. per

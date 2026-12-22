@@ -7,6 +7,8 @@ import io.github.iixtapout.rebuildrome.empire.EmpireState;
 import io.github.iixtapout.rebuildrome.integration.Integrations;
 import io.github.iixtapout.rebuildrome.military.recruit.RecruitmentService;
 import io.github.iixtapout.rebuildrome.monument.Bonus;
+import io.github.iixtapout.rebuildrome.monument.HouseService;
+import io.github.iixtapout.rebuildrome.monument.HouseState;
 import io.github.iixtapout.rebuildrome.monument.MonumentRegistry;
 import io.github.iixtapout.rebuildrome.monument.MonumentService;
 import io.github.iixtapout.rebuildrome.monument.MonumentState;
@@ -71,6 +73,57 @@ public final class MonumentGameTests {
             helper.succeed();
         } finally {
             MonumentState.get(level).forgetColony(id);
+            EmpireState.get(level).forgetColony(id);
+            colonies.deleteColonyForTest(level, id);
+        }
+    }
+
+    /** Town houses grow with the city: recognised in any orientation, ordered from the builders once the tier allows it. */
+    @GameTest(template = "empty", timeoutTicks = 400)
+    public static void houses_grow_with_the_city(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var colonies = Integrations.colonies();
+        var player = FakePlayerFactory.getMinecraft(level);
+        BlockPos center = helper.absolutePos(new BlockPos(22, 1, 22));
+        int id = colonies.createColonyForTest(level, center, player, "Roma Domestica");
+        helper.assertTrue(id >= 0, "colony not created");
+        EmpireState.get(level).forgetColony(id);
+        HouseState.get(level).forgetColony(id);
+        try {
+            EmpireState.get(level).setTierOrder(id, 0);
+            // the builders have finished a domus of level 1, turned by 90 degrees
+            var bp = BlueprintLocator.load("rebuildrome/roma/civil/domus1.blueprint").orElseThrow();
+            int[] a = bp.anchor();
+            BlockPos origin = helper.absolutePos(new BlockPos(6, 1, 12)), door = origin.offset(bp.sizeZ() - 1 - a[2], a[1], a[0]);
+            var entry = new HouseState.Entry(door, "civil/domus", 0, 1, "Roma", 1);
+            HouseState.get(level).put(id, entry);
+            HouseService.update(level);
+            helper.assertTrue(HouseState.get(level).of(id).isEmpty(), "a cancelled order became a house");
+            HouseState.get(level).put(id, entry);
+            BlueprintPlacer.place(level, bp, origin, Rotation.CLOCKWISE_90);
+            HouseService.update(level);
+            var house = HouseState.get(level).at(id, door);
+            helper.assertTrue(house != null && house.level() == 1 && house.ordered() == 0, "domus not recognised: " + house);
+
+            helper.assertTrue(HouseService.upgrade(level, id) == 0, "a village may not build level 2");
+            EmpireState.get(level).setTierOrder(id, 2);
+            helper.assertTrue(HouseService.upgrade(level, id) == 1, "no upgrade in a municipium");
+            var orders = colonies.structureOrders(level, id);
+            helper.assertTrue(orders.size() == 1 && orders.get(0).path().contains("domus3") && orders.get(0).pos().equals(door) && orders.get(0).orientation() == 1,
+                    "wrong order: " + orders);
+            HouseService.update(level);
+            house = HouseState.get(level).at(id, door);
+            helper.assertTrue(house.level() == 1 && house.ordered() == 3, "order not followed: " + house);
+            helper.assertTrue(HouseService.upgrade(level, id) == 0, "ordered twice");
+            // the old house does not pass for the new one, the new one does
+            helper.assertTrue(HouseService.share(level, house, 3, 1) < 0.5, "level 1 taken for level 3: " + HouseService.share(level, house, 3, 1));
+            BlueprintPlacer.place(level, BlueprintLocator.load("rebuildrome/roma/civil/domus3.blueprint").orElseThrow(), origin, Rotation.CLOCKWISE_90);
+            double done = HouseService.share(level, house, 3, 1);
+            RebuildRome.LOGGER.info("[GameTest] domus 3 on the place of domus 1: {}", done);
+            helper.assertTrue(done > 0.85, "level 3 not recognised: " + done);
+            helper.succeed();
+        } finally {
+            HouseState.get(level).forgetColony(id);
             EmpireState.get(level).forgetColony(id);
             colonies.deleteColonyForTest(level, id);
         }

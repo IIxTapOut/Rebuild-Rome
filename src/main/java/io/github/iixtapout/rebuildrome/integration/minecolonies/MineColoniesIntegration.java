@@ -188,7 +188,22 @@ public final class MineColoniesIntegration implements ColonyAccess {
         if (c == null) return java.util.List.of();
         java.util.List<StructureOrder> out = new java.util.ArrayList<>();
         for (var wo : c.getWorkManager().getWorkOrders().values())
-            out.add(new StructureOrder(wo.getStructurePack(), wo.getStructurePath(), wo.getLocation()));
+            out.add(new StructureOrder(wo.getStructurePack(), wo.getStructurePath(), wo.getLocation(), wo.getRotationMirror().ordinal()));
         return out;
+    }
+
+    @Override
+    public BlockPos turn(BlockPos relative, int orientation) {
+        return com.ldtteam.structurize.api.RotationMirror.values()[orientation].applyToPos(relative);
+    }
+
+    @Override
+    public boolean orderUpgrade(ServerLevel level, int colonyId, StructureOrder to, String name, int fromLevel) {
+        IColony c = IColonyManager.getInstance().getColonyByWorld(colonyId, level);
+        if (c == null || c.getWorkManager().getWorkOrders().values().stream().anyMatch(wo -> wo.getLocation().equals(to.pos()))) return false;
+        c.getWorkManager().addWorkOrder(com.minecolonies.core.colony.workorders.WorkOrderDecoration.create(
+                com.minecolonies.api.colony.workorders.WorkOrderType.UPGRADE, to.pack(), to.path(), name, to.pos(),
+                com.ldtteam.structurize.api.RotationMirror.values()[to.orientation()], fromLevel), false);
+        return true;
     }
 }

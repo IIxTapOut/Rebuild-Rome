@@ -30,6 +30,10 @@ public final class RRCommands {
                 .then(Commands.literal("travel").then(Commands.argument("index", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0))
                         .executes(c -> io.github.iixtapout.rebuildrome.military.field.CastraService.travel(c.getSource().getPlayerOrException(),
                                 com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c, "index")) ? 1 : 0))));
+        // town houses, also for every player (button in the chat)
+        event.getDispatcher().register(Commands.literal("domus")
+                .executes(c -> io.github.iixtapout.rebuildrome.monument.HouseService.list(c.getSource().getPlayerOrException()))
+                .then(Commands.literal("upgrade").executes(c -> io.github.iixtapout.rebuildrome.monument.HouseService.upgrade(c.getSource().getPlayerOrException()))));
         event.getDispatcher().register(Commands.literal("rebuildrome").requires(s -> s.hasPermission(2))
                 .then(Commands.literal("settlement")
                         .then(Commands.literal("found")

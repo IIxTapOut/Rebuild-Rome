@@ -2,6 +2,14 @@
 
 Neueste Einträge oben. Format: `## JJJJ-MM-TT – Kurztitel` + Stichpunkte.
 
+## 2026-12-22 – Schabracken in Volksfarben, Wohnhäuser wachsen mit der Stadt
+- **Schabracken** zeigen jetzt Farbe und Wappen des Volkes, je Volk zwei bis drei Bemalungen (Rom Adler auf Rot, Griechen
+  Sonne auf Blau, Gallier Karo, Daker Drache, Illyrer Schlange …). Vorher blieben sie weiß oder fehlten.
+- **Domus und Insula** lassen sich ausbauen: Steigt die Stadt auf, bietet der Chat an, alle Häuser auf die neue Stufe zu
+  bringen; die Baumeister bekommen die Aufträge. Befehle `/domus`, `/domus upgrade`. Schöne Häuser geben Ansehen.
+- Tests: 59 GameTests (neu: `houses_grow_with_the_city`, `horses_wear_the_colours_of_their_people`), 107 Unit-Tests
+  (neu: `HouseRulesTest`).
+
 ## 2026-12-22 – Gesamt-Balance
 - **Dörfer wachsen langsamer** (4/8/16/32 Tage je Stufe statt 2/4/7/11), etwa im Takt der eigenen Stadt.
 - **Eroberungen:** Nur ein Ort, der in den letzten 16 Tagen schon eine Schlacht daheim verloren hat, kann fallen, jetzt auf

@@ -64,8 +64,17 @@ public interface ColonyAccess {
     /** Puts items into the colony's first warehouse; returns how many fit. */
     default int putInStorage(ServerLevel level, int colonyId, net.minecraft.world.item.ItemStack stack) { return 0; }
 
-    /** A build order of the colony's builders: Structurize pack name, blueprint path, position. */
-    record StructureOrder(String pack, String path, BlockPos pos) {}
+    /** A build order of the colony's builders: Structurize pack name, blueprint path, position, orientation (see {@link #turn}). */
+    record StructureOrder(String pack, String path, BlockPos pos, int orientation) {}
+
+    /** Turns a position relative to the anchor of a blueprint the way the builders do for this orientation. */
+    default BlockPos turn(BlockPos relative, int orientation) { return relative; }
+
+    /**
+     * Orders the colony's builders to turn a decoration into another blueprint at the same place; false if that is not
+     * possible (no such colony, or an order for this place exists already). {@code name} = translation key.
+     */
+    default boolean orderUpgrade(ServerLevel level, int colonyId, StructureOrder to, String name, int fromLevel) { return false; }
 
     /** Current build orders (huts and decorations) of the colony. */
     default java.util.List<StructureOrder> structureOrders(ServerLevel level, int colonyId) { return java.util.List.of(); }

@@ -177,11 +177,12 @@ public final class Garrison {
         return spawnHorse(level, at, rnd, "");
     }
 
-    /** As above, with horse armour (barding, mail, caparison – {@code armor} is a gear spec, empty for none). */
+    /** As above, with horse armour (barding, mail; the caparison is painted like a shield – {@code armor} is a gear spec, empty for none). */
     public static net.minecraft.world.entity.animal.horse.Horse spawnHorse(ServerLevel level, BlockPos at, Random rnd, String armor) {
         var horse = EntityType.HORSE.spawn(level, at, MobSpawnType.STRUCTURE);
         if (horse == null) return null;
-        if (armor != null && !armor.isBlank()) horse.setBodyArmorItem(io.github.iixtapout.rebuildrome.military.gear.UnitOutfitter.stack(armor));
+        if (armor != null && !armor.isBlank())
+            horse.setBodyArmorItem(io.github.iixtapout.rebuildrome.military.gear.UnitOutfitter.stack(io.github.iixtapout.rebuildrome.military.gear.GearSpec.choose(armor, rnd.nextInt(60))));
         horse.setTamed(true);
         horse.equipSaddle(new ItemStack(net.minecraft.world.item.Items.SADDLE), null);
         horse.setPersistenceRequired();

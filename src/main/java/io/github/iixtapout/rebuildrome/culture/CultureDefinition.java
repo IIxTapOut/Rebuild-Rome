@@ -83,7 +83,7 @@ public record CultureDefinition(
      * @param loadout    gear specs ({@code item[#RRGGBB][+decoration[#RRGGBB]]}, see GearSpec); slot chosen automatically
      * @param variants   alternative pieces: one variant is picked per soldier and replaces the pieces of the same slots
      *                   (different crests, colours, helmets – so a unit does not look like clones)
-     * @param horse      horse armour spec for riders (e.g. barding with a dyed caparison), empty = plain saddled horse
+     * @param horse      horse armour spec for riders (e.g. barding with a painted caparison), empty = plain saddled horse
      * @param elite      elite unit: stronger (see attributes), counted separately
      * @param attributes extra base values, e.g. {"minecraft:generic.max_health": 40}
      * @param officer    0 = normal unit; n &gt; 0 = officer, one per n soldiers of the garrison/army

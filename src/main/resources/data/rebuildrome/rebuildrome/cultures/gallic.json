@@ -86,7 +86,7 @@
           "antiquelegacy:green_celtic_pants"
         ]
       ],
-      "horse": "magistuarmory:chainmail_horse_armor+magistuarmory:horse_decoration#3A5F2A"
+      "horse": "magistuarmory:chainmail_horse_armor@green;magistuarmory:chess/lime;border/yellow|green;border/yellow|yellow;magistuarmory:chess/green"
     },
     {
       "id": "soldurii",

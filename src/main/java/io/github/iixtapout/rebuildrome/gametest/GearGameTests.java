@@ -55,6 +55,25 @@ public final class GearGameTests {
         helper.succeed();
     }
 
+    /** Every horse armour of the cultures is real horse armour and wears a painted caparison, in every variant. */
+    @GameTest(template = "empty_small")
+    public static void horses_wear_the_colours_of_their_people(GameTestHelper helper) {
+        int n = 0;
+        for (var c : io.github.iixtapout.rebuildrome.culture.CultureRegistry.INSTANCE.all().values())
+            for (var role : c.unitRoles()) {
+                if (!role.mounted() || role.horse().isBlank()) continue;
+                for (int i = 0; i < 3; i++) {
+                    ItemStack armor = UnitOutfitter.stack(io.github.iixtapout.rebuildrome.military.gear.GearSpec.choose(role.horse(), i));
+                    helper.assertTrue(armor.getItem() instanceof net.minecraft.world.item.AnimalArmorItem, role.id() + ": no horse armour: " + armor);
+                    helper.assertTrue(armor.has(net.minecraft.core.component.DataComponents.BASE_COLOR)
+                            && armor.has(net.minecraft.core.component.DataComponents.BANNER_PATTERNS), role.id() + ": caparison not painted");
+                    n++;
+                }
+            }
+        helper.assertTrue(n >= 21, "only " + n + " horse armours checked");
+        helper.succeed();
+    }
+
     /** Ancient gear turns up in vanilla dungeon chests and bandit camps (loot modifiers, tools/gen_loot.py). */
     @GameTest(template = "empty_small")
     public static void ancient_gear_in_loot(GameTestHelper helper) {

@@ -28,7 +28,8 @@ Finn möchte die aufwendigen Dinge in einer eigenen Sitzung mit hohem Aufwand ma
    Better-Combat-Animationen beritten.
 4. ✅ **KI-Feldzüge**: echte Armeen marschieren über die Straßen, schlagen Feldlager auf.
 5. ✅ **Gesamt-Balance** über viele Spieltage (Wirtschaft, Denare, Tribut, Stadtstufen, Armeegrößen, Ausrüstung).
-6. Kleinkram: Schabrackenfarbe auf Pferderüstung, Roma-Bauten mit Stadtstufe ausbauen, eigene Gallier-Baupläne.
+6. 🟡 Kleinkram: ✅ Schabrackenfarbe auf Pferderüstung, ✅ Roma-Wohnhäuser mit Stadtstufe ausbauen (`/domus`), eigene
+   Gallier-Baupläne.
 7. **Belagerungen** (zuletzt): Rammbock/Leitern (evtl. Siegeworks), Mauern/Tore beschädigbar, Verteidiger auf Mauern.
 - **21.12. spät – Militär Teil 2:** Loot-Verteilung, mildes Konter-System, Elite-Fähigkeiten + Pilum, Reiter sitzen
   sofort auf (`Garrison.mount`), Kriegspferde 36 HP, Autotest `-Pscene=battle`. Finn hat **alle drei neuen Völker**

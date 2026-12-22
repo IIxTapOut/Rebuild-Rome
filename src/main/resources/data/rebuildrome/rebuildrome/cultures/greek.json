@@ -144,7 +144,7 @@
           "antiquelegacy:bronze_muscle_cuirass+antiquelegacy:antique_cloak_decoration#B01818"
         ]
       ],
-      "horse": "magistuarmory:chainmail_horse_armor+magistuarmory:horse_decoration#2B4A8B"
+      "horse": "magistuarmory:chainmail_horse_armor@blue;border/white;magistuarmory:sun/yellow|blue;border/white|light_blue;border/white"
     },
     {
       "id": "spartiates",

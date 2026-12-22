@@ -1,6 +1,6 @@
 # Entwicklungsstand
 
-**Letzte Aktualisierung:** 2026-12-22 · **Meilenstein:** M10 Schritte 1–14 ✅, Schritt 15 (Features) läuft · **Mod-Version:** 0.6.0+ · 57 GameTests, 104 Unit-Tests
+**Letzte Aktualisierung:** 2026-12-22 · **Meilenstein:** M10 Schritte 1–14 ✅, Schritt 15 (Features) läuft · **Mod-Version:** 0.6.0+ · 59 GameTests, 107 Unit-Tests
 
 ## Kurzfassung
 Alle drei riskanten Integrationspunkte sind **im echten Spiel (kopfloser Testserver) bewiesen**:
@@ -31,6 +31,7 @@ KI-gegen-KI-Kriege als Hintergrundsimulation (ADR-0005).
 | Barbaren-Siedlungen: Gallier (Caledonia, Hügelfestung + Palisade), Germanen (Nordic, verstreute Gehöfte) | `settlement/plan/OrganicPlanner`, `blueprint_pools/gallic|germanic.json` | ✅ | Unit `OrganicPlannerTest`; GameTests `gallic_village_on_hills`, `germanic_village_on_hills`; Client-Autotest |
 | Diplomatie (Ruf, Verträge, Krieg/Frieden, Recruits-Sync, Spieler-Fraktion) | `diplomacy/` | ✅ | Unit `DiplomacyRulesTest`; GameTest `diplomacy_actions_sync_with_recruits` |
 | Händler auf der Agora (Preise nach Status) | `trade/SettlementMarket` | ✅ | GameTest `merchant_prices_follow_diplomacy` |
+| Wohnhäuser (Domus, Insula) wachsen mit der Stadtstufe | `monument/House{Rules,State,Service}` | ✅ Auftrag an die Baumeister; Bau in laufender Kolonie noch ungeprüft | GameTest `houses_grow_with_the_city`, Unit `HouseRulesTest` |
 | Balance: Tagesvorrat der Händler, Nachschub der Garnison, Verwüstung | `trade/MarketRules`, `settlement/sim/MusterRules`, `diplomacy/WarRules` | ✅ `docs/systeme/balance.md` | GameTests `EconomyGameTests`, Unit `MarketRulesTest`; Messung `-PworldBalance` |
 | Eroberung + Tribut | `diplomacy/ConquestService` | ✅ | GameTest `conquest_makes_a_province_that_pays_tribute` |
 | KI-Kriege im Hintergrund + Chronik, KI erklärt Spieler Krieg | `diplomacy/WarSimulation`, `WarRules` | ✅ | Unit `WarRulesTest`; GameTest `ai_settlements_wage_background_wars` |

@@ -104,7 +104,7 @@
           "antiquelegacy:iron_kopis"
         ]
       ],
-      "horse": "magistuarmory:horse_decoration#9A6A12"
+      "horse": "minecraft:leather_horse_armor#9A6A12@orange;border/red|orange;triangles_bottom/red|yellow;border/red"
     },
     {
       "id": "cataphract",
@@ -125,7 +125,7 @@
           "antiquelegacy:iron_scythian_scale_helmet+hair_plume_decoration#C8A040"
         ]
       ],
-      "horse": "magistuarmory:barding+magistuarmory:horse_decoration#9A6A12",
+      "horse": "magistuarmory:barding@orange;border/red;magistuarmory:horse/yellow|orange;border/yellow",
       "attributes": {
         "minecraft:generic.max_health": 40.0,
         "minecraft:generic.knockback_resistance": 0.4

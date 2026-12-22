@@ -79,6 +79,23 @@ final class TacticsScenes {
                 troop(level, "scythian", steppe, 0, -18, "cataphract", 5);
                 troop(level, "roman", rome, 0, 10, "velites", 6);
             }
+            case "horses" -> {                                          // the caparisons of all peoples, two riders each, side on
+                java.util.Random rnd = new java.util.Random(3);
+                int n = 0;
+                for (String c : List.of("roman", "greek", "gallic", "germanic", "thracian", "scythian", "illyrian"))
+                    for (var role : CultureRegistry.INSTANCE.get(ResourceLocation.fromNamespaceAndPath(RebuildRome.MOD_ID, c)).orElseThrow().unitRoles()) {
+                        if (!role.mounted() || role.horse().isBlank()) continue;
+                        for (String paint : role.horse().substring(role.horse().indexOf('@') + 1).split("\\|")) {
+                            BlockPos at = BlockPos.containing(origin.add((n % 6 - 2.5) * 3.4, 0, -(n / 6) * 4.0));
+                            n++;
+                            Mob m = Garrison.spawnUnit(level, role, at, null);
+                            if (m == null) continue;
+                            var horse = Garrison.spawnHorse(level, at, rnd, role.horse().substring(0, role.horse().indexOf('@') + 1) + paint);
+                            Garrison.mount(m, horse);
+                            for (Mob x : List.of(m, horse)) { x.setNoAi(true); x.setYRot(-65); x.setYHeadRot(-65); x.setYBodyRot(-65); }
+                        }
+                    }
+            }
             case "legion" -> {                                          // the player's own men, for the menu and orders
                 for (Mob m : troop(level, "roman", null, 0, -6, "hastati", 6, "principes", 8, "centurio", 1, "triarii", 7, "sagittarii", 6, "equites", 4))
                     if (!Integrations.units().hire(m, player)) RebuildRome.LOGGER.warn("[Console] {} not hired", m);

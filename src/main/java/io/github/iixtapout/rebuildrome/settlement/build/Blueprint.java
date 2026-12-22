@@ -27,9 +27,10 @@ public final class Blueprint {
     private final short[] blocks;
     private final List<CompoundTag> tileEntities;
     private final int groundLevel;
+    private final int[] anchor;
 
     private Blueprint(String name, int sx, int sy, int sz, List<CompoundTag> palette, short[] blocks,
-                      List<CompoundTag> tileEntities, int groundLevel) {
+                      List<CompoundTag> tileEntities, int groundLevel, int[] anchor) {
         this.name = name;
         this.sizeX = sx;
         this.sizeY = sy;
@@ -38,6 +39,7 @@ public final class Blueprint {
         this.blocks = blocks;
         this.tileEntities = tileEntities;
         this.groundLevel = groundLevel;
+        this.anchor = anchor;
     }
 
     public static Blueprint read(String name, InputStream in) throws IOException {
@@ -68,7 +70,9 @@ public final class Blueprint {
         if (opt.contains("primary_offset")) {
             ground = Math.max(0, opt.getCompound("primary_offset").getInt("y") - 1);
         }
-        return new Blueprint(name, sx, sy, sz, palette, blocks, tes, ground);
+        CompoundTag at = opt.getCompound("primary_offset");
+        int[] anchor = opt.contains("primary_offset") ? new int[]{at.getInt("x"), at.getInt("y"), at.getInt("z")} : new int[]{sx / 2, 0, sz / 2};
+        return new Blueprint(name, sx, sy, sz, palette, blocks, tes, ground, anchor);
     }
 
     public String name() { return name; }
@@ -76,6 +80,8 @@ public final class Blueprint {
     public int sizeY() { return sizeY; }
     public int sizeZ() { return sizeZ; }
     public int groundLevel() { return groundLevel; }
+    /** The block Structurize puts at the position of a build order: {x, y, z}. */
+    public int[] anchor() { return anchor; }
     public List<CompoundTag> palette() { return palette; }
     public List<CompoundTag> tileEntities() { return tileEntities; }
 

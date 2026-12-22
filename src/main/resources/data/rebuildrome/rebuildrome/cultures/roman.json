@@ -212,7 +212,7 @@
           "antiquelegacy:hamata_optio+antiquelegacy:antique_cloak_decoration#6E1212"
         ]
       ],
-      "horse": "magistuarmory:barding+magistuarmory:horse_decoration#9E1B1B",
+      "horse": "magistuarmory:barding@red;border/yellow;magistuarmory:eagle/yellow|red;border/yellow",
       "cost": {
         "denarii": 20,
         "items": {

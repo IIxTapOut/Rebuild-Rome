@@ -72,7 +72,7 @@
         "antiquelegacy:iron_antique_spear",
         "antiquelegacy:bronze_tureos@black;border/red;circle/red|white;border/black"
       ],
-      "horse": "magistuarmory:chainmail_horse_armor+magistuarmory:horse_decoration#5A3E2B"
+      "horse": "magistuarmory:chainmail_horse_armor@brown;border/black|brown;magistuarmory:tree/orange|gray;border/brown"
     },
     {
       "id": "berserker",

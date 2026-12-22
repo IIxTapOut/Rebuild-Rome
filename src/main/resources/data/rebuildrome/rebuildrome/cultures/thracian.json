@@ -115,7 +115,7 @@
           "antiquelegacy:iron_kopis"
         ]
       ],
-      "horse": "magistuarmory:horse_decoration#6E2C5E"
+      "horse": "minecraft:leather_horse_armor#6E2C5E@purple;border/orange|purple;magistuarmory:dragon/orange;border/orange|magenta;border/purple"
     },
     {
       "id": "falxman",

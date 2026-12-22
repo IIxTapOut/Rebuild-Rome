@@ -19,6 +19,15 @@ Kolonie (`ColonyAccess.structureOrders`): Roma-Aufträge werden gemerkt; ist ein
 dem Bauplan verglichen (Blockarten zählen, Drehung egal, ≥ 80 % = fertig). Einmal pro Ingame-Tag wird jeder Bau
 erneut geprüft (< 50 % = zerstört, Vorteil weg). `/rebuildrome monuments` zeigt Bauten, Vorteile und laufende Aufträge.
 
+## Wohnhäuser wachsen mit der Stadt
+Domus und Insula gibt es in 5 Stufen mit gleicher Grundfläche und gleichem Ankerpunkt. Gebaut werden sie wie jede Dekoration
+(Bau-Werkzeug → Paket Roma → `civil`). `monument/HouseService` merkt sich jedes fertige Haus mit Ausrichtung. Erlaubte Stufe
+= Stadtstufe + 1 (Vicus 1, Oppidum 2 … ab Urbs 5). Steigt die Stadt auf, steht im Chat ein Knopf **[Ausbauen]**; er gibt den
+Baumeistern für alle Häuser Ausbau-Aufträge an Ort und Stelle. Auch per Befehl für jeden Spieler: `/domus` (Übersicht) und
+`/domus upgrade`. Ansehen: Stufe 3–4 je +1, Stufe 5 je +2, die besten 10 Häuser zählen.
+Erkennung: Block für Block an der echten Stelle; beim Ausbau zählen nur die Blöcke, in denen sich die Stufen unterscheiden.
+Noch nicht geprüft: ein Baumeister, der so einen Auftrag in einer laufenden Kolonie zu Ende baut (nur der Auftrag selbst).
+
 ## Vorteile (`data/rebuildrome/rebuildrome/monuments/*.json`)
 `max` = so viele zählen (mehr dürfen stehen). Obergrenzen: Werbegeld 50 %, Händlerpreise 30 %, Rationen 60 %, Ruf 5/Tag.
 
