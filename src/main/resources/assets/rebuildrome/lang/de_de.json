@@ -344,5 +344,13 @@
   "rebuildrome.tactics.mode.march": "rückt vor",
   "rebuildrome.tactics.mode.follow": "folgt",
   "rebuildrome.tactics.mode.contact": "im Kampf",
-  "rebuildrome.tactics.mode.flanked": "Flanke bedroht!"
+  "rebuildrome.tactics.mode.flanked": "Flanke bedroht!",
+  "rebuildrome.map.status.army": "Heer auf dem Marsch",
+  "rebuildrome.chronicle.campaign": "%s schickt ein Heer gegen %s.",
+  "rebuildrome.chronicle.campaign_beaten": "Das Heer von %s, das gegen %s zog, wurde vernichtet.",
+  "rebuildrome.campaign.warning": "Späher melden: Aus %s ist ein Heer mit %s Mann gegen %s aufgebrochen! Ankunft in etwa %s Tagen, von %s her.",
+  "rebuildrome.campaign.sighted": "Ein Heer aus %s zieht hier entlang: %s Mann auf dem Weg nach %s.",
+  "rebuildrome.campaign.sighted_home": "Ein Heer aus %s kehrt heim: %s Mann, zurück aus %s.",
+  "rebuildrome.campaign.beaten": "Das Heer aus %s ist vernichtet.",
+  "rebuildrome.campaign.beaten_reward": "Du hast das Heer aus %s vernichtet! Beute aus dem Tross: %s Denare."
 }

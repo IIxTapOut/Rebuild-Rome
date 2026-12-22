@@ -21,6 +21,7 @@ public final class MapMarkers {
                 case "ALLIANCE" -> 0x4070E0;
                 case "PROVINCE" -> 0xE8C040;
                 case "BANDITS" -> 0x8B1010;
+                case "ARMY" -> 0xFF5020;
                 default -> 0xB0B0B0;
             };
         }

@@ -344,5 +344,13 @@
   "rebuildrome.tactics.mode.march": "advancing",
   "rebuildrome.tactics.mode.follow": "following",
   "rebuildrome.tactics.mode.contact": "fighting",
-  "rebuildrome.tactics.mode.flanked": "flank threatened!"
+  "rebuildrome.tactics.mode.flanked": "flank threatened!",
+  "rebuildrome.map.status.army": "army on the march",
+  "rebuildrome.chronicle.campaign": "%s sends an army against %s.",
+  "rebuildrome.chronicle.campaign_beaten": "The army of %s marching against %s was destroyed.",
+  "rebuildrome.campaign.warning": "Scouts report: an army of %2$s men has set out from %1$s against %3$s! It arrives in about %4$s days, from the %5$s.",
+  "rebuildrome.campaign.sighted": "An army from %s passes by: %s men on their way to %s.",
+  "rebuildrome.campaign.sighted_home": "An army from %s is marching home: %s men, back from %s.",
+  "rebuildrome.campaign.beaten": "The army of %s is destroyed.",
+  "rebuildrome.campaign.beaten_reward": "You have destroyed the army of %s! Spoils from the baggage train: %s denarii."
 }

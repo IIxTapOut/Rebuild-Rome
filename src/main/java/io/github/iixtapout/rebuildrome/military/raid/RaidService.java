@@ -9,6 +9,7 @@ import io.github.iixtapout.rebuildrome.diplomacy.DiplomacyState;
 import io.github.iixtapout.rebuildrome.diplomacy.Relation;
 import io.github.iixtapout.rebuildrome.integration.Integrations;
 import io.github.iixtapout.rebuildrome.military.Garrison;
+import io.github.iixtapout.rebuildrome.military.campaign.CampaignService;
 import io.github.iixtapout.rebuildrome.settlement.sim.SettlementManager;
 import io.github.iixtapout.rebuildrome.settlement.sim.SettlementState;
 import net.minecraft.ChatFormatting;
@@ -56,7 +57,7 @@ public final class RaidService {
         st.raids().removeIf(r -> !r.started && day - r.announcedDay > 2); // nobody came home: the party gave up
         DiplomacyState ds = DiplomacyState.get(level);
         for (var colony : Integrations.colonies().colonies(level)) {
-            if (st.raids().stream().anyMatch(r -> r.colony == colony.id())) continue;
+            if (st.raids().stream().anyMatch(r -> r.colony == colony.id()) || CampaignService.against(level, colony.id())) continue;
             for (ServerPlayer p : level.getServer().getPlayerList().getPlayers()) {
                 if (!Integrations.colonies().isMember(level, colony.id(), p)) continue;
                 String pf = ds.playerFaction(p.getUUID());
@@ -70,7 +71,9 @@ public final class RaidService {
                     if (chance > 0 && rnd.nextDouble() < chance) { best = s; break; }
                 }
                 if (best != null) {
-                    announce(level, colony.id(), best, day);
+                    // a realm at war sends its army down the road, small and hostile ones a raid party
+                    boolean war = ds.relation(pf, best.factionId()).war();
+                    if (!war || best.tier() < 2 || CampaignService.launch(level, best, colony).isEmpty()) announce(level, colony.id(), best, day);
                     break;
                 }
             }
@@ -136,10 +139,10 @@ public final class RaidService {
                                   SettlementState attacker, BlockPos origin) {
         Optional<CultureDefinition> culture = CultureRegistry.INSTANCE.get(ResourceLocation.fromNamespaceAndPath(RebuildRome.MOD_ID, attacker.culture()));
         if (culture.isEmpty()) { RaidState.get(level).remove(r); return List.of(); }
-        var roles = culture.get().unitRoles().stream().filter(u -> u.minTier() <= Math.max(1, attacker.tier()) && !u.mounted()).toList();
+        var roles = culture.get().unitRoles().stream().filter(u -> u.minTier() <= Math.max(1, attacker.tier()) && (r.men > 0 || !u.mounted())).toList();
         if (roles.isEmpty()) { RaidState.get(level).remove(r); return List.of(); }
         Random rnd = new Random(r.id.getMostSignificantBits());
-        int n = RaidRules.partySize(attacker.tier());
+        int n = r.men > 0 ? r.men : RaidRules.partySize(attacker.tier());
         List<Mob> party = new java.util.ArrayList<>();
         for (int i = 0; i < n; i++) {
             var role = Garrison.pick(roles, i);
@@ -151,6 +154,7 @@ public final class RaidService {
             t.putString("raid", r.id.toString());
             m.getPersistentData().put(TAG, t);
             m.setCustomName(Component.translatable("rebuildrome.raid.raider", Component.translatable("rebuildrome.unit." + role.id())));
+            if (role.mounted()) Garrison.mount(m, Garrison.spawnHorse(level, at, rnd, role.horse()));
             Integrations.units().setRaiding(m);
             Integrations.units().holdPosition(m, colony.center());
             party.add(m);
@@ -226,7 +230,7 @@ public final class RaidService {
                 .map(c -> (double) c.personality().aggression()).orElse(0.5);
     }
 
-    static String compass(int dx, int dz) {
+    public static String compass(int dx, int dz) {
         double a = Math.toDegrees(Math.atan2(dx, -dz));
         String[] n = {"n", "ne", "e", "se", "s", "sw", "w", "nw"};
         return n[(int) Math.round(((a % 360) + 360) % 360 / 45.0) % 8];

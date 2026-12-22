@@ -52,6 +52,16 @@ final class VillageScenes {
                 dx = Math.abs(ex) >= Math.abs(ez) ? Integer.signum(ex) : 0;
                 dz = dx == 0 ? Integer.signum(ez) : 0;
             }
+            case "army" -> army(level, Double.parseDouble(a[1]));
+            case "column" -> {                                         // look at the army: "out" = direction of march
+                var c = io.github.iixtapout.rebuildrome.military.campaign.CampaignState.get(level).campaigns().get(0);
+                double[] p = c.position(), q = c.at(c.done + 3);
+                double len = Math.max(0.01, Math.hypot(q[0] - p[0], q[1] - p[1]));
+                BlockPos at = c.camp != null ? c.camp.center : BlockPos.containing(p[0], 0, p[1]);
+                origin = Vec3.atBottomCenterOf(io.github.iixtapout.rebuildrome.military.Duty.surface(level, at.getX(), at.getZ()));
+                dx = (q[0] - p[0]) / len;
+                dz = (q[1] - p[1]) / len;
+            }
             case "gallery" -> gallery(level, player, a[1].split(","));
             case "building" -> {                                       // look <n>: origin = front centre of building n, "out" = towards the viewer (south)
                 int[] g = GALLERY.get(Integer.parseInt(a[1]));
@@ -109,6 +119,20 @@ final class VillageScenes {
             return;
         }
         RebuildRome.LOGGER.warn("[Console] no site for {}", culture);
+    }
+
+    /** The first village sends its army against the second; it appears after {@code share} of the way. */
+    private static void army(ServerLevel level, double share) {
+        var from = VILLAGES.get(0);
+        var to = VILLAGES.get(1);
+        io.github.iixtapout.rebuildrome.diplomacy.DiplomacyService.set(level, from.factionId(), to.factionId(),
+                io.github.iixtapout.rebuildrome.diplomacy.Relation.NEUTRAL.withFlags(true, false, false));
+        io.github.iixtapout.rebuildrome.military.campaign.CampaignService.launch(level, from, to).ifPresent(c -> {
+            c.done = c.length * share;
+            c.pinned = true;
+            double[] p = c.position();
+            for (int x = -4; x <= 4; x++) for (int z = -4; z <= 4; z++) level.setChunkForced(((int) p[0] >> 4) + x, ((int) p[1] >> 4) + z, true);
+        });
     }
 
     private static void gate(ServerLevel level, SettlementState s, int n) {

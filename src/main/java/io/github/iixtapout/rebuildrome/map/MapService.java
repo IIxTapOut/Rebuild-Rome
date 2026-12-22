@@ -75,6 +75,23 @@ public final class MapService {
             t.putString("status", "BANDITS");
             list.add(t);
         }
+        // armies the player has seen, or that march against him
+        for (var c : io.github.iixtapout.rebuildrome.military.campaign.CampaignState.get(level).campaigns()) {
+            var from = SettlementManager.get(level).get(c.attacker);
+            if (from.isEmpty() || !c.sighted && c.target != null) continue;
+            double[] at = c.position();
+            CompoundTag t = new CompoundTag();
+            t.putUUID("id", c.id);
+            t.putString("name", from.get().name());
+            t.putString("culture", from.get().culture());
+            t.putInt("tier", c.tier);
+            t.putInt("x", (int) at[0]);
+            t.putInt("y", from.get().center().getY());
+            t.putInt("z", (int) at[1]);
+            t.putString("dim", level.dimension().location().toString());
+            t.putString("status", "ARMY");
+            list.add(t);
+        }
         CompoundTag root = new CompoundTag();
         root.put("settlements", list);
         return root;

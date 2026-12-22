@@ -43,6 +43,7 @@ public final class RRCommands {
                         .then(Commands.literal("grow").executes(RRCommands::grow)))
                 .then(Commands.literal("monuments").executes(RRCommands::monuments))
                 .then(Commands.literal("raid").executes(RRCommands::raid))
+                .then(Commands.literal("campaign").executes(RRCommands::campaign))
                 .then(Commands.literal("bandits")
                         .then(Commands.literal("spawn").executes(RRCommands::banditsSpawn))
                         .then(Commands.literal("list").executes(RRCommands::banditsList)))
@@ -180,6 +181,27 @@ public final class RRCommands {
         for (var r : st.roads()) r.progress = r.points();
         io.github.iixtapout.rebuildrome.road.RoadService.finishAll(level);
         ctx.getSource().sendSuccess(() -> Component.literal("All roads finished"), true);
+        return 1;
+    }
+
+    /** Debug: the nearest settlement sends an army against the colony the player stands in, else against the next settlement. */
+    private static int campaign(com.mojang.brigadier.context.CommandContext<net.minecraft.commands.CommandSourceStack> ctx) {
+        var level = ctx.getSource().getLevel();
+        BlockPos here = BlockPos.containing(ctx.getSource().getPosition());
+        var col = io.github.iixtapout.rebuildrome.integration.Integrations.colonies().colonyAt(level, here);
+        var near = SettlementManager.get(level).all().stream().filter(s -> s.factionId() != null)
+                .sorted(java.util.Comparator.comparingDouble(s -> s.center().distSqr(here))).limit(2).toList();
+        if (near.isEmpty() || col.isEmpty() && near.size() < 2) {
+            ctx.getSource().sendFailure(Component.translatable("rebuildrome.raid.no_target"));
+            return 0;
+        }
+        String enemy = col.isPresent() ? io.github.iixtapout.rebuildrome.diplomacy.DiplomacyState.get(level).playerFactionIds().stream().findFirst().orElse(null) : near.get(1).factionId();
+        if (enemy != null) io.github.iixtapout.rebuildrome.diplomacy.DiplomacyService.set(level, near.get(0).factionId(), enemy,
+                io.github.iixtapout.rebuildrome.diplomacy.DiplomacyState.get(level).relation(near.get(0).factionId(), enemy).withFlags(true, false, false));
+        var c = col.isPresent() ? io.github.iixtapout.rebuildrome.military.campaign.CampaignService.launch(level, near.get(0), col.get())
+                : io.github.iixtapout.rebuildrome.military.campaign.CampaignService.launch(level, near.get(0), near.get(1));
+        if (c.isEmpty()) { ctx.getSource().sendFailure(Component.literal("No army left")); return 0; }
+        ctx.getSource().sendSuccess(() -> Component.literal(c.get().men + " men of " + near.get(0).name() + " → " + c.get().targetName + ", " + (int) c.get().length + " blocks"), true);
         return 1;
     }
 

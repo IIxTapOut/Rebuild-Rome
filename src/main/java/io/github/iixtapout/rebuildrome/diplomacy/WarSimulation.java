@@ -2,7 +2,8 @@ package io.github.iixtapout.rebuildrome.diplomacy;
 
 import io.github.iixtapout.rebuildrome.RebuildRome;
 import io.github.iixtapout.rebuildrome.culture.CultureRegistry;
-import io.github.iixtapout.rebuildrome.military.Garrison;
+import io.github.iixtapout.rebuildrome.military.campaign.CampaignRules;
+import io.github.iixtapout.rebuildrome.military.campaign.CampaignService;
 import io.github.iixtapout.rebuildrome.settlement.sim.SettlementManager;
 import io.github.iixtapout.rebuildrome.settlement.sim.SettlementState;
 import net.minecraft.ChatFormatting;
@@ -17,9 +18,8 @@ import java.util.Map;
 import java.util.Random;
 
 /**
- * Background wars between AI settlements (ADR-0005): once per in-game day neighbours may declare war, wars produce a
- * battle per day (the loser is plundered: its prosperity is lost, the winner gains some), and wars end after a while.
- * Everything is numbers + chronicle/news; nothing is fought out in the world.
+ * Wars between AI settlements (ADR-0005, ADR-0007): once per in-game day neighbours may declare war, realms at war send
+ * armies ({@link CampaignService}), a lost battle costs the prosperity or the settlement itself, and wars end after a while.
  */
 public final class WarSimulation {
     private static final Map<String, Integer> WAR_DAYS = new HashMap<>();
@@ -61,21 +61,25 @@ public final class WarSimulation {
                     events++;
                     continue;
                 }
-                double sa = WarRules.strength(a.tier(), garrison(level, a)), sb = WarRules.strength(b.tier(), garrison(level, b));
-                int res = WarRules.battle(sa, sb, rnd.nextDouble(), rnd.nextDouble());
-                SettlementState winner = res > 0 ? a : b, loser = res > 0 ? b : a;
-                if (WarRules.conquers(loser.prosperity(), winner.tier(), loser.tier(), rnd.nextDouble())) {
-                    conquer(level, day, winner, loser);
-                    events++;
-                    continue;
-                }
-                loser.setProsperity(0);
-                winner.setProsperity(winner.prosperity() + 0.5);
-                SettlementManager.get(level).setDirty();
-                news(level, day, "rebuildrome.chronicle.ai_battle", winner.name(), loser.name());
-                events++;
+                // the more aggressive side takes the field; the battle is decided when its army arrives
+                if (CampaignService.between(level, a.id(), b.id())) continue;
+                SettlementState first = aggression(a) + a.tier() * 0.1 >= aggression(b) + b.tier() * 0.1 ? a : b, second = first == a ? b : a;
+                if (rnd.nextDouble() < CampaignRules.launchChance(aggression(first))
+                        && (CampaignService.launch(level, first, second).isPresent() || CampaignService.launch(level, second, first).isPresent())) events++;
             }
         return events;
+    }
+
+    /** A battle at a settlement is over: the loser is plundered or, if the attacker won, perhaps taken. */
+    public static void outcome(ServerLevel level, long day, SettlementState winner, SettlementState loser, boolean attackerWon) {
+        if (attackerWon && WarRules.conquers(loser.prosperity(), winner.tier(), loser.tier(), level.getRandom().nextDouble())) {
+            conquer(level, day, winner, loser);
+            return;
+        }
+        loser.setProsperity(0);
+        winner.setProsperity(winner.prosperity() + 0.5);
+        SettlementManager.get(level).setDirty();
+        news(level, day, "rebuildrome.chronicle.ai_battle", winner.name(), loser.name());
     }
 
     /**
@@ -124,15 +128,6 @@ public final class WarSimulation {
     private static double aggression(SettlementState s) {
         return CultureRegistry.INSTANCE.get(ResourceLocation.fromNamespaceAndPath(RebuildRome.MOD_ID, s.culture()))
                 .map(c -> (double) c.personality().aggression()).orElse(0.5);
-    }
-
-    /** Living garrison if the area is loaded, otherwise the nominal strength of the tier. */
-    private static int garrison(ServerLevel level, SettlementState s) {
-        if (level.isLoaded(s.center())) {
-            int[] n = Garrison.count(level, s.center(), s.id());
-            return n[0] + n[1];
-        }
-        return Garrison.footSoldiers(s.tier()) + Garrison.riders(s.tier());
     }
 
     private static void news(ServerLevel level, long day, String key, String... args) {

@@ -26,6 +26,8 @@ public final class RaidState extends SavedData {
         public BlockPos origin = BlockPos.ZERO;
         public boolean retreating;
         public long retreatTick = -1;
+        /** Size of the party if an army on campaign attacks; 0 = by the tier of the attacker. */
+        public int men;
 
         public Raid(UUID id, int colony, UUID attacker, long announcedDay) {
             this.id = id;
@@ -61,6 +63,7 @@ public final class RaidState extends SavedData {
             t.putLong("origin", r.origin.asLong());
             t.putBoolean("retreating", r.retreating);
             t.putLong("retreatTick", r.retreatTick);
+            t.putInt("men", r.men);
             l.add(t);
         }
         tag.put("raids", l);
@@ -77,6 +80,7 @@ public final class RaidState extends SavedData {
             r.origin = BlockPos.of(t.getLong("origin"));
             r.retreating = t.getBoolean("retreating");
             r.retreatTick = t.getLong("retreatTick");
+            r.men = t.getInt("men");
             s.raids.add(r);
         }
         return s;

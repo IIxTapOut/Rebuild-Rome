@@ -45,6 +45,7 @@ public final class TacticsAI {
         for (Mob m : level.getEntities(EntityTypeTest.forClass(Mob.class), m -> m.isAlive()
                 && m.getPersistentData().contains(UnitOutfitter.UNIT_KEY) && m.getTeam() != null
                 && FormationService.linesman(m) && st.of(m.getUUID()) == null
+                && io.github.iixtapout.rebuildrome.military.ai.GoalSwap.active(m) == null       // e.g. in a marching column
                 && !io.github.iixtapout.rebuildrome.integration.Integrations.units().owned(m)
                 && m.getPersistentData().getLong(FREE_UNTIL) < now)) {
             byTeam.computeIfAbsent(m.getTeam().getName(), k -> new ArrayList<>()).add(m);

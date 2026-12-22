@@ -1,6 +1,7 @@
 package io.github.iixtapout.rebuildrome.military.cavalry;
 
 import io.github.iixtapout.rebuildrome.integration.Integrations;
+import io.github.iixtapout.rebuildrome.military.ai.Gait;
 import io.github.iixtapout.rebuildrome.military.cavalry.RiderRules.Phase;
 import io.github.iixtapout.rebuildrome.military.gear.UnitOutfitter;
 import io.github.iixtapout.rebuildrome.military.tactics.Formation;
@@ -36,11 +37,11 @@ public final class RiderGoal extends Goal {
     private final boolean archer;
     private LivingEntity target, threat;
     private int lost, scan, side = 1, reload = 10, drawing, blocked, blows;
-    private double heading, speed, gain = 0.7;
+    private double heading, speed;
+    private final Gait gait = new Gait(0.7);
     private Phase phase = Phase.POSITION;
     private int ticks, trample;
     private boolean hit;
-    private Vec3 last;
     /** For tests: blocks ridden and charges that struck home. */
     double ridden;
     int charges;
@@ -74,9 +75,8 @@ public final class RiderGoal extends Goal {
     @Override
     public void tick() {
         if (!(mob.getVehicle() instanceof Mob horse) || !(mob.level() instanceof ServerLevel level)) return;
-        if (last != null) ridden += Math.min(2, Math.hypot(horse.getX() - last.x, horse.getZ() - last.z));
-        speed = last == null ? 0 : Math.hypot(horse.getX() - last.x, horse.getZ() - last.z);
-        last = horse.position();
+        speed = gait.track(horse);
+        ridden += Math.min(2, speed);
         chooseTarget();
         if (target == null) {
             lost++;
@@ -221,7 +221,7 @@ public final class RiderGoal extends Goal {
     }
 
     private void melee(Mob horse, double d) {
-        if (ticks % 10 == 1) mob.getNavigation().moveTo(target, modifier(horse, HAND_TO_HAND));
+        if (ticks % 10 == 1) mob.getNavigation().moveTo(target, gait.modifier(horse, HAND_TO_HAND));
         if (blows > 0) blows--;
         if (d < 2.9 && blows == 0 && mob.getSensing().hasLineOfSight(target)) {
             mob.swing(InteractionHand.MAIN_HAND);
@@ -250,16 +250,6 @@ public final class RiderGoal extends Goal {
         return false;
     }
 
-    /**
-     * Speed modifier that really makes the horse go {@code pace}: ground speed grows with the square of the modifier, and
-     * breeds, effects and other mods add their share – so the gain follows what the horse did in the last ticks.
-     */
-    private double modifier(Mob horse, double pace) {
-        double at = Math.max(0.05, horse.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED));
-        if (speed > 0.12 && horse.onGround()) gain = Math.max(0.2, Math.min(1.6, gain * Math.max(0.92, Math.min(1.04, Math.sqrt(pace / speed)))));
-        return Math.sqrt(pace * 0.454) / at * gain;
-    }
-
     private String ability() {
         return mob.getPersistentData().getCompound(UnitOutfitter.UNIT_KEY).getString("ability");
     }
@@ -268,7 +258,7 @@ public final class RiderGoal extends Goal {
         if (!mob.getNavigation().isDone()) mob.getNavigation().stop();
         heading = RiderRules.turn(heading, want, turn);
         Vec3 v = dir(heading);
-        horse.getMoveControl().setWantedPosition(horse.getX() + v.x * 3, horse.getY(), horse.getZ() + v.z * 3, modifier(horse, pace));
+        horse.getMoveControl().setWantedPosition(horse.getX() + v.x * 3, horse.getY(), horse.getZ() + v.z * 3, gait.modifier(horse, pace));
     }
 
     private static boolean clear(ServerLevel level, Mob horse, double yaw) {
