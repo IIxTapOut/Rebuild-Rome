@@ -34,7 +34,8 @@ Finn möchte die aufwendigen Dinge in einer eigenen Sitzung mit hohem Aufwand ma
    beschädigbar, Verteidiger auf Mauern.
 
 **Neue Wünsche von Finn (22.12. 08:37–08:50), in dieser Reihenfolge:**
-1. **Römische Gebäude** schöner und prächtiger gestalten.
+1. ✅ **Römische Gebäude** schöner und prächtiger gestalten (`tools/roma/urbs.py`, `civic.py`, `ornament.py`). Offen: viel Quarz
+   nötig; Idee: eigener günstiger Marmor.
 2. **Truppen-Balance**: Spieler mit Eisen / Diamant / verzaubertem Diamant / Netherit gegen die einzelnen Soldaten messen;
    Völker gegeneinander antreten lassen; keine Strategie darf übermächtig sein (z. B. berittene Bogenschützen, die der
    Nahkampf nie erreicht); Formationsboni prüfen (Testudo soll gegen Pfeile praktisch immun sein, als Konter gegen
@@ -46,6 +47,8 @@ Finn möchte die aufwendigen Dinge in einer eigenen Sitzung mit hohem Aufwand ma
    vor allem Denare, dazu etwas Eisen, je stärker desto mehr.
 5. **Dörfer**: Patrouillen (gibt es), Wachen greifen nahe Feinde und Monster an, auch Creeper; NPCs reparieren Löcher in
    Boden und Häusern nach Explosionen.
+6. **Spawnschutz** (22.12. 09:49): im Gebiet von Dörfern und Städten (eigene wie fremde) spawnen keine Monster, weder nachts
+   noch in dunklen Häusern. Ab etwa 5 Blöcken vor der Mauer dürfen sie wieder spawnen.
 - **21.12. spät – Militär Teil 2:** Loot-Verteilung, mildes Konter-System, Elite-Fähigkeiten + Pilum, Reiter sitzen
   sofort auf (`Garrison.mount`), Kriegspferde 36 HP, Autotest `-Pscene=battle`. Finn hat **alle drei neuen Völker**
   gewählt (Thraker/Daker, Skythen, Illyrer) – nächste Aufgabe, siehe `docs/systeme/militaer.md`.

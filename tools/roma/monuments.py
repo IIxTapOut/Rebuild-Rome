@@ -4,6 +4,7 @@ Front = south (+z), the road runs along z through the main arch.
 """
 from voxel import Model, stairs, slab
 import details as d
+import ornament as o
 
 MARBLE = "minecraft:quartz_bricks"
 SMOOTH = "minecraft:smooth_quartz"
@@ -11,7 +12,7 @@ CHISEL = "minecraft:chiseled_quartz_block"
 PILLAR = "minecraft:quartz_pillar[axis=y]"
 PORPHYRY = "minecraft:polished_granite"
 BASE = "minecraft:polished_diorite"
-GOLD = "minecraft:gold_block"
+GOLD = "rebuildrome:gilded_stone"
 TILE = "supplementaries:stone_tile"
 AIR = "minecraft:air"
 
@@ -102,9 +103,7 @@ def arcus():
         # columns on pedestals in front of the four piers
         for cx in (1, 7, 17, 23):
             m.set(cx, 1, zc, BASE); m.set(cx, 2, zc, CHISEL); m.set(cx, 3, zc, SMOOTH)
-            for y in range(4, 12):
-                m.set(cx, y, zc, PILLAR)
-            m.set(cx, 12, zc, CHISEL)
+            o.shaft(m, cx, zc, 4, 12, PORPHYRY, GOLD)
             # ressaut of the entablature over the column
             m.set(cx, ENT, zc, SMOOTH); m.set(cx, ENT + 1, zc, MARBLE)
             m.set(cx, ENT + 2, zc + dz, stairs("quartz", OPP(out), "top"))
@@ -173,15 +172,15 @@ def arcus():
     for x in range(cx - 3, cx + 4):
         m.set(x, py, cz - 3, stairs("smooth_quartz", "north")); m.set(x, py, cz + 3, stairs("smooth_quartz", "south"))
     # gilded bronze quadriga: four horses walking south, chariot with the triumphator behind
-    BR = "minecraft:waxed_cut_copper"
+    BR = GOLD
     for x in (cx - 3, cx - 1, cx + 1, cx + 3):
         m.set(x, py + 1, cz, "minecraft:lightning_rod[facing=up,powered=false,waterlogged=false]")
         m.set(x, py + 1, cz + 2, "minecraft:lightning_rod[facing=up,powered=false,waterlogged=false]")
         for z in (cz, cz + 1, cz + 2):
             m.set(x, py + 2, z, BR)
         m.set(x, py + 3, cz + 2, BR)
-        m.set(x, py + 3, cz + 3, "minecraft:waxed_cut_copper_stairs[facing=north,half=top,shape=straight,waterlogged=false]")
-        m.set(x, py + 2, cz - 1, "minecraft:waxed_cut_copper_slab[type=top,waterlogged=false]")
+        m.set(x, py + 3, cz + 3, o.post("south", "plain", GOLD))
+        m.set(x, py + 2, cz - 1, o.post("south", "pinched", GOLD))
     for x in (cx - 1, cx, cx + 1):
         m.set(x, py + 1, cz - 2, "minecraft:waxed_cut_copper_stairs[facing=north,half=bottom,shape=straight,waterlogged=false]")
     m.set(cx - 2, py + 1, cz - 2, "minecraft:waxed_copper_bulb[lit=false,powered=false]")
@@ -615,8 +614,8 @@ def theatrum():
     # columns in two storeys in front of the wall, entablatures, doors, statues
     for dx in range(-sw + 1, sw, 3):
         x = cx + dx
-        d.column(m, x, fz + 1, 2, 7)
-        d.column(m, x, fz + 1, 9, 6)
+        d.column(m, x, fz + 1, 2, 7, mat=PORPHYRY, trim=GOLD)
+        d.column(m, x, fz + 1, 9, 6, mat="minecraft:polished_andesite" if (dx + sw) % 2 else MARBLE, trim=GOLD)
     for x in range(cx - sw, cx + sw + 1):
         m.set(x, 9, fz + 1, SMOOTH if m.get(x, 9, fz + 1) == AIR else m.get(x, 9, fz + 1))
         m.set(x, 15, fz + 1, SMOOTH if m.get(x, 15, fz + 1) == AIR else m.get(x, 15, fz + 1))
@@ -772,7 +771,7 @@ def amphitheatrum():
             m.set(x, 4, z, PORPHYRY if (x + z) % 2 else BASE)
             for y in range(5, 8):
                 m.set(x, y, z, AIR)
-        m.set(x, 5, bz, "minecraft:gold_block" if x == cx else "minecraft:iron_bars[east=true,north=false,south=false,waterlogged=false,west=true]")
+        m.set(x, 5, bz, "rebuildrome:gilded_stone" if x == cx else "minecraft:iron_bars[east=true,north=false,south=false,waterlogged=false,west=true]")
     for x in (cx - 3, cx + 3):
         d.column(m, x, bz, 4, 4)
     for x in range(cx - 3, cx + 4):
@@ -916,7 +915,7 @@ def circus():
         for y in (8, 9):
             m.set(gx1, y, z, AIR if y == 9 else slab("smooth_quartz"))
         m.set(gx1 + 1, 7, z, stairs("quartz", "west", "top"))
-    m.set(gx1, 9, cz, "minecraft:gold_block")
+    m.set(gx1, 9, cz, "rebuildrome:gilded_stone")
     # imperial box (pulvinar) on the south side in the middle
     px = (xs + xe) // 2
     pz = cz + hw + 2
@@ -965,9 +964,12 @@ def pantheon():
                 for y in range(1, DRUM + 1):
                     outer = r > RO - 0.5
                     if outer:
-                        st = SMOOTH if y in (1, 6, DRUM) else "minecraft:bricks"
+                        ang = (_m.degrees(_m.atan2(z - cz, x - cx)) + 367.5) % 30
+                        st = ("minecraft:stone_bricks" if y == 1 else SMOOTH if y in (6, DRUM) else MARBLE if ang < 5.5
+                              else "minecraft:red_terracotta" if y in (2, 7) else "minecraft:white_concrete")
                     else:
-                        st = MARBLE if y > 1 else BASE
+                        st = (BASE if y == 1 else "minecraft:red_terracotta" if y == 2 else SMOOTH if y in (7, DRUM) else "minecraft:yellow_terracotta" if y == 8
+                              else PORPHYRY if y > 8 and int((_m.degrees(_m.atan2(z - cz, x - cx)) + 360) / 11.25) % 2 else MARBLE)
                     m.set(x, y, z, st)
     # dome: lead-grey outer shell, coffered inner layer, stepped rings at the base, oculus
     R = RO
@@ -980,16 +982,16 @@ def pantheon():
                     continue
                 yy = DRUM + y
                 if R - 0.5 < d3 <= R + 0.5:
-                    m.set(x, yy, z, "minecraft:smooth_stone" if y > 3 else "minecraft:stone_bricks")
+                    m.set(x, yy, z, "minecraft:waxed_oxidized_cut_copper" if y > 1 else SMOOTH)
                 elif R - 1.5 < d3 <= R - 0.5:
                     ang = int((_m.degrees(_m.atan2(z - cz, x - cx)) + 180) / 15)
-                    m.set(x, yy, z, CHISEL if (ang + y) % 2 == 0 else MARBLE)
+                    m.set(x, yy, z, "minecraft:red_terracotta" if (ang + y) % 2 == 0 and y < 9 else GOLD if y in (9, 10) and ang % 2 else MARBLE)
     for k, y in enumerate((DRUM + 1, DRUM + 2, DRUM + 3)):
         for x in range(sx):
             for z in range(sx):
                 hd = _m.hypot(x - cx, z - cz)
                 if RO - 0.5 - k < hd <= RO + 0.5 - k and m.get(x, y, z) == AIR:
-                    m.set(x, y, z, slab("stone_brick"))
+                    m.set(x, y, z, slab("smooth_quartz"))
     for x in range(cx - 2, cx + 3):
         for z in range(cz - 2, cz + 3):
             if _m.hypot(x - cx, z - cz) <= 2.6 and _m.hypot(x - cx, z - cz) > 1.5:
@@ -1007,15 +1009,23 @@ def pantheon():
         m.set(sx_, 1, sz_, BASE); m.set(sx_, 2, sz_, "supplementaries:statue[facing=" + _face_to(cx - sx_, cz - sz_) + "]")
         for t in (-2, 2):
             px = int(round(cx + _m.cos(ra) * RI - _m.sin(ra) * t)); pz = int(round(cz + _m.sin(ra) * RI + _m.cos(ra) * t))
-            d.column(m, px, pz, 1, 6)
+            d.column(m, px, pz, 1, 6, mat=PORPHYRY, trim=GOLD)
     for x in range(cx - 2, cx + 3):
-        for z in range(cz - RI - 2, cz - RI + 1):
+        for z in range(cz - RI - 1, cz - RI + 1):
             for y in range(1, 8):
                 m.set(x, y, z, AIR)
     m.set(cx, 1, cz - RI - 1, "minecraft:chiseled_quartz_block"); m.set(cx, 2, cz - RI - 1, GOLD)
     for x in (cx - 2, cx + 2):
-        d.column(m, x, cz - RI, 1, 7)
+        d.column(m, x, cz - RI, 1, 7, mat=PORPHYRY, trim=GOLD)
         d.brazier(m, x, 1, cz - RI + 2)
+    m.set(cx, 3, cz - RI - 1, "supplementaries:statue[facing=south]")
+    for i in range(16):                                                # lamps on the cornice and round the floor
+        a = _m.radians(i * 22.5 + 11.25)
+        x, z = int(round(cx + (RI - 0.6) * _m.cos(a))), int(round(cz + (RI - 0.6) * _m.sin(a)))
+        if m.get(x, 7, z) == AIR:
+            m.set(x, 7, z, slab("smooth_quartz", "top")); m.set(x, 8, z, d.lantern(False))
+    for dx, dz in ((-5, -5), (5, -5), (-5, 5), (5, 5)):
+        d.brazier(m, cx + dx, 1, cz + dz)
     # entrance with bronze doors
     for x in range(cx - 1, cx + 2):
         for z in range(cz + RI, cz + RO + 1):
@@ -1041,44 +1051,29 @@ def pantheon():
             for y in range(1, 7):
                 m.set(x, y, z, AIR)
             m.set(x, 0, z, BASE)
-    pz0, pz1 = bz1 + 1, bz1 + PD - 1
-    for x in range(px0, px1 + 1):
-        for z in range(pz0, pz1 + 1):
-            m.set(x, 0, z, SMOOTH if (x + z) % 2 else BASE)
+    pz0, pz1 = bz1 + 1, bz1 + PD - 2
+    for x in range(px0 - 1, px1 + 2):
+        for z in range(pz0, pz1 + 2):
+            m.set(x, 0, z, "minecraft:stone_bricks" if x in (px0 - 1, px1 + 1) or z == pz1 + 1 else SMOOTH if (x + z) % 2 else PORPHYRY)
     COLH = 11
-    for x in range(px0 + 1, px1, 2):
-        for z in (pz1,):
-            m.set(x, 1, z, SMOOTH)
-            for y in range(2, COLH):
-                m.set(x, y, z, "minecraft:polished_andesite")
-            m.set(x, COLH, z, CHISEL)
-    for x in (px0 + 1, px0 + 5, px1 - 5, px1 - 1):
+    for x in range(px0, px1 + 1, 2):                                   # front row of grey and red granite, two rows behind it
+        o.shaft(m, x, pz1, 1, COLH, "minecraft:polished_andesite" if (x - px0) % 4 else PORPHYRY, GOLD)
+    for x in (px0, px0 + 4, px1 - 4, px1):
         for z in (pz1 - 3, pz1 - 6):
-            m.set(x, 1, z, SMOOTH)
-            for y in range(2, COLH):
-                m.set(x, y, z, "minecraft:polished_andesite")
-            m.set(x, COLH, z, CHISEL)
+            o.shaft(m, x, z, 1, COLH, PORPHYRY, GOLD)
     for x in range(px0, px1 + 1):
         for z in range(pz0, pz1 + 1):
             m.set(x, COLH + 1, z, SMOOTH)
-            m.set(x, COLH + 2, z, MARBLE if z != pz1 else (GOLD if (x - px0) % 3 == 1 and px0 + 2 < x < px1 - 2 else MARBLE))
-        m.set(x, COLH + 3, pz1 + 1, stairs("quartz", "north", "top"))
-    # low pediment (rise 1 per 2) with a tiled roof behind it, raking cornice in white marble
+            m.set(x, COLH + 2, z, MARBLE)
+            if m.get(x, COLH, z) == AIR:
+                m.set(x, COLH, z, o.panel("coffer", "north", "top", False, GOLD if (x - px0) % 4 == 2 and (z - pz0) % 3 == 1 else MARBLE))
+        m.set(x, COLH + 1, pz1 + 1, o.panel("roundel" if (x - px0) % 2 else "slot", "south", mat=GOLD))
+        m.set(x, COLH + 2, pz1 + 1, stairs("quartz", "north", "top"))
+    for z in range(pz0, pz1 + 1):
+        m.set(px0 - 1, COLH + 2, z, stairs("quartz", "east", "top")); m.set(px1 + 1, COLH + 2, z, stairs("quartz", "west", "top"))
     base = COLH + 3
-    for x in range(px0, px1 + 1):
-        i = min(x - px0, px1 - x)
-        y = base + i // 2
-        half = "bottom" if i % 2 == 0 else "top"
-        for z in range(pz0 - 1, pz1 + 1):
-            m.set(x, y, z, slab("brick", half))
-            for yy in range(base, y):
-                m.set(x, yy, z, MARBLE if z == pz1 else "minecraft:bricks")
-        m.set(x, y, pz1, slab("smooth_quartz", half))
-        if half == "top":
-            m.set(x, y, pz1, slab("smooth_quartz", "top"))
-    m.set(cx, base + (px1 - px0) // 4 + 1, pz1, GOLD)
-    for x in (px0, px1):
-        m.set(x, base, pz1, "minecraft:quartz_bricks")
+    o.gable(m, px0, pz0, px1, pz1, base, axis="z", overhang=1, over_ends=0, fill=MARBLE, marble=True)
+    d.pediment(m, px0, px1, pz1, base)
     for x in (px0, px1):
         m.set(x, 1, pz1 + 1, stairs("smooth_quartz", "north"))
     m.set(cx - 2, 3, pz0, "supplementaries:sconce_wall[facing=south,lit=true]")

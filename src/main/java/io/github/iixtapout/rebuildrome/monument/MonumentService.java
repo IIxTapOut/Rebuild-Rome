@@ -76,11 +76,20 @@ public final class MonumentService {
             st.setLastVerifyDay(day);
             for (ColonyAccess.ColonyInfo c : colonies)
                 for (MonumentState.Site s : st.built(c.id()))
-                    if (loaded(level, s) && measure(level, s) < 0.5) {
+                    if (loaded(level, s) && !stands(level, s)) {
                         st.removeBuilt(c.id(), s);
                         tell(level, c.id(), Component.translatable("rebuildrome.monument.lost", name(s), c.name()).withStyle(ChatFormatting.RED));
                     }
         }
+    }
+
+    /** Compares a finished building with how it was at the last check; false = destroyed. */
+    static boolean stands(ServerLevel level, MonumentState.Site s) {
+        MonumentState st = MonumentState.get(level);
+        int print = BlueprintLocator.load("rebuildrome/roma/" + s.path() + ".blueprint").map(Blueprint::print).orElse(0);
+        Baseline now = Baseline.check(st.baseline(s), print, measure(level, s));
+        if (now != null) st.setBaseline(s, now);
+        return now != null;
     }
 
     /** Checks a site now and records it if it is finished; returns whether it counts. Used by the tick and tests. */

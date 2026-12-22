@@ -24,6 +24,7 @@ public final class HouseState extends SavedData {
     }
 
     private final Map<Integer, Map<BlockPos, Entry>> houses = new HashMap<>();
+    private final Map<BlockPos, Baseline> baselines = new HashMap<>();
     private long lastVerifyDay = -1;
 
     public static HouseState get(ServerLevel level) {
@@ -40,7 +41,15 @@ public final class HouseState extends SavedData {
         if (!e.equals(houses.computeIfAbsent(colony, k -> new HashMap<>()).put(e.pos(), e))) setDirty();
     }
 
+    public Baseline baseline(BlockPos pos) { return baselines.get(pos); }
+
+    /** {@code null} forgets the value, e.g. when the house was rebuilt to another level. */
+    public void setBaseline(BlockPos pos, Baseline b) {
+        if (!java.util.Objects.equals(b, b == null ? baselines.remove(pos) : baselines.put(pos, b))) setDirty();
+    }
+
     public void remove(int colony, BlockPos pos) {
+        baselines.remove(pos);
         if (houses.getOrDefault(colony, new HashMap<>()).remove(pos) != null) setDirty();
     }
 
@@ -62,6 +71,7 @@ public final class HouseState extends SavedData {
             t.putInt("ordered", e.ordered());
             t.putString("pack", e.pack());
             t.putInt("orientation", e.orientation());
+            if (baselines.containsKey(e.pos())) baselines.get(e.pos()).save(t);
             l.add(t);
         }));
         tag.put("houses", l);
@@ -74,6 +84,8 @@ public final class HouseState extends SavedData {
         for (Tag x : tag.getList("houses", Tag.TAG_COMPOUND)) {
             CompoundTag t = (CompoundTag) x;
             BlockPos pos = BlockPos.of(t.getLong("pos"));
+            Baseline b = Baseline.load(t);
+            if (b != null) s.baselines.put(pos, b);
             s.houses.computeIfAbsent(t.getInt("colony"), k -> new HashMap<>()).put(pos,
                     new Entry(pos, t.getString("kind"), t.getInt("level"), t.getInt("ordered"), t.getString("pack"), t.getInt("orientation")));
         }

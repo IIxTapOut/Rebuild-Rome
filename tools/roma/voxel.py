@@ -2,7 +2,9 @@
 
 Coordinates: x east, y up, z south. Layer y=0 is the ground layer (sits at terrain level, replaces the top block);
 primary_offset.y = 1 so that Structurize/our placer treat layer 0 as ground (groundLevel = offset.y - 1).
-Block states are written like "minecraft:brick_stairs[facing=north,half=bottom]".
+Block states are written like "minecraft:brick_stairs[facing=north,half=bottom]". Blocks of Domum Ornamentum that take the
+look of other blocks carry their materials behind the state: "domum_ornamentum:shingle[…]{minecraft:block/clay=minecraft:terracotta;…}"
+(see ornament.py) – they become a palette entry plus a tile entity.
 """
 import gzip, io
 import nbtlib
@@ -10,6 +12,14 @@ from nbtlib import Compound, List, String, Short, Int, IntArray, Byte
 
 AIR = "minecraft:air"
 KEEP = "structurize:blocksubstitution"
+
+
+def split_materials(s):
+    """state{part=material;…} → (state, {part: material})"""
+    if not s.endswith("}"):
+        return s, {}
+    st, mats = s[:-1].split("{", 1)
+    return st, dict(kv.split("=") for kv in mats.split(";"))
 
 
 def parse_state(s):
@@ -58,13 +68,17 @@ class Model:
 
     def save(self, path, name, offset):
         palette, index = [AIR], {AIR: 0}
-        flat = []
+        flat, tiles = [], []
         for y in range(self.sy):
             for z in range(self.sz):
                 for x in range(self.sx):
                     st = self.blocks.get((x, y, z), AIR)
                     if st == AIR and y < offset[1] and (x, y, z) not in self.carved:
                         st = KEEP    # ground layers: untouched cells keep the terrain (grass, water) instead of digging
+                    st, mats = split_materials(st)
+                    if mats:
+                        tiles.append(Compound({"x": Short(x), "y": Short(y), "z": Short(z), "id": String("domum_ornamentum:materially_retexturable"),
+                                               "textureData": Compound({k: String(v) for k, v in mats.items()})}))
                     if st not in index:
                         index[st] = len(palette)
                         palette.append(st)
@@ -88,7 +102,7 @@ class Model:
             "size_x": Short(self.sx), "size_y": Short(self.sy), "size_z": Short(self.sz),
             "palette": List[Compound](pal),
             "blocks": IntArray(packed),
-            "tile_entities": List[Compound]([]),
+            "tile_entities": List[Compound](tiles),
             "entities": List[Compound]([]),
             "required_mods": List[String]([]),
             "name": String(name),

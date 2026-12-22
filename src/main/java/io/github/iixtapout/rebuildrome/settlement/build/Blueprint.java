@@ -85,6 +85,14 @@ public final class Blueprint {
     public List<CompoundTag> palette() { return palette; }
     public List<CompoundTag> tileEntities() { return tileEntities; }
 
+    /** Changes whenever the building is redrawn: hash over size and block ids. */
+    public int print() {
+        int h = 31 * (31 * sizeX + sizeY) + sizeZ;
+        int[] ids = palette.stream().mapToInt(t -> t.getString("Name").hashCode()).toArray();
+        for (short b : blocks) h = 31 * h + ids[b & 0xFFFF];
+        return h;
+    }
+
     /** Palette index at a relative position. */
     public int paletteIndex(int x, int y, int z) {
         return blocks[(y * sizeZ + z) * sizeX + x] & 0xFFFF;

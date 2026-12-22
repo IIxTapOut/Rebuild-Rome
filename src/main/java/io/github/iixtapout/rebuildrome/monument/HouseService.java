@@ -29,8 +29,8 @@ import java.util.Optional;
  */
 public final class HouseService {
     private static final int INTERVAL = 100;
-    /** Share of the blocks that must fit exactly: a finished house, and a house that is still one. */
-    private static final double FINISHED = 0.85, STANDING = 0.5;
+    /** Share of the blocks that must fit exactly for a finished house. */
+    private static final double FINISHED = 0.85;
 
     private HouseService() {}
 
@@ -60,10 +60,18 @@ public final class HouseService {
             for (var e : st.of(c.id())) {
                 if (!level.isLoaded(e.pos())) continue;                // looked at when somebody is there again
                 if (e.ordered() > 0 && !orders.containsKey(e.pos())) finished += close(level, c.id(), e) ? 1 : 0;
-                else if (verify && e.ordered() == 0 && share(level, e, e.level(), 0) < STANDING) st.remove(c.id(), e.pos());
+                else if (verify && e.ordered() == 0 && !stands(level, e)) st.remove(c.id(), e.pos());
             }
             if (finished > 0) offer(level, c.id());
         }
+    }
+
+    /** Compares a house with how it was at the last check; false = destroyed. */
+    private static boolean stands(ServerLevel level, HouseState.Entry e) {
+        HouseState st = HouseState.get(level);
+        Baseline now = Baseline.check(st.baseline(e.pos()), blueprint(e.kind(), e.level()).map(Blueprint::print).orElse(0), share(level, e, e.level(), 0));
+        if (now != null) st.setBaseline(e.pos(), now);
+        return now != null;
     }
 
     /** The order is gone: is the house finished, or was the order cancelled? */
@@ -72,6 +80,7 @@ public final class HouseService {
         RebuildRome.LOGGER.info("House {} at {}: level {} is {}% there", e.kind(), e.pos(), e.ordered(), Math.round(done * 100));
         if (done >= FINISHED) {
             HouseState.get(level).put(colony, e.with(e.ordered(), 0));
+            HouseState.get(level).setBaseline(e.pos(), null);
             return true;
         }
         if (e.level() == 0) HouseState.get(level).remove(colony, e.pos());

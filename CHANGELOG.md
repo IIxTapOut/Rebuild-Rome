@@ -2,6 +2,19 @@
 
 Neueste Einträge oben. Format: `## JJJJ-MM-TT – Kurztitel` + Stichpunkte.
 
+## 2026-12-22 – Rom wird prächtig
+- **Neu gebaut:** Domus und Insula (alle 5 Stufen), Forum, Basilika, Thermen. Bemalte Wände (Sockelrot, Ocker), farbige
+  Säulen mit vergoldeten Kapitellen, Mosaike, Kassettendecken, Atrium und Säulengarten, Loggien, Lichthof und Dachgarten,
+  zweistöckige Hallen, Siegessäule, Schwimmbecken, Heißbad unter einer Bronzekuppel.
+- **Überarbeitet:** Pantheon (bemalte Rotunde, Bronzekuppel, Granitsäulen), Tempel, Markthalle, Villa, Triumphbogen,
+  Theater, Turm- und Kastelldächer. Alle Dächer aus echten Ziegeln mit flacher römischer Neigung (Domum Ornamentum),
+  Statuen, Urnen und Markisen aus Supplementaries.
+- **Vergoldeter Stein:** neuer Block aus 8 glattem Stein und 1 Goldbarren (ergibt 8), auch als Material für Säulen und
+  Reliefs. Damit kostet eine Domus Stufe 5 rund 9 Goldbarren statt gut 60 Goldblöcke.
+- **Schon Gebautes bleibt gültig:** Ändert eine neue Version einen Bauplan, zählen stehende Prachtbauten und Wohnhäuser
+  weiter. Als zerstört gilt nur, was deutlich weniger geworden ist als bei der letzten Prüfung.
+- Tests: 110 Unit-Tests (neu: `BaselineTest`).
+
 ## 2026-12-22 – Eigene Bauten für die Gallier
 - **23 neue Baupläne** statt des schottischen MineColonies-Stils: Wohnhaus in 5 Stufen (Kate bis Adelshaus mit Galerie),
   kleines Haus in 3 Stufen, Versammlungshalle in 5 Stufen, Schmiede, Böttcher, Färber, Speicher auf Pfosten, Wachturm,

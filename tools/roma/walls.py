@@ -246,7 +246,7 @@ def tower(m, x0, z0, x1, z1, top, skip=(), door=None, passages=(), windows=(), s
         for z in range(z0 + 1, z1):
             m.set(x, top, z, PLANKS)
     if roof:
-        low_hip_roof(m, x0, z0, x1, z1, top + 1)
+        d.low_hip_roof(m, x0, z0, x1, z1, top + 1)
         cx, cz = (x0 + x1) // 2, (z0 + z1) // 2
         ys = [y for (x, y, z) in m.blocks if x == cx and z == cz]
         m.set(cx, max(ys) + 1, cz, "supplementaries:urn")
@@ -286,21 +286,6 @@ def tower(m, x0, z0, x1, z1, top, skip=(), door=None, passages=(), windows=(), s
     for f in floors:
         m.set(cx, f - 1, cz, d.lantern(True))
     m.set(cx, top - 1, cz, d.lantern(True))
-
-
-def low_hip_roof(m, x0, z0, x1, z1, base_y, block="brick", overhang=1):
-    """Shallow Roman tiled hip roof (rise 1 per 2 blocks) built from slabs, eaves one block out."""
-    X0, Z0, X1, Z1 = x0 - overhang, z0 - overhang, x1 + overhang, z1 + overhang
-    for x in range(X0, X1 + 1):
-        for z in range(Z0, Z1 + 1):
-            dd = min(x - X0, X1 - x, z - Z0, Z1 - z)
-            y = base_y + dd // 2
-            m.set(x, y, z, slab(block, "bottom" if dd % 2 == 0 else "top"))
-            for yy in range(base_y, y):
-                if dd >= 2:
-                    m.set(x, yy, z, f"minecraft:{block}s")
-    # ridge cap
-    return base_y + min(X1 - X0, Z1 - Z0) // 4
 
 
 def furnish_ground(m, x0, z0, x1, z1):
@@ -534,7 +519,7 @@ def porta():
         m.set(12, 10, z, d.CAPITAL); m.set(12, 11, z, d.CAPITAL)
         for x in range(px0, px1 + 1):
             m.set(x, 8, z, d.TRIM if px0 < x < px1 else "minecraft:chiseled_quartz_block")
-        m.set(12, 8, z, "minecraft:gold_block")
+        m.set(12, 8, z, "rebuildrome:gilded_stone")
         for x in (px0, px1):
             m.set(x, 3, z + dz, sconce(side))
     # battlement terrace over the gallery

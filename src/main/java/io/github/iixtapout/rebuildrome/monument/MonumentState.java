@@ -22,6 +22,7 @@ public final class MonumentState extends SavedData {
 
     private final Map<Integer, List<Site>> pending = new HashMap<>();
     private final Map<Integer, List<Site>> built = new HashMap<>();
+    private final Map<Site, Baseline> baselines = new HashMap<>();
     private long lastVerifyDay = -1;
 
     public static MonumentState get(ServerLevel level) {
@@ -56,7 +57,14 @@ public final class MonumentState extends SavedData {
         return true;
     }
 
+    public Baseline baseline(Site s) { return baselines.get(s); }
+
+    public void setBaseline(Site s, Baseline b) {
+        if (!b.equals(baselines.put(s, b))) setDirty();
+    }
+
     public void removeBuilt(int colony, Site s) {
+        baselines.remove(s);
         var l = built.get(colony);
         if (l != null && l.remove(s)) setDirty();
     }
@@ -69,22 +77,26 @@ public final class MonumentState extends SavedData {
 
     public void setLastVerifyDay(long d) { lastVerifyDay = d; setDirty(); }
 
-    private static ListTag write(List<Site> sites) {
+    private ListTag write(List<Site> sites) {
         ListTag l = new ListTag();
         for (Site s : sites) {
             CompoundTag t = new CompoundTag();
             t.putString("path", s.path());
             t.putLong("pos", s.pos().asLong());
+            if (baselines.containsKey(s)) baselines.get(s).save(t);
             l.add(t);
         }
         return l;
     }
 
-    private static List<Site> read(ListTag l) {
+    private List<Site> read(ListTag l) {
         List<Site> out = new ArrayList<>();
         for (Tag e : l) {
             CompoundTag t = (CompoundTag) e;
-            out.add(new Site(t.getString("path"), BlockPos.of(t.getLong("pos"))));
+            Site s = new Site(t.getString("path"), BlockPos.of(t.getLong("pos")));
+            out.add(s);
+            Baseline b = Baseline.load(t);
+            if (b != null) baselines.put(s, b);
         }
         return out;
     }
@@ -103,8 +115,8 @@ public final class MonumentState extends SavedData {
     private static MonumentState load(CompoundTag tag, HolderLookup.Provider registries) {
         MonumentState s = new MonumentState();
         CompoundTag p = tag.getCompound("pending"), b = tag.getCompound("built");
-        for (String k : p.getAllKeys()) s.pending.put(Integer.parseInt(k), read(p.getList(k, Tag.TAG_COMPOUND)));
-        for (String k : b.getAllKeys()) s.built.put(Integer.parseInt(k), read(b.getList(k, Tag.TAG_COMPOUND)));
+        for (String k : p.getAllKeys()) s.pending.put(Integer.parseInt(k), s.read(p.getList(k, Tag.TAG_COMPOUND)));
+        for (String k : b.getAllKeys()) s.built.put(Integer.parseInt(k), s.read(b.getList(k, Tag.TAG_COMPOUND)));
         s.lastVerifyDay = tag.getLong("lastVerifyDay");
         return s;
     }

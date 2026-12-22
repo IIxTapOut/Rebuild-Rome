@@ -8,7 +8,7 @@ TRIM = "minecraft:smooth_quartz"
 COLUMN = "minecraft:quartz_pillar[axis=y]"
 CAPITAL = "minecraft:chiseled_quartz_block"
 FRIEZE = "minecraft:chiseled_sandstone"
-GOLD = "minecraft:gold_block"
+GOLD = "rebuildrome:gilded_stone"
 OPP = {"north": "south", "south": "north", "east": "west", "west": "east"}
 STEP = {"north": (0, -1), "south": (0, 1), "east": (1, 0), "west": (-1, 0)}
 
@@ -31,22 +31,15 @@ def lantern(hanging=True):
     return f"minecraft:lantern[hanging={'true' if hanging else 'false'},waterlogged=false]"
 
 
-def column(m, x, z, y0, h, flare=False, base=TRIM):
-    """Column of total height h: base, quartz shaft, chiseled capital (optionally flared with upside-down stairs)."""
-    m.set(x, y0, z, base)
-    for y in range(y0 + 1, y0 + h - 1):
-        m.set(x, y, z, COLUMN)
-    m.set(x, y0 + h - 1, z, CAPITAL)
-    if flare:
-        for f, (dx, dz) in STEP.items():
-            if m.get(x + dx, y0 + h - 1, z + dz) == "minecraft:air":
-                m.set(x + dx, y0 + h - 1, z + dz, stairs("quartz", OPP[f], "top"))
-            if m.get(x + dx, y0, z + dz) == "minecraft:air":
-                m.set(x + dx, y0, z + dz, stairs("smooth_quartz", OPP[f], "bottom"))
+def column(m, x, z, y0, h, flare=False, base=TRIM, mat=None, trim=None, kind="blockypillar"):
+    """Column of total height h with base and capital; `mat`/`trim` = stone of the shaft / of base and capital."""
+    import ornament as o
+    o.shaft(m, x, z, y0, y0 + h - 1, mat or o.MARBLE, trim, kind)
 
 
-def pilasters(m, x0, z0, x1, z1, y0, y1, every=4):
-    """Flat quartz pilasters set into the wall line every n blocks (and at the corners)."""
+def pilasters(m, x0, z0, x1, z1, y0, y1, every=4, mat=None, trim=None):
+    """Square pilasters with base and capital set into the wall line every n blocks (and at the corners)."""
+    import ornament as o
     pts = set()
     for x in range(x0, x1 + 1):
         if (x - x0) % every == 0 or x == x1:
@@ -57,9 +50,7 @@ def pilasters(m, x0, z0, x1, z1, y0, y1, every=4):
     for (x, z) in pts:
         if m.get(x, y0 + 1, z) == "minecraft:air":
             continue  # opening (door/shop)
-        for y in range(y0, y1):
-            m.set(x, y, z, COLUMN)
-        m.set(x, y1, z, CAPITAL)
+        o.shaft(m, x, z, y0, y1, mat or o.MARBLE, trim, "squarepillar")
 
 
 def ring(m, x0, z0, x1, z1, y, state_fn):
@@ -89,20 +80,24 @@ def plinth_step(m, x0, z0, x1, z1, y=0):
 
 def window(m, x, y, z, facing, h=2, glass="minecraft:glass_pane[east=false,north=false,south=false,waterlogged=false,west=false]",
            shutters=None):
-    """Window in a wall facing `facing`: glass, lintel (upside-down stairs) above, sill (top trapdoor) outside,
-    optional open shutters (wood name) on both sides outside."""
+    """Window in a wall facing `facing`: glass, lintel, thin marble sill and hood outside, optional open shutters
+    (wood name) on both sides."""
+    import ornament as o
     dx, dz = STEP[facing]
     for i in range(h):
         m.set(x, y + i, z, glass)
     m.set(x, y + h, z, stairs("smooth_quartz", OPP[facing], "top"))
-    m.set(x + dx, y - 1, z + dz, trapdoor("spruce", OPP[facing], "top"))
+    if m.get(x + dx, y - 1, z + dz) == "minecraft:air":
+        m.set(x + dx, y - 1, z + dz, o.panel("full", facing, "top", False))
+    if m.get(x + dx, y + h, z + dz) == "minecraft:air":
+        m.set(x + dx, y + h, z + dz, o.panel("full", facing, "bottom", False))
     if shutters:
         sx, sz = (1, 0) if facing in ("north", "south") else (0, 1)
         for sgn in (-1, 1):
             ox, oz = x + dx + sgn * sx, z + dz + sgn * sz
             for i in range(h):
                 if m.get(ox, y + i, oz) == "minecraft:air":
-                    m.set(ox, y + i, oz, trapdoor(shutters, OPP[facing] if False else facing, "top", True))
+                    m.set(ox, y + i, oz, trapdoor(shutters, facing, "top", True))
 
 
 def awning(m, x0, x1, y, z, facing, colours=("crimson", "birch")):
@@ -117,98 +112,40 @@ def planter(m, x, y, z, plant="red_tulip"):
 
 
 def gable_roof(m, x0, z0, x1, z1, base_y, block="brick", axis="x", overhang=1, gable=None, ridge_post=True):
-    """Gable roof over walls x0..x1/z0..z1. axis = ridge direction. Overhang on all sides (needs model margin).
-    gable: block for the triangular end walls (inside the wall line). Ridge: slab row with wall posts at the ends."""
-    if axis == "x":
-        a0, a1, b0, b1 = z0 - overhang, z1 + overhang, x0 - overhang, x1 + overhang
-    else:
-        a0, a1, b0, b1 = x0 - overhang, x1 + overhang, z0 - overhang, z1 + overhang
-    steps = (a1 - a0 + 1) // 2
-    for i in range(steps):
-        y = base_y + i
-        for b in range(b0, b1 + 1):
-            if axis == "x":
-                m.set(b, y, a0 + i, stairs(block, "south")); m.set(b, y, a1 - i, stairs(block, "north"))
-                # underside of the overhang at the gable ends
-            else:
-                m.set(a0 + i, y, b, stairs(block, "east")); m.set(a1 - i, y, b, stairs(block, "west"))
-        if gable:
-            for a in range(a0 + i + 1, a1 - i):
-                if axis == "x" and z0 <= a <= z1:
-                    m.set(x0, y, a, gable); m.set(x1, y, a, gable)
-                if axis == "z" and x0 <= a <= x1:
-                    m.set(a, y, z0, gable); m.set(a, y, z1, gable)
-    top = base_y + steps
-    if (a1 - a0 + 1) % 2 == 1:
-        mid = a0 + steps
-        for b in range(b0, b1 + 1):
-            st = slab(block)
-            if axis == "x":
-                m.set(b, top, mid, st)
-            else:
-                m.set(mid, top, b, st)
-        if ridge_post:
-            ends = (b0, b1)
-            for b in ends:
-                if axis == "x":
-                    m.set(b, top, mid, wall_post("brick"))
-                else:
-                    m.set(mid, top, b, wall_post("brick"))
-    return top
+    """Tiled gable roof over walls x0..x1/z0..z1 at the low Roman pitch. axis = ridge direction.
+    gable: block for the end walls. Temple-like roofs (axis z, no gable block) get a raking cornice of marble."""
+    import ornament as o
+    return o.gable(m, x0, z0, x1, z1, base_y, axis, overhang, gable, marble=True)
 
 
 def hip_roof(m, x0, z0, x1, z1, base_y, block="brick", overhang=1, holes=()):
-    """Hipped roof; holes = list of (x0,z0,x1,z1) openings (compluvium) the roof slopes into."""
-    X0, Z0, X1, Z1 = x0 - overhang, z0 - overhang, x1 + overhang, z1 + overhang
-
-    def inside_hole(x, z):
-        return any(h[0] <= x <= h[2] and h[1] <= z <= h[3] for h in holes)
-
-    def dist(x, z):
-        if not (X0 <= x <= X1 and Z0 <= z <= Z1) or inside_hole(x, z):
-            return -1
-        d = min(x - X0, X1 - x, z - Z0, Z1 - z)
-        for h in holes:
-            d = min(d, max(h[0] - x, x - h[2], h[1] - z, z - h[3]) - 1)
-        return d
-
-    top = base_y
-    for z in range(Z0, Z1 + 1):
-        for x in range(X0, X1 + 1):
-            d = dist(x, z)
-            if d < 0:
-                continue
-            y = base_y + d
-            top = max(top, y)
-            nb = {f: dist(x + dx, z + dz) for f, (dx, dz) in STEP.items()}
-            higher = [f for f, v in nb.items() if v > d]
-            lower = [f for f, v in nb.items() if v < d]
-            if lower and higher:
-                m.set(x, y, z, stairs(block, higher[0]))
-            elif lower:
-                m.set(x, y, z, slab(block))
-            else:
-                m.set(x, y, z, f"minecraft:{block}s")
-    return top
+    """Tiled hipped roof; holes = list of (x0,z0,x1,z1) openings (compluvium) the roof slopes into."""
+    import ornament as o
+    return o.hipped(m, x0, z0, x1, z1, base_y, overhang, holes)
 
 
 def pediment(m, x0, x1, z, base_y, facing="south", fill=TRIM, relief=True):
-    """Triangular pediment (tympanum) in the plane z between x0..x1 starting at base_y, with a relief band and a
-    gold acroterion on top. Returns the apex height."""
-    w = x1 - x0 + 1
-    steps = w // 2
-    for i in range(steps + (w % 2)):
-        y = base_y + i
-        for x in range(x0 + i, x1 - i + 1):
-            m.set(x, y, z, fill)
-    if relief and steps >= 3:
-        mid = (x0 + x1) // 2
-        for i, dx in enumerate(range(-steps + 2, steps - 1)):
-            if abs(dx) <= steps - 2 - 0:
-                m.set(mid + dx, base_y + 1, z, FRIEZE if (dx % 2 == 0) else fill)
-        m.set(mid, base_y + 2, z, CAPITAL)
-    apex = base_y + steps - (0 if w % 2 else 1)
-    m.set((x0 + x1) // 2, apex + 1, z, GOLD)
+    """Tympanum in the plane z under the low gable roof over x0..x1 (overhang 1): painted ground, gilded relief in the
+    middle, acroteria on the corners and the top. Returns the y of the ridge."""
+    import ornament as o
+    mid, dz = (x0 + x1) / 2, STEP[facing][1]
+    apex = base_y
+    for x in range(x0, x1 + 1):
+        up = (min(x - x0, x1 - x) + 1) // 2
+        for y in range(base_y, base_y + up):
+            inner = y < base_y + up - 1 and y >= base_y
+            m.set(x, y, z, "minecraft:red_terracotta" if relief and inner and up >= 2 else fill)
+        apex = max(apex, base_y + up)
+    if relief and x1 - x0 >= 8:
+        for x in range(x0 + 3, x1 - 2):
+            if m.get(x, base_y, z) == "minecraft:red_terracotta" and m.get(x, base_y, z + dz) == "minecraft:air":
+                typ = "boss" if abs(x - mid) < 1 else ("roundel" if int(abs(x - mid)) % 2 == 0 else "slot")
+                m.set(x, base_y, z + dz, o.panel(typ, facing, mat=GOLD if abs(x - mid) < 1.6 else TRIM))
+    top = max([y for (x, y, zz) in m.blocks if zz == z and x == int(mid)] + [apex])
+    m.set(int(mid), top + 1, z, o.pillar("full_pillar", GOLD, "blockypillar"))
+    for x in (x0 - 1, x1 + 1):
+        if m.get(x, base_y + 1, z) == "minecraft:air" and m.get(x, base_y, z) != "minecraft:air":
+            m.set(x, base_y + 1, z, o.post("up", "pinched", GOLD))
     return apex
 
 
@@ -231,10 +168,11 @@ def brazier(m, x, y, z):
     m.set(x, y + 1, z, "minecraft:campfire[facing=north,lit=true,signal_fire=false,waterlogged=false]")
 
 
-def statue_plinth(m, x, y, z, top=GOLD):
+def statue_plinth(m, x, y, z, top=None, facing="south"):
+    """Statue on a pedestal."""
     m.set(x, y, z, "minecraft:chiseled_stone_bricks")
-    m.set(x, y + 1, z, "minecraft:polished_andesite")
-    m.set(x, y + 2, z, top)
+    m.set(x, y + 1, z, "minecraft:smooth_quartz")
+    m.set(x, y + 2, z, top or f"supplementaries:statue[facing={facing},powered=false,waterlogged=false]")
 
 
 def dome(m, cx, cz, r, base_y, block="minecraft:smooth_stone", oculus=1):
@@ -252,27 +190,6 @@ def dome(m, cx, cz, r, base_y, block="minecraft:smooth_stone", oculus=1):
 
 
 def low_hip_roof(m, x0, z0, x1, z1, base_y, block="brick", overhang=1, holes=()):
-    """Shallow Roman tiled hip roof (rise 1 per 2 blocks, slabs), optional holes (open courts) it slopes into."""
-    X0, Z0, X1, Z1 = x0 - overhang, z0 - overhang, x1 + overhang, z1 + overhang
-
-    def dist(x, z):
-        if any(h[0] <= x <= h[2] and h[1] <= z <= h[3] for h in holes):
-            return -1
-        dd = min(x - X0, X1 - x, z - Z0, Z1 - z)
-        for h in holes:
-            dd = min(dd, max(h[0] - x, x - h[2], h[1] - z, z - h[3]) - 1)
-        return dd
-
-    top = base_y
-    for x in range(X0, X1 + 1):
-        for z in range(Z0, Z1 + 1):
-            dd = dist(x, z)
-            if dd < 0:
-                continue
-            y = base_y + dd // 2
-            top = max(top, y)
-            m.set(x, y, z, slab(block, "bottom" if dd % 2 == 0 else "top"))
-            for yy in range(base_y, y):
-                if dd >= 2:
-                    m.set(x, yy, z, f"minecraft:{block}s")
-    return top
+    """Shallow Roman tiled hip roof (rise 1 per 2 blocks), optional holes (open courts) it slopes into."""
+    import ornament as o
+    return o.hipped(m, x0, z0, x1, z1, base_y, overhang, holes, solid=f"minecraft:{block}s")

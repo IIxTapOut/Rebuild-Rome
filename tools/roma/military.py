@@ -4,6 +4,7 @@ Front = south (+z) = the enemy side for the limes pieces. Run from gen_roma.py.
 """
 from voxel import Model, stairs, slab
 import details as d
+import ornament as o
 import walls as w
 
 LOG = "minecraft:stripped_spruce_log[axis=y]"
@@ -74,7 +75,7 @@ def turris_limitis():
     # braces under the gallery
     for (x, z, f) in ((cx, z0 - 1, "south"), (cx, z1 + 1, "north"), (x0 - 1, cx, "east"), (x1 + 1, cx, "west")):
         m.set(x, F2 - 1, z, stairs("spruce", f, "top"))
-    w.low_hip_roof(m, x0 - 1, z0 - 1, x1 + 1, z1 + 1, TOP + 1)
+    d.low_hip_roof(m, x0 - 1, z0 - 1, x1 + 1, z1 + 1, TOP + 1)
     m.set(cx, TOP, cx, d.lantern(True))
     # signal fire on a stone base next to the tower, wood pile
     m.set(x1 + 2, 1, z1 + 2, PLINTH); m.set(x1 + 2, 2, z1 + 2, "minecraft:campfire[facing=north,lit=true,signal_fire=true,waterlogged=false]")
@@ -244,11 +245,11 @@ def castellum_fort():
     m.clear(ax0, 1, pz0 + 4, ax1, 4, pz0 + 4)
     for x in (ax0, ax1):
         d.column(m, x, pz0 + 4, 1, 5)
-    g.mosaic(m, ax0, pz0 + 1, ax1, pz0 + 3, c="minecraft:gold_block")
+    g.mosaic(m, ax0, pz0 + 1, ax1, pz0 + 3, c="rebuildrome:gilded_stone")
     # aquila: golden eagle on a pole with standards
     m.set(cxm, 1, pz0 + 1, "minecraft:chiseled_stone_bricks")
     m.set(cxm, 2, pz0 + 1, d.fence("dark_oak")); m.set(cxm, 3, pz0 + 1, d.fence("dark_oak"))
-    m.set(cxm, 4, pz0 + 1, "minecraft:gold_block")
+    m.set(cxm, 4, pz0 + 1, "rebuildrome:gilded_stone")
     for x in (cxm - 2, cxm + 2):
         m.set(x, 1, pz0 + 1, d.fence("dark_oak")); m.set(x, 2, pz0 + 1, d.fence("dark_oak"))
         m.set(x, 3, pz0 + 1, "minecraft:red_banner[rotation=0]")
@@ -333,8 +334,8 @@ def castellum_fort():
         for z in range(bz0, bz1 + 1):
             if (z - bz0) % 4 == 0:
                 m.set(vx, 1, z, d.fence("spruce")); m.set(vx, 2, z, d.fence("spruce")); m.set(vx, 3, z, d.fence("spruce"))
-            m.set(vx, 4, z, slab("brick"))
         d.low_hip_roof(m, bx0, bz0, bx1, bz1, 5)
+        o.shed(m, vx, bz0, vx, bz1, 4, "west" if door_side == "east" else "east")
     return m, (cxm, 1, wz1)
 
 

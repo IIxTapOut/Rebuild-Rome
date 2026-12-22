@@ -64,6 +64,11 @@ public final class RRRegistries {
     public static final DeferredItem<BlockItem> RECRUITMENT_BOARD_ITEM = ITEMS.registerSimpleBlockItem(RECRUITMENT_BOARD,
             new Item.Properties().rarity(Rarity.UNCOMMON));
 
+    /** Gold leaf on stone: the gold of the Roman buildings, at an eighth of an ingot per block. Also a material for ornaments. */
+    public static final DeferredBlock<Block> GILDED_STONE = BLOCKS.registerSimpleBlock("gilded_stone",
+            BlockBehaviour.Properties.of().mapColor(MapColor.GOLD).strength(1.5f, 6f).sound(SoundType.STONE).requiresCorrectToolForDrops());
+    public static final DeferredItem<BlockItem> GILDED_STONE_ITEM = ITEMS.registerSimpleBlockItem(GILDED_STONE);
+
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = TABS.register("main", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.rebuildrome"))
             .icon(() -> DENARIUS.get().getDefaultInstance())
@@ -71,6 +76,7 @@ public final class RRRegistries {
                 out.accept(DENARIUS.get());
                 out.accept(RECRUITMENT_BOARD_ITEM.get());
                 out.accept(CHRONICLE.get());
+                out.accept(GILDED_STONE_ITEM.get());
                 out.accept(AQUILA.get());
                 out.accept(CASTRA_KIT.get());
                 out.accept(PILUM.get());

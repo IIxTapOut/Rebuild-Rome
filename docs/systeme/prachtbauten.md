@@ -2,7 +2,8 @@
 
 ## Baupläne
 Alle Prachtbauten liegen im Structurize-Paket **„Roma“** (`src/main/resources/blueprints/rebuildrome/roma/`), erzeugt von
-`python3 tools/roma/gen_roma.py` (Module: `gen_roma.py` = Wohnen/Forum/Thermen/Markthalle/Villa, `walls.py` = Mauerset,
+`python3 tools/roma/gen_roma.py` (Module: `urbs.py` = Domus/Insula/Forum, `civic.py` = Basilika/Thermen, `gen_roma.py` =
+Tempel/Markthalle/Villa, `ornament.py` = Ziegeldächer, Säulen, Reliefs aus Domum Ornamentum, `walls.py` = Mauerset,
 `monuments.py` = Triumphbogen, Aquädukt, Brücke, Theater, Amphitheater, Circus, Pantheon, Leuchtturm, Hafen,
 `military.py` = Limes, Kastell). Finns Baumeister baut sie als **Dekoration** (Bau-Werkzeug → Paket Roma).
 Vorschau-Kompositionen nur für die Galerie: `rebuildrome/dev/*_preview` (kein Structurize-Paket).
@@ -10,14 +11,18 @@ Qualitätsmaßstab (Finn 21.12.): mindestens so gut wie gute MineColonies-Gebäu
 Client prüfen (`tools/autotest.sh -Pscene=gallery -Pgallery=rebuildrome/roma/<pfad>`).
 
 Regeln für neue Baupläne: Eingang nach Süden (+z); gerade Fassaden für Bögen (schräge/runde Flächen werden zackig –
-Theater/Amphitheater nutzen deshalb Achteck-Schalen); flache römische Dächer (`details.low_hip_roof`); Teile, die ins
+Theater/Amphitheater nutzen deshalb Achteck-Schalen); Dächer nur über `ornament.gable/hipped/shed/tiles` (1:2, echte Ziegel);
+Freistehende Säulen über `details.column(mat=, trim=)`, Pilaster in Wänden aus vollen Blöcken (schmale lassen Schlitze offen);
+Gold immer als `rebuildrome:gilded_stone` (⅛ Goldbarren je Block, in der Domum-Materialliste); Wände Sockel Stein, Streifen
+Rot, Putz weiß, Fries Ocker. Danach `python3 tools/roma/check_holes.py roma/civ` laufen lassen; Teile, die ins
 Wasser/den Boden reichen, setzen den Bodenhorizont per Anker-Y (Brücke, Kai: 3 Schichten, Limes: 2).
 
 ## Erkennung
 MineColonies meldet fertige Dekorationen nicht. `monument/MonumentService` liest alle 5 s die Bauaufträge jeder
 Kolonie (`ColonyAccess.structureOrders`): Roma-Aufträge werden gemerkt; ist ein Auftrag weg, wird der Bauplatz mit
 dem Bauplan verglichen (Blockarten zählen, Drehung egal, ≥ 80 % = fertig). Einmal pro Ingame-Tag wird jeder Bau
-erneut geprüft (< 50 % = zerstört, Vorteil weg). `/rebuildrome monuments` zeigt Bauten, Vorteile und laufende Aufträge.
+erneut geprüft und mit dem letzten Wert verglichen (`Baseline`: unter 60 % davon = zerstört, Vorteil weg; hat eine neue
+Mod-Version den Bauplan geändert, wird der heutige Zustand zum neuen Vergleichswert). `/rebuildrome monuments` zeigt Bauten, Vorteile und laufende Aufträge.
 
 ## Wohnhäuser wachsen mit der Stadt
 Domus und Insula gibt es in 5 Stufen mit gleicher Grundfläche und gleichem Ankerpunkt. Gebaut werden sie wie jede Dekoration
