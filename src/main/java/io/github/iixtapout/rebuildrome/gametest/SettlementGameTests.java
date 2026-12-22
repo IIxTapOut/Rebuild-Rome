@@ -32,6 +32,16 @@ public final class SettlementGameTests {
         village(helper, "gallic", 3, 4321L, 6);
     }
 
+    /** Villages founded before the Gauls had their own buildings keep growing in the old style. */
+    @GameTest(template = "empty_small")
+    public static void old_gallic_villages_keep_their_style(GameTestHelper helper) {
+        var pools = io.github.iixtapout.rebuildrome.settlement.plan.BlueprintPoolRegistry.INSTANCE;
+        helper.assertTrue(pools.get("gallic", java.util.List.of("house", "hut", "chief_hall")).orElseThrow().style().equals("rebuildrome/gallia"), "new village");
+        helper.assertTrue(pools.get("gallic", java.util.List.of("fundamentals/residence", "fundamentals/townhall")).orElseThrow().style().equals("minecolonies/caledonia"), "old village");
+        helper.assertTrue(pools.get("greek", java.util.List.of("no/such/building")).isPresent(), "culture without a retired pool");
+        helper.succeed();
+    }
+
     /** Germanic scattered farmsteads (organic layout). */
     @GameTest(template = "village", timeoutTicks = 12000)
     public static void germanic_village_on_hills(GameTestHelper helper) {

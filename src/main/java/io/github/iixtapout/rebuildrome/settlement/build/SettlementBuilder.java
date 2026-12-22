@@ -132,6 +132,7 @@ public final class SettlementBuilder {
         jobs.add(gates(base, plan, layout, cultureId, cultureDef.flatMap(io.github.iixtapout.rebuildrome.culture.CultureDefinition::fortification).orElse(null), pool));
         jobs.add(floatingLeavesCleanup(base, size, minY, origin.getY()));
         Built[] self = new Built[1];
+        jobs.add(PlacementQueue.once("light", lvl -> PlacementQueue.submit(lvl, PlacementQueue.light(center, 90))));
         if (onComplete != null) jobs.add(PlacementQueue.once("settlement complete", lvl -> onComplete.accept(lvl, self[0])));
 
         PlacementQueue.Ticket ticket = PlacementQueue.submit(level, PlacementQueue.sequence(jobs));
@@ -149,7 +150,8 @@ public final class SettlementBuilder {
      */
     public static Optional<Expansion> expand(ServerLevel level, io.github.iixtapout.rebuildrome.settlement.sim.SettlementState state,
                                        java.util.function.Consumer<ServerLevel> onComplete) {
-        BlueprintPool pool = BlueprintPoolRegistry.INSTANCE.get(state.culture()).orElse(null);
+        BlueprintPool pool = BlueprintPoolRegistry.INSTANCE.get(state.culture(),
+                state.plots().stream().map(io.github.iixtapout.rebuildrome.settlement.sim.SettlementState.PlotState::blueprintId).toList()).orElse(null);
         if (pool == null) return Optional.empty();
         BlockState wall = io.github.iixtapout.rebuildrome.culture.CultureRegistry.INSTANCE
                 .get(ResourceLocation.fromNamespaceAndPath(RebuildRome.MOD_ID, state.culture()))
@@ -254,6 +256,7 @@ public final class SettlementBuilder {
         }
         jobs.add(PlacementQueue.once("record floors", lvl2 -> recordFloors(state, placed)));
         jobs.add(floatingLeavesCleanup(base, 2 * half + 1, minY, top));
+        jobs.add(PlacementQueue.once("light", lvl -> PlacementQueue.submit(lvl, PlacementQueue.light(center, 90))));
         if (onComplete != null) jobs.add(PlacementQueue.once("growth complete", onComplete::accept));
         PlacementQueue.Ticket ticket = PlacementQueue.submit(level, PlacementQueue.sequence(jobs));
         RebuildRome.LOGGER.info("Settlement {} grows to tier {}: {} new plots, {} upgrades", state.name(), state.tier(), indices.size(), upgraded);

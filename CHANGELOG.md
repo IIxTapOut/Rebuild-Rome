@@ -2,6 +2,17 @@
 
 Neueste Einträge oben. Format: `## JJJJ-MM-TT – Kurztitel` + Stichpunkte.
 
+## 2026-12-22 – Eigene Bauten für die Gallier
+- **23 neue Baupläne** statt des schottischen MineColonies-Stils: Wohnhaus in 5 Stufen (Kate bis Adelshaus mit Galerie),
+  kleines Haus in 3 Stufen, Versammlungshalle in 5 Stufen, Schmiede, Böttcher, Färber, Speicher auf Pfosten, Wachturm,
+  heiliger Hain, Schweinekoben, Obstgarten, Versammlungseiche als Dorfmitte. Tiefe Reetdächer mit Rauchgiebel,
+  Eichenfachwerk, Murus Gallicus (Bruchstein mit Balkenköpfen). **Prachtbau** ab Stufe 4: Heiligtum nach Gournay.
+- Vor dem Umbau gegründete Gallierdörfer behalten ihren Stil und wachsen darin weiter (`gallic_old.json`).
+- **Behoben:** Abgesenkter Boden blieb pechschwarz, wenn ein Dorf vor den Augen des Spielers entstand. Der Server schickt das
+  Licht nach jedem Bau neu.
+- **Behoben:** Karomuster auf Gallierschilden (falscher Name, wurde nie gemalt); ein Test prüft jetzt alle Wappen.
+- Tests: 60 GameTests (neu: `old_gallic_villages_keep_their_style`).
+
 ## 2026-12-22 – Schabracken in Volksfarben, Wohnhäuser wachsen mit der Stadt
 - **Schabracken** zeigen jetzt Farbe und Wappen des Volkes, je Volk zwei bis drei Bemalungen (Rom Adler auf Rot, Griechen
   Sonne auf Blau, Gallier Karo, Daker Drache, Illyrer Schlange …). Vorher blieben sie weiß oder fehlten.

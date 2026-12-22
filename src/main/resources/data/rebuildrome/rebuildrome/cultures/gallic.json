@@ -8,7 +8,7 @@
   "coastal_bias": 0.1,
   "hill_bias": 0.9,
   "layout": "hill_fort",
-  "blueprint_style": "minecolonies/caledonia",
+  "blueprint_style": "rebuildrome/gallia",
   "foundation_block": "minecraft:stripped_oak_log",
   "unit_roles": [
     {
@@ -22,7 +22,7 @@
         "antiquelegacy:celtic_pants",
         "antiquelegacy:celtic_tunic_boots",
         "antiquelegacy:iron_celtic_sword",
-        "antiquelegacy:bronze_tureos@green;border/white|yellow;half_vertical/green|white;chess/blue|blue;circle/white;border/white|red;stripe_center/white|brown;circle/yellow"
+        "antiquelegacy:bronze_tureos@green;border/white|yellow;half_vertical/green|white;magistuarmory:chess/blue|blue;circle/white;border/white|red;stripe_center/white|brown;circle/yellow"
       ],
       "variants": [
         [
@@ -100,7 +100,7 @@
         "antiquelegacy:red_celtic_pants",
         "antiquelegacy:celtic_tunic_boots",
         "antiquelegacy:iron_celtic_sword",
-        "antiquelegacy:bronze_tureos@green;chess/lime;border/yellow|white;rhombus/red;border/red"
+        "antiquelegacy:bronze_tureos@green;magistuarmory:chess/lime;border/yellow|white;rhombus/red;border/red"
       ],
       "variants": [
         [

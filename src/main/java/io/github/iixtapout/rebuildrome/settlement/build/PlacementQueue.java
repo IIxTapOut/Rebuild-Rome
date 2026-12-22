@@ -98,6 +98,34 @@ public final class PlacementQueue {
 
     // ---------------------------------------------------------------- standard jobs
 
+    /**
+     * Sends the light of the area to everybody who sees it, two seconds from now. Clients work out the light of changed
+     * blocks themselves and leave ground that was cut below the old surface pitch black until the chunk is sent again.
+     */
+    public static Job light(BlockPos center, int radius) {
+        return new Job() {
+            private long due = -1;
+
+            @Override
+            public boolean step(ServerLevel level, int budget) {
+                if (due < 0) due = level.getGameTime() + 40;
+                if (level.getGameTime() < due) return false;
+                for (int x = (center.getX() - radius) >> 4; x <= (center.getX() + radius) >> 4; x++)
+                    for (int z = (center.getZ() - radius) >> 4; z <= (center.getZ() + radius) >> 4; z++) {
+                        var pos = new net.minecraft.world.level.ChunkPos(x, z);
+                        var viewers = level.getChunkSource().chunkMap.getPlayers(pos, false);
+                        if (viewers.isEmpty()) continue;
+                        var packet = new net.minecraft.network.protocol.game.ClientboundLightUpdatePacket(pos, level.getLightEngine(), null, null);
+                        viewers.forEach(p -> p.connection.send(packet));
+                    }
+                return true;
+            }
+
+            @Override
+            public String describe() { return "light " + center.toShortString(); }
+        };
+    }
+
     /** Applies a terrain plan column by column (one column ≈ 8 budget units). */
     public static Job terrain(BlockPos origin, TerrainPlan plan, BlockState foundation) {
         return terrain(origin, plan, foundation, (x, z) -> true);

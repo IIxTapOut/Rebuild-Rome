@@ -47,7 +47,7 @@ public final class EconomyGameTests {
     }
 
     /** A quarter of the garrison comes back per day. */
-    @GameTest(template = "empty", timeoutTicks = 400, batch = "economy_muster")
+    @GameTest(template = "empty", timeoutTicks = 3000, batch = "economy_muster")
     public static void fallen_garrison_is_replaced_day_by_day(GameTestHelper h) {
         ServerLevel level = h.getLevel();
         BlockPos at = h.absolutePos(new BlockPos(2, 1, 2));

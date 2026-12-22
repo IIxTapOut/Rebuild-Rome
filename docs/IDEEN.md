@@ -9,7 +9,7 @@
 - **Stadtmauer für Finns Basis** ist wichtig (eigenes römisches Mauerset; das Byzantine-Paket hat schon Mauern).
 - **Mods rein:** Better Combat, Small Ships, Supplementaries, Via Romana, JourneyMap, Chunky. Ihre Blöcke für unsere
   Gebäude mitnutzen (v. a. Supplementaries-Deko für den römischen Stil).
-- Caledonia (schottisch-mittelalterlich) bleibt für die Gallier.
+- Caledonia (schottisch-mittelalterlich) für die Gallier – am 22.12. durch eigene Bauten ersetzt.
 - Reihenfolge der Umsetzung: siehe `docs/ROADMAP.md` (M10 Prachtbauten & Boni).
 
 Ursprüngliche Sammlung:

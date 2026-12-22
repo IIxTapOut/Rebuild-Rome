@@ -1,6 +1,6 @@
 # Entwicklungsstand
 
-**Letzte Aktualisierung:** 2026-12-22 · **Meilenstein:** M10 Schritte 1–14 ✅, Schritt 15 (Features) läuft · **Mod-Version:** 0.6.0+ · 59 GameTests, 107 Unit-Tests
+**Letzte Aktualisierung:** 2026-12-22 · **Meilenstein:** M10 Schritte 1–14 ✅, Schritt 15 (Features) läuft · **Mod-Version:** 0.6.0+ · 60 GameTests, 107 Unit-Tests
 
 ## Kurzfassung
 Alle drei riskanten Integrationspunkte sind **im echten Spiel (kopfloser Testserver) bewiesen**:
@@ -28,7 +28,7 @@ KI-gegen-KI-Kriege als Hintergrundsimulation (ADR-0005).
 | Denar (Währung) | `core/RRRegistries` | ✅ Item + Textur + Rezept (Eisenbarren + Goldnugget → 2, `docs/systeme/balance.md`) | – |
 | Wachstum KI-Siedlungen (Ringe, Wohlstand, Ausbau, Garnison-Nachschub) | `settlement/sim/SettlementGrowth`, `settlement/SettlementGrowthService`, `SettlementBuilder.expand` | ✅ | Unit `SettlementGrowthTest`, `GridPlannerTest.settlementsGrowOutwardsTierByTier`; GameTest `settlement_grows_and_builds`; Client-Autotest `-Pscene=growth` (vorher/nachher) |
 | Roma-Prachtbauten (Structurize-Paket „Roma“) | `tools/roma/`, `blueprints/rebuildrome/roma/` | ✅ 48 Baupläne: Tempel, Forum, Basilika, Thermen, Markthalle, Domus/Insula 1–5, Villa rustica, Mauerset (5), Triumphbogen, Aquädukt (3), Brücke (2), Limes (2), Kastell, Theater, Amphitheater, Circus, Pantheon, Hafen (4) | GameTest `roma_pack_readable_by_structurize`; Galerie `tools/autotest.sh -Pscene=gallery` |
-| Barbaren-Siedlungen: Gallier (Caledonia, Hügelfestung + Palisade), Germanen (Nordic, verstreute Gehöfte) | `settlement/plan/OrganicPlanner`, `blueprint_pools/gallic|germanic.json` | ✅ | Unit `OrganicPlannerTest`; GameTests `gallic_village_on_hills`, `germanic_village_on_hills`; Client-Autotest |
+| Barbaren-Siedlungen: Gallier (eigene Bauten `gallia/`, Hügelfestung + Palisade), Germanen (Nordic, verstreute Gehöfte) | `settlement/plan/OrganicPlanner`, `blueprint_pools/gallic|germanic.json` | ✅ | Unit `OrganicPlannerTest`; GameTests `gallic_village_on_hills`, `germanic_village_on_hills`; Client-Autotest |
 | Diplomatie (Ruf, Verträge, Krieg/Frieden, Recruits-Sync, Spieler-Fraktion) | `diplomacy/` | ✅ | Unit `DiplomacyRulesTest`; GameTest `diplomacy_actions_sync_with_recruits` |
 | Händler auf der Agora (Preise nach Status) | `trade/SettlementMarket` | ✅ | GameTest `merchant_prices_follow_diplomacy` |
 | Wohnhäuser (Domus, Insula) wachsen mit der Stadtstufe | `monument/House{Rules,State,Service}` | ✅ Auftrag an die Baumeister; Bau in laufender Kolonie noch ungeprüft | GameTest `houses_grow_with_the_city`, Unit `HouseRulesTest` |
@@ -81,7 +81,7 @@ Legende: ✅ fertig · 🟡 begonnen · ⬜ offen · 🔴 kaputt
 
 ## Bekannte Probleme / Einschränkungen
 - Stilpfade der Kulturen eingetragen und geprüft: Römer `byzantine/Byzantine_for_1.20`, Griechen `minecolonies/ancientathens`,
-  Gallier `minecolonies/caledonia`, Germanen `minecolonies/nordic`.
+  Germanen `minecolonies/nordic`; Gallier seit 22.12. eigene Bauten (alte Dörfer: `gallic_old.json` = Caledonia).
 - Terrain-Pass an Gebäudegrenzen: Mauern/Zäune passen ihre Form an das neue Gelände an (gewollt).
 - Gebäude ohne Tür im Bauplan (offene Säulenhallen wie Rathaus, Bibliothek, Steinmetz) werden zufällig halb gedreht.
 - Stadtrand wirkt noch locker; ggf. Felder/Weiden als Füller am Rand.
@@ -92,7 +92,6 @@ Legende: ✅ fertig · 🟡 begonnen · ⬜ offen · 🔴 kaputt
 - Kriegsdauer der KI-Kriege wird nicht gespeichert (nach Neustart beginnt die Friedenschance wieder niedrig).
 - KI-Kriege sind reine Zahlen (Plünderung = Wohlstand weg); KI-Eroberungen und Überfälle auf die Spieler-Kolonie sind inzwischen da (siehe oben).
 - Gefallene Garnisonssoldaten werden beim nächsten Wachstum ersetzt (noch kein regelmäßiger Nachschub ohne Wachstum).
-- Wachstum baut neue Parzellen; bestehende Gebäude werden noch nicht auf höhere Ausbaustufen umgebaut.
 - Rekrutierungstafel: Stadtstufe zählt aktuell Bürger, Rathaus-Stufe, Gebäudezahl, Kaserne – Provinzen/Forschung noch nicht.
 - Recruits-Sold (`RecruitsPayment`) ist standardmäßig aus; Recruits-Upkeep-Kisten funktionieren nicht mit dem
   MineColonies-Warenhaus (braucht vanilla `Container`) → eigene Annona-Versorgung. Recruits-Einheitenlimit (100) bleibt.

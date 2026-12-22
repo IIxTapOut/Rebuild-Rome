@@ -1,0 +1,95 @@
+{
+  "style": "minecolonies/caledonia",
+  "landmarks": [
+    {
+      "path": "fundamentals/townhall",
+      "role": "townhall"
+    }
+  ],
+  "buildings": [
+    {
+      "path": "fundamentals/residence",
+      "role": "residential",
+      "weight": 5
+    },
+    {
+      "path": "fundamentals/resalta",
+      "role": "residential",
+      "weight": 3
+    },
+    {
+      "path": "fundamentals/resaltb",
+      "role": "residential",
+      "weight": 2
+    },
+    {
+      "path": "craftsmanship/metallurgy/blacksmith",
+      "role": "craft",
+      "weight": 1
+    },
+    {
+      "path": "craftsmanship/luxury/baker",
+      "role": "craft",
+      "weight": 1
+    },
+    {
+      "path": "agriculture/horticulture/farmer",
+      "role": "craft",
+      "weight": 2
+    },
+    {
+      "path": "agriculture/husbandry/shepherd",
+      "role": "craft",
+      "weight": 1
+    },
+    {
+      "path": "fundamentals/tavern",
+      "role": "craft",
+      "weight": 1,
+      "min_tier": 2
+    },
+    {
+      "path": "fundamentals/lumberjack",
+      "role": "craft",
+      "weight": 1,
+      "min_tier": 2
+    },
+    {
+      "path": "military/barracks",
+      "role": "military",
+      "weight": 1,
+      "min_tier": 3
+    },
+    {
+      "path": "mystic/graveyard",
+      "role": "culture",
+      "weight": 1,
+      "min_tier": 4
+    }
+  ],
+  "fillers": [
+    {
+      "path": "decorations/plaza/sitting_plaza",
+      "role": "decor",
+      "leveled": false
+    },
+    {
+      "path": "decorations/plaza/lamp_plaza",
+      "role": "decor",
+      "leveled": false
+    }
+  ],
+  "plaza_center": "decorations/plaza/lamp_plaza",
+  "road_blocks": [
+    "minecraft:dirt_path",
+    "minecraft:dirt_path",
+    "minecraft:coarse_dirt",
+    "minecraft:gravel"
+  ],
+  "plaza_blocks": [
+    "minecraft:dirt_path",
+    "minecraft:coarse_dirt",
+    "minecraft:packed_mud",
+    "minecraft:dirt_path"
+  ]
+}

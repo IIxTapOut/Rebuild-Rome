@@ -1,85 +1,96 @@
 {
-  "style": "minecolonies/caledonia",
+  "style": "rebuildrome/gallia",
   "landmarks": [
     {
-      "path": "fundamentals/townhall",
-      "role": "townhall"
+      "path": "chief_hall",
+      "role": "townhall",
+      "weight": 1,
+      "min_tier": 1,
+      "leveled": true
+    },
+    {
+      "path": "great_sanctuary",
+      "role": "culture",
+      "weight": 1,
+      "min_tier": 4,
+      "leveled": false
     }
   ],
   "buildings": [
     {
-      "path": "fundamentals/residence",
+      "path": "house",
       "role": "residential",
-      "weight": 5
+      "weight": 6,
+      "min_tier": 1,
+      "leveled": true
     },
     {
-      "path": "fundamentals/resalta",
+      "path": "hut",
       "role": "residential",
-      "weight": 3
+      "weight": 7,
+      "min_tier": 1,
+      "leveled": true
     },
     {
-      "path": "fundamentals/resaltb",
-      "role": "residential",
-      "weight": 2
-    },
-    {
-      "path": "craftsmanship/metallurgy/blacksmith",
+      "path": "granary",
       "role": "craft",
-      "weight": 1
+      "weight": 2,
+      "min_tier": 1,
+      "leveled": false
     },
     {
-      "path": "craftsmanship/luxury/baker",
-      "role": "craft",
-      "weight": 1
-    },
-    {
-      "path": "agriculture/horticulture/farmer",
-      "role": "craft",
-      "weight": 2
-    },
-    {
-      "path": "agriculture/husbandry/shepherd",
-      "role": "craft",
-      "weight": 1
-    },
-    {
-      "path": "fundamentals/tavern",
+      "path": "smithy",
       "role": "craft",
       "weight": 1,
-      "min_tier": 2
+      "min_tier": 1,
+      "leveled": false
     },
     {
-      "path": "fundamentals/lumberjack",
+      "path": "cooper",
       "role": "craft",
       "weight": 1,
-      "min_tier": 2
+      "min_tier": 1,
+      "leveled": false
     },
     {
-      "path": "military/barracks",
+      "path": "dyer",
+      "role": "craft",
+      "weight": 1,
+      "min_tier": 2,
+      "leveled": false
+    },
+    {
+      "path": "tower",
       "role": "military",
       "weight": 1,
-      "min_tier": 3
+      "min_tier": 2,
+      "leveled": false
     },
     {
-      "path": "mystic/graveyard",
+      "path": "nemeton",
       "role": "culture",
       "weight": 1,
-      "min_tier": 4
+      "min_tier": 3,
+      "leveled": false
     }
   ],
   "fillers": [
     {
-      "path": "decorations/plaza/sitting_plaza",
+      "path": "pig_yard",
       "role": "decor",
+      "weight": 1,
+      "min_tier": 1,
       "leveled": false
     },
     {
-      "path": "decorations/plaza/lamp_plaza",
+      "path": "apple_orchard",
       "role": "decor",
+      "weight": 1,
+      "min_tier": 1,
       "leveled": false
     }
   ],
-  "plaza_center": "decorations/plaza/lamp_plaza",
+  "plaza_center": "assembly_oak",
   "road_blocks": [
     "minecraft:dirt_path",
     "minecraft:dirt_path",
@@ -90,6 +101,6 @@
     "minecraft:dirt_path",
     "minecraft:coarse_dirt",
     "minecraft:packed_mud",
-    "minecraft:dirt_path"
+    "minecraft:gravel"
   ]
 }

@@ -71,6 +71,15 @@ public final class GearGameTests {
                 }
             }
         helper.assertTrue(n >= 21, "only " + n + " horse armours checked");
+        // no emblem that nobody can paint, on shields and caparisons alike
+        var patterns = helper.getLevel().registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.BANNER_PATTERN);
+        for (var c : io.github.iixtapout.rebuildrome.culture.CultureRegistry.INSTANCE.all().values())
+            for (var role : c.unitRoles())
+                for (String text : java.util.stream.Stream.of(role.loadout(), role.variants().stream().flatMap(java.util.List::stream).toList(), java.util.List.of(role.horse()))
+                        .flatMap(java.util.List::stream).filter(t -> t.contains("@")).toList())
+                    for (int i = 0; i < 1 + text.chars().filter(x -> x == '|').count(); i++)
+                        for (var e : io.github.iixtapout.rebuildrome.military.gear.GearSpec.parse(io.github.iixtapout.rebuildrome.military.gear.GearSpec.choose(text, i)).emblems())
+                            helper.assertTrue(patterns.containsKey(ResourceLocation.parse(e.pattern())), role.id() + ": unknown emblem " + e.pattern());
         helper.succeed();
     }
 

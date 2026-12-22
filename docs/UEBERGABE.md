@@ -28,9 +28,24 @@ Finn möchte die aufwendigen Dinge in einer eigenen Sitzung mit hohem Aufwand ma
    Better-Combat-Animationen beritten.
 4. ✅ **KI-Feldzüge**: echte Armeen marschieren über die Straßen, schlagen Feldlager auf.
 5. ✅ **Gesamt-Balance** über viele Spieltage (Wirtschaft, Denare, Tribut, Stadtstufen, Armeegrößen, Ausrüstung).
-6. 🟡 Kleinkram: ✅ Schabrackenfarbe auf Pferderüstung, ✅ Roma-Wohnhäuser mit Stadtstufe ausbauen (`/domus`), eigene
-   Gallier-Baupläne.
-7. **Belagerungen** (zuletzt): Rammbock/Leitern (evtl. Siegeworks), Mauern/Tore beschädigbar, Verteidiger auf Mauern.
+6. ✅ Kleinkram: Schabrackenfarbe auf Pferderüstung, Roma-Wohnhäuser mit Stadtstufe ausbauen (`/domus`), eigene
+   Gallier-Baupläne (`tools/roma/peoples_gallia.py`).
+7. **Belagerungen** – von Finn am 22.12. 08:37 **zurückgestellt**: Rammbock/Leitern (evtl. Siegeworks), Mauern/Tore
+   beschädigbar, Verteidiger auf Mauern.
+
+**Neue Wünsche von Finn (22.12. 08:37–08:50), in dieser Reihenfolge:**
+1. **Römische Gebäude** schöner und prächtiger gestalten.
+2. **Truppen-Balance**: Spieler mit Eisen / Diamant / verzaubertem Diamant / Netherit gegen die einzelnen Soldaten messen;
+   Völker gegeneinander antreten lassen; keine Strategie darf übermächtig sein (z. B. berittene Bogenschützen, die der
+   Nahkampf nie erreicht); Formationsboni prüfen (Testudo soll gegen Pfeile praktisch immun sein, als Konter gegen
+   Bogenreiter). Ergebnis und Einschätzung an Finn.
+3. **Skillsystem (RPG)**: Skillpunkte durch besiegte Gegner, breiter Skillbaum (Leben, Rüstung, Lebensraub …), schönes
+   Menü. Lieber den Spieler stärker machen als die Gegner schwächer. Offen: fertiger Mod oder eigener.
+4. **Wirtschaft im eigenen Reich** (für KI-Reiche unwichtig), klein halten, nur Basisrohstoffe: Bergwerk (erst Stein, später
+   Eisen und Gold), Münzschmiede (Gold → Denare), Holzfäller, der rund um die Stadt fällt und nachpflanzt. Soldaten kosten
+   vor allem Denare, dazu etwas Eisen, je stärker desto mehr.
+5. **Dörfer**: Patrouillen (gibt es), Wachen greifen nahe Feinde und Monster an, auch Creeper; NPCs reparieren Löcher in
+   Boden und Häusern nach Explosionen.
 - **21.12. spät – Militär Teil 2:** Loot-Verteilung, mildes Konter-System, Elite-Fähigkeiten + Pilum, Reiter sitzen
   sofort auf (`Garrison.mount`), Kriegspferde 36 HP, Autotest `-Pscene=battle`. Finn hat **alle drei neuen Völker**
   gewählt (Thraker/Daker, Skythen, Illyrer) – nächste Aufgabe, siehe `docs/systeme/militaer.md`.

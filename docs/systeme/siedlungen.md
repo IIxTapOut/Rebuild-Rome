@@ -41,6 +41,11 @@ Kulturtypische Dörfer und Städte, die (a) natürlich ins Gelände passen, (b) 
 - Handel mit dem Spieler erhöht Wohlstand beider Seiten.
 - Militärstärke bestimmt Patrouillen/Armeegröße (Recruits-Einheiten der Kultur).
 
+## Bauten der Gallier (22.12.)
+`python3 tools/roma/peoples_gallia.py` → `blueprints/rebuildrome/gallia/`. Kennzeichen: `reed()` = Halbwalmdach aus Reet mit
+Rauchgiebel, `dormer()` = Vordach über der Tür, `murus()` = Murus Gallicus, Farbbänder aus Kaolin (Rot/Ocker/Gelb),
+Eberstandarten. Der Pool `<volk>_old.json` hält ausgemusterte Baupläne für schon gegründete Dörfer bereit.
+
 ## Ausbaustufen
 MineColonies-Gebäude haben 5 Stufen, jede ist ein eigener Bauplan (`…1.blueprint` … `…5.blueprint`).
 KI-Siedlungen nutzen dieselben Stufen: Gründung mit Stufe 1, Wachstum = Umbau auf die nächste Stufe auf derselben
