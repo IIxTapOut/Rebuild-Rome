@@ -49,6 +49,7 @@ Noch nicht geprüft: ein Baumeister, der so einen Auftrag in einer laufenden Kol
 | Forum | `civic/forum` | 1 | Händlerpreise −%5, Ruf/Tag +1, Ansehen +8 |
 | Hafenspeicher | `harbour/horrea_portus` | 2 | Händlerpreise −%3, Rationen −%5, Ansehen +2 |
 | Markthalle | `civic/macellum` | 1 | Händlerpreise −%10, Ansehen +6 |
+| Moneta (Münzschmiede) | `civic/moneta` | 1 | prägt bis 4 Goldbarren/Tag (+2 je Stadtstufe) zu je 8 Denaren, Ansehen +5 |
 | Pantheon | `religion/pantheon` | 1 | Ruf/Tag +2, Ansehen +20 |
 | Leuchtturm | `harbour/pharos` | 1 | Händlerpreise −%5, Ansehen +6 |
 | Brücke | `bridge/pons` | 3 | Händlerpreise −%2, Ansehen +2 |

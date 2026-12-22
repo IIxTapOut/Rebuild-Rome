@@ -50,7 +50,7 @@ public final class PlayerBalanceTests {
     private static final int RUNS = 3, LIMIT = 1600;
     private static final int[] CROWDS = {2, 3, 4, 6, 8, 10, 12};
 
-    private record Kit(String name, List<String> gear, int protection, int sharpness, boolean shield) {}
+    private record Kit(String name, List<String> gear, int protection, int sharpness, boolean shield, String... skills) {}
 
     private static List<String> set(String m) { return List.of("minecraft:" + m + "_helmet", "minecraft:" + m + "_chestplate", "minecraft:" + m + "_leggings", "minecraft:" + m + "_boots", "minecraft:" + m + "_sword"); }
 
@@ -61,7 +61,11 @@ public final class PlayerBalanceTests {
             new Kit("diamond", set("diamond"), 0, 0, false),
             new Kit("legionary", LEGIONARY, 0, 0, false),
             new Kit("diamond IV/V", set("diamond"), 4, 5, false),
-            new Kit("netherite IV/V", set("netherite"), 4, 5, false));
+            new Kit("netherite IV/V", set("netherite"), 4, 5, false),
+            // a player after a dozen battles, and one who has seen it all (20 and 60 points for fighting on foot)
+            new Kit("diamond, 20 points", set("diamond"), 0, 0, false, "constitutio 5", "armatura 4", "ars_gladii 5", "celeritas 3", "sanguis 3"),
+            new Kit("netherite, 60 points", set("netherite"), 4, 5, false, "constitutio 5", "recreatio 3", "robur 4", "medicus 2", "spiritus_ultimus 1", "armatura 5", "duritia 4",
+                    "stabilitas 4", "sub_scuto 3", "murus 1", "ars_gladii 5", "celeritas 4", "ictus_gravis 4", "sanguis 4", "carnifex 3", "furor 2", "pes_velox 5", "declinatio 1"));
 
     /** A real player as far as fighting goes (armour, cooldown, food, crits), only without a client. */
     private static final class Duelist extends FakePlayer {
@@ -178,6 +182,10 @@ public final class PlayerBalanceTests {
         player.getFoodData().setFoodLevel(20);
         player.getFoodData().setSaturation(12);
         level.addFreshEntity(player);
+        io.github.iixtapout.rebuildrome.skill.SkillService.setGlory(player, f.kit.skills.length == 0 ? 0 : 1e6);
+        for (String sk : f.kit.skills) for (int i = Integer.parseInt(sk.split(" ")[1]); i > 0; i--)
+            if (io.github.iixtapout.rebuildrome.skill.SkillService.learn(player, sk.split(" ")[0]) != io.github.iixtapout.rebuildrome.skill.SkillRules.Answer.OK)
+                RebuildRome.LOGGER.warn("[Duel] cannot learn {}", sk);
         player.doTick();                                                // applies the attributes of the equipment
         player.setHealth(player.getMaxHealth());
         started = (int) h.getTick();

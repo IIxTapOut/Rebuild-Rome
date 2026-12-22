@@ -100,8 +100,8 @@ public final class SkillGameTests {
         cow.getAttribute(Attributes.MAX_HEALTH).setBaseValue(100);
         cow.setHealth(100);
         cow.hurt(level.damageSources().playerAttack(p), 10);
-        h.assertTrue(Math.abs(cow.getHealth() - 87.5) < 0.01, "sword skill: " + cow.getHealth());
-        h.assertTrue(Math.abs(p.getHealth() - 11.5) < 0.01, "life steal: " + p.getHealth());
+        h.assertTrue(Math.abs(cow.getHealth() - 88) < 0.01, "sword skill: " + cow.getHealth());
+        h.assertTrue(Math.abs(p.getHealth() - (10 + 12 * 0.08)) < 0.01, "life steal: " + p.getHealth());
         p.learn("ars_sagittandi", 5);
         cow.invulnerableTime = 0;
         cow.setHealth(100);
@@ -110,12 +110,12 @@ public final class SkillGameTests {
         h.assertTrue(Math.abs(cow.getHealth() - 87) < 0.01, "bow skill: " + cow.getHealth());
         // armour and the last breath
         p.learn("armatura", 5);
-        h.assertTrue(p.getArmorValue() == 5, "armour " + p.getArmorValue());
+        h.assertTrue(p.getArmorValue() == 2, "armour " + p.getArmorValue());
         p.learn("constitutio", 5);
         p.learn("recreatio", 1);
         p.learn("robur", 4);
         p.learn("spiritus_ultimus", 1);
-        h.assertTrue(p.getMaxHealth() == 38, "health " + p.getMaxHealth());
+        h.assertTrue(p.getMaxHealth() == 34, "health " + p.getMaxHealth());
         p.setHealth(0);                                                 // a fake player does not die by itself, so the event is sent by hand
         var deadly = new net.neoforged.neoforge.event.entity.living.LivingDeathEvent(p, level.damageSources().generic());
         h.assertTrue(net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(deadly).isCanceled() && p.getHealth() == 4, "last breath: " + p.getHealth());

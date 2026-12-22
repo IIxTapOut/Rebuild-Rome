@@ -424,7 +424,7 @@
   "rebuildrome.skill.ictus_gravis": "Mighty Blow",
   "rebuildrome.skill.ictus_gravis.desc": "Critical hits strike another %s harder.",
   "rebuildrome.skill.sanguis": "Life Steal",
-  "rebuildrome.skill.sanguis.desc": "%s of your melee damage heals you.",
+  "rebuildrome.skill.sanguis.desc": "%s of your melee damage heals you, at most half a heart every 1.5 seconds.",
   "rebuildrome.skill.carnifex": "Finishing Blow",
   "rebuildrome.skill.carnifex.desc": "+%s damage against enemies below a third of their life",
   "rebuildrome.skill.furor": "Battle Fury",

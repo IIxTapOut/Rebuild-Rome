@@ -10,7 +10,7 @@
       "icon": "minecraft:iron_chestplate",
       "ranks": 5,
       "effect": "attribute",
-      "amount": 1,
+      "amount": 0.5,
       "unit": "number",
       "attribute": "minecraft:generic.armor",
       "operation": "add_value"
@@ -22,7 +22,7 @@
       "icon": "minecraft:netherite_scrap",
       "ranks": 4,
       "effect": "attribute",
-      "amount": 1,
+      "amount": 0.25,
       "unit": "number",
       "requires": [
         "armatura"
@@ -52,7 +52,7 @@
       "icon": "minecraft:shield",
       "ranks": 3,
       "effect": "missile_guard",
-      "amount": 0.08,
+      "amount": 0.06,
       "unit": "percent",
       "requires": [
         "duritia"
@@ -78,7 +78,7 @@
       "icon": "minecraft:obsidian",
       "ranks": 1,
       "effect": "melee_guard",
-      "amount": 0.12,
+      "amount": 0.08,
       "unit": "percent",
       "requires": [
         "sub_scuto"

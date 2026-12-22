@@ -112,3 +112,18 @@ Generatoren in `tools/roma/`: `peoples_parts.py` (gemeinsame Bauteile), `peoples
 - `OrganicPlanner`: zuerst 5 Wohnhäuser, dann nach Gewicht. Jeder Typ außer dem häufigsten Wohnhaus ist auf seinen Anteil
   begrenzt (`share`), danach wird jede freie Stelle einmal auf ein weiteres Haus geprüft. Große Höfe (ab 280 Blöcken
   Grundfläche) brauchen weniger Abstand, weil sie ihren Hof mitbringen.
+
+## Sicherheit in Dorf und Stadt (`settlement/safety/`)
+- **Spawnschutz** (`SpawnGuard`, Fläche `SafeZone`): Im Ort erscheinen keine Monster, weder nachts noch in dunklen Häusern. Ab 5
+  Blöcken vor Mauer oder Häusern dürfen sie wieder (`settlements.spawnMargin`). Höhlen tiefer als 8 Blöcke unter dem Ort bleiben
+  gefährlich. Nicht betroffen: Spawner, Überfälle und was von draußen hereinläuft.
+  - Fremde Dörfer: Ringmauer (Gallier, Daker, Illyrer), sonst die Hülle um die stehenden Häuser.
+  - Stadt des Spielers: Hülle um die **Mauerteile aus dem Roma-Paket**, die die Baumeister fertiggestellt haben (`MonumentState.walls`,
+    ab 4 Teilen), Gebäude außerhalb bekommen eine eigene Zone. Ohne solche Mauern gilt die Hülle um alle Gebäude. Von Hand
+    gebaute und vor dem 22.12. fertiggestellte Mauern kennt das Spiel nicht.
+- **Wachen** (`Duty.alarm`): Garnisonssoldaten greifen Monster im Umkreis von 20 Blöcken an, auch Creeper.
+- **Reparaturen** (`RepairService`, `RepairState`): Explosionen in fremden Dörfern lassen nichts fallen. Alle zerstörten Blöcke
+  werden mit Inhalt notiert; nach 15 s Ruhe und ohne Monster in der Nähe geht ein Mann der Garnison hin und setzt sie wieder ein,
+  Boden und Wände zuerst. In der eigenen Kolonie verhindert MineColonies solche Schäden schon selbst.
+- Tests: `SafeZoneTest`; GameTests `no_monsters_appear_inside_the_village`, `guards_hunt_monsters`,
+  `villagers_close_the_holes_of_a_creeper`.

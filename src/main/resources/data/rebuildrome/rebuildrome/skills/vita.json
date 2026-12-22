@@ -48,7 +48,7 @@
       "icon": "minecraft:golden_carrot",
       "ranks": 4,
       "effect": "attribute",
-      "amount": 2,
+      "amount": 1,
       "unit": "hearts",
       "requires": [
         "recreatio"
@@ -63,7 +63,7 @@
       "icon": "minecraft:honey_bottle",
       "ranks": 2,
       "effect": "kill_heal",
-      "amount": 1,
+      "amount": 0.5,
       "unit": "hearts",
       "requires": [
         "recreatio"

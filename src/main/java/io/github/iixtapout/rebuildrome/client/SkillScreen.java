@@ -276,7 +276,7 @@ public final class SkillScreen extends Screen {
     }
 
     private static String number(double v) {
-        return v == Math.rint(v) ? Long.toString(Math.round(v)) : String.format(java.util.Locale.ROOT, "%.1f", v);
+        return v == Math.rint(v) ? Long.toString(Math.round(v)) : String.format(java.util.Locale.ROOT, "%.2f", v).replaceAll("0$", "");
     }
 
     private List<Component> tooltip(Node n) {

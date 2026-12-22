@@ -66,8 +66,46 @@ anfangs rund 30 und später 100–150 Denare am Tag ein. Eine verlorene Legion k
 | 4 | 10 + 3 | 11 | 18 |
 | 5 | 12 + 4 | 12 | 21 |
 
+## Spieler gegen Soldaten
+`./gradlew runGameTestServer -PplayerBalance[=roman]`, Log `[Duel]`. Der Testspieler ist ein einfacher Kämpfer: Er geht auf den nächsten
+Feind zu, schlägt, sobald die Waffe bereit ist, und jeder zweite Hieb ist kritisch. Kein Ausweichen, keine Tränke, kein Bogen,
+satt, Schwierigkeit Normal. Je 3 Kämpfe. Ein geübter Spieler schneidet besser ab, auf „Schwer“ schlagen Soldaten 50 % härter zu.
+
+| Siege von 3 (22.12.) | Eisen | Eisen + Schild | Diamant | Segmentata + Gladius | Diamant IV/V | Netherit IV/V |
+|---|---|---|---|---|---|---|
+| Bogenschützen, Schleuderer | 3 | 3 | 3 | 3 | 3 | 3 |
+| Gallischer Krieger | 1 | 2 | 2 | 2 | 3 | 3 |
+| Hastatus | 0 | 3 | 2 | 2 | 3 | 3 |
+| Hoplit | 0 | 3 | 0 | 0 | 3 | 3 |
+| Triarier | 0 | 2 | 0 | 0 | 3 | 3 |
+| Equites | 0 | 1 | 2 | 2 | 3 | 3 |
+| Reiterbogenschütze | 0 | 0 | 0 | 0 | 3 (vorher 0) | 3 (vorher 0) |
+| Centurio | 0 | 1 | 0 | 0 | 3 | 3 |
+| Prätorianer | 0 | 0 | 0 | 0 | 2 | 2 |
+| Panzerreiter (Elite) | 0 | 0 | 0 | 0 | 2 | 3 |
+
+| So viele auf einmal schafft er | Diamant | Diamant IV/V | Netherit IV/V | Diamant + 20 Punkte | Netherit IV/V + 60 Punkte |
+|---|---|---|---|---|---|
+| Hastati | 1–2 | 4 | 4–6 | 3 | 12 und mehr |
+| Prätorianer | 0 | 1 | 1–2 | 0 | 8 |
+
+- Schwere römische Rüstung liegt wie gewünscht auf Diamant-Niveau, unverzaubert.
+- Die Fähigkeiten waren zuerst viel zu stark: Mit 60 Punkten blieb der Spieler gegen 12 Prätorianer unverletzt. Grund: Rüstung und
+  die halbe Sekunde Unverwundbarkeit nach jedem Treffer lassen nur etwa 2 Lebenspunkte je Sekunde durch, Lebensraub gab mehr
+  zurück. Deshalb die Grenze beim Lebensraub.
+
+## Völker gegeneinander
+`-PtacticsBalance=army3` bzw. `army5`: jedes Volk gegen jedes, 12 Mann, wie ein Dorf dieser Stufe sie stellt, je 4 Kämpfe.
+Gewonnene Kämpfe auf Dorfstufe 3 (von 24):
+
+| | Rom | Thraker | Gallier | Germanen | Illyrer | Griechen | Skythen |
+|---|---|---|---|---|---|---|---|
+| nach der Anpassung | 23 | 15 | 14 | 12 | 11 | 6 → danach gestärkt | 3 → danach gestärkt: 11 |
+
+Vorher verloren die Gallier jeden Kampf mit 0 Überlebenden, jetzt schlagen sie Griechen und Illyrer. Rom gewinnt weiter fast immer,
+aber es bleiben im Mittel 5 statt 7 von 12 Mann übrig. Das ist gewollt: Nur der Spieler führt Römer, und er bezahlt sie.
+Nach der Stärkung der Griechen wurden nur ihre Kämpfe gegen die Skythen neu gemessen (5:1).
+
 ## Offen
-- Roms Legionen sind Mann gegen Mann deutlich überlegen (etwa 7:0 bis 12:0, siehe `taktiken.md`). So gewollt oder zu viel? →
-  Finn nach dem Probespiel fragen.
 - Es gibt keinen laufenden Sold. Spät im Spiel fehlt damit eine dauerhafte Ausgabe; möglich wäre ein kleiner Tagessold.
 - Die Spielerseite ist gerechnet, nicht über viele Tage gespielt.

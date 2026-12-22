@@ -9,13 +9,13 @@ Stand 22.12.2026. Paket `military/tactics/`, Darstellung `client/tactics/` + zwe
   **Sturmangriff** (löst auf, greift dort an, wohin man blickt), **Auflösen**.
 - Rufweite 80 Blöcke. Bogenschützen/Plänkler stellen sich hinter den Block, Reiter an die Flanken und kämpfen normal.
 - Plakette links am Bildschirm: Taktik, Männer, Modus („Flanke bedroht!“), Balken = Ordnung.
-- Wer als Spieler **in** der eigenen Testudo/im Schildwall steht, ist mit gedeckt (70 % des Pfeilschutzes).
+- Wer als Spieler **in** der eigenen Testudo/im Schildwall steht, ist mit gedeckt (90 % des Pfeilschutzes).
 
 | Taktik | braucht | Pfeile | Nahkampf vorn | offen | Marsch |
 |---|---|---|---|---|---|
-| Schildwall | 4 Schildträger | 55 % abgewehrt (vorn) | −30 % Schaden | hinten +15 % | 2,3 Blöcke/s |
-| Testudo | 6 Scuta | 85 % (hinten 60 %) | −20 %, teilt nur 70 % aus | hinten +20 % | 1,5 Blöcke/s |
-| Phalanx | 6 Speere/Sarissen | 25 % (vorn) | −25 %, hält Gegner auf Abstand | Flanke +15 %, hinten +30 % | 1,9 Blöcke/s |
+| Schildwall | 4 Schildträger | 70 % abgewehrt (vorn) | −30 % Schaden | hinten +15 % | 2,3 Blöcke/s |
+| Testudo | 6 Scuta | **97 %** (hinten 90 %) | −20 %, teilt nur 70 % aus | hinten +20 % | 1,5 Blöcke/s |
+| Phalanx | 6 Speere/Sarissen | 35 % (vorn) | −25 %, hält Gegner auf Abstand | Flanke +15 %, hinten +30 % | 1,9 Blöcke/s |
 
 Alles skaliert mit der **Ordnung** (Anteil der Männer am Platz: unter 40 % kein Schutz, ab 80 % voller Schutz).
 Ein Pilum, das im Schild steckt, nimmt dem Mann 5 s die Deckung; Rhomphaia/Falx umgehen den Schild zur Hälfte.

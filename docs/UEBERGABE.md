@@ -1,8 +1,9 @@
 # Übergabe
 
-**Stand:** 2026-12-22 (nachts) · zuletzt bearbeitet von: Claude (Opus 5.6) · Version 0.6.0+
+**Stand:** 2026-12-22 (mittags) · zuletzt bearbeitet von: Claude (Opus 5.6) · Version 0.6.0+
 
 ## Zuletzt erledigt
+- **22.12. vormittags – Finns neue Wünsche** (Römerbauten, Balance, Fähigkeiten, Münzschmiede, sichere Dörfer), siehe unten.
 - **22.12. morgens – Gesamt-Balance** (Punkt 5 der Liste), `docs/systeme/balance.md`. KI-Welt gemessen, Spielerseite gerechnet.
 - **22.12. morgens – KI-Feldzüge** (Punkt 4 der Liste) fertig, `docs/systeme/feldzug.md`. Bild an Finn: `KI-Feldzuege.png`.
 - **22.12. nachts – Reiter-KI** (Punkt 3 der Liste) fertig, `docs/systeme/reiterei.md`. Bild an Finn: `Reiter-KI.png`.
@@ -33,22 +34,21 @@ Finn möchte die aufwendigen Dinge in einer eigenen Sitzung mit hohem Aufwand ma
 7. **Belagerungen** – von Finn am 22.12. 08:37 **zurückgestellt**: Rammbock/Leitern (evtl. Siegeworks), Mauern/Tore
    beschädigbar, Verteidiger auf Mauern.
 
-**Neue Wünsche von Finn (22.12. 08:37–08:50), in dieser Reihenfolge:**
-1. ✅ **Römische Gebäude** schöner und prächtiger gestalten (`tools/roma/urbs.py`, `civic.py`, `ornament.py`). Offen: viel Quarz
-   nötig; Idee: eigener günstiger Marmor.
-2. **Truppen-Balance**: Spieler mit Eisen / Diamant / verzaubertem Diamant / Netherit gegen die einzelnen Soldaten messen;
-   Völker gegeneinander antreten lassen; keine Strategie darf übermächtig sein (z. B. berittene Bogenschützen, die der
-   Nahkampf nie erreicht); Formationsboni prüfen (Testudo soll gegen Pfeile praktisch immun sein, als Konter gegen
-   Bogenreiter). Ergebnis und Einschätzung an Finn.
-3. **Skillsystem (RPG)**: Skillpunkte durch besiegte Gegner, breiter Skillbaum (Leben, Rüstung, Lebensraub …), schönes
-   Menü. Lieber den Spieler stärker machen als die Gegner schwächer. Offen: fertiger Mod oder eigener.
-4. **Wirtschaft im eigenen Reich** (für KI-Reiche unwichtig), klein halten, nur Basisrohstoffe: Bergwerk (erst Stein, später
-   Eisen und Gold), Münzschmiede (Gold → Denare), Holzfäller, der rund um die Stadt fällt und nachpflanzt. Soldaten kosten
-   vor allem Denare, dazu etwas Eisen, je stärker desto mehr.
-5. **Dörfer**: Patrouillen (gibt es), Wachen greifen nahe Feinde und Monster an, auch Creeper; NPCs reparieren Löcher in
-   Boden und Häusern nach Explosionen.
-6. **Spawnschutz** (22.12. 09:49): im Gebiet von Dörfern und Städten (eigene wie fremde) spawnen keine Monster, weder nachts
-   noch in dunklen Häusern. Ab etwa 5 Blöcken vor der Mauer dürfen sie wieder spawnen.
+**Wünsche von Finn vom 22.12. (08:37–10:24), alle umgesetzt, Rückmeldung nach dem Probespiel offen:**
+1. ✅ **Römische Gebäude** (`tools/roma/urbs.py`, `civic.py`, `ornament.py`). Begehbarkeit prüft `check_ways.py`.
+2. ✅ **Truppen-Balance**: Spieler gegen Soldaten, Völker gegeneinander, Formationsboni (`docs/systeme/balance.md`).
+3. ✅ **Fähigkeiten** (`docs/systeme/faehigkeiten.md`).
+4. ✅ **Wirtschaft**: Münzschmiede. Bergwerk und Holzfäller mit Nachpflanzen hat MineColonies schon.
+5. ✅ **Dörfer**: Wachen gegen Monster und Creeper, Reparaturen.
+6. ✅ **Spawnschutz** im Ort, ab 5 Blöcken vor der Mauer frei.
+
+**Ideen und offene Punkte:**
+- Römerbauten brauchen viel Quarz. Idee: eigener günstiger Marmor (Rezept aus Kalzit oder Diorit).
+- Mauern, die von Hand oder vor dem 22.12. gebaut wurden, kennt der Spawnschutz nicht (dort gilt die Hülle um die Gebäude).
+- Ein Baumeister, der die neuen Bauten in einer laufenden Kolonie fertigstellt, ist noch nicht getestet.
+- Griechen und Germanen nutzen weiter fremde Stilpakete. Finn wurde gefragt, ob er eigene Bauten möchte.
+- Danach: Belagerungen (zurückgestellt).
+
 - **21.12. spät – Militär Teil 2:** Loot-Verteilung, mildes Konter-System, Elite-Fähigkeiten + Pilum, Reiter sitzen
   sofort auf (`Garrison.mount`), Kriegspferde 36 HP, Autotest `-Pscene=battle`. Finn hat **alle drei neuen Völker**
   gewählt (Thraker/Daker, Skythen, Illyrer) – nächste Aufgabe, siehe `docs/systeme/militaer.md`.

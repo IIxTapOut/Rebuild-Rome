@@ -50,8 +50,13 @@ public final class SkillService {
     /** How near the player has to be to his soldiers to lead them, and to share their glory. */
     private static final double LEAD = 24, SHARE = 48;
     private static final String RIPOSTE = "rebuildrome_riposte", LAST_STAND = "rebuildrome_last_stand", HURT = "rebuildrome_hurt", EXHAUSTION = "rebuildrome_exhaustion";
-    /** Most health one blow may steal. */
-    private static final float LIFESTEAL_CAP = 2.5f;
+    /**
+     * Life steal: at most half a heart every one and a half seconds. Armour and the half second of immunity after each hit let only about two
+     * health a second through; anything more would make a well armoured player invulnerable (measured, see balance.md).
+     */
+    private static final float LIFESTEAL_CAP = 1f;
+    private static final int LIFESTEAL_PAUSE = 30;
+    private static final String STEAL = "rebuildrome_steal";
 
     // ------------------------------------------------------------------ data
 
@@ -278,7 +283,11 @@ public final class SkillService {
         Entity direct = event.getSource().getDirectEntity();
         if (direct == p) {
             double steal = value(p, "lifesteal");
-            if (steal > 0 && event.getNewDamage() > 0) p.heal(Math.min(LIFESTEAL_CAP, (float) (event.getNewDamage() * steal)));
+            long now = p.level().getGameTime();
+            if (steal > 0 && event.getNewDamage() > 0 && p.getPersistentData().getLong(STEAL) <= now) {
+                p.getPersistentData().putLong(STEAL, now + LIFESTEAL_PAUSE);
+                p.heal(Math.min(LIFESTEAL_CAP, (float) (event.getNewDamage() * steal)));
+            }
         } else if (direct instanceof AbstractArrow arrow && !(direct instanceof ThrownTrident)) {
             int slow = (int) (value(p, "slow_shot") * 20);
             if (slow > 0) target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, slow, 1), p);

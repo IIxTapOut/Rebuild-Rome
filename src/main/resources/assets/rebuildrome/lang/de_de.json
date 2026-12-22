@@ -424,7 +424,7 @@
   "rebuildrome.skill.ictus_gravis": "Wuchtiger Hieb",
   "rebuildrome.skill.ictus_gravis.desc": "Kritische Treffer schlagen um weitere %s härter zu.",
   "rebuildrome.skill.sanguis": "Lebensraub",
-  "rebuildrome.skill.sanguis.desc": "%s deines Nahkampfschadens heilen dich.",
+  "rebuildrome.skill.sanguis.desc": "%s deines Nahkampfschadens heilen dich, höchstens ein halbes Herz alle 1,5 Sekunden.",
   "rebuildrome.skill.carnifex": "Gnadenstoß",
   "rebuildrome.skill.carnifex.desc": "+%s Schaden gegen Feinde unter einem Drittel ihres Lebens",
   "rebuildrome.skill.furor": "Blutrausch",

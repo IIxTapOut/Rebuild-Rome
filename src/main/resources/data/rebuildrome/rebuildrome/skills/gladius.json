@@ -10,7 +10,7 @@
       "icon": "minecraft:iron_sword",
       "ranks": 5,
       "effect": "melee_damage",
-      "amount": 0.05,
+      "amount": 0.04,
       "unit": "percent"
     },
     {
@@ -20,7 +20,7 @@
       "icon": "minecraft:feather",
       "ranks": 4,
       "effect": "attribute",
-      "amount": 0.05,
+      "amount": 0.03,
       "unit": "percent",
       "requires": [
         "ars_gladii"
@@ -35,7 +35,7 @@
       "icon": "minecraft:diamond_sword",
       "ranks": 4,
       "effect": "crit_damage",
-      "amount": 0.1,
+      "amount": 0.07,
       "unit": "percent",
       "requires": [
         "ars_gladii"
@@ -48,7 +48,7 @@
       "icon": "minecraft:redstone",
       "ranks": 4,
       "effect": "lifesteal",
-      "amount": 0.03,
+      "amount": 0.02,
       "unit": "percent",
       "requires": [
         "celeritas"
@@ -61,7 +61,7 @@
       "icon": "minecraft:skeleton_skull",
       "ranks": 3,
       "effect": "execute",
-      "amount": 0.1,
+      "amount": 0.07,
       "unit": "percent",
       "requires": [
         "ictus_gravis"
@@ -74,7 +74,7 @@
       "icon": "minecraft:blaze_powder",
       "ranks": 2,
       "effect": "frenzy",
-      "amount": 4,
+      "amount": 3,
       "unit": "seconds",
       "requires": [
         "sanguis"

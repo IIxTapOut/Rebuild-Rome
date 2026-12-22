@@ -7,10 +7,12 @@ Formationen: ein Ziel übernimmt den Soldaten ganz, danach bekommt er seine eige
 ## Verhalten
 - **Reiterbogenschützen** (`horse_archer`): reiten auf einem Kreis von 13 Blöcken um ihr Ziel, das Ziel links, und
   schießen im Galopp (über `RangedAttackMob.performRangedAttack` der Recruits-Einheit). Kommt ein Fußsoldat näher als 7 oder ein
-  Reiter näher als 11 Blöcke, reiten sie davon und schießen dabei weiter.
+  Reiter näher als 11 Blöcke, reiten sie davon und schießen dabei weiter. **Köcher:** nach 16 Pfeilen ziehen sie das Schwert und
+  reiten Angriffe wie die anderen, nach 20–25 s haben sie neue Pfeile. In dieser Zeit erreicht sie auch der Nahkampf.
 - **Alle anderen Reiter** (`cavalry`): Anlauf (mindestens 12 Blöcke) → Angriff im Galopp → Durchreiten (15 Blöcke) → Wenden.
-  Der Stoß wird mit der Geschwindigkeit stärker (bis +75 %) und wirft den Getroffenen zurück; wer im Weg steht, wird
-  umgeritten. Kein Platz (Gasse, Wald, Gedränge): Nahkampf, nach 5 s neuer Anlauf.
+  Der Stoß wird mit der Geschwindigkeit stärker (bis +45 %, gegen Spieler +25 %) und wirft den Getroffenen zurück; wer im Weg
+  steht, wird umgeritten. Ein geschlossener Schildwall nimmt dem Stoß die Kraft. **Gegenstoß:** Wer getroffen wird und noch steht,
+  schlägt sofort zurück (Speer 90 %, Schwert 85 % seines Schadens, von hinten überrascht 40 % davon). Kein Platz (Gasse, Wald, Gedränge): Nahkampf, nach 5 s neuer Anlauf.
 - **Speerfront:** Eine Phalanx wird nie von vorn angeritten. Die Reiter umreiten sie und greifen ab 110° zur Blickrichtung an.
 - **Gelände:** Vor dem Pferd wird der Boden abgetastet (Wände, Wasser, Abgründe, Äste) und ausgewichen.
 - **Tempo:** wird auf echte Blöcke pro Tick geregelt (Galopp 0,56 ≈ 11 m/s), egal welche Rasse, Effekte oder Mods mitwirken.

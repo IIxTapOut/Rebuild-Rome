@@ -2,6 +2,22 @@
 
 Neueste Einträge oben. Format: `## JJJJ-MM-TT – Kurztitel` + Stichpunkte.
 
+## 2026-12-22 – Fähigkeiten, Münzschmiede, sichere Dörfer, neue Truppen-Balance
+- **Fähigkeiten (Taste K):** Besiegte Feinde bringen Ruhm, Ruhm bringt Punkte für 36 Fähigkeiten in sechs Zweigen (Leben,
+  Rüstung, Nahkampf mit Lebensraub, Fernkampf, Reiter, Feldherr). Eigenes Menü, neu verteilen kostet 25 Denare.
+  `docs/systeme/faehigkeiten.md`, ADR-0008.
+- **Münzschmiede (Moneta)** im Roma-Paket: prägt jeden Morgen Gold aus dem Lager zu Denaren (8 je Barren, 4 Barren am Tag und 2 mehr
+  je Stadtstufe, 8 Barren bleiben Reserve). Gold ist bei fremden Händlern dafür teurer geworden.
+- **Spawnschutz:** In Dörfern und Städten erscheinen keine Monster mehr; ab 5 Blöcken vor der Mauer dürfen sie wieder.
+- **Dorfwachen** greifen Monster in 20 Blöcken Umkreis an, auch Creeper. **Löcher nach Explosionen** setzt die Garnison wieder zu.
+- **Testudo** ist gegen Pfeile fast immun (97 %, von hinten 90 %), Schildwall 70 %, Phalanx 35 %.
+- **Reiterbogenschützen** haben 16 Pfeile im Köcher; danach kämpfen sie eine Weile mit dem Schwert und sind erreichbar.
+- **Reiterangriffe** kosten etwas: Der Getroffene schlägt zurück, ein Schildwall bricht den Stoß, Spieler fallen nicht mehr mit
+  einem Schlag. Kampfkraft der Völker angeglichen (Gallier mit Kampfrausch, Skythen, Illyrer, Thraker und Griechen zäher).
+- Messungen `-PplayerBalance` (Spieler in Eisen/Diamant/Netherit gegen jeden Soldaten) und `-PtacticsBalance=army3`
+  (alle Völker gegeneinander), Zahlen in `docs/systeme/balance.md`.
+- Tests: 68 GameTests, 119 Unit-Tests.
+
 ## 2026-12-22 – Rom wird prächtig
 - **Neu gebaut:** Domus und Insula (alle 5 Stufen), Forum, Basilika, Thermen. Bemalte Wände (Sockelrot, Ocker), farbige
   Säulen mit vergoldeten Kapitellen, Mosaike, Kassettendecken, Atrium und Säulengarten, Loggien, Lichthof und Dachgarten,
