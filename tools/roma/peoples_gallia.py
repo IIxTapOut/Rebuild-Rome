@@ -20,7 +20,7 @@ W = 19
 
 # ------------------------------------------------------------------------------------------------------------- parts
 
-def reed(m, x0, z0, x1, z1, y, over=2, hips=2, main=REED, edge=REED2, axis="x", gable=None):
+def reed(m, x0, z0, x1, z1, y, over=2, hips=2, main=REED, edge=REED2, axis="x", gable=None, fill=OA + "_planks"):
     """Half-hipped reed roof over the walls x0..x1, z0..z1: `hips` courses run round all four sides, above them the short
     sides end in a small gable (`gable`, else boards with a smoke shutter). `y` = eaves, `over` blocks outside the walls. Returns the ridge y."""
     X0, Z0, X1, Z1 = x0 - over, z0 - over, x1 + over, z1 + over
@@ -66,7 +66,7 @@ def reed(m, x0, z0, x1, z1, y, over=2, hips=2, main=REED, edge=REED2, axis="x", 
     for x in range(x0, x1 + 1):                                        # the walls go up to the underside of the roof
         for z in range(z0, z1 + 1):
             if x in (x0, x1) or z in (z0, z1):
-                close_up(m, x, y, z)
+                close_up(m, x, y, z, fill)
     top = y + n
     if span % 2:
         mid = (Z0 + Z1) // 2 if axis == "x" else (X0 + X1) // 2
@@ -83,12 +83,12 @@ def close_up(m, x, y, z, fill=OA + "_planks"):
     """Fills the wall line from y up to the roof above it (nothing if there is no roof)."""
     if not any(not free(m, x, q, z) for q in range(y + 1, m.sy)):
         return
-    while free(m, x, y, z) or m.get(x, y, z).startswith(BEAM):
+    while free(m, x, y, z) or m.get(x, y, z).startswith((BEAM, MC + "stripped_spruce_log[axis=x", MC + "stripped_spruce_log[axis=z")):
         put(m, x, y, z, fill)
         y += 1
 
 
-def dormer(m, c, z1, y, half=2, depth=3, eaves=None, over=2, face=DAUB, main=REED, edge=REED2, lamp=True):
+def dormer(m, c, z1, y, half=2, depth=3, eaves=None, over=2, face=DAUB, main=REED, edge=REED2, lamp=True, post=SPOST, beam=BEAM):
     """Gabled porch in front of a south door, growing out of the reed roof; y = its eaves."""
     ey = eaves if eaves is not None else y - 1
     front = z1 + depth
@@ -114,10 +114,10 @@ def dormer(m, c, z1, y, half=2, depth=3, eaves=None, over=2, face=DAUB, main=REE
                 m.set(x, y + i, front - 1, face)
     for x in (c - half, c + half):
         for q in range(1, y):
-            m.set(x, q, front - 1, SPOST)
+            m.set(x, q, front - 1, post)
         m.set(x, 0, front - 1, MC + "cobblestone")
     for x in range(c - half, c + half + 1):
-        m.set(x, y, front - 1, BEAM + "[axis=x]")
+        m.set(x, y, front - 1, beam + "[axis=x]")
     if lamp:
         m.set(c, y - 1, front - 1, d.lantern())
     return front
@@ -277,7 +277,7 @@ def cottage(m, c):
     for x in (c - 1, c, c + 1):                                        # the reed is cut back over the door
         m.set(x, 3, z1 + 2, None)
     furnish(m, x0 + 1, z0 + 1, x1 - 1, z1 - 1, 1, 1)
-    m.set(c, 4, 7, SU + "rope_chandelier"); m.set(c, 5, 7, BEAM + "[axis=x]")
+    m.set(c, 4, 7, CHANDELIER); m.set(c, 5, 7, BEAM + "[axis=x]")
     for x in range(x0 + 1, x1):
         put(m, x, 5, 7, BEAM + "[axis=x]")
     garden(m, 1, 13, 5, 17)
@@ -302,7 +302,7 @@ def farmhouse(m, c):
     furnish(m, x0 + 1, z0 + 1, x1 - 1, z1 - 1, 1, 2)
     for x in range(x0 + 1, x1):
         put(m, x, 5, 6, BEAM + "[axis=x]")
-    m.set(c, 4, 6, SU + "rope_chandelier")
+    m.set(c, 4, 6, CHANDELIER)
     garden(m, 1, 14, 5, 17)
     granary_box(m, 14, 13, 16, 15, deck=2, h=1)
     m.set(15, 1, 14, barrel()); m.set(15, 2, 13, None) if False else None
@@ -332,7 +332,7 @@ def longhouse(m, c):
     for x in (6, 12):
         for q in (1, 2, 3, 4):
             put(m, x, q, 5, SPOST); put(m, x, q, 9, SPOST)
-    m.set(c, 5, 7, BEAM + "[axis=z]"); m.set(c, 5, 6, BEAM + "[axis=z]"); m.set(c, 5, 8, BEAM + "[axis=z]"); m.set(c, 4, 7, SU + "rope_chandelier")
+    m.set(c, 5, 7, BEAM + "[axis=z]"); m.set(c, 5, 6, BEAM + "[axis=z]"); m.set(c, 5, 8, BEAM + "[axis=z]"); m.set(c, 4, 7, CHANDELIER)
     garden(m, 1, 14, 5, 17)
     well(m, 15, 15, MC + "cobblestone", OA, SP)
     wicker(m, [(x, W - 1) for x in range(W) if abs(x - c) > 1] + [(0, z) for z in range(13, W)] + [(W - 1, z) for z in range(13, W)])
@@ -358,7 +358,7 @@ def farmstead(m, c):
     furnish(m, x0 + 1, z0 + 1, x1 - 1, z1 - 1, 1, 4, c=dx)
     for x in range(x0 + 1, x1):
         put(m, x, 5, 5, BEAM + "[axis=x]")
-    m.set(dx, 4, 5, SU + "rope_chandelier")
+    m.set(dx, 4, 5, CHANDELIER)
     # barn: open to the yard, hay loft
     bx0, bz0, bx1, bz1 = 13, 4, 17, 15
     m.fill(bx0, 0, bz0, bx1, 0, bz1, MC + "coarse_dirt")
@@ -461,7 +461,7 @@ def gallery_house(m, c):
     furnish(m, x0 + 1, z0 + 1, x1 - 1, z1 - 1, 6, 5)
     for x in range(x0 + 1, x1):
         put(m, x, 9, 6, BEAM + "[axis=x]")
-    m.set(c, 8, 6, SU + "rope_chandelier")
+    m.set(c, 8, 6, CHANDELIER)
     for x in (7, 11):
         banner(m, x, 8, z1 + 1, "green", "south") if False else None
         m.set(x, 8, z1 + 1, d.lantern())
@@ -600,7 +600,7 @@ def hall(level):
         hearth(m, x, zm, MC + "cobblestone"); m.set(x + 1, 0, zm, MC + "cobblestone"); m.set(x + 1, 1, zm, campfire())
         for z in range(z0 + 4, z1 - 3):
             m.set(x, ry, z, BEAM + "[axis=z]")
-        m.set(x, ry - 1, zm + 1, SU + "rope_chandelier")
+        m.set(x, ry - 1, zm + 1, CHANDELIER)
         for q in range(-2, 4):
             put(m, x + q, 1, zm - 2, st(OA, "south")) if abs(q) < 4 else None
             put(m, x + q, 1, zm + 2, st(OA, "north"))
@@ -980,7 +980,7 @@ def great_sanctuary():
     m.set(c, 2, 7, MC + "chiseled_stone_bricks"); m.set(c, 3, 7, MC + "piglin_head[powered=false,rotation=8]")
     for s in (-1, 1):
         m.set(c + s, 2, 7, MC + "candle[candles=4,lit=true,waterlogged=false]"); m.set(c + 2 * s, 2, 7, pot()); m.set(c + 2 * s, 2, 8, SU + "urn"); m.set(c + 2 * s, 2, 10, MC + "gold_block" if s > 0 else chest("east"))
-    m.set(c, 11, 8, BEAM + "[axis=x]"); m.set(c - 1, 11, 8, BEAM + "[axis=x]"); m.set(c + 1, 11, 8, BEAM + "[axis=x]"); m.set(c - 2, 11, 8, BEAM + "[axis=x]"); m.set(c + 2, 11, 8, BEAM + "[axis=x]"); m.set(c, 10, 8, SU + "rope_chandelier")
+    m.set(c, 11, 8, BEAM + "[axis=x]"); m.set(c - 1, 11, 8, BEAM + "[axis=x]"); m.set(c + 1, 11, 8, BEAM + "[axis=x]"); m.set(c - 2, 11, 8, BEAM + "[axis=x]"); m.set(c + 2, 11, 8, BEAM + "[axis=x]"); m.set(c, 10, 8, CHANDELIER)
     for x in (x0 + 2, x1 - 2):
         for z in (6, 11):
             m.set(x, 5, z, d.lantern()) if m.get(x, 6, z) != AIR else None

@@ -98,6 +98,7 @@ public final class PlayerBalanceTests {
         if (FILTER.equals("false")) { h.succeed(); return; }
         TacticsGameTests.floor(h);
         ServerLevel level = h.getLevel();
+        if (FILTER.equals("sheet")) { sheet(h, level); return; }
         plan = new ArrayList<>();
         for (var c : new java.util.TreeMap<>(CultureRegistry.INSTANCE.all()).entrySet()) {
             String culture = c.getKey().getPath();
@@ -190,6 +191,37 @@ public final class PlayerBalanceTests {
         player.setHealth(player.getMaxHealth());
         started = (int) h.getTick();
         hits = 0;
+    }
+
+    /**
+     * {@code -PplayerBalance=sheet}: what the soldiers are made of. Recruits rolls health and strength anew for every man,
+     * so the values are means of 24 men (log: {@code [Sheet]}, health with the weakest and the strongest).
+     */
+    private static void sheet(GameTestHelper h, ServerLevel level) {
+        FactionAccess fa = Integrations.factions();
+        List<Runnable> steps = new ArrayList<>();
+        for (var c : new java.util.TreeMap<>(CultureRegistry.INSTANCE.all()).entrySet()) {
+            String culture = c.getKey().getPath(), men = fa.createAiFaction("Sheet " + culture, culture).orElseThrow();
+            for (var r : c.getValue().unitRoles()) {
+                List<Mob> troop = new ArrayList<>();
+                steps.add(() -> { for (int i = 0; i < 24; i++) troop.addAll(TacticsGameTests.troop(h, culture, men, 4 + i, 26, r.id(), 1)); });
+                steps.add(() -> {
+                    java.util.function.Function<net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute>, java.util.DoubleSummaryStatistics> of =
+                            a -> troop.stream().filter(m -> m.getAttribute(a) != null).mapToDouble(m -> m.getAttributeValue(a)).summaryStatistics();
+                    var hp = of.apply(Attributes.MAX_HEALTH);
+                    RebuildRome.LOGGER.info(String.format(Locale.ROOT, "[Sheet] %s/%s;%s;tier %d;health %.0f (%.0f-%.0f);armour %.1f;toughness %.1f;damage %.1f;speed %.3f;knockback %.2f;elite %s;ability %s;ammo %d",
+                            culture, r.id(), r.role(), r.minTier(), hp.getAverage(), hp.getMin(), hp.getMax(), of.apply(Attributes.ARMOR).getAverage(), of.apply(Attributes.ARMOR_TOUGHNESS).getAverage(),
+                            of.apply(Attributes.ATTACK_DAMAGE).getAverage(), of.apply(Attributes.MOVEMENT_SPEED).getAverage(), of.apply(Attributes.KNOCKBACK_RESISTANCE).getAverage(), r.elite(), r.ability(), r.ammo()));
+                    troop.forEach(Entity::discard);
+                });
+            }
+        }
+        TacticsGameTests.loop(() -> {
+            if (h.getTick() % 10 != 0) return false;
+            if (steps.isEmpty()) { h.succeed(); return true; }
+            steps.removeFirst().run();
+            return false;
+        });
     }
 
     private static void stats(Fight f) {

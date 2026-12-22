@@ -1,0 +1,90 @@
+{
+  "style": "minecolonies/nordic",
+  "landmarks": [
+    {
+      "path": "fundamentals/townhall",
+      "role": "townhall"
+    }
+  ],
+  "buildings": [
+    {
+      "path": "fundamentals/residence",
+      "role": "residential",
+      "weight": 5
+    },
+    {
+      "path": "fundamentals/residencealt",
+      "role": "residential",
+      "weight": 3
+    },
+    {
+      "path": "craftsmanship/metallurgy/blacksmith",
+      "role": "craft",
+      "weight": 1
+    },
+    {
+      "path": "craftsmanship/carpentry/sawmill",
+      "role": "craft",
+      "weight": 1
+    },
+    {
+      "path": "agriculture/horticulture/farmer",
+      "role": "craft",
+      "weight": 2
+    },
+    {
+      "path": "agriculture/husbandry/shepherd",
+      "role": "craft",
+      "weight": 1
+    },
+    {
+      "path": "craftsmanship/luxury/baker",
+      "role": "craft",
+      "weight": 1,
+      "min_tier": 2
+    },
+    {
+      "path": "fundamentals/tavern",
+      "role": "craft",
+      "weight": 1,
+      "min_tier": 2
+    },
+    {
+      "path": "military/barracks",
+      "role": "military",
+      "weight": 1,
+      "min_tier": 3
+    },
+    {
+      "path": "mystic/graveyard",
+      "role": "culture",
+      "weight": 1,
+      "min_tier": 4
+    }
+  ],
+  "fillers": [
+    {
+      "path": "decorations/parks/waterside_park",
+      "role": "decor",
+      "leveled": false
+    },
+    {
+      "path": "infrastructure/fields/basicfield",
+      "role": "decor",
+      "leveled": false
+    }
+  ],
+  "plaza_center": "decorations/parks/old_stone_park",
+  "road_blocks": [
+    "minecraft:dirt_path",
+    "minecraft:dirt_path",
+    "minecraft:coarse_dirt",
+    "minecraft:rooted_dirt"
+  ],
+  "plaza_blocks": [
+    "minecraft:dirt_path",
+    "minecraft:coarse_dirt",
+    "minecraft:mossy_cobblestone",
+    "minecraft:dirt_path"
+  ]
+}

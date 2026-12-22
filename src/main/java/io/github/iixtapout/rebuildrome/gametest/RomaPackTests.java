@@ -33,4 +33,31 @@ public final class RomaPackTests {
             RebuildRome.LOGGER.info("[GameTest] Roma pack: {} blueprints readable by Structurize", BLUEPRINTS.length);
         });
     }
+
+    /** A block id that no longer (or never) existed is silently left out – that is how all chandeliers once went missing. */
+    @GameTest(template = "empty_small", timeoutTicks = 1200)
+    public static void own_blueprints_use_only_existing_blocks(GameTestHelper helper) {
+        java.nio.file.Path root = net.neoforged.fml.ModList.get().getModFileById(RebuildRome.MOD_ID).getFile().findResource("blueprints", "rebuildrome");
+        java.util.Set<String> missing = new java.util.TreeSet<>();
+        int files = 0;
+        try (var walk = java.nio.file.Files.walk(root)) {
+            for (var file : (Iterable<java.nio.file.Path>) walk.filter(f -> f.toString().endsWith(".blueprint"))::iterator) {
+                files++;
+                String name = root.relativize(file).toString();
+                try (var in = java.nio.file.Files.newInputStream(file)) {
+                    for (var entry : io.github.iixtapout.rebuildrome.settlement.build.Blueprint.read(name, in).palette()) {
+                        var id = net.minecraft.resources.ResourceLocation.parse(entry.getString("Name"));
+                        if (net.neoforged.fml.ModList.get().isLoaded(id.getNamespace()) && !net.minecraft.core.registries.BuiltInRegistries.BLOCK.containsKey(id))
+                            missing.add(id + " in " + name);
+                    }
+                }
+            }
+        } catch (java.io.IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+        helper.assertTrue(files > 100, "only " + files + " blueprints found");
+        helper.assertTrue(missing.isEmpty(), missing.size() + " unknown blocks: " + missing.stream().limit(5).toList());
+        RebuildRome.LOGGER.info("[GameTest] {} own blueprints use only existing blocks", files);
+        helper.succeed();
+    }
 }

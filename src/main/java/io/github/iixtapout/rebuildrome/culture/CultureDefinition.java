@@ -19,7 +19,7 @@ public record CultureDefinition(
         float hillBias,
         Layout layout,
         String blueprintStyle,
-        ResourceLocation foundationBlock,
+        Foundation foundation,
         List<UnitRole> unitRoles,
         Map<String, Integer> tradeOffers,
         Map<String, Integer> tradeDemands,
@@ -32,6 +32,32 @@ public record CultureDefinition(
     /** Tactics the people's soldiers know, e.g. testudo and shield wall for the Romans. */
     public List<io.github.iixtapout.rebuildrome.military.tactics.Tactic> tactics() {
         return personality.tactics();
+    }
+
+    /** Block under the buildings and in the soil faces of the terraces. */
+    public ResourceLocation foundationBlock() {
+        return foundation.block();
+    }
+
+    /**
+     * What the people build on: just a block id, or {@code {"block": …, "terrace": …}} for peoples who clad the slopes
+     * around their squares and houses with masonry.
+     */
+    public record Foundation(ResourceLocation block, java.util.Optional<Terrace> terrace) {
+        private static final Codec<Foundation> FULL = RecordCodecBuilder.create(i -> i.group(
+                ResourceLocation.CODEC.fieldOf("block").forGetter(Foundation::block),
+                Terrace.CODEC.optionalFieldOf("terrace").forGetter(Foundation::terrace)
+        ).apply(i, Foundation::new));
+        public static final Codec<Foundation> CODEC = Codec.withAlternative(FULL, ResourceLocation.CODEC,
+                id -> new Foundation(id, java.util.Optional.empty()));
+    }
+
+    /** Masonry of a terrace wall: courses from bottom to top (repeating) and the stones on its top edge. */
+    public record Terrace(List<ResourceLocation> courses, ResourceLocation coping) {
+        public static final Codec<Terrace> CODEC = RecordCodecBuilder.create(i -> i.group(
+                ResourceLocation.CODEC.listOf(1, 16).fieldOf("courses").forGetter(Terrace::courses),
+                ResourceLocation.CODEC.fieldOf("coping").forGetter(Terrace::coping)
+        ).apply(i, Terrace::new));
     }
 
     /**
@@ -151,7 +177,7 @@ public record CultureDefinition(
             Codec.FLOAT.optionalFieldOf("hill_bias", 0f).forGetter(CultureDefinition::hillBias),
             Layout.CODEC.fieldOf("layout").forGetter(CultureDefinition::layout),
             Codec.STRING.fieldOf("blueprint_style").forGetter(CultureDefinition::blueprintStyle),
-            ResourceLocation.CODEC.fieldOf("foundation_block").forGetter(CultureDefinition::foundationBlock),
+            Foundation.CODEC.fieldOf("foundation_block").forGetter(CultureDefinition::foundation),
             UnitRole.CODEC.listOf().fieldOf("unit_roles").forGetter(CultureDefinition::unitRoles),
             Codec.unboundedMap(Codec.STRING, Codec.INT).optionalFieldOf("trade_offers", Map.of()).forGetter(CultureDefinition::tradeOffers),
             Codec.unboundedMap(Codec.STRING, Codec.INT).optionalFieldOf("trade_demands", Map.of()).forGetter(CultureDefinition::tradeDemands),

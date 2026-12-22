@@ -46,8 +46,29 @@ Kulturtypische Dörfer und Städte, die (a) natürlich ins Gelände passen, (b) 
 Rauchgiebel, `dormer()` = Vordach über der Tür, `murus()` = Murus Gallicus, Farbbänder aus Kaolin (Rot/Ocker/Gelb),
 Eberstandarten. Der Pool `<volk>_old.json` hält ausgemusterte Baupläne für schon gegründete Dörfer bereit.
 
+## Bauten der Germanen (22.12.)
+`python3 tools/roma/peoples_germania.py` → `blueprints/rebuildrome/germania/`, 24 Baupläne nach Grabungen an der Nordseeküste
+und in Jütland (Feddersen Wierde, Hodde, Vorbasse). Vorher nutzten die Germanen den MineColonies-Stil „Nordic“ (Mittelalter).
+- **`house1–5` Hallenhaus** (25×21): lang und niedrig, Reetdach bis fast zum Boden, Wohnteil mit Herd im Westen, Stallgasse mit
+  Boxen im Osten, eigene Viehtür im Giebel. Wächst vom Katen bis zum Herrenhof mit Palisade, Speicher und Heuberg.
+- **`hut1–3`**: Grubenhaus, kleines Pfostenhaus, Pfostenhaus mit Stallplatz. **`mead_hall1–5` Methalle** (29×25): Langfeuer, Bänke,
+  Hochsitz im Westgiebel; ab Stufe 3 Bohlenwände, schräge Außenpfosten, Giebelvorbau, ab 4 Rauchfirst und Palisade.
+- **Werkstätten:** `weavers` (zwei Grubenhäuser), `smithy` (Rennöfen, Meiler), `boatwright` (Einbaum), `brewer` (Met, Lehmofen),
+  `granary` (Speicher auf Pfosten), `lookout`. Füller `cattle_pen`, `flax_field`. Platzmitte `thing_place`.
+- **Heiligtümer:** `bog` (Opfermoor mit Bohlenweg und Pfahlgöttern, ab Stufe 3) und Prachtbau `great_grove` (ab Stufe 4): Rieseneiche
+  mit Schrein, Steinallee, See und verhüllter Wagen der Nerthus nach Tacitus, Großsteingrab.
+- `lowered()` legt eine Ebene unter den Boden (Grubenhäuser, Teiche): Bodenebene ist dann y = 1, `primary_offset.y` = 2.
+- Alte Dörfer behalten ihren Stil (`germanic_old.json`), GameTest `old_villages_keep_their_style`.
+
+## Terrassenmauern (22.12.)
+Wo Platz, Straßen oder Häuser in den Hang schneiden, blieb nackter Fels stehen. Kulturen mit `foundation_block.terrace` (bisher
+Griechen) verkleiden am Ende des Baus jede Stufe ab 2 Blöcken im Umkreis von 4 Blöcken mit Mauerwerk samt Abdeckstein, bis 14
+Blöcke hoch; darüber gilt es als Felswand. Regeln `plan/TerraceRules` (Unit-Test), Bau `SettlementBuilder.terraceWalls`.
+Dabei aufgefallen und behoben: Bambus und Kakteen galten als Boden (schwebende Erde), von gefällten Bäumen blieben Stämme in der Luft.
+
 **Nach jeder Änderung an Bauplänen:** `python3 tools/roma/check_holes.py [volk]` (mit `-v` samt Weg nach draußen). Es darf
-kein Haus gemeldet werden, außer gewollt offene (Domus zum Hof, Kastell- und Mauertürme mit Zinnen).
+kein Haus gemeldet werden, außer gewollt offene (Domus zum Hof, Kastell- und Mauertürme mit Zinnen). `check_ways.py` prüft die Wege. Der GameTest
+`own_blueprints_use_only_existing_blocks` findet Blöcke, die es nicht gibt (so fehlten bis 22.12. alle Kronleuchter).
 
 ## Ausbaustufen
 MineColonies-Gebäude haben 5 Stufen, jede ist ein eigener Bauplan (`…1.blueprint` … `…5.blueprint`).

@@ -39,6 +39,11 @@ public final class TerrainApplier {
         int target = plan.targetHeight(x, z);
         BlockState surface = surfaceOf(level.getBlockState(pos.set(wx, orig, wz)));
         BlockState subsoil = subsoilFor(surface);
+        if (target != orig || kind != TerrainPlan.Kind.BLEND) {              // canes and cacti, top down so that nothing drops
+            int cane = orig;
+            while (isCane(level.getBlockState(pos.set(wx, cane + 1, wz)))) cane++;
+            for (; cane > orig; cane--) level.setBlock(pos.set(wx, cane, wz), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+        }
 
         if (target > orig) {
             for (int y = orig; y <= target; y++) {
@@ -77,6 +82,10 @@ public final class TerrainApplier {
                 || s.is(Blocks.GRAVEL) || s.is(Blocks.SNOW_BLOCK) || s.is(Blocks.CLAY) || s.is(BlockTags.TERRACOTTA)
                 || s.is(Blocks.SANDSTONE) || s.is(Blocks.RED_SANDSTONE)
                 || s.blocksMotion() && s.is(io.github.iixtapout.rebuildrome.road.RoadBuilder.NATURAL_GROUND);
+    }
+
+    private static boolean isCane(BlockState s) {
+        return s.is(Blocks.BAMBOO) || s.is(Blocks.CACTUS) || s.is(Blocks.SUGAR_CANE);
     }
 
     private static boolean isClearable(BlockState state) {

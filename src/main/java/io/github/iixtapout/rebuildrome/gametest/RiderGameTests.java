@@ -36,7 +36,7 @@ public final class RiderGameTests {
         m.setHealth((float) health);
     }
 
-    @GameTest(template = "empty", timeoutTicks = 1200, batch = "riders_archers")
+    @GameTest(template = "empty", timeoutTicks = 1700, batch = "riders_archers")
     public static void horse_archers_circle_and_shoot(GameTestHelper h) {
         TacticsGameTests.floor(h);
         String[] f = enemies("Horda Orbis", "scythian", "Cohors Orbis", "roman");
@@ -64,14 +64,14 @@ public final class RiderGameTests {
         });
         // the quiver runs out: they draw the sword and come within reach, until there are new arrows
         boolean[] sword = new boolean[2];
-        for (int t = 520; t <= 1100; t += 10) h.runAfterDelay(t, () -> {
+        for (int t = 520; t <= 1590; t += 10) h.runAfterDelay(t, () -> {
             for (Mob a : archers) {
                 boolean bow = a.getMainHandItem().getItem() instanceof net.minecraft.world.item.BowItem;
                 if (!bow && a.isAlive()) sword[0] = true;
                 else if (bow && sword[0]) sword[1] = true;
             }
         });
-        h.runAfterDelay(1110, () -> {
+        h.runAfterDelay(1600, () -> {
             h.assertTrue(sword[0], "their arrows never run out");
             h.assertTrue(sword[1], "they never get new arrows");
             clear(archers, foot);

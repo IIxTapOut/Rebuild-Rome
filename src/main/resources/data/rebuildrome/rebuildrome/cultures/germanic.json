@@ -7,7 +7,7 @@
   "coastal_bias": 0.2,
   "hill_bias": 0.2,
   "layout": "scattered",
-  "blueprint_style": "minecolonies/nordic",
+  "blueprint_style": "rebuildrome/germania",
   "foundation_block": "minecraft:spruce_log",
   "unit_roles": [
     {

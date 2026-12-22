@@ -395,7 +395,7 @@ def estate(m, c):
     m.set(15, 1, 6, MC + "hay_block[axis=y]"); m.set(11, 3, 5, d.lantern())
     furnish(m, x0 + 1, z0 + 1, x1 - 1, z1 - 1, 5, 5)
     m.set(8, 5, 5, None); m.set(8, 5, 7, None); m.set(8, 5, 3, None); m.set(8, 5, 4, None); m.set(9, 5, 3, chest())
-    m.fill(x0 + 1, 8, z0 + 1, x1 - 1, 8, z1 - 1, sl(CY, "top")); m.set(11, 7, 5, SU + "rope_chandelier")
+    m.fill(x0 + 1, 8, z0 + 1, x1 - 1, 8, z1 - 1, sl(CY, "top")); m.set(11, 7, 5, CHANDELIER)
     for i in range(4):                                                 # stairs from the court to the loggia
         x = 3 + i
         for z in (zt - 1, zt):
@@ -526,7 +526,7 @@ def stronghold(level):
     m.set(x0 + 2, 1, z0 + 1, chest()); m.set(x1 - 2, 1, z0 + 1, chest())
     hearth(m, x0 + 1, 9, QUOIN); hearth(m, x1 - 1, 9, QUOIN)
     for x in (x0 + 4, x1 - 4):
-        m.set(x, 4, 7, SU + "rope_chandelier"); put(m, x, 5, 7, BEAM + "[axis=z]")
+        m.set(x, 4, 7, CHANDELIER); put(m, x, 5, 7, BEAM + "[axis=z]")
         for z in range(z0 + 1, z1):
             put(m, x, 5, z, BEAM + "[axis=z]")
     if two:

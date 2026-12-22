@@ -6,7 +6,8 @@ Eine Kultur bündelt alles, was eine Fraktion ausmacht:
 - `preferred_biomes`, `coastal_bias`, `hill_bias` → Standortwahl
 - `layout` (`grid`, `hill_fort`, `scattered`) → Stadtplan
 - `blueprint_style` → Bauplanpool
-- `foundation_block` → Podium/Fundament beim Terrain-Pass
+- `foundation_block` → Podium/Fundament beim Terrain-Pass; entweder ein Block oder `{"block": …, "terrace": {"courses": […], "coping": …}}`
+  für Völker, die Hänge am Platz mit Mauerwerk verkleiden
 - `unit_roles` → Einheiten + Loadouts
 - `trade_goods` (Angebot/Nachfrage)
 - `personality` (aggression, trade, pride)

@@ -2,6 +2,17 @@
 
 Neueste Einträge oben. Format: `## JJJJ-MM-TT – Kurztitel` + Stichpunkte.
 
+## 2026-12-22 – Eigene Bauten für die Germanen
+- **Germanen** wohnen in eigenen Hallenhäusern (Mensch und Vieh unter einem tiefen Reetdach), dazu Grubenhäuser, Speicher auf Pfosten,
+  Methalle des Häuptlings in 5 Stufen, Schmiede, Weber, Bootsbauer, Metbrauer, Ausguck, Opfermoor und als Prachtbau der heilige Hain
+  mit Rieseneiche. Schon gegründete Dörfer behalten den alten Stil. `docs/systeme/siedlungen.md`.
+- **Griechen:** Hänge am Marktplatz, an Straßen und Häusern sind mit Mauerwerk verkleidet statt nacktem Fels.
+- **Behoben:** In Häusern der Gallier, Daker und Illyrer fehlten alle Kronleuchter (Block gab es nicht), jetzt hängen Kerzenhalter dort.
+  Ein Test prüft ab jetzt jeden Block in allen Bauplänen.
+- **Behoben:** In Bambus- und Kakteengebieten entstanden schwebende Erdblöcke, neben Plätzen blieben abgeschnittene Baumstämme in der Luft.
+- Neue Übersicht aller Einheiten mit gemessenen Werten: `docs/systeme/einheiten.md` (Messung `-PplayerBalance=sheet`).
+- Tests: 69 GameTests, 122 Unit-Tests.
+
 ## 2026-12-22 – Fähigkeiten, Münzschmiede, sichere Dörfer, neue Truppen-Balance
 - **Fähigkeiten (Taste K):** Besiegte Feinde bringen Ruhm, Ruhm bringt Punkte für 36 Fähigkeiten in sechs Zweigen (Leben,
   Rüstung, Nahkampf mit Lebensraub, Fernkampf, Reiter, Feldherr). Eigenes Menü, neu verteilen kostet 25 Denare.

@@ -110,7 +110,7 @@ public final class SettlementBuilder {
 
         java.util.concurrent.atomic.AtomicInteger plazaFloor = new java.util.concurrent.atomic.AtomicInteger(-1);
         jobs.add(PlacementQueue.lazy("plaza", () -> {
-            PlacementQueue.Job j = plazaJob(level, base, plan.plaza(), pool, minY, origin.getY(), cache, plazaFloor);
+            PlacementQueue.Job j = plazaJob(level, base, plan.plaza(), pool, minY, origin.getY(), cache, plazaFloor, wall);
             protectedRects.add(plan.plaza());
             return j;
         }));
@@ -125,6 +125,7 @@ public final class SettlementBuilder {
         }
         jobs.add(PlacementQueue.lazy("streets", () -> roadJob(level, base, plan, pool, minY, origin.getY())));
         jobs.add(banks(base, plan, minY, origin.getY()));
+        cultureDef.flatMap(c -> c.foundation().terrace()).ifPresent(t -> jobs.add(terraceWalls(base, plan, plan.plotsForTier(tier), minY, origin.getY(), t)));
         if (layout == io.github.iixtapout.rebuildrome.culture.CultureDefinition.Layout.HILL_FORT) {
             jobs.add(palisade(base, plan, io.github.iixtapout.rebuildrome.settlement.plan.MainStreets.GATE_RADIUS, water,
                     cultureDef.flatMap(io.github.iixtapout.rebuildrome.culture.CultureDefinition::fortification).orElse(null)));
@@ -253,6 +254,9 @@ public final class SettlementBuilder {
                 if (Math.max(Math.abs(x - half), Math.abs(z - half)) > lim) inner[z * state.gridWidth() + x] = false;
             SettlementPlan plan = new SettlementPlan(state.gridWidth(), state.gridDepth(), half, half, plaza, inner, all);
             jobs.add(PlacementQueue.lazy("streets (growth)", () -> roadJob(level, base, plan, pool, minY, top)));
+            List<SettlementPlan.Plot> standing = all.stream().filter(q -> state.plots().get(q.index()).builtLevel() > 0).toList();
+            io.github.iixtapout.rebuildrome.culture.CultureRegistry.INSTANCE.get(ResourceLocation.fromNamespaceAndPath(RebuildRome.MOD_ID, state.culture()))
+                    .flatMap(c -> c.foundation().terrace()).ifPresent(t -> jobs.add(terraceWalls(base, plan, standing, minY, top, t)));
         }
         jobs.add(PlacementQueue.once("record floors", lvl2 -> recordFloors(state, placed)));
         jobs.add(floatingLeavesCleanup(base, 2 * half + 1, minY, top));
@@ -353,6 +357,29 @@ public final class SettlementBuilder {
         });
     }
 
+    /** Masonry in front of every bare step around square, streets and houses, rock included – for peoples who build terraces. */
+    private static PlacementQueue.Job terraceWalls(BlockPos base, SettlementPlan plan, List<SettlementPlan.Plot> built, int minY, int top,
+                                                   io.github.iixtapout.rebuildrome.culture.CultureDefinition.Terrace style) {
+        return PlacementQueue.once("terrace walls", lvl -> {
+            List<BlockState> courses = resolve(style.courses(), Blocks.STONE_BRICKS);
+            BlockState coping = BuiltInRegistries.BLOCK.getOptional(style.coping()).map(Block::defaultBlockState).orElse(courses.getFirst());
+            HeightGrid g = TerrainSampler.sample(lvl, new BlockPos(base.getX(), top, base.getZ()), plan.width(), plan.depth(), minY);
+            BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+            for (var f : io.github.iixtapout.rebuildrome.settlement.plan.TerraceRules.faces(g, plan, built)) {
+                int x = base.getX() + f.x(), z = base.getZ() + f.z();
+                BlockState edge = lvl.getBlockState(p.set(x, f.topY(), z));
+                if (!f.keepTop() && !io.github.iixtapout.rebuildrome.road.RoadBuilder.natural(edge)) continue;   // something stands here
+                for (int y = f.fromY(); y < f.topY(); y++)
+                    if (io.github.iixtapout.rebuildrome.road.RoadBuilder.natural(lvl.getBlockState(p.set(x, y, z))))
+                        lvl.setBlock(p, courses.get(Math.floorMod(y, courses.size())), Block.UPDATE_CLIENTS);
+                if (f.keepTop() || lvl.getBlockState(p.set(x, f.topY() + 1, z)).is(BlockTags.LOGS)) continue;    // street or tree on top
+                lvl.setBlock(p.set(x, f.topY(), z), coping, Block.UPDATE_CLIENTS);
+                BlockState plant = lvl.getBlockState(p.set(x, f.topY() + 1, z));
+                if (!plant.isAir() && !plant.blocksMotion() && plant.getFluidState().isEmpty()) lvl.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+            }
+        });
+    }
+
     /** The blueprint actually placed for a plot at this tier (falls back to lower levels); level written to lvlOut[0]. */
     static Blueprint blueprintFor(SettlementPlan.Plot plot, BlueprintPool.Entry entry, BlueprintPool pool, int tier,
                                   Map<String, Blueprint> cache, int[] lvlOut) {
@@ -427,14 +454,14 @@ public final class SettlementBuilder {
     }
 
     private static PlacementQueue.Job plazaJob(ServerLevel level, BlockPos base, Rect plaza, BlueprintPool pool, int minY, int top,
-                                               Map<String, Blueprint> cache, java.util.concurrent.atomic.AtomicInteger plazaFloor) {
+                                               Map<String, Blueprint> cache, java.util.concurrent.atomic.AtomicInteger plazaFloor, BlockState wall) {
         BlockPos[] sub = new BlockPos[1];
         TerrainPlan terrain = fitRect(level, base, plaza, minY, top, sub);
         int floor = terrain.floorY();
         plazaFloor.set(floor);
         List<BlockState> paving = resolve(pool.plazaBlocks(), Blocks.SMOOTH_SANDSTONE);
         List<PlacementQueue.Job> jobs = new ArrayList<>();
-        jobs.add(PlacementQueue.terrain(sub[0], terrain, Blocks.STONE_BRICKS.defaultBlockState()));
+        jobs.add(PlacementQueue.terrain(sub[0], terrain, wall));
         jobs.add(PlacementQueue.once("plaza paving", lvl -> {
             for (int z = plaza.minZ(); z <= plaza.maxZ(); z++)
                 for (int x = plaza.minX(); x <= plaza.maxX(); x++)
@@ -662,18 +689,63 @@ public final class SettlementBuilder {
     }
 
     /**
+     * Earthworks and squares cut trees off at the foot: what is left of the trunk hangs in the air. Removes every group of
+     * logs that touches nothing but leaves and air (beams of buildings always touch a wall or another block).
+     */
+    private static int removeHangingTrunks(ServerLevel lvl, BlockPos base, int size, int minY, int top) {
+        var logs = new it.unimi.dsi.fastutil.longs.LongOpenHashSet();
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+        for (int y = minY; y <= top; y++)
+            for (int z = 0; z < size; z++)
+                for (int x = 0; x < size; x++)
+                    if (lvl.getBlockState(p.set(base.getX() + x, y, base.getZ() + z)).is(BlockTags.LOGS)) logs.add(p.asLong());
+        int removed = 0;
+        while (!logs.isEmpty()) {
+            long first = logs.iterator().nextLong();
+            logs.remove(first);
+            var group = new it.unimi.dsi.fastutil.longs.LongArrayList();
+            group.add(first);
+            boolean held = false;
+            for (int i = 0; i < group.size(); i++) {
+                long at = group.getLong(i);
+                int x = BlockPos.getX(at), y = BlockPos.getY(at), z = BlockPos.getZ(at);
+                // a tree that leaves the area cannot be judged from here
+                if (x <= base.getX() || z <= base.getZ() || x >= base.getX() + size - 1 || z >= base.getZ() + size - 1 || y <= minY || y >= top) held = true;
+                for (int dy = -1; dy <= 1; dy++) for (int dz = -1; dz <= 1; dz++) for (int dx = -1; dx <= 1; dx++) {
+                    if (dx == 0 && dy == 0 && dz == 0) continue;
+                    long n = BlockPos.asLong(x + dx, y + dy, z + dz);
+                    if (logs.remove(n)) group.add(n);
+                    else if (!held && Math.abs(dx) + Math.abs(dy) + Math.abs(dz) == 1) {
+                        BlockState s = lvl.getBlockState(p.set(x + dx, y + dy, z + dz));
+                        held = s.blocksMotion() && !s.is(BlockTags.LEAVES) && !s.is(BlockTags.LOGS) && !s.is(Blocks.BEE_NEST) && !s.is(Blocks.COCOA) && !s.is(Blocks.BAMBOO);
+                    }
+                }
+            }
+            if (held) continue;
+            for (long at : group) lvl.setBlock(p.set(at), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+            removed += group.size();
+        }
+        return removed;
+    }
+
+    /**
      * Earthworks remove tree trunks without neighbour updates, so natural leaves would keep floating.
      * Removes natural (non-persistent) leaves without any log within 5 blocks.
      */
     private static PlacementQueue.Job floatingLeavesCleanup(BlockPos base, int size, int minY, int top) {
         return PlacementQueue.once("floating leaves cleanup", lvl -> {
             BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos(), q = new BlockPos.MutableBlockPos();
-            int removed = 0;
+            int removed = removeHangingTrunks(lvl, base, size, minY, top);
             for (int y = minY; y <= top; y++)
                 for (int z = 0; z < size; z++)
                     for (int x = 0; x < size; x++) {
                         p.set(base.getX() + x, y, base.getZ() + z);
                         BlockState s = lvl.getBlockState(p);
+                        if (s.is(Blocks.BAMBOO)) {                       // cut off at the foot: from the bottom up the whole cane goes
+                            BlockState foot = lvl.getBlockState(q.set(p.getX(), y - 1, p.getZ()));
+                            if (!foot.is(Blocks.BAMBOO) && !foot.is(BlockTags.BAMBOO_PLANTABLE_ON)) { lvl.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS); removed++; }
+                            continue;
+                        }
                         if (!s.is(BlockTags.LEAVES) || !s.hasProperty(net.minecraft.world.level.block.LeavesBlock.PERSISTENT)
                                 || s.getValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT)) continue;
                         boolean supported = false;
@@ -683,7 +755,7 @@ public final class SettlementBuilder {
                                     if (lvl.getBlockState(q.set(p.getX() + dx, y + dy, p.getZ() + dz)).is(BlockTags.LOGS)) supported = true;
                         if (!supported) { lvl.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS); removed++; }
                     }
-            RebuildRome.LOGGER.debug("Removed {} floating leaves", removed);
+            RebuildRome.LOGGER.debug("Removed {} floating logs, canes and leaves", removed);
         });
     }
 

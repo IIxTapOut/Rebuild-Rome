@@ -79,7 +79,7 @@ def cottage(m, level, c):
         finial(m, x, zm, SP)
     m.set(x0, top - 2, zm, tr(DO, "west", "top", True)); m.set(x1, top - 2, zm, tr(DO, "east", "top", True))
     furnish(m, x0 + 1, z0 + 1, x1 - 1, z1 - 1, 1, level)
-    m.set(c, 4, z0 + 2, None); m.set(c, 4, zm, SU + "rope_chandelier")
+    m.set(c, 4, z0 + 2, None); m.set(c, 4, zm, CHANDELIER)
     if level == 2:
         porch(m, c, z1, THATCH, 2)
 
@@ -115,7 +115,7 @@ def longhouse(m, c):
     for x in (x0 - 1, x1 + 1):
         finial(m, x, (z0 + z1) // 2, DO)
     furnish(m, x0 + 1, z0 + 1, x1 - 1, z1 - 1, 1, 3)
-    m.set(c, 5, (z0 + z1) // 2, None); m.set(c, 4, (z0 + z1) // 2, SU + "rope_chandelier")
+    m.set(c, 5, (z0 + z1) // 2, None); m.set(c, 4, (z0 + z1) // 2, CHANDELIER)
     m.set(c, 5, (z0 + z1) // 2, BEAM + "[axis=z]")
     porch(m, c, z1, SP, 2)
     # lean-to stable at the east side
@@ -201,7 +201,7 @@ def two_storeys(m, c):
     m.set(x0 + 1, 2, z0 + 1, barrel("south")); m.set(x1 - 1, 1, z0 + 2, MC + "hay_block[axis=y]")
     m.set(x1 - 1, 1, z1 - 2, MC + "smithing_table"); m.set(x0 + 1, 1, z1 - 2, chest("east"))
     m.set(c, 3, 7, d.lantern())
-    m.set(c, 7, 7, SU + "rope_chandelier")
+    m.set(c, 7, 7, CHANDELIER)
     m.set(c, 8, 7, BEAM + "[axis=z]")
 
 
@@ -439,7 +439,7 @@ def hall(level):
     for x in range(x0 + 1, x1):
         m.set(x, y0 + h + 1, z0 + 3, BEAM + "[axis=x]"); m.set(x, y0 + h + 1, z1 - 3, BEAM + "[axis=x]")
     for x in (c - 6, c + 6):
-        hearth(m, x, zm, MC + "polished_andesite", y0); m.set(x, y0 + h + 1, zm, BEAM + "[axis=z]"); m.set(x, y0 + h, zm, SU + "rope_chandelier")
+        hearth(m, x, zm, MC + "polished_andesite", y0); m.set(x, y0 + h + 1, zm, BEAM + "[axis=z]"); m.set(x, y0 + h, zm, CHANDELIER)
         for q in range(z0 + 4, z1 - 3):
             m.set(x, y0 + h + 1, q, BEAM + "[axis=z]")
     for x in range(c - 2, c + 3):

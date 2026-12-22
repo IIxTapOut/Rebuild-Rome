@@ -1,8 +1,10 @@
 # Übergabe
 
-**Stand:** 2026-12-22 (mittags) · zuletzt bearbeitet von: Claude (Opus 5.6) · Version 0.6.0+
+**Stand:** 2026-12-22 (nachmittags) · zuletzt bearbeitet von: Claude (Opus 5.6) · Version 0.6.0+
 
 ## Zuletzt erledigt
+- **22.12. nachmittags – eigene Bauten der Germanen** (`tools/roma/peoples_germania.py`), Terrassenmauern bei den Griechen, Leuchter in
+  allen Völkerbauten repariert, Einheitenübersicht `docs/systeme/einheiten.md`. Bilder an Finn: `Germanen-Bauten.jpg` → Feedback _offen_.
 - **22.12. vormittags – Finns neue Wünsche** (Römerbauten, Balance, Fähigkeiten, Münzschmiede, sichere Dörfer), siehe unten.
 - **22.12. morgens – Gesamt-Balance** (Punkt 5 der Liste), `docs/systeme/balance.md`. KI-Welt gemessen, Spielerseite gerechnet.
 - **22.12. morgens – KI-Feldzüge** (Punkt 4 der Liste) fertig, `docs/systeme/feldzug.md`. Bild an Finn: `KI-Feldzuege.png`.
@@ -46,7 +48,7 @@ Finn möchte die aufwendigen Dinge in einer eigenen Sitzung mit hohem Aufwand ma
 - Römerbauten brauchen viel Quarz. Idee: eigener günstiger Marmor (Rezept aus Kalzit oder Diorit).
 - Mauern, die von Hand oder vor dem 22.12. gebaut wurden, kennt der Spawnschutz nicht (dort gilt die Hülle um die Gebäude).
 - Ein Baumeister, der die neuen Bauten in einer laufenden Kolonie fertigstellt, ist noch nicht getestet.
-- Griechen und Germanen nutzen weiter fremde Stilpakete. Finn wurde gefragt, ob er eigene Bauten möchte.
+- Griechen nutzen weiter „Ancient Athens“ (Finn 22.12. 14:28: Häuser behalten, nur die Hangwände verkleiden – erledigt).
 - Danach: Belagerungen (zurückgestellt).
 
 - **21.12. spät – Militär Teil 2:** Loot-Verteilung, mildes Konter-System, Elite-Fähigkeiten + Pilum, Reiter sitzen

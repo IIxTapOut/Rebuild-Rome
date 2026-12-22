@@ -11,6 +11,7 @@ from peoples import door, bed, log, pot, barrel, chest, campfire, PANE, GRASS
 
 MC, NS, SU = "minecraft:", "natures_spirit:", "supplementaries:"
 OPP, STEP = d.OPP, d.STEP
+CHANDELIER = SU + "candle_holder[candles=4,face=ceiling,facing=south,lit=true,waterlogged=false]"
 
 
 def st(block, facing, half="bottom", shape="straight"):

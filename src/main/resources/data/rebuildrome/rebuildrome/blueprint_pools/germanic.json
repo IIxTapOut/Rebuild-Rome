@@ -1,80 +1,103 @@
 {
-  "style": "minecolonies/nordic",
+  "style": "rebuildrome/germania",
   "landmarks": [
     {
-      "path": "fundamentals/townhall",
-      "role": "townhall"
+      "path": "mead_hall",
+      "role": "townhall",
+      "weight": 1,
+      "min_tier": 1,
+      "leveled": true
+    },
+    {
+      "path": "great_grove",
+      "role": "culture",
+      "weight": 1,
+      "min_tier": 4,
+      "leveled": false
     }
   ],
   "buildings": [
     {
-      "path": "fundamentals/residence",
+      "path": "house",
       "role": "residential",
-      "weight": 5
+      "weight": 6,
+      "min_tier": 1,
+      "leveled": true
     },
     {
-      "path": "fundamentals/residencealt",
+      "path": "hut",
       "role": "residential",
-      "weight": 3
+      "weight": 7,
+      "min_tier": 1,
+      "leveled": true
     },
     {
-      "path": "craftsmanship/metallurgy/blacksmith",
+      "path": "granary",
       "role": "craft",
-      "weight": 1
+      "weight": 2,
+      "min_tier": 1,
+      "leveled": false
     },
     {
-      "path": "craftsmanship/carpentry/sawmill",
-      "role": "craft",
-      "weight": 1
-    },
-    {
-      "path": "agriculture/horticulture/farmer",
-      "role": "craft",
-      "weight": 2
-    },
-    {
-      "path": "agriculture/husbandry/shepherd",
-      "role": "craft",
-      "weight": 1
-    },
-    {
-      "path": "craftsmanship/luxury/baker",
+      "path": "smithy",
       "role": "craft",
       "weight": 1,
-      "min_tier": 2
+      "min_tier": 1,
+      "leveled": false
     },
     {
-      "path": "fundamentals/tavern",
+      "path": "weavers",
       "role": "craft",
       "weight": 1,
-      "min_tier": 2
+      "min_tier": 1,
+      "leveled": false
     },
     {
-      "path": "military/barracks",
+      "path": "boatwright",
+      "role": "craft",
+      "weight": 1,
+      "min_tier": 2,
+      "leveled": false
+    },
+    {
+      "path": "brewer",
+      "role": "craft",
+      "weight": 1,
+      "min_tier": 2,
+      "leveled": false
+    },
+    {
+      "path": "lookout",
       "role": "military",
       "weight": 1,
-      "min_tier": 3
+      "min_tier": 2,
+      "leveled": false
     },
     {
-      "path": "mystic/graveyard",
+      "path": "bog",
       "role": "culture",
       "weight": 1,
-      "min_tier": 4
+      "min_tier": 3,
+      "leveled": false
     }
   ],
   "fillers": [
     {
-      "path": "decorations/parks/waterside_park",
+      "path": "cattle_pen",
       "role": "decor",
+      "weight": 1,
+      "min_tier": 1,
       "leveled": false
     },
     {
-      "path": "infrastructure/fields/basicfield",
+      "path": "flax_field",
       "role": "decor",
+      "weight": 1,
+      "min_tier": 1,
       "leveled": false
     }
   ],
-  "plaza_center": "decorations/parks/old_stone_park",
+  "plaza_center": "thing_place",
   "road_blocks": [
     "minecraft:dirt_path",
     "minecraft:dirt_path",
@@ -84,7 +107,7 @@
   "plaza_blocks": [
     "minecraft:dirt_path",
     "minecraft:coarse_dirt",
-    "minecraft:mossy_cobblestone",
+    "minecraft:packed_mud",
     "minecraft:dirt_path"
   ]
 }
