@@ -289,7 +289,7 @@ final class GateBuilder {
         // architrave, frieze with triglyphs, gable roof (ridge along the street)
         for (int k = -4; k <= 4; k++) for (int r = -1; r <= 1; r++) {
             set(k, r, beam, Blocks.SMOOTH_QUARTZ.defaultBlockState());
-            if (Math.abs(r) == 1) set(k, r, beam + 1, (k % 2 == 0 ? Blocks.CHISELED_QUARTZ_BLOCK : Blocks.BLUE_TERRACOTTA).defaultBlockState());
+            if (Math.abs(r) == 1) set(k, r, beam + 1, (k % 2 == 0 ? Blocks.CHISELED_QUARTZ_BLOCK : Blocks.BLUE_CONCRETE).defaultBlockState());
             else set(k, r, beam + 1, Blocks.SMOOTH_QUARTZ.defaultBlockState());
         }
         for (int k = -5; k <= 5; k++) {

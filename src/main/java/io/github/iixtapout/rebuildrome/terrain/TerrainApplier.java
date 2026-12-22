@@ -75,7 +75,8 @@ public final class TerrainApplier {
     public static boolean isNaturalSurface(BlockState s) {
         return s.is(BlockTags.DIRT) || s.is(BlockTags.SAND) || s.is(BlockTags.BASE_STONE_OVERWORLD)
                 || s.is(Blocks.GRAVEL) || s.is(Blocks.SNOW_BLOCK) || s.is(Blocks.CLAY) || s.is(BlockTags.TERRACOTTA)
-                || s.is(Blocks.SANDSTONE) || s.is(Blocks.RED_SANDSTONE);
+                || s.is(Blocks.SANDSTONE) || s.is(Blocks.RED_SANDSTONE)
+                || s.blocksMotion() && s.is(io.github.iixtapout.rebuildrome.road.RoadBuilder.NATURAL_GROUND);
     }
 
     private static boolean isClearable(BlockState state) {
@@ -88,6 +89,9 @@ public final class TerrainApplier {
                 || top.is(Blocks.PODZOL) || top.is(Blocks.MYCELIUM) || top.is(Blocks.SNOW_BLOCK)) {
             return top;
         }
+        // biome mods: sandy soil, kaolin, chalk … stay what they are
+        if (top.blocksMotion() && top.is(io.github.iixtapout.rebuildrome.road.RoadBuilder.NATURAL_GROUND)
+                && !net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(top.getBlock()).getNamespace().equals("minecraft")) return top;
         if (top.is(BlockTags.DIRT)) return Blocks.GRASS_BLOCK.defaultBlockState();
         if (top.is(BlockTags.BASE_STONE_OVERWORLD)) return top;
         return Blocks.GRASS_BLOCK.defaultBlockState();

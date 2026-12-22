@@ -1,0 +1,208 @@
+{
+  "values": [
+    "#minecraft:overworld_carver_replaceables",
+    "#minecraft:stone_ore_replaceables",
+    "#minecraft:replaceable_by_trees",
+    "#minecraft:dirt",
+    "#minecraft:sand",
+    "#minecraft:terracotta",
+    "#minecraft:snow",
+    "#minecraft:ice",
+    {
+      "id": "natures_spirit:white_chalk",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:light_gray_chalk",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:gray_chalk",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:black_chalk",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:brown_chalk",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:red_chalk",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:orange_chalk",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:yellow_chalk",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:lime_chalk",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:green_chalk",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:cyan_chalk",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:light_blue_chalk",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:blue_chalk",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:purple_chalk",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:magenta_chalk",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:pink_chalk",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:white_kaolin",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:light_gray_kaolin",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:gray_kaolin",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:black_kaolin",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:brown_kaolin",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:red_kaolin",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:orange_kaolin",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:yellow_kaolin",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:lime_kaolin",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:green_kaolin",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:cyan_kaolin",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:light_blue_kaolin",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:blue_kaolin",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:purple_kaolin",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:magenta_kaolin",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:pink_kaolin",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:kaolin",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:sandy_soil",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:chert",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:travertine",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:red_moss_block",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:pink_sand",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:pink_sandstone",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:gray_polypore_block",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:shiitake_mushroom_block",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:desert_turnip_block",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:desert_turnip_root_block",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:desert_turnip_stem",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:alluaudia",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:coconut",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:calcite_cluster",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:large_calcite_bud",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:small_calcite_bud",
+      "required": false
+    }
+  ]
+}

@@ -337,8 +337,15 @@ public final class RoadBuilder {
     }
 
     /** Terrain, plants, trees, snow and water – everything a road builder may dig away or pave over. */
+    /** Terrain and wild plants, including those of biome mods (tag {@code rebuildrome:natural_ground}). */
+    public static final net.minecraft.tags.TagKey<Block> NATURAL_GROUND = BlockTags.create(
+            net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(io.github.iixtapout.rebuildrome.RebuildRome.MOD_ID, "natural_ground"));
+
     public static boolean natural(BlockState s) {
-        if (s.isAir() || s.canBeReplaced()) return true;
+        if (s.isAir() || s.canBeReplaced() || s.is(NATURAL_GROUND)) return true;
+        if (s.getBlock() instanceof net.minecraft.world.level.block.BushBlock && !(s.getBlock() instanceof net.minecraft.world.level.block.CropBlock)
+                || s.getBlock() instanceof net.minecraft.world.level.block.GrowingPlantBlock
+                || s.getBlock() instanceof net.minecraft.world.level.block.VineBlock) return true;
         if (!s.getFluidState().isEmpty() && s.getBlock() instanceof net.minecraft.world.level.block.LiquidBlock) return true;
         return s.is(BlockTags.DIRT) || s.is(BlockTags.BASE_STONE_OVERWORLD) || s.is(BlockTags.SAND) || s.is(BlockTags.LOGS)
                 || s.is(BlockTags.LEAVES) || s.is(BlockTags.FLOWERS) || s.is(BlockTags.SAPLINGS) || s.is(BlockTags.SNOW)

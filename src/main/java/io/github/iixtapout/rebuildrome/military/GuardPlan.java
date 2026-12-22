@@ -70,7 +70,9 @@ public record GuardPlan(List<int[]> gates, List<int[]> gatePosts, List<int[]> pl
         for (int[] g : gates) {
             int sx = Integer.signum(g[0] - cx), sz = Integer.signum(g[1] - cz);
             streetRound.add(new int[]{cx + sx * (pz.sizeX() / 2 + 1), cz + sz * (pz.sizeZ() / 2 + 1)});
-            streetRound.add(g);
+            // turn round inside the gate (the gatehouse roof would count as the surface there)
+            boolean gatehouse = Math.max(Math.abs(g[0] - cx), Math.abs(g[1] - cz)) >= ring;
+            streetRound.add(gatehouse ? new int[]{g[0] - sx * 5, g[1] - sz * 5} : g);
         }
         return new GuardPlan(List.copyOf(gates), List.copyOf(gatePosts), posts, plazaRound, List.copyOf(streetRound));
     }
