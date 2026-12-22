@@ -31,15 +31,17 @@ Chat sinnvoll ist, und ihm dann den genauen Text zum Einfügen gibt.
 Neues, das Zeit oder Geld kostet, immer daran messen. Balance der Soldaten bleibt (Römer am stärksten).
 
 1. ✅ Übungsplatz (`uebungsplatz.md`), ✅ Rohstoffgebäude + Staatsspeicher (`rohstoffe.md`), ✅ Marktplatz + Kriegsbeute (`markt.md`)
-2. **Hilfstruppen:** eroberte oder verbündete Völker stellen eigene Einheiten (über die Rekrutierungstafel, mit der Ausrüstung aus ihrer Kultur-JSON)
-3. **Gladiatorenkämpfe** im Amphitheater (selbst kämpfen, zuschauen, wetten; Löwen und Gefangene kommen mit Punkt 5 dazu)
-4. **Legendäre Waffen und Rüstungen**, zu finden in **alten Gräbern und Ruinen** mit Fallen und Schätzen
-5. **Großwildjagd** (Löwe, Bär, Eber, Trophäen), **Gefangene** (Lösegeld, Arena, Dienst), **Späher** (Garnison und Pläne eines Dorfs)
-6. **Karthager und Ägypter** als neue Völker, **Kriegselefanten** (zuerst prüfen, ob es für 1.21.1 NeoForge eine Mod als Grundlage gibt)
-7. **Feldherren-KI** (Flanken, Reserven, Rückzug) und **große Schlachten optimieren** (100+ Soldaten messen, dann beschleunigen)
+2. **Stadtplaner für die eigene Stadt** (Finn 23.12. 00:20: ja, muss „extrem gut funktionieren“: Gelände sinnvoll ebnen, Straßen, Gebäude und Mauern
+   natürlich in die Welt setzen). Konzept, vorhandene Bausteine und Reihenfolge der Arbeit: `systeme/stadtplaner.md`. Zuerst die Logik und ein
+   Prüfstand mit vielen Geländen, dann erst die Oberfläche.
+3. **Hilfstruppen:** eroberte oder verbündete Völker stellen eigene Einheiten (über die Rekrutierungstafel, mit der Ausrüstung aus ihrer Kultur-JSON)
+4. **Gladiatorenkämpfe** im Amphitheater (selbst kämpfen, zuschauen, wetten; Löwen und Gefangene kommen mit Punkt 6 dazu)
+5. **Legendäre Waffen und Rüstungen**, zu finden in **alten Gräbern und Ruinen** mit Fallen und Schätzen
+6. **Großwildjagd** (Löwe, Bär, Eber, Trophäen), **Gefangene** (Lösegeld, Arena, Dienst), **Späher** (Garnison und Pläne eines Dorfs)
+7. **Karthager und Ägypter** als neue Völker, **Kriegselefanten** (zuerst prüfen, ob es für 1.21.1 NeoForge eine Mod als Grundlage gibt)
+8. **Feldherren-KI** (Flanken, Reserven, Rückzug) und **große Schlachten optimieren** (100+ Soldaten messen, dann beschleunigen)
 
 **Nicht bauen:** Belagerungen (zurückgestellt), berühmte Gegner (nur Idee) und was Finn in `IDEEN.md` nicht gewählt hat.
-**Angeboten, Antwort offen:** Stadtplaner für die eigene Stadt (Forum setzen, die Mod schlägt Straßen und Plots im römischen Raster vor).
 
 **Offene Punkte:**
 - Finns Probespiel steht aus: Stundenangaben, Preise und Mengen sind gerechnet, nicht erspielt.
@@ -49,7 +51,8 @@ Neues, das Zeit oder Geld kostet, immer daran messen. Balance der Soldaten bleib
 **Technik, die Zeit spart:**
 - Zwei Kerne, 8 GB: Client und GameTests nie gleichzeitig, vor dem Client `./gradlew --stop`. Alle GameTests dauern etwa 5–7 Minuten; eine einzelne
   Klasse läuft in einer Kopie des Repos, in der bei den anderen Klassen `@GameTestHolder` entfernt ist.
-- Client-Konsole: `tools/autotest.sh -Pscene=console`, Befehle an `run/autotest.cmd` anhängen, Start dauert 4–6 Minuten (`taktiken.md`).
+- Client-Konsole: `tools/autotest.sh -Pscene=console`, Befehle an `run/autotest.cmd` anhängen, Start dauert 4–6 Minuten (`taktiken.md`). `cam` nimmt x y z, `vcam` dagegen
+  „vor, rechts, hoch“ (vor = weg vom Gebäude, zum Betrachter).
 - Neue Kolonien im Test haben Stadtstufe −1, FakePlayer sind nicht in der Spielerliste und können nicht reiten.
 - Villager Recruits nicht dekompilieren (ARR): nur `javap -public` und Tests im Spiel.
 - Germanen-Symbole: keine, die an extremistische erinnern (keine Runen, keine geflügelte Irminsul, kein Schwarz-Weiß-Rot).

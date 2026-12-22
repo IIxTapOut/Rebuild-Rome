@@ -78,6 +78,7 @@ KI-gegen-KI-Kriege als Hintergrundsimulation (ADR-0005).
 | Übungsplatz | `military/training/`, `military/campus` | ✅ `docs/systeme/uebungsplatz.md`; Probespiel offen | Unit `TrainingRulesTest`; GameTests `TrainingGameTests` |
 | Rohstoffgebäude, Staatsspeicher | `industry/`, `tools/roma/industry.py`, `industries/*.json` | ✅ `docs/systeme/rohstoffe.md`; Mengen nach dem Probespiel prüfen | Unit `IndustryRulesTest`; GameTests `IndustryGameTests` |
 | Marktplatz, Kriegsbeute | `trade/market/`, `diplomacy/WarSpoils`, `diplomacy/SpoilsService`, `market/*.json` | ✅ `docs/systeme/markt.md`, `balance.md`; Preise nach dem Probespiel prüfen | Unit `CityMarketRulesTest`; GameTests `the_market_sells_for_denarii`, `conquest_makes_a_province_that_pays_tribute` |
+| Stadtplaner für die eigene Stadt | – | ⬜ Konzept `docs/systeme/stadtplaner.md`, nächste Aufgabe | – |
 | Marmor | `tools/marble.py`, `core/RRRegistries` | ✅ `docs/systeme/prachtbauten.md` | GameTest `marble_without_quartz` |
 | Spawnschutz, Dorfwachen, Reparaturen | `settlement/safety/`, `military/Duty` | ✅ `docs/systeme/siedlungen.md` (Sicherheit) | Unit `SafeZoneTest`; GameTests `SafetyGameTests` |
 | Münzschmiede | `trade/MintService`, `civic/moneta` | ✅ | Unit `MintRulesTest`; GameTest `the_mint_strikes_denarii` |
@@ -110,4 +111,5 @@ Legende: ✅ fertig · 🟡 begonnen · ⬜ offen · 🔴 kaputt
 - Fremd-Mods sind im `neoforge.mods.toml` noch `optional`.
 
 ## Letzter Testlauf
-2026-12-20 19:52: `runGameTestServer` → **All 20 required tests passed** (Garnison: 3/3 Torwachen auf Posten, 5/5 Patrouillen laufen, 2/2 Reiter beritten). Davor 19:05: 19 Tests (u. a. 12/12 Eingänge zur Straße, echte MineColonies-Kolonie hält KI-Dörfer fern); `build` → 20/20 Unit-Tests; Client-Autotest (griechisches Dorf Stufe 2, 9/9 Eingänge) ok.
+2026-12-23 00:10: alle GameTests, zwei schlugen fehl (Beute im Überfall-Test war noch der alte Wert, Markt in neuer Kolonie ohne Stadtstufe). Beide behoben
+und einzeln wiederholt: bestanden (00:13, 00:15). Unit-Tests 00:35: BUILD SUCCESSFUL. Client: Marktplatz, Marktseiten, Rohstoffseite, Rohstoffgebäude angesehen.
