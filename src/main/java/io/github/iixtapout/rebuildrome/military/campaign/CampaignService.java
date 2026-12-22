@@ -390,12 +390,11 @@ public final class CampaignService {
 
     /** Keeps the men at their places while they march; lets them fight as they like when an enemy is near. */
     private static void ranks(ServerLevel level, Campaign c, long now) {
-        boolean fight = false;
-        for (UUID u : c.soldiers) if (level.getEntity(u) instanceof Mob m && m.getTarget() instanceof LivingEntity t && t.isAlive() && t.distanceTo(m) < 34) { fight = true; break; }
-        if (fight) {
+        boolean fight = c.soldiers.stream().anyMatch(u -> level.getEntity(u) instanceof Mob m && fighting(m)), storm = c.phase == Phase.ASSAULT;
+        if (fight) c.lastFight = now;
+        if (fight && !storm) {                                         // attacked on the road: everybody turns against the enemy
             if (c.halt == 0) release(level, c);
-            c.halt = c.phase == Phase.ASSAULT ? 5 : 10;
-            c.lastFight = now;
+            c.halt = 10;
             return;
         }
         if (c.halt > 0 && --c.halt > 0) return;
@@ -403,8 +402,14 @@ public final class CampaignService {
         if (!c.advancing()) return;
         int i = 0, marching = 0, behind = 0;
         for (UUID u : c.soldiers) {
-            if (level.getEntity(u) instanceof Mob m) behind += enlist(m, c, i) ? 1 : 0;
-            marching++;
+            if (level.getEntity(u) instanceof Mob m) {
+                // storming a town: whoever has an enemy before him fights, the others press on behind him
+                if (storm && fighting(m)) release(m);
+                else {
+                    behind += enlist(m, c, i) ? 1 : 0;
+                    marching++;
+                }
+            }
             i++;
         }
         int mule = 0;
@@ -422,10 +427,17 @@ public final class CampaignService {
 
     private static void release(ServerLevel level, Campaign c) {
         for (var set : List.of(c.soldiers, c.train)) for (UUID u : set)
-            if (level.getEntity(u) instanceof Mob m && GoalSwap.active(m) instanceof MarchGoal g) {
-                g.stop();
-                GoalSwap.giveBack(m, MarchGoal.class);
-            }
+            if (level.getEntity(u) instanceof Mob m) release(m);
+    }
+
+    private static void release(Mob m) {
+        if (!(GoalSwap.active(m) instanceof MarchGoal g)) return;
+        g.stop();
+        GoalSwap.giveBack(m, MarchGoal.class);
+    }
+
+    private static boolean fighting(Mob m) {
+        return m.getTarget() instanceof LivingEntity t && t.isAlive() && t.distanceTo(m) < 34;
     }
 
     // ------------------------------------------------------------------ night

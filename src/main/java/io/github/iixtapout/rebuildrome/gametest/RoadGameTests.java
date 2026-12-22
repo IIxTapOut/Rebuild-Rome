@@ -42,7 +42,7 @@ public final class RoadGameTests {
         for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) for (int y = 9; y <= 11; y++)
             if (dx != 0 || dz != 0) level.setBlock(helper.absolutePos(new BlockPos(40 + dx, y, 75 + dz)), Blocks.OAK_LEAVES.defaultBlockState(), 2);
         // a canopy (no trunk under the road) hanging over x 18..28 at y 12..13
-        for (int x = 18; x <= 28; x++) for (int z = 62; z <= 88; z++) for (int y = 12; y <= 13; y++)
+        for (int x = 18; x <= 28; x++) for (int z = 45; z <= 105; z++) for (int y = 12; y <= 13; y++)
             level.setBlock(helper.absolutePos(new BlockPos(x, y, z)), Blocks.JUNGLE_LEAVES.defaultBlockState(), 2);
         BlockPos statue = helper.absolutePos(new BlockPos(120, 6, 75));
         level.setBlock(statue, Blocks.CHISELED_STONE_BRICKS.defaultBlockState(), 2);
@@ -79,7 +79,7 @@ public final class RoadGameTests {
             BlockPos above = new BlockPos(road.px[k], y0 + 12, road.pz[k]);
             BlockPos rel = helper.relativePos(above);
             int lx = Math.abs(rel.getX()), lz = Math.abs(rel.getZ());
-            if (lx < 20 || lx > 26 || lz < 64 || lz > 86) continue;
+            if (lx < 20 || lx > 26 || lz < 47 || lz > 103) continue;
             underCanopy++;
             helper.assertTrue(!level.getBlockState(above).is(Blocks.JUNGLE_LEAVES), "canopy left over the road at " + helper.relativePos(above));
         }

@@ -40,6 +40,12 @@ public final class CampaignGameTests {
             level.setChunkForced((from.getX() >> 4) + x, (from.getZ() >> 4) + z, on);
     }
 
+    /** The battlefield round a town: outside of loaded chunks a man would stand frozen and never fall. */
+    private static void field(ServerLevel level, BlockPos center, boolean on) {
+        for (int x = -7; x <= 7; x++) for (int z = -7; z <= 7; z++)
+            level.setChunkForced((center.getX() >> 4) + x, (center.getZ() >> 4) + z, on);
+    }
+
     private static double worstPlace(ServerLevel level, CampaignState.Campaign c) {
         double worst = 0;
         int i = 0;
@@ -138,6 +144,7 @@ public final class CampaignGameTests {
         long time = level.getDayTime();
         level.setDayTime(2000);
         BlockPos start = h.absolutePos(new BlockPos(20, 0, 20));
+        field(level, start.offset(260, 0, 0), true);
         force(level, start, 260, true);
         SettlementState a = DiplomacyGameTests.settlement(level, "germanic", "Marobud" + System.nanoTime() % 1000, start, 5), b = DiplomacyGameTests.settlement(level, "gallic", "Noviodun" + System.nanoTime() % 1000, start.offset(260, 0, 0), 1);
         var c = war(level, a, b);
@@ -156,7 +163,7 @@ public final class CampaignGameTests {
                 Integrations.units().setAggressive(m);
             }
             CampaignService.materialize(level, c, a);
-        }).thenWaitUntil(() -> h.assertTrue(c.phase == CampaignState.Phase.RETURN, "battle not over: " + c.phase + ", " + c.men + " men"))
+        }).thenWaitUntil(() -> h.assertTrue(c.phase == CampaignState.Phase.RETURN, "battle not over: " + c.phase + ", " + c.men + " men; " + situation(level, c, b)))
                 .thenExecute(() -> {
                     int[] g = io.github.iixtapout.rebuildrome.military.Garrison.count(level, b.center(), b.id());
                     RebuildRome.LOGGER.info("[GameTest] battle at the town: {} of {} attackers left, garrison {}, owner {}", c.men, c.full, g[0] + g[1], b.factionId());
@@ -166,8 +173,22 @@ public final class CampaignGameTests {
                     CampaignState.get(level).remove(c);
                     level.getEntitiesOfClass(Mob.class, new net.minecraft.world.phys.AABB(b.center()).inflate(90), m -> m.getTeam() != null).forEach(Mob::discard);
                     SettlementManager.get(level).all().removeAll(List.of(a, b));
+                    field(level, start.offset(260, 0, 0), false);
                     force(level, start, 260, false);
                     level.setDayTime(time);
                 }).thenSucceed();
+    }
+
+    /** Where a battle stands, for the message of a failed test. */
+    private static String situation(ServerLevel level, CampaignState.Campaign c, SettlementState town) {
+        var out = new StringBuilder(String.format(java.util.Locale.ROOT, "column %.0f of %.0f, halt %d, last fight %d ticks ago;", c.done, c.length, c.halt, level.getGameTime() - c.lastFight));
+        for (Mob m : level.getEntitiesOfClass(Mob.class, new net.minecraft.world.phys.AABB(town.center()).inflate(120, 64, 120), m -> m.isAlive()
+                && m.getPersistentData().contains(io.github.iixtapout.rebuildrome.military.Garrison.GARRISON_KEY))) {
+            var near = c.soldiers.stream().map(level::getEntity).filter(java.util.Objects::nonNull).mapToDouble(e -> e.distanceTo(m)).min().orElse(-1);
+            long aims = c.soldiers.stream().map(level::getEntity).filter(e -> e instanceof Mob x && x.getTarget() == m).count();
+            out.append(String.format(java.util.Locale.ROOT, " defender %s hp %.0f at %d/%d/%d, nearest enemy %.1f, %d aim at him, he aims %s;", m.getType().toShortString(), m.getHealth(),
+                    m.blockPosition().getX() - town.center().getX(), m.blockPosition().getY() - town.center().getY(), m.blockPosition().getZ() - town.center().getZ(), near, aims, m.getTarget() != null));
+        }
+        return out.toString();
     }
 }

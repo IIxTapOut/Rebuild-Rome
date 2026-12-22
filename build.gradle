@@ -62,6 +62,8 @@ neoForge {
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
             // ./gradlew runGameTestServer -PworldgenPreview  → also renders a 4x4 km terrain/biome sample
             // -PtacticsBalance → measures battles with and without tactics (log: [Balance])
+            // -PworldBalance=<days> → ten AI realms over many days (log: [World])
+            systemProperty 'rebuildrome.worldBalance', project.hasProperty('worldBalance') ? project.property('worldBalance').toString() : '0'
             systemProperty 'rebuildrome.tacticsBalance', project.hasProperty('tacticsBalance') ? (project.property('tacticsBalance') ?: 'true').toString() : 'false'
             systemProperty 'rebuildrome.worldgenPreview', project.hasProperty('worldgenPreview').toString()
         }
