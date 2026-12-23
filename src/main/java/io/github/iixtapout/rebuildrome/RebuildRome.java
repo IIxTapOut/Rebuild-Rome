@@ -80,6 +80,7 @@ public final class RebuildRome {
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.tomb.TombService::onOpen);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.tomb.TombService::onDrops);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.tomb.LegendPowers::onDamage);
+        NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.tomb.Legend::onModifiers);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.tomb.LegendPowers::onDamaged);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.tomb.LegendPowers::onDeath);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.tomb.LegendPowers::onBlock);

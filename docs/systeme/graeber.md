@@ -47,6 +47,7 @@ zwei Netheritbarren.
 - `tomb/`: `TombService` (Fundort, Bau mit Geländeanpassung, Fallen, Wächter, Karte), `TombState`, `TombType` (JSON `tombs/`), `Legend` (JSON `legends/`),
   `LegendPowers`, `OldMapItem`.
 - **Neue Legende:** JSON in `legends/` und Texte `rebuildrome.legend.<id>`, `.story`, `.power`. Attribute mit `%` am Ende multiplizieren.
+- **Zweihandwaffen:** Epic Knights schreibt ihre Attribute neu, wenn die Nebenhand sich füllt oder leert. `Legend.onModifiers` legt den Zusatz der Legende wieder darauf.
 - **Neues Grab:** Funktion in `tombs.py`, JSON in `tombs/`, Texte `rebuildrome.tomb.<id>` und `.guardian`.
 - Zum Ansehen: `/rebuildrome tomb <art>` baut eines 45 Blöcke vor dir.
 

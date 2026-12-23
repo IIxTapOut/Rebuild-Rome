@@ -8,6 +8,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.github.iixtapout.rebuildrome.RebuildRome;
 import io.github.iixtapout.rebuildrome.military.gear.UnitOutfitter;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -22,6 +23,7 @@ import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
@@ -29,6 +31,7 @@ import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.item.component.Unbreakable;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
+import net.neoforged.neoforge.event.ItemAttributeModifierEvent;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -73,15 +76,9 @@ public record Legend(String id, String item, List<String> tombs, String power, M
         CompoundTag t = new CompoundTag();
         t.putString(KEY, id);
         s.set(DataComponents.CUSTOM_DATA, CustomData.of(t));
-        EquipmentSlot slot = s.getEquipmentSlot() != null ? s.getEquipmentSlot() : s.getItem() instanceof net.minecraft.world.item.Equipable e ? e.getEquipmentSlot() : EquipmentSlot.MAINHAND;
+        EquipmentSlot slot = slot(s);
         var mods = s.getAttributeModifiers();
-        for (var e : attributes.entrySet()) {
-            boolean share = e.getKey().endsWith("%");
-            var attr = BuiltInRegistries.ATTRIBUTE.getHolder(ResourceLocation.parse(share ? e.getKey().substring(0, e.getKey().length() - 1) : e.getKey()));
-            if (attr.isEmpty()) { RebuildRome.LOGGER.warn("Legend {}: no attribute {}", id, e.getKey()); continue; }
-            mods = mods.withModifierAdded(attr.get(), new AttributeModifier(ResourceLocation.fromNamespaceAndPath(RebuildRome.MOD_ID, "legend/" + id + "/" + attr.get().getRegisteredName().replaceAll(".*[:.]", "")), e.getValue(),
-                    share ? AttributeModifier.Operation.ADD_MULTIPLIED_BASE : AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.bySlot(slot));
-        }
+        for (var b : bonuses()) mods = mods.withModifierAdded(b.attribute(), b.modifier(), EquipmentSlotGroup.bySlot(slot));
         s.set(DataComponents.ATTRIBUTE_MODIFIERS, mods);
         if (!enchantments.isEmpty()) {
             var all = registries.lookupOrThrow(Registries.ENCHANTMENT);
@@ -90,6 +87,36 @@ public record Legend(String id, String item, List<String> tombs, String power, M
             s.set(DataComponents.ENCHANTMENTS, m.toImmutable());
         }
         return s;
+    }
+
+    private static EquipmentSlot slot(ItemStack s) {
+        return s.getEquipmentSlot() != null ? s.getEquipmentSlot() : s.getItem() instanceof net.minecraft.world.item.Equipable e ? e.getEquipmentSlot() : EquipmentSlot.MAINHAND;
+    }
+
+    private record AttributeBonus(Holder<Attribute> attribute, AttributeModifier modifier) {}
+
+    private List<AttributeBonus> bonuses() {
+        List<AttributeBonus> l = new ArrayList<>();
+        for (var e : attributes.entrySet()) {
+            boolean share = e.getKey().endsWith("%");
+            var attr = BuiltInRegistries.ATTRIBUTE.getHolder(ResourceLocation.parse(share ? e.getKey().substring(0, e.getKey().length() - 1) : e.getKey()));
+            if (attr.isEmpty()) { RebuildRome.LOGGER.warn("Legend {}: no attribute {}", id, e.getKey()); continue; }
+            l.add(new AttributeBonus(attr.get(), new AttributeModifier(ResourceLocation.fromNamespaceAndPath(RebuildRome.MOD_ID, "legend/" + id + "/" + attr.get().getRegisteredName().replaceAll(".*[:.]", "")), e.getValue(),
+                    share ? AttributeModifier.Operation.ADD_MULTIPLIED_BASE : AttributeModifier.Operation.ADD_VALUE)));
+        }
+        return l;
+    }
+
+    /**
+     * Epic Knights writes the attributes of two-handed weapons anew whenever the other hand is filled or emptied, even while
+     * the weapon only lies in the bag. What the legend adds comes back here; on an untouched piece it is there already and stays single.
+     */
+    public static void onModifiers(ItemAttributeModifierEvent event) {
+        String id = of(event.getItemStack());
+        Legend l = id == null ? null : Registry.INSTANCE.all().get(id);
+        if (l == null) return;
+        EquipmentSlotGroup group = EquipmentSlotGroup.bySlot(slot(event.getItemStack()));
+        for (var b : l.bonuses()) event.addModifier(b.attribute(), b.modifier(), group);
     }
 
     /** Which legend this is, null for ordinary things. */

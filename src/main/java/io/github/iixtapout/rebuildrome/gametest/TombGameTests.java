@@ -148,6 +148,33 @@ public final class TombGameTests {
         return false;
     }
 
+    private static double sum(ItemStack s, String attribute) {
+        double[] v = {0};
+        for (var e : s.getAttributeModifiers().modifiers()) if (e.attribute().getRegisteredName().equals(attribute)) v[0] += e.modifier().amount();
+        return v[0];
+    }
+
+    /** Epic Knights rewrites two-handed weapons when the other hand gets a shield, even those in the bag: a legend must stay what it was. */
+    @GameTest(template = "empty_small", timeoutTicks = 200, batch = "tombs")
+    public static void legends_keep_their_strength_beside_a_shield(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        var hero = new PlayerBalanceTests.Duelist(level);
+        for (Legend l : Legend.Registry.INSTANCE.all().values()) {
+            ItemStack s = l.stack(level.registryAccess()), fresh = l.stack(level.registryAccess());
+            for (var e : l.attributes().entrySet()) if (Math.abs(sum(s, e.getKey().replace("%", "")) - sum(new ItemStack(s.getItem()), e.getKey().replace("%", "")) - e.getValue()) > 0.001)
+                throw new IllegalStateException(l.id() + ": " + e.getKey() + " counted twice or missing");
+            hero.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(Items.SHIELD));
+            s.getItem().inventoryTick(s, level, hero, 5, false);
+            hero.setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
+            s.getItem().inventoryTick(s, level, hero, 5, true);
+            for (String a : l.attributes().keySet()) {
+                double was = sum(fresh, a.replace("%", "")), is = sum(s, a.replace("%", ""));
+                if (Math.abs(was - is) > 0.001) throw new IllegalStateException(l.id() + ": " + a + " fell from " + was + " to " + is);
+            }
+        }
+        helper.succeed();
+    }
+
     /** All legends exist, are better than what they are made of, and do what their description says. */
     @GameTest(template = "empty_small", timeoutTicks = 200, batch = "tombs")
     public static void legends_have_their_powers(GameTestHelper helper) {

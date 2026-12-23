@@ -2,6 +2,10 @@
 
 Neueste Einträge oben. Format: `## JJJJ-MM-TT – Kurztitel` + Stichpunkte.
 
+## 2026-12-23 – Rhomphaia behält ihren Schaden
+- **Behoben:** Die Rhomphaia des Zalmoxis verlor ihre 3 Zusatzschaden dauerhaft, sobald sie im Inventar lag und etwas in der Nebenhand war (Epic Knights
+  schreibt die Werte von Zweihandwaffen dann neu). Schon geschwächte Stücke haben ihren Schaden wieder. GameTest `legends_keep_their_strength_beside_a_shield`.
+
 ## 2026-12-23 – Großwildjagd, Gefangene, Späher
 - **Neue Mod im Paket: Naturalist** mit Löwen, Bären, Ebern, Hirschen und Elefanten (ADR-0011).
 - **Großwildjagd:** Dörfer setzen Belohnungen auf gefürchtete Bestien aus. Trophäen für die Wand. `docs/systeme/jagd.md`.
