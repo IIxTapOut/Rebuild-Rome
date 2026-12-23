@@ -862,6 +862,7 @@
   "rebuildrome.city.lot.state.1": "Die Baumeister haben den Auftrag.",
   "rebuildrome.city.lot.state.2": "Steht.",
   "rebuildrome.city.lot.state.3": "Bleibt frei, hier baut niemand.",
+  "rebuildrome.city.lot.state.4": "Wartet auf einen Baumeister.",
   "rebuildrome.city.accepted": "Der Stadtplan gilt. Straßen und Bauplätze entstehen jetzt von der Kreuzung aus, danach bekommen die Baumeister ihre Aufträge.",
   "rebuildrome.city.wall_begun": "Der Bau der Stadtmauer beginnt.",
   "rebuildrome.city.next_ring": "Deine Stadt wächst: Ring %s wird angelegt.",
@@ -874,5 +875,7 @@
   "rebuildrome.city.order.no_colony": "Es gibt keine Kolonie mehr.",
   "rebuildrome.city.order.outside": "Dieser Platz liegt noch außerhalb der Koloniegrenze.",
   "rebuildrome.city.order.not_yet": "Dafür fehlt der Kolonie noch die Forschung.",
+  "rebuildrome.city.order.waiting": "Die Hütte steht bereit. Gebaut wird, sobald dort jemand arbeitet.",
+  "rebuildrome.city.order.no_builder": "Zuerst braucht die Kolonie einen Baumeister mit fertiger Hütte.",
   "rebuildrome.city.order.blocked": "Hier kann gerade nicht gebaut werden."
 }

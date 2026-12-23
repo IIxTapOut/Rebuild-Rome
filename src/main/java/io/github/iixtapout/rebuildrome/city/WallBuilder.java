@@ -95,6 +95,8 @@ final class WallBuilder {
         }
     }
 
+    static final java.util.Set<Block> MASONRY = java.util.Set.of(Blocks.STONE_BRICKS, Blocks.MOSSY_STONE_BRICKS, Blocks.CRACKED_STONE_BRICKS);
+
     static BlockState masonry(int x, int y, int z) {
         int h = Math.floorMod((x * 73856093) ^ (y * 19349663) ^ (z * 83492791), 13);
         return (h == 0 ? Blocks.MOSSY_STONE_BRICKS : h == 1 ? Blocks.CRACKED_STONE_BRICKS : Blocks.STONE_BRICKS).defaultBlockState();

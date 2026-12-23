@@ -34,8 +34,19 @@ public final class CityWorks implements PlacementQueue.Job {
     /** Slopes beside streets and houses higher than this become terrace walls, up to a height that is a cliff. */
     private static final int STEP = 2, CLIFF = 16;
 
+    /** Everything the works build with: columns of the city that show one of these are its own. */
+    static final java.util.Set<Block> OWN = own();
+
+    private static java.util.Set<Block> own() {
+        java.util.Set<Block> s = new java.util.HashSet<>(List.of(Blocks.POLISHED_ANDESITE, Blocks.POLISHED_ANDESITE_STAIRS, Blocks.STONE_BRICKS, Blocks.MOSSY_STONE_BRICKS,
+                Blocks.CRACKED_STONE_BRICKS, Blocks.SMOOTH_SANDSTONE, Blocks.CUT_SANDSTONE));
+        for (Block[] of : new Block[][]{RoadStyle.ROMAN.paveBlocks(), RoadStyle.ROMAN.curbBlocks(), RoadStyle.ROMAN.shoulderBlocks()}) s.addAll(List.of(of));
+        return s;
+    }
+
     private enum Phase { SURVEY, PLAN, GROUND, PAVE, TERRACES, LANTERNS, WALL, DONE }
 
+    private final CityState.City city;
     private final CityPlan plan;
     final LandSurvey survey;
     private final int x0, z0, tier;
@@ -56,14 +67,15 @@ public final class CityWorks implements PlacementQueue.Job {
      * @param wall  build the wall and the lane behind it as well
      * @param done  runs when everything stands; may be null
      */
-    public CityWorks(ServerLevel level, CityPlan plan, int x0, int z0, List<BlockPos[]> sites, int tier, boolean wall, java.util.function.Consumer<ServerLevel> done) {
-        this.plan = plan;
-        this.x0 = x0;
-        this.z0 = z0;
+    public CityWorks(ServerLevel level, CityState.City city, List<BlockPos[]> sites, int tier, boolean wall, java.util.function.Consumer<ServerLevel> done) {
+        this.city = city;
+        this.plan = city.plan;
+        this.x0 = city.x0;
+        this.z0 = city.z0;
         this.tier = tier;
         this.wall = wall;
         this.done = done;
-        this.survey = new LandSurvey(level, x0, z0, plan.w, plan.d, sites);
+        this.survey = new LandSurvey(level, x0, z0, plan.w, plan.d, sites).knowing(city);
     }
 
     @Override public String describe() { return "city works, tier " + tier + (wall ? " with wall" : ""); }
@@ -103,6 +115,10 @@ public final class CityWorks implements PlacementQueue.Job {
                 if (!grading.isDone()) return false;
                 ground = grading.join();
                 order = order();
+                // noted before the first block is set: a restart in the middle finds its own works again
+                if (city.laid == null) { city.laid = new short[plan.w * plan.d]; Arrays.fill(city.laid, CityState.City.NONE); }
+                for (int i : order) city.laid[i] = (short) (use[i] == CityPlan.WALL ? Math.min(ground[i], now.g(i % plan.w, i / plan.w)) : ground[i]);
+                CityState.get(level).setDirty();
                 next = 0;
                 phase = Phase.GROUND;
             }
@@ -120,8 +136,9 @@ public final class CityWorks implements PlacementQueue.Job {
             }
             case LANTERNS -> {
                 lanterns(level);
-                phase = wall ? Phase.WALL : Phase.DONE;
-                if (wall) wallJob = PlacementQueue.sequence(new WallBuilder(plan, x0, z0, now).jobs(level));
+                boolean build = wall && !city.walled;
+                phase = build ? Phase.WALL : Phase.DONE;
+                if (build) wallJob = PlacementQueue.sequence(new WallBuilder(plan, x0, z0, now).jobs(level));
             }
             case WALL -> { if (wallJob.step(level, budget)) phase = Phase.DONE; }
             case DONE -> {
@@ -157,12 +174,13 @@ public final class CityWorks implements PlacementQueue.Job {
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
         boolean given = use[i] == CityPlan.STREET || use[i] == CityPlan.SITE || use[i] == CityPlan.WALL;
         if (use[i] == CityPlan.WALL) t = Math.min(t, g);                 // the wall brings its own footing
+        if (survey.own(i)) tidy(level, i);
         // trees and plants
         int top = Math.max(g, t) + (given ? 26 : 4);
         for (int y = g + 1; y <= top; y++) {
             BlockState s = level.getBlockState(p.set(x, y, z));
             if (s.isAir()) continue;
-            if (!RoadBuilder.natural(s)) break;
+            if (!RoadBuilder.natural(s) && !s.is(Blocks.MOSSY_COBBLESTONE)) break;         // (the survey has told boulders from walls)
             if (s.is(BlockTags.LOGS)) { if (given || t != g) TreeFeller.fell(level, p.immutable(), this::keep); }
             else if (!s.getFluidState().isEmpty() && s.getBlock() instanceof net.minecraft.world.level.block.LiquidBlock && y > t) continue;
             else if (given || !s.is(BlockTags.LEAVES) && (t != g || y <= t)) level.setBlock(p, Blocks.AIR.defaultBlockState(), FLAGS);
@@ -183,6 +201,15 @@ public final class CityWorks implements PlacementQueue.Job {
         }
     }
 
+    /** A lantern where a new street runs now, a parapet above ground that has risen, masonry that holds nothing any more. */
+    private void tidy(ServerLevel level, int i) {
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos(x0 + i % plan.w, 0, z0 + i / plan.w);
+        int y = now.g(i % plan.w, i / plan.w);
+        if (use[i] == CityPlan.STREET || use[i] == CityPlan.SITE)
+            for (int k = 3; k > 0; k--) if (LandSurvey.fitting(level.getBlockState(p.setY(y + k)), k)) level.setBlock(p, Blocks.AIR.defaultBlockState(), FLAGS);
+        if (ground[i] == y && use[i] != CityPlan.STREET && WallBuilder.MASONRY.contains(level.getBlockState(p.setY(y)).getBlock())) level.setBlock(p, surface(level, p), FLAGS);
+    }
+
     /** Logs in a column somebody has built on are his. */
     private boolean keep(long pos) {
         int gx = BlockPos.getX(pos) - x0, gz = BlockPos.getZ(pos) - z0;
@@ -190,8 +217,14 @@ public final class CityWorks implements PlacementQueue.Job {
     }
 
     /** The natural cover of a column: grass, sand, snow … never bare earth or the paving of an old road. */
-    private static BlockState surface(ServerLevel level, BlockPos at) {
+    private BlockState surface(ServerLevel level, BlockPos at) {
         BlockState s = level.getBlockState(at);
+        if (OWN.contains(s.getBlock()))                                  // paved before: whatever grows around it
+            for (int r = 2; r <= 8 && OWN.contains(s.getBlock()); r += 2)
+                for (int k = 0; k < 4 && OWN.contains(s.getBlock()); k++) {
+                    int gx = at.getX() - x0 + DX[k] * r, gz = at.getZ() - z0 + DZ[k] * r;
+                    if (now.in(gx, gz)) s = level.getBlockState(new BlockPos(x0 + gx, now.g(gx, gz), z0 + gz));
+                }
         if (s.is(Blocks.SAND) || s.is(Blocks.RED_SAND) || s.is(Blocks.GRAVEL) || s.is(Blocks.PODZOL) || s.is(Blocks.MYCELIUM) || s.is(Blocks.SNOW_BLOCK) || s.is(BlockTags.TERRACOTTA)) return s;
         if (s.is(BlockTags.BASE_STONE_OVERWORLD)) return s;
         if (s.blocksMotion() && s.is(RoadBuilder.NATURAL_GROUND) && !s.is(BlockTags.DIRT)
@@ -208,7 +241,7 @@ public final class CityWorks implements PlacementQueue.Job {
 
     // ------------------------------------------------------------------ paving
 
-    private boolean street(int x, int z) { return x >= 0 && z >= 0 && x < plan.w && z < plan.d && use[z * plan.w + x] == CityPlan.STREET && !now.fixed[z * plan.w + x]; }
+    private boolean street(int x, int z) { return x >= 0 && z >= 0 && x < plan.w && z < plan.d && use[z * plan.w + x] == CityPlan.STREET && (!now.fixed[z * plan.w + x] || survey.own(z * plan.w + x)); }
 
     private void pave(ServerLevel level, int i) {
         int w = plan.w, gx = i % w, gz = i / w;
@@ -290,6 +323,9 @@ public final class CityWorks implements PlacementQueue.Job {
     /** Lanterns on the kerb of the main streets and beside the others, never in front of a door. */
     private void lanterns(ServerLevel level) {
         List<int[]> posts = new ArrayList<>();
+        BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
+        for (int i = 0; i < plan.w * plan.d; i++)                       // those that stand already
+            if (city.laid[i] != CityState.City.NONE && level.getBlockState(at.set(x0 + i % plan.w, city.laid[i] + 3, z0 + i / plan.w)).is(Blocks.LANTERN)) posts.add(new int[]{i % plan.w, i / plan.w});
         for (int i : order) {
             int gx = i % plan.w, gz = i / plan.w;
             boolean main = use[i] == CityPlan.STREET && plan.streetKind[i] == Street.Kind.MAIN.ordinal();

@@ -12,7 +12,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * City planner in the test console: {@code city plan <x> <z> <radius> [variant]}, {@code city wait}, {@code city build <tier> [wall]},
- * {@code city fill <tier> <level>} (sets all buildings at once), {@code citycam <x y z  tx ty tz>} relative to the crossing (y above its ground).
+ * {@code city fill <tier> <level>} (sets all buildings at once), {@code city menu|select <lot>|groma}, {@code citycam <x y z  tx ty tz>} relative to the crossing (y above its ground).
  */
 final class CityScenes {
     private CityScenes() {}
@@ -38,6 +38,13 @@ final class CityScenes {
                 });
             }
             case "wait" -> { return !drafting; }
+            case "menu" -> {                                                 // the map of the last plan, as at the groma
+                if (city == null) break;
+                var p = level.getServer().getPlayerList().getPlayers().get(0);
+                io.github.iixtapout.rebuildrome.city.CityMenu.open(p, city.groma);
+            }
+            case "select" -> Minecraft.getInstance().execute(() -> io.github.iixtapout.rebuildrome.client.CityPlanScreen.devSelect(Integer.parseInt(a[2])));
+            case "groma" -> level.setBlockAndUpdate(city.groma, io.github.iixtapout.rebuildrome.core.RRRegistries.GROMA.get().defaultBlockState());
             case "build" -> CityService.carryOut(level, city, Integer.parseInt(a[2]), a.length > 3);
             case "fill" -> RebuildRome.LOGGER.info("[City] {} buildings", CityService.fill(level, city, Integer.parseInt(a[2]), Integer.parseInt(a[3])));
             default -> RebuildRome.LOGGER.warn("[City] unknown: {}", a[1]);

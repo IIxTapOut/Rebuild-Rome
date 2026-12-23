@@ -63,14 +63,20 @@ public interface ColonyAccess {
     /** All huts of the colony, those still under construction included. */
     default java.util.List<Building> buildings(ServerLevel level, int colonyId) { return java.util.List.of(); }
 
+    /** Names of all style packs the colonies of this level build with. */
+    default java.util.Set<String> stylePacks(ServerLevel level) { return java.util.Set.of(); }
+
     /** Does this place lie inside the colony's border? */
     default boolean claims(ServerLevel level, int colonyId, BlockPos pos) { return false; }
 
     /** Adds the land within {@code chunks} chunks around a place to the colony, as far as nobody else owns it. */
     default void claim(ServerLevel level, int colonyId, BlockPos around, int chunks) {}
 
-    /** Why a building could not be ordered (ORDERED = it was). */
-    enum Order { ORDERED, NO_COLONY, OUTSIDE, NOT_YET, BLOCKED }
+    /**
+     * What became of an order. {@code WAITING}: the hut is there, but nobody works in it yet (ask again later);
+     * {@code NO_BUILDER}: the colony has no builder with a finished hut; {@code NOT_YET}: research is missing.
+     */
+    enum Order { ORDERED, NO_COLONY, OUTSIDE, NOT_YET, BLOCKED, WAITING, NO_BUILDER }
 
     /**
      * Has the colony's builders put up a new building, the way the build tool does it.
@@ -83,7 +89,7 @@ public interface ColonyAccess {
     default Order orderNew(ServerLevel level, int colonyId, String hut, String pack, String path, BlockPos anchor, int turns, String name,
                            net.minecraft.world.entity.player.Player player) { return Order.NO_COLONY; }
 
-    /** Founds the player's colony with its town hall at {@code pos} (hut placed, order given); returns its id or −1. */
+    /** Founds the player's colony with its town hall at {@code pos} (the hut is placed, its order follows once there is a builder); returns its id or −1. */
     default int found(ServerLevel level, BlockPos pos, net.minecraft.world.entity.player.Player owner, String name, String pack, String path, int turns) { return -1; }
 
     /** Dev/test helper: founds a real colony (GameTests only); returns its id or -1. */
@@ -92,6 +98,9 @@ public interface ColonyAccess {
     /** Dev/test helper: places a hut ("barracks", "warehouse", "townhall" …) and registers it with the given level. */
     default boolean addBuildingForTest(ServerLevel level, BlockPos pos, String hut, int buildingLevel,
                                        net.minecraft.world.entity.player.Player placer) { return false; }
+
+    /** Dev/test helper: gives every builder's hut somebody to work there, and its first level if {@code finished}. */
+    default void staffBuildersForTest(ServerLevel level, int colonyId, boolean finished) {}
 
     /** Puts items into the colony's first warehouse; returns how many fit. */
     default int putInStorage(ServerLevel level, int colonyId, net.minecraft.world.item.ItemStack stack) { return 0; }

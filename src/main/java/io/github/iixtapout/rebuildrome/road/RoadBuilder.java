@@ -201,6 +201,58 @@ public final class RoadBuilder {
         return edits + 2;
     }
 
+    /** Takes up the paving of an abandoned road around (x, z): the ground looks as it does beside it again. */
+    static void takeUp(ServerLevel level, RoadStyle style, int x, int z, int reach) {
+        java.util.Set<Block> of = new java.util.HashSet<>();
+        for (Block[] b : new Block[][]{style.paveBlocks(), style.paveSlabs(), style.curbBlocks(), style.curbSlabs(), style.shoulderBlocks()}) of.addAll(java.util.List.of(b));
+        BlockState cover = null;
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+        for (int k = 0; k < 4 && cover == null; k++) {
+            int cx = x + (k == 0 ? reach + 4 : k == 1 ? -reach - 4 : 0), cz = z + (k == 2 ? reach + 4 : k == 3 ? -reach - 4 : 0);
+            BlockState s = level.getBlockState(p.set(cx, level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, cx, cz) - 1, cz));
+            if (!of.contains(s.getBlock()) && (s.is(BlockTags.SAND) || s.is(Blocks.GRASS_BLOCK) || s.is(Blocks.PODZOL) || s.is(Blocks.SNOW_BLOCK) || s.is(BlockTags.TERRACOTTA))) cover = s;
+        }
+        if (cover == null) cover = Blocks.GRASS_BLOCK.defaultBlockState();
+        for (int dz = -reach; dz <= reach; dz++)
+            for (int dx = -reach; dx <= reach; dx++) {
+                int y = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, x + dx, z + dz) - 1;
+                BlockState s = level.getBlockState(p.set(x + dx, y, z + dz));
+                if (!of.contains(s.getBlock())) continue;
+                if (s.getBlock() instanceof net.minecraft.world.level.block.SlabBlock) {
+                    level.setBlock(p, Blocks.AIR.defaultBlockState(), FLAGS);
+                    if (!of.contains(level.getBlockState(p.setY(y - 1)).getBlock())) continue;
+                }
+                level.setBlock(p, cover, FLAGS);
+            }
+    }
+
+    /** Takes away what stands beside an old road around (x, z): lanterns, milestones and signposts with their texts. */
+    static void clearFurniture(ServerLevel level, RoadStyle style, int x, int z, int reach) {
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+        for (int dz = -reach; dz <= reach; dz++)
+            for (int dx = -reach; dx <= reach; dx++) {
+                int top = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, x + dx, z + dz) - 1;
+                boolean lantern = level.getBlockState(p.set(x + dx, top, z + dz)).is(Blocks.LANTERN) && level.getBlockState(p.setY(top - 1)).is(style.lanternPost());
+                boolean stone = level.getBlockState(p.setY(top)).is(style.milestoneTop()) && level.getBlockState(p.setY(top - 1)).is(style.milestone());
+                if (!lantern && !stone) continue;
+                for (int y = top; y > top - 3; y--) {
+                    BlockState s = level.getBlockState(p.setY(y));
+                    if (s.is(Blocks.LANTERN) || s.is(style.lanternPost()) || s.is(style.milestone()) || s.is(style.milestoneTop())) level.setBlock(p, Blocks.AIR.defaultBlockState(), FLAGS);
+                }
+            }
+        var box = new net.minecraft.world.phys.AABB(x - reach, level.getMinBuildHeight(), z - reach, x + reach + 1, level.getMaxBuildHeight(), z + reach + 1);
+        for (var e : level.getEntities(net.minecraft.world.entity.EntityType.TEXT_DISPLAY, box, e -> e.getPersistentData().getBoolean("rebuildrome_road_sign"))) {
+            Direction f = Direction.fromYRot(e.getYRot()), along = f.getClockWise();
+            BlockPos mid = BlockPos.containing(e.getX() - f.getStepX() * 0.52, e.getY(), e.getZ() - f.getStepZ() * 0.52);
+            for (int i = -1; i <= 1; i++)
+                for (int dy = -2; dy <= 1; dy++) {
+                    BlockState s = level.getBlockState(p.set(mid).move(along, i).move(0, dy, 0));
+                    if (s.is(BlockTags.PLANKS) || s.is(BlockTags.LOGS) || s.is(BlockTags.WOODEN_SLABS)) level.setBlock(p, Blocks.AIR.defaultBlockState(), FLAGS);
+                }
+            e.discard();
+        }
+    }
+
     private static void text(ServerLevel level, BlockPos mid, Direction facing, String[] lines) {
         var e = net.minecraft.world.entity.EntityType.TEXT_DISPLAY.create(level);
         if (e == null) return;
@@ -341,8 +393,12 @@ public final class RoadBuilder {
     public static final net.minecraft.tags.TagKey<Block> NATURAL_GROUND = BlockTags.create(
             net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(io.github.iixtapout.rebuildrome.RebuildRome.MOD_ID, "natural_ground"));
 
+    /** Everything else that grows or lies in the wild, ours and that of the other mods (plants, ores, moss, barnacles). */
+    public static final net.minecraft.tags.TagKey<Block> NATURAL_GROWTH = BlockTags.create(
+            net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(io.github.iixtapout.rebuildrome.RebuildRome.MOD_ID, "natural_growth"));
+
     public static boolean natural(BlockState s) {
-        if (s.isAir() || s.canBeReplaced() || s.is(NATURAL_GROUND)) return true;
+        if (s.isAir() || s.canBeReplaced() || s.is(NATURAL_GROUND) || s.is(NATURAL_GROWTH)) return true;
         if (s.getBlock() instanceof net.minecraft.world.level.block.BushBlock && !(s.getBlock() instanceof net.minecraft.world.level.block.CropBlock)
                 || s.getBlock() instanceof net.minecraft.world.level.block.GrowingPlantBlock
                 || s.getBlock() instanceof net.minecraft.world.level.block.VineBlock) return true;

@@ -96,7 +96,8 @@ public final class CityMenu {
     /** Rings open with the city's tier; the first two at once, so that the start is no trickle. */
     static int allowed(ServerLevel level, CityState.City c) { return Math.max(0, c.colony < 0 ? 0 : EmpireState.get(level).tierOrder(c.colony)); }
 
-    private static void accept(ServerPlayer p, CityState.City c) {
+    /** The proposal becomes the city: founds the colony if there is none, claims the ground and lays out the first ring. */
+    public static void accept(ServerPlayer p, CityState.City c) {
         ServerLevel level = p.serverLevel();
         ColonyAccess colonies = Integrations.colonies();
         int id = colonies.colonyAt(level, c.groma).map(ColonyAccess.ColonyInfo::id).orElse(-1);
@@ -105,10 +106,21 @@ public final class CityMenu {
         if (id < 0) id = found(p, c);
         if (id < 0) { p.sendSystemMessage(Component.translatable("rebuildrome.city.no_colony").withStyle(ChatFormatting.RED)); return; }
         c.colony = id;
-        colonies.claim(level, id, new BlockPos(c.x0 + c.plan.cx, c.groma.getY(), c.z0 + c.plan.cz), (c.radius + 40) / 16);
-        CityService.carryOut(level, c, 0, false);
+        colonies.claim(level, id, new BlockPos(c.x0 + c.plan.cx, c.groma.getY(), c.z0 + c.plan.cz), reach(c.plan) / 16 + 1);
+        CityService.carryOut(level, c, 0, false);                        // (from here on it counts as the city of the colony)
         io.github.iixtapout.rebuildrome.road.RoadService.throughGates(level, c);
         p.sendSystemMessage(Component.translatable("rebuildrome.city.accepted").withStyle(ChatFormatting.GOLD));
+    }
+
+    /** Distance from the crossing to the outermost thing the plan needs land for. */
+    private static int reach(io.github.iixtapout.rebuildrome.city.plan.CityPlan p) {
+        int far = 0;
+        for (Lot l : p.lots) {
+            var r = l.rect();
+            far = Math.max(far, Math.max(Math.max(p.cx - r.minX(), r.maxX() - p.cx), Math.max(p.cz - r.minZ(), r.maxZ() - p.cz)));
+        }
+        for (var t : p.wall.towers()) far = Math.max(far, Math.max(Math.abs(t.x() - p.cx), Math.abs(t.z() - p.cz)) + 8);
+        return far;
     }
 
     /** No colony yet: the town hall of the plan founds it. */
@@ -120,7 +132,7 @@ public final class CityMenu {
             BlockPos at = CityService.anchor(c, i, b);
             int id = Integrations.colonies().found(p.serverLevel(), at, p, Component.translatable("rebuildrome.city.name", p.getGameProfile().getName()).getString(),
                     b.pack().name(), b.entry().firstLevel(), c.plan.lots.get(i).turns());
-            if (id >= 0) c.lots.put(i, CityState.Lot.ORDERED);
+            if (id >= 0) c.lots.put(i, CityState.Lot.WAITING);
             return id;
         }
         return -1;

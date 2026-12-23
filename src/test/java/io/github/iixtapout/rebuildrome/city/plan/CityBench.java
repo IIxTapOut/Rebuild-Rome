@@ -27,6 +27,8 @@ public final class CityBench {
             java.util.Arrays.sort(files);
             for (File f : files) lands.put("real_" + f.getName().replace(".hmap", ""), Lands.read(Files.newInputStream(f.toPath())));
         }
+        files = new File(a[0]).listFiles((d, n) -> n.endsWith(".survey"));
+        if (files != null) for (File f : files) lands.put("game_" + f.getName().replace(".survey", ""), Lands.survey(Files.newInputStream(f.toPath())));
         Path out = Path.of(a[1]);
         Files.createDirectories(out);
         int sound = 0, all = 0;
@@ -34,7 +36,8 @@ public final class CityBench {
         for (var e : lands.entrySet()) {
             if (a.length > 2 && !e.getKey().matches(a[2])) continue;
             long t = System.nanoTime();
-            CityPlan p = CityPlanner.plan(e.getValue(), Lands.MID, Lands.MID, Program.full(), CityPlanner.Params.size(150));
+            int mid = e.getValue().w / 2, radius = e.getKey().startsWith("game_") ? mid - 62 : 150;
+            CityPlan p = CityPlanner.plan(e.getValue(), mid, mid, Program.full(), CityPlanner.Params.size(radius));
             all++;
             if (p == null) { System.out.printf("%-28s no room for a forum%n", e.getKey()); continue; }
             PlanCheck c = new PlanCheck(e.getValue(), p);

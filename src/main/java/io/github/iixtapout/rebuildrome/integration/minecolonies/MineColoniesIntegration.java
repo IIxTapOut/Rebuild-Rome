@@ -87,6 +87,17 @@ public final class MineColoniesIntegration implements ColonyAccess {
     }
 
     @Override
+    public java.util.Set<String> stylePacks(ServerLevel level) {
+        java.util.Set<String> out = new java.util.HashSet<>();
+        for (IColony c : IColonyManager.getInstance().getColonies(level)) {
+            out.add(c.getStructurePack());
+            for (var b : c.getServerBuildingManager().getBuildings().values()) out.add(b.getStructurePack());
+            for (var o : c.getWorkManager().getWorkOrders().values()) out.add(o.getStructurePack());
+        }
+        return out;
+    }
+
+    @Override
     public boolean claims(ServerLevel level, int colonyId, BlockPos pos) {
         IColony c = IColonyManager.getInstance().getColonyByWorld(colonyId, level);
         return c != null && c.isCoordInColony(level, pos);
@@ -106,20 +117,42 @@ public final class MineColoniesIntegration implements ColonyAccess {
         if (!c.isCoordInColony(level, anchor)) return Order.OUTSIDE;
         var turn = com.ldtteam.structurize.api.RotationMirror.values()[turns & 3];
         if (c.getWorkManager().getWorkOrders().values().stream().anyMatch(o -> o.getLocation().equals(anchor))) return Order.ORDERED;
+        var builders = builders(c);
         if (hut == null) {
+            if (builders.isEmpty()) return Order.NO_BUILDER;
             c.getWorkManager().addWorkOrder(com.minecolonies.core.colony.workorders.WorkOrderDecoration.create(
                     com.minecolonies.api.colony.workorders.WorkOrderType.BUILD, pack, path, name, anchor, turn, 0), false);
             return Order.ORDERED;
         }
+        var block = net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(net.minecraft.resources.ResourceLocation.parse(hut));
+        boolean first = hut.endsWith("blockhutbuilder");                 // a builder raises his own hut
+        if (locked(c, block)) return Order.NOT_YET;
+        if (!first && builders.isEmpty()) return Order.NO_BUILDER;
         var building = place(level, c, hut, pack, path, anchor, turn, player);
         if (building == null) return Order.BLOCKED;
-        building.requestUpgrade(player, BlockPos.ZERO);
-        boolean ordered = c.getWorkManager().getWorkOrders().values().stream().anyMatch(o -> o.getLocation().equals(anchor));
-        if (!ordered) {                                                  // research missing: take the hut away again
-            level.removeBlock(anchor, false);
-            building.destroy();
+        if (first && building.getAllAssignedCitizen().isEmpty()) return Order.WAITING;
+        // builders look for work within 100 blocks only; what lies further off is given to the nearest one by name
+        BlockPos by = BlockPos.ZERO;
+        if (!first) {
+            var near = builders.stream().min(java.util.Comparator.comparingDouble(b -> b.getPosition().distSqr(anchor))).orElseThrow();
+            if (near.getPosition().distSqr(anchor) > 95 * 95) by = near.getPosition();
         }
-        return ordered ? Order.ORDERED : Order.NOT_YET;
+        building.requestUpgrade(player, by);
+        return c.getWorkManager().getWorkOrders().values().stream().anyMatch(o -> o.getLocation().equals(anchor)) ? Order.ORDERED : Order.WAITING;
+    }
+
+    /** Builders' huts that stand and have somebody working there. */
+    private static java.util.List<com.minecolonies.api.colony.buildings.IBuilding> builders(IColony c) {
+        return c.getServerBuildingManager().getBuildings().values().stream()
+                .filter(b -> b.getBuildingType() == com.minecolonies.api.colony.buildings.ModBuildings.builder.get() && b.getBuildingLevel() > 0 && !b.getAllAssignedCitizen().isEmpty())
+                .toList();
+    }
+
+    /** Must the university discover this building first? */
+    private static boolean locked(IColony c, net.minecraft.world.level.block.Block hut) {
+        var effect = c.getResearchManager().getResearchEffectIdFrom(hut);
+        return com.minecolonies.api.IMinecoloniesAPI.getInstance().getGlobalResearchTree().hasResearchEffect(effect)
+                && c.getResearchManager().getResearchEffects().getEffectStrength(effect) < 1;
     }
 
     /** Puts a hut block into the world with its blueprint, as the build tool does; registering is done by the block itself. */
@@ -142,8 +175,7 @@ public final class MineColoniesIntegration implements ColonyAccess {
         if (!IColonyManager.getInstance().isFarEnoughFromColonies(level, pos) || IColonyManager.getInstance().getIColonyByOwner(level, owner) != null) return -1;
         IColony c = IColonyManager.getInstance().createColony(level, pos, owner, name, pack);
         if (c == null) return -1;
-        var hall = place(level, c, "minecolonies:blockhuttownhall", pack, path, pos, com.ldtteam.structurize.api.RotationMirror.values()[turns & 3], owner);
-        if (hall != null) hall.requestUpgrade(owner, BlockPos.ZERO);
+        place(level, c, "minecolonies:blockhuttownhall", pack, path, pos, com.ldtteam.structurize.api.RotationMirror.values()[turns & 3], owner);
         return c.getID();
     }
 
@@ -238,6 +270,20 @@ public final class MineColoniesIntegration implements ColonyAccess {
         if (building == null) return false;
         building.setBuildingLevel(buildingLevel);
         return true;
+    }
+
+    @Override
+    public void staffBuildersForTest(ServerLevel level, int colonyId, boolean finished) {
+        IColony c = IColonyManager.getInstance().getColonyByWorld(colonyId, level);
+        for (var b : c.getServerBuildingManager().getBuildings().values()) {
+            if (b.getBuildingType() != com.minecolonies.api.colony.buildings.ModBuildings.builder.get()) continue;
+            var module = b.getModule(com.minecolonies.core.colony.buildings.modules.BuildingModules.BUILDER_WORK);
+            if (module.getAssignedCitizen().isEmpty()) module.assignCitizen(c.getCitizenManager().createAndRegisterCivilianData());
+            if (finished) {
+                b.setBuildingLevel(1);
+                c.getWorkManager().getWorkOrders().values().stream().filter(o -> o.getLocation().equals(b.getPosition())).map(o -> o.getID()).toList().forEach(c.getWorkManager()::removeWorkOrder);
+            }
+        }
     }
 
     @Override

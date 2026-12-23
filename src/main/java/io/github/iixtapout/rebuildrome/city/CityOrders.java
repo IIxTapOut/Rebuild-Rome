@@ -33,7 +33,10 @@ public final class CityOrders {
     static void clear() { REFUSED.clear(); }
 
     /** Brings the state of all lots up to date and orders what is next; returns how many orders were given. */
-    public static int update(ServerLevel level, CityState.City c) {
+    public static int update(ServerLevel level, CityState.City c) { return update(level, c, member(level, c.colony)); }
+
+    /** @param player in whose name orders are given; null = none are given */
+    public static int update(ServerLevel level, CityState.City c, ServerPlayer player) {
         if (c.colony < 0 || c.opened < 0 || !CityCatalog.INSTANCE.buildings().isDone()) return 0;
         var all = CityCatalog.INSTANCE.buildings().join();
         ColonyAccess colonies = Integrations.colonies();
@@ -51,21 +54,26 @@ public final class CityOrders {
             if (b == null) continue;
             BlockPos at = CityService.anchor(c, i, b);
             CityState.Lot now = c.lot(i), then = now;
-            boolean hut = b.shape().hut() != null;
+            boolean hut = b.shape().hut() != null, there = level.isLoaded(at);
             if (hut && huts.getOrDefault(at, 0) > 0) then = CityState.Lot.BUILT;
             else if (ordered.contains(at)) then = CityState.Lot.ORDERED;
-            else if (now == CityState.Lot.ORDERED && level.isLoaded(at)) then = hut ? CityState.Lot.OPEN : CityState.Lot.BUILT;     // a finished decoration leaves the list
-            else if (now == CityState.Lot.BUILT && hut && level.isLoaded(at)) then = CityState.Lot.OPEN;                              // torn down
+            else if (there && now == CityState.Lot.ORDERED)              // the order is gone: done, or called off by the player
+                then = !hut && done(level, c.plan.lots.get(i), b, at) ? CityState.Lot.BUILT : CityState.Lot.CLOSED;
+            else if (there && hut && (now == CityState.Lot.BUILT || now == CityState.Lot.WAITING) && !huts.containsKey(at)) then = CityState.Lot.CLOSED;     // taken away
             if (then == CityState.Lot.ORDERED) open++;
             if (then != now) { c.lots.put(i, then); CityState.get(level).setDirty(); }
         }
+        if (player != null)                                              // huts that stand there already and only lack a builder
+            for (int i = 0; i < c.plan.lots.size(); i++)
+                if (c.lot(i) == CityState.Lot.WAITING && order(level, c, i, player) == ColonyAccess.Order.ORDERED) open++;
         if (!c.auto || c.working) return 0;
-        ServerPlayer player = member(level, c.colony);
         if (player == null) return 0;
         int given = 0;
         for (int i : queue(c, all)) {
             if (open + given >= Math.max(1, builders) * PER_BUILDER) break;
-            if (order(level, c, i, player) == ColonyAccess.Order.ORDERED) given++;
+            var r = order(level, c, i, player);
+            if (r == ColonyAccess.Order.ORDERED) given++;
+            if (r == ColonyAccess.Order.NO_BUILDER || r == ColonyAccess.Order.WAITING) break;      // the builder's hut comes first
         }
         return given;
     }
@@ -87,11 +95,31 @@ public final class CityOrders {
         if (REFUSED.getOrDefault(at, 0L) > level.getGameTime()) return ColonyAccess.Order.NOT_YET;
         if (!level.isLoaded(at)) return ColonyAccess.Order.BLOCKED;
         var r = Integrations.colonies().orderNew(level, c.colony, b.shape().hut(), b.pack().name(), b.entry().firstLevel(), at, c.plan.lots.get(i).turns(), name(c.plan.lots.get(i).wish()), player);
-        if (r == ColonyAccess.Order.ORDERED) {
-            c.lots.put(i, CityState.Lot.ORDERED);
+        if (r == ColonyAccess.Order.ORDERED || r == ColonyAccess.Order.WAITING) {
+            c.lots.put(i, r == ColonyAccess.Order.ORDERED ? CityState.Lot.ORDERED : CityState.Lot.WAITING);
             CityState.get(level).setDirty();
         } else if (r == ColonyAccess.Order.NOT_YET) REFUSED.put(at, level.getGameTime() + AGAIN);
         return r;
+    }
+
+    /** Has a decoration been finished? (The order alone does not tell: the player may have cancelled it.) */
+    private static boolean done(ServerLevel level, io.github.iixtapout.rebuildrome.city.plan.Lot l, CityCatalog.Building b, BlockPos at) {
+        var bp = io.github.iixtapout.rebuildrome.settlement.build.BlueprintLocator.load(b.pack().path() + "/" + b.entry().firstLevel()).orElse(null);
+        if (bp == null) return true;
+        var rot = net.minecraft.world.level.block.Rotation.values()[l.turns()];
+        int[] a = io.github.iixtapout.rebuildrome.settlement.build.BlueprintPlacer.rotate(bp.anchor()[0], bp.anchor()[2], bp, rot);
+        int all = 0, set = 0;
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+        for (int y = bp.groundLevel() + 1; y < bp.sizeY(); y++)
+            for (int z = 0; z < bp.sizeZ(); z += 2)
+                for (int x = y % 2; x < bp.sizeX(); x += 2) {
+                    String id = bp.blockId(x, y, z);
+                    if (id.endsWith(":air") || id.startsWith("structurize:")) continue;
+                    int[] r = io.github.iixtapout.rebuildrome.settlement.build.BlueprintPlacer.rotate(x, z, bp, rot);
+                    all++;
+                    if (!level.getBlockState(p.set(at.getX() + r[0] - a[0], at.getY() + y - bp.anchor()[1], at.getZ() + r[1] - a[1])).isAir()) set++;
+                }
+        return set >= all * 0.6;
     }
 
     static ServerPlayer member(ServerLevel level, int colony) {

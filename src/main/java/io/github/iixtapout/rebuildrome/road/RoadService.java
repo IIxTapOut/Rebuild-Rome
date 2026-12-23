@@ -177,6 +177,14 @@ public final class RoadService {
             List<int[]> path = RoadRules.findPath(t, out[0], out[1], r.px[join], r.pz[join], 30000);
             if (path.isEmpty()) path = RoadRules.findPath(t, out[0], out[1], r.px[join], r.pz[join], 30000, 1.6);
             if (path.isEmpty()) { RebuildRome.LOGGER.warn("Road {}: no way from the gate to the old road", r.id); continue; }
+            for (int k = 0; k < points; k += 6)                               // its lanterns and signposts would stand in the new streets
+                if (io.github.iixtapout.rebuildrome.city.CityWalls.within(city, r.px[k], r.pz[k], 20) && level.getChunk(r.px[k] >> 4, r.pz[k] >> 4) != null)
+                    RoadBuilder.clearFurniture(level, RoadStyle.byId(r.style), r.px[k], r.pz[k], 10);
+            for (int i = 0; i < points; i += 3) {                             // the stretch that is given up
+                int k = atEnd ? points - 1 - i : i;
+                if (!io.github.iixtapout.rebuildrome.city.CityWalls.within(city, r.px[k], r.pz[k], 40)) break;
+                if (r.built.get(k / RoadState.Road.SEG) && level.getChunk(r.px[k] >> 4, r.pz[k] >> 4) != null) RoadBuilder.takeUp(level, RoadStyle.byId(r.style), r.px[k], r.pz[k], 6);
+            }
             path = new ArrayList<>(path);
             if (out != gate) path.add(0, gate);
             List<double[]> line = RoadRules.resample(RoadRules.smooth(path, 3), 1.0);

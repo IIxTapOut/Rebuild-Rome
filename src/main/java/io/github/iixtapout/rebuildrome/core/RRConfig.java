@@ -105,6 +105,10 @@ public final class RRConfig {
             .comment("Blend the terrain around buildings finished by MineColonies builders.")
             .define("build.playerBuildingTerrainPass", true);
 
+    public static final ModConfigSpec.BooleanValue ONLY_ROMAN_STYLES = BUILDER
+            .comment("Show only the building styles of the Roman city (Roma, Byzantine) in the build tool and when founding a colony.")
+            .define("build.onlyRomanStyles", true);
+
     public static final ModConfigSpec SPEC = BUILDER.build();
 
     private RRConfig() {}

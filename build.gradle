@@ -49,6 +49,7 @@ neoForge {
             // -Pscene=recruit → instead of a settlement: test colony + recruitment board, screenshot of the menu
             systemProperty 'rebuildrome.autotest.scene', (project.findProperty('scene') ?: 'settlement').toString()
             systemProperty 'rebuildrome.roadDebug', project.hasProperty('roadDebug').toString()
+            systemProperty 'rebuildrome.surveys', 'rr_exports/surveys'                    // every city survey as a file for the test bench
             systemProperty 'rebuildrome.autotest.gallery', (project.findProperty('gallery') ?: '').toString()
             programArguments.addAll('--width', '1600', '--height', '900')
             jvmArgument '-Xmx5G'          // whole cities at once (tests on a machine with 8 GB)

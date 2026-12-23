@@ -1,25 +1,37 @@
 package io.github.iixtapout.rebuildrome.gametest;
 
 import io.github.iixtapout.rebuildrome.RebuildRome;
+import io.github.iixtapout.rebuildrome.api.ColonyAccess;
 import io.github.iixtapout.rebuildrome.city.CityCatalog;
+import io.github.iixtapout.rebuildrome.city.CityMenu;
+import io.github.iixtapout.rebuildrome.city.CityOrders;
 import io.github.iixtapout.rebuildrome.city.CityService;
 import io.github.iixtapout.rebuildrome.city.CityState;
 import io.github.iixtapout.rebuildrome.city.CityWalls;
 import io.github.iixtapout.rebuildrome.city.plan.CityPlan;
 import io.github.iixtapout.rebuildrome.city.plan.Lot;
 import io.github.iixtapout.rebuildrome.city.plan.WallPlan;
+import io.github.iixtapout.rebuildrome.integration.Integrations;
 import io.github.iixtapout.rebuildrome.military.tactics.FormationService;
+import io.github.iixtapout.rebuildrome.road.RoadService;
+import io.github.iixtapout.rebuildrome.road.RoadState;
+import io.github.iixtapout.rebuildrome.settlement.build.PlacementQueue;
+import io.github.iixtapout.rebuildrome.settlement.sim.SettlementState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import java.util.ArrayDeque;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.function.DoubleBinaryOperator;
 
 /** The city planner in the world: measured buildings, a whole city on hills and at a river, walked through on foot. */
@@ -72,56 +84,281 @@ public final class CityGameTests {
      */
     private static void city(GameTestHelper helper, String name, int away, DoubleBinaryOperator height, int sea) {
         ServerLevel level = helper.getLevel();
-        BlockPos mid = new BlockPos(away, helper.absolutePos(BlockPos.ZERO).getY(), away);
-        int x0 = mid.getX() - HALF, z0 = mid.getZ() - HALF, size = 2 * HALF + 1;
-        for (int cz = z0 >> 4; cz <= (z0 + size) >> 4; cz++) for (int cx = x0 >> 4; cx <= (x0 + size) >> 4; cx++) level.setChunkForced(cx, cz, true);
+        BlockPos mid = middle(helper, away);
         CityState.City[] city = new CityState.City[1];
         boolean[] failed = new boolean[1];
+        land(helper, mid, height, sea, 0, () -> CityService.propose(level, mid.above((int) height.applyAsDouble(0, 0) + 1), RADIUS, 0, -1, (d, c) -> {
+            city[0] = c;
+            failed[0] = c == null;
+            if (c != null) CityService.carryOut(level, c, 5, true);
+        }));
+        helper.succeedWhen(() -> {
+            if (failed[0]) throw new IllegalStateException("no plan");
+            helper.assertTrue(city[0] != null && !city[0].working, "city still under construction");
+            finish(level, mid, name, 0, city[0], () -> check(level, city[0], name, true));
+        });
+    }
+
+    /**
+     * A town that grows as in a real game: ring after ring, houses going up in between, the wall after the third. At the end
+     * it is as good as one built in one go, and working through it once more changes nothing.
+     */
+    @GameTest(template = "empty_small", timeoutTicks = 40000, batch = "city_rings")
+    public static void city_grows_ring_by_ring(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos mid = middle(helper, 15000);
+        DoubleBinaryOperator height = (x, z) -> 14 + 6 * Math.sin(x / 27.0) + 4 * Math.cos(z / 21.0) + 1.5 * Math.sin((x - z) / 8.0);
+        CityState.City[] city = new CityState.City[1];
+        boolean[] failed = new boolean[1];
+        int[] step = {0};
+        int[][] before = new int[1][];
+        land(helper, mid, height, -99, 0, () -> CityService.propose(level, mid.above((int) height.applyAsDouble(0, 0) + 1), RADIUS, 0, -1, (d, c) -> {
+            city[0] = c;
+            failed[0] = c == null;
+        }));
+        helper.onEachTick(() -> {
+            CityState.City c = city[0];
+            if (c == null || c.working || step[0] > 7 || PlacementQueue.pending() > 0) return;
+            int s = step[0]++;
+            if (s > 0 && s <= 6) CityService.fill(level, c, s - 1, 1);
+            if (s <= 5) CityService.carryOut(level, c, s, s == 3);
+            if (s == 6) { before[0] = null; }
+            if (s == 7) { before[0] = picture(level, c); CityService.carryOut(level, c, 5, false); }
+        });
+        helper.succeedWhen(() -> {
+            if (failed[0]) throw new IllegalStateException("no plan");
+            helper.assertTrue(step[0] == 8 && !city[0].working && PlacementQueue.pending() == 0, "city still growing, step " + step[0]);
+            finish(level, mid, "city_rings", 0, city[0], () -> {
+                check(level, city[0], "city_rings", false);
+                int[] after = picture(level, city[0]);
+                int changed = 0;
+                for (int i = 0; i < after.length; i++) if (after[i] != before[0][i]) {
+                    if (changed++ > 8) continue;
+                    int w = city[0].plan.w, k = i / LAYERS;
+                    RebuildRome.LOGGER.info("[GameTest] city_rings: changed at {} {} (layer {}): {} -> {}, use {}", city[0].x0 + k % w, city[0].z0 + k / w, i % LAYERS - 1,
+                            Block.stateById(before[0][i]), Block.stateById(after[i]), city[0].plan.use[k]);
+                }
+                RebuildRome.LOGGER.info("[GameTest] city_rings: {} blocks changed by working through it again", changed);
+                require(changed < 60, changed + " blocks changed when nothing was new");
+                int unpaved = 0;
+                for (int i = 0; i < city[0].plan.w * city[0].plan.d; i++) {
+                    if (city[0].plan.streetKind[i] < 0 || city[0].plan.streetKind[i] == 3) continue;
+                    BlockState t = level.getBlockState(new BlockPos(city[0].x0 + i % city[0].plan.w, city[0].plan.level[i], city[0].z0 + i / city[0].plan.w));
+                    if (t.is(Blocks.GRASS_BLOCK) || t.is(Blocks.DIRT) || t.isAir()) unpaved++;
+                }
+                require(unpaved < 10, unpaved + " street columns without paving");
+            });
+        });
+    }
+
+    private static final int LAYERS = 6;
+
+    /** Block states of every column of the city from one below the planned ground to four above. */
+    private static int[] picture(ServerLevel level, CityState.City c) {
+        int[] out = new int[c.plan.w * c.plan.d * LAYERS];
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+        for (int i = 0; i < c.plan.w * c.plan.d; i++) {
+            int x = c.x0 + i % c.plan.w, z = c.z0 + i / c.plan.w;
+            int y = c.plan.level[i] == CityPlan.FREE ? level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1 : c.plan.level[i];
+            for (int k = 0; k < LAYERS; k++) out[i * LAYERS + k] = Block.getId(level.getBlockState(p.set(x, y + k - 1, z)));
+        }
+        return out;
+    }
+
+    /** Accepting a plan founds the colony at the town hall; every order fits its lot exactly as MineColonies would build it. */
+    @GameTest(template = "empty_small", timeoutTicks = 24000, batch = "city_colony")
+    public static void city_founds_a_colony_and_orders(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos mid = middle(helper, 18000);
+        var colonies = Integrations.colonies();
+        var player = FakePlayerFactory.get(level, new com.mojang.authlib.GameProfile(java.util.UUID.nameUUIDFromBytes("rr_city".getBytes()), "Conditor"));
+        player.setPos(mid.getX(), mid.getY() + 20, mid.getZ());
+        CityState.City[] city = new CityState.City[1];
+        boolean[] failed = new boolean[1];
+        land(helper, mid, (x, z) -> 10 + 2 * Math.sin(x / 30.0) + 2 * Math.cos(z / 26.0), -99, 0, () -> CityService.propose(level, mid.above(12), RADIUS, 0, -1, (d, c) -> {
+            city[0] = c;
+            failed[0] = c == null;
+            if (c != null) CityMenu.accept(player, c);
+        }));
+        helper.succeedWhen(() -> {
+            if (failed[0]) throw new IllegalStateException("no plan");
+            helper.assertTrue(city[0] != null, "still planning");
+            CityState.City c = city[0];
+            if (c.colony < 0) throw new IllegalStateException("no colony founded");
+            helper.assertTrue(!c.working, "still laying out the first ring");
+            finish(level, mid, "city_colony", 0, c, () -> {
+                try {
+                    var all = CityCatalog.INSTANCE.buildings().join();
+                    // nobody lives here yet: only the builder's hut is put up, everything else has to wait for him
+                    int given = CityOrders.update(level, c, player);
+                    require(given == 0 && colonies.structureOrders(level, c.colony).isEmpty(), "orders without a builder");
+                    require(c.lots.values().stream().filter(l -> l == CityState.Lot.WAITING).count() == 2, "town hall and builder's hut should be waiting: " + c.lots);
+                    colonies.staffBuildersForTest(level, c.colony, false);
+                    CityOrders.update(level, c, player);
+                    require(colonies.structureOrders(level, c.colony).size() == 1, "the builder should raise his own hut now: " + colonies.structureOrders(level, c.colony));
+                    colonies.staffBuildersForTest(level, c.colony, true);
+                    CityOrders.update(level, c, player);
+                    RebuildRome.LOGGER.info("[GameTest] city_colony: with a builder {}", colonies.structureOrders(level, c.colony));
+                    int hall = -1, ordered = 0;
+                    StringBuilder later = new StringBuilder();
+                    for (int i = 0; i < c.plan.lots.size(); i++) {
+                        Lot l = c.plan.lots.get(i);
+                        var b = all.get(l.wish().id());
+                        if ("minecolonies:blockhuttownhall".equals(b.shape().hut())) hall = i;
+                        if (l.tier() > 0) continue;
+                        var r = c.lot(i) == CityState.Lot.ORDERED || c.lot(i) == CityState.Lot.BUILT ? ColonyAccess.Order.ORDERED : CityOrders.order(level, c, i, player);
+                        if (r == ColonyAccess.Order.NOT_YET) { later.append(l.wish().id()).append(' '); continue; }
+                        require(r == ColonyAccess.Order.ORDERED, l.wish().id() + ": " + r);
+                        ordered++;
+                    }
+                    RebuildRome.LOGGER.info("[GameTest] city_colony: {} ordered, research missing for: {}", ordered, later);
+                    require(hall >= 0 && c.lot(hall) == CityState.Lot.ORDERED, "town hall not ordered");
+                    require(ordered >= 5, "only " + ordered + " orders");
+                    Map<BlockPos, ColonyAccess.Building> huts = new HashMap<>();
+                    for (var h : colonies.buildings(level, c.colony)) huts.put(h.pos(), h);
+                    for (int i = 0; i < c.plan.lots.size(); i++) {
+                        if (c.lot(i) != CityState.Lot.ORDERED) continue;
+                        Lot l = c.plan.lots.get(i);
+                        var b = all.get(l.wish().id());
+                        BlockPos at = CityService.anchor(c, i, b);
+                        require(colonies.structureOrders(level, c.colony).stream().anyMatch(o -> o.pos().equals(at)), l.wish().id() + ": no order at " + at.toShortString());
+                        if (b.shape().hut() == null) continue;
+                        var h = huts.get(at);
+                        require(h != null, l.wish().id() + ": no hut at " + at.toShortString());
+                        int ax = Math.min(h.corner1().getX(), h.corner2().getX()) - c.x0, bx = Math.max(h.corner1().getX(), h.corner2().getX()) - c.x0;
+                        int az = Math.min(h.corner1().getZ(), h.corner2().getZ()) - c.z0, bz = Math.max(h.corner1().getZ(), h.corner2().getZ()) - c.z0;
+                        var s = l.rect();
+                        require(ax >= s.minX() && az >= s.minZ() && bx <= s.maxX() && bz <= s.maxZ(),
+                                l.wish().id() + " turned " + l.turns() + ": MineColonies builds on " + ax + "," + az + ".." + bx + "," + bz + ", the lot is " + s);
+                    }
+                    require(c.lots.containsValue(CityState.Lot.ORDERED), "nothing ordered");
+                } finally {
+                    colonies.deleteColonyForTest(level, c.colony);
+                }
+            });
+        });
+    }
+
+    /** The old road into the middle of the colony is led through a gate, and one can walk from the forum to the neighbours. */
+    @GameTest(template = "empty_small", timeoutTicks = 24000, batch = "city_roads")
+    public static void city_roads_lead_through_the_gates(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos mid = middle(helper, 21000);
+        int east = 130;                                                  // the land goes on towards the neighbours
+        var colonies = Integrations.colonies();
+        var player = FakePlayerFactory.get(level, new com.mojang.authlib.GameProfile(java.util.UUID.nameUUIDFromBytes("rr_road".getBytes()), "Viator"));
+        CityState.City[] city = new CityState.City[1];
+        RoadState.Road[] old = new RoadState.Road[1];
+        SettlementState[] village = new SettlementState[1];
+        boolean[] failed = new boolean[1];
+        land(helper, mid, (x, z) -> 1 + 9 * Math.exp(-(x * x + z * z) / 9000.0), -99, east, () -> {
+            int id = colonies.createColonyForTest(level, mid.above(11), player, "Roma Portata");
+            village[0] = DiplomacyGameTests.settlement(level, "greek", "Portopolis" + System.nanoTime() % 10000, mid.offset(290, 1, 30), 1);
+            old[0] = RoadService.planNow(level, RoadService.node(level, RoadState.colonyNode(id)).orElseThrow(), RoadService.node(level, RoadState.settlementNode(village[0].id())).orElseThrow(), false)
+                    .orElseThrow(() -> new IllegalStateException("no road planned"));
+            for (int n = 0; n < 50 && !old[0].complete(); n++) RoadService.build(level, 100000);
+            CityService.propose(level, mid.above(11), RADIUS, 0, id, (d, c) -> {
+                city[0] = c;
+                failed[0] = c == null;
+                if (c == null) return;
+                CityMenu.accept(player, c);
+                CityService.carryOut(level, c, 5, true);
+            });
+        });
+        helper.succeedWhen(() -> {
+            if (failed[0]) throw new IllegalStateException("no plan");
+            helper.assertTrue(city[0] != null && city[0].walled && !city[0].working, "city still under construction");
+            CityState.City c = city[0];
+            finish(level, mid, "city_roads", east, c, () -> {
+                try {
+                    String key = RoadState.colonyNode(c.colony);
+                    RoadState.Road r = RoadState.get(level).roads().stream().filter(o -> o.touches(key)).findFirst().orElseThrow(() -> new IllegalStateException("the road is gone"));
+                    require(r != old[0], "the road still ends in the middle of the city");
+                    for (int n = 0; n < 50 && !r.complete(); n++) RoadService.build(level, 100000);
+                    require(r.complete(), "road not laid again");
+                    boolean atEnd = r.b.equals(key);
+                    int first = atEnd ? r.points() - 1 : 0;
+                    require(CityWalls.exits(level, c.colony).stream().anyMatch(e -> Math.abs(e[0] - r.px[first]) <= 1 && Math.abs(e[1] - r.pz[first]) <= 1), "the road does not begin at a gate");
+                    check(level, c, "city_roads", false);                // the wall included
+                    double[] feet = walk(level, c);
+                    int gx = r.px[first] - c.x0, gz = r.pz[first] - c.z0;
+                    double at = feet[gz * c.plan.w + gx];
+                    require(!Double.isNaN(at), "the end of the main street cannot be reached");
+                    for (int n = 0; n < r.points(); n++) {
+                        int k = atEnd ? r.points() - 1 - n : n;
+                        require(!CityWalls.within(c, r.px[k], r.pz[k], 3), "the road runs through the wall at " + r.px[k] + " " + r.pz[k]);
+                        double g = FormationService.ground(level, r.px[k] + 0.5, r.pz[k] + 0.5, at);
+                        require(!Double.isNaN(g) && Math.abs(g - at) <= 1.08, "no way on along the road at " + r.px[k] + " " + r.pz[k] + ": " + at + " -> " + g);
+                        at = g;
+                    }
+                    RebuildRome.LOGGER.info("[GameTest] city_roads: walked from the forum through the gate and {} blocks to the neighbours", r.points());
+                    RoadState.get(level).roads().remove(r);
+                } finally {
+                    colonies.deleteColonyForTest(level, c.colony);
+                }
+            });
+        });
+    }
+
+    private static BlockPos middle(GameTestHelper helper, int away) { return new BlockPos(away, helper.absolutePos(BlockPos.ZERO).getY(), away); }
+
+    /** Shapes the land around {@code mid}, some rows per tick, and then goes on. {@code east}: so many more blocks stay loaded there. */
+    private static void land(GameTestHelper helper, BlockPos mid, DoubleBinaryOperator height, int sea, int east, Runnable then) {
+        ServerLevel level = helper.getLevel();
+        int x0 = mid.getX() - HALF, z0 = mid.getZ() - HALF, size = 2 * HALF + 1;
+        force(level, mid, east, true);
         int[] row = {0};
-        helper.onEachTick(() -> {                                       // the land first, some rows per tick
-            if (row[0] >= size) return;
+        helper.onEachTick(() -> {
+            if (row[0] > size) return;
+            if (row[0] == size) {                                        // one tick later, when all blocks have settled
+                row[0]++;
+                then.run();
+                return;
+            }
             BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
             for (int n = 0; n < 6 && row[0] < size; n++, row[0]++)
                 for (int x = 0; x < size; x++) {
                     int h = (int) Math.round(height.applyAsDouble(x - HALF, row[0] - HALF)), top = mid.getY() + h;
+                    for (int y = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, x0 + x, z0 + row[0]); y > top; y--)    // the world is kept between runs
+                        level.setBlock(p.set(x0 + x, y, z0 + row[0]), Blocks.AIR.defaultBlockState(), 2 | 16);
                     for (int y = Math.max(mid.getY() - 40, top - 14); y <= top; y++)
                         level.setBlock(p.set(x0 + x, y, z0 + row[0]), (y == top ? h < sea ? Blocks.GRAVEL : Blocks.GRASS_BLOCK : y >= top - 3 ? Blocks.DIRT : Blocks.STONE).defaultBlockState(), 2);
                     for (int y = top + 1; y <= mid.getY() + sea; y++) level.setBlock(p.set(x0 + x, y, z0 + row[0]), Blocks.WATER.defaultBlockState(), 2);
                     if ((x * 7 + row[0] * 13) % 211 == 0 && h >= sea)    // a tree now and then
                         for (int y = 1; y <= 5; y++) level.setBlock(p.set(x0 + x, top + y, z0 + row[0]), Blocks.OAK_LOG.defaultBlockState(), 2);
                 }
-            if (row[0] >= size)
-                CityService.propose(level, mid.above((int) height.applyAsDouble(0, 0) + 1), RADIUS, 0, -1, (d, c) -> {
-                    city[0] = c;
-                    failed[0] = c == null;
-                    if (c != null) CityService.carryOut(level, c, 5, true);
-                });
         });
-        helper.succeedWhen(() -> {
-            if (failed[0]) throw new IllegalStateException("no plan");
-            helper.assertTrue(city[0] != null && !city[0].working, "city still under construction");
-            try {
-                check(level, city[0], name);
-            } catch (IllegalStateException e) {
-                RebuildRome.LOGGER.error("[GameTest] {}: {}", name, e.getMessage());
-                throw e;
-            } finally {
-                SceneExporter.export(level, new BlockPos(x0 + 20, mid.getY() - 2, z0 + 20), new BlockPos(x0 + size - 20, mid.getY() + 75, z0 + size - 20), name);
-                CityState.get(level).remove(city[0]);
-            }
-            for (int cz = z0 >> 4; cz <= (z0 + size) >> 4; cz++) for (int cx = x0 >> 4; cx <= (x0 + size) >> 4; cx++) level.setChunkForced(cx, cz, false);
-        });
+    }
+
+    private static void force(ServerLevel level, BlockPos mid, int east, boolean on) {
+        for (int cz = (mid.getZ() - HALF) >> 4; cz <= (mid.getZ() + HALF + 1) >> 4; cz++)
+            for (int cx = (mid.getX() - HALF) >> 4; cx <= (mid.getX() + HALF + 1 + east) >> 4; cx++) level.setChunkForced(cx, cz, on);
+    }
+
+    /** Runs the checks, keeps a scene of what stands there and lets the land go. */
+    private static void finish(ServerLevel level, BlockPos mid, String name, int east, CityState.City c, Runnable checks) {
+        try {
+            checks.run();
+        } catch (IllegalStateException e) {
+            RebuildRome.LOGGER.error("[GameTest] {}: {}", name, e.getMessage());
+            throw e;
+        } finally {
+            int r = HALF - 20;
+            SceneExporter.export(level, mid.offset(-r, -2, -r), mid.offset(r + east, 75, r), name);
+            CityState.get(level).remove(c);
+            force(level, mid, east, false);
+        }
     }
 
     private static void require(boolean ok, String message) { if (!ok) throw new IllegalStateException(message); }
 
-    private static void check(ServerLevel level, CityState.City c, String name) {
+    /** On foot from the crossing through all streets, at most a step up or down at a time: height of the feet per column. */
+    private static double[] walk(ServerLevel level, CityState.City c) {
         CityPlan p = c.plan;
-        // on foot from the crossing through all streets, at most a step up or down at a time
         double[] feet = new double[p.w * p.d];
         java.util.Arrays.fill(feet, Double.NaN);
         ArrayDeque<Integer> q = new ArrayDeque<>();
-        int start = p.cz * p.w + p.cx, streets = 0, reached = 0;
+        int start = p.cz * p.w + p.cx;
         feet[start] = FormationService.ground(level, c.x0 + p.cx + 0.5, c.z0 + p.cz + 0.5, p.level[start] + 1);
         q.add(start);
         while (!q.isEmpty()) {
@@ -135,6 +372,14 @@ public final class CityGameTests {
                 q.add(z * p.w + x);
             }
         }
+        return feet;
+    }
+
+    /** @param empty no buildings stand yet: the sites can be looked at */
+    private static void check(ServerLevel level, CityState.City c, String name, boolean empty) {
+        CityPlan p = c.plan;
+        double[] feet = walk(level, c);
+        int streets = 0, reached = 0;
         // (lantern posts stand on the kerb; paths outside are wide enough to pass a bump, their entrances are checked below)
         int[][] missed = new int[4][3];
         for (int i = 0; i < p.w * p.d; i++) {
@@ -182,6 +427,7 @@ public final class CityGameTests {
                 BlockState s = level.getBlockState(at.set(c.x0 + (w.alongX() ? i : w.line()), w.level() + 5, c.z0 + (w.alongX() ? w.line() : i)));
                 require(s.blocksMotion(), "gap in the wall at " + at.toShortString() + ": " + s);
             }
+        if (!empty) return;
         // sites are level, nothing hangs in the air, no half trees
         for (Lot l : p.lots) {
             var r = l.rect();

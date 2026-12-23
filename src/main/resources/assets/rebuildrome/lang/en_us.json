@@ -862,6 +862,7 @@
   "rebuildrome.city.lot.state.1": "The builders have the order.",
   "rebuildrome.city.lot.state.2": "Stands.",
   "rebuildrome.city.lot.state.3": "Stays free, nobody builds here.",
+  "rebuildrome.city.lot.state.4": "Waiting for a builder.",
   "rebuildrome.city.accepted": "The city plan is set. Streets and sites are now laid out from the crossing outwards, then the builders get their orders.",
   "rebuildrome.city.wall_begun": "Work on the city wall begins.",
   "rebuildrome.city.next_ring": "Your city grows: ring %s is being laid out.",
@@ -874,5 +875,7 @@
   "rebuildrome.city.order.no_colony": "The colony is gone.",
   "rebuildrome.city.order.outside": "This site still lies outside the colony's border.",
   "rebuildrome.city.order.not_yet": "The colony lacks the research for this.",
+  "rebuildrome.city.order.waiting": "The hut is in place. Building starts as soon as somebody works there.",
+  "rebuildrome.city.order.no_builder": "The colony needs a builder with a finished hut first.",
   "rebuildrome.city.order.blocked": "Nothing can be built here right now."
 }

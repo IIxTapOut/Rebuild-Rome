@@ -28,6 +28,22 @@ final class Lands {
     }
 
     /** A height map written by the GameTest {@code city_terrains}, with a little roughness the coarse map lacks. */
+    /** A survey written by the game itself ({@code LandSurvey.write}): the city lies in the middle. */
+    static CityMap survey(InputStream in) throws IOException {
+        try (DataInputStream d = new DataInputStream(new java.io.BufferedInputStream(new GZIPInputStream(in)))) {
+            int w = d.readInt(), h = d.readInt();
+            int[] g = new int[w * h], water = new int[w * h];
+            boolean[] fixed = new boolean[w * h];
+            for (int i = 0; i < w * h; i++) {
+                g[i] = d.readShort();
+                short v = d.readShort();
+                water[i] = v == Short.MIN_VALUE ? CityMap.DRY : v;
+                fixed[i] = d.readBoolean();
+            }
+            return new CityMap(new HeightGrid(w, h, g), water, fixed);
+        }
+    }
+
     static CityMap read(InputStream in) throws IOException {
         try (DataInputStream d = new DataInputStream(new GZIPInputStream(in))) {
             int n = d.readInt(), step = d.readInt();

@@ -1,0 +1,429 @@
+{
+  "values": [
+    "minecraft:moss_carpet",
+    "minecraft:hanging_roots",
+    "minecraft:mangrove_propagule",
+    "minecraft:seagrass",
+    "minecraft:tall_seagrass",
+    "minecraft:kelp",
+    "minecraft:kelp_plant",
+    "minecraft:sea_pickle",
+    "minecraft:lily_pad",
+    "minecraft:magma_block",
+        "#minecraft:corals",
+    "#minecraft:wall_corals",
+    "rebuildrome:marble",
+    {
+      "id": "natures_spirit:alluaudia",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:alluaudia_bundle",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:anemone",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:aureate_succulent",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:azolla",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:beach_grass",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:begonia",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:black_iris",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:bleeding_heart",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:blue_bulbs",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:blue_iris",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:blue_wisteria_vines",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:blue_wisteria_vines_plant",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:bluebell",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:calcite_cluster",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:carnation",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:cattail",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:chert",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:chert_coal_ore",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:chert_copper_ore",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:chert_diamond_ore",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:chert_emerald_ore",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:chert_gold_ore",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:chert_iron_ore",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:chert_lapis_ore",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:chert_redstone_ore",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:coconut",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:coconut_sprout",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:desert_turnip_block",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:desert_turnip_root_block",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:desert_turnip_stem",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:drowsy_succulent",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:dwarf_blossoms",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:flaxen_fern",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:foamy_succulent",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:foxglove",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:frigid_grass",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:gardenia",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:gray_polypore",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:gray_polypore_block",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:green_bearberries",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:green_bitter_sprouts",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:helvola",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:hibiscus",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:imperial_succulent",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:joshua_bundle",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:large_calcite_bud",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:large_flaxen_fern",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:large_lush_fern",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:lavender",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:lotus_flower",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:lotus_stem",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:lush_fern",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:marigold",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:melic_grass",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:oat_grass",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:olive_branch",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:ornate_succulent",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:pink_sand",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:pink_sandstone",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:pink_wisteria_vines",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:pink_wisteria_vines_plant",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:protea",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:purple_bearberries",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:purple_bitter_sprouts",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:purple_heather",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:purple_wildflower",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:purple_wisteria_vines",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:purple_wisteria_vines_plant",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:red_bearberries",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:red_bitter_sprouts",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:red_heather",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:red_moss_block",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:red_moss_carpet",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:regal_succulent",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:ruby_blossoms",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:sage_succulent",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:sandy_soil",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:scorched_grass",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:sedge_grass",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:shiitake_mushroom",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:shiitake_mushroom_block",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:silverbush",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:small_calcite_bud",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:snapdragon",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:tall_beach_grass",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:tall_frigid_grass",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:tall_melic_grass",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:tall_oat_grass",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:tall_scorched_grass",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:tall_sedge_grass",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:tiger_lily",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:travertine",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:white_heather",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:white_wisteria_vines",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:white_wisteria_vines_plant",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:willow_vines",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:willow_vines_plant",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:yellow_wildflower",
+      "required": false
+    },
+    {
+      "id": "supplementaries:barnacles",
+      "required": false
+    },
+    {
+      "id": "supplementaries:wild_flax",
+      "required": false
+    },
+    {
+      "id": "antiquelegacy:tin_ore",
+      "required": false
+    },
+    {
+      "id": "antiquelegacy:deepslate_tin_ore",
+      "required": false
+    }
+  ]
+}

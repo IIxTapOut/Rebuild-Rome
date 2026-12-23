@@ -33,8 +33,10 @@ public final class CityState extends SavedData {
         /** The builders have the order. */
         ORDERED,
         BUILT,
-        /** The player keeps this place free. */
-        CLOSED
+        /** The player keeps this place free, or has called off the order. */
+        CLOSED,
+        /** The hut is there, the order follows as soon as there is a builder for it. */
+        WAITING
     }
 
     public static final class City {
@@ -56,7 +58,13 @@ public final class CityState extends SavedData {
         /** The land when it was surveyed, for the map (see {@link LandSurvey#picture}). */
         public byte[] ground = new byte[0];
         public final Map<Integer, Lot> lots = new HashMap<>();
+        /** The wall stands; later rings leave it alone. */
+        public boolean walled;
+        /** Ground level of every column the works have shaped ({@link #NONE} elsewhere): how the city knows its own streets again. */
+        short[] laid;
         byte[] packed;
+
+        static final short NONE = Short.MIN_VALUE;
 
         public City(BlockPos groma, int x0, int z0, CityPlan plan) {
             this.groma = groma;
@@ -112,6 +120,8 @@ public final class CityState extends SavedData {
             t.putBoolean("working", c.working);
             t.putBoolean("auto", c.auto);
             t.putByteArray("ground", c.ground);
+            t.putBoolean("walled", c.walled);
+            if (c.laid != null) t.putByteArray("laid", pack(c.laid));
             int[] lots = new int[c.lots.size() * 2];
             int k = 0;
             for (var e : c.lots.entrySet()) { lots[k++] = e.getKey(); lots[k++] = e.getValue().ordinal(); }
@@ -132,6 +142,22 @@ public final class CityState extends SavedData {
     public void changed(City c) {
         c.packed = null;
         setDirty();
+    }
+
+    private static byte[] pack(short[] v) {
+        ByteArrayOutputStream b = new ByteArrayOutputStream();
+        try (DataOutputStream o = new DataOutputStream(new GZIPOutputStream(b))) {
+            for (short s : v) o.writeShort(s);
+        } catch (IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+        return b.toByteArray();
+    }
+
+    private static short[] shorts(byte[] b, int n) throws IOException {
+        short[] v = new short[n];
+        try (DataInputStream in = new DataInputStream(new GZIPInputStream(new ByteArrayInputStream(b)))) { for (int i = 0; i < n; i++) v[i] = in.readShort(); }
+        return v;
     }
 
     static byte[] pack(CityPlan p) throws IOException {
@@ -158,6 +184,8 @@ public final class CityState extends SavedData {
                 c.working = t.getBoolean("working");
                 c.auto = t.getBoolean("auto");
                 c.ground = t.getByteArray("ground");
+                c.walled = t.getBoolean("walled");
+                if (t.contains("laid")) c.laid = shorts(t.getByteArray("laid"), c.plan.w * c.plan.d);
                 int[] lots = t.getIntArray("lots");
                 for (int k = 0; k + 1 < lots.length; k += 2) c.lots.put(lots[k], Lot.values()[lots[k + 1]]);
                 s.cities.add(c);

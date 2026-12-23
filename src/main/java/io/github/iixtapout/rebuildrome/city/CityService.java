@@ -27,7 +27,7 @@ import java.util.function.BiConsumer;
  */
 public final class CityService {
     /** Land around the city that is surveyed as well: room for the wall, the roads and what stands before the gates. */
-    static final int AROUND = 62;
+    public static final int AROUND = 62;
     private static final int COLUMNS_PER_TICK = 6000;
     private static final TicketType<ChunkPos> TICKET = TicketType.create("rebuildrome_city", java.util.Comparator.comparingLong(ChunkPos::toLong), 100);
 
@@ -89,6 +89,8 @@ public final class CityService {
             if (advance(d)) DRAFTS.remove(d);
         }
         if (event.getServer().getTickCount() % 100 == 31) for (ServerLevel l : event.getServer().getAllLevels()) govern(l);
+        if (event.getServer().getTickCount() % 100 == 61 && io.github.iixtapout.rebuildrome.core.RRConfig.ONLY_ROMAN_STYLES.get()
+                && net.neoforged.fml.ModList.get().isLoaded("structurize")) onlyRoman(event.getServer());
         // while somebody is near, the whole building site stays loaded, however far he can see
         if (event.getServer().getTickCount() % 40 == 7)
             WORKS.values().forEach(w -> { if (w.watched()) keepLoaded(w.survey.level, w.survey, 40); });
@@ -98,6 +100,15 @@ public final class CityService {
         DRAFTS.clear();
         WORKS.clear();
         CityOrders.clear();
+    }
+
+    /** The build tool offers only the styles of the city; what colonies use already stays. Packs are read anew with every world. */
+    private static void onlyRoman(net.minecraft.server.MinecraftServer server) {
+        var names = new java.util.HashSet<>(CityCatalog.INSTANCE.packNames());
+        if (names.isEmpty()) return;
+        for (ServerLevel l : server.getAllLevels()) names.addAll(Integrations.colonies().stylePacks(l));
+        int n = io.github.iixtapout.rebuildrome.integration.structurize.StructurizePacks.keepOnly(names);
+        if (n > 0) RebuildRome.LOGGER.info("{} foreign building styles taken out of the build tool, left: {}", n, names);
     }
 
     /** Every five seconds: orders for the builders, the next ring when the city has risen, works interrupted by a restart. */
@@ -139,9 +150,12 @@ public final class CityService {
                 c.colony = d.colony;
                 c.ground = d.survey.picture();
                 CityState.get(d.level).put(c);
+                if (System.getProperty("rebuildrome.surveys") != null)
+                    d.survey.write(java.nio.file.Path.of(System.getProperty("rebuildrome.surveys"), d.groma.getX() + "_" + d.groma.getZ() + "_" + d.radius + ".survey"));
                 RebuildRome.LOGGER.info("City plan at {}: {} sites, {} gates, {} insulae", d.groma, p.lots.size(), p.wall.gates().size(), p.insulae.size());
+                if (!d.survey.foreign().isEmpty()) RebuildRome.LOGGER.info("Left alone as built already: {}", d.survey.foreign());
             }
-        } catch (RuntimeException e) {
+        } catch (RuntimeException | java.io.IOException e) {
             RebuildRome.LOGGER.error("City planning failed", e);
         }
         d.done.accept(d, c);
@@ -167,17 +181,30 @@ public final class CityService {
         return out;
     }
 
-    /** Lays out everything up to {@code tier}, and the wall if asked for. */
+    /** Lays out everything up to {@code tier}, and the wall if asked for; after what is under way at the moment. */
     public static CityWorks carryOut(ServerLevel level, CityState.City c, int tier, boolean wall) {
         c.opened = Math.max(c.opened, tier);
         c.wall |= wall;
         c.working = true;
         CityState.get(level).setDirty();
-        CityWorks w = new CityWorks(level, c.plan, c.x0, c.z0, sites(level, c.colony), c.opened, c.wall, l -> {
-            if (c.wall) CityWalls.register(l, c);
+        if (WORKS.containsKey(c)) return WORKS.get(c);
+        int upTo = c.opened;
+        boolean walls = c.wall;
+        List<BlockPos[]> sites = new ArrayList<>(sites(level, c.colony));
+        for (int i = 0; i < c.plan.lots.size(); i++) {                   // buildings that are no huts, and those the builders are at
+            if (c.lot(i) != CityState.Lot.BUILT && c.lot(i) != CityState.Lot.ORDERED) continue;
+            var r = c.plan.lots.get(i).rect();
+            sites.add(new BlockPos[]{new BlockPos(c.x0 + r.minX(), 0, c.z0 + r.minZ()), new BlockPos(c.x0 + r.maxX(), 0, c.z0 + r.maxZ())});
+        }
+        CityWorks w = new CityWorks(level, c, sites, upTo, walls, l -> {
+            if (walls && !c.walled) {
+                c.walled = true;
+                CityWalls.register(l, c);
+            }
             c.working = false;
             WORKS.remove(c);
             CityState.get(l).setDirty();
+            if (c.opened > upTo || c.wall && !walls) carryOut(l, c, c.opened, c.wall);
         });
         WORKS.put(c, w);
         PlacementQueue.submit(level, w);
@@ -191,7 +218,7 @@ public final class CityService {
         for (int i = 0; i < c.plan.lots.size(); i++) {
             var lot = c.plan.lots.get(i);
             CityCatalog.Building b = all.get(lot.wish().id());
-            if (b == null || lot.tier() > tier) continue;
+            if (b == null || lot.tier() > tier || c.lot(i) == CityState.Lot.BUILT) continue;
             String path = b.pack().path() + "/" + b.entry().path();
             int lv = buildingLevel;
             while (b.entry().leveled() && lv > 1 && !io.github.iixtapout.rebuildrome.settlement.build.BlueprintLocator.exists(path + lv + ".blueprint")) lv--;
@@ -202,6 +229,7 @@ public final class CityService {
             int[] a = io.github.iixtapout.rebuildrome.settlement.build.BlueprintPlacer.rotate(bp.get().anchor()[0], bp.get().anchor()[2], bp.get(), rot);
             BlockPos corner = new BlockPos(at.getX() - a[0], at.getY() - bp.get().anchor()[1] + bp.get().groundLevel(), at.getZ() - a[1]);
             PlacementQueue.submit(level, PlacementQueue.blueprint(io.github.iixtapout.rebuildrome.settlement.build.BlueprintPlacer.prepare(level, bp.get(), corner, rot)));
+            c.lots.put(i, CityState.Lot.BUILT);
             n++;
         }
         return n;

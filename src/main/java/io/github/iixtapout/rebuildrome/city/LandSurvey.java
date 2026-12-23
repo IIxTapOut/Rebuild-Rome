@@ -25,6 +25,10 @@ public final class LandSurvey {
     public final int x0, z0, w, d;
     private final int[] ground, water;
     private final boolean[] fixed, road;
+    /** What the works of this city have laid out before; null for a first plan. */
+    private CityState.City own;
+    /** What was taken for somebody's work, for the log. */
+    private final java.util.Map<net.minecraft.world.level.block.Block, Integer> foreign = new java.util.HashMap<>();
     private int next;
 
     /** @param sites two opposite corners of every building of the colony, those under construction included */
@@ -54,6 +58,15 @@ public final class LandSurvey {
             }
     }
 
+    /** The streets, terraces and lanterns of this city are its own work and not somebody else's. */
+    LandSurvey knowing(CityState.City city) {
+        own = city.laid == null ? null : city;
+        return this;
+    }
+
+    /** Has the city laid out this column before? */
+    boolean own(int i) { return own != null && own.laid[i] != CityState.City.NONE; }
+
     /** Chunk columns the survey needs (all must be loaded before {@link #step}). */
     public boolean loaded() {
         for (int cz = z0 >> 4; cz <= (z0 + d - 1) >> 4; cz++)
@@ -69,10 +82,23 @@ public final class LandSurvey {
         for (int n = 0; n < columns && next < w * d; n++, next++) {
             int x = x0 + next % w, z = z0 + next / w, y = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z) - 1;
             boolean built = false;
+            net.minecraft.world.level.block.Block first = null;
+            if (own(next) && !own.walled && own.plan.use[next] == io.github.iixtapout.rebuildrome.city.plan.CityPlan.WALL) {
+                ground[next] = own.laid[next];                           // a wall under construction is simply built once more
+                continue;
+            }
+            int laid = own(next) ? own.laid[next] : Integer.MIN_VALUE;
             for (; y > level.getMinBuildHeight(); y--) {
                 BlockState s = level.getBlockState(p.set(x, y, z));
                 if (s.isAir()) continue;
                 boolean wild = RoadBuilder.natural(s);
+                if (!wild && laid != Integer.MIN_VALUE) {
+                    if (fitting(s, y - laid)) continue;
+                    wild = y <= laid && CityWorks.OWN.contains(s.getBlock());
+                }
+                if (!wild && water[next] != CityMap.DRY) wild = true;                 // a wreck on the sea bed is nobody's house
+                if (!wild && s.is(net.minecraft.world.level.block.Blocks.MOSSY_COBBLESTONE) && level.getBiome(p).is(net.minecraft.tags.BiomeTags.IS_TAIGA)) continue;   // boulders
+                if (!wild && first == null) first = s.getBlock();
                 if (!s.getFluidState().isEmpty() && (s.getBlock() instanceof LiquidBlock || wild && !s.blocksMotion())) {
                     if (water[next] == CityMap.DRY) water[next] = y;
                     continue;
@@ -83,9 +109,24 @@ public final class LandSurvey {
                 break;
             }
             ground[next] = y;
-            if (built && !road[next]) fixed[next] = true;
+            if (built && !road[next]) {
+                fixed[next] = true;
+                if (first != null) foreign.merge(first, 1, Integer::sum);
+            }
         }
         return next >= w * d;
+    }
+
+    /** The blocks that made columns count as built on, most frequent first. */
+    String foreign() {
+        return foreign.entrySet().stream().sorted(java.util.Map.Entry.comparingByValue(java.util.Comparator.reverseOrder())).limit(12)
+                .map(e -> net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(e.getKey()) + " " + e.getValue()).collect(java.util.stream.Collectors.joining(", "));
+    }
+
+    /** Lantern posts and parapets of the city, by their height above the street. */
+    static boolean fitting(BlockState s, int above) {
+        return above >= 1 && above <= 2 && s.is(io.github.iixtapout.rebuildrome.road.RoadStyle.ROMAN.lanternPost())
+                || above == 3 && s.is(net.minecraft.world.level.block.Blocks.LANTERN) || above == 1 && s.is(net.minecraft.world.level.block.Blocks.STONE_BRICK_WALL);
     }
 
     private static boolean plant(BlockState s) {
@@ -94,6 +135,20 @@ public final class LandSurvey {
                 || b == net.minecraft.world.level.block.Blocks.MELON || b == net.minecraft.world.level.block.Blocks.BEE_NEST || b == net.minecraft.world.level.block.Blocks.COCOA
                 || b == net.minecraft.world.level.block.Blocks.MANGROVE_ROOTS || b == net.minecraft.world.level.block.Blocks.MUSHROOM_STEM
                 || b == net.minecraft.world.level.block.Blocks.RED_MUSHROOM_BLOCK || b == net.minecraft.world.level.block.Blocks.BROWN_MUSHROOM_BLOCK;
+    }
+
+    /** The survey as a file for the test bench (docs/systeme/stadtplaner.md): size, heights, water, what is built on. */
+    public void write(java.nio.file.Path file) throws java.io.IOException {
+        java.nio.file.Files.createDirectories(file.getParent());
+        try (var o = new java.io.DataOutputStream(new java.util.zip.GZIPOutputStream(java.nio.file.Files.newOutputStream(file)))) {
+            o.writeInt(w);
+            o.writeInt(d);
+            for (int i = 0; i < w * d; i++) {
+                o.writeShort(ground[i]);
+                o.writeShort(water[i] == CityMap.DRY ? Short.MIN_VALUE : water[i]);
+                o.writeBoolean(fixed[i]);
+            }
+        }
     }
 
     /** Heights for the map on the client: two bytes per column (y, or {@code Short.MIN_VALUE} for water), packed. */
@@ -112,7 +167,10 @@ public final class LandSurvey {
         int[] g = ground.clone();
         ArrayDeque<Integer> q = new ArrayDeque<>();
         boolean[] known = new boolean[w * d];
-        for (int i = 0; i < w * d; i++) if (!fixed[i]) { known[i] = true; q.add(i); }
+        for (int i = 0; i < w * d; i++) {
+            if (fixed[i] && own(i)) g[i] = own.laid[i];
+            if (!fixed[i] || own(i)) { known[i] = true; q.add(i); }
+        }
         while (!q.isEmpty()) {
             int i = q.poll(), x = i % w, z = i / w;
             for (int k = 0; k < 4; k++) {

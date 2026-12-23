@@ -73,7 +73,8 @@ public final class TreeFeller {
                 if (own.contains(l) || other.contains(l) || !level.isLoaded(p.set(l))) continue;
                 BlockState s = level.getBlockState(p);
                 boolean leaf = s.is(BlockTags.LEAVES) && !(s.hasProperty(LeavesBlock.PERSISTENT) && s.getValue(LeavesBlock.PERSISTENT));
-                if (!leaf && !s.is(Blocks.VINE) && !s.is(Blocks.COCOA) && !s.is(Blocks.BEE_NEST) && !s.is(Blocks.SNOW)) continue;
+                if (!leaf && !s.is(Blocks.VINE) && !s.is(Blocks.COCOA) && !s.is(Blocks.BEE_NEST) && !s.is(Blocks.SNOW)
+                        && !(s.is(io.github.iixtapout.rebuildrome.road.RoadBuilder.NATURAL_GROWTH) && !s.isCollisionShapeFullBlock(level, p))) continue;
                 own.add(l);
                 if (leaf) q.enqueue(l);
             }
