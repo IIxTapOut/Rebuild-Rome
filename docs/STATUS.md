@@ -1,6 +1,6 @@
 # Entwicklungsstand
 
-**Letzte Aktualisierung:** 2026-12-22 · **Meilenstein:** M10 Schritte 1–14 ✅, Schritt 15 (Features) läuft · **Mod-Version:** 0.6.0+ · 80 GameTests, 134 Unit-Tests
+**Letzte Aktualisierung:** 2026-12-23 · **Meilenstein:** M10 Schritte 1–14 ✅, Schritt 15 (Features) läuft · **Mod-Version:** 0.6.0+ · 86 GameTests, 170+ Unit-Tests
 
 ## Kurzfassung
 Alle drei riskanten Integrationspunkte sind **im echten Spiel (kopfloser Testserver) bewiesen**:
@@ -39,6 +39,7 @@ KI-gegen-KI-Kriege als Hintergrundsimulation (ADR-0005).
 | Legion: Übersicht + Befehle (Antreten/Folgen/Stillgestanden) | `RecruitmentService.armyCommand`, Reiter „Legion“ im Menü | ✅ | GameTest (Antreten erreicht Soldat, Übersicht); Client-Autotest Bild `autotest_legion.png` |
 | Annona (Rationen aus dem Lager) | `military/recruit/Annona` | ✅ alle 5 min (`army.rationIntervalMinutes`) | GameTest: Soldat 0 → 2 Brot, Lager −2 |
 | Anwerbung (Rekrutierungstafel + Menü) | `military/recruit/`, `client/RecruitmentScreen` | ✅ | Unit `RecruitmentRulesTest`; GameTest `recruitment_board_recruits_and_pays` (echte Kolonie mit Rathaus/Kaserne/Lager); Client-Autotest `-Pscene=recruit` (Menü-Screenshot) |
+| **Stadtplaner für die eigene Stadt** (Groma, Plan, Bau, Aufträge, Mauer) | `city/`, `city/plan/`, `client/CityPlanScreen` | ✅ `docs/systeme/stadtplaner.md`; langes Spiel in einer echten Kolonie offen | Unit `CityPlannerTest` (32 Gelände), 7 `CityGameTests`, Prüfstand `CityBench`, Bilder im Client |
 | Bauplan-Pools | `settlement/plan/BlueprintPool*` | ✅ JSON + Loader; Pool `greek` | GameTest `greek_village_on_hills` |
 | Stadtplaner (Raster) | `settlement/plan/GridPlanner` | ✅ Agora, Hauptachsen, Seitenstraßen, Parzellen, Landmarken, Füller (Gärten/Brunnen) | 6 Unit-Tests + `PlanAsciiDump` (ASCII-Karte) |
 | Siedlungsbau | `settlement/build/SettlementBuilder` | ✅ Agora (Pflaster, Brunnen, Marktstände), Gebäude mit Terrain, Straßen geglättet, Schutzbereiche | GameTest `greek_village_on_hills` + Render |

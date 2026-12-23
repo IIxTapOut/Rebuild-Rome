@@ -71,8 +71,24 @@ public final class CityPlanner {
         this.p = p;
     }
 
-    /** @return the plan, or null if there is no room for a forum anywhere near the given crossing */
+    /**
+     * Dry land first; where a swamp leaves too little of it the swamp is drained, as the Romans did.
+     *
+     * @return the plan, or null if there is no room for a forum anywhere near the given crossing
+     */
     public static CityPlan plan(CityMap map, int cx, int cz, List<CityWish> wishes, Params p) {
+        CityPlan dry = attempt(map, cx, cz, wishes, p);
+        if (dry != null && town(dry) > 0.6 * wishes.stream().filter(w -> !w.site().outside()).count()) return dry;
+        if (java.util.Arrays.equals(map.water, map.drained().water)) return dry;
+        CityPlan drained = attempt(map.drained(), cx, cz, wishes, p);
+        if (drained == null || dry != null && town(drained) < 1.4 * town(dry)) return dry;
+        drained.drained = true;
+        return drained;
+    }
+
+    private static long town(CityPlan p) { return p.lots.stream().filter(l -> !l.wish().site().outside()).count(); }
+
+    private static CityPlan attempt(CityMap map, int cx, int cz, List<CityWish> wishes, Params p) {
         Map<Integer, Integer> cap = new HashMap<>();
         for (int attempt = 0; ; attempt++) {
             CityPlanner c = new CityPlanner(map, cx, cz, wishes, p, cap);
@@ -123,7 +139,8 @@ public final class CityPlanner {
         int size = Math.max(market.sizeX(), market.sizeZ()), bx = cx, bz = cz;
         double best = Double.MAX_VALUE;
         for (int dz = -24; dz <= 24; dz += 4)
-            for (int dx = -24; dx <= 24; dx += 4)
+            for (int dx = -24; dx <= 24; dx += 4) {
+                double streets = blockedStreets(bx + dx, bz + dz);
                 for (int q = 0; q < 4; q++) {
                     int x = bx + dx, z = bz + dz;
                     Rect f = corner(x, z, q, size);
@@ -131,11 +148,23 @@ public final class CityPlanner {
                     double[] e = map.earthwork(f, map.mean(f));
                     double cost = e[0] * 3 + Math.max(0, Math.max(e[1], e[2]) - 3) + Math.hypot(dx, dz) * 0.06
                             + (p.variant() == 0 ? 0 : new java.util.Random(p.variant() * 7919L + q * 31L + (x / 8) * 131L + (z / 8) * 17L).nextInt(1000) * 0.0016)
-                            + Math.max(0, 34 - map.shore(new Rect(x, z, x, z))) * 0.12;     // both sides of the main streets should have room
+                            + Math.max(0, 34 - map.shore(new Rect(x, z, x, z))) * 0.12     // both sides of the main streets should have room
+                            + streets;
                     if (cost < best) { best = cost; cx = x; cz = z; forumQuarter = q; forum = f; }
                 }
+            }
         return forum != null;
     }
+
+    /** A pond, an old ruin or a steep step right on the axis cuts a main street short: a few steps aside it may run on to its gate. */
+    private double blockedStreets(int x, int z) {
+        double cost = 0;
+        int far = Math.min(p.radius(), 110);
+        for (int s = 0; s < 4; s++) cost += STREET_CUT * (far - reach(new Rect(x, z, x, z), s, HALF, far, STEEP_MAIN, 0)) / far;
+        return cost;
+    }
+
+    private static final double STREET_CUT = 5;
 
     private static int qx(int q) { return q % 2 == 0 ? -1 : 1; }
 

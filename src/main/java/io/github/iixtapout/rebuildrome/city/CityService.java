@@ -142,6 +142,8 @@ public final class CityService {
         if (!d.plan.isDone()) return false;
         CityState.City c = null;
         try {
+            if (System.getProperty("rebuildrome.surveys") != null)
+                d.survey.write(java.nio.file.Path.of(System.getProperty("rebuildrome.surveys"), d.groma.getX() + "_" + d.groma.getZ() + "_" + d.radius + ".survey"));
             CityPlan p = d.plan.join();
             if (p != null) {
                 c = new CityState.City(d.groma, d.survey.x0, d.survey.z0, p);
@@ -150,8 +152,6 @@ public final class CityService {
                 c.colony = d.colony;
                 c.ground = d.survey.picture();
                 CityState.get(d.level).put(c);
-                if (System.getProperty("rebuildrome.surveys") != null)
-                    d.survey.write(java.nio.file.Path.of(System.getProperty("rebuildrome.surveys"), d.groma.getX() + "_" + d.groma.getZ() + "_" + d.radius + ".survey"));
                 RebuildRome.LOGGER.info("City plan at {}: {} sites, {} gates, {} insulae", d.groma, p.lots.size(), p.wall.gates().size(), p.insulae.size());
                 if (!d.survey.foreign().isEmpty()) RebuildRome.LOGGER.info("Left alone as built already: {}", d.survey.foreign());
             }

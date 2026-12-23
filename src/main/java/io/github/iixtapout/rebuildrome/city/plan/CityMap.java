@@ -12,7 +12,7 @@ import java.util.ArrayDeque;
 public final class CityMap {
     public final int w, d;
     public final HeightGrid ground;
-    /** Columns under water that must stay water (sea, rivers, lakes). Puddles are left out: they get filled. */
+    /** Columns under water that must stay water (sea, rivers, lakes). Puddles, brooks and swamps are left out: they may be filled. */
     public final boolean[] water;
     /** Houses, roads and walls that exist already. */
     public final boolean[] fixed;
@@ -26,22 +26,42 @@ public final class CityMap {
 
     /** A pond smaller than this is filled when the city is built over it. */
     static final int PUDDLE = 70;
+    /** So is water that is nowhere wider than this many blocks and no deeper than {@link #SHALLOW}: swamps and brooks. */
+    static final int NARROW = 4, SHALLOW = 2;
+    /** Deep water with this many columns is a lake or a river; shallows this close to it are its bank. */
+    static final int LAKE = 300, BANK = 14;
 
     /** Marks a dry column in {@link #waterTop}. */
     public static final int DRY = Integer.MIN_VALUE;
     /** y of the topmost water block, or {@link #DRY}. */
     public final int[] waterTop;
 
-    /** @param waterTop may be null (all dry); {@code ground} is the bed there */
-    public CityMap(HeightGrid ground, int[] waterTop, boolean[] fixed) {
-        this.w = ground.width();
-        this.d = ground.depth();
-        this.ground = ground;
+    private final HeightGrid bed;
+    private CityMap drained;
+
+    /** @param waterTop may be null (all dry); {@code bed} is the bed there */
+    public CityMap(HeightGrid bed, int[] waterTop, boolean[] fixed) { this(bed, waterTop, fixed, false); }
+
+    /** The same land with its swamps counted as ground: for places where there is nothing else to build on. */
+    CityMap drained() {
+        if (drained == null) drained = new CityMap(bed, waterTop, fixed, true);
+        return drained;
+    }
+
+    private CityMap(HeightGrid bed, int[] waterTop, boolean[] fixed, boolean drain) {
+        this.bed = bed;
+        this.w = bed.width();
+        this.d = bed.depth();
         this.waterTop = waterTop != null ? waterTop.clone() : new int[w * d];
         if (waterTop == null) java.util.Arrays.fill(this.waterTop, DRY);
         boolean[] wet = new boolean[w * d];
         for (int i = 0; i < wet.length; i++) wet[i] = this.waterTop[i] != DRY;
-        this.water = withoutPuddles(wet, w, d);
+        this.water = withoutPuddles(withoutSwamps(wet, bed, this.waterTop, drain), w, d);
+        // what may be filled counts as land at the height of its water
+        int[] g = new int[w * d];
+        for (int i = 0; i < w * d; i++) g[i] = wet[i] && !this.water[i] ? Math.max(bed.get(i % w, i / w), this.waterTop[i]) : bed.get(i % w, i / w);
+        HeightGrid ground = new HeightGrid(w, d, g);
+        this.ground = ground;
         this.fixed = fixed == null ? new boolean[w * d] : fixed;
         this.sumH = new long[(w + 1) * (d + 1)];
         this.sumBad = new int[(w + 1) * (d + 1)];
@@ -135,6 +155,61 @@ public final class CityMap {
             }
             if (n >= 12) out.add(new Rect(x0, z0, x1, z1));
         }
+        return out;
+    }
+
+    /** Is there water in this column that the city may fill? */
+    public boolean pond(int i) { return waterTop[i] != DRY && !water[i]; }
+
+    /**
+     * Drops brooks, and swamps if they are to be drained. Water stays if it is deep, or wider than {@link #NARROW}; a swamp
+     * is shallow and not the bank of a river, a lake or the sea ({@link #BANK}).
+     */
+    private static boolean[] withoutSwamps(boolean[] wet, HeightGrid bed, int[] top, boolean drain) {
+        int w = bed.width(), d = bed.depth(), k = NARROW + 1;
+        int[] sum = new int[(w + 1) * (d + 1)];
+        boolean[] deep = new boolean[w * d];
+        for (int z = 0; z < d; z++)
+            for (int x = 0; x < w; x++) {
+                int i = z * w + x;
+                sum[(z + 1) * (w + 1) + x + 1] = (wet[i] ? 1 : 0) + sum[(z + 1) * (w + 1) + x] + sum[z * (w + 1) + x + 1] - sum[z * (w + 1) + x];
+                deep[i] = wet[i] && top[i] - bed.get(x, z) > SHALLOW;
+            }
+        // how far every column is from deep water of some size
+        int[] far = new int[w * d];
+        java.util.Arrays.fill(far, 999);
+        boolean[] seen = new boolean[w * d];
+        ArrayDeque<Integer> q = new ArrayDeque<>();
+        java.util.ArrayList<Integer> part = new java.util.ArrayList<>();
+        for (int s = 0; s < w * d; s++) {
+            if (!deep[s] || seen[s]) continue;
+            part.clear();
+            q.add(s);
+            seen[s] = true;
+            while (!q.isEmpty()) {
+                int i = q.poll(), x = i % w, z = i / w;
+                part.add(i);
+                for (int n = 0; n < 4; n++) {
+                    int nx = x + Lot.DX[n], nz = z + Lot.DZ[n];
+                    if (nx < 0 || nz < 0 || nx >= w || nz >= d || !deep[nz * w + nx] || seen[nz * w + nx]) continue;
+                    seen[nz * w + nx] = true;
+                    q.add(nz * w + nx);
+                }
+            }
+            if (part.size() >= LAKE) for (int i : part) far[i] = 0;
+        }
+        for (int pass = 0; pass < 2; pass++)
+            for (int n = 0; n < w * d; n++) {
+                int i = pass == 0 ? n : w * d - 1 - n, x = i % w, z = i / w;
+                for (int dz = -1; dz <= 1; dz++) for (int dx = -1; dx <= 1; dx++)
+                    if (x + dx >= 0 && z + dz >= 0 && x + dx < w && z + dz < d) far[i] = Math.min(far[i], far[(z + dz) * w + x + dx] + 1);
+            }
+        boolean[] out = deep.clone();
+        for (int z = 0; z + k <= d; z++)
+            for (int x = 0; x + k <= w; x++) {
+                if (sum[(z + k) * (w + 1) + x + k] - sum[z * (w + 1) + x + k] - sum[(z + k) * (w + 1) + x] + sum[z * (w + 1) + x] < k * k) continue;
+                for (int b = 0; b < k; b++) for (int a = 0; a < k; a++) if (!drain || far[(z + b) * w + x + a] <= BANK) out[(z + b) * w + x + a] = true;
+            }
         return out;
     }
 

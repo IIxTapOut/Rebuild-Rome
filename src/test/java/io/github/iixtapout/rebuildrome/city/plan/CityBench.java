@@ -45,7 +45,7 @@ public final class CityBench {
             if (c.faults.isEmpty()) sound++;
             used += c.used;
             earth += c.perLot;
-            draw(e.getValue(), p, out.resolve(e.getKey() + ".png").toFile(), e.getKey() + "  " + c);
+            draw(p.land(e.getValue()), p, out.resolve(e.getKey() + ".png").toFile(), e.getKey() + "  " + c);
         }
         System.out.printf("sound %d/%d, used %.0f%%, earth/lot %.0f%n", sound, all, used / all * 100, earth / all);
     }

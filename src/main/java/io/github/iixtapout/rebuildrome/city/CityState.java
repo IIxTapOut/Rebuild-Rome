@@ -60,6 +60,8 @@ public final class CityState extends SavedData {
         public final Map<Integer, Lot> lots = new HashMap<>();
         /** The wall stands; later rings leave it alone. */
         public boolean walled;
+        /** Up to this ring the free ground has been planted. */
+        int greened = -1;
         /** Ground level of every column the works have shaped ({@link #NONE} elsewhere): how the city knows its own streets again. */
         short[] laid;
         byte[] packed;
@@ -121,6 +123,7 @@ public final class CityState extends SavedData {
             t.putBoolean("auto", c.auto);
             t.putByteArray("ground", c.ground);
             t.putBoolean("walled", c.walled);
+            t.putInt("greened", c.greened);
             if (c.laid != null) t.putByteArray("laid", pack(c.laid));
             int[] lots = new int[c.lots.size() * 2];
             int k = 0;
@@ -185,6 +188,7 @@ public final class CityState extends SavedData {
                 c.auto = t.getBoolean("auto");
                 c.ground = t.getByteArray("ground");
                 c.walled = t.getBoolean("walled");
+                c.greened = t.getInt("greened");
                 if (t.contains("laid")) c.laid = shorts(t.getByteArray("laid"), c.plan.w * c.plan.d);
                 int[] lots = t.getIntArray("lots");
                 for (int k = 0; k + 1 < lots.length; k += 2) c.lots.put(lots[k], Lot.values()[lots[k + 1]]);

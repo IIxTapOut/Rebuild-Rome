@@ -1,53 +1,83 @@
-# Stadtplaner für die eigene Stadt (Konzept, noch nicht gebaut)
+# Stadtplaner für die eigene Stadt
 
 Finn (23.12. 00:20): „Ja, bau das gerne, der muss aber extrem gut funktionieren, das Gelände muss sinnvoll geebnet werden, Straßen und Gebäude natürlich
-in die Welt gesetzt werden, genauso wie Mauern, das muss sehr gute Logik sein.“ Heute setzt er in seiner Kolonie jedes Gebäude selbst mit dem
-Bauwerkzeug. Der Planer soll ihm die Stadt vorschlagen und das Gelände, die Straßen und die Mauer ordentlich hinbekommen. Gebaut wird weiter von den
-Baumeistern der Kolonie.
+in die Welt gesetzt werden, genauso wie Mauern, das muss sehr gute Logik sein.“
 
-## So soll es sich spielen
-1. **Groma** (römisches Vermessungsgerät) aufstellen, wo das Forum hin soll. Die Mod vermisst die Umgebung im Hintergrund.
-2. **Stadtplan-Karte** (eigener Bildschirm): Gelände, Straßen, Viertel, Parzellen, Mauerverlauf. Parzelle anklicken → Gebäude wählen, tauschen, sperren;
-   Forum verschieben, Größe wählen, „neu vorschlagen“. In der Welt sieht man Umrisse der Parzellen.
-3. **Annehmen** in Abschnitten: Gelände und Straßen entstehen sichtbar nach und nach, Gebäude gehen als Aufträge an die Baumeister, in sinnvoller
-   Reihenfolge (Baumeister, Wohnhäuser, Lager, Bauernhof, …). Die Stadtmauer kommt, wenn der Ring dahinter steht.
-4. Mit jeder Stadtstufe öffnet sich der nächste Ring. Nichts davon ist Pflicht: Er kann jederzeit selbst bauen, der Plan passt sich an.
+## So spielt es sich
+1. **Groma** (römisches Vermessungsgerät, Rezept bzw. Kreativ-Tab) dort aufstellen, wo die Stadt hin soll. Rechtsklick öffnet den **Stadtplan**.
+2. Größe wählen (klein 90, mittel 120, groß 150 Blöcke Radius) und **vorschlagen** lassen. Die Mod vermisst das Land, der Plan ist nach etwa einer Minute da
+   (neues Land muss dafür erst entstehen). „Neuer Vorschlag“ zeichnet eine andere gute Stadt an derselben Stelle.
+3. Auf der Karte sieht man Straßen, Bauplätze (Farbe = Ring), Mauer, Türme und Tore, in der Welt die Umrisse der Bauplätze mit ihren Eingängen.
+   Ein Klick auf einen Bauplatz: Gebäude **tauschen**, Platz **freihalten** oder später **jetzt bauen**.
+4. **Plan annehmen.** Gibt es noch keine Kolonie, gründet das Rathaus des Plans sie. Das Gebiet der Stadt wird beansprucht. Gelände, Straßen, Terrassen und
+   Laternen des ersten Rings entstehen vor den Augen des Spielers.
+5. Die **Baumeister** der Kolonie bekommen die Bauplätze der Reihe nach als Aufträge (zuerst ihre eigene Hütte, dann Förster, Wohnhäuser, Hof …). Die
+   Hüttenblöcke kosten nichts, das Baumaterial holen die Baumeister wie immer. „Aufträge: von selbst“ lässt sich abschalten.
+6. Mit jeder **Stadtstufe** öffnet sich der nächste Ring. Die **Mauer** gibt der Spieler in Auftrag, sobald er die Steinziegel hat (Lagerhaus oder
+   Staatsspeicher); sie wächst von selbst.
+Nichts davon ist Pflicht: Man kann weiter selbst bauen. Was steht, bleibt stehen, der Plan legt sich darum herum.
 
-## Anforderungen an die Logik
-**Gelände:** Keine Platte in die Landschaft schneiden.
-- Jede Insula (Häuserblock) bekommt eine eigene Höhe; Nachbarn unterscheiden sich um höchstens so viel, wie Straße oder Treppe dazwischen schafft.
-- Höhen gemeinsam optimieren (wenig Erdbewegung, Abtrag und Auftrag ausgeglichen), nicht Haus für Haus. Steile Hänge werden Terrassen mit Stützmauern
-  (`TerraceRules`), zu steile Stellen bleiben frei oder werden Garten. Übergänge zum Umland als sanfte Böschung (`TerrainFitter`).
-- Nichts schwebt, keine senkrechten Schnitte, kein ausgelaufenes Wasser, keine halben Bäume. Flüsse und Küsten bleiben, Hafen und Brücke nutzen sie.
+## Neue Gebäude aufnehmen
+Die Stadt kennt genau die Gebäude aus `data/rebuildrome/rebuildrome/city_plan/*.json`. Ein neuer Bauplan wird mit einer Zeile Teil der Stadt:
 
-**Straßen:** Cardo und Decumanus vom Forum aus, Nebenstraßen als Raster, das sich an Gelände und Wasser anpasst (Blockgrößen je nach Gebäude, das hinein
-soll). Jede Straße begehbar (höchstens 1 Block je Schritt, Stufen an steilen Stücken), keine Sackgassen, Anschluss an die Überlandstraßen (`road/`).
+    {"pack": "roma", "path": "civic/basilica", "site": "at_forum", "tiers": [2], "near": 0}
 
-**Gebäude:** Eingang immer zur Straße, Fluchten und Abstände stimmen. Lage nach Sinn: Tempel, Basilika und Markt ans Forum, Thermen und Theater nahe,
-Handwerk zum Rand, Rohstoffbetriebe und Circus vor die Mauer, Marmor- und Steinbruch an einen Hang, Hafen ans Wasser. Parzelle so groß wie die größte
-Ausbaustufe.
+- `pack`: `roma` (eigene Bauten) oder `byzantine` (MineColonies-Stil), beide am Anfang der Datei mit Namen und Pfad erklärt.
+- `path`: Bauplan ohne Endung; `leveled: true` bei Ausbaustufen 1–5 (der Bauplatz ist so groß wie die größte).
+- `site`: `forum`, `at_forum`, `town`, `outside` (vor den Toren), `slope` (an einem Hang), `shore` (am Wasser).
+- `tiers`: Ring jeder Ausfertigung, `near`: gewünschte Entfernung zum Forum, `order`: Reihenfolge bei den Baumeistern.
+- `entrance`, `name`: nur, wenn die Vermessung danebenliegt oder der Name fehlt.
+Größe, Bodenhöhe und Eingang misst `BuildingShape` selbst aus dem Bauplan. Das Bauwerkzeug zeigt nur noch die Stile, die in der Liste stehen
+(Einstellung `build.onlyRomanStyles`, Finn 23.12.: „nur unsere Gebäude für Rom“, die byzantinischen dürfen bleiben).
 
-**Mauer:** geschlossener Ring aus den vorhandenen Teilen (`walls/`), folgt dem Gelände (Höhensprünge an Türmen, nie mitten in einer Kurtine), Tore genau
-dort, wo Straßen hinausführen, Türme in regelmäßigem Abstand und an Ecken. Verlauf bevorzugt Höhenrücken und Ufer.
+## Die Logik (`city/plan/`, reine Rechnung ohne Welt, mit Unit-Tests)
+**Karte** (`CityMap`): natürlicher Boden, Wasser, Bestand. Kleine Tümpel dürfen verfüllt werden, Flüsse, Seen und Meer nicht.
 
-**Bestand:** Was in der Kolonie oder von Hand gebaut ist, wird erkannt und nie abgerissen oder verschüttet. Der Plan baut darum herum und nutzt
-vorhandene Wege.
+**Achsen und Forum:** Cardo und Decumanus (7 breit) kreuzen sich an der Groma, bis 24 Blöcke verschoben, wenn das viel Erdarbeit spart. Das Forum liegt in der
+ebensten Ecke der Kreuzung.
 
-## Was es schon gibt
-- `settlement/plan/GridPlanner` (Raster der Griechen: Platz, Haupt- und Nebenstraßen, Parzellen, Eingänge), `MainStreets`, `TerraceRules`, `Rect`,
-  `SettlementPlan` – reine Logik mit Tests. Kennt nur eine feste Blockgröße und runde Städte.
-- `terrain/` (Sampler, Fitter, Applier), `SettlementBuilder` (Höhenprofil der Straßen, Böschungen, Terrassenmauern, Aufräumen von Bäumen),
-  `PlacementQueue` (verteilt Arbeit auf Ticks), `road/` (Netz, Brücken).
-- `MineColoniesIntegration.addBuildingForTest` setzt einen Hüttenblock auf demselben Weg wie das Bauwerkzeug (Paket, Bauplan, Drehung, `setPlacedBy`);
-  `orderUpgrade` legt Dekorationsaufträge an (`WorkOrderDecoration.create`). Neubau geht genauso mit `WorkOrderType.BUILD`, für Hütten gibt es
-  `WorkOrderBuilding.create(type, building)`. Zu prüfen: Kosten des Hüttenblocks, Koloniegrenze, Höchstzahlen, Forschung, Stufe des Baumeisters.
+**Viertel und Insulae:** Jedes der vier Viertel hat eigene Koordinaten (`Frame`) und wächst in Streifen nach außen, deren Straßen quer zum Hang laufen, also
+Terrassen bilden (steil: schmale Streifen mit einer Hausreihe). `BlockPacker` füllt jeden Streifen Block für Block mit den Gebäuden, die dort am besten
+passen: Fassade zur Straße, gewünschte Lage, wenig Erdarbeit, wenig Verschnitt.
 
-## Vorgehen
-1. Planer als reine Logik (`city/plan/`): Eignungskarte → Forum und Achsen → Insulae → gemeinsame Höhen → Parzellen → Mauer. Unit-Tests.
-2. **Messen, bevor es schön aussieht:** Prüfstand mit vielen Geländen (künstliche und echte Höhenkarten aus der Weltgenerierung, siehe
-   `WorldgenPreviewTests`). Kennzahlen: jeder Eingang zu Fuß vom Forum erreichbar, Mauer geschlossen, Erdbewegung je Parzelle, Anteil genutzter Fläche,
-   keine Stufe über 1 auf Straßen, keine Parzelle über Wasser. Dazu Karten als Bilder und ansehen.
-3. Ausführung in der Welt (Gelände, Straßen, Mauer), GameTests auf Ebene, Hügel, Küste; Bilder im Client.
-4. Aufträge an die Baumeister, in einer echten Test-Kolonie bis zum fertigen Haus.
-5. Groma und Karte, Umrisse in der Welt, Texte.
-6. Bestand erkennen, Wachstum mit der Stadtstufe.
+**Mauer:** Umriss der Insulae mit langen geraden Seiten (`Outline`, mindestens 26 Blöcke), nie im Wasser. Tore dort, wo die Hauptstraßen hinausführen, Türme an
+Ecken und alle etwa 30 Blöcke, dahinter eine Mauergasse. Jede Kurtine hat eine Höhe, Sprünge liegen an Türmen, der Wehrgang steigt dort in Stufen.
+
+**Höhen gemeinsam** (`StreetNet`, `LevelSolver`): Alle Straßenquerschnitte und Bauplätze zusammen, kleinste Quadrate gegen das natürliche Gelände, höchstens
+eine Stufe je Block Straße, Eingang immer auf Straßenhöhe.
+
+**Dazwischen** (`Grading`): Der Boden bleibt, wie er ist, wo er kann. Neben Straßen und Häusern wird er geböscht, wo es zu eng ist, hält eine Stützmauer. An
+Berghängen wird der Anschnitt nach wenigen Blöcken steil, statt den halben Berg abzutragen.
+
+**Vor den Toren** (`Outskirts`): Höfe, Steinbrüche, Circus, Amphitheater, mit einem Weg zum nächsten Tor. Die Ausfallstraßen bleiben frei.
+
+**Regeln** (`PlanCheck`): Jeder Eingang und jedes Tor ist zu Fuß vom Forum erreichbar, die Mauer hat keine Lücke, nichts steht im Wasser, auf einer Straße oder
+auf Bestand, höchstens ein Block Stufe.
+
+## Ausführung in der Welt (`city/`)
+| Klasse | Aufgabe |
+|---|---|
+| `LandSurvey` | liest die Spalten (Boden unter Bäumen, Wasser, fremde Bauwerke); eigene Straßen und Laternen erkennt sie wieder (`City.laid`) |
+| `CityWorks` | baut einen Ring: Bäume fällen (`TreeFeller`, immer ganz), Boden, Pflaster mit Stufen, Terrassenmauern, Laternen, zuletzt die Mauer |
+| `WallBuilder` | Türme und Tore als Baupläne, Kurtinen Scheibe für Scheibe, Fundamente bis auf den Boden |
+| `CityOrders` | gibt den Baumeistern je zwei Aufträge, verfolgt Stand und Abbruch |
+| `CityWalls` | meldet Türme und Tore an Prachtbauten, Schutzgebiet und Straßennetz |
+| `CityService` | Vermessung → Plan → Bau, Neustart mitten im Bau, nächster Ring |
+| `CityMenu`, `client/CityPlanScreen`, `client/CityOutlines` | Karte, Knöpfe, Umrisse in der Welt |
+
+- **Natürlich oder gebaut?** `RoadBuilder.natural` mit den Tags `natural_ground` und `natural_growth`. Pflanzen und Erze neuer Weltmods dort eintragen, sonst
+  hält der Planer eine Wiese für ein Haus (so geschehen mit Moosteppich und Seepocken). Das Protokoll nennt nach jeder Vermessung, was als gebaut galt.
+- **Überlandstraßen** beginnen am Ende der Hauptstraße vor dem günstigsten Tor (`CityWalls.exits`). Alte Straßen, die in der Kolonie endeten, werden beim
+  Annehmen ans Tor umgelegt, der Rest wird zurückgebaut (`RoadService.throughGates`).
+- **Baumeister:** MineColonies verlangt einen Baumeister mit Hütte ab Stufe 1 im Umkreis von 100 Blöcken. Darum: erst dessen Hütte, dann der Rest; was weiter
+  weg liegt, bekommt der nächste Baumeister namentlich. Was Forschung braucht, kommt später von selbst dran.
+
+## Prüfstand und Tests
+- **Prüfstand** (Sekunden, ohne Spiel): `CityBench` plant auf allen Geländen eines Ordners, druckt Kennzahlen und malt Karten. Gelände: 18 ausgedachte,
+  Höhenkarten aus der Weltgenerierung (`RR_ARGS=-PcityTerrains=48 tools/gametests.sh WorldgenPreviewTests`) und echte Vermessungen aus dem Spiel (jede
+  Vermessung im Testclient landet in `run/rr_exports/surveys`).
+- `CityPlannerTest`: dieselben Regeln auf 14 echten und 18 ausgedachten Geländen in jedem Build.
+- `CityGameTests`: ganze Städte auf Hügeln, am Fluss, am Steilhang, Ring für Ring gewachsen, mit Kolonie und Aufträgen, mit Überlandstraße. Alles wird
+  zu Fuß abgelaufen.
+- **Im Client:** `tools/autotest.sh -Pscene=console`, Befehle `city plan <x> <z> <radius> [variante]`, `city wait`, `city build <ring> [wall]`,
+  `city fill <ring> <stufe>` (setzt alle Gebäude sofort), `city menu`, `citycam x y z tx ty tz` (relativ zur Kreuzung), `busy`.

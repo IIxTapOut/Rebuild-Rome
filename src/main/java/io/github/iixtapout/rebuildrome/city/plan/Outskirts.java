@@ -19,17 +19,26 @@ final class Outskirts {
     /** Columns ways may start from: the roads outside the gates and the paths laid so far. */
     private final List<Integer> start = new ArrayList<>();
     final List<Lot> lots = new ArrayList<>();
+    /** The roads out of the gates and the ground where they go on: nothing is built there. */
+    private final List<Rect> clear = new ArrayList<>();
+    /** So many blocks beyond the end of a main street stay free for the overland road. */
+    private static final int ONWARD = 26;
     /** Paths from the entrance to the road they join. */
     final List<List<int[]>> paths = new ArrayList<>();
 
     /** @param taken columns nothing may touch (city, wall, streets); {@code roads} = the ends of the main streets outside the gates */
-    Outskirts(CityMap map, boolean[] taken, List<Rect> roads) {
+    Outskirts(CityMap map, boolean[] taken, List<Rect> roads, int cx, int cz) {
         this.map = map;
         this.taken = taken;
         this.way = new float[map.w * map.d];
         this.from = new int[map.w * map.d];
         Arrays.fill(way, Float.MAX_VALUE);
-        for (Rect r : roads) CityPlan.each(r, map.w, map.d, start::add);
+        for (Rect r : roads) {
+            CityPlan.each(r, map.w, map.d, start::add);
+            int dx = r.centerX() < cx - 3 ? -1 : r.centerX() > cx + 3 ? 1 : 0, dz = r.centerZ() < cz - 3 ? -1 : r.centerZ() > cz + 3 ? 1 : 0;
+            clear.add(new Rect(Math.min(r.minX(), r.minX() + dx * ONWARD) - 2, Math.min(r.minZ(), r.minZ() + dz * ONWARD) - 2,
+                    Math.max(r.maxX(), r.maxX() + dx * ONWARD) + 2, Math.max(r.maxZ(), r.maxZ() + dz * ONWARD) + 2));
+        }
         spread(start);
     }
 
@@ -114,7 +123,11 @@ final class Outskirts {
         CityPlan.each(lot.rect().expand(2), map.w, map.d, i -> { if (!taken[i]) { taken[i] = true; claimed.add(i); } });
         int x = lot.doorX(), z = lot.doorZ();
         List<int[]> path = new ArrayList<>();
-        for (int k = 1; k <= 3; k++) path.add(new int[]{x += Lot.DX[side], z += Lot.DZ[side]});
+        for (int k = 1; k <= 3; k++) {                                   // three wide: its first row lies right before the door
+            x += Lot.DX[side];
+            z += Lot.DZ[side];
+            if (k > 1) path.add(new int[]{x, z});
+        }
         Arrays.fill(way, Float.MAX_VALUE);
         spread(start);
         if (way[z * map.w + x] > 520) {
@@ -126,13 +139,14 @@ final class Outskirts {
         for (int i = from[z * map.w + x]; i >= 0; i = from[i]) path.add(new int[]{i % map.w, i / map.w});
         lots.add(lot);
         paths.add(path);
-        for (int k = 2; k < path.size(); k++) start.add(path.get(k)[1] * map.w + path.get(k)[0]);      // the next one may join this path
+        for (int k = 1; k < path.size(); k++) start.add(path.get(k)[1] * map.w + path.get(k)[0]);      // the next one may join this path
         Arrays.fill(way, Float.MAX_VALUE);
         spread(start);
         return true;
     }
 
     private boolean busy(Rect r) {
+        for (Rect c : clear) if (c.intersects(r)) return true;
         for (int z = r.minZ(); z <= r.maxZ(); z++)
             for (int x = r.minX(); x <= r.maxX(); x++) if (taken[z * map.w + x]) return true;
         for (var p : paths) for (int[] c : p) if (r.contains(c[0], c[1])) return true;

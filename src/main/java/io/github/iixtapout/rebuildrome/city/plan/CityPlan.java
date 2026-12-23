@@ -41,6 +41,9 @@ public final class CityPlan {
     StreetNet net;
     int[] sectionLevel;
 
+    /** Swamps are filled up for this city. */
+    boolean drained;
+
     private CityPlan(int w, int d, int cx, int cz, List<Lot> lots, List<Insula> insulae, WallPlan wall, int[] level, byte[] use, byte[] stage,
                      byte[] streetKind, boolean[] inside) {
         this.w = w;
@@ -57,9 +60,13 @@ public final class CityPlan {
         this.inside = inside;
     }
 
+    /** The land as this plan sees it: swamps are ground if it drains them. */
+    public CityMap land(CityMap survey) { return drained ? survey.drained() : survey; }
+
     /**
      * Ground of the whole map when everything up to {@code tier} is built, starting from the ground as it is now.
      *
+     * @param now    see {@link #land}
      * @param useOut receives what every column is used for then (length w · d)
      */
     public int[] ground(CityMap now, int tier, boolean withWall, byte[] useOut) {
@@ -72,6 +79,9 @@ public final class CityPlan {
         }
         return Grading.grade(now, lv, useOut);
     }
+
+    /** Ring with which this column is laid out ({@link #WITH_WALL} = with the wall). */
+    public int stage(int i) { return stage[i]; }
 
     /** The market square. */
     public Lot forum() { return lots.getFirst(); }
@@ -110,7 +120,7 @@ public final class CityPlan {
             }
             for (int i = 0; i < w * d; i++) if (outline.in[i]) taken[i] = true;
             for (Rect r : roads) each(r, w, d, i -> taken[i] = false);
-            out = new Outskirts(map, taken, roads);
+            out = new Outskirts(map, taken, roads, cx, cz);
             for (CityWish wish : wishes) if (wish.site().outside()) out.place(wish);
             lots.addAll(out.lots);
         }
@@ -184,10 +194,11 @@ public final class CityPlan {
 
     // ------------------------------------------------------------------ saving
 
-    private static final int FORMAT = 1;
+    private static final int FORMAT = 2;
 
     public void write(java.io.DataOutput o) throws java.io.IOException {
         o.writeInt(FORMAT);
+        o.writeBoolean(drained);
         for (int v : new int[]{w, d, cx, cz}) o.writeInt(v);
         o.writeInt(lots.size());
         for (Lot l : lots) {
@@ -219,6 +230,7 @@ public final class CityPlan {
 
     public static CityPlan read(java.io.DataInput in) throws java.io.IOException {
         if (in.readInt() != FORMAT) throw new java.io.IOException("unknown city plan format");
+        boolean drained = in.readBoolean();
         int w = in.readInt(), d = in.readInt(), cx = in.readInt(), cz = in.readInt();
         List<Lot> lots = new ArrayList<>();
         for (int n = in.readInt(); n > 0; n--) {
@@ -243,7 +255,9 @@ public final class CityPlan {
         in.readFully(kind);
         boolean[] inside = new boolean[w * d];
         for (int i = 0; i < inside.length; i++) inside[i] = in.readBoolean();
-        return new CityPlan(w, d, cx, cz, List.copyOf(lots), insulae, new WallPlan(towers, gates, curtains), level, use, stage, kind, inside);
+        CityPlan p = new CityPlan(w, d, cx, cz, List.copyOf(lots), insulae, new WallPlan(towers, gates, curtains), level, use, stage, kind, inside);
+        p.drained = drained;
+        return p;
     }
 
     private static int[] ints(java.io.DataInput in, int n) throws java.io.IOException {

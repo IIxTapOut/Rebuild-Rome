@@ -390,6 +390,17 @@ public final class CityGameTests {
             streets++;
             if (!Double.isNaN(feet[i])) reached++;
         }
+        // a building must not reach over the edge of its lot onto a street
+        BlockPos.MutableBlockPos q = new BlockPos.MutableBlockPos();
+        Map<String, Integer> over = new HashMap<>();
+        for (int i = 0; i < p.w * p.d; i++) {
+            if (p.streetKind[i] < 0) continue;
+            BlockState s = level.getBlockState(q.set(c.x0 + i % p.w, p.level[i] + 1, c.z0 + i / p.w));
+            if (s.isAir() || !s.blocksMotion() || s.is(BlockTags.WALLS) || s.is(BlockTags.LOGS)) continue;
+            int x = i % p.w, z = i / p.w;
+            for (Lot l : p.lots) if (l.rect().expand(4).contains(x, z)) over.merge(l.wish().id() + " turned " + l.turns() + " at " + (x - l.rect().minX()) + "," + (z - l.rect().minZ()) + " of " + l.rect().sizeX() + "x" + l.rect().sizeZ() + ": " + s, 1, Integer::sum);
+        }
+        RebuildRome.LOGGER.info("[GameTest] {}: blocks on streets beside buildings: {}", name, over);
         int shown = 0;
         for (int i = p.w + 1; i < p.w * (p.d - 1) - 1 && shown < 6; i++) {               // where the way ends
             if (p.streetKind[i] < 0 || !Double.isNaN(feet[i]) || i % 5 != 0) continue;

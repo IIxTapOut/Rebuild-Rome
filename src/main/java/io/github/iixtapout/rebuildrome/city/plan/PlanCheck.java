@@ -14,7 +14,8 @@ public final class PlanCheck {
     /** So many columns of the lane may stand on an embankment in the water. */
     static final int QUAY = 60;
 
-    public PlanCheck(CityMap map, CityPlan p) {
+    public PlanCheck(CityMap survey, CityPlan p) {
+        CityMap map = p.land(survey);
         StreetNet net = p.net;
         int start = net.at[p.cz * p.w + p.cx];
         boolean[] walk = net.walkable(start, p.sectionLevel);
@@ -30,6 +31,9 @@ public final class PlanCheck {
             String name = l.wish().id() + " @" + l.rect().minX() + "," + l.rect().minZ();
             if (map.blocked(l.rect()) > 0) faults.add(name + " stands in water or on a building");
             for (Lot o : p.lots) if (o != l && o.rect().intersects(l.rect())) faults.add(name + " overlaps " + o.wish().id());
+            int[] over = new int[1];
+            CityPlan.each(l.rect(), p.w, p.d, c -> { if (p.streetKind[c] >= 0) over[0]++; });
+            if (over[0] > 0) faults.add(name + " stands on " + over[0] + " columns of a street");
             double[] e = map.earthwork(l.rect(), l.level());
             siteEarth += e[0];
             siteWorst = Math.max(siteWorst, Math.max(e[1], e[2]));

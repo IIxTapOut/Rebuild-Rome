@@ -15,7 +15,8 @@ Spieler – deshalb ein eigenes Netz.
   Meldung beim Start, Meldung + Chronik bei Fertigstellung. Immer römischer Stil.
 - Stil einer KI-Straße: der höher entwickelte der beiden Enden (Römer > Griechen > Barbaren).
 - Enden (seit 22.12.): das **Ende der Hauptstraße vor dem günstigsten Tor** (`MainStreets.exits`), danach 14 Blöcke
-  geradeaus. Bei Kolonien das eigene Stadttor (`walls/porta` aus dem Roma-Paket, nächstes zum Ziel), sonst 26 Blöcke
+  geradeaus. Hat die Kolonie einen Stadtplan (`stadtplaner.md`), das Ende ihrer Hauptstraße vor dem günstigsten Stadttor; ältere Straßen in die
+  Kolonie werden beim Annehmen des Plans dorthin umgelegt und in der Stadt zurückgebaut. Sonst das eigene Stadttor (`walls/porta` aus dem Roma-Paket, nächstes zum Ziel), sonst 26 Blöcke
   vor dem Kolonie-Zentrum. Vorher endeten Straßen irgendwo am Planrand, ohne Verbindung zur Dorfstraße.
 - Gemieden: andere Siedlungen (+8), Kolonien (r 48), Räuberlager (r 30).
 

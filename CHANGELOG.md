@@ -2,6 +2,15 @@
 
 Neueste Einträge oben. Format: `## JJJJ-MM-TT – Kurztitel` + Stichpunkte.
 
+## 2026-12-23 – Stadtplaner
+- **Groma und Stadtplan:** Die Mod vermisst das Land und schlägt eine ganze römische Stadt vor: Forum, Hauptstraßen, Viertel, Mauer mit Türmen und Toren,
+  Höfe und Steinbrüche davor. Karte mit Bauplätzen zum Tauschen und Freihalten, Umrisse in der Welt.
+- **Der Plan wird gebaut:** Gelände, Straßen mit Stufen, Terrassen und Laternen Ring für Ring mit der Stadtstufe, die Häuser von den Baumeistern der Kolonie,
+  die Mauer gegen Steinziegel. Ohne Kolonie gründet das Rathaus des Plans eine.
+- **Straßen zu anderen Dörfern** führen durch die Stadttore; alte Straßen werden dorthin umgelegt.
+- **Bauwerkzeug:** nur noch Roma und Byzantine (`build.onlyRomanStyles`).
+- Neue Gebäude kommen über `city_plan/*.json` in die Stadt. `docs/systeme/stadtplaner.md`, ADR-0010.
+
 ## 2026-12-23 – Marktplatz, Krieg macht reich
 - **Marktplatz:** Am eigenen Markt gibt es Baustoffe, Metall, Vorräte und Luxus für Denare (64 Steinziegel für 1). Lieferung in den Staatsspeicher
   oder in die Tasche. `docs/systeme/markt.md`.

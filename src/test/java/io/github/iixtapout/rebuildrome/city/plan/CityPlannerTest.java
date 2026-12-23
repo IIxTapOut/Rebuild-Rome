@@ -25,7 +25,7 @@ class CityPlannerTest {
     private static Map<String, CityMap> lands() throws IOException {
         Map<String, CityMap> m = new LinkedHashMap<>(Lands.madeUp());
         try (var files = Files.list(Path.of("src/test/resources/terrains"))) {
-            for (Path f : files.sorted().toList()) m.put(f.getFileName().toString(), Lands.read(Files.newInputStream(f)));
+            for (Path f : files.sorted().toList()) m.put(f.getFileName().toString(), f.toString().endsWith(".survey") ? Lands.survey(Files.newInputStream(f)) : Lands.read(Files.newInputStream(f)));
         }
         return m;
     }
@@ -35,7 +35,7 @@ class CityPlannerTest {
     List<DynamicTest> citiesAreSoundEverywhere() throws IOException {
         List<DynamicTest> out = new ArrayList<>();
         lands().forEach((name, land) -> out.add(DynamicTest.dynamicTest(name, () -> {
-            CityPlan p = CityPlanner.plan(land, Lands.MID, Lands.MID, Program.full(), SIZE);
+            CityPlan p = CityPlanner.plan(land, land.w / 2, land.d / 2, Program.full(), land.w == Lands.SIZE ? SIZE : CityPlanner.Params.size(land.w / 2 - 62));
             assertNotNull(p, "no plan");
             PlanCheck c = new PlanCheck(land, p);
             assertEquals(List.of(), c.faults);
@@ -67,6 +67,15 @@ class CityPlannerTest {
         CityPlan p = CityPlanner.plan(land, Lands.MID, Lands.MID, Program.full(), SIZE);
         assertEquals(List.of(), new PlanCheck(land, p).faults);
         for (int i = 0; i < fixed.length; i++) if (fixed[i]) assertTrue(p.use[i] == CityPlan.NATURAL && p.target[i] == land.ground.get(i % land.w, i / land.w), "touched an existing house");
+    }
+
+    /** A swamp is drained when there is nothing else, a dry place beside the water is preferred. */
+    @Test
+    void swampsAreDrainedOnlyIfNeeded() throws IOException {
+        CityMap swamp = lands().get("swamp.survey");
+        CityPlan p = CityPlanner.plan(swamp, swamp.w / 2, swamp.d / 2, Program.full(), CityPlanner.Params.size(120));
+        assertTrue(p.drained && p.lots.size() > 40, p.lots.size() + " lots, drained " + p.drained);
+        for (String dry : List.of("flat", "coast_south", "river", "lake")) assertFalse(CityPlanner.plan(lands().get(dry), Lands.MID, Lands.MID, Program.full(), SIZE).drained, dry);
     }
 
     @Test

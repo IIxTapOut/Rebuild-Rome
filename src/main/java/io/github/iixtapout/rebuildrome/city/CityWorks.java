@@ -44,7 +44,7 @@ public final class CityWorks implements PlacementQueue.Job {
         return s;
     }
 
-    private enum Phase { SURVEY, PLAN, GROUND, PAVE, TERRACES, LANTERNS, WALL, DONE }
+    private enum Phase { SURVEY, PLAN, GROUND, PAVE, TERRACES, LANTERNS, GARDENS, WALL, DONE }
 
     private final CityState.City city;
     private final CityPlan plan;
@@ -61,6 +61,7 @@ public final class CityWorks implements PlacementQueue.Job {
     private int[] order;
     private int next;
     private PlacementQueue.Job wallJob;
+    private Gardens gardens;
 
     /**
      * @param sites buildings of the colony (two corners each)
@@ -93,7 +94,7 @@ public final class CityWorks implements PlacementQueue.Job {
             case PLAN -> 0.1;
             case GROUND -> 0.1 + 0.5 * next / Math.max(1, order.length);
             case PAVE -> 0.6 + 0.15 * next / Math.max(1, order.length);
-            case TERRACES, LANTERNS -> 0.75;
+            case TERRACES, LANTERNS, GARDENS -> 0.75;
             case WALL -> 0.8;
             case DONE -> 1;
         };
@@ -105,7 +106,7 @@ public final class CityWorks implements PlacementQueue.Job {
         switch (phase) {
             case SURVEY -> {
                 if (survey.step(budget * 2)) {
-                    now = survey.map();
+                    now = plan.land(survey.map());
                     use = new byte[plan.w * plan.d];
                     grading = CompletableFuture.supplyAsync(() -> plan.ground(now, tier, wall, use));
                     phase = Phase.PLAN;
@@ -136,6 +137,17 @@ public final class CityWorks implements PlacementQueue.Job {
             }
             case LANTERNS -> {
                 lanterns(level);
+                next = 0;
+                phase = Phase.GARDENS;
+            }
+            case GARDENS -> {
+                if (gardens == null) gardens = new Gardens(level, city, now, ground, use);
+                for (int n = 0; n < 2 && next < plan.insulae.size(); n++, next++) {
+                    var block = plan.insulae.get(next);
+                    if (block.tier() <= tier && block.tier() > city.greened) gardens.plant(block.rect());
+                }
+                if (next < plan.insulae.size()) return false;
+                city.greened = Math.max(city.greened, tier);
                 boolean build = wall && !city.walled;
                 phase = build ? Phase.WALL : Phase.DONE;
                 if (build) wallJob = PlacementQueue.sequence(new WallBuilder(plan, x0, z0, now).jobs(level));
@@ -174,7 +186,10 @@ public final class CityWorks implements PlacementQueue.Job {
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
         boolean given = use[i] == CityPlan.STREET || use[i] == CityPlan.SITE || use[i] == CityPlan.WALL;
         if (use[i] == CityPlan.WALL) t = Math.min(t, g);                 // the wall brings its own footing
-        if (survey.own(i)) tidy(level, i);
+        if (survey.own(i)) {
+            tidy(level, i);
+            if (t == g && use[i] != CityPlan.STREET && plan.stage(i) <= city.greened) return;             // laid out before: what grows there now is a garden
+        }
         // trees and plants
         int top = Math.max(g, t) + (given ? 26 : 4);
         for (int y = g + 1; y <= top; y++) {
@@ -183,10 +198,16 @@ public final class CityWorks implements PlacementQueue.Job {
             if (!RoadBuilder.natural(s) && !s.is(Blocks.MOSSY_COBBLESTONE)) break;         // (the survey has told boulders from walls)
             if (s.is(BlockTags.LOGS)) { if (given || t != g) TreeFeller.fell(level, p.immutable(), this::keep); }
             else if (!s.getFluidState().isEmpty() && s.getBlock() instanceof net.minecraft.world.level.block.LiquidBlock && y > t) continue;
-            else if (given || !s.is(BlockTags.LEAVES) && (t != g || y <= t)) level.setBlock(p, Blocks.AIR.defaultBlockState(), FLAGS);
+            else if (given || !s.is(BlockTags.LEAVES) && (t != g || y <= t || now.pond(i))) level.setBlock(p, Blocks.AIR.defaultBlockState(), FLAGS);
         }
         BlockState surface = surface(level, p.set(x, g, z));
-        if (t > g) {
+        if (now.pond(i)) {                                               // a swamp or a puddle: filled from its bed
+            int bed = g;
+            while (bed > g - 12 && !level.getBlockState(p.set(x, bed, z)).blocksMotion()) bed--;
+            for (int y = bed + 1; y <= t; y++) level.setBlock(p.set(x, y, z), y == t ? surface : t - y <= 3 ? subsoil(surface) : Blocks.STONE.defaultBlockState(), FLAGS);
+            for (int y = g; y > t; y--) level.setBlock(p.set(x, y, z), Blocks.AIR.defaultBlockState(), FLAGS);
+            if (bed >= t) level.setBlock(p.set(x, t, z), surface, FLAGS);
+        } else if (t > g) {
             BlockState sub = subsoil(surface);
             for (int y = g; y <= t; y++) level.setBlock(p.set(x, y, z), y == t ? surface : t - y <= 3 ? sub : Blocks.STONE.defaultBlockState(), FLAGS);
         } else if (t < g) {
@@ -198,6 +219,11 @@ public final class CityWorks implements PlacementQueue.Job {
                 if (s.blocksMotion()) break;
                 level.setBlock(p, y == t - 1 ? subsoil(surface) : Blocks.STONE.defaultBlockState(), FLAGS);
             }
+        }
+        // bare rock between houses gets a cover of soil
+        if (plan.inside[i] && use[i] != CityPlan.STREET && use[i] != CityPlan.WALL) {
+            BlockState s = level.getBlockState(p.set(x, t, z));
+            if (s.is(BlockTags.BASE_STONE_OVERWORLD) || s.is(Blocks.GRAVEL)) level.setBlock(p, Blocks.GRASS_BLOCK.defaultBlockState(), FLAGS);
         }
     }
 

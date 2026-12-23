@@ -27,6 +27,7 @@ public final class LandSurvey {
     private final boolean[] fixed, road;
     /** What the works of this city have laid out before; null for a first plan. */
     private CityState.City own;
+    private short[] laid;
     /** What was taken for somebody's work, for the log. */
     private final java.util.Map<net.minecraft.world.level.block.Block, Integer> foreign = new java.util.HashMap<>();
     private int next;
@@ -61,11 +62,12 @@ public final class LandSurvey {
     /** The streets, terraces and lanterns of this city are its own work and not somebody else's. */
     LandSurvey knowing(CityState.City city) {
         own = city.laid == null ? null : city;
+        laid = city.laid == null ? null : city.laid.clone();             // as it was before the works that begin now
         return this;
     }
 
     /** Has the city laid out this column before? */
-    boolean own(int i) { return own != null && own.laid[i] != CityState.City.NONE; }
+    boolean own(int i) { return own != null && laid[i] != CityState.City.NONE; }
 
     /** Chunk columns the survey needs (all must be loaded before {@link #step}). */
     public boolean loaded() {
@@ -84,17 +86,17 @@ public final class LandSurvey {
             boolean built = false;
             net.minecraft.world.level.block.Block first = null;
             if (own(next) && !own.walled && own.plan.use[next] == io.github.iixtapout.rebuildrome.city.plan.CityPlan.WALL) {
-                ground[next] = own.laid[next];                           // a wall under construction is simply built once more
+                ground[next] = laid[next];                           // a wall under construction is simply built once more
                 continue;
             }
-            int laid = own(next) ? own.laid[next] : Integer.MIN_VALUE;
+            int street = own(next) ? laid[next] : Integer.MIN_VALUE;
             for (; y > level.getMinBuildHeight(); y--) {
                 BlockState s = level.getBlockState(p.set(x, y, z));
                 if (s.isAir()) continue;
                 boolean wild = RoadBuilder.natural(s);
-                if (!wild && laid != Integer.MIN_VALUE) {
-                    if (fitting(s, y - laid)) continue;
-                    wild = y <= laid && CityWorks.OWN.contains(s.getBlock());
+                if (!wild && street != Integer.MIN_VALUE) {
+                    if (fitting(s, y - street)) continue;
+                    wild = y <= street && CityWorks.OWN.contains(s.getBlock());
                 }
                 if (!wild && water[next] != CityMap.DRY) wild = true;                 // a wreck on the sea bed is nobody's house
                 if (!wild && s.is(net.minecraft.world.level.block.Blocks.MOSSY_COBBLESTONE) && level.getBiome(p).is(net.minecraft.tags.BiomeTags.IS_TAIGA)) continue;   // boulders
@@ -168,7 +170,7 @@ public final class LandSurvey {
         ArrayDeque<Integer> q = new ArrayDeque<>();
         boolean[] known = new boolean[w * d];
         for (int i = 0; i < w * d; i++) {
-            if (fixed[i] && own(i)) g[i] = own.laid[i];
+            if (fixed[i] && own(i)) g[i] = laid[i];
             if (!fixed[i] || own(i)) { known[i] = true; q.add(i); }
         }
         while (!q.isEmpty()) {

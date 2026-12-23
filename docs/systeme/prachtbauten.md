@@ -65,7 +65,7 @@ Noch nicht geprüft: ein Baumeister, der so einen Auftrag in einer laufenden Kol
 | Tempel | `religion/temple` | 2 | Ruf/Tag +1, Ansehen +6 |
 | Theater | `entertainment/theatrum` | 1 | Ruf/Tag +1, Ansehen +8 |
 | Thermen | `civic/thermae` | 1 | Rationen −%10, Ansehen +8 |
-| Mauerturm | `walls/turris, walls/turris_angularis` | 8 | Legion +1, Ansehen +1 |
+| Mauerturm | `walls/turris, walls/turris_angularis` (Innenecke: `turris_angularis_interna`, nur Stadtplaner) | 8 | Legion +1, Ansehen +1 |
 | Limes-Wachturm | `military/turris_limitis` | 4 | Legion +1, Ansehen +1 |
 | Villa rustica | `civil/villa_rustica` | 2 | Rationen −%15, Ansehen +3 |
 | Übungsplatz | `military/campus` | 1 | Soldaten üben (`uebungsplatz.md`), Ansehen +4 |

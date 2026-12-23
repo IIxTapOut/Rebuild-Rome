@@ -61,6 +61,15 @@ final class Grading {
                 out[i] = t;
                 if (t != g && use[i] == NATURAL) use[i] = GRADED;
             }
+        // a pond beside ground that lies lower now would run out: its edge is filled up to the surface
+        for (int z = 0; z < d; z++)
+            for (int x = 0; x < w; x++) {
+                int i = z * w + x;
+                if (!map.pond(i) || level[i] != Integer.MIN_VALUE || out[i] < map.waterTop[i]) continue;
+                boolean low = false;
+                for (int dz = -1; dz <= 1; dz++) for (int dx = -1; dx <= 1; dx++) if (map.in(x + dx, z + dz) && out[(z + dz) * w + x + dx] < map.waterTop[i]) low = true;
+                if (low && use[i] == NATURAL) use[i] = GRADED;
+            }
         return out;
     }
 
