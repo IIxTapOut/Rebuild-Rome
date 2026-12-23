@@ -92,6 +92,8 @@ final class AutotestConsole {
                     if (arg.equals("off")) sp.stopRiding();
                     else horses.stream().min(java.util.Comparator.comparingDouble(h -> h.distanceToSqr(sp))).ifPresent(h -> { h.setTamed(true); sp.startRiding(h, true); });
                 }).join();
+                case "auxilia" -> server.submit(() -> AuxiliaScenes.run(server.overworld(), server.getPlayerList().getPlayers().get(0), arg)).join();
+                case "tab" -> io.github.iixtapout.rebuildrome.client.RecruitmentScreen.selectTab(Integer.parseInt(arg));
                 case "legionmenu" -> {                                                   // the legion page with men of every rank, without a colony
                     var t = new net.minecraft.nbt.CompoundTag();
                     var men = new net.minecraft.nbt.ListTag();

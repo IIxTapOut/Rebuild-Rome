@@ -95,25 +95,36 @@ class CityPlannerTest {
         assertArrayEquals(p.target, q.ground(land, 5, true, c));
     }
 
-    /** Each tier only touches the ground around what it adds, and all entrances of its houses are reachable. */
-    @Test
-    void theCityOpensRingByRing() {
-        CityMap land = Lands.madeUp().get("rolling");
-        CityPlan p = CityPlanner.plan(land, Lands.MID, Lands.MID, Program.full(), SIZE);
-        int before = 0;
-        for (int tier = 0; tier <= 5; tier++) {
-            byte[] use = new byte[p.w * p.d];
-            p.ground(land, tier, tier == 5, use);
-            int streets = 0;
-            for (byte u : use) if (u == CityPlan.STREET) streets++;
-            assertTrue(streets > before, "tier " + tier + " adds streets");
-            before = streets;
-            for (Lot l : p.lots) {
-                if (l == p.forum() || l.tier() > tier) continue;
-                boolean street = false;
-                for (int k = 1; k <= 3; k++) street |= use[(l.doorZ() + Lot.DZ[l.side()] * k) * p.w + l.doorX() + Lot.DX[l.side()] * k] == CityPlan.STREET;
-                assertTrue(street, "tier " + tier + ": no street yet at " + l.wish().id());
+    /** With every tier the buildings meant for it can be reached on foot over streets that are there by then: the builder first of all. */
+    @TestFactory
+    List<DynamicTest> everyRingCanBeUsed() throws IOException {
+        List<DynamicTest> out = new ArrayList<>();
+        lands().forEach((name, land) -> out.add(DynamicTest.dynamicTest(name, () -> {
+            CityPlan p = CityPlanner.plan(land, land.w / 2, land.d / 2, Program.full(), land.w == Lands.SIZE ? SIZE : CityPlanner.Params.size(land.w / 2 - 62));
+            for (Lot l : p.lots) assertEquals(l.wish().tier(), l.opens(), l.wish().id() + " opens late");
+            int before = 0;
+            for (int tier = 0; tier <= 5; tier++) {
+                byte[] use = new byte[p.w * p.d];
+                p.ground(p.land(land), tier, tier == 5, use);
+                boolean[] seen = new boolean[p.w * p.d];
+                java.util.ArrayDeque<Integer> q = new java.util.ArrayDeque<>(List.of(p.cz * p.w + p.cx));
+                seen[q.peek()] = true;
+                int streets = 0;
+                while (!q.isEmpty()) {
+                    int i = q.poll();
+                    streets++;
+                    for (int j : new int[]{i - 1, i + 1, i - p.w, i + p.w}) if (j >= 0 && j < use.length && !seen[j] && use[j] == CityPlan.STREET) { seen[j] = true; q.add(j); }
+                }
+                assertTrue(streets >= before, "tier " + tier + " loses streets");
+                before = streets;
+                for (Lot l : p.lots) {
+                    if (l == p.forum() || l.tier() > tier) continue;
+                    boolean street = false;
+                    for (int k = 1; k <= 3; k++) street |= seen[(l.doorZ() + Lot.DZ[l.side()] * k) * p.w + l.doorX() + Lot.DX[l.side()] * k];
+                    assertTrue(street, "tier " + tier + ": no way to " + l.wish().id());
+                }
             }
-        }
+        })));
+        return out;
     }
 }

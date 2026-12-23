@@ -273,6 +273,17 @@ public final class MineColoniesIntegration implements ColonyAccess {
     }
 
     @Override
+    public void creativeForTest() {
+        try {                                                            // (the class of the configuration is not on our compile path)
+            Object api = com.minecolonies.api.IMinecoloniesAPI.getInstance(), config = com.minecolonies.api.IMinecoloniesAPI.class.getMethod("getConfig").invoke(api);
+            Object server = config.getClass().getMethod("getServer").invoke(config);
+            ((net.neoforged.neoforge.common.ModConfigSpec.BooleanValue) server.getClass().getField("creativeResolve").get(server)).set(true);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    @Override
     public void staffBuildersForTest(ServerLevel level, int colonyId, boolean finished) {
         IColony c = IColonyManager.getInstance().getColonyByWorld(colonyId, level);
         for (var b : c.getServerBuildingManager().getBuildings().values()) {

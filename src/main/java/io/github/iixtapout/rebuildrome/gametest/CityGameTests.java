@@ -199,13 +199,14 @@ public final class CityGameTests {
                     colonies.staffBuildersForTest(level, c.colony, true);
                     CityOrders.update(level, c, player);
                     RebuildRome.LOGGER.info("[GameTest] city_colony: with a builder {}", colonies.structureOrders(level, c.colony));
+                    require(c.lots.values().stream().noneMatch(l -> l == CityState.Lot.WAITING), "still waiting with a builder at hand: " + c.lots);
                     int hall = -1, ordered = 0;
                     StringBuilder later = new StringBuilder();
                     for (int i = 0; i < c.plan.lots.size(); i++) {
                         Lot l = c.plan.lots.get(i);
                         var b = all.get(l.wish().id());
                         if ("minecolonies:blockhuttownhall".equals(b.shape().hut())) hall = i;
-                        if (l.tier() > 0) continue;
+                        if (l.opens() > 0) continue;
                         var r = c.lot(i) == CityState.Lot.ORDERED || c.lot(i) == CityState.Lot.BUILT ? ColonyAccess.Order.ORDERED : CityOrders.order(level, c, i, player);
                         if (r == ColonyAccess.Order.NOT_YET) { later.append(l.wish().id()).append(' '); continue; }
                         require(r == ColonyAccess.Order.ORDERED, l.wish().id() + ": " + r);

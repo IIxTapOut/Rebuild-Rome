@@ -52,7 +52,9 @@ public final class RecruitmentNetwork {
         r.playToClient(Offer.TYPE, Offer.CODEC, (payload, ctx) -> ctx.enqueueWork(
                 () -> io.github.iixtapout.rebuildrome.client.RecruitmentScreen.show(payload.data())));
         r.playToServer(Recruit.TYPE, Recruit.CODEC, (payload, ctx) -> ctx.enqueueWork(() -> {
-            if (ctx.player() instanceof ServerPlayer sp) RecruitmentService.recruit(sp, payload.board(), payload.roleId());
+            if (!(ctx.player() instanceof ServerPlayer sp)) return;
+            if (payload.roleId().indexOf('/') >= 0) AuxiliaService.recruit(sp, payload.board(), payload.roleId());      // culture/role: an auxiliary
+            else RecruitmentService.recruit(sp, payload.board(), payload.roleId());
         }));
         r.playToServer(Diplomacy.TYPE, Diplomacy.CODEC, (payload, ctx) -> ctx.enqueueWork(() -> {
             if (!(ctx.player() instanceof ServerPlayer sp)) return;

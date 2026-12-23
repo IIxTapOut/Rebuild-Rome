@@ -20,6 +20,9 @@ public record Lot(CityWish wish, Rect site, Rect rect, int turns, int side, int 
         return new Lot(w, r, r, t, side, r.minX() + c[0], r.minZ() + c[1], 0, tier);
     }
 
+    /** City tier from which the building may be ordered (the market square is laid out long before the forum around it is built). */
+    public int opens() { return Math.max(tier, wish.tier()); }
+
     Lot withLevel(int y) { return new Lot(wish, site, rect, turns, side, doorX, doorZ, y, tier); }
 
     Lot withTier(int t) { return new Lot(wish, site, rect, turns, side, doorX, doorZ, level, t); }

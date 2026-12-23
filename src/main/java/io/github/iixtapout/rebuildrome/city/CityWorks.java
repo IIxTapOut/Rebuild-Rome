@@ -163,12 +163,22 @@ public final class CityWorks implements PlacementQueue.Job {
         return false;
     }
 
+    /** Untouched ground whose neighbour has been cut away: it needs a retaining wall. */
+    private boolean aboveCut(int i) {
+        int x = i % plan.w, z = i / plan.w;
+        for (int k = 0; k < 4; k++) {
+            int nx = x + DX[k], nz = z + DZ[k], j = nz * plan.w + nx;
+            if (nx >= 0 && nz >= 0 && nx < plan.w && nz < plan.d && use[j] != CityPlan.NATURAL && use[j] != CityPlan.WALL && ground[i] - ground[j] >= STEP) return true;
+        }
+        return false;
+    }
+
     /** Columns with something to do, nearest to the crossing first. */
     private int[] order() {
         int w = plan.w, n = 0;
         long[] key = new long[w * plan.d];
         for (int i = 0; i < w * plan.d; i++) {
-            if (use[i] == CityPlan.NATURAL && ground[i] == now.g(i % w, i / w) || now.fixed[i]) continue;
+            if (now.fixed[i] || use[i] == CityPlan.NATURAL && ground[i] == now.g(i % w, i / w) && !aboveCut(i)) continue;
             int dx = i % w - plan.cx, dz = i / w - plan.cz;
             key[n++] = ((long) (dx * dx + dz * dz) << 32) | i;
         }

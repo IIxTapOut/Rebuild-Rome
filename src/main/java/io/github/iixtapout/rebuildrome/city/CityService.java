@@ -218,7 +218,7 @@ public final class CityService {
         for (int i = 0; i < c.plan.lots.size(); i++) {
             var lot = c.plan.lots.get(i);
             CityCatalog.Building b = all.get(lot.wish().id());
-            if (b == null || lot.tier() > tier || c.lot(i) == CityState.Lot.BUILT) continue;
+            if (b == null || lot.opens() > tier || c.lot(i) == CityState.Lot.BUILT) continue;
             String path = b.pack().path() + "/" + b.entry().path();
             int lv = buildingLevel;
             while (b.entry().leveled() && lv > 1 && !io.github.iixtapout.rebuildrome.settlement.build.BlueprintLocator.exists(path + lv + ".blueprint")) lv--;

@@ -97,16 +97,18 @@ public final class CityPlan {
     static CityPlan assemble(CityMap map, int cx, int cz, List<Street> streets, List<Lot> town, List<Rect> blocks, List<Integer> blockOf,
                              List<Outline.Side> sides, List<WallPlan.Gate> gates, Outline outline, List<CityWish> wishes, CityPlanner.Params p) {
         int w = map.w, d = map.d;
-        // rings: the insulae in order of distance
+        // rings: every building opens with the city tier it is meant for and brings its whole insula along; what holds
+        // nothing urgent follows by distance
         List<Insula> insulae = new ArrayList<>();
         for (int i = 0; i < blocks.size(); i++) {
             double share = (i + 1.0) / blocks.size();
             int t = 0;
             while (share > RINGS[t] + 1e-9) t++;
+            for (int k = 0; k < town.size(); k++) if (blockOf.get(k) == i) t = Math.min(t, town.get(k).tier());
             insulae.add(new Insula(blocks.get(i), t));
         }
         List<Lot> lots = new ArrayList<>();
-        for (int i = 0; i < town.size(); i++) lots.add(town.get(i).withTier(Math.max(town.get(i).tier(), insulae.get(blockOf.get(i)).tier())));
+        lots.addAll(town);
 
         // before the walls
         List<Rect> squares = new ArrayList<>(), roads = new ArrayList<>();
@@ -160,6 +162,14 @@ public final class CityPlan {
             byte t = (byte) out.lots.get(k).tier();
             for (int[] c : out.paths.get(k)) { int s = net.at[c[1] * w + c[0]]; if (s >= 0) tier[s] = (byte) Math.min(tier[s], t); }
         }
+        // and the whole way there from the main streets, over the paths of others if need be
+        int[] back = net.towards(Street.Kind.MAIN);
+        for (Lot l : lots)
+            for (int s = LevelSolver.section(map, net, l); s >= 0 && net.kind.get(s) != Street.Kind.MAIN; s = back[s]) {
+                tier[s] = (byte) Math.min(tier[s], l.tier());
+                if (net.kind.get(s) == Street.Kind.OUTSIDE)            // the bends of a path are ragged: its edges come along
+                    for (int o : net.around(s)) if (net.kind.get(o) == Street.Kind.OUTSIDE) tier[o] = (byte) Math.min(tier[o], l.tier());
+            }
         byte[] stage = new byte[w * d], kind = new byte[w * d];
         for (int i = 0; i < w * d; i++) {
             stage[i] = net.at[i] >= 0 ? tier[net.at[i]] : WITH_WALL;

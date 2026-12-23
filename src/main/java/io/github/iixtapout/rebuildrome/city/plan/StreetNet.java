@@ -125,11 +125,29 @@ final class StreetNet {
         n.merge(((long) Math.min(a, b) << 32) | Math.max(a, b), 1, Integer::sum);
     }
 
+    int[] around(int section) { return around[section]; }
+
     /** Ids whose columns all belong to other streets already (start of a path that branches off) are empty. */
     boolean empty(int section) { return cells.get(section).isEmpty(); }
 
     /** Cross-sections reachable on foot from {@code start} when neighbours differ by at most one block. */
-    boolean[] walkable(int start, int[] level) {
+    boolean[] walkable(int start, int[] level) { return walk(start, level); }
+
+    /** For every section the next one on the shortest way to a street of this kind (−1 there and where no way leads). */
+    int[] towards(Street.Kind goal) {
+        int[] next = new int[count];
+        Arrays.fill(next, -1);
+        boolean[] seen = new boolean[count];
+        ArrayDeque<Integer> q = new ArrayDeque<>();
+        for (int s = 0; s < count; s++) if (kind.get(s) == goal) { seen[s] = true; q.add(s); }
+        while (!q.isEmpty()) {
+            int s = q.poll();
+            for (int o : around[s]) if (!seen[o]) { seen[o] = true; next[o] = s; q.add(o); }
+        }
+        return next;
+    }
+
+    private boolean[] walk(int start, int[] level) {
         boolean[] seen = new boolean[count];
         ArrayDeque<Integer> q = new ArrayDeque<>(List.of(start));
         seen[start] = true;

@@ -173,7 +173,7 @@ public final class CityMenu {
             case "swap" -> { if (now == CityState.Lot.OPEN || now == CityState.Lot.CLOSED) swap(level, c, i); }
             case "build" -> {
                 if (now != CityState.Lot.OPEN || c.colony < 0 || c.opened < 0) return;
-                if (c.plan.lots.get(i).tier() > c.opened) { p.sendSystemMessage(Component.translatable("rebuildrome.city.later").withStyle(ChatFormatting.GRAY)); return; }
+                if (c.plan.lots.get(i).opens() > c.opened) { p.sendSystemMessage(Component.translatable("rebuildrome.city.later").withStyle(ChatFormatting.GRAY)); return; }
                 var r = CityOrders.order(level, c, i, p);
                 if (r != ColonyAccess.Order.ORDERED) p.sendSystemMessage(Component.translatable("rebuildrome.city.order." + r.name().toLowerCase(java.util.Locale.ROOT)).withStyle(ChatFormatting.RED));
             }

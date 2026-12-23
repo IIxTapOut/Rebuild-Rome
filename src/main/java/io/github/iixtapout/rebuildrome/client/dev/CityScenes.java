@@ -43,6 +43,18 @@ final class CityScenes {
                 var p = level.getServer().getPlayerList().getPlayers().get(0);
                 io.github.iixtapout.rebuildrome.city.CityMenu.open(p, city.groma);
             }
+            case "accept" -> {                                               // as the button does; builders get their material for nothing
+                var p = level.getServer().getPlayerList().getPlayers().get(0);
+                io.github.iixtapout.rebuildrome.integration.Integrations.colonies().creativeForTest();
+                io.github.iixtapout.rebuildrome.city.CityMenu.accept(p, city);
+            }
+            case "report" -> {                                               // how far the builders are
+                var c = io.github.iixtapout.rebuildrome.integration.Integrations.colonies();
+                var s = new java.util.TreeMap<String, Integer>();
+                for (int i = 0; i < city.plan.lots.size(); i++) s.merge(city.lot(i).name(), 1, Integer::sum);
+                io.github.iixtapout.rebuildrome.RebuildRome.LOGGER.info("[City] day time {}: {}, orders {}, {}", level.getGameTime(), s, c.structureOrders(level, city.colony).size(),
+                        c.buildings(level, city.colony).stream().map(b -> b.hut().replace("minecolonies:blockhut", "") + " " + b.level()).toList());
+            }
             case "select" -> Minecraft.getInstance().execute(() -> io.github.iixtapout.rebuildrome.client.CityPlanScreen.devSelect(Integer.parseInt(a[2])));
             case "groma" -> level.setBlockAndUpdate(city.groma, io.github.iixtapout.rebuildrome.core.RRRegistries.GROMA.get().defaultBlockState());
             case "build" -> CityService.carryOut(level, city, Integer.parseInt(a[2]), a.length > 3);

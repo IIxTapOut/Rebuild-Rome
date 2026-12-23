@@ -99,6 +99,9 @@ public interface ColonyAccess {
     default boolean addBuildingForTest(ServerLevel level, BlockPos pos, String hut, int buildingLevel,
                                        net.minecraft.world.entity.player.Player placer) { return false; }
 
+    /** Dev/test helper: all requests in colonies are met out of nothing, so that builders never wait for material. */
+    default void creativeForTest() {}
+
     /** Dev/test helper: gives every builder's hut somebody to work there, and its first level if {@code finished}. */
     default void staffBuildersForTest(ServerLevel level, int colonyId, boolean finished) {}
 

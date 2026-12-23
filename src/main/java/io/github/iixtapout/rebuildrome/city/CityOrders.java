@@ -81,8 +81,8 @@ public final class CityOrders {
     /** Lots that could be ordered now, the most urgent first. */
     static List<Integer> queue(CityState.City c, Map<String, CityCatalog.Building> all) {
         List<Integer> out = new ArrayList<>();
-        for (int i = 0; i < c.plan.lots.size(); i++) if (c.lot(i) == CityState.Lot.OPEN && c.plan.lots.get(i).tier() <= c.opened && all.containsKey(c.plan.lots.get(i).wish().id())) out.add(i);
-        out.sort(Comparator.<Integer>comparingInt(i -> c.plan.lots.get(i).tier()).thenComparingInt(i -> all.get(c.plan.lots.get(i).wish().id()).entry().order())
+        for (int i = 0; i < c.plan.lots.size(); i++) if (c.lot(i) == CityState.Lot.OPEN && c.plan.lots.get(i).opens() <= c.opened && all.containsKey(c.plan.lots.get(i).wish().id())) out.add(i);
+        out.sort(Comparator.<Integer>comparingInt(i -> c.plan.lots.get(i).opens()).thenComparingInt(i -> all.get(c.plan.lots.get(i).wish().id()).entry().order())
                 .thenComparingInt(i -> i));
         return out;
     }

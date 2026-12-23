@@ -114,7 +114,7 @@ public final class CityPlanScreen extends Screen {
             }
             if (state().equals("accepted") && st == 0) {
                 Button b = button("rebuildrome.city.lot.build", null, bw, k -> send("lot " + selected + " build"));
-                b.active = sheet().plan.lots.get(selected).tier() <= data.getInt("opened");
+                b.active = sheet().plan.lots.get(selected).opens() <= data.getInt("opened");
                 b.setPosition(x, by + 20);
                 addRenderableWidget(b);
             }

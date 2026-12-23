@@ -55,10 +55,10 @@ public final class RecruitmentService {
     }
 
     /** Context shared by the menu and the actual recruitment. */
-    private record Context(ServerLevel level, ColonyAccess.ColonyInfo colony, CityTierDefinition tier, CultureDefinition culture,
+    record Context(ServerLevel level, ColonyAccess.ColonyInfo colony, CityTierDefinition tier, CultureDefinition culture,
                            int armySize, ServerPlayer player) {}
 
-    private static Optional<Context> context(ServerPlayer player, BlockPos board, boolean tell) {
+    static Optional<Context> context(ServerPlayer player, BlockPos board, boolean tell) {
         ServerLevel level = player.serverLevel();
         var colony = Integrations.colonies().colonyAt(level, board);
         if (colony.isEmpty()) {
@@ -72,7 +72,7 @@ public final class RecruitmentService {
         var tier = CityTierService.tierOf(level, colony.get());
         var culture = playerCulture();
         if (tier.isEmpty() || culture.isEmpty()) return Optional.empty();
-        int army = EmpireState.get(level).army(colony.get().id()).size();
+        int army = EmpireState.get(level).army(colony.get().id()).size() - AuxiliaService.count(level, colony.get().id());
         return Optional.of(new Context(level, colony.get(), tier.get(), culture.get(), army, player));
     }
 
@@ -127,12 +127,20 @@ public final class RecruitmentService {
             units.add(u);
         }
         t.put("units", units);
+        t.put("peoples", AuxiliaService.offer(c));
+        t.putInt("auxilia", AuxiliaService.count(c.level(), c.colony().id()));
+        t.putInt("auxiliaLimit", AuxiliaRules.limit(armyLimit(c)));
         // legion overview: every recruited soldier of this colony (loaded ones with health, distance and rations)
         ListTag legion = new ListTag();
         for (var id : EmpireState.get(c.level()).army(c.colony().id())) {
             CompoundTag s = new CompoundTag();
             if (c.level().getEntity(id) instanceof Mob m && m.isAlive()) {
-                s.putString("role", m.getPersistentData().getCompound(ARMY_KEY).getString("role"));
+                CompoundTag man = m.getPersistentData().getCompound(ARMY_KEY);
+                s.putString("role", man.getString("role"));
+                if (man.contains("culture")) {                                          // an auxiliary: his people, and his helmet as the picture
+                    s.putString("culture", man.getString("culture"));
+                    s.putString("icon", BuiltInRegistries.ITEM.getKey(m.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD).getItem()).toString());
+                }
                 s.putInt("rank", io.github.iixtapout.rebuildrome.military.veteran.VeteranService.rank(m));
                 s.putDouble("progress", io.github.iixtapout.rebuildrome.military.veteran.VeteranRules.progress(io.github.iixtapout.rebuildrome.military.veteran.VeteranService.xp(m)));
                 s.putString("name", m.getPersistentData().getCompound(io.github.iixtapout.rebuildrome.military.veteran.VeteranService.TAG).getString("name"));
@@ -172,13 +180,13 @@ public final class RecruitmentService {
     }
 
     /** Army limit of the city tier plus the bonus of the prestige buildings and of the player's skills. */
-    private static int armyLimit(Context c) {
+    static int armyLimit(Context c) {
         return c.tier().armyLimit() + io.github.iixtapout.rebuildrome.monument.MonumentService.bonus(c.level(), c.colony().id(),
                 io.github.iixtapout.rebuildrome.monument.Bonus.ARMY_LIMIT) + io.github.iixtapout.rebuildrome.skill.SkillService.armyLimit(c.player());
     }
 
     /** Denarii after the recruiting discount of the colony's prestige buildings (castellum, amphitheatre …). */
-    private static int discounted(Context c, int denarii) {
+    static int discounted(Context c, int denarii) {
         return io.github.iixtapout.rebuildrome.monument.MonumentRules.reduce(io.github.iixtapout.rebuildrome.core.Pace.price(denarii), io.github.iixtapout.rebuildrome.monument.MonumentService
                 .bonus(c.level(), c.colony().id(), io.github.iixtapout.rebuildrome.monument.Bonus.RECRUIT_DISCOUNT)
                 + io.github.iixtapout.rebuildrome.skill.SkillService.recruitDiscount(c.player()));
@@ -191,13 +199,13 @@ public final class RecruitmentService {
         return m;
     }
 
-    private static boolean affordable(Context c, ServerPlayer player, CultureDefinition.Cost cost) {
+    static boolean affordable(Context c, ServerPlayer player, CultureDefinition.Cost cost) {
         for (var e : needs(c, cost).entrySet()) if (have(c, player, e.getKey()) < e.getValue()) return false;
         return true;
     }
 
     /** Pays the cost; denarii from the player first, goods from the warehouse first. */
-    private static void pay(Context c, ServerPlayer player, CultureDefinition.Cost cost) {
+    static void pay(Context c, ServerPlayer player, CultureDefinition.Cost cost) {
         for (var e : needs(c, cost).entrySet()) {
             Item item = e.getKey();
             int left = e.getValue();
@@ -234,7 +242,19 @@ public final class RecruitmentService {
             player.displayClientMessage(Component.translatable("rebuildrome.recruit.status." + status.name().toLowerCase()).withStyle(ChatFormatting.RED), true);
             return Optional.empty();
         }
-        var type = BuiltInRegistries.ENTITY_TYPE.getOptional(role.get().entity());
+        Optional<Mob> man = enlist(c, player, board, role.get());
+        if (man.isEmpty()) return man;
+        pay(c, player, role.get().cost());
+        player.sendSystemMessage(Component.translatable("rebuildrome.recruit.success",
+                Component.translatable("rebuildrome.unit." + role.get().id()), c.colony().name()).withStyle(ChatFormatting.GOLD));
+        RebuildRome.LOGGER.info("{} recruited {} for colony {}", player.getName().getString(), role.get().id(), c.colony().name());
+        open(player, board); // refresh the menu
+        return man;
+    }
+
+    /** A new soldier of the role steps up in front of the board, equipped and in the colony's army; not paid for yet. */
+    static Optional<Mob> enlist(Context c, ServerPlayer player, BlockPos board, CultureDefinition.UnitRole role) {
+        var type = BuiltInRegistries.ENTITY_TYPE.getOptional(role.entity());
         if (type.isEmpty()) return Optional.empty();
         var state = c.level().getBlockState(board);
         var facing = state.hasProperty(HorizontalDirectionalBlock.FACING) ? state.getValue(HorizontalDirectionalBlock.FACING)
@@ -247,20 +267,15 @@ public final class RecruitmentService {
             player.displayClientMessage(Component.translatable("rebuildrome.recruit.recruits_limit").withStyle(ChatFormatting.RED), true);
             return Optional.empty();
         }
-        pay(c, player, role.get().cost());
-        io.github.iixtapout.rebuildrome.military.gear.UnitOutfitter.outfit(mob, role.get(), c.level().getRandom().nextLong());
+        io.github.iixtapout.rebuildrome.military.gear.UnitOutfitter.outfit(mob, role, c.level().getRandom().nextLong());
         mob.setPersistenceRequired();
-        mob.setCustomName(Component.translatable("rebuildrome.unit." + role.get().id()));
+        mob.setCustomName(Component.translatable("rebuildrome.unit." + role.id()));
         CompoundTag army = new CompoundTag();
         army.putInt("colony", c.colony().id());
-        army.putString("role", role.get().id());
+        army.putString("role", role.id());
         mob.getPersistentData().put(ARMY_KEY, army);
         EmpireState.get(c.level()).addSoldier(c.colony().id(), mob.getUUID());
-        if (role.get().mounted()) Garrison.mount(mob, Garrison.spawnHorse(c.level(), at.offset(1, 0, 0), new java.util.Random(), role.get().horse()));
-        player.sendSystemMessage(Component.translatable("rebuildrome.recruit.success",
-                Component.translatable("rebuildrome.unit." + role.get().id()), c.colony().name()).withStyle(ChatFormatting.GOLD));
-        RebuildRome.LOGGER.info("{} recruited {} for colony {}", player.getName().getString(), role.get().id(), c.colony().name());
-        open(player, board); // refresh the menu
+        if (role.mounted()) Garrison.mount(mob, Garrison.spawnHorse(c.level(), at.offset(1, 0, 0), new java.util.Random(), role.horse()));
         return Optional.of(mob);
     }
 
@@ -329,5 +344,6 @@ public final class RecruitmentService {
         var data = event.getEntity().getPersistentData();
         if (!data.contains(ARMY_KEY) || !(event.getEntity().level() instanceof ServerLevel level)) return;
         EmpireState.get(level).removeSoldier(data.getCompound(ARMY_KEY).getInt("colony"), event.getEntity().getUUID());
+        AuxiliaState.get(level).left(event.getEntity().getUUID());
     }
 }
