@@ -1,0 +1,27 @@
+{
+  "rating": 1.1,
+  "unit": {
+    "id": "secutor",
+    "role": "heavy_infantry",
+    "entity": "recruits:recruit_shieldman",
+    "loadout": [
+      "antiquelegacy:secutor_helmet",
+      "antiquelegacy:cardiophylax+iron_right_hand_manika_decoration",
+      "antiquelegacy:brown_celtic_pants",
+      "antiquelegacy:iron_roman_greaves",
+      "antiquelegacy:iron_gladiator_sword",
+      "antiquelegacy:bronze_imperial_scutum"
+    ],
+    "variants": [
+      [
+        "antiquelegacy:red_celtic_pants"
+      ]
+    ],
+    "attributes": {
+      "minecraft:generic.max_health": 34
+    }
+  },
+  "against": {
+    "thraex": 0.32
+  }
+}

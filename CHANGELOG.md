@@ -2,6 +2,13 @@
 
 Neueste Einträge oben. Format: `## JJJJ-MM-TT – Kurztitel` + Stichpunkte.
 
+## 2026-12-23 – Hilfstruppen, Gladiatorenkämpfe
+- **Hilfstruppen:** Provinzen und Verbündete schicken eigene Krieger, zum Beispiel Falxkämpfer, Spartiaten oder berittene Bogenschützen. Eigene Seite an
+  der Rekrutierungstafel, eigene Plätze neben der Legion. `docs/systeme/hilfstruppen.md`.
+- **Gladiatorenkämpfe:** Der Lanista am fertigen Amphitheater bietet eine Laufbahn aus zehn Kämpfen, eine endlose Herausforderung, Kämpfe zum Zuschauen
+  und Wetten und große Spiele für die Stadt. Niemand stirbt. Letzter Lohn: die Rudis. `docs/systeme/arena.md`.
+- **Stadtplaner:** Lavabecken in der Stadt werden aufgefüllt.
+
 ## 2026-12-23 – Stadtplaner
 - **Groma und Stadtplan:** Die Mod vermisst das Land und schlägt eine ganze römische Stadt vor: Forum, Hauptstraßen, Viertel, Mauer mit Türmen und Toren,
   Höfe und Steinbrüche davor. Karte mit Bauplätzen zum Tauschen und Freihalten, Umrisse in der Welt.

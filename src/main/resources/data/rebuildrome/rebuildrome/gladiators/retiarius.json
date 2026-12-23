@@ -1,0 +1,27 @@
+{
+  "rating": 1.0,
+  "unit": {
+    "id": "retiarius",
+    "role": "skirmisher",
+    "entity": "recruits:recruit",
+    "loadout": [
+      "antiquelegacy:cardiophylax+left_gladiator_shoulder_pad_decoration+iron_left_hand_manika_decoration",
+      "antiquelegacy:brown_celtic_pants",
+      "antiquelegacy:sandals",
+      "antiquelegacy:iron_retiarius"
+    ],
+    "variants": [
+      [
+        "antiquelegacy:red_celtic_pants"
+      ]
+    ],
+    "attributes": {
+      "minecraft:generic.max_health": 28
+    }
+  },
+  "net": true,
+  "against": {
+    "secutor": 0.55,
+    "thraex": 0.85
+  }
+}

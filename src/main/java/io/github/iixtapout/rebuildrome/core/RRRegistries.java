@@ -49,6 +49,12 @@ public final class RRRegistries {
     public static final DeferredItem<io.github.iixtapout.rebuildrome.military.field.AquilaItem> AQUILA = ITEMS.register("aquila",
             () -> new io.github.iixtapout.rebuildrome.military.field.AquilaItem(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC)));
 
+    /** The wooden sword of a freed gladiator: the prize for the last bout of the career. Hits like iron and never wears out. */
+    public static final DeferredItem<net.minecraft.world.item.SwordItem> RUDIS = ITEMS.register("rudis",
+            () -> new net.minecraft.world.item.SwordItem(net.minecraft.world.item.Tiers.DIAMOND, new Item.Properties().stacksTo(1).rarity(Rarity.EPIC)
+                    .component(net.minecraft.core.component.DataComponents.UNBREAKABLE, new net.minecraft.world.item.component.Unbreakable(false))
+                    .attributes(net.minecraft.world.item.SwordItem.createAttributes(net.minecraft.world.item.Tiers.DIAMOND, 4, -2.2f))));
+
     /** Throwing spears: the heavy Roman pilum and the lighter javelin of skirmishers. */
     public static final DeferredItem<io.github.iixtapout.rebuildrome.military.combat.PilumItem> PILUM = ITEMS.register("pilum",
             () -> new io.github.iixtapout.rebuildrome.military.combat.PilumItem(new Item.Properties().stacksTo(8), 4.0));
@@ -113,6 +119,7 @@ public final class RRRegistries {
                 MARBLE.forEach(i -> out.accept(i.get()));
                 out.accept(AQUILA.get());
                 out.accept(CASTRA_KIT.get());
+                out.accept(RUDIS.get());
                 out.accept(PILUM.get());
                 out.accept(JAVELIN.get());
             })

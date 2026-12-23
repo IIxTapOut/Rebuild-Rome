@@ -1,0 +1,22 @@
+{
+  "rating": 3,
+  "unit": {
+    "id": "primus_palus",
+    "role": "heavy_infantry",
+    "entity": "recruits:recruit_shieldman",
+    "loadout": [
+      "antiquelegacy:murmillo_helmet+two_hair_plumes_decoration#7A1E1E",
+      "antiquelegacy:bronze_muscle_cuirass+iron_right_hand_manika_decoration+right_gladiator_shoulder_pad_decoration",
+      "antiquelegacy:red_celtic_pants",
+      "antiquelegacy:bronze_roman_greaves",
+      "antiquelegacy:iron_gladiator_sword",
+      "antiquelegacy:bronze_imperial_scutum"
+    ],
+    "variants": [],
+    "attributes": {
+      "minecraft:generic.max_health": 60,
+      "minecraft:generic.knockback_resistance": 0.4
+    },
+    "ability": "rage"
+  }
+}

@@ -71,7 +71,7 @@ public final class PlayerBalanceTests {
                     "pes_velox 5", "declinatio 4", "turbo 1", "saevitia 3", "pugnator 2", "cutis_dura 3", "plausus 3"));
 
     /** A real player as far as fighting goes (armour, cooldown, food, crits), only without a client. */
-    private static final class Duelist extends FakePlayer {
+    static final class Duelist extends FakePlayer {
         Duelist(ServerLevel level) {
             super(level, new GameProfile(UUID.randomUUID(), "Duelist"));
             new io.netty.channel.embedded.EmbeddedChannel(connection.getConnection());   // mods ask the channel what the client supports
@@ -82,6 +82,8 @@ public final class PlayerBalanceTests {
             } catch (ReflectiveOperationException ex) { throw new IllegalStateException(ex); }
         }
 
+        /** The test connection moves nobody. */
+        @Override public void teleportTo(ServerLevel to, double x, double y, double z, float yaw, float pitch) { moveTo(x, y, z, yaw, pitch); }
         @Override public boolean isInvulnerableTo(DamageSource source) { return false; }
         @Override public boolean canHarmPlayer(net.minecraft.world.entity.player.Player other) { return true; }
     }
@@ -111,6 +113,8 @@ public final class PlayerBalanceTests {
                 for (Kit k : KITS) plan.add(new Fight(name, r, culture, k, 1));
             }
         }
+        for (var g : new java.util.TreeMap<>(io.github.iixtapout.rebuildrome.arena.Gladiator.Registry.INSTANCE.all()).values())
+            if (FILTER.equals("true") || ("gladiator/" + g.id()).contains(FILTER)) for (Kit k : KITS) plan.add(new Fight("gladiator/" + g.id(), g.unit(), "gladiator", k, 1));
         for (String u : List.of("roman/hastati", "gallic/warrior", "greek/hoplite", "roman/praetoriani", "scythian/horse_archer", "roman/equites", "scythian/archer")) {
             if (!FILTER.equals("true") && !u.contains(FILTER)) continue;
             String culture = u.split("/")[0];
@@ -135,7 +139,7 @@ public final class PlayerBalanceTests {
         int took = (int) h.getTick() - started;
         if (took == 10) stats(f);
         foes.forEach(m -> { if (m.isAlive() && m.getTarget() != player) m.setTarget(player); });
-        fight(level, took);
+        fight(player, foes);
         boolean dead = player.getHealth() <= 0, won = foes.stream().noneMatch(Mob::isAlive);
         if (!dead && !won && took < LIMIT) return false;
         if (won) { wins++; health += player.getHealth(); }
@@ -165,8 +169,9 @@ public final class PlayerBalanceTests {
 
     private static void begin(GameTestHelper h, ServerLevel level, Fight f) {
         FactionAccess fa = Integrations.factions();
-        if (faction == null) faction = fa.createAiFaction("Duel", f.culture).orElseThrow();
-        foes = TacticsGameTests.troop(h, f.culture, faction, 16, 26, f.role.id(), f.foes);
+        if (faction == null) faction = fa.createAiFaction("Duel", f.culture.equals("gladiator") ? "roman" : f.culture).orElseThrow();
+        foes = f.culture.equals("gladiator") ? new ArrayList<>(List.of(io.github.iixtapout.rebuildrome.military.Garrison.spawnUnit(level, f.role, h.absolutePos(new net.minecraft.core.BlockPos(22, 1, 26)), faction)))
+                : TacticsGameTests.troop(h, f.culture, faction, 16, 26, f.role.id(), f.foes);
         for (Mob m : foes) {
             if (TacticsGameTests.rider(m)) TacticsGameTests.horse(h, m);
             m.setPersistenceRequired();
@@ -239,10 +244,11 @@ public final class PlayerBalanceTests {
     }
 
     /** One tick of the plain fighter. */
-    private static void fight(ServerLevel level, int took) {
+    /** One tick of an average player with sword and shield: walks up, strikes when ready, holds the shield up in between. */
+    static void fight(FakePlayer player, List<? extends Mob> foes) {
         if (player.invulnerableTime > 0) player.invulnerableTime--;      // the rest of ServerPlayer.tick, which a FakePlayer skips
         player.doTick();
-        LivingEntity foe = foes.stream().filter(Mob::isAlive).min(Comparator.comparingDouble(m -> m.distanceToSqr(player))).orElse(null);
+        LivingEntity foe = foes.stream().filter(m -> m.isAlive() && !m.isSleeping() && m.getPose() != net.minecraft.world.entity.Pose.SLEEPING).min(Comparator.comparingDouble(m -> m.distanceToSqr(player))).orElse(null);
         if (foe == null || player.getHealth() <= 0) return;
         double dx = foe.getX() - player.getX(), dz = foe.getZ() - player.getZ(), dist = Math.sqrt(dx * dx + dz * dz);
         float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));

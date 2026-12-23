@@ -25,6 +25,7 @@ import java.util.List;
  * army &lt;share of the way&gt; (village 0 against village 1), column (look at the army, then vcam)
  * ready [radius]: waits until the chunks around the camera are drawn; busy: waits until nothing is under construction
  * city … and citycam …: the city planner, see CityScenes
+ * auxilia menu|men, tab &lt;n&gt;: auxiliaries and the pages of the recruitment board; arena … and arenacam …: see ArenaScenes
  * wait &lt;ticks&gt;, shot &lt;name&gt;, order &lt;tactic order&gt;, poses (re-reads run/stances.properties), gui on|off, close, quit
  * </pre>
  */
@@ -93,6 +94,8 @@ final class AutotestConsole {
                     else horses.stream().min(java.util.Comparator.comparingDouble(h -> h.distanceToSqr(sp))).ifPresent(h -> { h.setTamed(true); sp.startRiding(h, true); });
                 }).join();
                 case "auxilia" -> server.submit(() -> AuxiliaScenes.run(server.overworld(), server.getPlayerList().getPlayers().get(0), arg)).join();
+                case "arena" -> { if (!server.submit(() -> ArenaScenes.run(server.overworld(), server.getPlayerList().getPlayers().get(0), s.split("\\s+"))).join()) { line--; wait = 20; } }
+                case "arenacam" -> ArenaScenes.camera(mc, arg.split("\\s+"));
                 case "tab" -> io.github.iixtapout.rebuildrome.client.RecruitmentScreen.selectTab(Integer.parseInt(arg));
                 case "legionmenu" -> {                                                   // the legion page with men of every rank, without a colony
                     var t = new net.minecraft.nbt.CompoundTag();

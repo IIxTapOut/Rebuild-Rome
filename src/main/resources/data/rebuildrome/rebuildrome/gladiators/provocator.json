@@ -1,0 +1,29 @@
+{
+  "rating": 0.95,
+  "unit": {
+    "id": "provocator",
+    "role": "heavy_infantry",
+    "entity": "recruits:recruit_shieldman",
+    "loadout": [
+      "antiquelegacy:provocator_helmet+roman_two_feathers_decoration",
+      "antiquelegacy:mars_of_todi_thorax+iron_right_hand_manika_decoration",
+      "antiquelegacy:red_celtic_pants",
+      "antiquelegacy:iron_roman_greaves",
+      "antiquelegacy:iron_gladius",
+      "antiquelegacy:bronze_republic_scutum"
+    ],
+    "variants": [
+      [
+        "antiquelegacy:brown_celtic_pants"
+      ]
+    ],
+    "attributes": {
+      "minecraft:generic.max_health": 46
+    }
+  },
+  "against": {
+    "retiarius": 0.56,
+    "secutor": 0.13,
+    "thraex": 0.33
+  }
+}

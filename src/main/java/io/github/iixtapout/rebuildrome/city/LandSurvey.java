@@ -25,6 +25,8 @@ public final class LandSurvey {
     public final int x0, z0, w, d;
     private final int[] ground, water;
     private final boolean[] fixed, road;
+    /** Lava pools: ground that has to be filled up, whatever is planned there. */
+    final boolean[] lava;
     /** What the works of this city have laid out before; null for a first plan. */
     private CityState.City own;
     private short[] laid;
@@ -43,6 +45,7 @@ public final class LandSurvey {
         water = new int[w * d];
         fixed = new boolean[w * d];
         road = new boolean[w * d];
+        lava = new boolean[w * d];
         Arrays.fill(water, CityMap.DRY);
         for (BlockPos[] s : sites) {
             int ax = Math.min(s[0].getX(), s[1].getX()) - x0, bx = Math.max(s[0].getX(), s[1].getX()) - x0;
@@ -102,6 +105,7 @@ public final class LandSurvey {
                 if (!wild && s.is(net.minecraft.world.level.block.Blocks.MOSSY_COBBLESTONE) && level.getBiome(p).is(net.minecraft.tags.BiomeTags.IS_TAIGA)) continue;   // boulders
                 if (!wild && first == null) first = s.getBlock();
                 if (!s.getFluidState().isEmpty() && (s.getBlock() instanceof LiquidBlock || wild && !s.blocksMotion())) {
+                    if (s.getFluidState().is(net.minecraft.tags.FluidTags.LAVA)) { lava[next] = true; break; }
                     if (water[next] == CityMap.DRY) water[next] = y;
                     continue;
                 }

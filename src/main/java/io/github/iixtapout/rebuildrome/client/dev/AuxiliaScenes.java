@@ -30,6 +30,7 @@ final class AuxiliaScenes {
         String[] who = {"thracian/falxman", "thracian/falxman", "thracian/rhomphaiai", "greek/spartiates", "greek/spartiates", "greek/phalangite", "gallic/warrior", "gallic/soldurii",
                 "scythian/horse_archer", "scythian/horse_archer", "scythian/cataphract"};
         for (int i = 0; i < who.length; i++) {
+            EmpireState.get(level).setTierOrder(colony, 5);                            // the colony is empty, so its tier falls back again and again
             Mob m = AuxiliaService.recruit(p, board, who[i]).orElse(null);
             if (m == null) continue;
             boolean rides = m.getVehicle() != null;

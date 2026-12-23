@@ -99,8 +99,11 @@ public interface ColonyAccess {
     default boolean addBuildingForTest(ServerLevel level, BlockPos pos, String hut, int buildingLevel,
                                        net.minecraft.world.entity.player.Player placer) { return false; }
 
-    /** Dev/test helper: all requests in colonies are met out of nothing, so that builders never wait for material. */
-    default void creativeForTest() {}
+    /** All citizens are in a better mood for some days (great games). */
+    default void cheer(ServerLevel level, int colonyId, int days) {}
+
+    /** Dev/test helper: hands every worker what he has asked for; returns what that was. */
+    default java.util.List<String> supplyForTest(ServerLevel level, int colonyId) { return java.util.List.of(); }
 
     /** Dev/test helper: gives every builder's hut somebody to work there, and its first level if {@code finished}. */
     default void staffBuildersForTest(ServerLevel level, int colonyId, boolean finished) {}

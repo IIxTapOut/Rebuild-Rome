@@ -197,7 +197,7 @@ public final class RecruitmentScreen extends Screen {
             CompoundTag p = peoples().getCompound(i);
             int y = iy + INFO + i * PEOPLE_ROW;
             g.fill(left + 4, y, left + PEOPLE_W, y + PEOPLE_ROW - 2, i == selectedPeople ? 0xFFD9C48F : PARCHMENT_DARK);
-            g.drawString(font, Component.translatable("rebuildrome.culture." + p.getString("culture")).withStyle(ChatFormatting.BOLD), left + 8, y + 4, color(p.getString("culture")), false);
+            g.drawString(font, fitted(Component.translatable("rebuildrome.culture." + p.getString("culture")), PEOPLE_W - 12), left + 8, y + 4, color(p.getString("culture")), false);
             g.drawString(font, Component.translatable("rebuildrome.auxilia.ready", p.getInt("ready"), p.getInt("size")), left + 8, y + 15, p.getInt("ready") > 0 ? GREEN : MUTED, false);
             if (mouseX >= left + 4 && mouseX < left + PEOPLE_W && mouseY >= y && mouseY < y + PEOPLE_ROW - 2)
                 g.renderComponentTooltip(font, java.util.List.of(Component.translatable("rebuildrome.auxilia.towns", p.getInt("provinces"), p.getInt("allies")),
@@ -207,16 +207,30 @@ public final class RecruitmentScreen extends Screen {
         for (int i = 0; i < units.size(); i++) {
             CompoundTag u = units.getCompound(i);
             int y = iy + INFO + i * ROW, x = left + PEOPLE_W + 6;
-            if (i % 2 == 0) g.fill(x - 2, y, left + W - 4, y + ROW, PARCHMENT_DARK);
             boolean ok = u.getString("status").equals("OK");
             g.renderItem(stack(u.getString("icon")), x, y + 7);
             if (!u.getString("weapon").isEmpty()) g.renderItem(stack(u.getString("weapon")), x + 17, y + 7);
-            g.drawString(font, Component.translatable("rebuildrome.unit." + u.getString("id")).withStyle(ChatFormatting.BOLD), x + 37, y + 5, ok ? INK : MUTED, false);
-            Component role = Component.translatable("rebuildrome.role." + u.getString("role"));
-            g.drawString(font, role, x + 37, y + 17, MUTED, false);
-            if (u.getBoolean("elite")) g.drawString(font, "★", x + 40 + font.width(role), y + 17, 0xB07A10, false);
+            boolean elite = u.getBoolean("elite");
+            Component name = fitted(Component.translatable("rebuildrome.unit." + u.getString("id")), left + W - 126 - x - 37 - (elite ? 9 : 0));
+            g.drawString(font, name, x + 37, y + 5, ok ? INK : MUTED, false);
+            if (elite) g.drawString(font, "★", x + 39 + font.width(name), y + 5, 0xB07A10, false);
+            g.drawString(font, fitted(Component.translatable("rebuildrome.role." + u.getString("role")), left + W - 126 - x - 37, false), x + 37, y + 17, MUTED, false);
             cost(g, "rebuildrome:denarius", u.getInt("denarii"), data.getInt("denarii"), left + W - 122, y + 7, mouseX, mouseY);
         }
+    }
+
+    private Component fitted(Component text, int width) { return fitted(text, width, true); }
+
+    /** The text shortened until it fits: first without its explanation in brackets, then cut off. */
+    private Component fitted(Component text, int width, boolean bold) {
+        String s = text.getString();
+        java.util.function.Function<String, Component> as = q -> bold ? Component.literal(q).withStyle(ChatFormatting.BOLD) : Component.literal(q);
+        if (font.width(as.apply(s)) > width && s.indexOf(" (") > 0) s = s.substring(0, s.indexOf(" ("));
+        if (font.width(as.apply(s)) > width) {
+            while (s.length() > 1 && font.width(as.apply(s + "…")) > width) s = s.substring(0, s.length() - 1).stripTrailing();
+            s += "…";
+        }
+        return as.apply(s);
     }
 
     private ListTag legion() {
@@ -430,7 +444,10 @@ public final class RecruitmentScreen extends Screen {
             g.fill(tx - 1, ty - 1, tx + TAB_W + 1, top + HEADER - 4, GOLD);
             g.fill(tx, ty, tx + TAB_W, top + HEADER - (active ? 3 : 5), active ? PARCHMENT : 0xFF5A120E);
         }
-        if (tab >= 2) {
+        if (tab == 4 && !peoples().isEmpty()) {
+            int n = people().getList("units", Tag.TAG_COMPOUND).size(), x = left + PEOPLE_W + 4;
+            for (int i = 0; i < n; i += 2) g.fill(x, top + HEADER + INFO + i * ROW, left + W - 4, top + HEADER + INFO + (i + 1) * ROW, PARCHMENT_DARK);
+        } else if (tab >= 2) {
             // nothing extra: rows are drawn with the text
         } else if (tab == 0) {
             for (int i = 0; i < units().size(); i++) {

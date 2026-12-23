@@ -1,0 +1,86 @@
+{
+  "bouts": [
+    {
+      "foes": [
+        "tiro"
+      ],
+      "denarii": 10,
+      "glory": 4
+    },
+    {
+      "foes": [
+        "thraex"
+      ],
+      "denarii": 16,
+      "glory": 6,
+      "gift": "antiquelegacy:iron_gladiator_sword"
+    },
+    {
+      "foes": [
+        "retiarius"
+      ],
+      "denarii": 22,
+      "glory": 8,
+      "gift": "antiquelegacy:iron_retiarius"
+    },
+    {
+      "foes": [
+        "tiro",
+        "tiro"
+      ],
+      "denarii": 28,
+      "glory": 10,
+      "gift": "antiquelegacy:right_gladiator_shoulder_pad_decoration"
+    },
+    {
+      "foes": [
+        "murmillo"
+      ],
+      "denarii": 34,
+      "glory": 12,
+      "gift": "antiquelegacy:murmillo_helmet"
+    },
+    {
+      "foes": [
+        "secutor"
+      ],
+      "denarii": 42,
+      "glory": 15,
+      "gift": "antiquelegacy:secutor_helmet"
+    },
+    {
+      "foes": [
+        "thraex",
+        "retiarius"
+      ],
+      "denarii": 55,
+      "glory": 18,
+      "gift": "antiquelegacy:iron_right_hand_manika_decoration"
+    },
+    {
+      "foes": [
+        "provocator"
+      ],
+      "denarii": 65,
+      "glory": 22,
+      "gift": "antiquelegacy:provocator_helmet"
+    },
+    {
+      "foes": [
+        "murmillo",
+        "secutor"
+      ],
+      "denarii": 85,
+      "glory": 28,
+      "gift": "antiquelegacy:golden_laurel_wreath_decoration"
+    },
+    {
+      "foes": [
+        "primus_palus"
+      ],
+      "denarii": 150,
+      "glory": 45,
+      "gift": "rebuildrome:rudis"
+    }
+  ]
+}

@@ -34,6 +34,7 @@ public final class RebuildRome {
         modBus.addListener(io.github.iixtapout.rebuildrome.skill.SkillNetwork::register);
         modBus.addListener(io.github.iixtapout.rebuildrome.retinue.RetinueNetwork::register);
         modBus.addListener(io.github.iixtapout.rebuildrome.trade.market.MarketNetwork::register);
+        modBus.addListener(io.github.iixtapout.rebuildrome.arena.ArenaNetwork::register);
         modBus.addListener(io.github.iixtapout.rebuildrome.city.CityNetwork::register);
 
         modBus.addListener(this::onCommonSetup);
@@ -52,6 +53,12 @@ public final class RebuildRome {
         NeoForge.EVENT_BUS.addListener(PlacementQueue::onServerStopped);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.city.CityService::onServerTick);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.military.recruit.AuxiliaService::onServerTick);
+        NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.arena.ArenaService::onServerTick);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGH, io.github.iixtapout.rebuildrome.arena.ArenaService::onInteract);
+        NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.arena.ArenaService::onJoin);
+        NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.arena.ArenaService::onStopping);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGHEST, io.github.iixtapout.rebuildrome.arena.ArenaService::onIncoming);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST, io.github.iixtapout.rebuildrome.arena.ArenaService::onDamage);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.city.CityService::onServerStopped);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.settlement.gen.SettlementSpawner::onServerTick);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.military.Duty::onServerTick);
@@ -124,6 +131,8 @@ public final class RebuildRome {
         event.addListener(BlueprintPoolRegistry.INSTANCE);
         event.addListener(io.github.iixtapout.rebuildrome.empire.CityTierRegistry.INSTANCE);
         event.addListener(io.github.iixtapout.rebuildrome.monument.MonumentRegistry.INSTANCE);
+        event.addListener(io.github.iixtapout.rebuildrome.arena.Gladiator.Registry.INSTANCE);
+        event.addListener(io.github.iixtapout.rebuildrome.arena.Gladiator.Career.INSTANCE);
         event.addListener(io.github.iixtapout.rebuildrome.skill.SkillRegistry.INSTANCE);
         event.addListener(io.github.iixtapout.rebuildrome.retinue.RetinueRegistry.INSTANCE);
         event.addListener(io.github.iixtapout.rebuildrome.industry.Industry.Registry.INSTANCE);

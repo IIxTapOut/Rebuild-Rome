@@ -11,6 +11,18 @@ if [ -n "$1" ]; then
   cd $copy/src/main/java/io/github/iixtapout/rebuildrome/gametest || exit 1
   for f in *.java; do [ "$f" = "$1.java" ] || sed -i 's/^@GameTestHolder.*$//' "$f"; done
 fi
-cd $copy && timeout 3400 ./gradlew runGameTestServer --console=plain $RR_ARGS > /tmp/gametests.log 2>&1
+cd $copy && : > /tmp/gametests.log
+timeout 3400 ./gradlew runGameTestServer --console=plain $RR_ARGS > /tmp/gametests.log 2>&1 &
+job=$!
+# Now and then a mod keeps the server alive after the last test: 30 s later it is stopped.
+while kill -0 $job 2> /dev/null; do
+  sleep 5
+  if grep -aq "GAME TESTS COMPLETE" /tmp/gametests.log; then
+    for i in 1 2 3 4 5 6; do kill -0 $job 2> /dev/null && sleep 5; done
+    kill -0 $job 2> /dev/null && pkill -f "@$copy/build/moddev/gameTestServerRunVmArgs"
+    break
+  fi
+done
+wait $job
 grep -a "required tests\|failed at\|error:" /tmp/gametests.log | tail -20
 ./gradlew --stop > /dev/null 2>&1

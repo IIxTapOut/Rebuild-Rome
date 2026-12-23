@@ -18,6 +18,7 @@ final class CityScenes {
     private CityScenes() {}
 
     static CityState.City city;
+    private static boolean supplied;
     static boolean drafting;
 
     /** Returns false while the command has to be repeated (waiting). */
@@ -45,7 +46,12 @@ final class CityScenes {
             }
             case "accept" -> {                                               // as the button does; builders get their material for nothing
                 var p = level.getServer().getPlayerList().getPlayers().get(0);
-                io.github.iixtapout.rebuildrome.integration.Integrations.colonies().creativeForTest();
+                if (!supplied) net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.tick.ServerTickEvent.Post e) -> {
+                    if (e.getServer().getTickCount() % 20 != 7 || city == null || city.colony < 0) return;
+                    var given = io.github.iixtapout.rebuildrome.integration.Integrations.colonies().supplyForTest(e.getServer().overworld(), city.colony);
+                    if (!given.isEmpty()) io.github.iixtapout.rebuildrome.RebuildRome.LOGGER.info("[City] handed out: {}", given);
+                });
+                supplied = true;
                 io.github.iixtapout.rebuildrome.city.CityMenu.accept(p, city);
             }
             case "report" -> {                                               // how far the builders are

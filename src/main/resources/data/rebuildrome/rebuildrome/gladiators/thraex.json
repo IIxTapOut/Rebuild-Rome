@@ -1,0 +1,25 @@
+{
+  "rating": 1.0,
+  "unit": {
+    "id": "thraex",
+    "role": "infantry",
+    "entity": "recruits:recruit_shieldman",
+    "loadout": [
+      "antiquelegacy:thracian_helmet+roman_feathers_decoration",
+      "antiquelegacy:cardiophylax+iron_right_hand_manika_decoration",
+      "antiquelegacy:red_celtic_pants",
+      "antiquelegacy:greek_greaves",
+      "antiquelegacy:iron_sica",
+      "antiquelegacy:pelta"
+    ],
+    "variants": [
+      [
+        "antiquelegacy:brown_celtic_pants"
+      ]
+    ],
+    "attributes": {
+      "minecraft:generic.max_health": 22
+    },
+    "ability": "sunder"
+  }
+}

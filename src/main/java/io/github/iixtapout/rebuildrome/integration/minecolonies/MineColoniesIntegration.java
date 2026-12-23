@@ -273,14 +273,29 @@ public final class MineColoniesIntegration implements ColonyAccess {
     }
 
     @Override
-    public void creativeForTest() {
-        try {                                                            // (the class of the configuration is not on our compile path)
-            Object api = com.minecolonies.api.IMinecoloniesAPI.getInstance(), config = com.minecolonies.api.IMinecoloniesAPI.class.getMethod("getConfig").invoke(api);
-            Object server = config.getClass().getMethod("getServer").invoke(config);
-            ((net.neoforged.neoforge.common.ModConfigSpec.BooleanValue) server.getClass().getField("creativeResolve").get(server)).set(true);
-        } catch (ReflectiveOperationException e) {
-            throw new IllegalStateException(e);
-        }
+    public void cheer(ServerLevel level, int colonyId, int days) {
+        IColony c = IColonyManager.getInstance().getColonyByWorld(colonyId, level);
+        if (c == null) return;
+        for (var citizen : c.getCitizenManager().getCitizens())
+            citizen.getCitizenHappinessHandler().addModifier(new com.minecolonies.api.entity.citizen.happiness.ExpirationBasedHappinessModifier("rebuildrome_games", 2.0,
+                    new com.minecolonies.api.entity.citizen.happiness.StaticHappinessSupplier(2.0), days));
+    }
+
+    @Override
+    public java.util.List<String> supplyForTest(ServerLevel level, int colonyId) {
+        java.util.List<String> out = new java.util.ArrayList<>();
+        IColony c = IColonyManager.getInstance().getColonyByWorld(colonyId, level);
+        if (c == null) return out;
+        for (var b : c.getServerBuildingManager().getBuildings().values())
+            for (var citizen : b.getAllAssignedCitizen())
+                for (var r : java.util.List.copyOf(b.getOpenRequests(citizen.getId()))) {
+                    if (r.getDisplayStacks().isEmpty()) { out.add("? " + r.getShortDisplayString().getString()); continue; }
+                    var stack = r.getDisplayStacks().get(0).copy();
+                    if (r.getRequest() instanceof com.minecolonies.api.colony.requestsystem.requestable.IDeliverable d) stack.setCount(Math.max(1, d.getCount()));
+                    boolean ok = b.overruleNextOpenRequestOfCitizenWithStack(citizen, stack);
+                    out.add((ok ? "" : "refused: ") + stack);
+                }
+        return out;
     }
 
     @Override

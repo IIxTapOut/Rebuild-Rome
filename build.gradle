@@ -71,6 +71,8 @@ neoForge {
             systemProperty 'rebuildrome.playerBalance', project.hasProperty('playerBalance') ? (project.property('playerBalance') ?: 'true').toString() : 'false'
             systemProperty 'rebuildrome.tacticsBalance', project.hasProperty('tacticsBalance') ? (project.property('tacticsBalance') ?: 'true').toString() : 'false'
             // -PcityTerrains=<count> → height maps of real places for the city planner's test bench
+            // -ParenaBalance=<fights> → every pair of gladiators against each other so often (log: [Arena])
+            systemProperty 'rebuildrome.arenaBalance', (project.findProperty('arenaBalance') ?: '0').toString()
             systemProperty 'rebuildrome.cityTerrains', (project.findProperty('cityTerrains') ?: '0').toString()
             systemProperty 'rebuildrome.worldgenPreview', project.hasProperty('worldgenPreview').toString()
         }

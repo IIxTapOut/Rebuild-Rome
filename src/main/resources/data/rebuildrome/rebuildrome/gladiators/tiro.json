@@ -1,0 +1,22 @@
+{
+  "rating": 0.4,
+  "unit": {
+    "id": "tiro",
+    "role": "infantry",
+    "entity": "recruits:recruit",
+    "loadout": [
+      "antiquelegacy:cardiophylax",
+      "antiquelegacy:brown_celtic_pants",
+      "antiquelegacy:sandals",
+      "antiquelegacy:iron_gladiator_sword"
+    ],
+    "variants": [
+      [
+        "antiquelegacy:red_celtic_pants"
+      ]
+    ],
+    "attributes": {
+      "minecraft:generic.max_health": 16
+    }
+  }
+}

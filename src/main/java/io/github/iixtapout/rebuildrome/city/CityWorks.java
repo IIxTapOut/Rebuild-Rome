@@ -178,7 +178,7 @@ public final class CityWorks implements PlacementQueue.Job {
         int w = plan.w, n = 0;
         long[] key = new long[w * plan.d];
         for (int i = 0; i < w * plan.d; i++) {
-            if (now.fixed[i] || use[i] == CityPlan.NATURAL && ground[i] == now.g(i % w, i / w) && !aboveCut(i)) continue;
+            if (now.fixed[i] || use[i] == CityPlan.NATURAL && ground[i] == now.g(i % w, i / w) && !aboveCut(i) && !(survey.lava[i] && plan.inside[i])) continue;
             int dx = i % w - plan.cx, dz = i / w - plan.cz;
             key[n++] = ((long) (dx * dx + dz * dz) << 32) | i;
         }
@@ -211,7 +211,7 @@ public final class CityWorks implements PlacementQueue.Job {
             else if (given || !s.is(BlockTags.LEAVES) && (t != g || y <= t || now.pond(i))) level.setBlock(p, Blocks.AIR.defaultBlockState(), FLAGS);
         }
         BlockState surface = surface(level, p.set(x, g, z));
-        if (now.pond(i)) {                                               // a swamp or a puddle: filled from its bed
+        if (now.pond(i) || survey.lava[i]) {                             // a swamp, a puddle or a lava pool: filled from its bed
             int bed = g;
             while (bed > g - 12 && !level.getBlockState(p.set(x, bed, z)).blocksMotion()) bed--;
             for (int y = bed + 1; y <= t; y++) level.setBlock(p.set(x, y, z), y == t ? surface : t - y <= 3 ? subsoil(surface) : Blocks.STONE.defaultBlockState(), FLAGS);
