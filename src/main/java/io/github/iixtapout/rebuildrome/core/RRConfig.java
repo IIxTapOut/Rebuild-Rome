@@ -108,6 +108,17 @@ public final class RRConfig {
             .comment("Chance that a cell gets a tomb.")
             .defineInRange("tombs.chance", 0.6, 0.0, 1.0);
 
+    // --- People in the streets (docs/systeme/stadtleben.md) ---
+    public static final ModConfigSpec.DoubleValue LIFE_FACTOR = BUILDER
+            .comment("How many townspeople walk the streets of the player's city; 0 = none.")
+            .defineInRange("life.factor", 1.0, 0.0, 3.0);
+    public static final ModConfigSpec.IntValue LIFE_MOST = BUILDER
+            .comment("Never more townspeople than this at once in one city.")
+            .defineInRange("life.most", 45, 0, 150);
+    public static final ModConfigSpec.BooleanValue LIFE_CITIZENS = BUILDER
+            .comment("Citizens of the colony spend their free time in the squares and gardens (benches, fountains, a chat).")
+            .define("life.citizens", true);
+
     // --- Building / placement ---
     public static final ModConfigSpec.IntValue BLOCKS_PER_TICK = BUILDER
             .comment("World edits (terrain + buildings) per server tick done by the placement queue.")

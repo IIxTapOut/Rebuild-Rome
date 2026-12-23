@@ -30,7 +30,8 @@ public final class SettingsScreen extends Screen {
 
     private static final List<Factor> FACTORS = List.of(new Factor("glory", RRConfig.SKILLS_GLORY), new Factor("monsters", RRConfig.MONSTER_GLORY),
             new Factor("deeds", RRConfig.DEED_SPEED), new Factor("retinue", RRConfig.RETINUE_XP), new Factor("prices", RRConfig.PRICE_FACTOR),
-            new Factor("rewards", RRConfig.REWARD_FACTOR), new Factor("industry", RRConfig.INDUSTRY_FACTOR), new Factor("recovery", RRConfig.RETINUE_RECOVERY), new Factor("growth", RRConfig.SETTLEMENT_GROWTH_SPEED));
+            new Factor("rewards", RRConfig.REWARD_FACTOR), new Factor("industry", RRConfig.INDUSTRY_FACTOR), new Factor("recovery", RRConfig.RETINUE_RECOVERY), new Factor("growth", RRConfig.SETTLEMENT_GROWTH_SPEED),
+            new Factor("people", RRConfig.LIFE_FACTOR));
     private static final List<Switch> SWITCHES = List.of(new Switch("spawn", RRConfig.SPAWN_PROTECTION), new Switch("repairs", RRConfig.VILLAGE_REPAIRS), new Switch("bandits", RRConfig.BANDITS_ENABLED), new Switch("tombs", RRConfig.TOMBS_ENABLED));
     /** Ready-made mixtures, in the order of {@link #FACTORS}. */
     private static final Map<String, double[]> MIXTURES = new java.util.LinkedHashMap<>();

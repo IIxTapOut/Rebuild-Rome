@@ -44,7 +44,7 @@ public final class CityWorks implements PlacementQueue.Job {
         return s;
     }
 
-    private enum Phase { SURVEY, PLAN, GROUND, PAVE, TERRACES, LANTERNS, GARDENS, WALL, DONE }
+    private enum Phase { SURVEY, PLAN, GROUND, PAVE, TERRACES, LANTERNS, SQUARES, GARDENS, WALL, DONE }
 
     private final CityState.City city;
     private final CityPlan plan;
@@ -62,6 +62,8 @@ public final class CityWorks implements PlacementQueue.Job {
     private int next;
     private PlacementQueue.Job wallJob;
     private Gardens gardens;
+    private List<Integer> squares = List.of();
+    private PlacementQueue.Job square;
 
     /**
      * @param sites buildings of the colony (two corners each)
@@ -94,7 +96,7 @@ public final class CityWorks implements PlacementQueue.Job {
             case PLAN -> 0.1;
             case GROUND -> 0.1 + 0.5 * next / Math.max(1, order.length);
             case PAVE -> 0.6 + 0.15 * next / Math.max(1, order.length);
-            case TERRACES, LANTERNS, GARDENS -> 0.75;
+            case TERRACES, LANTERNS, SQUARES, GARDENS -> 0.75;
             case WALL -> 0.8;
             case DONE -> 1;
         };
@@ -138,6 +140,18 @@ public final class CityWorks implements PlacementQueue.Job {
             case LANTERNS -> {
                 lanterns(level);
                 next = 0;
+                squares = CityService.squares(city, tier);
+                phase = Phase.SQUARES;
+            }
+            case SQUARES -> {
+                if (square != null) {
+                    if (!square.step(level, budget)) return false;
+                    square = null;
+                    city.lots.put(squares.get(next++), CityState.Lot.BUILT);
+                    CityState.get(level).setDirty();
+                }
+                if (next < squares.size()) { square = square(level, squares.get(next)); return false; }
+                next = 0;
                 phase = Phase.GARDENS;
             }
             case GARDENS -> {
@@ -161,6 +175,16 @@ public final class CityWorks implements PlacementQueue.Job {
             }
         }
         return false;
+    }
+
+    /** A fountain or garden of the plan; where somebody has built in the meantime nothing happens. */
+    private PlacementQueue.Job square(ServerLevel level, int i) {
+        Lot l = plan.lots.get(i);
+        for (int z = l.rect().minZ(); z <= l.rect().maxZ(); z++)
+            for (int x = l.rect().minX(); x <= l.rect().maxX(); x++) if (now.fixed[z * plan.w + x]) return PlacementQueue.noop();
+        CityCatalog.Building b = CityCatalog.INSTANCE.buildings().join().get(l.wish().id());
+        var bp = io.github.iixtapout.rebuildrome.settlement.build.BlueprintLocator.load(b.pack().path() + "/" + b.entry().path() + ".blueprint");
+        return bp.isEmpty() ? PlacementQueue.noop() : PlacementQueue.blueprint(CityService.placement(level, city, i, b, bp.get()));
     }
 
     /** Untouched ground whose neighbour has been cut away: it needs a retaining wall. */

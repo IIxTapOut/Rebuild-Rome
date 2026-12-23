@@ -39,9 +39,12 @@ public final class CityCatalog extends SimpleJsonResourceReloadListener {
      * @param near     wished distance from the forum (or length of the path from the gate) in blocks
      * @param leveled  blueprints end with a level digit
      * @param order    which comes first within a tier (small numbers first); {@code name} = translation key if the hut has none
+     * @param laid     the city lays it out by itself with the streets (fountains, gardens): no order, no costs
+     * @param room     smallest radius of a city that has room for it
      * @param entrance "south" if it is known to be there; otherwise it is found by walking out of the building
      */
-    public record Entry(String pack, String path, String site, List<Integer> tiers, int near, boolean leveled, Optional<String> entrance, int order, Optional<String> name) {
+    public record Entry(String pack, String path, String site, List<Integer> tiers, int near, boolean leveled, Optional<String> entrance, int order, Optional<String> name,
+                        boolean laid, int room) {
         static final Codec<Entry> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.STRING.fieldOf("pack").forGetter(Entry::pack),
                 Codec.STRING.fieldOf("path").forGetter(Entry::path),
@@ -51,7 +54,9 @@ public final class CityCatalog extends SimpleJsonResourceReloadListener {
                 Codec.BOOL.optionalFieldOf("leveled", true).forGetter(Entry::leveled),
                 Codec.STRING.optionalFieldOf("entrance").forGetter(Entry::entrance),
                 Codec.INT.optionalFieldOf("order", 50).forGetter(Entry::order),
-                Codec.STRING.optionalFieldOf("name").forGetter(Entry::name)
+                Codec.STRING.optionalFieldOf("name").forGetter(Entry::name),
+                Codec.BOOL.optionalFieldOf("laid", false).forGetter(Entry::laid),
+                Codec.INT.optionalFieldOf("room", 0).forGetter(Entry::room)
         ).apply(i, Entry::new));
 
         public String id() { return pack + ":" + path; }
@@ -149,18 +154,19 @@ public final class CityCatalog extends SimpleJsonResourceReloadListener {
         return new CityWish(b.entry().id(), b.entry().where(), s.sizeX(), s.sizeZ(), s.side(), s.door(), tier, b.entry().near());
     }
 
-    /** What a city should get up to {@code tier}, less what stands already ({@code have}: hut id → number). */
-    public static List<CityWish> wishes(Map<String, Building> buildings, int tier, Map<String, Integer> have) {
+    /** What a city of this radius should get up to {@code tier}, less what stands already ({@code have}: hut id → number). A small one has each large garden once. */
+    public static List<CityWish> wishes(Map<String, Building> buildings, int tier, Map<String, Integer> have, int radius) {
         List<CityWish> out = new ArrayList<>();
         Map<String, Integer> left = new java.util.HashMap<>(have);
         for (Building b : buildings.values()) {
             BuildingShape s = b.shape();
             int n = 0;
-            for (int t : b.entry().tiers()) {
+            if (b.entry().room() > radius) continue;
+            for (int t : radius < 110 && b.entry().laid() && b.entry().where() == CityWish.Site.TOWN ? b.entry().tiers().subList(0, 1) : b.entry().tiers()) {
                 String key = s.hut() != null ? s.hut() : b.entry().path();
                 if (left.getOrDefault(key, 0) > 0) { left.merge(key, -1, Integer::sum); continue; }
                 if (t > tier) continue;
-                out.add(new CityWish(b.entry().id(), b.entry().where(), s.sizeX(), s.sizeZ(), s.side(), s.door(), t, b.entry().near() + 6 * n++));
+                out.add(new CityWish(b.entry().id(), b.entry().where(), s.sizeX(), s.sizeZ(), s.side(), s.door(), t, b.entry().near() + (b.entry().laid() ? 45 : 6) * n++));
             }
         }
         out.sort(java.util.Comparator.comparingInt(CityWish::tier));

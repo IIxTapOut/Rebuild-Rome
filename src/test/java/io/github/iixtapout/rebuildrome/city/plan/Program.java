@@ -56,6 +56,18 @@ final class Program {
         add(w, 1, "amphitheatrum", CityWish.Site.OUTSIDE, 61, 51, 2, 30, 3, 20);
         add(w, 1, "circus", CityWish.Site.OUTSIDE, 106, 37, 2, 9, 4, 30);
         add(w, 1, "horrea_portus", CityWish.Site.SHORE, 19, 15, 2, 9, 2, 40);
+        // squares, fountains and gardens; the small ones go into gaps
+        add(w, 1, "forum_holitorium", CityWish.Site.TOWN, 17, 15, 2, 8, 1, 12);
+        add(w, 1, "area_fontis", CityWish.Site.TOWN, 21, 21, 2, 10, 2, 18);
+        add(w, 1, "viridarium", CityWish.Site.TOWN, 21, 21, 2, 10, 1, 35);
+        add(w, 1, "viridarium", CityWish.Site.TOWN, 21, 21, 2, 10, 3, 80);
+        add(w, 1, "nymphaeum", CityWish.Site.TOWN, 23, 15, 2, 11, 3, 30);
+        add(w, 1, "area_obelisci", CityWish.Site.TOWN, 15, 15, 2, 7, 4, 22);
+        add(w, 5, "lacus", CityWish.Site.FILLER, 9, 9, 2, 4, 0, 12);
+        add(w, 5, "hortulus", CityWish.Site.FILLER, 11, 11, 2, 5, 0, 25);
+        add(w, 2, "rosarium", CityWish.Site.FILLER, 13, 13, 2, 6, 2, 35);
+        add(w, 3, "exedra", CityWish.Site.FILLER, 13, 9, 2, 6, 1, 15);
+        add(w, 4, "compitum", CityWish.Site.FILLER, 7, 7, 2, 3, 0, 30);
         return w;
     }
 

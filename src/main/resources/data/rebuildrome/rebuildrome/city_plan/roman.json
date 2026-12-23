@@ -56,6 +56,16 @@
     {"pack": "roma", "path": "civil/villa_rustica", "site": "outside", "tiers": [2], "near": 70, "leveled": false, "entrance": "south"},
     {"pack": "roma", "path": "harbour/horrea_portus", "site": "shore", "tiers": [2], "near": 40, "leveled": false, "entrance": "south"},
     {"pack": "roma", "path": "entertainment/amphitheatrum", "site": "outside", "tiers": [3], "near": 20, "leveled": false, "entrance": "south"},
-    {"pack": "roma", "path": "entertainment/circus", "site": "outside", "tiers": [4], "near": 30, "leveled": false, "entrance": "south"}
+    {"pack": "roma", "path": "entertainment/circus", "site": "outside", "tiers": [4], "near": 30, "leveled": false, "entrance": "south"},
+    {"pack": "roma", "path": "horti/forum_holitorium", "site": "town", "tiers": [1], "near": 12, "leveled": false, "entrance": "south", "laid": true, "name": "rebuildrome.square.forum_holitorium"},
+    {"pack": "roma", "path": "horti/area_fontis", "site": "town", "tiers": [2], "near": 18, "leveled": false, "entrance": "south", "laid": true, "name": "rebuildrome.square.area_fontis"},
+    {"pack": "roma", "path": "horti/viridarium", "site": "town", "tiers": [1, 3], "near": 35, "leveled": false, "entrance": "south", "laid": true, "name": "rebuildrome.square.viridarium"},
+    {"pack": "roma", "path": "horti/nymphaeum", "site": "town", "tiers": [3], "near": 30, "leveled": false, "entrance": "south", "laid": true, "name": "rebuildrome.square.nymphaeum", "room": 110},
+    {"pack": "roma", "path": "horti/area_obelisci", "site": "town", "tiers": [4], "near": 22, "leveled": false, "entrance": "south", "laid": true, "name": "rebuildrome.square.area_obelisci", "room": 110},
+    {"pack": "roma", "path": "horti/lacus", "site": "filler", "tiers": [0, 0, 1, 2, 3], "near": 12, "leveled": false, "entrance": "south", "laid": true, "name": "rebuildrome.square.lacus"},
+    {"pack": "roma", "path": "horti/hortulus", "site": "filler", "tiers": [0, 1, 2, 3, 4], "near": 25, "leveled": false, "entrance": "south", "laid": true, "name": "rebuildrome.square.hortulus"},
+    {"pack": "roma", "path": "horti/rosarium", "site": "filler", "tiers": [2, 3], "near": 35, "leveled": false, "entrance": "south", "laid": true, "name": "rebuildrome.square.rosarium"},
+    {"pack": "roma", "path": "horti/exedra", "site": "filler", "tiers": [1, 2, 3], "near": 15, "leveled": false, "entrance": "south", "laid": true, "name": "rebuildrome.square.exedra"},
+    {"pack": "roma", "path": "horti/compitum", "site": "filler", "tiers": [0, 1, 2, 3], "near": 30, "leveled": false, "entrance": "south", "laid": true, "name": "rebuildrome.square.compitum"}
   ]
 }

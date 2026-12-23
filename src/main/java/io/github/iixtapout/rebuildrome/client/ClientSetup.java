@@ -11,11 +11,18 @@ public final class ClientSetup {
     public static void register(IEventBus modBus, net.neoforged.fml.ModContainer container) {
         container.registerExtensionPoint(net.neoforged.neoforge.client.gui.IConfigScreenFactory.class, (mod, before) -> new SettingsScreen(before));
         modBus.addListener(ClientSetup::renderers);
+        modBus.addListener(ClientSetup::layers);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(CityOutlines::render);
         io.github.iixtapout.rebuildrome.client.tactics.TacticsClient.register(modBus);
     }
 
     private static void renderers(EntityRenderersEvent.RegisterRenderers e) {
         e.registerEntityRenderer(RRRegistries.PILUM_ENTITY.get(), PilumRenderer::new);
+        e.registerEntityRenderer(RRRegistries.TOWNSMAN.get(), io.github.iixtapout.rebuildrome.client.life.TownsmanRenderer::new);
+    }
+
+    private static void layers(EntityRenderersEvent.RegisterLayerDefinitions e) {
+        e.registerLayerDefinition(io.github.iixtapout.rebuildrome.client.life.TownsmanRenderer.WIDE, () -> io.github.iixtapout.rebuildrome.client.life.TownsmanModel.layer(false));
+        e.registerLayerDefinition(io.github.iixtapout.rebuildrome.client.life.TownsmanRenderer.SLIM, () -> io.github.iixtapout.rebuildrome.client.life.TownsmanModel.layer(true));
     }
 }

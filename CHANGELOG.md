@@ -2,6 +2,17 @@
 
 Neueste Einträge oben. Format: `## JJJJ-MM-TT – Kurztitel` + Stichpunkte.
 
+## 2026-12-23 – Lebendige Stadt
+- **Menschen in den Straßen:** In deiner geplanten Stadt sind Leute unterwegs, solange du da bist: Wasserholen am Brunnen, Einkaufen, Händler am Stand,
+  Spaziergänger auf den Bänken, Familien, spielende Kinder, Tempelbesuch, Reisende, nachts die Vigiles mit Laterne. Sie kommen aus echten Haustüren, grüßen,
+  reden miteinander und laufen bei Gefahr nach Hause.
+- **Bürger der Kolonie** verbringen ihre freie Zeit an Brunnen, auf Bänken und im Gespräch; jeder Arbeiter macht eine kurze Pause am Tag.
+- Einstellung „Menschen in den Straßen“ (0 schaltet sie ab). `docs/systeme/stadtleben.md`.
+
+## 2026-12-23 – Zierplätze in der Stadt
+- **Zehn Plätze und Gärten** im Stadtplan: Prunkbrunnen, Straßenbrunnen, Brunnenhaus, drei Gärten, Exedra, Obelisk, Larenschrein und kleiner Markt. Die
+  Stadt legt sie mit den Straßen selbst an, ohne Baumeister und ohne Kosten; kleine Plätze füllen die Lücken zwischen den Häusern.
+
 ## 2026-12-23 – Rhomphaia behält ihren Schaden
 - **Behoben:** Die Rhomphaia des Zalmoxis verlor ihre 3 Zusatzschaden dauerhaft, sobald sie im Inventar lag und etwas in der Nebenhand war (Epic Knights
   schreibt die Werte von Zweihandwaffen dann neu). Schon geschwächte Stücke haben ihren Schaden wieder. GameTest `legends_keep_their_strength_beside_a_shield`.

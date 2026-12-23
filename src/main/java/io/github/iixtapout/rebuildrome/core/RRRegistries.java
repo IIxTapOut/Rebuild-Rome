@@ -78,6 +78,16 @@ public final class RRRegistries {
                     io.github.iixtapout.rebuildrome.military.combat.PilumEntity::new, net.minecraft.world.entity.MobCategory.MISC)
                     .sized(0.5f, 0.5f).clientTrackingRange(4).updateInterval(20).build("pilum"));
 
+    /** The people in the streets (life/): cheap, never saved, only there while somebody is watching. */
+    public static final DeferredHolder<net.minecraft.world.entity.EntityType<?>, net.minecraft.world.entity.EntityType<io.github.iixtapout.rebuildrome.life.Townsman>> TOWNSMAN =
+            ENTITIES.register("townsman", () -> net.minecraft.world.entity.EntityType.Builder.<io.github.iixtapout.rebuildrome.life.Townsman>of(
+                    io.github.iixtapout.rebuildrome.life.Townsman::new, net.minecraft.world.entity.MobCategory.MISC)
+                    .sized(0.55f, 1.85f).clientTrackingRange(6).updateInterval(3).noSave().noSummon().build("townsman"));
+    /** What they carry; for decoration as well. */
+    public static final DeferredItem<Item> AMPHORA = ITEMS.registerSimpleItem("amphora", new Item.Properties().stacksTo(16));
+    public static final DeferredItem<Item> BASKET = ITEMS.registerSimpleItem("basket", new Item.Properties().stacksTo(16));
+    public static final DeferredItem<Item> BUNDLE = ITEMS.registerSimpleItem("travel_bundle", new Item.Properties().stacksTo(16));
+
     /** Pitches a marching camp (Feldlager). */
     public static final DeferredItem<io.github.iixtapout.rebuildrome.military.field.CastraKitItem> CASTRA_KIT = ITEMS.register("castra_kit",
             () -> new io.github.iixtapout.rebuildrome.military.field.CastraKitItem(new Item.Properties().stacksTo(4).rarity(Rarity.UNCOMMON)));

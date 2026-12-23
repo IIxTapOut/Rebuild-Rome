@@ -50,6 +50,11 @@ eine Stufe je Block Straße, Eingang immer auf Straßenhöhe.
 weniger als 60 % der Bauten Platz fänden. **Lavabecken** in der Stadt werden aufgefüllt. Jeder Bauplatz öffnet sich mit der Stadtstufe seines Gebäudes,
 nicht erst mit dem Ring, in dem er liegt; die Straße dorthin entsteht mit.
 
+**Zierplätze** (`tools/roma/squares.py`, `roma/horti/`): Prunkbrunnen, Straßenbrunnen, Brunnenhaus, Gärten, Exedra, Obelisk, Larenschrein und kleiner Markt.
+Die Stadt legt sie selbst an, ohne Baumeister und ohne Kosten (`"laid": true` in der Gebäudeliste, Phase `SQUARES` in `CityWorks`). Die großen sind normale
+Bauplätze, die kleinen (`filler`) kommen nach den Häusern in die Lücken an den Straßen und öffnen sich mit ihrer Insula. `room` ist der kleinste
+Stadtradius, ab dem ein Platz vorgeschlagen wird. Sitzbänke, Brunnenränder und Treffpunkte sind im Bauplan als `spots` markiert, siehe `stadtleben.md`.
+
 **Dazwischen** (`Grading`): Der Boden bleibt, wie er ist, wo er kann. Neben Straßen und Häusern wird er geböscht, wo es zu eng ist, hält eine Stützmauer. An
 Berghängen wird der Anschnitt nach wenigen Blöcken steil, statt den halben Berg abzutragen.
 

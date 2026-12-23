@@ -4,6 +4,7 @@ import io.github.iixtapout.rebuildrome.RebuildRome;
 import io.github.iixtapout.rebuildrome.city.CityCatalog;
 import io.github.iixtapout.rebuildrome.city.CityService;
 import io.github.iixtapout.rebuildrome.city.CityState;
+import io.github.iixtapout.rebuildrome.life.LifeService;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -65,9 +66,48 @@ final class CityScenes {
             case "groma" -> level.setBlockAndUpdate(city.groma, io.github.iixtapout.rebuildrome.core.RRRegistries.GROMA.get().defaultBlockState());
             case "build" -> CityService.carryOut(level, city, Integer.parseInt(a[2]), a.length > 3);
             case "fill" -> RebuildRome.LOGGER.info("[City] {} buildings", CityService.fill(level, city, Integer.parseInt(a[2]), Integer.parseInt(a[3])));
+            case "people" -> {                                               // who is about
+                var k = LifeService.crowd(city);
+                if (k == null) RebuildRome.LOGGER.info("[Life] nobody");
+                else { k.people().forEach(m -> RebuildRome.LOGGER.info("[Life] {}", m.describe())); RebuildRome.LOGGER.info("[Life] {} people, {} doors, {} µs per tick", k.people().size(), k.doors().size(), k.cost()); }
+            }
+            case "settle" -> {                                               // a colony whose citizens have nothing to do
+                var p = level.getServer().getPlayerList().getPlayers().get(0);
+                var colonies = io.github.iixtapout.rebuildrome.integration.Integrations.colonies();
+                LifeService.guests = colonies.createColonyForTest(level, city.groma.above(3), p, "Roma Otiosa");
+                BlockPos square = new BlockPos(city.x0 + city.plan.cx, city.plan.level[city.plan.cz * city.plan.w + city.plan.cx] + 1, city.z0 + city.plan.cz);
+                var l = colonies.settleForTest(level, LifeService.guests, Integer.parseInt(a[2]));
+                l.forEach(e -> e.moveTo(square.getX() + 0.5, square.getY(), square.getZ() + 0.5));
+                RebuildRome.LOGGER.info("[Life] colony {}, {} citizens", LifeService.guests, l.size());
+            }
+            case "watch" -> {                                                // watch <SIT|TALK|…|role|citizen> <number> <distance> [height]: looks at somebody from where he can be seen
+                var p = level.getServer().getPlayerList().getPlayers().get(0);
+                var k = LifeService.crowd(city);
+                if (k == null) return false;
+                java.util.List<net.minecraft.world.entity.Entity> l = new java.util.ArrayList<>();
+                if (a[2].equals("citizen")) level.getAllEntities().forEach(e -> { if (e.getType().toString().contains("citizen") && (e.getVehicle() != null || e.getDeltaMovement().horizontalDistance() < 0.01)) l.add(e); });
+                else for (var m : k.people()) if (!m.isInside() && (m.pose().name().equals(a[2]) || m.role().name().equals(a[2]) || m.wardrobe().name().equals(a[2]))) l.add(m);
+                int n = Integer.parseInt(a[3]);
+                if (l.size() <= n) { RebuildRome.LOGGER.info("[Life] only {} {}", l.size(), a[2]); break; }
+                look(level, p, l.get(n), Double.parseDouble(a[4]), a.length > 5 ? Double.parseDouble(a[5]) : 1.9);
+            }
             default -> RebuildRome.LOGGER.warn("[City] unknown: {}", a[1]);
         }
         return true;
+    }
+
+    private static void look(ServerLevel level, net.minecraft.server.level.ServerPlayer p, net.minecraft.world.entity.Entity who, double far, double up) {
+        Vec3 to = who.position().add(0, 1, 0);
+        for (int k = 0; k < 16; k++) {
+            double a = Math.toRadians(who.getYRot() + (k % 2 == 0 ? 1 : -1) * (18 + k * 11));
+            Vec3 eye = who.position().add(-Math.sin(a) * far, up, Math.cos(a) * far);
+            if (!level.getBlockState(BlockPos.containing(eye)).isAir()) continue;
+            if (level.clip(new net.minecraft.world.level.ClipContext(eye, to, net.minecraft.world.level.ClipContext.Block.VISUAL, net.minecraft.world.level.ClipContext.Fluid.NONE, p)).getType() != net.minecraft.world.phys.HitResult.Type.MISS) continue;
+            Vec3 d = to.subtract(eye);
+            p.teleportTo(level, eye.x, eye.y - p.getEyeHeight(), eye.z, (float) Math.toDegrees(Math.atan2(-d.x, d.z)), (float) -Math.toDegrees(Math.atan2(d.y, Math.hypot(d.x, d.z))));
+            return;
+        }
+        RebuildRome.LOGGER.info("[Life] no clear view");
     }
 
     /** Camera command for a view given relative to the crossing. */

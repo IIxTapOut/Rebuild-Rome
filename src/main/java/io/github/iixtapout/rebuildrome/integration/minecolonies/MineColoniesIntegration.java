@@ -273,6 +273,29 @@ public final class MineColoniesIntegration implements ColonyAccess {
     }
 
     @Override
+    public boolean raided(ServerLevel level, int colonyId) {
+        IColony c = IColonyManager.getInstance().getColonyByWorld(colonyId, level);
+        return c != null && c.getRaiderManager().isRaided();
+    }
+
+    @Override
+    public void leisure(ServerLevel level, int colonyId, io.github.iixtapout.rebuildrome.api.Leisure town) {
+        IColony c = IColonyManager.getInstance().getColonyByWorld(colonyId, level);
+        if (c != null && !c.getRaiderManager().isRaided()) CitizenLeisure.tick(level, c, town);
+    }
+
+    @Override
+    public List<net.minecraft.world.entity.Entity> settleForTest(ServerLevel level, int colonyId, int count) {
+        IColony c = IColonyManager.getInstance().getColonyByWorld(colonyId, level);
+        List<net.minecraft.world.entity.Entity> out = new java.util.ArrayList<>();
+        if (c != null) for (int k = 0; k < count; k++) {
+            var d = c.getCitizenManager().spawnOrCreateCitizen(null, level, c.getCenter());
+            if (d != null) d.getEntity().ifPresent(out::add);
+        }
+        return out;
+    }
+
+    @Override
     public void cheer(ServerLevel level, int colonyId, int days) {
         IColony c = IColonyManager.getInstance().getColonyByWorld(colonyId, level);
         if (c == null) return;

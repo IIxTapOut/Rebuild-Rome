@@ -99,11 +99,23 @@ public interface ColonyAccess {
     default boolean addBuildingForTest(ServerLevel level, BlockPos pos, String hut, int buildingLevel,
                                        net.minecraft.world.entity.player.Player placer) { return false; }
 
+    /** Raiders are in the colony. */
+    default boolean raided(ServerLevel level, int colonyId) { return false; }
+
+    /**
+     * The citizens spend their free time in this town. Called every other second while a player is about; every worker gets
+     * one short break a day. Never while they sleep, eat, are ill or the colony is raided.
+     */
+    default void leisure(ServerLevel level, int colonyId, Leisure town) {}
+
     /** All citizens are in a better mood for some days (great games). */
     default void cheer(ServerLevel level, int colonyId, int days) {}
 
     /** Dev/test helper: hands every worker what he has asked for; returns what that was. */
     default java.util.List<String> supplyForTest(ServerLevel level, int colonyId) { return java.util.List.of(); }
+
+    /** Dev/test helper: that many new citizens appear at the town centre; returns their entities. */
+    default java.util.List<net.minecraft.world.entity.Entity> settleForTest(ServerLevel level, int colonyId, int count) { return java.util.List.of(); }
 
     /** Dev/test helper: gives every builder's hut somebody to work there, and its first level if {@code finished}. */
     default void staffBuildersForTest(ServerLevel level, int colonyId, boolean finished) {}

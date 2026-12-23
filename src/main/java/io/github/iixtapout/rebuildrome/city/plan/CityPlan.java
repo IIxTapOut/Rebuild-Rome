@@ -104,9 +104,11 @@ public final class CityPlan {
             double share = (i + 1.0) / blocks.size();
             int t = 0;
             while (share > RINGS[t] + 1e-9) t++;
-            for (int k = 0; k < town.size(); k++) if (blockOf.get(k) == i) t = Math.min(t, town.get(k).tier());
+            for (int k = 0; k < town.size(); k++) if (blockOf.get(k) == i && town.get(k).wish().site() != CityWish.Site.FILLER) t = Math.min(t, town.get(k).tier());
             insulae.add(new Insula(blocks.get(i), t));
         }
+        for (int k = 0; k < town.size(); k++)                            // a garden comes with its insula, it does not bring it along
+            if (town.get(k).wish().site() == CityWish.Site.FILLER) town.set(k, town.get(k).withTier(Math.max(town.get(k).tier(), insulae.get(blockOf.get(k)).tier())));
         List<Lot> lots = new ArrayList<>();
         lots.addAll(town);
 

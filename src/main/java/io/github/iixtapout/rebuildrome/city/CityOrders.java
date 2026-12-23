@@ -51,7 +51,7 @@ public final class CityOrders {
         int open = 0;
         for (int i = 0; i < c.plan.lots.size(); i++) {
             CityCatalog.Building b = all.get(c.plan.lots.get(i).wish().id());
-            if (b == null) continue;
+            if (b == null || b.entry().laid()) continue;
             BlockPos at = CityService.anchor(c, i, b);
             CityState.Lot now = c.lot(i), then = now;
             boolean hut = b.shape().hut() != null, there = level.isLoaded(at);
@@ -81,7 +81,8 @@ public final class CityOrders {
     /** Lots that could be ordered now, the most urgent first. */
     static List<Integer> queue(CityState.City c, Map<String, CityCatalog.Building> all) {
         List<Integer> out = new ArrayList<>();
-        for (int i = 0; i < c.plan.lots.size(); i++) if (c.lot(i) == CityState.Lot.OPEN && c.plan.lots.get(i).opens() <= c.opened && all.containsKey(c.plan.lots.get(i).wish().id())) out.add(i);
+        for (int i = 0; i < c.plan.lots.size(); i++) if (c.lot(i) == CityState.Lot.OPEN && c.plan.lots.get(i).opens() <= c.opened && all.containsKey(c.plan.lots.get(i).wish().id())
+                && !all.get(c.plan.lots.get(i).wish().id()).entry().laid()) out.add(i);
         out.sort(Comparator.<Integer>comparingInt(i -> c.plan.lots.get(i).opens()).thenComparingInt(i -> all.get(c.plan.lots.get(i).wish().id()).entry().order())
                 .thenComparingInt(i -> i));
         return out;
@@ -91,6 +92,7 @@ public final class CityOrders {
     public static ColonyAccess.Order order(ServerLevel level, CityState.City c, int i, ServerPlayer player) {
         CityCatalog.Building b = CityCatalog.INSTANCE.buildings().join().get(c.plan.lots.get(i).wish().id());
         if (b == null) return ColonyAccess.Order.BLOCKED;
+        if (b.entry().laid()) return ColonyAccess.Order.ORDERED;          // CityService.govern sends the works
         BlockPos at = CityService.anchor(c, i, b);
         if (REFUSED.getOrDefault(at, 0L) > level.getGameTime()) return ColonyAccess.Order.NOT_YET;
         if (!level.isLoaded(at)) return ColonyAccess.Order.BLOCKED;

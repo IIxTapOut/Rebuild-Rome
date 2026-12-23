@@ -154,7 +154,7 @@ final class BlockPacker {
     double value(Lot lot, List<Lot> others) {
         Rect r = lot.rect(), m = r.expand(GAP);
         for (Lot o : others) if (o.rect().intersects(m)) return Double.NaN;
-        double[] j = judged.computeIfAbsent(((long) r.minX() << 48) ^ ((long) r.minZ() << 32) ^ ((long) r.sizeX() << 16) ^ r.sizeZ(), k -> judge(r));
+        double[] j = judged(r);
         if (Double.isNaN(j[0])) return Double.NaN;
         double fit = fit(lot);
         // the entrance lies at street level: a street far above or below the middle of the site means steps or cuts
@@ -165,6 +165,28 @@ final class BlockPacker {
         double taste = variant == 0 ? 0 : Math.floorMod(lot.wish().id().hashCode() * 31 + variant * 7717, 100) * 0.0025;
         double twin = others.stream().anyMatch(o -> o.wish().id().equals(lot.wish().id())) ? 0.04 : 0;
         return area * (1 + fit - j[0] - 0.03 * door - twin + taste);
+    }
+
+    /** Smaller squares and gardens in what an insula leaves free: near where they are wanted, on even ground, not two alike side by side; NaN = impossible. */
+    double filler(Lot lot, List<Lot> others) {
+        Rect m = lot.rect().expand(GAP);
+        double alike = 0;
+        for (Lot o : others) {
+            if (o.rect().intersects(m)) return Double.NaN;
+            double far = Math.hypot(o.rect().centerX() - lot.rect().centerX(), o.rect().centerZ() - lot.rect().centerZ());
+            if (o.wish().id().equals(lot.wish().id())) alike = Math.max(alike, 1 - far / 90);
+            else if (o.wish().site() == CityWish.Site.FILLER) alike = Math.max(alike, 0.6 - far / 60);
+        }
+        double[] j = judged(lot.rect());
+        if (Double.isNaN(j[0])) return Double.NaN;
+        int fx = lot.doorX() + Lot.DX[lot.side()] * 3, fz = lot.doorZ() + Lot.DZ[lot.side()] * 3;
+        double door = map.in(fx, fz) ? Math.abs(map.smooth[fz * map.w + fx] - j[1]) : 9;
+        if (door > 3) return Double.NaN;
+        return 1 - Math.abs(fit(lot)) * 0.8 - 1.5 * alike - j[0] - 0.08 * door;
+    }
+
+    private double[] judged(Rect r) {
+        return judged.computeIfAbsent(((long) r.minX() << 48) ^ ((long) r.minZ() << 32) ^ ((long) r.sizeX() << 16) ^ r.sizeZ(), k -> judge(r));
     }
 
     private double[] judge(Rect r) {

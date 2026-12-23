@@ -222,6 +222,47 @@ public final class CityPlanner {
             }
             if (distance(s) < p.radius()) frontier.add(s);
         }
+        fillers();
+    }
+
+    /** Little squares, fountains and gardens where houses have left room beside a street. */
+    private void fillers() {
+        for (int i : new ArrayList<>(open)) {
+            CityWish w = wishes.get(i);
+            if (w.site() != CityWish.Site.FILLER) continue;
+            Lot best = null;
+            int home = -1;
+            double most = 0;
+            int n = -1;
+            for (Rect b : blocks) {
+                n++;
+                if (n == blockOf.getFirst()) continue;                    // the forum has its insula to itself
+                for (int side = 0; side < 4; side++) {
+                    boolean along = side % 2 == 0;                          // the street runs along x
+                    int front = w.front(), depth = w.depth(), room = (along ? b.sizeX() : b.sizeZ()) - front - 2 * BlockPacker.SETBACK;
+                    if (room < 0 || (along ? b.sizeZ() : b.sizeX()) < depth + 2 * BlockPacker.SETBACK) continue;
+                    for (int k = 0; k <= room; k++) {
+                        int a = (along ? b.minX() : b.minZ()) + BlockPacker.SETBACK + k;
+                        int c = switch (side) {
+                            case 0 -> b.minZ() + BlockPacker.SETBACK;
+                            case 1 -> b.maxX() - BlockPacker.SETBACK - depth + 1;
+                            case 2 -> b.maxZ() - BlockPacker.SETBACK - depth + 1;
+                            default -> b.minX() + BlockPacker.SETBACK;
+                        };
+                        Lot lot = Lot.of(w, along ? Rect.ofSize(a, c, front, depth) : Rect.ofSize(c, a, depth, front), side, w.tier());
+                        double v = packer.filler(lot, lots);
+                        if (Double.isNaN(v) || v <= most) continue;
+                        most = v;
+                        best = lot;
+                        home = n;
+                    }
+                }
+            }
+            if (best == null) continue;
+            lots.add(best);
+            blockOf.add(home);
+            open.remove((Integer) i);
+        }
     }
 
     private void addBlock(Strip s, BlockPacker.Block b) {

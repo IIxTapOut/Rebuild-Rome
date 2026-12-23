@@ -1,6 +1,6 @@
 # Entwicklungsstand
 
-**Letzte Aktualisierung:** 2026-12-23 · **Meilenstein:** M10 Schritte 1–14 ✅, Schritt 15 (Features) läuft · **Mod-Version:** 0.6.0+ · 101 GameTests, 227 Unit-Tests
+**Letzte Aktualisierung:** 2026-12-23 · **Meilenstein:** M10 Schritte 1–14 ✅, Schritt 15 (Features) läuft · **Mod-Version:** 0.6.0+ · 103 GameTests, 232 Unit-Tests
 
 ## Kurzfassung
 Alle drei riskanten Integrationspunkte sind **im echten Spiel (kopfloser Testserver) bewiesen**:
@@ -44,6 +44,8 @@ KI-gegen-KI-Kriege als Hintergrundsimulation (ADR-0005).
 | **Gladiatorenkämpfe** (Laufbahn, Herausforderung, Wetten, große Spiele) | `arena/`, `client/ArenaScreen` | ✅ `docs/systeme/arena.md` | Unit `ArenaRulesTest`, `ArenaGameTests` (ganze Laufbahn mit Testspieler), Messung `-ParenaBalance`, Bilder im Client |
 | **Alte Gräber und Legenden** (Fallen, Wächter, Alte Karte) | `tomb/`, `tools/roma/tombs.py` | ✅ `docs/systeme/graeber.md` | `TombGameTests` (Wege, Fallen, Wächter, Wirkung), Bilder im Client |
 | **Großwildjagd, Gefangene, Späher** | `hunt/`, `captive/`, `scout/` | ✅ `docs/systeme/jagd.md`, `gefangene.md`, `spaeher.md` | Unit `CaptiveRulesTest`, `HuntGameTests`, Bilder im Client |
+| **Zierplätze** (Brunnen, Gärten, Obelisk, Schrein, Markt) im Stadtplan | `tools/roma/squares.py`, `roma/horti/`, `city/` | ✅ Stadt legt sie selbst an, `docs/systeme/stadtplaner.md` | `CityPlannerTest`, `CityGameTests`, Bilder im Client |
+| **Lebendige Stadt** (Stadtbewohner, Freizeit der Kolonie-Bürger) | `life/`, `client/life/`, `integration/minecolonies/CitizenLeisure` | ✅ `docs/systeme/stadtleben.md`, 0,2–0,35 ms je Tick | Unit `LifeTest`, GameTest `LifeGameTests`, Bilder im Client |
 | Bauplan-Pools | `settlement/plan/BlueprintPool*` | ✅ JSON + Loader; Pool `greek` | GameTest `greek_village_on_hills` |
 | Stadtplaner (Raster) | `settlement/plan/GridPlanner` | ✅ Agora, Hauptachsen, Seitenstraßen, Parzellen, Landmarken, Füller (Gärten/Brunnen) | 6 Unit-Tests + `PlanAsciiDump` (ASCII-Karte) |
 | Siedlungsbau | `settlement/build/SettlementBuilder` | ✅ Agora (Pflaster, Brunnen, Marktstände), Gebäude mit Terrain, Straßen geglättet, Schutzbereiche | GameTest `greek_village_on_hills` + Render |

@@ -50,7 +50,9 @@ class CityPlannerTest {
     void flatGroundTakesTheWholeProgram() {
         CityMap land = Lands.madeUp().get("flat");
         CityPlan p = CityPlanner.plan(land, Lands.MID, Lands.MID, Program.full(), SIZE);
-        assertTrue(p.lots.size() > 0.9 * Program.full().size(), p.lots.size() + " lots");
+        long houses = p.lots.stream().filter(l -> l.wish().site() != CityWish.Site.FILLER).count(), wished = Program.full().stream().filter(w -> w.site() != CityWish.Site.FILLER).count();
+        assertTrue(houses > 0.95 * wished, houses + " of " + wished + " lots");
+        assertTrue(p.lots.size() - houses >= 6, "hardly any gardens in the gaps: " + (p.lots.size() - houses));
         assertEquals(4, p.wall.gates().size());
         for (Lot l : p.lots)                                          // the town hall looks onto the forum or stands right by it
             if (l.wish().id().equals("townhall")) assertTrue(Math.hypot(l.rect().centerX() - p.forum().rect().centerX(), l.rect().centerZ() - p.forum().rect().centerZ()) < 75);
@@ -101,7 +103,7 @@ class CityPlannerTest {
         List<DynamicTest> out = new ArrayList<>();
         lands().forEach((name, land) -> out.add(DynamicTest.dynamicTest(name, () -> {
             CityPlan p = CityPlanner.plan(land, land.w / 2, land.d / 2, Program.full(), land.w == Lands.SIZE ? SIZE : CityPlanner.Params.size(land.w / 2 - 62));
-            for (Lot l : p.lots) assertEquals(l.wish().tier(), l.opens(), l.wish().id() + " opens late");
+            for (Lot l : p.lots) if (l.wish().site() != CityWish.Site.FILLER) assertEquals(l.wish().tier(), l.opens(), l.wish().id() + " opens late");
             int before = 0;
             for (int tier = 0; tier <= 5; tier++) {
                 byte[] use = new byte[p.w * p.d];

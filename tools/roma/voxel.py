@@ -79,6 +79,11 @@ class Model:
             for z in range(z0, z1 + 1):
                 self.set(x0, y, z, state); self.set(x1, y, z, state)
 
+    def extra(self):
+        """Places for the townspeople, see squares.py."""
+        spots = getattr(self, "spots", None)
+        return {"rebuildrome": Compound({"spots": List[IntArray]([IntArray(list(p)) for p in spots])})} if spots else {}
+
     def save(self, path, name, offset):
         palette, index = [AIR], {AIR: 0}
         flat, tiles = [], []
@@ -123,7 +128,7 @@ class Model:
             "version": Byte(1),
             "mcversion": Int(3955),
             "optional_data": Compound({"structurize": Compound({"primary_offset": Compound(
-                {"x": Int(offset[0]), "y": Int(offset[1]), "z": Int(offset[2])})})}),
+                {"x": Int(offset[0]), "y": Int(offset[1]), "z": Int(offset[2])})}), **self.extra()}),
         })
         raw = io.BytesIO()
         nbtlib.File(root).write(raw)

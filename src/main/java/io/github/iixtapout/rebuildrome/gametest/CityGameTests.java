@@ -40,7 +40,7 @@ import java.util.function.DoubleBinaryOperator;
 public final class CityGameTests {
     private CityGameTests() {}
 
-    private static final int RADIUS = 90, HALF = RADIUS + 62;
+    static final int RADIUS = 90, HALF = RADIUS + 62;
 
     /** Every building of the list exists, its hut lies above the ground, its entrance leads out. */
     @GameTest(template = "empty_small", timeoutTicks = 1200)
@@ -301,10 +301,10 @@ public final class CityGameTests {
         });
     }
 
-    private static BlockPos middle(GameTestHelper helper, int away) { return new BlockPos(away, helper.absolutePos(BlockPos.ZERO).getY(), away); }
+    static BlockPos middle(GameTestHelper helper, int away) { return new BlockPos(away, helper.absolutePos(BlockPos.ZERO).getY(), away); }
 
     /** Shapes the land around {@code mid}, some rows per tick, and then goes on. {@code east}: so many more blocks stay loaded there. */
-    private static void land(GameTestHelper helper, BlockPos mid, DoubleBinaryOperator height, int sea, int east, Runnable then) {
+    static void land(GameTestHelper helper, BlockPos mid, DoubleBinaryOperator height, int sea, int east, Runnable then) {
         ServerLevel level = helper.getLevel();
         int x0 = mid.getX() - HALF, z0 = mid.getZ() - HALF, size = 2 * HALF + 1;
         force(level, mid, east, true);
@@ -331,7 +331,7 @@ public final class CityGameTests {
         });
     }
 
-    private static void force(ServerLevel level, BlockPos mid, int east, boolean on) {
+    static void force(ServerLevel level, BlockPos mid, int east, boolean on) {
         for (int cz = (mid.getZ() - HALF) >> 4; cz <= (mid.getZ() + HALF + 1) >> 4; cz++)
             for (int cx = (mid.getX() - HALF) >> 4; cx <= (mid.getX() + HALF + 1 + east) >> 4; cx++) level.setChunkForced(cx, cz, on);
     }
@@ -441,8 +441,15 @@ public final class CityGameTests {
             }
         if (!empty) return;
         // sites are level, nothing hangs in the air, no half trees
-        for (Lot l : p.lots) {
+        int squares = 0;
+        for (int n = 0; n < p.lots.size(); n++) {
+            Lot l = p.lots.get(n);
             var r = l.rect();
+            if (l.wish().id().startsWith("roma:horti/")) {               // fountains and gardens are there already
+                require(c.lot(n) == CityState.Lot.BUILT, l.wish().id() + " has not been laid out");
+                squares++;
+                continue;
+            }
             for (int z = r.minZ(); z <= r.maxZ(); z += 3)
                 for (int x = r.minX(); x <= r.maxX(); x += 3) {
                     require(level.getBlockState(at.set(c.x0 + x, l.level(), c.z0 + z)).blocksMotion(), l.wish().id() + ": hole in the site at " + at.toShortString());
@@ -451,9 +458,12 @@ public final class CityGameTests {
                     require(!above.blocksMotion(), l.wish().id() + ": " + above + " on the site at " + at.toShortString());
                 }
         }
+        RebuildRome.LOGGER.info("[GameTest] {}: {} squares and gardens", name, squares);
+        require(squares >= 5, "only " + squares + " squares and gardens");
         int logs = 0;
         for (int i = 0; i < p.w * p.d; i++) {
-            if (p.use[i] == CityPlan.NATURAL) continue;
+            int column = i;
+            if (p.use[i] == CityPlan.NATURAL || p.lots.stream().anyMatch(l -> l.wish().id().startsWith("roma:horti/") && l.rect().contains(column % p.w, column / p.w))) continue;
             for (int y = 1; y < 12; y++) if (level.getBlockState(at.set(c.x0 + i % p.w, p.level[i] + y, c.z0 + i / p.w)).is(BlockTags.LOGS)) logs++;
         }
         require(logs == 0, logs + " logs left on streets and sites");

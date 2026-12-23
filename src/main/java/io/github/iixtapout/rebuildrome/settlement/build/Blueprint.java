@@ -28,6 +28,7 @@ public final class Blueprint {
     private final List<CompoundTag> tileEntities;
     private final int groundLevel;
     private final int[] anchor;
+    private final List<int[]> spots = new ArrayList<>();
 
     private Blueprint(String name, int sx, int sy, int sz, List<CompoundTag> palette, short[] blocks,
                       List<CompoundTag> tileEntities, int groundLevel, int[] anchor) {
@@ -72,8 +73,14 @@ public final class Blueprint {
         }
         CompoundTag at = opt.getCompound("primary_offset");
         int[] anchor = opt.contains("primary_offset") ? new int[]{at.getInt("x"), at.getInt("y"), at.getInt("z")} : new int[]{sx / 2, 0, sz / 2};
-        return new Blueprint(name, sx, sy, sz, palette, blocks, tes, ground, anchor);
+        Blueprint b = new Blueprint(name, sx, sy, sz, palette, blocks, tes, ground, anchor);
+        for (Tag t : tag.getCompound("optional_data").getCompound("rebuildrome").getList("spots", Tag.TAG_INT_ARRAY))
+            if (((net.minecraft.nbt.IntArrayTag) t).getAsIntArray() instanceof int[] a && a.length == 5) b.spots.add(a);
+        return b;
     }
+
+    /** Places for the townspeople: {kind, x, y, z, yaw} (tools/roma/squares.py, life/Spot). */
+    public List<int[]> spots() { return spots; }
 
     public String name() { return name; }
     public int sizeX() { return sizeX; }

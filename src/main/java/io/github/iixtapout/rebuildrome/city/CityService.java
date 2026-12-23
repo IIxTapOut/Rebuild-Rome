@@ -118,6 +118,7 @@ public final class CityService {
             if (c.colony >= 0 && Integrations.colonies().colonies(level).stream().noneMatch(i -> i.id() == c.colony)) { c.colony = -1; c.opened = -1; CityState.get(level).setDirty(); continue; }
             if (c.working && !WORKS.containsKey(c)) carryOut(level, c, c.opened, c.wall);
             CityOrders.update(level, c);
+            if (!c.working && !squares(c, c.opened).isEmpty()) carryOut(level, c, c.opened, false);       // chosen or opened again by the player
             if (c.auto && !c.working && c.opened < CityMenu.allowed(level, c)) {
                 carryOut(level, c, c.opened + 1, false);
                 for (var p : level.players())
@@ -134,7 +135,7 @@ public final class CityService {
             if (!d.survey.loaded()) return d.age > 20 * 60 * 5;
             var buildings = CityCatalog.INSTANCE.buildings();
             if (!d.survey.step(COLUMNS_PER_TICK) || !buildings.isDone()) return false;
-            List<CityWish> wishes = CityCatalog.wishes(buildings.join(), 5, standing(d.level, d.colony));
+            List<CityWish> wishes = CityCatalog.wishes(buildings.join(), 5, standing(d.level, d.colony), d.radius);
             int half = d.radius + AROUND;
             d.plan = CompletableFuture.supplyAsync(() -> CityPlanner.plan(d.survey.map(), half, half, wishes, new CityPlanner.Params(d.radius, true, true, d.variant)));
             return false;
@@ -224,15 +225,33 @@ public final class CityService {
             while (b.entry().leveled() && lv > 1 && !io.github.iixtapout.rebuildrome.settlement.build.BlueprintLocator.exists(path + lv + ".blueprint")) lv--;
             var bp = io.github.iixtapout.rebuildrome.settlement.build.BlueprintLocator.load(path + (b.entry().leveled() ? lv : "") + ".blueprint");
             if (bp.isEmpty()) continue;
-            BlockPos at = anchor(c, i, b);
-            var rot = net.minecraft.world.level.block.Rotation.values()[lot.turns()];
-            int[] a = io.github.iixtapout.rebuildrome.settlement.build.BlueprintPlacer.rotate(bp.get().anchor()[0], bp.get().anchor()[2], bp.get(), rot);
-            BlockPos corner = new BlockPos(at.getX() - a[0], at.getY() - bp.get().anchor()[1] + bp.get().groundLevel(), at.getZ() - a[1]);
-            PlacementQueue.submit(level, PlacementQueue.blueprint(io.github.iixtapout.rebuildrome.settlement.build.BlueprintPlacer.prepare(level, bp.get(), corner, rot)));
+            PlacementQueue.submit(level, PlacementQueue.blueprint(placement(level, c, i, b, bp.get())));
             c.lots.put(i, CityState.Lot.BUILT);
             n++;
         }
         return n;
+    }
+
+    /** Puts a blueprint onto its lot. */
+    static io.github.iixtapout.rebuildrome.settlement.build.BlueprintPlacer.Placement placement(ServerLevel level, CityState.City c, int i, CityCatalog.Building b,
+                                                                                               io.github.iixtapout.rebuildrome.settlement.build.Blueprint bp) {
+        BlockPos at = anchor(c, i, b);
+        var rot = net.minecraft.world.level.block.Rotation.values()[c.plan.lots.get(i).turns()];
+        int[] a = io.github.iixtapout.rebuildrome.settlement.build.BlueprintPlacer.rotate(bp.anchor()[0], bp.anchor()[2], bp, rot);
+        BlockPos corner = new BlockPos(at.getX() - a[0], at.getY() - bp.anchor()[1] + bp.groundLevel(), at.getZ() - a[1]);
+        return io.github.iixtapout.rebuildrome.settlement.build.BlueprintPlacer.prepare(level, bp, corner, rot);
+    }
+
+    /** Squares and gardens the works still have to lay out: lots of the rings up to {@code tier} nobody keeps free. */
+    static List<Integer> squares(CityState.City c, int tier) {
+        List<Integer> out = new ArrayList<>();
+        if (!CityCatalog.INSTANCE.buildings().isDone()) return out;
+        Map<String, CityCatalog.Building> all = CityCatalog.INSTANCE.buildings().join();
+        for (int i = 0; i < c.plan.lots.size(); i++) {
+            CityCatalog.Building b = all.get(c.plan.lots.get(i).wish().id());
+            if (b != null && b.entry().laid() && c.lot(i) == CityState.Lot.OPEN && c.plan.lots.get(i).opens() <= tier) out.add(i);
+        }
+        return out;
     }
 
     /** World position of the anchor (hut block) of the building on a lot. */

@@ -1,0 +1,86 @@
+package io.github.iixtapout.rebuildrome.life;
+
+import io.github.iixtapout.rebuildrome.chronicle.ChronicleText;
+import io.github.iixtapout.rebuildrome.city.CityState;
+import io.github.iixtapout.rebuildrome.diplomacy.DiplomacyState;
+import io.github.iixtapout.rebuildrome.empire.OfficeService;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/** Keeps a {@link Crowd} for every town with a player in it (docs/systeme/stadtleben.md). */
+public final class LifeService {
+    private LifeService() {}
+
+    private static final Map<Object, Crowd> CROWDS = new HashMap<>();
+
+    /** Console only: colony whose citizens go about in a city that does not belong to it. */
+    public static int guests = -1;
+
+    public static Crowd crowd(CityState.City c) { return CROWDS.get(c); }
+
+    public static void onServerTick(ServerTickEvent.Post event) {
+        if (event.getServer().getTickCount() % 40 == 9)
+            for (ServerLevel level : event.getServer().getAllLevels())
+                for (CityState.City c : CityState.get(level).cities())
+                    if (c.opened >= 0 && !CROWDS.containsKey(c) && level.players().stream().anyMatch(p -> c.contains(p.blockPosition()))) CROWDS.put(c, new Crowd(level, new CityPlace(level, c, guests)));
+        CROWDS.entrySet().removeIf(e -> {
+            boolean gone = e.getKey() instanceof CityState.City c && (c.opened < 0 || !CityState.get(e.getValue().level).cities().contains(c)) || !tick(e.getValue());
+            if (gone) e.getValue().people().forEach(net.minecraft.world.entity.Entity::discard);
+            return gone;
+        });
+    }
+
+    /** The people are an ornament: whatever goes wrong with them must not stop the game. */
+    private static boolean tick(Crowd c) {
+        if (c.broken) return true;
+        try {
+            return c.tick();
+        } catch (RuntimeException e) {
+            io.github.iixtapout.rebuildrome.RebuildRome.LOGGER.error("[Life] the streets stay empty", e);
+            c.broken = true;
+            c.people().forEach(net.minecraft.world.entity.Entity::discard);
+            return true;
+        }
+    }
+
+    public static void onServerStopped(ServerStoppedEvent event) { CROWDS.clear(); }
+
+    // ------------------------------------------------------------------ what they say
+
+    static Component greeting(ServerLevel level, Place place, ServerPlayer p, boolean child) {
+        var office = OfficeService.officeTier(p);
+        if (office.isPresent() && level.random.nextInt(3) > 0) return Component.translatable("rebuildrome.life.greet.office." + level.random.nextInt(3), Component.translatable(office.get().officeKey()));
+        return Crowd.line(child ? "greet.child" : "greet", child ? 4 : 8);
+    }
+
+    /** Something to the point: danger, the weather, news from the empire, work on the city; otherwise small talk. */
+    static Component answer(ServerLevel level, Place place, ServerPlayer p, Townsman t) {
+        var rnd = level.random;
+        if (t.hurry) return Crowd.line("help", 4);
+        if (t.wardrobe().child()) return Crowd.line("child", 8);
+        if (t.role == LifeRules.Role.SELLER && rnd.nextInt(2) == 0) return Crowd.line("sell", 10);
+        if (t.role == LifeRules.Role.WATCH) return Crowd.line("watch", 4);
+        if (level.isRaining() && rnd.nextInt(3) == 0) return Crowd.line("rain", 3);
+        if (!place.works().isEmpty() && rnd.nextInt(4) == 0) return Crowd.line("works", 4);
+        List<DiplomacyState.ChronicleEntry> news = DiplomacyState.get(level).chronicle();
+        if (!news.isEmpty() && rnd.nextInt(3) == 0) {
+            var e = news.get(news.size() - 1 - rnd.nextInt(Math.min(4, news.size())));
+            return Component.translatable("rebuildrome.life.news." + rnd.nextInt(3), ChronicleText.line(e.key(), e.args()));
+        }
+        String topic = switch (t.role) {
+            case WATER -> "water";
+            case TRAVELLER -> "traveller";
+            case WORSHIPPER -> "temple";
+            case PORTER -> "works";
+            default -> "city";
+        };
+        return Crowd.line(topic, topic.equals("city") ? 10 : 4);
+    }
+}
