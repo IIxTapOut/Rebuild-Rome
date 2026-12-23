@@ -99,7 +99,7 @@
         ]
       ],
       "attributes": {
-        "minecraft:generic.max_health": 54.0,
+        "minecraft:generic.max_health": 57.0,
         "minecraft:generic.knockback_resistance": 0.5,
         "minecraft:generic.movement_speed": 0.32
       },

@@ -35,15 +35,18 @@ public record CapitalDefinition(String culture, String name, String title, List<
      * @param name   translation key; {@code reach} = half the side of the open land it needs
      * @param height blocks above the ground its highest point reaches (for the map and the first look)
      * @param ground block the land around it is covered with (desert sand), empty = as it is
-     * @param shore  a harbour: it wants low land with water beside it
+     * @param mouth  a harbour: blocks from its middle to the seaward edge of its basin (south before it is turned), 0 = none.
+     *               It only comes to be on a coast, on the level of the sea, with a channel out to open water.
      */
-    public record Wonder(String name, int reach, int height, String ground, boolean shore, List<Piece> pieces) {
+    public record Wonder(String name, int reach, int height, String ground, int mouth, List<Piece> pieces) {
+        public boolean shore() { return mouth > 0; }
+
         static final Codec<Wonder> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.STRING.fieldOf("name").forGetter(Wonder::name),
                 Codec.INT.fieldOf("reach").forGetter(Wonder::reach),
                 Codec.INT.fieldOf("height").forGetter(Wonder::height),
                 Codec.STRING.optionalFieldOf("ground", "").forGetter(Wonder::ground),
-                Codec.BOOL.optionalFieldOf("shore", false).forGetter(Wonder::shore),
+                Codec.INT.optionalFieldOf("mouth", 0).forGetter(Wonder::mouth),
                 Piece.CODEC.listOf().fieldOf("pieces").forGetter(Wonder::pieces)).apply(i, Wonder::new));
     }
 

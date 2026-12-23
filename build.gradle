@@ -69,10 +69,13 @@ neoForge {
             systemProperty 'rebuildrome.worldBalance', project.hasProperty('worldBalance') ? project.property('worldBalance').toString() : '0'
             // -PplayerBalance[=roman] → a player in iron/diamond/netherite against every soldier (log: [Duel])
             systemProperty 'rebuildrome.playerBalance', project.hasProperty('playerBalance') ? (project.property('playerBalance') ?: 'true').toString() : 'false'
+            systemProperty 'rebuildrome.balanceRuns', (project.findProperty('balanceRuns') ?: '4').toString()   // -PbalanceRuns=8: battles per pair
             systemProperty 'rebuildrome.tacticsBalance', project.hasProperty('tacticsBalance') ? (project.property('tacticsBalance') ?: 'true').toString() : 'false'
             // -PcityTerrains=<count> → height maps of real places for the city planner's test bench
             // -ParenaBalance=<fights> → every pair of gladiators against each other so often (log: [Arena])
             systemProperty 'rebuildrome.arenaBalance', (project.findProperty('arenaBalance') ?: '0').toString()
+            // -PcapitalSeeds=<count> → where the capitals would lie in so many worlds (log: [Census])
+            systemProperty 'rebuildrome.capitalSeeds', (project.findProperty('capitalSeeds') ?: '0').toString()
             systemProperty 'rebuildrome.cityTerrains', (project.findProperty('cityTerrains') ?: '0').toString()
             systemProperty 'rebuildrome.worldgenPreview', project.hasProperty('worldgenPreview').toString()
         }

@@ -18,6 +18,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.BiomeSource;
+import net.minecraft.world.level.biome.Climate;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -39,9 +41,27 @@ final class CapitalSites {
         return false;
     }
 
-    private static Holder<Biome> biome(ServerLevel level, int x, int z) {
-        var src = level.getChunkSource();
-        return src.getGenerator().getBiomeSource().getNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(level.getSeaLevel() + 8), QuartPos.fromBlock(z), src.randomState().sampler());
+    /** What the search knows of a world: biomes and heights as its generator will make them. */
+    record World(BiomeSource source, Climate.Sampler sampler, RoadRules.Terrain land, int sea, BlockPos spawn) {
+        static World of(ServerLevel level) {
+            var src = level.getChunkSource();
+            return new World(src.getGenerator().getBiomeSource(), src.randomState().sampler(), RoadService.land(level), level.getSeaLevel(), level.getSharedSpawnPos());
+        }
+
+        /** Height every sixteen blocks: with large terrain mods one costs a millisecond, and a coast is looked at from many sides. */
+        int ground(int x, int z) { return land.roughGround(x + 8 & ~15, z + 8 & ~15); }
+
+        boolean wet(int x, int z) { return land.roughWater(x + 8 & ~15, z + 8 & ~15) > ground(x, z); }
+    }
+
+    /** Place of a wonder: middle on the ground, quarter turns, blocks from the edge of its basin to the open water (harbours). */
+    record Spot(BlockPos at, int turns, int channel) {}
+
+    /** Where south (+z) looks after so many quarter turns, as {@link net.minecraft.world.level.block.Rotation} turns it. */
+    static final int[][] FRONT = {{0, 1}, {-1, 0}, {0, -1}, {1, 0}};
+
+    private static Holder<Biome> biome(World w, int x, int z) {
+        return w.source.getNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(w.sea + 8), QuartPos.fromBlock(z), w.sampler);
     }
 
     private static List<TagKey<Biome>> tags(CapitalDefinition d) {
@@ -55,7 +75,7 @@ final class CapitalSites {
     }
 
     /** Share of the points of a grid around x, z whose biome fits; rivers count as fitting. */
-    private static double fitting(ServerLevel level, List<TagKey<Biome>> tags, int x, int z, int radius) {
+    private static double fitting(World level, List<TagKey<Biome>> tags, int x, int z, int radius) {
         int n = 0;
         double ok = 0;
         for (int b = -3; b <= 3; b++)
@@ -75,12 +95,32 @@ final class CapitalSites {
      * The best place for this capital, or null. Rings around the spawn are searched for land of the right kind; the most
      * promising places are then moved about until the ground is as even as it gets.
      */
-    static BlockPos city(ServerLevel level, CapitalDefinition d, List<Avoid> avoid, long seed) {
+    static BlockPos city(World level, CapitalDefinition d, List<Avoid> avoid, long seed) {
+        if (d.wonder().shore()) {                                               // a harbour town lies by the sea: rather on foreign ground than inland
+            BlockPos at = city(level, d, avoid, seed, true, false);
+            if (at == null) at = city(level, d, avoid, seed, true, true);
+            if (at != null) return at;
+            RebuildRome.LOGGER.warn("[Capital] no coast for {}: it is founded without its harbour", d.name());
+        }
+        return city(level, d, avoid, seed, false, false);
+    }
+
+    /** Is there a sea or a great lake near enough for the harbour of a city here? A quick look before the thorough one. */
+    private static boolean coast(World w, CapitalDefinition d, int x, int z) {
+        int wet = 0;
+        for (int r : new int[]{d.radius() + 160, d.radius() + 260, d.radius() + 360})
+            for (int k = 0; k < 16; k++)
+                if (w.wet(x + (int) (Math.cos(k * Math.PI / 8) * r), z + (int) (Math.sin(k * Math.PI / 8) * r))) wet++;
+        return wet >= 6;
+    }
+
+    /** @param shore only where its harbour finds the sea; {@code anywhere} = on any land, not only where the people comes from */
+    private static BlockPos city(World level, CapitalDefinition d, List<Avoid> avoid, long seed, boolean shore, boolean anywhere) {
         long t = System.nanoTime();
         var tags = tags(d);
         Random rnd = new Random(seed ^ d.culture().hashCode() * 0x9E3779B97F4A7C15L);
-        BlockPos spawn = level.getSharedSpawnPos();
-        RoadRules.Terrain land = RoadService.land(level);
+        BlockPos spawn = level.spawn;
+        RoadRules.Terrain land = level.land;
         List<Place> found = new ArrayList<>();
         int first = -1;
         for (int r = d.from(); r <= (first < 0 ? d.to() * 8 / 5 : d.to()); r += 150) {
@@ -90,9 +130,9 @@ final class CapitalSites {
             for (int k = 0; k < n; k++) {
                 double a = turn + k * 2 * Math.PI / n;
                 int x = spawn.getX() + (int) (Math.cos(a) * r), z = spawn.getZ() + (int) (Math.sin(a) * r);
-                if (near(avoid, x, z, d.radius()) || fits(biome(level, x, z), tags) == 0) continue;
+                if (near(avoid, x, z, d.radius()) || (anywhere ? level.wet(x, z) : fits(biome(level, x, z), tags) == 0)) continue;
                 double f = fitting(level, tags, x, z, d.radius());
-                if (f < 0.3) continue;
+                if (f < 0.3 && !anywhere || shore && !coast(level, d, x, z)) continue;
                 if (first < 0) first = r;
                 found.add(new Place(x, z, score(land, d, spawn, x, z, f, 4)));
             }
@@ -101,7 +141,7 @@ final class CapitalSites {
         found.sort(Comparator.comparingDouble(q -> -q.score));
         Place best = null;
         List<Place> tried = new ArrayList<>();
-        for (int i = 0; i < Math.min(6, found.size()) && tried.size() < 10; i++) {
+        for (int i = 0; i < Math.min(shore ? 14 : 6, found.size()) && tried.size() < 10; i++) {
             Place at = found.get(i);
             at = new Place(at.x, at.z, score(land, d, spawn, at.x, at.z, fitting(level, tags, at.x, at.z, d.radius()), 7));
             List<Place> here = new ArrayList<>(List.of(at));
@@ -110,8 +150,8 @@ final class CapitalSites {
                     moved = false;
                     for (int k = 0; k < 8; k++) {
                         int x = at.x + (int) Math.round(Math.cos(k * Math.PI / 4) * step), z = at.z + (int) Math.round(Math.sin(k * Math.PI / 4) * step);
-                        if (near(avoid, x, z, d.radius()) || fits(biome(level, x, z), tags) == 0) continue;
-                        double f = fitting(level, tags, x, z, d.radius()), s = f < 0.3 ? Double.NEGATIVE_INFINITY : score(land, d, spawn, x, z, f, 7);
+                        if (near(avoid, x, z, d.radius()) || !anywhere && fits(biome(level, x, z), tags) == 0) continue;
+                        double f = fitting(level, tags, x, z, d.radius()), s = f < 0.3 && !anywhere ? Double.NEGATIVE_INFINITY : score(land, d, spawn, x, z, f, 7);
                         looked++;
                         here.add(new Place(x, z, s));
                         if (s > at.score + 0.5) { at = here.getLast(); moved = true; }
@@ -123,6 +163,7 @@ final class CapitalSites {
             for (Place q : here) {
                 if (trials >= 3 || q.score < CapitalRules.WORST) break;
                 if (tried.stream().anyMatch(o -> Math.hypot(o.x - q.x, o.z - q.z) < 45)) continue;
+                if (shore && wonder(level, d, new BlockPos(q.x, 0, q.z), d.radius() + CityService.AROUND, avoid) == null) { trials++; continue; }
                 tried.add(q);
                 trials++;
                 double fits = trial(land, d, q.x, q.z);
@@ -189,25 +230,27 @@ final class CapitalSites {
         return new double[]{span, wet / (double) n, around, land.roughWater(x, z) > land.roughGround(x, z) ? 1 : 0, h.get(h.size() / 2)};
     }
 
-    /** Open land for the wonder: beyond the fields before the gates, as flat as there is, never in the water. */
-    static BlockPos wonder(ServerLevel level, CapitalDefinition d, BlockPos city, int cityReach, List<Avoid> avoid) {
-        RoadRules.Terrain land = RoadService.land(level);
+    /** Open land for the wonder: beyond the fields before the gates, as flat as there is, never in the water. Harbours: a coast, or null. */
+    static Spot wonder(World world, CapitalDefinition d, BlockPos city, int cityReach, List<Avoid> avoid) {
         var tags = tags(d);
+        boolean shore = d.wonder().shore();
         int reach = d.wonder().reach();
-        BlockPos best = null;
+        Spot best = null;
         double least = Double.MAX_VALUE;
-        for (int r = cityReach + reach + 12; r <= cityReach + reach + (d.wonder().shore() ? 332 : 172); r += 32)
-            for (int k = 0; k < 28; k++) {
-                double a = k * 2 * Math.PI / 28;
+        for (int r = cityReach + reach + 12; r <= cityReach + reach + (shore ? 332 : 172); r += shore ? 24 : 32)
+            for (int k = 0; k < (shore ? 36 : 28); k++) {
+                double a = k * 2 * Math.PI / (shore ? 36 : 28);
                 int x = city.getX() + (int) (Math.cos(a) * r), z = city.getZ() + (int) (Math.sin(a) * r);
                 if (near(avoid, x, z, reach)) continue;
+                int[] sea = shore ? sea(world, d, x, z) : new int[]{0, 0};
+                if (sea == null) continue;
                 int wet = 0, low = Integer.MAX_VALUE, high = Integer.MIN_VALUE;
                 double sum = 0, square = 0;
                 int n = 0;
                 for (int b = -4; b <= 4; b++)
                     for (int c = -4; c <= 4; c++) {
-                        int px = x + c * reach / 4, pz = z + b * reach / 4, g = land.roughGround(px, pz);
-                        if (land.roughWater(px, pz) > g) wet++;
+                        int px = x + c * reach / 4, pz = z + b * reach / 4, g = world.ground(px, pz);
+                        if (world.wet(px, pz)) wet++;
                         low = Math.min(low, g);
                         high = Math.max(high, g);
                         sum += g;
@@ -215,17 +258,37 @@ final class CapitalSites {
                         n++;
                     }
                 double rough = Math.sqrt(Math.max(0, square / n - sum / n * sum / n));
-                double cost = rough * 5 + (high - low) * 0.6 + wet * 4 + (r - cityReach - reach) * 0.03 + 8 * (1 - fits(biome(level, x, z), tags)) + (biome(level, x, z).is(BiomeTags.IS_FOREST) ? 12 : 0);
-                if (d.wonder().shore()) {                                // the lower the better, and best of all with the sea before the mole
-                    int sea = 0;
-                    for (int t = 0; t < 24; t++) {
-                        int px = x + (int) (Math.cos(t * Math.PI / 12) * reach * (t % 2 == 0 ? 1.35 : 1.7)), pz = z + (int) (Math.sin(t * Math.PI / 12) * reach * (t % 2 == 0 ? 1.35 : 1.7));
-                        if (land.roughWater(px, pz) > land.roughGround(px, pz)) sea++;
-                    }
-                    cost += Math.max(0, sum / n - level.getSeaLevel() - 3) * 0.7 - Math.min(8, sea) * 4;
+                double cost = rough * 5 + (high - low) * 0.6 + wet * 4 + (r - cityReach - reach) * 0.03 + 8 * (1 - fits(biome(world, x, z), tags)) + (biome(world, x, z).is(BiomeTags.IS_FOREST) ? 12 : 0);
+                if (shore) {                                             // on the level of the sea: neither a pit in the hills nor an island of rubble
+                    if (wet > n * 45 / 100 || sum / n > world.sea + 9 || high > world.sea + 26) continue;
+                    cost = rough * 2 + Math.max(0, high - world.sea) * 0.8 + wet * 1.2 + (r - cityReach - reach) * 0.03 + sea[1] * 0.4 + (sea[1] == 0 ? 6 : 0);
                 }
-                if (cost < least) { least = cost; best = new BlockPos(x, (int) Math.round(sum / n), z); }
+                if (cost < least) { least = cost; best = new Spot(new BlockPos(x, shore ? world.sea : (int) Math.round(sum / n), z), sea[0], sea[1]); }
             }
+        return best;
+    }
+
+    /** Longest channel dug from the basin of a harbour to the open water. */
+    static final int CHANNEL = 56;
+
+    /** Which way a harbour in the middle x, z has to look to lie on open water, and how far off that is; null = in none. */
+    private static int[] sea(World w, CapitalDefinition d, int x, int z) {
+        int[] best = null;
+        for (int turns = 0; turns < 4; turns++) {
+            int fx = FRONT[turns][0], fz = FRONT[turns][1];
+            for (int s = 0; s <= CHANNEL; s += 8) {
+                int m = d.wonder().mouth() + s;
+                if (!w.wet(x + fx * m, z + fz * m)) continue;
+                int open = 0;                                            // from there on nothing but water, a broad stretch of it
+                for (int far = 16; far <= 112; far += 16)
+                    for (int side = -1; side <= 1; side++) {
+                        int q = m + far, off = side * (8 + far / 2);
+                        if (w.wet(x + fx * q - fz * off, z + fz * q + fx * off)) open++;
+                    }
+                if (open >= 18 && (best == null || s < best[1])) best = new int[]{turns, s};
+                break;
+            }
+        }
         return best;
     }
 }

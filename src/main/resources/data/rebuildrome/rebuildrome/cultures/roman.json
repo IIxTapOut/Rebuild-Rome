@@ -384,7 +384,7 @@
         ]
       ],
       "attributes": {
-        "minecraft:generic.max_health": 40.0,
+        "minecraft:generic.max_health": 41.0,
         "minecraft:generic.knockback_resistance": 0.4
       },
       "cost": {

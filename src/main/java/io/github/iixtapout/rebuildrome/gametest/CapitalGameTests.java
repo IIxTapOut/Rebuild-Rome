@@ -83,6 +83,45 @@ public final class CapitalGameTests {
     @GameTest(template = "empty_small", timeoutTicks = 60000, batch = "capital_illyrian")
     public static void skodra_rises_with_its_king(GameTestHelper helper) { rises(helper, "illyrian", 48000); }
 
+    /** The war harbour of Carthage on a coast, turned to the east: it lies on the level of the sea, and a ship gets from its basin to the open water. */
+    @GameTest(template = "empty_small", timeoutTicks = 30000, batch = "capital_harbour")
+    public static void the_harbour_opens_to_the_sea(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos mid = CityGameTests.middle(helper, 52000);
+        CapitalDefinition d = CapitalDefinition.Registry.INSTANCE.of("carthaginian");
+        int half = 205;
+        CapitalState.Capital c = new CapitalState.Capital("carthaginian");
+        CityGameTests.land(helper, mid, half, (x, z) -> x < 90 ? 4 + 2 * Math.sin(z / 23.0) + Math.cos(x / 17.0) : Math.max(-11, 4 - (x - 90) / 2.5 + Math.sin(z / 9.0)), 0, 0, () -> {
+            c.phase = CapitalState.Phase.STANDING;
+            c.site = mid.offset(-2000, 0, 0);
+            c.settlement = java.util.UUID.randomUUID();
+            c.wonder = mid.above(1);
+            c.wonderTurns = 3;
+            CapitalState.get(level).put(c);
+        });
+        helper.onEachTick(() -> { if (c.wonder != null && !c.wonderBuilt && helper.getTick() % 2 == 0) CapitalService.push(level, c); });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(c.wonderBuilt, "still under construction");
+            SceneExporter.export(level, mid.offset(-110, -14, -110), mid.offset(200, 45, 110), "capital_harbour");
+            CapitalState.get(level).remove("carthaginian");
+            require(c.wonder.getY() == mid.getY() + 1, "the harbour does not lie on the level of the sea: " + (c.wonder.getY() - mid.getY() - 1));
+            var seen = new java.util.HashSet<Long>();
+            var q = new java.util.ArrayDeque<BlockPos>();
+            BlockPos from = mid.offset(d.wonder().mouth() - 6, 0, 0);
+            q.add(from);
+            int farthest = 0;
+            while (!q.isEmpty()) {                                       // a boat on the water
+                BlockPos p = q.poll();
+                if (!seen.add(p.asLong()) || Math.abs(p.getX() - mid.getX()) > half - 4 || Math.abs(p.getZ() - mid.getZ()) > half - 4) continue;
+                if (!level.getFluidState(p).is(net.minecraft.world.level.material.Fluids.WATER) || !level.getBlockState(p.above()).isAir()) continue;
+                farthest = Math.max(farthest, p.getX() - mid.getX());
+                for (var way : net.minecraft.core.Direction.Plane.HORIZONTAL) q.add(p.relative(way));
+            }
+            RebuildRome.LOGGER.info("[GameTest] capital: a boat gets {} blocks out of the harbour", farthest - d.wonder().mouth());
+            require(farthest > half - 12, "a boat gets only " + (farthest - d.wonder().mouth()) + " blocks out of the harbour");
+        });
+    }
+
     private static void rises(GameTestHelper helper, String people, int away) {
         ServerLevel level = helper.getLevel();
         BlockPos mid = CityGameTests.middle(helper, away);

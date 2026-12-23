@@ -28,7 +28,7 @@
     "name": "rebuildrome.wonder.greek",
     "reach": 66,
     "height": 90,
-    "shore": true,
+    "mouth": 55,
     "pieces": [
       {
         "path": "rebuildrome/greece/wonder/harbour",

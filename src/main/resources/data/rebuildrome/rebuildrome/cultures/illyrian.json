@@ -20,7 +20,7 @@
       "role": "infantry",
       "min_tier": 1,
       "entity": "recruits:recruit_shieldman",
-      "attributes": {"minecraft:generic.max_health": 29.0}, "loadout": [
+      "attributes": {"minecraft:generic.max_health": 28.2}, "loadout": [
         "antiquelegacy:illirian_helmet",
         "antiquelegacy:linothorax",
         "antiquelegacy:brown_celtic_pants",
@@ -149,7 +149,7 @@
         ]
       ],
       "attributes": {
-        "minecraft:generic.max_health": 58.0,
+        "minecraft:generic.max_health": 62.5,
         "minecraft:generic.knockback_resistance": 0.3,
         "minecraft:generic.movement_speed": 0.3
       },

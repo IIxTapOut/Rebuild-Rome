@@ -25,7 +25,7 @@
       "min_tier": 1,
       "entity": "recruits:recruit_shieldman",
       "attributes": {
-        "minecraft:generic.max_health": 24.0
+        "minecraft:generic.max_health": 24.6
       },
       "loadout": [
         "antiquelegacy:linothorax+antiquelegacy:chiton_decoration#F2EDE0",
@@ -54,7 +54,7 @@
       "min_tier": 1,
       "entity": "recruits:bowman",
       "attributes": {
-        "minecraft:generic.max_health": 24.0
+        "minecraft:generic.max_health": 24.6
       },
       "loadout": [
         "antiquelegacy:celtic_tunic+antiquelegacy:antique_cloak_decoration#C8902A",

@@ -35,7 +35,7 @@ final class CapitalWorks {
     private CityState.City city;
     private boolean asked;
     private PlacementQueue.Ticket ticket;
-    private CompletableFuture<BlockPos> search;
+    private CompletableFuture<CapitalSites.Spot> search;
     private int waited;
 
     CapitalWorks(ServerLevel level, Capital c) {
@@ -104,21 +104,22 @@ final class CapitalWorks {
                 if (search == null) {
                     var avoid = CapitalService.avoid(level, CapitalState.get(level), c);
                     int reach = d.radius() + CityService.AROUND;
-                    search = CompletableFuture.supplyAsync(() -> CapitalSites.wonder(level, d, c.site, reach, avoid), Util.backgroundExecutor());
+                    search = CompletableFuture.supplyAsync(() -> CapitalSites.wonder(CapitalSites.World.of(level), d, c.site, reach, avoid), Util.backgroundExecutor());
                     return;
                 }
                 if (!search.isDone()) return;
-                c.wonder = search.join();
-                if (c.wonder == null) { c.wonderBuilt = true; step = Step.DONE; RebuildRome.LOGGER.warn("[Capital] no land for the wonder of {}", d.name()); }
+                CapitalSites.Spot spot = search.join();
+                if (spot != null) { c.wonder = spot.at(); c.wonderTurns = spot.turns(); }
+                else { c.wonderBuilt = true; step = Step.DONE; RebuildRome.LOGGER.warn("[Capital] no land for the wonder of {}", d.name()); }
                 CapitalState.get(level).setDirty();
             }
             case LAND -> {
-                int r = d.wonder().reach() + SettlementBuilder.FIELD_EDGE + 18, x = c.wonder.getX(), z = c.wonder.getZ();
+                int r = around(d), x = c.wonder.getX(), z = c.wonder.getZ();
                 CityService.keepLoaded(level, x - r, z - r, 2 * r + 1, 2 * r + 1);
                 if (Chunks.ready(level, x - r, z - r, x + r, z + r)) step = Step.WONDER;
             }
             case WONDER -> {
-                int r = d.wonder().reach() + SettlementBuilder.FIELD_EDGE + 18;
+                int r = around(d);
                 CityService.keepLoaded(level, c.wonder.getX() - r, c.wonder.getZ() - r, 2 * r + 1, 2 * r + 1);
                 if (ticket == null) ticket = PlacementQueue.submit(level, wonder(d));
                 else if (ticket.isDone()) {
@@ -130,6 +131,17 @@ final class CapitalWorks {
             }
             case DONE -> { }
         }
+    }
+
+    /** Columns around the middle of the wonder that the works touch. */
+    private static int around(CapitalDefinition d) {
+        return Math.max(d.wonder().reach() + SettlementBuilder.FIELD_EDGE + 18, d.wonder().shore() ? d.wonder().mouth() + HarbourChannel.LONGEST + 12 : 0);
+    }
+
+    /** Column offset of a piece after the whole wonder has been turned. */
+    private int[] turned(CapitalDefinition.Piece p) {
+        int[] f = CapitalSites.FRONT[c.wonderTurns & 3];                         // where +z goes; +x goes to (fz, −fx)
+        return new int[]{p.dx() * f[1] + p.dz() * f[0], -p.dx() * f[0] + p.dz() * f[1]};
     }
 
     /** All buildings, the ones in the middle finest and first. */
@@ -165,14 +177,15 @@ final class CapitalWorks {
         BlockState wall = CultureRegistry.INSTANCE.get(ResourceLocation.fromNamespaceAndPath(RebuildRome.MOD_ID, c.culture)).flatMap(x -> BuiltInRegistries.BLOCK.getOptional(x.foundationBlock()))
                 .map(Block::defaultBlockState).orElse(Blocks.SANDSTONE.defaultBlockState());
         List<PlacementQueue.Job> jobs = new java.util.ArrayList<>();
-        AtomicInteger floor = new AtomicInteger(Integer.MIN_VALUE);
+        AtomicInteger floor = new AtomicInteger(d.wonder().shore() ? c.wonder.getY() - 1 : Integer.MIN_VALUE);          // a harbour lies on the level of the sea
         io.github.iixtapout.rebuildrome.settlement.plan.Rect land = null;                  // one plateau for everything that keeps to one height
         for (CapitalDefinition.Piece p : d.wonder().pieces()) {
             var bp = BlueprintLocator.load(p.path() + ".blueprint");
             if (bp.isEmpty() || !p.level() && land != null) continue;
-            boolean turned = (p.turns() & 1) == 1;
+            boolean turned = (p.turns() + c.wonderTurns & 1) == 1;
+            int[] off = turned(p);
             int sx = turned ? bp.get().sizeZ() : bp.get().sizeX(), sz = turned ? bp.get().sizeX() : bp.get().sizeZ();
-            var r = io.github.iixtapout.rebuildrome.settlement.plan.Rect.ofSize(c.wonder.getX() + p.dx() - sx / 2 - 5, c.wonder.getZ() + p.dz() - sz / 2 - 5, sx + 10, sz + 10);
+            var r = io.github.iixtapout.rebuildrome.settlement.plan.Rect.ofSize(c.wonder.getX() + off[0] - sx / 2 - 5, c.wonder.getZ() + off[1] - sz / 2 - 5, sx + 10, sz + 10);
             land = land == null ? r : new io.github.iixtapout.rebuildrome.settlement.plan.Rect(Math.min(land.minX(), r.minX()), Math.min(land.minZ(), r.minZ()), Math.max(land.maxX(), r.maxX()), Math.max(land.maxZ(), r.maxZ()));
         }
         if (land != null) {
@@ -185,10 +198,12 @@ final class CapitalWorks {
             if (bp.isEmpty()) { RebuildRome.LOGGER.error("[Capital] wonder piece missing: {}", p.path()); continue; }
             AtomicInteger own = p.level() || p == d.wonder().pieces().getFirst() ? floor : new AtomicInteger(Integer.MIN_VALUE);
             jobs.add(PlacementQueue.lazy("wonder " + p.path(), () -> {
-                int x = c.wonder.getX() + p.dx(), z = c.wonder.getZ() + p.dz();
-                return SettlementBuilder.alone(level, bp.get(), new BlockPos(x, RoadService.realColumn(level, x, z)[0], z), p.turns(), wall, own);
+                int[] off = turned(p);
+                int x = c.wonder.getX() + off[0], z = c.wonder.getZ() + off[1];
+                return SettlementBuilder.alone(level, bp.get(), new BlockPos(x, RoadService.realColumn(level, x, z)[0], z), p.turns() + c.wonderTurns, wall, own);
             }));
         }
+        if (d.wonder().shore()) jobs.add(PlacementQueue.lazy("channel", () -> HarbourChannel.dig(c.wonder, CapitalSites.FRONT[c.wonderTurns & 3], d.wonder().mouth(), wall)));
         jobs.add(PlacementQueue.once("light", l -> PlacementQueue.submit(l, PlacementQueue.light(c.wonder, d.wonder().reach() + SettlementBuilder.FIELD_EDGE))));
         return PlacementQueue.sequence(jobs);
     }

@@ -63,7 +63,7 @@ public final class TacticsBalanceTests {
     private static final int ARMY = 12;
     /** "true" = all battles, any other text = only battles whose name contains it. */
     private static final String FILTER = System.getProperty("rebuildrome.tacticsBalance", "false");
-    private static final int RUNS = 4, LIMIT = 1500;
+    private static final int RUNS = Integer.getInteger("rebuildrome.balanceRuns", 4), LIMIT = 1500;
 
     private static int match, run, started;
     private static final double[][] sum = new double[2][3];

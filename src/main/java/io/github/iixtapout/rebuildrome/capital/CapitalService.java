@@ -93,7 +93,7 @@ public final class CapitalService {
             if (!SEARCHES.isEmpty()) return;                                    // one after the other, so that they keep their distance
             var avoid = avoid(level, st, null);
             for (BlockPos p : TRIED.getOrDefault(d.culture(), List.of())) avoid.add(new CapitalSites.Avoid(p.getX(), p.getZ(), 90));
-            SEARCHES.put(d.culture(), CompletableFuture.supplyAsync(() -> CapitalSites.city(level, d, avoid, level.getSeed()), Util.backgroundExecutor()));
+            SEARCHES.put(d.culture(), CompletableFuture.supplyAsync(() -> CapitalSites.city(CapitalSites.World.of(level), d, avoid, level.getSeed()), Util.backgroundExecutor()));
             return;
         }
         if (!f.isDone()) return;

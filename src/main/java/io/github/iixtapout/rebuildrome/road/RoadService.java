@@ -461,9 +461,13 @@ public final class RoadService {
         ServerLevel live;
 
         Terrain(ServerLevel level) {
-            this.rs = level.getChunkSource().randomState();
-            this.seaLevel = level.getSeaLevel();
-            this.heights = net.minecraft.world.level.LevelHeightAccessor.create(level.getMinBuildHeight(), level.getHeight());
+            this(level.getChunkSource().randomState(), level.getSeaLevel(), net.minecraft.world.level.LevelHeightAccessor.create(level.getMinBuildHeight(), level.getHeight()));
+        }
+
+        Terrain(RandomState rs, int seaLevel, net.minecraft.world.level.LevelHeightAccessor heights) {
+            this.rs = rs;
+            this.seaLevel = seaLevel;
+            this.heights = heights;
         }
 
         int[] column(int x, int z) {
@@ -521,6 +525,9 @@ public final class RoadService {
 
     /** The land as the world generator will make it (loaded chunks as they are): heights without loading anything. One per thread. */
     public static RoadRules.Terrain land(ServerLevel level) { return new Terrain(level); }
+
+    /** The same for a generator without a world (tests over many seeds). */
+    public static RoadRules.Terrain land(RandomState rs, int seaLevel, net.minecraft.world.level.LevelHeightAccessor heights) { return new Terrain(rs, seaLevel, heights); }
 
     private static Terrain terrain(ServerLevel level, Node a, Node b, int[] ea, int[] eb) {
         Terrain t = new Terrain(level);

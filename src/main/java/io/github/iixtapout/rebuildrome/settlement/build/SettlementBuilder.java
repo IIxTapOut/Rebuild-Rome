@@ -340,7 +340,7 @@ public final class SettlementBuilder {
      * Levels a whole piece of land ({@code r} in world columns) with long slopes around it and fells what grows there.
      *
      * @param cover what the ground is covered with, thinning out towards the edge; null = as it is
-     * @param floor its height, known when the job has run
+     * @param floor its height, known when the job has run; whatever is in it before (not MIN_VALUE) is the height that is wanted
      */
     public static PlacementQueue.Job field(ServerLevel level, Rect r, int about, BlockState wall, @org.jetbrains.annotations.Nullable BlockState cover, java.util.concurrent.atomic.AtomicInteger floor) {
         int minY = Math.max(level.getMinBuildHeight(), about - 60), top = Math.min(level.getMaxBuildHeight() - 1, about + 70), sx = r.sizeX() + 2 * FIELD_EDGE, sz = r.sizeZ() + 2 * FIELD_EDGE;
@@ -353,8 +353,10 @@ public final class SettlementBuilder {
             @Override public boolean step(ServerLevel lvl, int budget) {
                 if (drawn[0] == null) {
                     land[0] = TerrainSampler.sample(lvl, o, sx, sz, minY);
+                    Footprint fp = new Footprint(FIELD_EDGE, FIELD_EDGE, FIELD_EDGE + r.sizeX() - 1, FIELD_EDGE + r.sizeZ() - 1);
+                    int wanted = floor.get();
                     drawn[0] = java.util.concurrent.CompletableFuture.runAsync(() ->
-                            fitted[0] = TerrainFitter.fit(land[0], new Footprint(FIELD_EDGE, FIELD_EDGE, FIELD_EDGE + r.sizeX() - 1, FIELD_EDGE + r.sizeZ() - 1), FIELD));
+                            fitted[0] = wanted == Integer.MIN_VALUE ? TerrainFitter.fit(land[0], fp, FIELD) : TerrainFitter.fitWithFloor(land[0], fp, wanted, FIELD));
                     return false;
                 }
                 if (!drawn[0].isDone()) return false;

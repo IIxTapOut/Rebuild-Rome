@@ -7,7 +7,9 @@ Neueste Einträge oben. Format: `## JJJJ-MM-TT – Kurztitel` + Stichpunkte.
   Marobudum (Germanen), Gelonos (Skythen), Sarmizegetusa (Daker), Skodra (Illyrer).
 - **Sieben neue Weltwunder:** Koloss von Rhodos, Kriegshafen Kothon, Ring der Riesen mit Ganggrab, Eiche des Donners, Kurgan des goldenen Hirsches, Berg der Sonne,
   Schlangen des Kadmos. Alle begehbar, mit Schätzen. `docs/systeme/hauptstaedte.md`.
+- **Häfen am Meer:** Rhodos und Karthago entstehen nur an der Küste. Der Hafen dreht sich zum Wasser, liegt auf Meereshöhe und hat eine Ausfahrt zwischen zwei Molen.
 - **Wachen** der geplanten Städte stehen auf Straßen statt auf Dächern. Das Aufräumen loser Blätter und Stämme arbeitet in kleinen Schritten.
+- **Alle Bauten geprüft:** Wege, Eingänge, Innenräume und Dichtigkeit bei allen Völkern. Sechs schlichte Bauten der Skythen und Daker sind neu und reicher.
 - **Behoben:** Holzmauern galten beim Bauen als Bäume und bekamen Lücken.
 - **Behoben:** Haus des Lebens in Memphis (Tür zum Obergeschoss), Truhe im Dachboden der gallischen Hütte.
 

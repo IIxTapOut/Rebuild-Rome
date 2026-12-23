@@ -37,6 +37,8 @@ public final class CapitalState extends SavedData {
         /** Middle of the wonder on the ground; null as long as it has no place. */
         public BlockPos wonder;
         public boolean wonderBuilt;
+        /** Quarter turns of the whole wonder: a harbour looks out to the sea. */
+        public int wonderTurns;
         /** Day help was sent last, −1 = never. */
         public long helped = -1;
         /** The players have heard of it. */
@@ -81,6 +83,7 @@ public final class CapitalState extends SavedData {
             if (c.settlement != null) t.putUUID("settlement", c.settlement);
             if (c.wonder != null) t.putLong("wonder", c.wonder.asLong());
             t.putBoolean("wonderBuilt", c.wonderBuilt);
+            t.putInt("wonderTurns", c.wonderTurns);
             t.putLong("helped", c.helped);
             t.putBoolean("told", c.told);
             l.add(t);
@@ -100,6 +103,7 @@ public final class CapitalState extends SavedData {
             if (t.hasUUID("settlement")) c.settlement = t.getUUID("settlement");
             if (t.contains("wonder")) c.wonder = BlockPos.of(t.getLong("wonder"));
             c.wonderBuilt = t.getBoolean("wonderBuilt");
+            c.wonderTurns = t.getInt("wonderTurns");
             c.helped = t.getLong("helped");
             c.told = t.getBoolean("told");
             s.all.put(c.culture, c);

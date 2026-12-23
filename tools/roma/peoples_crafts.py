@@ -4,6 +4,7 @@ levelled houses (peoples_dacia/_illyria/_scythia.py).
     python3 tools/roma/peoples_crafts.py
 """
 import math
+import details as d
 from peoples_parts import *
 import peoples_dacia as D
 import peoples_illyria as I
@@ -280,10 +281,30 @@ def illyrian_cistern():
 # ------------------------------------------------------------------------------------------------------ Scythia
 
 def wagon_camp():
+    """Wagon of a family on the move: covered wagon, felt awning at its side, fire with a kettle, rail, washing on a line."""
     m = plot(11, 13, 10)
-    S.wagon(m, 3, 1, "white"); ground(m, 2, 9, 8, 12, S.EARTH)
-    m.set(1, 1, 10, campfire()); m.set(1, 0, 10, MC + "cobblestone"); m.set(0, 1, 11, log("spruce", "z")); m.set(2, 1, 11, log("spruce", "x")); m.set(9, 1, 3, barrel()); m.set(9, 1, 4, SU + "sack[open=false]")
-    S.hitching(m, 9, 7, 3, "z"); m.set(10, 1, 8, MC + "hay_block[axis=x]"); m.set(10, 1, 9, SU + "fodder[layers=4]")
+    ground(m, 1, 1, 9, 12, S.EARTH)
+    for x, z in ((0, 0), (1, 3), (10, 0), (10, 12), (0, 7), (9, 1)):
+        m.set(x, 0, z, GRASS); put(m, x, 1, z, MC + "short_grass")
+    S.wagon(m, 3, 1, "white")
+    for z in range(2, 7):                                                 # awning on two poles
+        for x in (8, 9):
+            m.set(x, 3 if x == 9 else 4, z, sl(S.chalk("red" if z % 2 else "orange"), "top" if x == 9 else "bottom"))
+    for z in (2, 6):
+        for y in (1, 2):
+            m.set(9, y, z, fence(SP))
+    m.set(8, 1, 3, MC + "red_carpet"); m.set(8, 1, 4, MC + "orange_carpet"); m.set(8, 1, 5, MC + "red_carpet"); m.set(9, 1, 3, barrel()); m.set(9, 1, 4, SU + "sack[open=false]"); m.set(9, 1, 5, pot())
+    for dx in (-1, 0, 1):
+        for dz in (-1, 0, 1):
+            m.set(2 + dx, 0, 10 + dz, MC + "cobblestone")
+    m.set(2, 1, 10, campfire()); m.set(1, 1, 10, fence(SP)); m.set(3, 1, 10, fence(SP)); m.set(1, 2, 10, fence(SP)); m.set(3, 2, 10, fence(SP)); m.set(2, 3, 10, MC + "stripped_spruce_log[axis=x]"); m.set(2, 2, 10, MC + "cauldron")
+    m.set(1, 3, 10, fence(SP)); m.set(3, 3, 10, fence(SP)); m.set(2, 1, 12, st(SP, "south")); m.set(0, 1, 11, log("spruce", "z")); m.set(0, 1, 12, log("spruce", "z"))
+    S.hitching(m, 9, 8, 3, "z"); m.set(8, 1, 9, MC + "hay_block[axis=x]"); m.set(8, 1, 10, SU + "fodder[layers=4]")
+    for z in (1, 6):                                                      # washing line
+        for y in (1, 2, 3):
+            m.set(1, y, z, fence(SP))
+    for z in range(2, 6):
+        m.set(1, 3, z, MC + "chain[axis=z,waterlogged=false]"); m.set(1, 2, z, tr(MC + ("birch" if z % 2 else "mangrove"), "east", "top", True)) if z != 4 else None
     return m, (5, 1, 11)
 
 
@@ -445,20 +466,45 @@ def scythian_fire():
 # -------------------------------------------------------------------------------------------------------- fillers
 
 def orchard():
-    """Bee garden with fruit trees and a bench."""
-    m = plot(13, 11, 9)
-    for x, z in ((2, 2), (6, 3), (10, 2), (3, 7), (10, 7)):
-        m.set(x, 0, z, MC + "coarse_dirt")
-        for y in (1, 2, 3):
+    """Bee garden on two low terraces: fruit trees between drystone, straw hives on a shelf, flowers in rows, a bench by the gate."""
+    m = plot(13, 11, 10)
+    for x in range(13):
+        for z in range(11):
+            e = x in (0, 12) or z in (0, 10)
+            if abs(x - 6) < 2 and z > 4:
+                m.set(x, 0, z, mix(D.YARD, x, 0, z))
+            if e and not (z == 10 and abs(x - 6) < 2):
+                m.set(x, 1, z, mix(D.RUBBLE, x, 1, z)); m.set(x, 2, z, sl(MC + "andesite") if (x + z) % 3 else None)
+    for x in range(1, 12):
+        for z in (1, 2, 3, 4):
+            m.set(x, 1, z, GRASS if z < 4 else mix(D.RUBBLE, x, 1, z))
+    for x in (5, 6, 7):
+        m.set(x, 1, 4, st(MC + "andesite", "north"))
+    for x, z, y0 in ((2, 2, 2), (10, 2, 2), (2, 7, 1), (10, 7, 1)):
+        m.set(x, y0 - 1, z, MC + "coarse_dirt")
+        for y in range(y0, y0 + 3):
             m.set(x, y, z, log("oak"))
         for dx in range(-2, 3):
             for dz in range(-2, 3):
-                for y, r in ((3, 2.3), (4, 2.0), (5, 1.0)):
-                    if math.hypot(dx, dz) <= r and 0 <= x + dx < 13 and 0 <= z + dz < 11:
-                        put(m, x + dx, y, z + dz, MC + ("flowering_azalea" if (dx * 3 + dz + x) % 4 == 0 else "oak") + "_leaves[distance=1,persistent=true,waterlogged=false]")
-    for x in (5, 7):
-        m.set(x, 1, 6, fence(SP)); m.set(x, 2, 6, MC + "beehive[facing=south,honey_level=3]"); m.set(x, 3, 6, sl(SP))
-    m.set(6, 1, 9, st(SP, "south")); m.set(7, 1, 9, st(SP, "south")); m.set(0, 1, 9, barrel())
+                for y, r in ((2, 1.6), (3, 2.3), (4, 1.6), (5, 0.5)):
+                    if math.hypot(dx, dz) <= r and 0 <= x + dx < 13 and 0 <= z + dz < 11 and (y != 2 or math.hypot(dx, dz) > 0):
+                        put(m, x + dx, y0 + y, z + dz, MC + ("flowering_azalea" if (dx * 3 + dz + x) % 3 == 0 else "oak") + "_leaves[distance=1,persistent=true,waterlogged=false]")
+    for x in range(4, 9):                                                 # hives under a little roof
+        m.set(x, 2, 1, f"{SP}_planks" if x in (4, 8) else sl(SP, "top")); m.set(x, 4, 1, sl(D.THATCH2)); m.set(x, 4, 2, sl(D.THATCH2)); m.set(x, 3, 1, MC + "bee_nest[facing=south,honey_level=%d]" % (x % 5) if x not in (4, 8) else log("spruce"))
+    for x in (4, 8):
+        m.set(x, 2, 2, fence(SP)); m.set(x, 3, 2, fence(SP))
+    for x in (4, 5, 7, 8):
+        m.set(x, 2, 3, MC + ("cornflower", "allium", "oxeye_daisy", "cornflower")[x % 4])
+    for z in (5, 6, 8):
+        for x in (4, 8):
+            m.set(x, 1, z, MC + ("allium", "cornflower", "lily_of_the_valley")[(x + z) % 3])
+    m.set(3, 1, 9, st(SP, "south")); m.set(4, 1, 9, st(SP, "south")); m.set(8, 1, 9, barrel()); m.set(9, 1, 9, pot()); m.set(11, 1, 9, SU + "sack[open=false]")
+    for x in (4, 8):
+        for y in (1, 2, 3):
+            m.set(x, y, 10, D.POST)
+    for x in range(4, 9):
+        m.set(x, 4, 10, D.BEAM + "[axis=x]")
+    m.set(6, 3, 10, d.lantern())
     return m, (6, 1, 9)
 
 
@@ -475,28 +521,52 @@ def olive_grove():
 
 
 def hide_racks():
-    """Drying racks, fodder and a kettle fire."""
-    m = plot(11, 9, 6)
-    S.rack(m, 1, 1); S.rack(m, 6, 2); S.rack(m, 2, 4)
-    m.set(8, 0, 6, MC + "cobblestone"); m.set(8, 1, 6, campfire()); m.set(9, 1, 7, log("spruce", "x")); m.set(7, 1, 7, SU + "sack[open=false]")
-    m.set(1, 1, 7, MC + "hay_block[axis=x]"); m.set(2, 1, 7, MC + "hay_block[axis=x]"); m.set(1, 2, 7, MC + "hay_block[axis=z]"); m.set(3, 1, 7, SU + "fodder[layers=5]")
+    """Tanner's yard: racks with hides and strips of meat under a felt awning, soaking vats, the scraping beam, a smoking fire."""
+    m = plot(11, 9, 8)
+    ground(m, 1, 1, 9, 8, S.EARTH)
+    for x, z in ((0, 3), (10, 2), (10, 7), (0, 8)):
+        put(m, x, 1, z, MC + "short_grass")
+    S.rack(m, 1, 1); S.rack(m, 1, 3)
+    for x in (6, 9):                                                      # awning over the vats
+        for z in (1, 4):
+            for y in (1, 2, 3):
+                m.set(x, y, z, S.POST)
+    for x in range(5, 11):
+        for z in range(0, 6):
+            m.set(x, 4, z, sl(S.chalk("red" if x % 2 else "white")))
+    for x, b in ((6, MC + "water_cauldron[level=3]"), (7, MC + "cauldron"), (8, MC + "water_cauldron[level=2]")):
+        m.set(x, 1, 2 if x != 6 else 3, b)
+    m.set(8, 1, 1, barrel()); m.set(7, 1, 1, MC + "brown_wool"); m.set(7, 2, 1, MC + "white_carpet"); m.set(9, 1, 3, MC + "loom[facing=west]"); m.set(9, 1, 2, pot())
+    m.set(4, 1, 6, st(SP, "west")); m.set(5, 1, 6, sl(SP, "top")); m.set(5, 2, 6, MC + "brown_carpet")    # scraping beam with a hide on it
+    for dx in (-1, 0, 1):
+        for dz in (-1, 0):
+            m.set(8 + dx, 0, 7 + dz, MC + "cobblestone")
+    m.set(8, 1, 7, campfire()); m.set(7, 1, 7, fence(SP)); m.set(9, 1, 7, fence(SP)); m.set(7, 2, 7, fence(SP)); m.set(9, 2, 7, fence(SP)); m.set(8, 3, 7, MC + "stripped_spruce_log[axis=x]"); m.set(7, 3, 7, fence(SP)); m.set(9, 3, 7, fence(SP)); m.set(8, 2, 7, MC + "chain[axis=y,waterlogged=false]")
+    m.set(1, 1, 7, MC + "hay_block[axis=x]"); m.set(2, 1, 7, MC + "hay_block[axis=x]"); m.set(1, 2, 7, MC + "hay_block[axis=z]"); m.set(3, 1, 7, SU + "fodder[layers=5]"); m.set(1, 1, 6, SU + "sack[open=false]"); m.set(10, 1, 6, log("spruce", "z")); m.set(10, 1, 5, log("spruce", "z"))
     return m, (5, 1, 7)
 
 
 def stone_warriors():
-    """Three stone warriors over a small grave mound."""
-    m = plot(9, 9, 8)
+    """Stone warriors on a grave mound inside a ring of slabs: the old man with his cup in the middle, his sons beside him, offerings."""
+    m = plot(9, 9, 9)
     for x in range(9):
         for z in range(9):
-            r = math.hypot(x - 4, z - 4)
-            if r < 3.6:
-                m.set(x, 1, z, GRASS)
-                if r < 2.1:
+            r = math.hypot(x - 4, z - 3.5)
+            if r < 3.4:
+                m.set(x, 1, z, GRASS if (x * 3 + z) % 5 else MC + "coarse_dirt")
+                if r < 2.0:
                     m.set(x, 2, z, GRASS)
-            elif r < 4.3 and (x + z) % 2:
-                m.set(x, 1, z, sl(MC + "andesite"))
-    S.stele(m, 4, 4, 3, True); S.stele(m, 1, 6, 1, False) if free(m, 1, 1, 6) else S.stele(m, 1, 6, 2, False); S.stele(m, 7, 6, 2 if not free(m, 7, 1, 6) else 1, False)
-    m.set(4, 1, 8, campfire())
+            elif r < 4.6 and z < 8:
+                m.set(x, 0, z, MC + "gravel")
+                if (x + z) % 2:
+                    m.set(x, 1, z, mix(S.STONES, x, 1, z)); m.set(x, 2, z, sl(MC + "andesite")) if (x * z) % 3 == 0 else None
+    for x in (3, 4, 5):
+        m.set(x, 1, 7, None); m.set(x, 0, 7, MC + "polished_andesite"); m.set(x, 0, 8, mix(S.EARTH, x, 0, 8)); m.set(x, 1, 6, st(MC + "andesite", "north"))
+    S.stele(m, 4, 3, 3, True); S.stele(m, 2, 4, 2, False); S.stele(m, 6, 4, 2, False)
+    for x in (2, 6):
+        m.set(x, 1, 7, None)
+    m.set(4, 2, 5, sl(MC + "polished_andesite")); m.set(1, 1, 8, MC + "polished_andesite"); m.set(1, 2, 8, campfire()); m.set(7, 1, 8, MC + "polished_andesite"); m.set(7, 2, 8, campfire())
+    m.set(3, 2, 5, MC + "candle[candles=2,lit=true,waterlogged=false]"); m.set(5, 2, 5, pot()); m.set(0, 1, 0, MC + "short_grass"); m.set(8, 1, 0, MC + "fern"); m.set(0, 1, 8, MC + "short_grass")
     return m, (4, 1, 8)
 
 

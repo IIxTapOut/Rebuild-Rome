@@ -28,7 +28,7 @@
     "name": "rebuildrome.wonder.carthaginian",
     "reach": 88,
     "height": 36,
-    "shore": true,
+    "mouth": 74,
     "pieces": [
       {
         "path": "rebuildrome/carthage/wonder/cothon",

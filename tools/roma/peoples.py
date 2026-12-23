@@ -140,22 +140,25 @@ def thracian_sanctuary():
 
 
 def andesite_sun():
-    """Plaza centre: the andesite sun – stone disc with ten radial 'rays' and a raised centre."""
+    """Plaza centre: the andesite sun – a disc with ten rays set in white limestone, raised rim, sockets with gifts, the fire in the middle."""
     S = 11
-    m = Model(S, 4, S)
+    m = Model(S, 6, S)
     c = S // 2
+    PA, AN, LIME = "minecraft:polished_andesite", "minecraft:andesite", "natures_spirit:white_chalk"
     for x in range(S):
         for z in range(S):
             r = math.hypot(x - c, z - c)
-            if r <= 5.2:
-                ang = math.atan2(z - c, x - c)
-                ray = int((ang + math.pi) / (2 * math.pi) * 20) % 2 == 0
-                m.set(x, 0, z, "minecraft:polished_andesite" if (ray and r > 1.5) or r > 4.5 else "minecraft:andesite")
-            if 4.5 < r <= 5.2:
+            ang = math.atan2(z - c, x - c)
+            ray = int((ang + math.pi) / (2 * math.pi) * 20 + 0.5) % 2 == 0
+            if r <= 5.3:
+                m.set(x, 0, z, PA if r > 4.4 or r < 1.5 else PA if ray else LIME)
+            if 4.4 < r <= 5.3 and min(abs(x - c), abs(z - c)) > 1:        # rim, open on the four ways
+                m.set(x, 1, z, slab("polished_andesite") if ray else "minecraft:andesite_stairs[facing=%s,half=bottom,shape=straight,waterlogged=false]" % (("west" if x > c else "east") if abs(x - c) > abs(z - c) else ("north" if z > c else "south")))
+            if 0.5 < r < 1.5:
                 m.set(x, 1, z, slab("polished_andesite"))
-    m.set(c, 1, c, "minecraft:polished_andesite")
-    m.set(c, 2, c, "minecraft:chiseled_stone_bricks")
-    m.set(c, 3, c, campfire())
+    m.set(c, 1, c, PA); m.set(c, 2, c, "minecraft:chiseled_stone_bricks"); m.set(c, 3, c, campfire())
+    for dx, dz in ((-3, -3), (3, -3), (-3, 3), (3, 3)):                   # little pillars with gilded heads
+        m.set(c + dx, 1, c + dz, PA); m.set(c + dx, 2, c + dz, LIME); m.set(c + dx, 3, c + dz, "rebuildrome:gilded_stone"); m.set(c + dx, 4, c + dz, "minecraft:candle[candles=3,lit=true,waterlogged=false]")
     return saved(m, (c, 1, S - 1))
 
 
@@ -202,27 +205,46 @@ def yurt(m, cx, cz, R, felt="minecraft:white_wool", band="minecraft:red_wool", r
 
 
 def scythian_kurgan():
-    """Royal kurgan: grass mound with a stone stele on top, ring of stone 'babas' and horse skulls."""
+    """Kurgan of a chieftain: mound with a kerb of slabs, a sealed door to the south, stone warriors and horse skulls round it, a stele and
+    a horse-tail standard on the top."""
+    import peoples_scythia as sc
     S = 21
-    m = Model(S, 9, S)
+    m = Model(S, 14, S)
     c = S // 2
+    ST = ["minecraft:andesite", "minecraft:stone", "minecraft:cobblestone", "minecraft:andesite", "minecraft:polished_andesite"]
     for x in range(S):
         for z in range(S):
             r = math.hypot(x - c, z - c)
-            m.set(x, 0, z, GRASS)
-            h = int(round(max(0.0, 5 * math.cos(min(r / 7.5, 1) * math.pi / 2)))) if r < 7.5 else 0
+            m.set(x, 0, z, GRASS if r < 7 or (x * 7 + z * 3) % 6 else "minecraft:coarse_dirt")
+            h = int(round(max(0.0, 6 * math.cos(min(r / 7.6, 1) * math.pi / 2)))) if r < 7.6 else 0
             for y in range(1, h + 1):
                 m.set(x, y, z, GRASS if y == h else "minecraft:dirt")
-            if 9 <= r < 9.8:
-                ang = math.atan2(z - c, x - c)
-                k = int((ang + math.pi) / (2 * math.pi) * 12 + 0.5)
-                if abs((ang + math.pi) / (2 * math.pi) * 12 - k) < 0.12:
-                    m.set(x, 1, z, "minecraft:stone"); m.set(x, 2, z, "minecraft:chiseled_stone_bricks")
-                    m.set(x, 3, z, "minecraft:skeleton_skull[rotation=" + str((int((math.degrees(ang) + 90) / 22.5) + 8) % 16) + "]")
-    top = max(y for (x, y, z) in m.blocks if x == c and z == c)
-    m.set(c, top + 1, c, "minecraft:polished_andesite")
-    m.set(c, top + 2, c, "minecraft:chiseled_stone_bricks")
-    m.set(c, top + 3, c, "minecraft:stone_brick_wall[east=none,north=none,south=none,up=true,waterlogged=false,west=none]")
+            if 7.0 <= r < 8.0:
+                m.set(x, 0, z, "minecraft:cobblestone"); m.set(x, 1, z, ST[(x * 3 + z) % 5]); m.set(x, 2, z, slab("andesite") if (x + z) % 3 else None)
+            elif h and (x * 5 + z * 7) % 9 == 0:
+                m.set(x, h + 1, z, "minecraft:" + ("short_grass", "poppy", "short_grass", "fern")[(x + z) % 4])
+    for x in range(c - 2, c + 3):                                         # door of slabs, sealed
+        for y in range(1, 5):
+            k = abs(x - c)
+            for z in (c + 6, c + 7):
+                if y < 4 or k < 2:
+                    m.set(x, y, z, "minecraft:polished_andesite" if k == 2 or y == 3 else "minecraft:chiseled_stone_bricks" if (k, y) == (0, 2) else "minecraft:stone_bricks" if y < 3 else "minecraft:andesite_slab[type=bottom,waterlogged=false]")
+        m.set(x, 0, c + 8, "minecraft:polished_andesite"); m.set(x, 1, c + 8, None); m.set(x, 0, c + 9, "minecraft:dirt_path"); m.set(x, 0, c + 10, "minecraft:dirt_path")
+    m.set(c, 1, c + 8, "minecraft:decorated_pot[cracked=false,facing=south,waterlogged=false]") if False else m.set(c, 1, c + 8, "minecraft:candle[candles=3,lit=true,waterlogged=false]")
+    for i in range(12):
+        a = (i + 0.5) * math.pi / 6
+        x, z = c + int(round(9.3 * math.cos(a))), c + int(round(9.3 * math.sin(a)))
+        if i % 3 == 1:
+            sc.stele(m, x, z, 1, False)
+        else:
+            m.set(x, 1, z, "minecraft:dark_oak_fence[east=false,north=false,south=false,waterlogged=false,west=false]"); m.set(x, 2, z, "minecraft:dark_oak_fence[east=false,north=false,south=false,waterlogged=false,west=false]")
+            m.set(x, 3, z, "minecraft:skeleton_skull[powered=false,rotation=%d]" % (int(round((math.degrees(a) - 90) / 22.5)) % 16))
+    top = max(y for (x, y, z) in m.blocks if x == c and z == c and m.blocks[(x, y, z)] == GRASS)
+    for x in (c - 1, c, c + 1):
+        for z in (c - 1, c, c + 1):
+            m.set(x, top, z, "minecraft:polished_andesite"); m.set(x, top + 1, z, None)
+    sc.stele(m, c, c, top + 1, True)
+    sc.standard(m, c - 2, c - 1, 5, y=next(y for y in range(12, 0, -1) if m.get(c - 2, y, c - 1) == GRASS) + 1)
     return saved(m, (c, 1, S - 1))
 
 

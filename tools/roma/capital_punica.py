@@ -302,6 +302,8 @@ def cothon():
     y = G
     for i, x in enumerate(range(bx0 + 4, bx1 - 6, 12)):
         z = bz1 + 3
+        if x - 1 <= c + 6 and x + 6 >= c - 6:                              # the way out to the sea is dug here
+            continue
         cols = [("purple", "white"), ("orange", "white"), ("red", "yellow")][i % 3]
         canopy(m, x, z, x + 5, z + 2, y, list(cols), CEDAR, h=4)
         for k in range(1, 5):

@@ -1,7 +1,7 @@
 #!/bin/bash
 # GameTests in a copy of the repository, so that one can go on working here.
 #   tools/gametests.sh                    all of them (5-7 minutes)
-#   tools/gametests.sh IndustryGameTests  one class only (about 2 minutes)
+#   tools/gametests.sh IndustryGameTests  one class only (about 2 minutes), or several: A B C
 #   RR_ARGS=-PcityTerrains=48 tools/gametests.sh WorldgenPreviewTests   extra Gradle arguments
 #   RR_COPY=b tools/gametests.sh …        a second one beside the first, with its own copy and log (/tmp/gametests-b.log)
 # Result and log: /tmp/gametests.log. Never run it together with the client (2 cores, 8 GB).
@@ -10,7 +10,7 @@ mkdir -p $copy && rm -rf $copy/src $copy/pack $copy/run/world      # a fresh wor
 cd "$here" && tar --exclude=.git --exclude=run/screenshots --exclude=run/logs --exclude=run/saves -cf - . | tar -xf - -C $copy
 if [ -n "$1" ]; then
   cd $copy/src/main/java/io/github/iixtapout/rebuildrome/gametest || exit 1
-  for f in *.java; do [ "$f" = "$1.java" ] || sed -i 's/^@GameTestHolder.*$//' "$f"; done
+  for f in *.java; do case " $* " in *" ${f%.java} "*) ;; *) sed -i 's/^@GameTestHolder.*$//' "$f";; esac; done
 fi
 cd $copy && : > $log
 timeout 3400 ./gradlew runGameTestServer --console=plain $RR_ARGS > $log 2>&1 &

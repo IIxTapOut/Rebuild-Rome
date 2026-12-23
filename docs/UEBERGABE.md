@@ -3,6 +3,10 @@
 **Stand:** 2026-12-23 (abends) · zuletzt bearbeitet von: Claude (Opus 5.6) · Version 0.6.0+
 
 ## Zuletzt erledigt
+- **23.12. abends – Hauptstädte und Weltwunder aller acht Völker** (`hauptstaedte.md`, `tools/roma/capital_*.py`), Häfen nur noch am Meer (Finn 21:22), `TreeFeller` schont Holzbauten,
+  alle Gebäude aller Völker geprüft (`check_ways.py`, `check_holes.py`, Übersichten außen/innen), sechs schlichte Bauten neu (skythischer Kurgan, Gerberei, Wagen, Steinkrieger;
+  dakischer Obstgarten, Steinsonne). Balance neu gemessen (`balance.md`). Bilder an Finn: `Rhodos_*.png`, `Karthago_Hafen_am_Meer.png` → Feedback _offen_.
+  Offene Frage an Finn (22:00): Sollen die Reiche von Anfang an grob auf der Karte stehen? Bisher erfährt man vom Ort der Hauptstadt im ersten Dorf des Volks.
 - **23.12. tagsüber/abends – Zierplätze, lebendige Stadt, Volksmodelle, Erholung, Keil und Gruppen, Karthager, Ägypter, Kriegselefanten** (alles gepusht), dann:
   **Stall** mit Pferderassen und Reitelefant (`gefolge.md`), **Memphis** als erste Hauptstadt mit Pharao und Pyramide (`hauptstaedte.md`), **Palatium** (`palast.md`),
   **Ausbau von selbst** und Abtragen alter Ruinen (`stadtplaner.md`), Ruckler beim Erkunden behoben (`core/Chunks`: nie auf Gelände warten, das noch entsteht).
@@ -46,11 +50,9 @@ Neues, das Zeit oder Geld kostet, immer daran messen. Balance der Soldaten bleib
 6. ✅ **Großwildjagd** (`jagd.md`), **Gefangene** (`gefangene.md`), **Späher** (`spaeher.md`)
 7. ✅ **Karthager und Ägypter, Kriegselefanten** (`siedlungen.md`, `kriegselefanten.md`)
 8. **Neue Reihenfolge von Finn (23.12. nachmittags/abends):**
-   a. **Balance** aller Völker fertig messen (gleich stark mit eigenem Schwerpunkt, Rom einen Tick stärker, Roms Elite etwas mehr; mit Elefanten), Tabelle an Finn.
-      Messen: `RR_ARGS=-PtacticsBalance=<Filter> tools/gametests.sh TacticsBalanceTests`. Ziel Überlebende von 12: Rom +2,5 bis +4 auf Stufe 3, etwas mehr auf Stufe 5.
-   b. **Hauptstädte der übrigen Völker** nach dem Vorbild Memphis (`hauptstaedte.md`): Griechen (Rhodos mit Koloss, begonnen in `tools/roma/capital_graecia.py`),
-      Karthago mit Kothon, Gallier mit Steinkreis, Skythen mit Königskurgan, Daker mit Sonnenheiligtum, Germanen und Illyrer offen.
-   c. **Alle Gebäude jeder Nation prüfen:** Details, Gelände, Eingänge, Innenräume (`check_ways.py`, `check_holes.py`, `tools/render_scene.py`, Client).
+   a. ✅ **Balance** aller Völker (`balance.md`). Messen: `RR_ARGS="-PtacticsBalance=army3+roman -PbalanceRuns=8" tools/gametests.sh TacticsBalanceTests`; 4 Kämpfe je Paar schwanken um ±2 Mann.
+   b. ✅ **Hauptstädte der übrigen Völker** (`hauptstaedte.md`)
+   c. ✅ **Alle Gebäude jeder Nation geprüft**
 9. **Feldherren-KI** (Flanken, Reserven, Rückzug) und **große Schlachten optimieren** (100+ Soldaten messen, dann beschleunigen)
 
 **Nicht bauen:** Belagerungen (zurückgestellt), berühmte Gegner (nur Idee) und was Finn in `IDEEN.md` nicht gewählt hat.

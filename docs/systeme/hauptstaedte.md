@@ -40,7 +40,11 @@ Wer erst seine Dörfer nimmt, hat es an der Hauptstadt leichter.
 ## Technik
 - `capital/<volk>.json`: Name, Titel, Herrschernamen, Radius, Biome (der erste Tag ist die Heimat, die weiteren zählen nur zu einem Drittel), Entfernung, Palast, Thron, Weltwunder mit
   Bauteilen und Bodenbelag. Dazu `city_plan/<volk>.json` mit `people` und die Baupläne (`tools/roma/capital_<land>.py`, Weltwunder unter `wonder/`).
-- `wonder.shore`: das Weltwunder sucht flaches Land am Wasser (Rhodos, Karthago), bis 330 Blöcke vor der Stadt.
+- **Häfen liegen immer am Meer** (Finn, 23.12. 21:22). `wonder.mouth` macht das Weltwunder zum Hafen (Rhodos, Karthago). Schon die Stadt wird nur dort gegründet, wo ihr Hafen eine Küste
+  findet: offenes Wasser auf mindestens 110 Blöcke Tiefe, höchstens 56 Blöcke vor dem Becken. Fehlt im Heimatland eine Küste, zählt jedes Land an der Küste. Gibt es gar keine, entsteht
+  die Stadt ohne Hafen, nie ein Hafen im Binnenland. Der Hafen dreht sich zum Wasser, liegt genau auf Meereshöhe, und `HarbourChannel` gräbt die Ausfahrt zwischen zwei Molen.
+  Messen über viele Welten: `RR_ARGS=-PcapitalSeeds=6 tools/gametests.sh WorldgenPreviewTests` (`[Census]`).
+- **Auf der Karte:** Der Platz steht fest, bleibt aber verborgen, bis ein Spieler in ein Dorf des Volks kommt (110 Blöcke). Dann ist die Hauptstadt markiert, auch in unerforschtem Land.
 - **Stadtstil** (`city/CityStyle`, `road/RoadStyle`): Straßen, Stufen, Laternenpfosten, Mauersatz `<land>/walls` je Volk.
 - **Holzmauern** der Germanen und Skythen: `TreeFeller` erkennt Gebautes (entrindete Stämme, Kontakt zu Handwerk) und fällt es nicht als Baum.
 - Die Sonne der Daker ist eine schlichte Scheibe mit geraden Strahlen am Rand, kein Rad. Bei den Germanen gibt es weder Runen noch eine Irminsul.
@@ -53,5 +57,5 @@ Wer erst seine Dörfer nimmt, hat es an der Hauptstadt leichter.
 
 ## Prüfen
 - Unit `CapitalRulesTest`, `CityPlannerTest.palacesStandBesideTheForum` (31 Gelände).
-- GameTests `CapitalGameTests`: Daten vollständig; jede der acht Städte auf Hügeln gebaut, durch die Stadt bis vor den Thron gelaufen (Holztüren gelten als offen), Besatzung, Händler, Schatz, Krieg und Frieden des ganzen Volks.
+- GameTests `CapitalGameTests`: Daten vollständig; jede der acht Städte auf Hügeln gebaut, durch die Stadt bis vor den Thron gelaufen (Holztüren gelten als offen), Besatzung, Händler, Schatz, Krieg und Frieden des ganzen Volks. `the_harbour_opens_to_the_sea`: Ein Boot kommt aus dem Kothon ins offene Meer.
 - Client: `city capital egyptian 0 0 city`, danach `citycam …`, `citycam … w` (am Weltwunder), `incam great_palace x y z tx ty tz`, `city audience`.

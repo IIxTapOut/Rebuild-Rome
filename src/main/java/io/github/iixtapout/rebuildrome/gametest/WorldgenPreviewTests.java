@@ -105,6 +105,18 @@ public final class WorldgenPreviewTests {
         helper.succeed();
     }
 
+    /** Where the capitals would lie in many worlds: {@code -PcapitalSeeds=<count>} (about half a minute each). Harbours must find the sea. */
+    @GameTest(template = "empty_small", timeoutTicks = 240000, required = false)
+    public static void capital_seeds(GameTestHelper helper) {
+        int wanted = Integer.getInteger("rebuildrome.capitalSeeds", 0);
+        for (int i = 0; i < wanted; i++) {
+            long seed = 20261223L * 31 + i * 7919L;
+            Generator g = overworld(helper, seed);
+            io.github.iixtapout.rebuildrome.capital.CapitalCensus.report(g.source(), g.rs(), seed, !Boolean.getBoolean("rebuildrome.capitalAll"));
+        }
+        helper.succeed();
+    }
+
     @GameTest(template = "empty_small", timeoutTicks = 2400, required = false)
     public static void worldgen_preview(GameTestHelper helper) throws Exception {
         if (!Boolean.getBoolean("rebuildrome.worldgenPreview")) { // slow (~1 min): only on demand

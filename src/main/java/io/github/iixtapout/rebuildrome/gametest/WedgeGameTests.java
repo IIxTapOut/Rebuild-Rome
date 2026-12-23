@@ -122,7 +122,7 @@ public final class WedgeGameTests {
             Vec3 mid = h.absoluteVec(new Vec3(22, 1, 24));
             h.assertTrue(TacticsOrders.order(f.player, "wedge", mid, 0) == 8, "no wedge");
         }).thenIdle(60).thenExecute(() -> {
-            List<Mob> foes = new ArrayList<>(TacticsGameTests.troop(h, "gallic", f.gauls, 12, 33, "warrior", 18));
+            List<Mob> foes = new ArrayList<>(TacticsGameTests.troop(h, "gallic", f.gauls, 12, 33, "warrior", 16));
             for (int i = 0; i < foes.size(); i++) {
                 double a = Math.PI * 2 * i / foes.size();
                 Vec3 p = h.absoluteVec(new Vec3(22 + Math.cos(a) * 8, 1, 23 + Math.sin(a) * 8));
