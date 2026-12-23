@@ -297,7 +297,7 @@ def tholos():
         t.put(x, 1, z, s)
     t.set(c, 0, cz, MC + "chiseled_stone_bricks"); t.put(c, 10, cz, MC + "hanging_roots[waterlogged=false]")
     t.put(c - 3, 1, cz + 1, GUARD); t.put(c + 1, 1, cz - 3, GUARD)
-    t.set(c, 1, cz, MC + "campfire[facing=north,lit=false,signal_fire=false,waterlogged=false]")
+    t.set(c, 1, cz, MC + "soul_campfire[facing=north,lit=true,signal_fire=false,waterlogged=false]")
     t.set(c + 5, 1, cz, None); t.set(c + 5, 2, cz, None); t.set(c + 5, 3, cz, MC + "polished_andesite")
     t.put(c + 8, 1, cz + 1, chest("west")); t.webs([(c + 6, 3, cz + 1), (c + 8, 3, cz - 1)]); t.set(c + 7, 3, cz, SOUL)
     # below
@@ -396,6 +396,7 @@ def templum():
     for x in range(c - 4, c + 5, 2):
         t.set(x, F + 1, 32, SU + "urn"); t.set(x, F + 1, 33, mix(W, x, 1, 33)); t.set(x, F, 32, mix(W, x, 0, 32)); t.set(x, F + 2, 32, mix(W, x, 2, 32))
     t.set(c, F + 5, 29, SOUL); t.set(c - 3, F, 31, pot("north")); t.set(c + 3, F, 31, SU + "urn"); t.put(c - 3, F, 28, GUARD); t.put(c + 3, F, 28, GUARD)
+    t.put(c - 4, F, 27, candles(3)); t.put(c + 4, F, 30, candles(3)); t.put(c + 4, F, 27, candles(2))
     t.pit(c - 8, 28, c - 7, 30, F)
     t.set(c - 11, F, 29, chest("east")); t.set(c - 11, F, 28, MC + "gold_block"); t.set(c - 11, F, 30, SU + "urn"); t.set(c - 10, F + 2, 29, SOUL)
     # dart passage: two pairs

@@ -44,6 +44,12 @@ public final class RecruitmentScreen extends Screen {
         if (Minecraft.getInstance().screen instanceof RecruitmentScreen open) open.rebuildWidgets();
     }
 
+    /** Dev/autotest: choose an entry of the auxiliaries page. */
+    public static void selectEntry(int i) {
+        selectedPeople = i;
+        if (Minecraft.getInstance().screen instanceof RecruitmentScreen open) open.rebuildWidgets();
+    }
+
     /** Opens the menu, or refreshes it in place if it is already open. */
     public static void show(CompoundTag data) {
         Minecraft mc = Minecraft.getInstance();

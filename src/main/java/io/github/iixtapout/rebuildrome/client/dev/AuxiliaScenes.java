@@ -17,7 +17,7 @@ import net.minecraft.world.item.ItemStack;
 
 import java.util.UUID;
 
-/** Test client: {@code auxilia menu} opens the real page in a colony with two provinces and an ally, {@code auxilia men} lines up their warriors. */
+/** Test client: {@code auxilia menu} opens the real page in a colony with two provinces and an ally, {@code auxilia men} lines up their warriors, {@code auxilia captives} fills the prison and lets scouts report. */
 final class AuxiliaScenes {
     private AuxiliaScenes() {}
 
@@ -27,6 +27,13 @@ final class AuxiliaScenes {
     static void run(ServerLevel level, ServerPlayer p, String what) {
         if (board == null) prepare(level, p);
         if (what.equals("menu")) { RecruitmentService.open(p, board); return; }
+        if (what.equals("captives")) {                                            // the page with captives, and a scout's report on the page of the realms
+            String[][] held = {{"Brennus", "gallic", "soldurii", "44"}, {"", "gallic", "warrior", "13"}, {"", "scythian", "horse_archer", "19"}, {"Decebalus", "thracian", "falxman", "23"}, {"", "greek", "hoplite", "18"}};
+            for (int i = 0; i < held.length; i++) io.github.iixtapout.rebuildrome.captive.CaptiveProbe.hold(level, colony, held[i][0], held[i][1], held[i][2], "", Integer.parseInt(held[i][3]), i == 2);
+            for (var s : SettlementManager.get(level).all()) io.github.iixtapout.rebuildrome.scout.ScoutProbe.home(level, s, p, false);
+            RecruitmentService.open(p, board);
+            return;
+        }
         String[] who = {"thracian/falxman", "thracian/falxman", "thracian/rhomphaiai", "greek/spartiates", "greek/spartiates", "greek/phalangite", "gallic/warrior", "gallic/soldurii",
                 "scythian/horse_archer", "scythian/horse_archer", "scythian/cataphract"};
         for (int i = 0; i < who.length; i++) {

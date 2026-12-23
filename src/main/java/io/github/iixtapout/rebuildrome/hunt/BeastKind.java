@@ -27,11 +27,12 @@ import java.util.TreeMap;
  * can fall back to a vanilla animal, or is left out if there is none.
  *
  * @param trophy what the hunter takes home: always from a named beast, now and then from an ordinary animal
+ * @param nbt    entity data as in {@code /summon}
  * @param names  how many names there are ({@code rebuildrome.beast.<id>.1} …)
  */
-public record BeastKind(String id, List<String> entities, List<String> biomes, double health, double strength, double scale, String trophy, int reward, int names) {
+public record BeastKind(String id, List<String> entities, List<String> biomes, double health, double strength, double scale, String trophy, int reward, int names, String nbt) {
 
-    private record Data(List<String> entities, List<String> biomes, double health, double strength, double scale, String trophy, int reward, int names) {
+    private record Data(List<String> entities, List<String> biomes, double health, double strength, double scale, String trophy, int reward, int names, String nbt) {
         static final Codec<Data> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.STRING.listOf().fieldOf("entities").forGetter(Data::entities),
                 Codec.STRING.listOf().optionalFieldOf("biomes", List.of()).forGetter(Data::biomes),
@@ -40,8 +41,19 @@ public record BeastKind(String id, List<String> entities, List<String> biomes, d
                 Codec.DOUBLE.optionalFieldOf("scale", 1.5).forGetter(Data::scale),
                 Codec.STRING.optionalFieldOf("trophy", "").forGetter(Data::trophy),
                 Codec.INT.optionalFieldOf("reward", 40).forGetter(Data::reward),
-                Codec.INT.optionalFieldOf("names", 4).forGetter(Data::names)
+                Codec.INT.optionalFieldOf("names", 4).forGetter(Data::names),
+                Codec.STRING.optionalFieldOf("nbt", "").forGetter(Data::nbt)
         ).apply(i, Data::new));
+    }
+
+    /** Gives an animal entity data in the notation of {@code /summon}, for example a lion his mane. */
+    public static void dress(net.minecraft.world.entity.Mob m, String nbt) {
+        if (nbt.isEmpty()) return;
+        try {
+            var t = m.saveWithoutId(new net.minecraft.nbt.CompoundTag());
+            t.merge(net.minecraft.nbt.TagParser.parseTag(nbt));
+            m.load(t);
+        } catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) { RebuildRome.LOGGER.error("Bad entity data {}: {}", nbt, e.getMessage()); }
     }
 
     public Optional<EntityType<?>> entity() {
@@ -69,7 +81,7 @@ public record BeastKind(String id, List<String> entities, List<String> biomes, d
         protected void apply(Map<ResourceLocation, JsonElement> files, ResourceManager manager, ProfilerFiller profiler) {
             Map<String, BeastKind> m = new TreeMap<>();
             files.forEach((id, json) -> Data.CODEC.parse(JsonOps.INSTANCE, json).resultOrPartial(err -> RebuildRome.LOGGER.error("Invalid beast {}: {}", id, err))
-                    .ifPresent(d -> m.put(id.getPath(), new BeastKind(id.getPath(), d.entities, d.biomes, d.health, d.strength, d.scale, d.trophy, d.reward, d.names))));
+                    .ifPresent(d -> m.put(id.getPath(), new BeastKind(id.getPath(), d.entities, d.biomes, d.health, d.strength, d.scale, d.trophy, d.reward, d.names, d.nbt))));
             all = java.util.Collections.unmodifiableMap(m);
         }
 

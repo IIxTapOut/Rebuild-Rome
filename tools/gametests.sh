@@ -5,7 +5,7 @@
 #   RR_ARGS=-PcityTerrains=48 tools/gametests.sh WorldgenPreviewTests   extra Gradle arguments
 # Result and log: /tmp/gametests.log. Never run it together with the client (2 cores, 8 GB).
 here=$(cd "$(dirname "$0")/.." && pwd); copy=/tmp/rebuildrome-tests
-mkdir -p $copy && rm -rf $copy/src $copy/pack
+mkdir -p $copy && rm -rf $copy/src $copy/pack $copy/run/world      # a fresh world: provinces and tombs of earlier runs would count
 cd "$here" && tar --exclude=.git --exclude=run/screenshots --exclude=run/logs --exclude=run/saves -cf - . | tar -xf - -C $copy
 if [ -n "$1" ]; then
   cd $copy/src/main/java/io/github/iixtapout/rebuildrome/gametest || exit 1

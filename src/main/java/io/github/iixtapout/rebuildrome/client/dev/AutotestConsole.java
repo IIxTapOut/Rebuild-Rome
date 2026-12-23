@@ -25,7 +25,7 @@ import java.util.List;
  * army &lt;share of the way&gt; (village 0 against village 1), column (look at the army, then vcam)
  * ready [radius]: waits until the chunks around the camera are drawn; busy: waits until nothing is under construction
  * city … and citycam …: the city planner, see CityScenes
- * auxilia menu|men, tab &lt;n&gt;: auxiliaries and the pages of the recruitment board; arena … and arenacam …: see ArenaScenes; tomb … and tombcam …: see TombScenes
+ * auxilia menu|men|captives, tab &lt;n&gt;, entry &lt;n&gt;: auxiliaries and the pages of the recruitment board; arena … and arenacam …: see ArenaScenes; tomb … and tombcam …: see TombScenes
  * wait &lt;ticks&gt;, shot &lt;name&gt;, order &lt;tactic order&gt;, poses (re-reads run/stances.properties), gui on|off, close, quit
  * </pre>
  */
@@ -98,6 +98,7 @@ final class AutotestConsole {
                 case "tomb" -> { if (!server.submit(() -> TombScenes.run(server.overworld(), server.getPlayerList().getPlayers().get(0), s.split("\\s+"))).join()) { line--; wait = 20; } }
                 case "tombcam" -> TombScenes.camera(mc, arg.split("\\s+"));
                 case "arenacam" -> ArenaScenes.camera(mc, arg.split("\\s+"));
+                case "entry" -> io.github.iixtapout.rebuildrome.client.RecruitmentScreen.selectEntry(Integer.parseInt(arg));
                 case "tab" -> io.github.iixtapout.rebuildrome.client.RecruitmentScreen.selectTab(Integer.parseInt(arg));
                 case "legionmenu" -> {                                                   // the legion page with men of every rank, without a colony
                     var t = new net.minecraft.nbt.CompoundTag();

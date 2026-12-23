@@ -38,6 +38,7 @@ Legende Lizenz: ARR = All Rights Reserved (nur als Abhängigkeit nutzen, nie Cod
 ## Welt, Terrain, Erkundung
 | Mod | Rolle | Anmerkung |
 |---|---|---|
+| **Naturalist** (2.0.7) | E | Löwen, Bären, Eber, Hirsche, Elefanten für Jagd, Arena und Kriegselefanten (ADR-0011). Unpassende Tiere aus in `pack/config/naturalist-server.toml` |
 | **Nature's Spirit** (2.4.3) | **K** | Mediterrane Biome: Zypressenfelder, Chaparral, Strauchland, trockene Ebenen, weiße Klippen, Oliven, Travertin. Braucht Lithostitched. Kulturen nutzen seine Biom-Tags (`natures_spirit:is_cypress`, `is_warm_lush_field`, `is_xeric`) |
 | **Tectonic** (3.0.28) | O (empfohlen) | Schönere Täler/Küsten/Gebirge. **Eigenes Profil `pack/config/tectonic.json`**: kompaktere Gebirgszüge (erosion 0.4), etwas niedriger (vertical 1.0), mehr Ebenen (flat skew 0.35), Kontinente nicht zu groß (0.16), weniger Ozean (offset −0.65), Biome näher beieinander (0.35). Vergleich: `./gradlew runGameTestServer -PworldgenPreview` + `tools/render_worldgen.py` |
 | Lithostitched (1.8.1) | E | Worldgen-Bibliothek (MIT), erleichtert eigene Strukturen |

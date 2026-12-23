@@ -93,6 +93,7 @@ public final class HuntService {
         BlockPos at = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, b.lair);
         if (!(type.spawn(level, at, MobSpawnType.EVENT) instanceof Mob m)) return;
         if (m instanceof AgeableMob a) a.setAge(0);
+        BeastKind.dress(m, k.nbt());
         set(m, Attributes.MAX_HEALTH, k.health());
         m.setHealth(m.getMaxHealth());
         if (m.getAttribute(Attributes.ATTACK_DAMAGE) != null) m.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(m.getAttributeBaseValue(Attributes.ATTACK_DAMAGE) * k.strength());

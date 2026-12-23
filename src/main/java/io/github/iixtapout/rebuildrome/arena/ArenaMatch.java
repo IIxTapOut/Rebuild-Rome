@@ -89,6 +89,8 @@ final class ArenaMatch {
         Vec3 at = arena.gate(side, sides.get(side).size());
         Mob m = Garrison.spawnUnit(level, g.unit(), BlockPos.containing(at), null);
         if (m == null) return;
+        if (m instanceof net.minecraft.world.entity.AgeableMob a) a.setAge(0);
+        io.github.iixtapout.rebuildrome.hunt.BeastKind.dress(m, g.nbt());
         m.moveTo(at.x, at.y, at.z, arena.yaw(side), 0);
         m.setYBodyRot(arena.yaw(side));
         m.setYHeadRot(arena.yaw(side));

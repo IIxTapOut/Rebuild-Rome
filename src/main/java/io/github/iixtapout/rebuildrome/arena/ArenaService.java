@@ -266,7 +266,7 @@ public final class ArenaService {
         var foe = known.stream().filter(g -> g.beast() == beast).min(java.util.Comparator.comparingDouble(g -> Math.abs(g.rating() - rating) + level.random.nextDouble() * 0.5)).orElse(null);
         if (foe == null) return false;
         ArenaMatch m = new ArenaMatch(level, arena, colony, p, ArenaMatch.Kind.BET, 0);
-        m.enter(0, new Gladiator(unit, rating, false, java.util.Map.of(), false), name);
+        m.enter(0, new Gladiator(unit, rating, false, java.util.Map.of(), false, ""), name);
         m.enter(1, foe, foe.beast() ? "" : NAMES[level.random.nextInt(NAMES.length)]);
         m.after = after;
         m.seat(60);

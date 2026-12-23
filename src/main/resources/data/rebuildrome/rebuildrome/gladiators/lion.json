@@ -12,5 +12,6 @@
       "minecraft:generic.armor": 5,
       "minecraft:generic.knockback_resistance": 0.6
     }
-  }
+  },
+  "nbt": "{Mane:1b}"
 }

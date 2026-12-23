@@ -13,5 +13,6 @@
   "strength": 1.4,
   "scale": 1.4,
   "trophy": "rebuildrome:trophy_lion",
-  "reward": 55
+  "reward": 55,
+  "nbt": "{Mane:1b}"
 }

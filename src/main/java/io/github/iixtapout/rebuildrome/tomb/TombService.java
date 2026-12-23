@@ -182,6 +182,7 @@ public final class TombService {
         TombState.Tomb t = new TombState.Tomb(UUID.randomUUID(), type.id(), new BlockPos(x, y + 1, z), corner.offset(0, -bp.groundLevel(), 0), corner.offset(w - 1, bp.sizeY() - bp.groundLevel(), d - 1));
         long seed = rnd.nextLong();
         PlacementQueue.submit(level, PlacementQueue.sequence(List.of(
+                trees(origin, grid),
                 PlacementQueue.terrain(origin, plan, Blocks.STONE.defaultBlockState()),
                 PlacementQueue.blueprint(BlueprintPlacer.prepare(level, bp, corner, rot)),
                 PlacementQueue.once("furnish tomb", l -> furnish(l, t, seed)),
@@ -198,6 +199,27 @@ public final class TombService {
         for (var camp : BanditState.get(level).camps()) if (Math.hypot(camp.center.getX() - x, camp.center.getZ() - z) < 60) return true;
         for (var t : TombState.get(level).tombs()) if (Math.hypot(t.center.getX() - x, t.center.getZ() - z) < 200) return true;
         return false;
+    }
+
+    /** Takes away whole trees, row by row, so that no trunk is cut in half. */
+    private static PlacementQueue.Job trees(BlockPos origin, HeightGrid grid) {
+        return new PlacementQueue.Job() {
+            private int row;
+
+            @Override
+            public boolean step(ServerLevel level, int budget) {
+                BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+                for (int x = 0; x < grid.width(); x++)
+                    for (int k = 1; k <= 3; k++)
+                        if (level.getBlockState(p.set(origin.getX() + x, grid.get(x, row) + k, origin.getZ() + row)).is(net.minecraft.tags.BlockTags.LOGS)) {
+                            io.github.iixtapout.rebuildrome.city.TreeFeller.fell(level, p.immutable(), l -> false);
+                            break;
+                        }
+                return ++row >= grid.depth();
+            }
+
+            @Override public String describe() { return "trees " + origin.toShortString(); }
+        };
     }
 
     private static int highest(ServerLevel level, int x, int z, int r) {
