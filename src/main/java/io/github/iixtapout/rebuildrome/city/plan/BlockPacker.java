@@ -29,15 +29,14 @@ final class BlockPacker {
     private final CityMap map;
     private final Rect forum;
     private final List<CityWish> wishes;
-    private final int cx, cz;
+    private final int variant;
     private final Map<Long, double[]> judged = new HashMap<>();
 
-    BlockPacker(CityMap map, Rect forum, List<CityWish> wishes, int cx, int cz) {
+    BlockPacker(CityMap map, Rect forum, List<CityWish> wishes, int variant) {
         this.map = map;
         this.forum = forum;
         this.wishes = wishes;
-        this.cx = cx;
-        this.cz = cz;
+        this.variant = variant;
     }
 
     /**
@@ -163,8 +162,9 @@ final class BlockPacker {
         double door = map.in(fx, fz) ? Math.abs(map.smooth[fz * map.w + fx] - j[1]) : 9;
         if (door > MAX_EARTH) return Double.NaN;
         double area = (double) r.sizeX() * r.sizeZ();
+        double taste = variant == 0 ? 0 : Math.floorMod(lot.wish().id().hashCode() * 31 + variant * 7717, 100) * 0.0025;
         double twin = others.stream().anyMatch(o -> o.wish().id().equals(lot.wish().id())) ? 0.04 : 0;
-        return area * (1 + fit - j[0] - 0.03 * door - twin);
+        return area * (1 + fit - j[0] - 0.03 * door - twin + taste);
     }
 
     private double[] judge(Rect r) {

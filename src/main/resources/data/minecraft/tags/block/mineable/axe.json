@@ -1,1 +1,7 @@
-{ "replace": false, "values": ["rebuildrome:recruitment_board"] }
+{
+  "replace": false,
+  "values": [
+    "rebuildrome:recruitment_board",
+    "rebuildrome:groma"
+  ]
+}

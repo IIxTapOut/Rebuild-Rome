@@ -129,10 +129,74 @@ public final class RoadService {
             return new int[]{Math.max(n.minX, Math.min(n.maxX, tx)), Math.max(n.minZ, Math.min(n.maxZ, tz)), 0, 0};
         }
         if (n.key.startsWith("p:")) return new int[]{n.center.getX(), n.center.getZ(), 0, 0};
+        // a planned city: the end of the main street outside the gate that lies best
+        int[] exit = null;
+        double least = Double.MAX_VALUE;
+        for (int[] e : io.github.iixtapout.rebuildrome.city.CityWalls.exits(level, colonyId(n.key))) {
+            double way = Math.hypot(tx - (e[0] + e[2] * STRAIGHT), tz - (e[1] + e[3] * STRAIGHT));
+            if (way < least) { least = way; exit = e; }
+        }
+        if (exit != null) return exit;
         int[] porta = porta(level, n, tx, tz);
         if (porta != null) return porta;
         double dx = tx - n.center.getX(), dz = tz - n.center.getZ(), len = Math.max(1, Math.hypot(dx, dz));
         return new int[]{(int) Math.round(n.center.getX() + dx / len * COLONY_END), (int) Math.round(n.center.getZ() + dz / len * COLONY_END), 0, 0};
+    }
+
+    private static int colonyId(String key) {
+        try {
+            return key.startsWith("c:") ? Integer.parseInt(key.substring(2)) : -1;
+        } catch (NumberFormatException e) {
+            return -1;
+        }
+    }
+
+    /**
+     * After a city plan was accepted: roads that ended in the middle of the colony now start at the gate that lies best.
+     * The stretch inside the city is given up, the first part outside is routed anew up to where the old road is met.
+     */
+    public static void throughGates(ServerLevel level, io.github.iixtapout.rebuildrome.city.CityState.City city) {
+        RoadState st = RoadState.get(level);
+        String key = RoadState.colonyNode(city.colony);
+        Node n = node(level, key).orElse(null);
+        if (n == null) return;
+        for (RoadState.Road r : List.copyOf(st.roads())) {
+            if (!r.touches(key)) continue;
+            boolean atEnd = r.b.equals(key);
+            int points = r.points(), join = -1;
+            for (int i = 0; i < points; i++) {                               // from the colony outwards: the first point well clear of the city
+                int k = atEnd ? points - 1 - i : i;
+                if (!io.github.iixtapout.rebuildrome.city.CityWalls.within(city, r.px[k], r.pz[k], 40)) { join = k; break; }
+            }
+            Node other = node(level, atEnd ? r.a : r.b).orElse(null);
+            if (join < 0 || other == null) continue;
+            int[] gate = endpoint(level, n, r.px[join], r.pz[join]);
+            Terrain t = terrain(level, n, other, gate, new int[]{r.px[join], r.pz[join], 0, 0});
+            t.live = level;
+            int[] out = outside(t, gate);
+            List<int[]> path = RoadRules.findPath(t, out[0], out[1], r.px[join], r.pz[join], 30000);
+            if (path.isEmpty()) path = RoadRules.findPath(t, out[0], out[1], r.px[join], r.pz[join], 30000, 1.6);
+            if (path.isEmpty()) { RebuildRome.LOGGER.warn("Road {}: no way from the gate to the old road", r.id); continue; }
+            path = new ArrayList<>(path);
+            if (out != gate) path.add(0, gate);
+            List<double[]> line = RoadRules.resample(RoadRules.smooth(path, 3), 1.0);
+            List<int[]> all = new ArrayList<>();                              // {fx, fz, height} from the gate to the far end
+            for (double[] q : line) all.add(new int[]{(int) Math.round((q[0] + 0.5) * 8), (int) Math.round((q[1] + 0.5) * 8), Integer.MIN_VALUE});
+            for (int i = 1; ; i++) {
+                int k = atEnd ? join - i : join + i;
+                if (k < 0 || k >= points) break;
+                all.add(new int[]{r.fx[k], r.fz[k], r.ph[k]});
+            }
+            if (atEnd) java.util.Collections.reverse(all);
+            int m = all.size();
+            int[] fx = new int[m], fz = new int[m], ph = new int[m];
+            for (int k = 0; k < m; k++) { fx[k] = all.get(k)[0]; fz[k] = all.get(k)[1]; ph[k] = all.get(k)[2]; }
+            // laid again from the start: finished stretches are left alone because their paving is already there
+            var fresh = new RoadState.Road(r.id, r.a, r.b, r.style, r.player, fx, fz, ph, new BitSet(), r.player ? r.progress : m, r.announced, r.planned);
+            st.roads().set(st.roads().indexOf(r), fresh);
+            st.setDirty();
+            RebuildRome.LOGGER.info("Road {} – {} now leads through the gate at {},{}", r.a, r.b, gate[0], gate[1]);
+        }
     }
 
     /** The colony's own city gate (Roma blueprint walls/porta) nearest to the goal: the road ends right before it. */
@@ -372,6 +436,8 @@ public final class RoadService {
         final Map<Long, int[]> real = new HashMap<>();
         final List<int[]> rects = new ArrayList<>();      // minX, minZ, maxX, maxZ
         final List<int[]> circles = new ArrayList<>();    // x, z, r
+        /** Planned cities: roads pass outside their walls. */
+        final List<io.github.iixtapout.rebuildrome.city.CityState.City> cities = new ArrayList<>();
         final Map<Long, int[]> cache = new java.util.concurrent.ConcurrentHashMap<>();
         /** Set only for synchronous planning on the server thread: loaded chunks are read directly. */
         ServerLevel live;
@@ -430,12 +496,14 @@ public final class RoadService {
         @Override public boolean blocked(int x, int z) {
             for (int[] r : rects) if (x >= r[0] && x <= r[2] && z >= r[1] && z <= r[3]) return true;
             for (int[] c : circles) if (Math.hypot(x - c[0], z - c[1]) < c[2]) return true;
+            for (var c : cities) if (io.github.iixtapout.rebuildrome.city.CityWalls.within(c, x, z, 12)) return true;
             return false;
         }
     }
 
     private static Terrain terrain(ServerLevel level, Node a, Node b, int[] ea, int[] eb) {
         Terrain t = new Terrain(level);
+        for (var c : io.github.iixtapout.rebuildrome.city.CityState.get(level).cities()) if (c.opened >= 0) t.cities.add(c);
         for (Node n : nodes(level)) {
             if (n.key.equals(a.key) || n.key.equals(b.key)) continue;
             if (n.settlement != null) t.rects.add(new int[]{n.minX - 8, n.minZ - 8, n.maxX + 8, n.maxZ + 8});

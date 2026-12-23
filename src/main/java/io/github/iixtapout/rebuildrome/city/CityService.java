@@ -1,0 +1,216 @@
+package io.github.iixtapout.rebuildrome.city;
+
+import io.github.iixtapout.rebuildrome.RebuildRome;
+import io.github.iixtapout.rebuildrome.city.plan.CityPlan;
+import io.github.iixtapout.rebuildrome.city.plan.CityPlanner;
+import io.github.iixtapout.rebuildrome.city.plan.CityWish;
+import io.github.iixtapout.rebuildrome.integration.Integrations;
+import io.github.iixtapout.rebuildrome.settlement.build.PlacementQueue;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.TicketType;
+import net.minecraft.world.level.ChunkPos;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+import java.util.function.BiConsumer;
+
+/**
+ * From the groma to the city (docs/systeme/stadtplaner.md): surveys the land around it, has a plan drawn in the
+ * background and carries it out stage by stage.
+ */
+public final class CityService {
+    /** Land around the city that is surveyed as well: room for the wall, the roads and what stands before the gates. */
+    static final int AROUND = 62;
+    private static final int COLUMNS_PER_TICK = 6000;
+    private static final TicketType<ChunkPos> TICKET = TicketType.create("rebuildrome_city", java.util.Comparator.comparingLong(ChunkPos::toLong), 100);
+
+    /** A plan in the making. */
+    public static final class Draft {
+        final ServerLevel level;
+        final BlockPos groma;
+        final int radius, variant, colony;
+        final LandSurvey survey;
+        final BiConsumer<Draft, CityState.City> done;
+        CompletableFuture<CityPlan> plan;
+        int age;
+
+        Draft(ServerLevel level, BlockPos groma, int radius, int variant, int colony, BiConsumer<Draft, CityState.City> done) {
+            this.level = level;
+            this.groma = groma;
+            this.radius = radius;
+            this.variant = variant;
+            this.colony = colony;
+            this.done = done;
+            int half = radius + AROUND;
+            survey = new LandSurvey(level, groma.getX() - half, groma.getZ() - half, 2 * half + 1, 2 * half + 1, sites(level, colony));
+        }
+
+        /** 0–1 while the land is surveyed, then 1 until the plan is there. */
+        public double progress() { return survey.progress(); }
+    }
+
+    private static final List<Draft> DRAFTS = new ArrayList<>();
+    private static final Map<CityState.City, CityWorks> WORKS = new HashMap<>();
+
+    private CityService() {}
+
+    /** Corners of all buildings of a colony, those under construction included. */
+    static List<BlockPos[]> sites(ServerLevel level, int colony) {
+        return colony < 0 ? List.of() : Integrations.colonies().buildings(level, colony).stream().map(b -> new BlockPos[]{b.corner1(), b.corner2()}).toList();
+    }
+
+    /**
+     * Starts a survey and a plan around the groma.
+     *
+     * @param done runs on the server thread with the proposal, or with null if there is no room for a city
+     */
+    public static Draft propose(ServerLevel level, BlockPos groma, int radius, int variant, int colony, BiConsumer<Draft, CityState.City> done) {
+        DRAFTS.removeIf(d -> d.groma.equals(groma));
+        Draft d = new Draft(level, groma, radius, variant, colony, done);
+        DRAFTS.add(d);
+        CityCatalog.INSTANCE.buildings();                                // starts measuring if that has not happened yet
+        return d;
+    }
+
+    public static Draft draft(BlockPos groma) { return DRAFTS.stream().filter(d -> d.groma.equals(groma)).findFirst().orElse(null); }
+
+    public static CityWorks works(CityState.City c) { return WORKS.get(c); }
+
+    public static void onServerTick(ServerTickEvent.Post event) {
+        for (Iterator<Draft> it = List.copyOf(DRAFTS).iterator(); it.hasNext(); ) {
+            Draft d = it.next();
+            if (advance(d)) DRAFTS.remove(d);
+        }
+        if (event.getServer().getTickCount() % 100 == 31) for (ServerLevel l : event.getServer().getAllLevels()) govern(l);
+        // while somebody is near, the whole building site stays loaded, however far he can see
+        if (event.getServer().getTickCount() % 40 == 7)
+            WORKS.values().forEach(w -> { if (w.watched()) keepLoaded(w.survey.level, w.survey, 40); });
+    }
+
+    public static void onServerStopped(ServerStoppedEvent event) {
+        DRAFTS.clear();
+        WORKS.clear();
+        CityOrders.clear();
+    }
+
+    /** Every five seconds: orders for the builders, the next ring when the city has risen, works interrupted by a restart. */
+    private static void govern(ServerLevel level) {
+        for (CityState.City c : List.copyOf(CityState.get(level).cities())) {
+            if (c.opened < 0) continue;
+            if (c.colony >= 0 && Integrations.colonies().colonies(level).stream().noneMatch(i -> i.id() == c.colony)) { c.colony = -1; c.opened = -1; CityState.get(level).setDirty(); continue; }
+            if (c.working && !WORKS.containsKey(c)) carryOut(level, c, c.opened, c.wall);
+            CityOrders.update(level, c);
+            if (c.auto && !c.working && c.opened < CityMenu.allowed(level, c)) {
+                carryOut(level, c, c.opened + 1, false);
+                for (var p : level.players())
+                    if (Integrations.colonies().isMember(level, c.colony, p))
+                        p.sendSystemMessage(net.minecraft.network.chat.Component.translatable("rebuildrome.city.next_ring", c.opened + 1).withStyle(net.minecraft.ChatFormatting.GOLD));
+            }
+        }
+    }
+
+    private static boolean advance(Draft d) {
+        if (d.plan == null) {
+            // the land is loaded in a widening square, so that the game does not stall
+            if (d.age++ % 40 == 0) keepLoaded(d.level, d.survey, Math.min(d.age / 8 + 2, 40));
+            if (!d.survey.loaded()) return d.age > 20 * 60 * 5;
+            var buildings = CityCatalog.INSTANCE.buildings();
+            if (!d.survey.step(COLUMNS_PER_TICK) || !buildings.isDone()) return false;
+            List<CityWish> wishes = CityCatalog.wishes(buildings.join(), 5, standing(d.level, d.colony));
+            int half = d.radius + AROUND;
+            d.plan = CompletableFuture.supplyAsync(() -> CityPlanner.plan(d.survey.map(), half, half, wishes, new CityPlanner.Params(d.radius, true, true, d.variant)));
+            return false;
+        }
+        if (!d.plan.isDone()) return false;
+        CityState.City c = null;
+        try {
+            CityPlan p = d.plan.join();
+            if (p != null) {
+                c = new CityState.City(d.groma, d.survey.x0, d.survey.z0, p);
+                c.radius = d.radius;
+                c.variant = d.variant;
+                c.colony = d.colony;
+                c.ground = d.survey.picture();
+                CityState.get(d.level).put(c);
+                RebuildRome.LOGGER.info("City plan at {}: {} sites, {} gates, {} insulae", d.groma, p.lots.size(), p.wall.gates().size(), p.insulae.size());
+            }
+        } catch (RuntimeException e) {
+            RebuildRome.LOGGER.error("City planning failed", e);
+        }
+        d.done.accept(d, c);
+        return true;
+    }
+
+    private static void keepLoaded(ServerLevel level, LandSurvey s, int ring) {
+        int mx = (s.x0 + s.w / 2) >> 4, mz = (s.z0 + s.d / 2) >> 4;
+        for (int cz = s.z0 >> 4; cz <= (s.z0 + s.d - 1) >> 4; cz++)
+            for (int cx = s.x0 >> 4; cx <= (s.x0 + s.w - 1) >> 4; cx++) {
+                if (Math.max(Math.abs(cx - mx), Math.abs(cz - mz)) > ring) continue;
+                ChunkPos p = new ChunkPos(cx, cz);
+                level.getChunkSource().addRegionTicket(TICKET, p, 1, p);
+            }
+    }
+
+    /** What the colony has already: hut id → number, Roma buildings by path. */
+    private static Map<String, Integer> standing(ServerLevel level, int colony) {
+        Map<String, Integer> out = new HashMap<>();
+        if (colony < 0) return out;
+        for (var b : Integrations.colonies().buildings(level, colony)) out.merge(b.hut(), 1, Integer::sum);
+        for (var s : io.github.iixtapout.rebuildrome.monument.MonumentState.get(level).built(colony)) out.merge(s.path().replaceAll("[1-5]$", ""), 1, Integer::sum);
+        return out;
+    }
+
+    /** Lays out everything up to {@code tier}, and the wall if asked for. */
+    public static CityWorks carryOut(ServerLevel level, CityState.City c, int tier, boolean wall) {
+        c.opened = Math.max(c.opened, tier);
+        c.wall |= wall;
+        c.working = true;
+        CityState.get(level).setDirty();
+        CityWorks w = new CityWorks(level, c.plan, c.x0, c.z0, sites(level, c.colony), c.opened, c.wall, l -> {
+            if (c.wall) CityWalls.register(l, c);
+            c.working = false;
+            WORKS.remove(c);
+            CityState.get(l).setDirty();
+        });
+        WORKS.put(c, w);
+        PlacementQueue.submit(level, w);
+        return w;
+    }
+
+    /** Debug and tests: sets the finished buildings (or their first level) onto all lots up to {@code tier} at once. */
+    public static int fill(ServerLevel level, CityState.City c, int tier, int buildingLevel) {
+        Map<String, CityCatalog.Building> all = CityCatalog.INSTANCE.buildings().join();
+        int n = 0;
+        for (int i = 0; i < c.plan.lots.size(); i++) {
+            var lot = c.plan.lots.get(i);
+            CityCatalog.Building b = all.get(lot.wish().id());
+            if (b == null || lot.tier() > tier) continue;
+            String path = b.pack().path() + "/" + b.entry().path();
+            int lv = buildingLevel;
+            while (b.entry().leveled() && lv > 1 && !io.github.iixtapout.rebuildrome.settlement.build.BlueprintLocator.exists(path + lv + ".blueprint")) lv--;
+            var bp = io.github.iixtapout.rebuildrome.settlement.build.BlueprintLocator.load(path + (b.entry().leveled() ? lv : "") + ".blueprint");
+            if (bp.isEmpty()) continue;
+            BlockPos at = anchor(c, i, b);
+            var rot = net.minecraft.world.level.block.Rotation.values()[lot.turns()];
+            int[] a = io.github.iixtapout.rebuildrome.settlement.build.BlueprintPlacer.rotate(bp.get().anchor()[0], bp.get().anchor()[2], bp.get(), rot);
+            BlockPos corner = new BlockPos(at.getX() - a[0], at.getY() - bp.get().anchor()[1] + bp.get().groundLevel(), at.getZ() - a[1]);
+            PlacementQueue.submit(level, PlacementQueue.blueprint(io.github.iixtapout.rebuildrome.settlement.build.BlueprintPlacer.prepare(level, bp.get(), corner, rot)));
+            n++;
+        }
+        return n;
+    }
+
+    /** World position of the anchor (hut block) of the building on a lot. */
+    public static BlockPos anchor(CityState.City c, int i, CityCatalog.Building b) {
+        var lot = c.plan.lots.get(i);
+        int[] a = b.anchor(lot.turns());
+        return new BlockPos(c.x0 + lot.rect().minX() + a[0], lot.level() + b.shape().lift(), c.z0 + lot.rect().minZ() + a[1]);
+    }
+}

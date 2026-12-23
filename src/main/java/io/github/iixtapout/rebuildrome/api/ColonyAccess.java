@@ -57,6 +57,35 @@ public interface ColonyAccess {
     /** Two opposite corners of every finished building. */
     default java.util.List<BlockPos[]> buildingAreas(ServerLevel level, int colonyId) { return java.util.List.of(); }
 
+    /** A hut of the colony, finished or not. {@code hut} = id of the hut block, {@code level} 0 = not built yet. */
+    record Building(String hut, int level, BlockPos pos, BlockPos corner1, BlockPos corner2) {}
+
+    /** All huts of the colony, those still under construction included. */
+    default java.util.List<Building> buildings(ServerLevel level, int colonyId) { return java.util.List.of(); }
+
+    /** Does this place lie inside the colony's border? */
+    default boolean claims(ServerLevel level, int colonyId, BlockPos pos) { return false; }
+
+    /** Adds the land within {@code chunks} chunks around a place to the colony, as far as nobody else owns it. */
+    default void claim(ServerLevel level, int colonyId, BlockPos around, int chunks) {}
+
+    /** Why a building could not be ordered (ORDERED = it was). */
+    enum Order { ORDERED, NO_COLONY, OUTSIDE, NOT_YET, BLOCKED }
+
+    /**
+     * Has the colony's builders put up a new building, the way the build tool does it.
+     *
+     * @param hut    id of the hut block, or null for a decoration
+     * @param path   blueprint of the first level inside the pack
+     * @param anchor where the hut block (or the anchor of the decoration) goes; {@code turns} = clockwise quarter turns
+     * @param name   translation key shown in the list of orders (decorations)
+     */
+    default Order orderNew(ServerLevel level, int colonyId, String hut, String pack, String path, BlockPos anchor, int turns, String name,
+                           net.minecraft.world.entity.player.Player player) { return Order.NO_COLONY; }
+
+    /** Founds the player's colony with its town hall at {@code pos} (hut placed, order given); returns its id or −1. */
+    default int found(ServerLevel level, BlockPos pos, net.minecraft.world.entity.player.Player owner, String name, String pack, String path, int turns) { return -1; }
+
     /** Dev/test helper: founds a real colony (GameTests only); returns its id or -1. */
     int createColonyForTest(ServerLevel level, BlockPos pos, net.minecraft.world.entity.player.Player owner, String name);
 

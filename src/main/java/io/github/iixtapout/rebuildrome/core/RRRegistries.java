@@ -69,6 +69,11 @@ public final class RRRegistries {
     public static final DeferredItem<BlockItem> RECRUITMENT_BOARD_ITEM = ITEMS.registerSimpleBlockItem(RECRUITMENT_BOARD,
             new Item.Properties().rarity(Rarity.UNCOMMON));
 
+    /** The surveyor's cross: marks the crossing of the main streets and opens the city plan. */
+    public static final DeferredBlock<io.github.iixtapout.rebuildrome.city.GromaBlock> GROMA = BLOCKS.register("groma",
+            () -> new io.github.iixtapout.rebuildrome.city.GromaBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(0.8f).sound(SoundType.WOOD).noOcclusion()));
+    public static final DeferredItem<BlockItem> GROMA_ITEM = ITEMS.registerSimpleBlockItem(GROMA, new Item.Properties().rarity(Rarity.UNCOMMON));
+
     /** Gold leaf on stone: the gold of the Roman buildings, at an eighth of an ingot per block. Also a material for ornaments. */
     public static final DeferredBlock<Block> GILDED_STONE = BLOCKS.registerSimpleBlock("gilded_stone",
             BlockBehaviour.Properties.of().mapColor(MapColor.GOLD).strength(1.5f, 6f).sound(SoundType.STONE).requiresCorrectToolForDrops());
@@ -102,6 +107,7 @@ public final class RRRegistries {
             .displayItems((params, out) -> {
                 out.accept(DENARIUS.get());
                 out.accept(RECRUITMENT_BOARD_ITEM.get());
+                out.accept(GROMA_ITEM.get());
                 out.accept(CHRONICLE.get());
                 out.accept(GILDED_STONE_ITEM.get());
                 MARBLE.forEach(i -> out.accept(i.get()));

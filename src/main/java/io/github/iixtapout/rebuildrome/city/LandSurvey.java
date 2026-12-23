@@ -1,0 +1,128 @@
+package io.github.iixtapout.rebuildrome.city;
+
+import io.github.iixtapout.rebuildrome.city.plan.CityMap;
+import io.github.iixtapout.rebuildrome.road.RoadBuilder;
+import io.github.iixtapout.rebuildrome.road.RoadState;
+import io.github.iixtapout.rebuildrome.terrain.HeightGrid;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.level.block.LiquidBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.Heightmap;
+
+import java.util.ArrayDeque;
+import java.util.Arrays;
+import java.util.List;
+
+/**
+ * Reads the land around the groma, some thousand columns per tick: natural ground below trees and plants, water, and
+ * everything somebody has built. Overland roads count as open ground, the city takes them over.
+ */
+public final class LandSurvey {
+    public final ServerLevel level;
+    /** World column of map column (0,0). */
+    public final int x0, z0, w, d;
+    private final int[] ground, water;
+    private final boolean[] fixed, road;
+    private int next;
+
+    /** @param sites two opposite corners of every building of the colony, those under construction included */
+    public LandSurvey(ServerLevel level, int x0, int z0, int w, int d, List<BlockPos[]> sites) {
+        this.level = level;
+        this.x0 = x0;
+        this.z0 = z0;
+        this.w = w;
+        this.d = d;
+        ground = new int[w * d];
+        water = new int[w * d];
+        fixed = new boolean[w * d];
+        road = new boolean[w * d];
+        Arrays.fill(water, CityMap.DRY);
+        for (BlockPos[] s : sites) {
+            int ax = Math.min(s[0].getX(), s[1].getX()) - x0, bx = Math.max(s[0].getX(), s[1].getX()) - x0;
+            int az = Math.min(s[0].getZ(), s[1].getZ()) - z0, bz = Math.max(s[0].getZ(), s[1].getZ()) - z0;
+            for (int z = Math.max(0, az); z <= Math.min(d - 1, bz); z++)
+                for (int x = Math.max(0, ax); x <= Math.min(w - 1, bx); x++) fixed[z * w + x] = true;
+        }
+        for (RoadState.Road r : RoadState.get(level).roads())
+            for (int k = 0; k < r.points(); k++) {
+                int px = r.px[k] - x0, pz = r.pz[k] - z0;
+                if (px < -6 || pz < -6 || px > w + 6 || pz > d + 6) continue;
+                for (int z = Math.max(0, pz - 6); z <= Math.min(d - 1, pz + 6); z++)
+                    for (int x = Math.max(0, px - 6); x <= Math.min(w - 1, px + 6); x++) road[z * w + x] = true;
+            }
+    }
+
+    /** Chunk columns the survey needs (all must be loaded before {@link #step}). */
+    public boolean loaded() {
+        for (int cz = z0 >> 4; cz <= (z0 + d - 1) >> 4; cz++)
+            for (int cx = x0 >> 4; cx <= (x0 + w - 1) >> 4; cx++) if (!level.hasChunk(cx, cz)) return false;
+        return true;
+    }
+
+    public double progress() { return next / (double) (w * d); }
+
+    /** Reads up to {@code columns} columns; true when done. */
+    public boolean step(int columns) {
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+        for (int n = 0; n < columns && next < w * d; n++, next++) {
+            int x = x0 + next % w, z = z0 + next / w, y = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z) - 1;
+            boolean built = false;
+            for (; y > level.getMinBuildHeight(); y--) {
+                BlockState s = level.getBlockState(p.set(x, y, z));
+                if (s.isAir()) continue;
+                boolean wild = RoadBuilder.natural(s);
+                if (!s.getFluidState().isEmpty() && (s.getBlock() instanceof LiquidBlock || wild && !s.blocksMotion())) {
+                    if (water[next] == CityMap.DRY) water[next] = y;
+                    continue;
+                }
+                if (s.is(BlockTags.LEAVES) || s.is(BlockTags.LOGS) && wild) continue;
+                if (!s.blocksMotion() || plant(s)) { built |= !wild; continue; }
+                built |= !wild;
+                break;
+            }
+            ground[next] = y;
+            if (built && !road[next]) fixed[next] = true;
+        }
+        return next >= w * d;
+    }
+
+    private static boolean plant(BlockState s) {
+        var b = s.getBlock();
+        return b == net.minecraft.world.level.block.Blocks.BAMBOO || b == net.minecraft.world.level.block.Blocks.CACTUS || b == net.minecraft.world.level.block.Blocks.PUMPKIN
+                || b == net.minecraft.world.level.block.Blocks.MELON || b == net.minecraft.world.level.block.Blocks.BEE_NEST || b == net.minecraft.world.level.block.Blocks.COCOA
+                || b == net.minecraft.world.level.block.Blocks.MANGROVE_ROOTS || b == net.minecraft.world.level.block.Blocks.MUSHROOM_STEM
+                || b == net.minecraft.world.level.block.Blocks.RED_MUSHROOM_BLOCK || b == net.minecraft.world.level.block.Blocks.BROWN_MUSHROOM_BLOCK;
+    }
+
+    /** Heights for the map on the client: two bytes per column (y, or {@code Short.MIN_VALUE} for water), packed. */
+    byte[] picture() {
+        var b = new java.io.ByteArrayOutputStream();
+        try (var o = new java.io.DataOutputStream(new java.util.zip.GZIPOutputStream(b))) {
+            for (int i = 0; i < w * d; i++) o.writeShort(water[i] != CityMap.DRY ? Short.MIN_VALUE : ground[i]);
+        } catch (java.io.IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+        return b.toByteArray();
+    }
+
+    /** The land as the planner sees it. Under a house the ground of the surroundings is assumed, not its roof. */
+    public CityMap map() {
+        int[] g = ground.clone();
+        ArrayDeque<Integer> q = new ArrayDeque<>();
+        boolean[] known = new boolean[w * d];
+        for (int i = 0; i < w * d; i++) if (!fixed[i]) { known[i] = true; q.add(i); }
+        while (!q.isEmpty()) {
+            int i = q.poll(), x = i % w, z = i / w;
+            for (int k = 0; k < 4; k++) {
+                int nx = x + (k == 0 ? 1 : k == 1 ? -1 : 0), nz = z + (k == 2 ? 1 : k == 3 ? -1 : 0);
+                if (nx < 0 || nz < 0 || nx >= w || nz >= d || known[nz * w + nx]) continue;
+                known[nz * w + nx] = true;
+                g[nz * w + nx] = g[i];
+                q.add(nz * w + nx);
+            }
+        }
+        return new CityMap(new HeightGrid(w, d, g), water, fixed);
+    }
+}

@@ -18,6 +18,12 @@ import java.util.Optional;
 public final class BlueprintLocator {
     private BlueprintLocator() {}
 
+    public static boolean exists(String relativePath) {
+        String[] parts = ("blueprints/" + relativePath).split("/");
+        for (IModFileInfo info : ModList.get().getModFiles()) if (Files.exists(info.getFile().findResource(parts))) return true;
+        return false;
+    }
+
     public static Optional<Blueprint> load(String relativePath) {
         String[] parts = ("blueprints/" + relativePath).split("/");
         for (IModFileInfo info : ModList.get().getModFiles()) {

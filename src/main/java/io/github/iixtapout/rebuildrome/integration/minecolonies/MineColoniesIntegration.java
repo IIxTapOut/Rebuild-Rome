@@ -74,6 +74,80 @@ public final class MineColoniesIntegration implements ColonyAccess {
     }
 
     @Override
+    public java.util.List<Building> buildings(ServerLevel level, int colonyId) {
+        IColony c = IColonyManager.getInstance().getColonyByWorld(colonyId, level);
+        if (c == null) return java.util.List.of();
+        java.util.List<Building> out = new java.util.ArrayList<>();
+        for (var b : c.getServerBuildingManager().getBuildings().values()) {
+            Tuple<BlockPos, BlockPos> t = b.getCorners();
+            out.add(new Building(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(b.getBuildingType().getBuildingBlock()).toString(),
+                    b.getBuildingLevel(), b.getID(), t.getA(), t.getB()));
+        }
+        return out;
+    }
+
+    @Override
+    public boolean claims(ServerLevel level, int colonyId, BlockPos pos) {
+        IColony c = IColonyManager.getInstance().getColonyByWorld(colonyId, level);
+        return c != null && c.isCoordInColony(level, pos);
+    }
+
+    @Override
+    public void claim(ServerLevel level, int colonyId, BlockPos around, int chunks) {
+        if (IColonyManager.getInstance().getColonyByWorld(colonyId, level) instanceof com.minecolonies.core.colony.Colony c)
+            com.minecolonies.core.util.ChunkDataHelper.staticClaimInRange(c, true, around, chunks, level, false);
+    }
+
+    @Override
+    public Order orderNew(ServerLevel level, int colonyId, String hut, String pack, String path, BlockPos anchor, int turns, String name,
+                          net.minecraft.world.entity.player.Player player) {
+        IColony c = IColonyManager.getInstance().getColonyByWorld(colonyId, level);
+        if (c == null) return Order.NO_COLONY;
+        if (!c.isCoordInColony(level, anchor)) return Order.OUTSIDE;
+        var turn = com.ldtteam.structurize.api.RotationMirror.values()[turns & 3];
+        if (c.getWorkManager().getWorkOrders().values().stream().anyMatch(o -> o.getLocation().equals(anchor))) return Order.ORDERED;
+        if (hut == null) {
+            c.getWorkManager().addWorkOrder(com.minecolonies.core.colony.workorders.WorkOrderDecoration.create(
+                    com.minecolonies.api.colony.workorders.WorkOrderType.BUILD, pack, path, name, anchor, turn, 0), false);
+            return Order.ORDERED;
+        }
+        var building = place(level, c, hut, pack, path, anchor, turn, player);
+        if (building == null) return Order.BLOCKED;
+        building.requestUpgrade(player, BlockPos.ZERO);
+        boolean ordered = c.getWorkManager().getWorkOrders().values().stream().anyMatch(o -> o.getLocation().equals(anchor));
+        if (!ordered) {                                                  // research missing: take the hut away again
+            level.removeBlock(anchor, false);
+            building.destroy();
+        }
+        return ordered ? Order.ORDERED : Order.NOT_YET;
+    }
+
+    /** Puts a hut block into the world with its blueprint, as the build tool does; registering is done by the block itself. */
+    private static com.minecolonies.api.colony.buildings.IBuilding place(ServerLevel level, IColony c, String hut, String pack, String path, BlockPos pos,
+                                                                          com.ldtteam.structurize.api.RotationMirror turn, net.minecraft.world.entity.player.Player player) {
+        var block = net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(net.minecraft.resources.ResourceLocation.parse(hut));
+        if (level.getBlockState(pos).is(block)) return IColonyManager.getInstance().getBuilding(level, pos);
+        level.setBlockAndUpdate(pos, block.defaultBlockState().rotate(turn.rotation()));
+        if (level.getBlockEntity(pos) instanceof com.minecolonies.api.tileentities.AbstractTileEntityColonyBuilding te) {
+            te.setPackName(pack);
+            te.setBlueprintPath(path);
+            te.setRotationMirror(turn);
+        }
+        block.setPlacedBy(level, pos, level.getBlockState(pos), player, new net.minecraft.world.item.ItemStack(block));
+        return IColonyManager.getInstance().getBuilding(level, pos);
+    }
+
+    @Override
+    public int found(ServerLevel level, BlockPos pos, net.minecraft.world.entity.player.Player owner, String name, String pack, String path, int turns) {
+        if (!IColonyManager.getInstance().isFarEnoughFromColonies(level, pos) || IColonyManager.getInstance().getIColonyByOwner(level, owner) != null) return -1;
+        IColony c = IColonyManager.getInstance().createColony(level, pos, owner, name, pack);
+        if (c == null) return -1;
+        var hall = place(level, c, "minecolonies:blockhuttownhall", pack, path, pos, com.ldtteam.structurize.api.RotationMirror.values()[turns & 3], owner);
+        if (hall != null) hall.requestUpgrade(owner, BlockPos.ZERO);
+        return c.getID();
+    }
+
+    @Override
     public int createColonyForTest(net.minecraft.server.level.ServerLevel level, net.minecraft.core.BlockPos pos,
                                    net.minecraft.world.entity.player.Player owner, String name) {
         // Structurize pack *name* (pack.json "name"), here the Roman pack of the player

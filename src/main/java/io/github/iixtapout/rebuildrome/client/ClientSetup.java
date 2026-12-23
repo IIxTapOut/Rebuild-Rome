@@ -11,6 +11,7 @@ public final class ClientSetup {
     public static void register(IEventBus modBus, net.neoforged.fml.ModContainer container) {
         container.registerExtensionPoint(net.neoforged.neoforge.client.gui.IConfigScreenFactory.class, (mod, before) -> new SettingsScreen(before));
         modBus.addListener(ClientSetup::renderers);
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(CityOutlines::render);
         io.github.iixtapout.rebuildrome.client.tactics.TacticsClient.register(modBus);
     }
 

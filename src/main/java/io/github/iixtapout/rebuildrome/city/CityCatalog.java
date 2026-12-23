@@ -1,0 +1,169 @@
+package io.github.iixtapout.rebuildrome.city;
+
+import com.google.gson.Gson;
+import com.google.gson.JsonElement;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.JsonOps;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import io.github.iixtapout.rebuildrome.RebuildRome;
+import io.github.iixtapout.rebuildrome.city.plan.CityWish;
+import io.github.iixtapout.rebuildrome.settlement.build.Blueprint;
+import io.github.iixtapout.rebuildrome.settlement.build.BlueprintLocator;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
+import net.minecraft.util.profiling.ProfilerFiller;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
+
+/**
+ * The buildings a Roman city may consist of ({@code data/<ns>/rebuildrome/city_plan/*.json}, all files together). A new
+ * building only needs a line there: size, anchor and entrance are measured from its blueprints.
+ */
+public final class CityCatalog extends SimpleJsonResourceReloadListener {
+    public static final CityCatalog INSTANCE = new CityCatalog();
+
+    /** @param name of the pack in Structurize; {@code path} of its folder below {@code blueprints/} */
+    public record Pack(String name, String path) {
+        static final Codec<Pack> CODEC = RecordCodecBuilder.create(i -> i.group(Codec.STRING.fieldOf("name").forGetter(Pack::name),
+                Codec.STRING.fieldOf("path").forGetter(Pack::path)).apply(i, Pack::new));
+    }
+
+    /**
+     * @param tiers    one number per copy: the city tier it is built with
+     * @param near     wished distance from the forum (or length of the path from the gate) in blocks
+     * @param leveled  blueprints end with a level digit
+     * @param order    which comes first within a tier (small numbers first); {@code name} = translation key if the hut has none
+     * @param entrance "south" if it is known to be there; otherwise it is found by walking out of the building
+     */
+    public record Entry(String pack, String path, String site, List<Integer> tiers, int near, boolean leveled, Optional<String> entrance, int order, Optional<String> name) {
+        static final Codec<Entry> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.STRING.fieldOf("pack").forGetter(Entry::pack),
+                Codec.STRING.fieldOf("path").forGetter(Entry::path),
+                Codec.STRING.optionalFieldOf("site", "town").forGetter(Entry::site),
+                Codec.INT.listOf().optionalFieldOf("tiers", List.of(0)).forGetter(Entry::tiers),
+                Codec.INT.optionalFieldOf("near", 40).forGetter(Entry::near),
+                Codec.BOOL.optionalFieldOf("leveled", true).forGetter(Entry::leveled),
+                Codec.STRING.optionalFieldOf("entrance").forGetter(Entry::entrance),
+                Codec.INT.optionalFieldOf("order", 50).forGetter(Entry::order),
+                Codec.STRING.optionalFieldOf("name").forGetter(Entry::name)
+        ).apply(i, Entry::new));
+
+        public String id() { return pack + ":" + path; }
+
+        /** Path of the first level inside the pack, as build orders name it. */
+        public String firstLevel() { return path + (leveled ? "1" : "") + ".blueprint"; }
+
+        CityWish.Site where() {
+            return switch (site) {
+                case "forum" -> CityWish.Site.FORUM;
+                case "at_forum" -> CityWish.Site.AT_FORUM;
+                case "outside" -> CityWish.Site.OUTSIDE;
+                case "slope" -> CityWish.Site.SLOPE;
+                case "shore" -> CityWish.Site.SHORE;
+                case "filler" -> CityWish.Site.FILLER;
+                default -> CityWish.Site.TOWN;
+            };
+        }
+    }
+
+    private record File(Map<String, Pack> packs, List<Entry> buildings) {
+        static final Codec<File> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.unboundedMap(Codec.STRING, Pack.CODEC).optionalFieldOf("packs", Map.of()).forGetter(File::packs),
+                Entry.CODEC.listOf().fieldOf("buildings").forGetter(File::buildings)).apply(i, File::new));
+    }
+
+    /** A building of the catalogue with its measures. */
+    public record Building(Entry entry, Pack pack, BuildingShape shape) {
+        /** Position of the anchor for a lot: column relative to the lot's corner after {@code turns} quarter turns. */
+        public int[] anchor(int turns) {
+            int x = shape.anchorX(), z = shape.anchorZ(), sx = shape.sizeX(), sz = shape.sizeZ();
+            for (int k = 0; k < (turns & 3); k++) {
+                int nx = sz - 1 - z;
+                z = x;
+                x = nx;
+                int t = sx;
+                sx = sz;
+                sz = t;
+            }
+            return new int[]{x, z};
+        }
+    }
+
+    private Map<String, Pack> packs = Map.of();
+    private List<Entry> entries = List.of();
+    private volatile CompletableFuture<Map<String, Building>> measured;
+
+    private CityCatalog() { super(new Gson(), "rebuildrome/city_plan"); }
+
+    @Override
+    protected void apply(Map<ResourceLocation, JsonElement> files, ResourceManager manager, ProfilerFiller profiler) {
+        Map<String, Pack> p = new LinkedHashMap<>();
+        List<Entry> e = new ArrayList<>();
+        files.forEach((id, json) -> File.CODEC.parse(JsonOps.INSTANCE, json)
+                .resultOrPartial(err -> RebuildRome.LOGGER.error("Invalid city plan {}: {}", id, err))
+                .ifPresent(f -> { p.putAll(f.packs()); e.addAll(f.buildings()); }));
+        packs = Map.copyOf(p);
+        entries = List.copyOf(e);
+        measured = null;
+        RebuildRome.LOGGER.info("Loaded city plan: {} kinds of buildings", e.size());
+    }
+
+    /** Names of the Structurize packs the city uses. */
+    public List<String> packNames() { return packs.values().stream().map(Pack::name).toList(); }
+
+    /** Measures all buildings once, in the background; reading a few hundred blueprints takes some seconds. */
+    public CompletableFuture<Map<String, Building>> buildings() {
+        CompletableFuture<Map<String, Building>> m = measured;
+        if (m != null) return m;
+        List<Entry> list = entries;
+        Map<String, Pack> folders = packs;
+        return measured = CompletableFuture.supplyAsync(() -> {
+            long t = System.nanoTime();
+            Map<String, Building> out = new LinkedHashMap<>();
+            for (Entry e : list) {
+                Pack pack = folders.get(e.pack());
+                if (pack == null) { RebuildRome.LOGGER.error("City plan: unknown pack {}", e.pack()); continue; }
+                List<Blueprint> levels = new ArrayList<>();
+                String base = pack.path() + "/" + e.path();
+                if (!e.leveled()) BlueprintLocator.load(base + ".blueprint").ifPresent(levels::add);
+                else for (int l = 1; l <= 5; l++) {
+                    if (l > 1 && !BlueprintLocator.exists(base + l + ".blueprint")) break;
+                    BlueprintLocator.load(base + l + ".blueprint").ifPresent(levels::add);
+                }
+                if (levels.isEmpty()) { RebuildRome.LOGGER.warn("City plan: no blueprint for {}", e.id()); continue; }
+                out.put(e.id(), new Building(e, pack, BuildingShape.measure(levels, e.entrance().filter("south"::equals).isPresent())));
+            }
+            RebuildRome.LOGGER.info("Measured {} kinds of buildings in {} ms", out.size(), (System.nanoTime() - t) / 1_000_000);
+            return out;
+        });
+    }
+
+    static CityWish wish(Building b, int tier) {
+        BuildingShape s = b.shape();
+        return new CityWish(b.entry().id(), b.entry().where(), s.sizeX(), s.sizeZ(), s.side(), s.door(), tier, b.entry().near());
+    }
+
+    /** What a city should get up to {@code tier}, less what stands already ({@code have}: hut id → number). */
+    public static List<CityWish> wishes(Map<String, Building> buildings, int tier, Map<String, Integer> have) {
+        List<CityWish> out = new ArrayList<>();
+        Map<String, Integer> left = new java.util.HashMap<>(have);
+        for (Building b : buildings.values()) {
+            BuildingShape s = b.shape();
+            int n = 0;
+            for (int t : b.entry().tiers()) {
+                String key = s.hut() != null ? s.hut() : b.entry().path();
+                if (left.getOrDefault(key, 0) > 0) { left.merge(key, -1, Integer::sum); continue; }
+                if (t > tier) continue;
+                out.add(new CityWish(b.entry().id(), b.entry().where(), s.sizeX(), s.sizeZ(), s.side(), s.door(), t, b.entry().near() + 6 * n++));
+            }
+        }
+        out.sort(java.util.Comparator.comparingInt(CityWish::tier));
+        return out;
+    }
+}

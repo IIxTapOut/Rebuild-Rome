@@ -1,0 +1,170 @@
+package io.github.iixtapout.rebuildrome.city;
+
+import io.github.iixtapout.rebuildrome.RebuildRome;
+import io.github.iixtapout.rebuildrome.city.plan.CityPlan;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.saveddata.SavedData;
+
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.DataInputStream;
+import java.io.DataOutputStream;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.zip.GZIPInputStream;
+import java.util.zip.GZIPOutputStream;
+
+/** The city plans of a level, one per groma. */
+public final class CityState extends SavedData {
+    private static final String NAME = "rebuildrome_cities";
+
+    /** What became of a lot. */
+    public enum Lot {
+        /** Reserved, its tier has not come or nobody ordered it yet. */
+        OPEN,
+        /** The builders have the order. */
+        ORDERED,
+        BUILT,
+        /** The player keeps this place free. */
+        CLOSED
+    }
+
+    public static final class City {
+        /** Where the groma stands; the crossing of the main streets lies nearby. */
+        public final BlockPos groma;
+        /** World column of map column (0,0). */
+        public final int x0, z0;
+        public CityPlan plan;
+        /** Colony the city belongs to, −1 as long as there is none. */
+        public int colony = -1;
+        public int radius, variant;
+        /** Highest tier whose streets and sites are laid out; −1 = the plan is still a proposal. */
+        public int opened = -1;
+        public boolean wall;
+        /** Works under way (repeated after a restart). */
+        public boolean working;
+        /** The builders get the lots one after the other without being asked. */
+        public boolean auto = true;
+        /** The land when it was surveyed, for the map (see {@link LandSurvey#picture}). */
+        public byte[] ground = new byte[0];
+        public final Map<Integer, Lot> lots = new HashMap<>();
+        byte[] packed;
+
+        public City(BlockPos groma, int x0, int z0, CityPlan plan) {
+            this.groma = groma;
+            this.x0 = x0;
+            this.z0 = z0;
+            this.plan = plan;
+        }
+
+        public Lot lot(int i) { return lots.getOrDefault(i, Lot.OPEN); }
+
+        public boolean contains(BlockPos p) { return p.getX() >= x0 && p.getZ() >= z0 && p.getX() < x0 + plan.w && p.getZ() < z0 + plan.d; }
+
+        /** Ground of a lot: the block a building's floor replaces. */
+        public BlockPos ground(int i) {
+            var l = plan.lots.get(i);
+            return new BlockPos(x0 + l.rect().minX(), l.level(), z0 + l.rect().minZ());
+        }
+    }
+
+    private final List<City> cities = new ArrayList<>();
+
+    public static CityState get(ServerLevel level) {
+        return level.getDataStorage().computeIfAbsent(new SavedData.Factory<>(CityState::new, CityState::load, null), NAME);
+    }
+
+    public List<City> cities() { return cities; }
+
+    public City at(BlockPos groma) { return cities.stream().filter(c -> c.groma.equals(groma)).findFirst().orElse(null); }
+
+    public City of(int colony) { return colony < 0 ? null : cities.stream().filter(c -> c.colony == colony && c.opened >= 0).findFirst().orElse(null); }
+
+    public void put(City c) {
+        cities.removeIf(o -> o.groma.equals(c.groma));
+        cities.add(c);
+        setDirty();
+    }
+
+    public void remove(City c) { if (cities.remove(c)) setDirty(); }
+
+    @Override
+    public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
+        ListTag l = new ListTag();
+        for (City c : cities) {
+            CompoundTag t = new CompoundTag();
+            t.putLong("groma", c.groma.asLong());
+            t.putInt("x0", c.x0);
+            t.putInt("z0", c.z0);
+            t.putInt("colony", c.colony);
+            t.putInt("radius", c.radius);
+            t.putInt("variant", c.variant);
+            t.putInt("opened", c.opened);
+            t.putBoolean("wall", c.wall);
+            t.putBoolean("working", c.working);
+            t.putBoolean("auto", c.auto);
+            t.putByteArray("ground", c.ground);
+            int[] lots = new int[c.lots.size() * 2];
+            int k = 0;
+            for (var e : c.lots.entrySet()) { lots[k++] = e.getKey(); lots[k++] = e.getValue().ordinal(); }
+            t.putIntArray("lots", lots);
+            try {
+                if (c.packed == null) c.packed = pack(c.plan);       // plans rarely change, but are large
+                t.putByteArray("plan", c.packed);
+            } catch (IOException e) {
+                RebuildRome.LOGGER.error("City plan could not be saved", e);
+            }
+            l.add(t);
+        }
+        tag.put("cities", l);
+        return tag;
+    }
+
+    /** To be called after a change to the plan itself. */
+    public void changed(City c) {
+        c.packed = null;
+        setDirty();
+    }
+
+    static byte[] pack(CityPlan p) throws IOException {
+        ByteArrayOutputStream b = new ByteArrayOutputStream();
+        try (DataOutputStream o = new DataOutputStream(new GZIPOutputStream(b))) { p.write(o); }
+        return b.toByteArray();
+    }
+
+    static CityPlan unpack(byte[] b) throws IOException {
+        try (DataInputStream in = new DataInputStream(new GZIPInputStream(new ByteArrayInputStream(b)))) { return CityPlan.read(in); }
+    }
+
+    static CityState load(CompoundTag tag, HolderLookup.Provider registries) {
+        CityState s = new CityState();
+        for (Tag e : tag.getList("cities", Tag.TAG_COMPOUND)) {
+            CompoundTag t = (CompoundTag) e;
+            try {
+                City c = new City(BlockPos.of(t.getLong("groma")), t.getInt("x0"), t.getInt("z0"), unpack(t.getByteArray("plan")));
+                c.colony = t.getInt("colony");
+                c.radius = t.getInt("radius");
+                c.variant = t.getInt("variant");
+                c.opened = t.getInt("opened");
+                c.wall = t.getBoolean("wall");
+                c.working = t.getBoolean("working");
+                c.auto = t.getBoolean("auto");
+                c.ground = t.getByteArray("ground");
+                int[] lots = t.getIntArray("lots");
+                for (int k = 0; k + 1 < lots.length; k += 2) c.lots.put(lots[k], Lot.values()[lots[k + 1]]);
+                s.cities.add(c);
+            } catch (IOException | RuntimeException ex) {
+                RebuildRome.LOGGER.error("City plan could not be read", ex);
+            }
+        }
+        return s;
+    }
+}

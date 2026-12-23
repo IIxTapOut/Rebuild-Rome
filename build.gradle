@@ -51,6 +51,7 @@ neoForge {
             systemProperty 'rebuildrome.roadDebug', project.hasProperty('roadDebug').toString()
             systemProperty 'rebuildrome.autotest.gallery', (project.findProperty('gallery') ?: '').toString()
             programArguments.addAll('--width', '1600', '--height', '900')
+            jvmArgument '-Xmx5G'          // whole cities at once (tests on a machine with 8 GB)
         }
         server {
             server()
@@ -59,6 +60,7 @@ neoForge {
         }
         gameTestServer {
             type = 'gameTestServer'
+            jvmArgument '-Xmx4G'
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
             // ./gradlew runGameTestServer -PworldgenPreview  → also renders a 4x4 km terrain/biome sample
             // -PtacticsBalance → measures battles with and without tactics (log: [Balance])

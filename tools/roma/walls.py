@@ -308,7 +308,9 @@ def furnish_upper(m, x0, z0, x1, z1, y):
     m.set(x1 - 2, y, z0 + 1, stairs("spruce", "east"))
 
 
-def turris(corner=False):
+def turris(corner=False, inner=False):
+    """Interval tower, or (corner) one the walls enter from west and north; inner = the corner points into the city, so the
+    ground door lies on the far side of the walls."""
     n = 11
     sx = n + 2
     m = Model(sx, 26, sx)
@@ -331,7 +333,10 @@ def turris(corner=False):
     if corner:
         windows += [("east", z0 + 3, WALK + 2)]
     slits = [("south", zc, 4), ("east", z1 - 2, 4), ("west", z1 - 2, 4) if not corner else ("south", x0 + 2, 4)]
-    tower(m, x0, z0, x1, z1, 15, skip=skip, door=("north", x0 + 2 if corner else zc), passages=passages,
+    door = ("east", z0 + 3) if inner else ("north", x0 + 2 if corner else zc)
+    if inner:
+        slits = [("north", x0 + 2, 4), ("west", z0 + 2, 4)]
+    tower(m, x0, z0, x1, z1, 15, skip=skip, door=door, passages=passages,
           windows=windows, slits=slits, banner=("south", zc, 13), ladder=(x1 - 1, z1 - 2, "west"))
     # wall stubs: one slice of curtain wall where the neighbouring segment joins
     wall_column(m, 0, zc, arcade=False)
@@ -546,6 +551,7 @@ PIECES = {
     "walls/murus_scalae": murus_scalae,
     "walls/turris": lambda: turris(False),
     "walls/turris_angularis": lambda: turris(True),
+    "walls/turris_angularis_interna": lambda: turris(True, True),
     "walls/porta": porta,
 }
 

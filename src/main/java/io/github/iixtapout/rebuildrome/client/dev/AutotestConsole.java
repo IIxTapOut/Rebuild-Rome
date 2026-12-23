@@ -24,6 +24,7 @@ import java.util.List;
  * gallery &lt;path,path,…&gt; (e.g. thracia/house1; re-reads the files), building &lt;n&gt; then vcam
  * army &lt;share of the way&gt; (village 0 against village 1), column (look at the army, then vcam)
  * ready [radius]: waits until the chunks around the camera are drawn; busy: waits until nothing is under construction
+ * city … and citycam …: the city planner, see CityScenes
  * wait &lt;ticks&gt;, shot &lt;name&gt;, order &lt;tactic order&gt;, poses (re-reads run/stances.properties), gui on|off, close, quit
  * </pre>
  */
@@ -63,6 +64,9 @@ final class AutotestConsole {
                             Math.toDegrees(Math.atan2(-dx, dz)), -Math.toDegrees(Math.atan2(dy, Math.hypot(dx, dz)))));
                 }
                 case "village", "link", "walk", "gate", "centre", "grow", "roadpoint", "gallery", "building", "army", "column" -> server.submit(() -> VillageScenes.run(server.overworld(), server.getPlayerList().getPlayers().get(0), s)).join();
+                case "city" -> { if (!server.submit(() -> CityScenes.run(server.overworld(), s.split("\\s+"))).join()) { line--; wait = 20; } }
+                case "far" -> mc.options.renderDistance().set(Integer.parseInt(arg));
+                case "citycam" -> CityScenes.camera(mc, arg.split("\\s+"));
                 case "vcam" -> {
                     String[] c = arg.split("\\s+");
                     var a = VillageScenes.at(Double.parseDouble(c[0]), Double.parseDouble(c[1]), Double.parseDouble(c[2]));
@@ -71,7 +75,7 @@ final class AutotestConsole {
                     mc.player.connection.sendCommand(String.format(java.util.Locale.ROOT, "tp @s %.2f %.2f %.2f %.1f %.1f", a.x, a.y - mc.player.getEyeHeight(), a.z,
                             Math.toDegrees(Math.atan2(-dx, dz)), -Math.toDegrees(Math.atan2(dy, Math.hypot(dx, dz)))));
                 }
-                case "busy" -> { if (io.github.iixtapout.rebuildrome.settlement.build.PlacementQueue.pending() > 0) { line--; wait = 20; } }
+                case "busy" -> { if (server.submit(io.github.iixtapout.rebuildrome.settlement.build.PlacementQueue::pending).join() > 0) { line--; wait = 20; } }
                 case "wait" -> wait = Integer.parseInt(arg);
                 case "ready" -> { if (!ClientAutotest.pictureReady(mc, arg.isEmpty() ? 6 : Integer.parseInt(arg))) { line--; wait = 1; } }
                 case "shot" -> Screenshot.grab(mc.gameDirectory, arg + ".png", mc.getMainRenderTarget(), m -> RebuildRome.LOGGER.info("[Console] {}", m.getString()));

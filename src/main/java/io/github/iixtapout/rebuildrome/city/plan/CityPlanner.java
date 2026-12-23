@@ -26,9 +26,12 @@ public final class CityPlanner {
     /** Side streets keep this far off the water: there must be room for the lane and the wall. */
     static final int SHORE = Outline.BELT + 2;
 
-    /** @param radius how far from the crossing the city may reach; {@code outside} = place farms, circus … before the walls */
-    public record Params(int radius, boolean wall, boolean outside) {
-        public static Params size(int radius) { return new Params(radius, true, true); }
+    /**
+     * @param radius  how far from the crossing the city may reach; {@code outside} = place farms, circus … before the walls
+     * @param variant 0 = the best plan, other numbers give other good ones
+     */
+    public record Params(int radius, boolean wall, boolean outside, int variant) {
+        public static Params size(int radius) { return new Params(radius, true, true, 0); }
     }
 
     /** One strip of a quarter and how far it has been filled. */
@@ -127,6 +130,7 @@ public final class CityPlanner {
                     if (!map.in(f.expand(4)) || map.blocked(f.expand(3)) > 0 || map.blocked(new Rect(x - HALF, z - HALF, x + HALF, z + HALF)) > 0) continue;
                     double[] e = map.earthwork(f, map.mean(f));
                     double cost = e[0] * 3 + Math.max(0, Math.max(e[1], e[2]) - 3) + Math.hypot(dx, dz) * 0.06
+                            + (p.variant() == 0 ? 0 : new java.util.Random(p.variant() * 7919L + q * 31L + (x / 8) * 131L + (z / 8) * 17L).nextInt(1000) * 0.0016)
                             + Math.max(0, 34 - map.shore(new Rect(x, z, x, z))) * 0.12;     // both sides of the main streets should have room
                     if (cost < best) { best = cost; cx = x; cz = z; forumQuarter = q; forum = f; }
                 }
@@ -149,7 +153,7 @@ public final class CityPlanner {
 
     private void settle() {
         for (int s = 0; s < 4; s++) reach[s] = reach(new Rect(cx, cz, cx, cz), s, HALF, p.radius() + 40, STEEP_MAIN, 0);
-        packer = new BlockPacker(map, forum, wishes, cx, cz);
+        packer = new BlockPacker(map, forum, wishes, p.variant());
         for (int i = 0; i < wishes.size(); i++) if (!wishes.get(i).site().outside() && wishes.get(i).site() != CityWish.Site.FORUM) open.add(i);
         CityWish market = wishes.stream().filter(w -> w.site() == CityWish.Site.FORUM).findFirst().orElseThrow();
         for (int q = 0; q < 4; q++) frames[q] = frame(q);

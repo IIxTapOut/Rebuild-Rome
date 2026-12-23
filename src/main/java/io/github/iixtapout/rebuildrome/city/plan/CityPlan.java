@@ -16,7 +16,8 @@ public final class CityPlan {
     public record Insula(Rect rect, int tier) {}
 
     public final int w, d, cx, cz;
-    public final List<Lot> lots;
+    /** May be replaced as a whole when the player chooses other buildings. */
+    public List<Lot> lots;
     public final List<Insula> insulae;
     public final WallPlan wall;
     /** Given ground height of streets, sites and wall, {@link #FREE} where the ground between them may lie as it likes. */
@@ -192,7 +193,8 @@ public final class CityPlan {
         for (Lot l : lots) {
             CityWish c = l.wish();
             o.writeUTF(c.id());
-            for (int v : new int[]{c.site().ordinal(), c.sizeX(), c.sizeZ(), c.side(), c.door(), c.tier(), c.near(), l.rect().minX(), l.rect().minZ(), l.side(), l.level(), l.tier()}) o.writeInt(v);
+            for (int v : new int[]{c.site().ordinal(), c.sizeX(), c.sizeZ(), c.side(), c.door(), c.tier(), c.near(), l.side(), l.level(), l.tier()}) o.writeInt(v);
+            rect(o, l.site());
         }
         o.writeInt(insulae.size());
         for (Insula i : insulae) { rect(o, i.rect()); o.writeInt(i.tier()); }
@@ -221,9 +223,9 @@ public final class CityPlan {
         List<Lot> lots = new ArrayList<>();
         for (int n = in.readInt(); n > 0; n--) {
             String id = in.readUTF();
-            int[] v = ints(in, 12);
+            int[] v = ints(in, 10), r = ints(in, 4);
             CityWish c = new CityWish(id, CityWish.Site.values()[v[0]], v[1], v[2], v[3], v[4], v[5], v[6]);
-            lots.add(Lot.of(c, c.footprint(v[7], v[8], c.turns(v[9])), v[9], v[11]).withLevel(v[10]));
+            lots.add(Lot.restore(c, new Rect(r[0], r[1], r[2], r[3]), v[7], v[8], v[9]));
         }
         List<Insula> insulae = new ArrayList<>();
         for (int n = in.readInt(); n > 0; n--) { int[] v = ints(in, 5); insulae.add(new Insula(new Rect(v[0], v[1], v[2], v[3]), v[4])); }

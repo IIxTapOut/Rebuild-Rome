@@ -34,6 +34,7 @@ public final class RebuildRome {
         modBus.addListener(io.github.iixtapout.rebuildrome.skill.SkillNetwork::register);
         modBus.addListener(io.github.iixtapout.rebuildrome.retinue.RetinueNetwork::register);
         modBus.addListener(io.github.iixtapout.rebuildrome.trade.market.MarketNetwork::register);
+        modBus.addListener(io.github.iixtapout.rebuildrome.city.CityNetwork::register);
 
         modBus.addListener(this::onCommonSetup);
         if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
@@ -49,6 +50,8 @@ public final class RebuildRome {
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.military.veteran.VeteranService::onDeath);
         NeoForge.EVENT_BUS.addListener(PlacementQueue::onServerTick);
         NeoForge.EVENT_BUS.addListener(PlacementQueue::onServerStopped);
+        NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.city.CityService::onServerTick);
+        NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.city.CityService::onServerStopped);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.settlement.gen.SettlementSpawner::onServerTick);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.military.Duty::onServerTick);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.empire.CityTierService::onServerTick);
@@ -124,5 +127,6 @@ public final class RebuildRome {
         event.addListener(io.github.iixtapout.rebuildrome.retinue.RetinueRegistry.INSTANCE);
         event.addListener(io.github.iixtapout.rebuildrome.industry.Industry.Registry.INSTANCE);
         event.addListener(io.github.iixtapout.rebuildrome.trade.market.MarketGroup.Registry.INSTANCE);
+        event.addListener(io.github.iixtapout.rebuildrome.city.CityCatalog.INSTANCE);
     }
 }

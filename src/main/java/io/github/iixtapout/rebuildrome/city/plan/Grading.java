@@ -56,6 +56,8 @@ final class Grading {
                 int t;
                 if (lo[i] > hi[i]) t = Math.round((lo[i] + hi[i]) / 2);
                 else t = Math.max((int) Math.ceil(lo[i] - 0.01), Math.min((int) Math.floor(hi[i] + 0.01), g));
+                for (int dz = -1; dz <= 1; dz++) for (int dx = -1; dx <= 1; dx++)          // the shore holds the water back
+                    if (map.in(x + dx, z + dz) && map.water[(z + dz) * w + x + dx] && t < g) t = Math.max(t, Math.min(g, map.waterTop[(z + dz) * w + x + dx]));
                 out[i] = t;
                 if (t != g && use[i] == NATURAL) use[i] = GRADED;
             }

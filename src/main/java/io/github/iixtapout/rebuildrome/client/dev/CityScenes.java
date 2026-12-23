@@ -1,0 +1,58 @@
+package io.github.iixtapout.rebuildrome.client.dev;
+
+import io.github.iixtapout.rebuildrome.RebuildRome;
+import io.github.iixtapout.rebuildrome.city.CityCatalog;
+import io.github.iixtapout.rebuildrome.city.CityService;
+import io.github.iixtapout.rebuildrome.city.CityState;
+import net.minecraft.client.Minecraft;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * City planner in the test console: {@code city plan <x> <z> <radius> [variant]}, {@code city wait}, {@code city build <tier> [wall]},
+ * {@code city fill <tier> <level>} (sets all buildings at once), {@code citycam <x y z  tx ty tz>} relative to the crossing (y above its ground).
+ */
+final class CityScenes {
+    private CityScenes() {}
+
+    static CityState.City city;
+    static boolean drafting;
+
+    /** Returns false while the command has to be repeated (waiting). */
+    static boolean run(ServerLevel level, String[] a) {
+        switch (a[1]) {
+            case "shapes" -> CityCatalog.INSTANCE.buildings().join().forEach((id, b) -> RebuildRome.LOGGER.info("[Shape] {} {}", id, b.shape()));
+            case "plan" -> {
+                int x = Integer.parseInt(a[2]), z = Integer.parseInt(a[3]);
+                level.getChunk(x >> 4, z >> 4);
+                BlockPos at = new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
+                city = null;
+                drafting = true;
+                long t = System.nanoTime();
+                CityService.propose(level, at, Integer.parseInt(a[4]), a.length > 5 ? Integer.parseInt(a[5]) : 0, -1, (d, c) -> {
+                    city = c;
+                    drafting = false;
+                    RebuildRome.LOGGER.info("[City] planned in {} ms: {}", (System.nanoTime() - t) / 1_000_000, c == null ? "nothing" : c.plan.lots.size() + " lots");
+                });
+            }
+            case "wait" -> { return !drafting; }
+            case "build" -> CityService.carryOut(level, city, Integer.parseInt(a[2]), a.length > 3);
+            case "fill" -> RebuildRome.LOGGER.info("[City] {} buildings", CityService.fill(level, city, Integer.parseInt(a[2]), Integer.parseInt(a[3])));
+            default -> RebuildRome.LOGGER.warn("[City] unknown: {}", a[1]);
+        }
+        return true;
+    }
+
+    /** Camera command for a view given relative to the crossing. */
+    static void camera(Minecraft mc, String[] c) {
+        double[] v = new double[6];
+        for (int i = 0; i < 6; i++) v[i] = Double.parseDouble(c[i]);
+        int y = city.plan.level[city.plan.cz * city.plan.w + city.plan.cx];
+        Vec3 o = new Vec3(city.x0 + city.plan.cx + 0.5, y + 1, city.z0 + city.plan.cz + 0.5);
+        double x = o.x + v[0], yy = o.y + v[1], z = o.z + v[2], dx = v[3] - v[0], dy = v[4] - v[1], dz = v[5] - v[2];
+        mc.player.connection.sendCommand(String.format(java.util.Locale.ROOT, "tp @s %.2f %.2f %.2f %.1f %.1f", x, yy - mc.player.getEyeHeight(), z,
+                Math.toDegrees(Math.atan2(-dx, dz)), -Math.toDegrees(Math.atan2(dy, Math.hypot(dx, dz)))));
+    }
+}
