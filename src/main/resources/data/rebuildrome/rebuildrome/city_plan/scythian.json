@@ -1,0 +1,33 @@
+{
+  "people": "scythian",
+  "packs": {
+    "scythia": {
+      "name": "Rebuild Rome Scythia",
+      "path": "rebuildrome/scythia"
+    }
+  },
+  "buildings": [
+    { "pack": "scythia", "path": "capital/agora", "site": "forum", "tiers": [1], "near": 0, "leveled": false, "entrance": "south" },
+    { "pack": "scythia", "path": "capital/royal_court", "site": "at_forum", "tiers": [1], "near": 0, "leveled": false, "entrance": "south" },
+    { "pack": "scythia", "path": "capital/sword_mound", "site": "at_forum", "tiers": [1], "near": 0, "leveled": false, "entrance": "south" },
+    { "pack": "scythia", "path": "capital/olbia_market", "site": "at_forum", "tiers": [1], "near": 0, "leveled": false, "entrance": "south" },
+    { "pack": "scythia", "path": "capital/riders", "site": "town", "tiers": [1, 1], "near": 62, "leveled": false, "entrance": "south" },
+    { "pack": "scythia", "path": "royal_yurt", "site": "town", "tiers": [2, 2], "near": 34, "leveled": true, "entrance": "south" },
+    { "pack": "scythia", "path": "smith", "site": "town", "tiers": [1, 2, 3], "near": 55, "leveled": false, "entrance": "south" },
+    { "pack": "scythia", "path": "hide_racks", "site": "town", "tiers": [2, 3], "near": 50, "leveled": false, "entrance": "south" },
+    { "pack": "scythia", "path": "sword_altar", "site": "town", "tiers": [3], "near": 60, "leveled": false, "entrance": "south" },
+    { "pack": "scythia", "path": "lookout", "site": "town", "tiers": [3, 3], "near": 80, "leveled": false, "entrance": "south" },
+    { "pack": "scythia", "path": "stone_warriors", "site": "town", "tiers": [2, 3], "near": 60, "leveled": false, "entrance": "south" },
+    { "pack": "scythia", "path": "yurt", "site": "town", "tiers": [1, 1, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3], "near": 24, "leveled": true, "entrance": "south" },
+    { "pack": "scythia", "path": "tent", "site": "town", "tiers": [3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4], "near": 60, "leveled": true, "entrance": "south" },
+    { "pack": "scythia", "path": "wagon", "site": "town", "tiers": [2, 3, 3], "near": 60, "leveled": false, "entrance": "south" },
+    { "pack": "scythia", "path": "corral", "site": "outside", "tiers": [4, 4], "near": 25, "leveled": false, "entrance": "south" },
+    { "pack": "scythia", "path": "kurgan", "site": "outside", "tiers": [4, 4], "near": 25, "leveled": false, "entrance": "south" },
+    { "pack": "scythia", "path": "capital/pasture", "site": "town", "tiers": [1, 2, 3], "near": 32, "leveled": false, "entrance": "south", "laid": true },
+    { "pack": "scythia", "path": "capital/warrior", "site": "filler", "tiers": [1, 2, 3], "near": 18, "leveled": false, "entrance": "south", "laid": true },
+    { "pack": "scythia", "path": "capital/fire", "site": "filler", "tiers": [1, 2, 3, 3], "near": 22, "leveled": false, "entrance": "south", "laid": true },
+    { "pack": "scythia", "path": "capital/well", "site": "filler", "tiers": [1, 2, 3], "near": 20, "leveled": false, "entrance": "south", "laid": true },
+    { "pack": "scythia", "path": "capital/standards", "site": "filler", "tiers": [1, 2, 3], "near": 16, "leveled": false, "entrance": "south", "laid": true },
+    { "pack": "scythia", "path": "capital/wagon", "site": "filler", "tiers": [2, 3, 3], "near": 45, "leveled": false, "entrance": "south", "laid": true }
+  ]
+}

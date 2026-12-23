@@ -799,12 +799,12 @@ public final class SettlementBuilder {
      * Earthworks and squares cut trees off at the foot: what is left of the trunk hangs in the air. Removes every group of
      * logs that touches nothing but leaves and air (beams of buildings always touch a wall or another block).
      */
-    private static int removeHangingTrunks(ServerLevel lvl, it.unimi.dsi.fastutil.longs.LongOpenHashSet logs, BlockPos base, int size, int minY, int top) {
+    private static int removeHangingTrunks(ServerLevel lvl, it.unimi.dsi.fastutil.longs.LongOpenHashSet logs, it.unimi.dsi.fastutil.longs.LongArrayList order, long end, BlockPos base, int size, int minY, int top) {
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
         int removed = 0;
-        while (!logs.isEmpty()) {
-            long first = logs.iterator().nextLong();
-            logs.remove(first);
+        while (!order.isEmpty() && System.nanoTime() < end) {
+            long first = order.removeLong(order.size() - 1);
+            if (!logs.remove(first)) continue;                           // belongs to a tree looked at already
             var group = new it.unimi.dsi.fastutil.longs.LongArrayList();
             group.add(first);
             boolean held = false;
@@ -839,6 +839,7 @@ public final class SettlementBuilder {
             /** Columns and milliseconds per tick: a whole town at once, or a piece of dense forest, stops the game for a second. */
             private static final int COLUMNS = 700, MILLIS = 12;
             private final it.unimi.dsi.fastutil.longs.LongOpenHashSet logs = new it.unimi.dsi.fastutil.longs.LongOpenHashSet();
+            private final it.unimi.dsi.fastutil.longs.LongArrayList order = new it.unimi.dsi.fastutil.longs.LongArrayList();
             private int column, removed;
             private boolean trunks;
 
@@ -855,7 +856,7 @@ public final class SettlementBuilder {
                         BlockState s = lvl.getBlockState(p.set(wx, y, wz));
                         if (s.isAir()) continue;
                         if (!trunks) {
-                            if (s.is(BlockTags.LOGS)) logs.add(p.asLong());
+                            if (s.is(BlockTags.LOGS) && logs.add(p.asLong())) order.add(p.asLong());
                             continue;
                         }
                         if (s.is(Blocks.BAMBOO)) {                       // cut off at the foot: from the bottom up the whole cane goes
@@ -873,7 +874,8 @@ public final class SettlementBuilder {
                     RebuildRome.LOGGER.debug("Removed {} floating logs, canes and leaves", removed);
                     return true;
                 }
-                removed += removeHangingTrunks(lvl, logs, base, size, minY, top);
+                removed += removeHangingTrunks(lvl, logs, order, end, base, size, minY, top);
+                if (!order.isEmpty()) return false;
                 trunks = true;
                 column = 0;
                 return false;

@@ -1,0 +1,41 @@
+{
+  "name": "Skodra",
+  "title": "rebuildrome.ruler.king",
+  "rulers": [
+    "Monunios",
+    "Mytilos",
+    "Epulon",
+    "Longaros",
+    "Grabos",
+    "Pleuratos"
+  ],
+  "radius": 115,
+  "biomes": [
+    "#rebuildrome:illyrian_heart",
+    "#rebuildrome:illyrian_coast",
+    "#c:is_plains",
+    "#minecraft:is_hill"
+  ],
+  "from": 1200,
+  "to": 5500,
+  "river": false,
+  "palace": "illyria:capital/castle",
+  "throne": [
+    0,
+    3,
+    -41,
+    2
+  ],
+  "wonder": {
+    "name": "rebuildrome.wonder.illyrian",
+    "reach": 62,
+    "height": 64,
+    "pieces": [
+      {
+        "path": "rebuildrome/illyria/wonder/serpents",
+        "dx": 0,
+        "dz": 0
+      }
+    ]
+  }
+}

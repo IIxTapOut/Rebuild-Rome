@@ -60,13 +60,36 @@ public final class CapitalGameTests {
 
     /** A capital on dunes: planned, built and settled; one can walk through it, the king sits on his throne and can be talked to. */
     @GameTest(template = "empty_small", timeoutTicks = 60000, batch = "capital")
-    public static void capital_rises_with_its_king(GameTestHelper helper) {
+    public static void capital_rises_with_its_king(GameTestHelper helper) { rises(helper, "egyptian", 27000); }
+
+    @GameTest(template = "empty_small", timeoutTicks = 60000, batch = "capital_greek")
+    public static void rhodes_rises_with_its_king(GameTestHelper helper) { rises(helper, "greek", 30000); }
+
+    @GameTest(template = "empty_small", timeoutTicks = 60000, batch = "capital_carthaginian")
+    public static void carthage_rises_with_its_suffet(GameTestHelper helper) { rises(helper, "carthaginian", 33000); }
+
+    @GameTest(template = "empty_small", timeoutTicks = 60000, batch = "capital_gallic")
+    public static void bibracte_rises_with_its_rix(GameTestHelper helper) { rises(helper, "gallic", 36000); }
+
+    @GameTest(template = "empty_small", timeoutTicks = 60000, batch = "capital_germanic")
+    public static void marobudum_rises_with_its_king(GameTestHelper helper) { rises(helper, "germanic", 39000); }
+
+    @GameTest(template = "empty_small", timeoutTicks = 60000, batch = "capital_scythian")
+    public static void gelonos_rises_with_its_king(GameTestHelper helper) { rises(helper, "scythian", 42000); }
+
+    @GameTest(template = "empty_small", timeoutTicks = 60000, batch = "capital_thracian")
+    public static void sarmizegetusa_rises_with_its_king(GameTestHelper helper) { rises(helper, "thracian", 45000); }
+
+    @GameTest(template = "empty_small", timeoutTicks = 60000, batch = "capital_illyrian")
+    public static void skodra_rises_with_its_king(GameTestHelper helper) { rises(helper, "illyrian", 48000); }
+
+    private static void rises(GameTestHelper helper, String people, int away) {
         ServerLevel level = helper.getLevel();
-        BlockPos mid = CityGameTests.middle(helper, 27000);
-        CapitalDefinition d = CapitalDefinition.Registry.INSTANCE.of("egyptian");
+        BlockPos mid = CityGameTests.middle(helper, away);
+        CapitalDefinition d = CapitalDefinition.Registry.INSTANCE.of(people);
         int half = d.radius() + 62;
         CapitalState.Capital[] c = new CapitalState.Capital[1];
-        CityGameTests.land(helper, mid, half, (x, z) -> 12 + 4 * Math.sin(x / 31.0) + 3 * Math.cos(z / 24.0), -99, 0, () -> c[0] = CapitalService.found(level, "egyptian", mid.above(13)));
+        CityGameTests.land(helper, mid, half, (x, z) -> 12 + 4 * Math.sin(x / 31.0) + 3 * Math.cos(z / 24.0), -99, 0, () -> c[0] = CapitalService.found(level, people, mid.above(13)));
         helper.onEachTick(() -> {
             if (c[0] != null && c[0].phase == CapitalState.Phase.BUILDING && helper.getTick() % 40 == 0) CapitalService.push(level, c[0]);
         });
@@ -94,7 +117,7 @@ public final class CapitalGameTests {
                 require(chest != null, "the treasury is empty");
                 require(CapitalLoot.owner(level, chest, new boolean[1]) == c[0], "nobody misses the treasure at " + chest.toShortString());
                 // two loyal towns follow their king into the war
-                SettlementState town = DiplomacyGameTests.settlement(level, "egyptian", "Sais" + System.nanoTime() % 10000, mid.offset(900, 0, 0), 2);
+                SettlementState town = DiplomacyGameTests.settlement(level, people, "Treu" + System.nanoTime() % 10000, mid.offset(900, 0, 0), 2);
                 String player = "rr_test_capital_" + System.nanoTime() % 100000;
                 require(CapitalService.loyal(level, s).contains(town), "the town does not follow the king");
                 CapitalService.follow(level, player, s, DiplomacyRules.Action.DECLARE_WAR);
@@ -106,9 +129,9 @@ public final class CapitalGameTests {
                 RebuildRome.LOGGER.error("[GameTest] capital: {}", e.getMessage());
                 throw e;
             } finally {
-                SceneExporter.export(level, mid.offset(-half + 20, -2, -half + 20), mid.offset(half - 20, 75, half - 20), "capital");
+                SceneExporter.export(level, mid.offset(-half + 20, -2, -half + 20), mid.offset(half - 20, 75, half - 20), "capital_" + people);
                 CityState.get(level).remove(city);
-                CapitalState.get(level).remove("egyptian");
+                CapitalState.get(level).remove(people);
                 SettlementManager.get(level).remove(s.id());
                 CityGameTests.force(level, mid, half, 0, false);
             }
@@ -132,6 +155,13 @@ public final class CapitalGameTests {
                 int x = i % w + (k == 0 ? 1 : k == 1 ? -1 : 0), z = i / w + (k == 2 ? 1 : k == 3 ? -1 : 0);
                 if (!r.expand(2).contains(x, z) || !Double.isNaN(feet[z * w + x])) continue;
                 double g = FormationService.ground(level, c.x0 + x + 0.5, c.z0 + z + 0.5, feet[i]);
+                for (int up = 0; up < 2; up++) {                                // a door one opens by hand is no obstacle
+                    var door = level.getBlockState(BlockPos.containing(c.x0 + x, feet[i] + 0.01 + up, c.z0 + z));
+                    if (door.is(net.minecraft.tags.BlockTags.WOODEN_DOORS) && door.getValue(net.minecraft.world.level.block.DoorBlock.HALF) == net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER) {
+                        g = Math.floor(feet[i] + 0.01) + up;
+                        break;
+                    }
+                }
                 if (Double.isNaN(g) || Math.abs(g - feet[i]) > 1.08) continue;
                 feet[z * w + x] = g;
                 q.add(z * w + x);

@@ -16,7 +16,7 @@
       "role": "infantry",
       "min_tier": 1,
       "entity": "recruits:recruit",
-      "attributes": {"minecraft:generic.max_health": 30.0, "minecraft:generic.movement_speed": 0.31}, "ability": "rage", "loadout": [
+      "attributes": {"minecraft:generic.max_health": 31.8, "minecraft:generic.movement_speed": 0.31}, "ability": "rage", "loadout": [
         "antiquelegacy:celtic_montefortino_helmet",
         "antiquelegacy:celtic_tunic",
         "antiquelegacy:celtic_pants",
@@ -50,7 +50,7 @@
       "role": "archer",
       "min_tier": 1,
       "entity": "recruits:bowman",
-      "attributes": {"minecraft:generic.max_health": 26.0}, "loadout": [
+      "attributes": {"minecraft:generic.max_health": 27.0}, "loadout": [
         "antiquelegacy:celtic_tunic",
         "antiquelegacy:brown_celtic_pants",
         "antiquelegacy:celtic_tunic_boots",
@@ -70,7 +70,7 @@
       "role": "cavalry",
       "min_tier": 2,
       "entity": "recruits:horseman",
-      "attributes": {"minecraft:generic.max_health": 28.0}, "loadout": [
+      "attributes": {"minecraft:generic.max_health": 29.5}, "loadout": [
         "antiquelegacy:agen_port_helmet+antiquelegacy:bronze_small_wings_decoration",
         "antiquelegacy:hamata+antiquelegacy:fur_cloak_decoration#6A5038",
         "antiquelegacy:red_celtic_pants",
@@ -133,7 +133,6 @@
   "settlement_names": [
     "Avaricon",
     "Gergovia",
-    "Bibracte",
     "Alesia",
     "Lutetia",
     "Cenabum",

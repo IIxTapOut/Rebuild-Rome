@@ -196,7 +196,7 @@ final class CapitalSites {
         int reach = d.wonder().reach();
         BlockPos best = null;
         double least = Double.MAX_VALUE;
-        for (int r = cityReach + reach + 12; r <= cityReach + reach + 172; r += 32)
+        for (int r = cityReach + reach + 12; r <= cityReach + reach + (d.wonder().shore() ? 332 : 172); r += 32)
             for (int k = 0; k < 28; k++) {
                 double a = k * 2 * Math.PI / 28;
                 int x = city.getX() + (int) (Math.cos(a) * r), z = city.getZ() + (int) (Math.sin(a) * r);
@@ -216,6 +216,14 @@ final class CapitalSites {
                     }
                 double rough = Math.sqrt(Math.max(0, square / n - sum / n * sum / n));
                 double cost = rough * 5 + (high - low) * 0.6 + wet * 4 + (r - cityReach - reach) * 0.03 + 8 * (1 - fits(biome(level, x, z), tags)) + (biome(level, x, z).is(BiomeTags.IS_FOREST) ? 12 : 0);
+                if (d.wonder().shore()) {                                // the lower the better, and best of all with the sea before the mole
+                    int sea = 0;
+                    for (int t = 0; t < 24; t++) {
+                        int px = x + (int) (Math.cos(t * Math.PI / 12) * reach * (t % 2 == 0 ? 1.35 : 1.7)), pz = z + (int) (Math.sin(t * Math.PI / 12) * reach * (t % 2 == 0 ? 1.35 : 1.7));
+                        if (land.roughWater(px, pz) > land.roughGround(px, pz)) sea++;
+                    }
+                    cost += Math.max(0, sum / n - level.getSeaLevel() - 3) * 0.7 - Math.min(8, sea) * 4;
+                }
                 if (cost < least) { least = cost; best = new BlockPos(x, (int) Math.round(sum / n), z); }
             }
         return best;

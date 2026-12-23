@@ -1,0 +1,40 @@
+{
+  "name": "Karthago",
+  "title": "rebuildrome.ruler.suffet",
+  "rulers": [
+    "Hanno",
+    "Bomilkar",
+    "Gisko",
+    "Himilko",
+    "Adherbal",
+    "Maharbal"
+  ],
+  "radius": 115,
+  "biomes": [
+    "#rebuildrome:punic_heart",
+    "#rebuildrome:punic_lands"
+  ],
+  "from": 1200,
+  "to": 5500,
+  "river": true,
+  "palace": "carthage:capital/suffet_palace",
+  "throne": [
+    0,
+    1,
+    -43,
+    2
+  ],
+  "wonder": {
+    "name": "rebuildrome.wonder.carthaginian",
+    "reach": 88,
+    "height": 36,
+    "shore": true,
+    "pieces": [
+      {
+        "path": "rebuildrome/carthage/wonder/cothon",
+        "dx": 0,
+        "dz": 0
+      }
+    ]
+  }
+}

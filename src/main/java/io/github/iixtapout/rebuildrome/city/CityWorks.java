@@ -297,7 +297,7 @@ public final class CityWorks implements PlacementQueue.Job {
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos(x0 + i % plan.w, 0, z0 + i / plan.w);
         int y = now.g(i % plan.w, i / plan.w);
         if (use[i] == CityPlan.STREET || use[i] == CityPlan.SITE)
-            for (int k = 3; k > 0; k--) if (LandSurvey.fitting(level.getBlockState(p.setY(y + k)), k)) level.setBlock(p, Blocks.AIR.defaultBlockState(), FLAGS);
+            for (int k = 3; k > 0; k--) if (LandSurvey.fitting(level.getBlockState(p.setY(y + k)), k, style)) level.setBlock(p, Blocks.AIR.defaultBlockState(), FLAGS);
         if (ground[i] == y && use[i] != CityPlan.STREET && style.masonry().contains(level.getBlockState(p.setY(y)).getBlock())) level.setBlock(p, surface(level, p), FLAGS);
     }
 

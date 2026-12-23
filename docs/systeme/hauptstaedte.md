@@ -1,7 +1,18 @@
 # Hauptstädte und Weltwunder
 
 Jedes fremde Volk hat eine einzige große Stadt, den Sitz seines Herrschers, und in ihrer Nähe ein Weltwunder (Finn, 23.12. 14:17).
-**Fertig: Ägypten** mit Memphis, Pyramide und Sphinx. Die anderen folgen nach demselben Muster.
+**Fertig: alle acht Völker.**
+
+| Volk | Hauptstadt | Herrscher | Weltwunder |
+|---|---|---|---|
+| Ägypter | Memphis | Pharao | Große Pyramide mit Kammern, Sphinx, Prozessionsstraße |
+| Griechen | Rhodos | Basileus | Koloss von Rhodos über einem Hafen, innen begehbar |
+| Karthager | Karthago | Sufet | Kothon: runder Kriegshafen mit Schiffshäusern und Insel des Admirals |
+| Gallier | Bibracte | Rix | Ring der Riesen (Steinkreis) und Ganggrab |
+| Germanen | Marobudum | König | Eiche des Donners: Treppe im Stamm, Plattform im Geäst, Ausguck in der Krone, Quelle unter den Wurzeln |
+| Skythen | Gelonos | Großkönig | Kurgan des goldenen Hirsches: 34 hoch, Spiralweg, Grabkammer |
+| Thraker/Daker | Sarmizegetusa | König | Berg der Sonne: fünf Terrassen, goldene Sonnenscheibe, Kammer im Berg |
+| Illyrer | Skodra | König | Schlangen des Kadmos: zwei Steinschlangen um ein Rundgrab, 55 hoch |
 
 ## Im Spiel
 - Der Platz steht von Anfang an fest. In jedem Dorf des Volks hört man davon („Dort herrscht Pharao … etwa 1.750 Blöcke, Richtung Süden“), danach steht die Stadt auf der Karte.
@@ -28,15 +39,19 @@ Wer erst seine Dörfer nimmt, hat es an der Hauptstadt leichter.
 
 ## Technik
 - `capital/<volk>.json`: Name, Titel, Herrschernamen, Radius, Biome (der erste Tag ist die Heimat, die weiteren zählen nur zu einem Drittel), Entfernung, Palast, Thron, Weltwunder mit
-  Bauteilen und Bodenbelag. Dazu `city_plan/<volk>.json` mit `people` und die Baupläne (`tools/roma/capital_aegyptus.py`).
+  Bauteilen und Bodenbelag. Dazu `city_plan/<volk>.json` mit `people` und die Baupläne (`tools/roma/capital_<land>.py`, Weltwunder unter `wonder/`).
+- `wonder.shore`: das Weltwunder sucht flaches Land am Wasser (Rhodos, Karthago), bis 330 Blöcke vor der Stadt.
+- **Stadtstil** (`city/CityStyle`, `road/RoadStyle`): Straßen, Stufen, Laternenpfosten, Mauersatz `<land>/walls` je Volk.
+- **Holzmauern** der Germanen und Skythen: `TreeFeller` erkennt Gebautes (entrindete Stämme, Kontakt zu Handwerk) und fällt es nicht als Baum.
+- Die Sonne der Daker ist eine schlichte Scheibe mit geraden Strahlen am Rand, kein Rad. Bei den Germanen gibt es weder Runen noch eine Irminsul.
 - **Platzsuche** (`CapitalSites`) im Hintergrund, nur mit den Höhen des Weltgenerators: Ringe um den Startpunkt, Biomanteil, Ebenheit, Wasser, Höhe; die besten Plätze werden verschoben,
   bis der Boden am ebensten ist, und dann **zur Probe geplant**. Es zählt, ob Palast, Tempel, genug Häuser und zwei Tore Platz haben. Passt es vor Ort doch nicht, kommt der nächste Platz dran.
 - **Bau** (`CapitalWorks`) in Schritten: Plan, Straßen und Mauer, Häuser, Menschen, Platz fürs Weltwunder, Plateau, Weltwunder. Geht nach einem Neustart weiter.
 - **Große Gebäude im Stadtplan:** Was für einen gewöhnlichen Baublock zu groß ist (`CityPlanner.giants`), bekommt einen eigenen gegenüber dem Forum. Auch der römische Palast nutzt das (`palast.md`).
 - Die Hauptstadt ist eine normale Siedlung mit Rang 6 (`SettlementState.rank`): Diplomatie, Händler, Heere, Eroberung und Beute laufen über dieselben Wege.
-- Befehle: `/rebuildrome capital list` und `/rebuildrome capital found egyptian`. Einstellung `settlements.capitals`.
+- Befehle: `/rebuildrome capital list` und `/rebuildrome capital found <volk>`. Einstellung `settlements.capitals`.
 
 ## Prüfen
 - Unit `CapitalRulesTest`, `CityPlannerTest.palacesStandBesideTheForum` (31 Gelände).
-- GameTests `CapitalGameTests`: Daten vollständig; Memphis auf Dünen gebaut, durch die Stadt bis vor den Thron gelaufen, Besatzung, Händler, Schatz, Krieg und Frieden des ganzen Volks.
+- GameTests `CapitalGameTests`: Daten vollständig; jede der acht Städte auf Hügeln gebaut, durch die Stadt bis vor den Thron gelaufen (Holztüren gelten als offen), Besatzung, Händler, Schatz, Krieg und Frieden des ganzen Volks.
 - Client: `city capital egyptian 0 0 city`, danach `citycam …`, `citycam … w` (am Weltwunder), `incam great_palace x y z tx ty tz`, `city audience`.

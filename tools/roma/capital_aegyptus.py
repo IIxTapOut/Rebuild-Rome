@@ -900,7 +900,7 @@ def house_of_life():
     parapet(m, E3, 1, 1, WX - 2, 18, a, horns=False, gap={(x, z) for x in range(5, WX - 5) for z in range(0, 9)}); parapet(m, E3, 5, 1, WX - 6, 8, b)
     for x in range(8, 15):
         for z in (9, 16):
-            put(m, x, a, z, sl(SMOOTH)) if m.get(x, a - 1, z) != AIR else None
+            put(m, x, a, z, sl(SMOOTH)) if m.get(x, a - 1, z) != AIR and not (z == 9 and abs(x - c) < 2) else None
     ladder(m, WX - 7, 7, a, b - 1, "north"); hatch(m, WX - 7, b - 1, 7, PALM, "north"); put(m, WX - 7, a, 6, None)
     m.set(c, b, 4, CUT); m.set(c, b + 1, 4, MC + "lightning_rod[facing=up,powered=false,waterlogged=false]"); m.set(c - 2, b, 4, MC + "lodestone"); m.set(c + 2, b, 4, st(PALM, "south"))
     cornice(m, 1, 1, WX - 2, 18, a - 1, colours=[BLUE, SMOOTH, RED, SMOOTH]); cornice(m, 5, 1, WX - 6, 8, b - 1, colours=[BLUE, SMOOTH, RED, SMOOTH]); frieze(m, 1, 1, WX - 2, 18, 1, [RED])

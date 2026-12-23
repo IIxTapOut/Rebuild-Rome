@@ -1,0 +1,18 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "#natures_spirit:is_cypress",
+      "required": false
+    },
+    {
+      "id": "#natures_spirit:is_warm_lush_field",
+      "required": false
+    },
+    {
+      "id": "#natures_spirit:is_xeric",
+      "required": false
+    },
+    "minecraft:sunflower_plains"
+  ]
+}

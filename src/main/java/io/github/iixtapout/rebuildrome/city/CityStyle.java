@@ -35,12 +35,40 @@ public record CityStyle(RoadStyle road, Block step, Block threshold, List<Block>
             List.of(Blocks.SMOOTH_SANDSTONE, Blocks.CUT_SANDSTONE, Blocks.SANDSTONE), Blocks.SANDSTONE_WALL,
             Blocks.CUT_SANDSTONE, own("blue_kaolin", Blocks.LAPIS_BLOCK), new Block[]{Blocks.SMOOTH_SANDSTONE, Blocks.SANDSTONE}, "rebuildrome/egypt/walls", Blocks.SAND, true);
 
-    private static final Map<String, CityStyle> ALL = Map.of("egyptian", EGYPTIAN);
+    public static final CityStyle GREEK = new CityStyle(RoadStyle.GREEK, Blocks.POLISHED_ANDESITE_STAIRS, Blocks.SMOOTH_QUARTZ,
+            List.of(Blocks.SMOOTH_SANDSTONE, Blocks.CUT_SANDSTONE, Blocks.SMOOTH_SANDSTONE), Blocks.DIORITE_WALL,
+            Blocks.SMOOTH_QUARTZ, Blocks.QUARTZ_BLOCK, new Block[]{Blocks.SMOOTH_STONE, Blocks.POLISHED_ANDESITE}, "rebuildrome/greece/walls", Blocks.GRASS_BLOCK, false);
+
+    public static final CityStyle PUNIC = new CityStyle(RoadStyle.PUNIC, Blocks.SMOOTH_SANDSTONE_STAIRS, Blocks.CUT_SANDSTONE,
+            List.of(Blocks.SANDSTONE, Blocks.CUT_SANDSTONE, Blocks.SMOOTH_SANDSTONE), Blocks.SANDSTONE_WALL,
+            Blocks.CUT_SANDSTONE, own("purple_kaolin", Blocks.PURPLE_TERRACOTTA), new Block[]{Blocks.SMOOTH_SANDSTONE, Blocks.TERRACOTTA}, "rebuildrome/carthage/walls", Blocks.GRASS_BLOCK, true);
+
+    public static final CityStyle GALLIC = new CityStyle(RoadStyle.GALLIC, Blocks.COBBLESTONE_STAIRS, Blocks.COBBLESTONE,
+            List.of(Blocks.COBBLESTONE, Blocks.MOSSY_COBBLESTONE, Blocks.STRIPPED_OAK_LOG), Blocks.COBBLESTONE_WALL,
+            Blocks.COBBLESTONE, Blocks.GRAVEL, new Block[]{Blocks.DIRT_PATH, Blocks.COARSE_DIRT}, "rebuildrome/gallia/walls", Blocks.GRASS_BLOCK, false);
+
+    public static final CityStyle GERMANIC = new CityStyle(RoadStyle.GERMANIC, Blocks.SPRUCE_STAIRS, Blocks.SPRUCE_PLANKS,
+            List.of(Blocks.STRIPPED_SPRUCE_LOG, Blocks.SPRUCE_LOG, Blocks.COBBLESTONE), Blocks.SPRUCE_FENCE,
+            Blocks.COBBLESTONE, Blocks.COARSE_DIRT, new Block[]{Blocks.DIRT_PATH, Blocks.COARSE_DIRT}, "rebuildrome/germania/walls", Blocks.GRASS_BLOCK, false);
+
+    public static final CityStyle SCYTHIAN = new CityStyle(RoadStyle.SCYTHIAN, Blocks.SPRUCE_STAIRS, Blocks.SPRUCE_PLANKS,
+            List.of(Blocks.STRIPPED_SPRUCE_LOG, Blocks.SPRUCE_LOG, Blocks.ANDESITE), Blocks.DARK_OAK_FENCE,
+            Blocks.ANDESITE, Blocks.COARSE_DIRT, new Block[]{Blocks.DIRT_PATH, Blocks.PACKED_MUD}, "rebuildrome/scythia/walls", Blocks.GRASS_BLOCK, false);
+
+    public static final CityStyle THRACIAN = new CityStyle(RoadStyle.THRACIAN, Blocks.POLISHED_ANDESITE_STAIRS, Blocks.POLISHED_ANDESITE,
+            List.of(Blocks.POLISHED_ANDESITE, Blocks.STONE_BRICKS, Blocks.ANDESITE), Blocks.ANDESITE_WALL,
+            Blocks.POLISHED_ANDESITE, Blocks.STONE_BRICKS, new Block[]{Blocks.ANDESITE, Blocks.GRAVEL}, "rebuildrome/thracia/walls", Blocks.GRASS_BLOCK, false);
+
+    public static final CityStyle ILLYRIAN = new CityStyle(RoadStyle.ILLYRIAN, own("travertine_brick_stairs", Blocks.SMOOTH_SANDSTONE_STAIRS), own("travertine_bricks", Blocks.CUT_SANDSTONE),
+            List.of(own("cobbled_travertine", Blocks.COBBLESTONE), own("travertine_bricks", Blocks.CUT_SANDSTONE), own("travertine", Blocks.SANDSTONE)), own("travertine_brick_wall", Blocks.SANDSTONE_WALL),
+            own("travertine_bricks", Blocks.CUT_SANDSTONE), own("polished_travertine", Blocks.SMOOTH_SANDSTONE), new Block[]{own("travertine", Blocks.SANDSTONE), Blocks.GRAVEL}, "rebuildrome/illyria/walls", Blocks.GRASS_BLOCK, false);
+
+    private static final Map<String, CityStyle> ALL = Map.of("egyptian", EGYPTIAN, "greek", GREEK, "carthaginian", PUNIC, "gallic", GALLIC, "germanic", GERMANIC,
+            "scythian", SCYTHIAN, "thracian", THRACIAN, "illyrian", ILLYRIAN);
 
     public static CityStyle of(String people) { return ALL.getOrDefault(people, ROMAN); }
 
-    /** A block of Nature's Spirit, or the vanilla one that comes closest. */
-    private static Block own(String id, Block otherwise) { return BuiltInRegistries.BLOCK.getOptional(ResourceLocation.fromNamespaceAndPath("natures_spirit", id)).orElse(otherwise); }
+    private static Block own(String id, Block otherwise) { return RoadStyle.own(id, otherwise); }
 
     /** Every block the works of this people lay: columns of the city that show one of them are its own. */
     Set<Block> blocks() {

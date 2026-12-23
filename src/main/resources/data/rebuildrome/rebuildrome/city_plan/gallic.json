@@ -1,0 +1,34 @@
+{
+  "people": "gallic",
+  "packs": {
+    "gallia": {
+      "name": "Rebuild Rome Gallia",
+      "path": "rebuildrome/gallia"
+    }
+  },
+  "buildings": [
+    { "pack": "gallia", "path": "capital/agora", "site": "forum", "tiers": [1], "near": 0, "leveled": false, "entrance": "south" },
+    { "pack": "gallia", "path": "capital/royal_hall", "site": "at_forum", "tiers": [1], "near": 0, "leveled": false, "entrance": "south" },
+    { "pack": "gallia", "path": "great_sanctuary", "site": "at_forum", "tiers": [1], "near": 0, "leveled": false, "entrance": "south" },
+    { "pack": "gallia", "path": "capital/market", "site": "at_forum", "tiers": [1], "near": 0, "leveled": false, "entrance": "south" },
+    { "pack": "gallia", "path": "capital/druids", "site": "town", "tiers": [1], "near": 25, "leveled": false, "entrance": "south" },
+    { "pack": "gallia", "path": "capital/warriors", "site": "town", "tiers": [1, 1], "near": 62, "leveled": false, "entrance": "south" },
+    { "pack": "gallia", "path": "chief_hall", "site": "town", "tiers": [2, 2], "near": 34, "leveled": true, "entrance": "south" },
+    { "pack": "gallia", "path": "smithy", "site": "town", "tiers": [1, 2, 3], "near": 55, "leveled": false, "entrance": "south" },
+    { "pack": "gallia", "path": "cooper", "site": "town", "tiers": [2, 3], "near": 50, "leveled": false, "entrance": "south" },
+    { "pack": "gallia", "path": "dyer", "site": "town", "tiers": [2, 3], "near": 52, "leveled": false, "entrance": "south" },
+    { "pack": "gallia", "path": "granary", "site": "town", "tiers": [2, 2, 3], "near": 60, "leveled": false, "entrance": "south" },
+    { "pack": "gallia", "path": "tower", "site": "town", "tiers": [3, 3], "near": 75, "leveled": false, "entrance": "south" },
+    { "pack": "gallia", "path": "nemeton", "site": "town", "tiers": [3], "near": 60, "leveled": false, "entrance": "south" },
+    { "pack": "gallia", "path": "house", "site": "town", "tiers": [1, 1, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3], "near": 24, "leveled": true, "entrance": "south" },
+    { "pack": "gallia", "path": "hut", "site": "town", "tiers": [3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4], "near": 60, "leveled": true, "entrance": "south" },
+    { "pack": "gallia", "path": "pig_yard", "site": "outside", "tiers": [4, 4], "near": 25, "leveled": false, "entrance": "south" },
+    { "pack": "gallia", "path": "apple_orchard", "site": "outside", "tiers": [4, 4], "near": 25, "leveled": false, "entrance": "south" },
+    { "pack": "gallia", "path": "capital/orchard", "site": "town", "tiers": [1, 2, 3], "near": 32, "leveled": false, "entrance": "south", "laid": true },
+    { "pack": "gallia", "path": "capital/menhir", "site": "filler", "tiers": [1, 2, 3], "near": 18, "leveled": false, "entrance": "south", "laid": true },
+    { "pack": "gallia", "path": "capital/fire", "site": "filler", "tiers": [1, 2, 3, 3], "near": 22, "leveled": false, "entrance": "south", "laid": true },
+    { "pack": "gallia", "path": "capital/well", "site": "filler", "tiers": [1, 2, 3], "near": 20, "leveled": false, "entrance": "south", "laid": true },
+    { "pack": "gallia", "path": "capital/carved", "site": "filler", "tiers": [1, 2, 3], "near": 16, "leveled": false, "entrance": "south", "laid": true },
+    { "pack": "gallia", "path": "capital/stacks", "site": "filler", "tiers": [2, 3, 3], "near": 45, "leveled": false, "entrance": "south", "laid": true }
+  ]
+}

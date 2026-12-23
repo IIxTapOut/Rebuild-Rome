@@ -512,7 +512,7 @@ def hut(level):
         for x in range(x0 + 1, x1):
             for z in range(z0 + 1, 5):
                 put(m, x, 5, z, sl(OA, "top"))
-        m.set(c, 5, 4, None); bed(m, c + 1, 6, z0 + 1, "yellow"); m.set(c - 1, 6, z0 + 1, chest())
+        m.set(c, 5, 4, None); bed(m, c + 1, 6, z0 + 1, "yellow"); m.set(x1 - 1, 6, z0 + 1, chest())
         for y in range(1, 6):
             m.set(x1 - 1, y, 4, f"{MC}ladder[facing=west,waterlogged=false]")
         m.set(x1 - 1, 5, 4, f"{MC}ladder[facing=west,waterlogged=false]"); m.set(x1 - 1, 6, 4, None)

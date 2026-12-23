@@ -1,0 +1,31 @@
+{
+  "people": "thracian",
+  "packs": {
+    "thracia": {
+      "name": "Rebuild Rome Thracia",
+      "path": "rebuildrome/thracia"
+    }
+  },
+  "buildings": [
+    { "pack": "thracia", "path": "capital/agora", "site": "forum", "tiers": [1], "near": 0, "leveled": false, "entrance": "south" },
+    { "pack": "thracia", "path": "capital/kings_house", "site": "at_forum", "tiers": [1], "near": 0, "leveled": false, "entrance": "south" },
+    { "pack": "thracia", "path": "great_sanctuary", "site": "at_forum", "tiers": [1], "near": 0, "leveled": false, "entrance": "south" },
+    { "pack": "thracia", "path": "capital/market", "site": "at_forum", "tiers": [1], "near": 0, "leveled": false, "entrance": "south" },
+    { "pack": "thracia", "path": "capital/falx_hall", "site": "town", "tiers": [1, 1], "near": 62, "leveled": false, "entrance": "south" },
+    { "pack": "thracia", "path": "chief_hall", "site": "town", "tiers": [2, 2], "near": 34, "leveled": true, "entrance": "south" },
+    { "pack": "thracia", "path": "smithy", "site": "town", "tiers": [1, 2, 3], "near": 55, "leveled": false, "entrance": "south" },
+    { "pack": "thracia", "path": "granary", "site": "town", "tiers": [2, 2, 3], "near": 60, "leveled": false, "entrance": "south" },
+    { "pack": "thracia", "path": "sanctuary", "site": "town", "tiers": [2, 3], "near": 50, "leveled": false, "entrance": "south" },
+    { "pack": "thracia", "path": "tower", "site": "town", "tiers": [3, 3], "near": 80, "leveled": false, "entrance": "south" },
+    { "pack": "thracia", "path": "house", "site": "town", "tiers": [1, 1, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3], "near": 24, "leveled": true, "entrance": "south" },
+    { "pack": "thracia", "path": "hut", "site": "town", "tiers": [3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4], "near": 60, "leveled": true, "entrance": "south" },
+    { "pack": "thracia", "path": "vineyard", "site": "outside", "tiers": [4, 4], "near": 25, "leveled": false, "entrance": "south" },
+    { "pack": "thracia", "path": "orchard", "site": "outside", "tiers": [4, 4], "near": 25, "leveled": false, "entrance": "south" },
+    { "pack": "thracia", "path": "capital/vines", "site": "town", "tiers": [1, 2, 3], "near": 32, "leveled": false, "entrance": "south", "laid": true },
+    { "pack": "thracia", "path": "capital/sun_stone", "site": "filler", "tiers": [1, 2, 3], "near": 18, "leveled": false, "entrance": "south", "laid": true },
+    { "pack": "thracia", "path": "capital/fire", "site": "filler", "tiers": [1, 2, 3, 3], "near": 22, "leveled": false, "entrance": "south", "laid": true },
+    { "pack": "thracia", "path": "capital/basin", "site": "filler", "tiers": [1, 2, 3], "near": 20, "leveled": false, "entrance": "south", "laid": true },
+    { "pack": "thracia", "path": "capital/dragon", "site": "filler", "tiers": [1, 2, 3], "near": 16, "leveled": false, "entrance": "south", "laid": true },
+    { "pack": "thracia", "path": "capital/pillars", "site": "filler", "tiers": [2, 3, 3], "near": 45, "leveled": false, "entrance": "south", "laid": true }
+  ]
+}

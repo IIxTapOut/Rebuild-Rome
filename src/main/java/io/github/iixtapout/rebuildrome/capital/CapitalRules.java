@@ -43,6 +43,6 @@ public final class CapitalRules {
 
     /** What a trial plan says about a place: no palace or a single gate spoils it, great buildings, houses and gates are worth something. */
     public static double trial(boolean palace, int great, int lots, int gates) {
-        return (palace ? 0 : -60) + (gates < 2 ? -40 : 4 * gates) + 6 * great + 0.4 * lots + (lots < LOTS ? -40 : 0);
+        return (palace ? 0 : -60) + (gates < 2 ? -40 : 4 * gates) + 14 * great + 0.4 * lots + (lots < LOTS ? -40 : 0);
     }
 }

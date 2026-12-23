@@ -1,0 +1,46 @@
+{
+  "people": "greek",
+  "packs": {
+    "greece": {
+      "name": "Rebuild Rome Greece",
+      "path": "rebuildrome/greece"
+    },
+    "athens": {
+      "name": "Ancient Athens",
+      "path": "minecolonies/ancientathens"
+    }
+  },
+  "buildings": [
+    { "pack": "greece", "path": "capital/agora", "site": "forum", "tiers": [1], "near": 0, "leveled": false, "entrance": "south" },
+    { "pack": "greece", "path": "capital/anaktoron", "site": "at_forum", "tiers": [1], "near": 0, "leveled": false, "entrance": "south" },
+    { "pack": "greece", "path": "capital/temple", "site": "at_forum", "tiers": [1], "near": 0, "leveled": false, "entrance": "south" },
+    { "pack": "greece", "path": "capital/stoa", "site": "at_forum", "tiers": [1], "near": 0, "leveled": false, "entrance": "south" },
+    { "pack": "greece", "path": "capital/theatre", "site": "town", "tiers": [1], "near": 40, "leveled": false, "entrance": "south" },
+    { "pack": "greece", "path": "capital/gymnasion", "site": "town", "tiers": [1], "near": 45, "leveled": false, "entrance": "south" },
+    { "pack": "greece", "path": "capital/neoria", "site": "town", "tiers": [1], "near": 60, "leveled": false, "entrance": "south" },
+    { "pack": "athens", "path": "education/library", "site": "town", "tiers": [1], "near": 20, "leveled": true },
+    { "pack": "athens", "path": "education/university", "site": "town", "tiers": [2], "near": 40, "leveled": true },
+    { "pack": "athens", "path": "decorations/structures/bathhouse", "site": "town", "tiers": [1], "near": 35, "leveled": false },
+    { "pack": "athens", "path": "fundamentals/hospital", "site": "town", "tiers": [2], "near": 50, "leveled": true },
+    { "pack": "athens", "path": "military/barracks", "site": "town", "tiers": [1], "near": 62, "leveled": true },
+    { "pack": "athens", "path": "military/combatacademy", "site": "town", "tiers": [2], "near": 65, "leveled": true },
+    { "pack": "athens", "path": "fundamentals/estate", "site": "town", "tiers": [1, 2, 3], "near": 30, "leveled": true },
+    { "pack": "athens", "path": "fundamentals/villa", "site": "town", "tiers": [2, 2, 2, 3, 3], "near": 34, "leveled": true },
+    { "pack": "athens", "path": "fundamentals/tavern", "site": "town", "tiers": [2], "near": 40, "leveled": true },
+    { "pack": "athens", "path": "fundamentals/restaurant", "site": "town", "tiers": [2, 3], "near": 38, "leveled": true },
+    { "pack": "athens", "path": "craftsmanship/luxury/bakery", "site": "town", "tiers": [2, 3], "near": 45, "leveled": true },
+    { "pack": "athens", "path": "craftsmanship/metallurgy/blacksmith", "site": "town", "tiers": [2], "near": 60, "leveled": true },
+    { "pack": "athens", "path": "craftsmanship/masonry/stonemason", "site": "town", "tiers": [3], "near": 62, "leveled": true },
+    { "pack": "athens", "path": "craftsmanship/luxury/glassblower", "site": "town", "tiers": [3], "near": 58, "leveled": true },
+    { "pack": "athens", "path": "fundamentals/residence", "site": "town", "tiers": [2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4], "near": 28, "leveled": true },
+    { "pack": "athens", "path": "agriculture/horticulture/plantation", "site": "outside", "tiers": [4], "near": 25, "leveled": true },
+    { "pack": "athens", "path": "agriculture/horticulture/farm", "site": "outside", "tiers": [4, 4], "near": 25, "leveled": true },
+    { "pack": "athens", "path": "mystic/graveyard", "site": "outside", "tiers": [4], "near": 30, "leveled": true },
+    { "pack": "greece", "path": "capital/alsos", "site": "town", "tiers": [1, 3], "near": 32, "leveled": false, "entrance": "south", "laid": true },
+    { "pack": "greece", "path": "capital/altar", "site": "filler", "tiers": [1, 2, 3], "near": 16, "leveled": false, "entrance": "south", "laid": true },
+    { "pack": "greece", "path": "capital/krene", "site": "filler", "tiers": [1, 2, 3, 3], "near": 22, "leveled": false, "entrance": "south", "laid": true },
+    { "pack": "greece", "path": "capital/exedra", "site": "filler", "tiers": [1, 2, 3], "near": 20, "leveled": false, "entrance": "south", "laid": true },
+    { "pack": "greece", "path": "capital/herm", "site": "filler", "tiers": [1, 2, 3, 3], "near": 25, "leveled": false, "entrance": "south", "laid": true },
+    { "pack": "greece", "path": "capital/olive", "site": "filler", "tiers": [2, 2, 3, 3], "near": 30, "leveled": false, "entrance": "south", "laid": true }
+  ]
+}

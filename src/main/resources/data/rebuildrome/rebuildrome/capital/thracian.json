@@ -1,0 +1,41 @@
+{
+  "name": "Sarmizegetusa",
+  "title": "rebuildrome.ruler.king",
+  "rulers": [
+    "Kotison",
+    "Rubobostes",
+    "Skorilo",
+    "Oroles",
+    "Moskon",
+    "Dromichaites"
+  ],
+  "radius": 115,
+  "biomes": [
+    "#rebuildrome:thracian_heart",
+    "#minecraft:is_mountain",
+    "#minecraft:is_forest",
+    "#rebuildrome:thracian_lands"
+  ],
+  "from": 1200,
+  "to": 5500,
+  "river": false,
+  "palace": "thracia:capital/kings_house",
+  "throne": [
+    0,
+    6,
+    -39,
+    2
+  ],
+  "wonder": {
+    "name": "rebuildrome.wonder.thracian",
+    "reach": 66,
+    "height": 86,
+    "pieces": [
+      {
+        "path": "rebuildrome/thracia/wonder/sun_mountain",
+        "dx": 0,
+        "dz": 0
+      }
+    ]
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "people": "carthaginian",
+  "packs": {
+    "carthage": {
+      "name": "Rebuild Rome Carthage",
+      "path": "rebuildrome/carthage"
+    }
+  },
+  "buildings": [
+    { "pack": "carthage", "path": "capital/agora", "site": "forum", "tiers": [1], "near": 0, "leveled": false, "entrance": "south" },
+    { "pack": "carthage", "path": "capital/suffet_palace", "site": "at_forum", "tiers": [1], "near": 0, "leveled": false, "entrance": "south" },
+    { "pack": "carthage", "path": "capital/eshmun_temple", "site": "at_forum", "tiers": [1], "near": 0, "leveled": false, "entrance": "south" },
+    { "pack": "carthage", "path": "capital/market", "site": "at_forum", "tiers": [1], "near": 0, "leveled": false, "entrance": "south" },
+    { "pack": "carthage", "path": "capital/barracks", "site": "town", "tiers": [1, 1], "near": 62, "leveled": false, "entrance": "south" },
+    { "pack": "carthage", "path": "baal_temple", "site": "town", "tiers": [2], "near": 50, "leveled": false, "entrance": "south" },
+    { "pack": "carthage", "path": "byrsa", "site": "town", "tiers": [2, 2], "near": 36, "leveled": true, "entrance": "south" },
+    { "pack": "carthage", "path": "elephant_stable", "site": "town", "tiers": [2], "near": 62, "leveled": false, "entrance": "south" },
+    { "pack": "carthage", "path": "dyer", "site": "town", "tiers": [2, 3], "near": 55, "leveled": false, "entrance": "south" },
+    { "pack": "carthage", "path": "tophet", "site": "town", "tiers": [3], "near": 70, "leveled": false, "entrance": "south" },
+    { "pack": "carthage", "path": "watch", "site": "town", "tiers": [3, 3], "near": 75, "leveled": false, "entrance": "south" },
+    { "pack": "carthage", "path": "house", "site": "town", "tiers": [1, 1, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3], "near": 24, "leveled": true, "entrance": "south" },
+    { "pack": "carthage", "path": "hut", "site": "town", "tiers": [3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4], "near": 60, "leveled": true, "entrance": "south" },
+    { "pack": "carthage", "path": "palm_garden", "site": "outside", "tiers": [4, 4, 4], "near": 25, "leveled": false, "entrance": "south" },
+    { "pack": "carthage", "path": "capital/gardens", "site": "town", "tiers": [1, 2, 3], "near": 32, "leveled": false, "entrance": "south", "laid": true },
+    { "pack": "carthage", "path": "capital/melqart", "site": "filler", "tiers": [1, 2, 3], "near": 16, "leveled": false, "entrance": "south", "laid": true },
+    { "pack": "carthage", "path": "capital/cistern", "site": "filler", "tiers": [1, 2, 3, 3], "near": 22, "leveled": false, "entrance": "south", "laid": true },
+    { "pack": "carthage", "path": "capital/stele", "site": "filler", "tiers": [1, 2, 3], "near": 25, "leveled": false, "entrance": "south", "laid": true },
+    { "pack": "carthage", "path": "capital/oven", "site": "filler", "tiers": [2, 3, 3], "near": 45, "leveled": false, "entrance": "south", "laid": true },
+    { "pack": "carthage", "path": "capital/bench", "site": "filler", "tiers": [1, 2, 3, 3], "near": 20, "leveled": false, "entrance": "south", "laid": true }
+  ]
+}

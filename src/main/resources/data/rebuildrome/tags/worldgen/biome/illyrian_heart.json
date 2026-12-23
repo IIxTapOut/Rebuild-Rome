@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:windswept_hills",
+    "minecraft:beach",
+    "minecraft:stony_shore",
+    "minecraft:sparse_jungle",
+    "minecraft:plains"
+  ]
+}

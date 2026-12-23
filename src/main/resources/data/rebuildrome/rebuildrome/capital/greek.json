@@ -1,0 +1,46 @@
+{
+  "name": "Rhodos",
+  "title": "rebuildrome.ruler.basileus",
+  "rulers": [
+    "Alexandros",
+    "Kleomenes",
+    "Demetrios",
+    "Antigonos",
+    "Pyrrhos",
+    "Agesilaos"
+  ],
+  "radius": 120,
+  "biomes": [
+    "#rebuildrome:greek_heart",
+    "#rebuildrome:greek_lands"
+  ],
+  "from": 1200,
+  "to": 5500,
+  "river": true,
+  "palace": "greece:capital/anaktoron",
+  "throne": [
+    0,
+    2,
+    -43,
+    2
+  ],
+  "wonder": {
+    "name": "rebuildrome.wonder.greek",
+    "reach": 66,
+    "height": 90,
+    "shore": true,
+    "pieces": [
+      {
+        "path": "rebuildrome/greece/wonder/harbour",
+        "dx": 0,
+        "dz": 21
+      },
+      {
+        "path": "rebuildrome/greece/wonder/colossus",
+        "dx": 0,
+        "dz": -39,
+        "level": true
+      }
+    ]
+  }
+}

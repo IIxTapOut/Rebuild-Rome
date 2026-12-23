@@ -1,0 +1,40 @@
+{
+  "name": "Marobudum",
+  "title": "rebuildrome.ruler.king",
+  "rulers": [
+    "Hariwulf",
+    "Catumer",
+    "Vangio",
+    "Vibilius",
+    "Tudrus",
+    "Theudomar"
+  ],
+  "radius": 115,
+  "biomes": [
+    "#rebuildrome:germanic_heart",
+    "#minecraft:is_taiga",
+    "#minecraft:is_forest"
+  ],
+  "from": 1200,
+  "to": 5500,
+  "river": false,
+  "palace": "germania:capital/kings_hall",
+  "throne": [
+    0,
+    1,
+    -41,
+    2
+  ],
+  "wonder": {
+    "name": "rebuildrome.wonder.germanic",
+    "reach": 60,
+    "height": 95,
+    "pieces": [
+      {
+        "path": "rebuildrome/germania/wonder/thunder_oak",
+        "dx": 0,
+        "dz": 0
+      }
+    ]
+  }
+}

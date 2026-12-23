@@ -34,6 +34,7 @@ public final class LandSurvey {
     /** What the works of this city have laid out before; null for a first plan. */
     private CityState.City own;
     private short[] laid;
+    private CityStyle style = CityStyle.ROMAN;
     private java.util.Set<net.minecraft.world.level.block.Block> works = java.util.Set.of();
     /** What was taken for somebody's work, for the log. */
     private final java.util.Map<net.minecraft.world.level.block.Block, Integer> foreign = new java.util.HashMap<>();
@@ -72,7 +73,8 @@ public final class LandSurvey {
     /** The streets, terraces and lanterns of this city are its own work and not somebody else's. */
     LandSurvey knowing(CityState.City city) {
         own = city.laid == null ? null : city;
-        works = CityStyle.of(city.people).blocks();
+        style = CityStyle.of(city.people);
+        works = style.blocks();
         laid = city.laid == null ? null : city.laid.clone();             // as it was before the works that begin now
         return this;
     }
@@ -105,7 +107,7 @@ public final class LandSurvey {
                 if (s.isAir()) continue;
                 boolean wild = RoadBuilder.natural(s);
                 if (!wild && street != Integer.MIN_VALUE) {
-                    if (fitting(s, y - street)) continue;
+                    if (fitting(s, y - street, style)) continue;
                     wild = y <= street && works.contains(s.getBlock());
                 }
                 if (!wild && water[next] != CityMap.DRY) wild = true;                 // a wreck on the sea bed is nobody's house
@@ -138,9 +140,9 @@ public final class LandSurvey {
     }
 
     /** Lantern posts and parapets of the city, by their height above the street. */
-    static boolean fitting(BlockState s, int above) {
-        return above >= 1 && above <= 2 && s.is(io.github.iixtapout.rebuildrome.road.RoadStyle.ROMAN.lanternPost())
-                || above == 3 && s.is(net.minecraft.world.level.block.Blocks.LANTERN) || above == 1 && s.is(net.minecraft.world.level.block.Blocks.STONE_BRICK_WALL);
+    static boolean fitting(BlockState s, int above, CityStyle style) {
+        return above >= 1 && above <= 2 && s.is(style.road().lanternPost())
+                || above == 3 && s.is(net.minecraft.world.level.block.Blocks.LANTERN) || above == 1 && s.is(style.parapet());
     }
 
     private static boolean plant(BlockState s) {

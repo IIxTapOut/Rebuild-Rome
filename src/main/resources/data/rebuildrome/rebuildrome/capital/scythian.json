@@ -1,0 +1,40 @@
+{
+  "name": "Gelonos",
+  "title": "rebuildrome.ruler.great_king",
+  "rulers": [
+    "Skyles",
+    "Oktamasades",
+    "Ariapeithes",
+    "Saulios",
+    "Idanthyrsos",
+    "Skopasis"
+  ],
+  "radius": 115,
+  "biomes": [
+    "#rebuildrome:scythian_heart",
+    "#c:is_plains",
+    "#minecraft:is_savanna"
+  ],
+  "from": 1200,
+  "to": 5500,
+  "river": false,
+  "palace": "scythia:capital/royal_court",
+  "throne": [
+    0,
+    3,
+    -42,
+    2
+  ],
+  "wonder": {
+    "name": "rebuildrome.wonder.scythian",
+    "reach": 68,
+    "height": 80,
+    "pieces": [
+      {
+        "path": "rebuildrome/scythia/wonder/royal_kurgan",
+        "dx": 0,
+        "dz": 0
+      }
+    ]
+  }
+}

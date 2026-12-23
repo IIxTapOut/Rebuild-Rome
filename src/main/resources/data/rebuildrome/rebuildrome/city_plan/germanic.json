@@ -1,0 +1,34 @@
+{
+  "people": "germanic",
+  "packs": {
+    "germania": {
+      "name": "Rebuild Rome Germania",
+      "path": "rebuildrome/germania"
+    }
+  },
+  "buildings": [
+    { "pack": "germania", "path": "capital/agora", "site": "forum", "tiers": [1], "near": 0, "leveled": false, "entrance": "south" },
+    { "pack": "germania", "path": "capital/kings_hall", "site": "at_forum", "tiers": [1], "near": 0, "leveled": false, "entrance": "south" },
+    { "pack": "germania", "path": "great_grove", "site": "at_forum", "tiers": [1], "near": 0, "leveled": false, "entrance": "south" },
+    { "pack": "germania", "path": "capital/traders", "site": "at_forum", "tiers": [1], "near": 0, "leveled": false, "entrance": "south" },
+    { "pack": "germania", "path": "capital/retinue", "site": "town", "tiers": [1, 1], "near": 62, "leveled": false, "entrance": "south" },
+    { "pack": "germania", "path": "mead_hall", "site": "town", "tiers": [2, 2], "near": 34, "leveled": true, "entrance": "south" },
+    { "pack": "germania", "path": "smithy", "site": "town", "tiers": [1, 2, 3], "near": 55, "leveled": false, "entrance": "south" },
+    { "pack": "germania", "path": "weavers", "site": "town", "tiers": [2, 3], "near": 50, "leveled": false, "entrance": "south" },
+    { "pack": "germania", "path": "brewer", "site": "town", "tiers": [2, 3], "near": 40, "leveled": false, "entrance": "south" },
+    { "pack": "germania", "path": "boatwright", "site": "town", "tiers": [3], "near": 70, "leveled": false, "entrance": "south" },
+    { "pack": "germania", "path": "granary", "site": "town", "tiers": [2, 2, 3], "near": 60, "leveled": false, "entrance": "south" },
+    { "pack": "germania", "path": "lookout", "site": "town", "tiers": [3, 3], "near": 80, "leveled": false, "entrance": "south" },
+    { "pack": "germania", "path": "bog", "site": "town", "tiers": [3], "near": 70, "leveled": false, "entrance": "south" },
+    { "pack": "germania", "path": "house", "site": "town", "tiers": [1, 1, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3], "near": 24, "leveled": true, "entrance": "south" },
+    { "pack": "germania", "path": "hut", "site": "town", "tiers": [3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4], "near": 60, "leveled": true, "entrance": "south" },
+    { "pack": "germania", "path": "cattle_pen", "site": "outside", "tiers": [4, 4], "near": 25, "leveled": false, "entrance": "south" },
+    { "pack": "germania", "path": "flax_field", "site": "outside", "tiers": [4, 4], "near": 25, "leveled": false, "entrance": "south" },
+    { "pack": "germania", "path": "capital/paddock", "site": "town", "tiers": [1, 2, 3], "near": 32, "leveled": false, "entrance": "south", "laid": true },
+    { "pack": "germania", "path": "capital/picture_stone", "site": "filler", "tiers": [1, 2, 3], "near": 18, "leveled": false, "entrance": "south", "laid": true },
+    { "pack": "germania", "path": "capital/fire", "site": "filler", "tiers": [1, 2, 3, 3], "near": 22, "leveled": false, "entrance": "south", "laid": true },
+    { "pack": "germania", "path": "capital/spring", "site": "filler", "tiers": [1, 2, 3], "near": 20, "leveled": false, "entrance": "south", "laid": true },
+    { "pack": "germania", "path": "capital/post", "site": "filler", "tiers": [1, 2, 3], "near": 16, "leveled": false, "entrance": "south", "laid": true },
+    { "pack": "germania", "path": "capital/hives", "site": "filler", "tiers": [2, 3, 3], "near": 45, "leveled": false, "entrance": "south", "laid": true }
+  ]
+}

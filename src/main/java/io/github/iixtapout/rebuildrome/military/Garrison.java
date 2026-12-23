@@ -101,7 +101,9 @@ public final class Garrison {
         List<CultureDefinition.UnitRole> cavalry = roles.stream().filter(r -> r.mounted() && !r.elite() && r.officer() == 0).toList();
         List<Soldier> out = new ArrayList<>();
         Random rnd = new Random(seed);
-        java.util.function.Function<int[], BlockPos> world = p -> Duty.surface(level, origin.getX() + p[0], origin.getZ() + p[1]);
+        var city = settlement == null ? null : io.github.iixtapout.rebuildrome.city.CityState.get(level).of(settlement);
+        java.util.function.Function<int[], BlockPos> world = p -> city == null || city.plan == null ? Duty.surface(level, origin.getX() + p[0], origin.getZ() + p[1])
+                : street(level, city, origin.getX() + p[0], origin.getZ() + p[1]);
         List<BlockPos> plazaRound = guards.plazaRound().stream().map(world).toList();
         List<BlockPos> streetRound = guards.streetRound().stream().map(world).toList();
         int gateSlot = 0, postSlot = 0, roundSlot = 0;
@@ -173,6 +175,21 @@ public final class Garrison {
             }
         }
         return out;
+    }
+
+    /** The nearest place on the ground of a planned city: not on a roof, not in a tree of the square. */
+    private static BlockPos street(ServerLevel level, io.github.iixtapout.rebuildrome.city.CityState.City city, int x, int z) {
+        for (int r = 0; r <= 6; r++)
+            for (int dz = -r; dz <= r; dz++)
+                for (int dx = -r; dx <= r; dx++) {
+                    if (Math.max(Math.abs(dx), Math.abs(dz)) != r) continue;
+                    int gx = x + dx - city.x0, gz = z + dz - city.z0;
+                    if (gx < 0 || gz < 0 || gx >= city.plan.w || gz >= city.plan.d) continue;
+                    int ground = city.plan.level[gz * city.plan.w + gx];
+                    BlockPos at = Duty.surface(level, x + dx, z + dz);
+                    if (ground != io.github.iixtapout.rebuildrome.city.plan.CityPlan.FREE && Math.abs(at.getY() - ground - 1) <= 2) return at;
+                }
+        return Duty.surface(level, x, z);
     }
 
     /**

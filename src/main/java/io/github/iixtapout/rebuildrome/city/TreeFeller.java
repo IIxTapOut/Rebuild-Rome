@@ -22,7 +22,7 @@ public final class TreeFeller {
 
     private TreeFeller() {}
 
-    /** @param keep columns (packed position) whose logs belong to somebody's house; returns how many blocks were removed */
+    /** @param keep columns (packed position) whose logs belong to somebody's house; returns how many blocks were removed (none if it is no tree) */
     public static int fell(ServerLevel level, BlockPos start, LongPredicate keep) {
         LongOpenHashSet trunk = new LongOpenHashSet();
         LongArrayFIFOQueue q = new LongArrayFIFOQueue();
@@ -44,6 +44,7 @@ public final class TreeFeller {
                 q.enqueue(n);
             }
         }
+        if (built(level, trunk)) return 0;
         // leaves belong to the nearest trunk: ours and all others grow outwards at the same pace
         LongOpenHashSet mine = new LongOpenHashSet(), others = new LongOpenHashSet();
         LongArrayFIFOQueue a = new LongArrayFIFOQueue(), b = new LongArrayFIFOQueue();
@@ -62,6 +63,21 @@ public final class TreeFeller {
         for (long l : trunk) level.setBlock(p.set(l), air, Block.UPDATE_CLIENTS);
         for (long l : mine) level.setBlock(p.set(l), air, Block.UPDATE_CLIENTS);
         return trunk.size() + mine.size();
+    }
+
+    /** Log walls and timber houses are no trees: their trunks are stripped, or every other one touches something made by hand. */
+    private static boolean built(ServerLevel level, LongOpenHashSet trunk) {
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+        int made = 0;
+        for (long l : trunk) {
+            String id = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(level.getBlockState(p.set(l)).getBlock()).getPath();
+            if (id.startsWith("stripped_")) return true;
+            for (Direction d : Direction.values()) {
+                BlockState s = level.getBlockState(p.set(BlockPos.offset(l, d)));
+                if (s.blocksMotion() && !io.github.iixtapout.rebuildrome.road.RoadBuilder.natural(s)) { made++; break; }
+            }
+        }
+        return made > 3 && made * 3 > trunk.size();
     }
 
     private static void grow(ServerLevel level, LongArrayFIFOQueue q, LongOpenHashSet own, LongOpenHashSet other) {

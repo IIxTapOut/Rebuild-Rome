@@ -1,0 +1,46 @@
+{
+  "name": "Bibracte",
+  "title": "rebuildrome.ruler.rix",
+  "rulers": [
+    "Orgetorix",
+    "Dumnorix",
+    "Celtillos",
+    "Luernios",
+    "Bituitos",
+    "Katuvolcos"
+  ],
+  "radius": 115,
+  "biomes": [
+    "#rebuildrome:gallic_heart",
+    "#minecraft:is_forest",
+    "#c:is_plains"
+  ],
+  "from": 1200,
+  "to": 5500,
+  "river": false,
+  "palace": "gallia:capital/royal_hall",
+  "throne": [
+    0,
+    1,
+    -41,
+    2
+  ],
+  "wonder": {
+    "name": "rebuildrome.wonder.gallic",
+    "reach": 90,
+    "height": 28,
+    "pieces": [
+      {
+        "path": "rebuildrome/gallia/wonder/giants_ring",
+        "dx": 16,
+        "dz": 0
+      },
+      {
+        "path": "rebuildrome/gallia/wonder/passage_grave",
+        "dx": -66,
+        "dz": 20,
+        "level": true
+      }
+    ]
+  }
+}

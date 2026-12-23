@@ -2,6 +2,15 @@
 
 Neueste Einträge oben. Format: `## JJJJ-MM-TT – Kurztitel` + Stichpunkte.
 
+## 2026-12-23 – Hauptstädte und Weltwunder aller Völker
+- **Sieben neue Hauptstädte**, jede mit eigenem Straßenbild, eigener Mauer, Palast, Herrscher auf dem Thron und eigenen Plätzen: Rhodos (Griechen), Karthago, Bibracte (Gallier),
+  Marobudum (Germanen), Gelonos (Skythen), Sarmizegetusa (Daker), Skodra (Illyrer).
+- **Sieben neue Weltwunder:** Koloss von Rhodos, Kriegshafen Kothon, Ring der Riesen mit Ganggrab, Eiche des Donners, Kurgan des goldenen Hirsches, Berg der Sonne,
+  Schlangen des Kadmos. Alle begehbar, mit Schätzen. `docs/systeme/hauptstaedte.md`.
+- **Wachen** der geplanten Städte stehen auf Straßen statt auf Dächern. Das Aufräumen loser Blätter und Stämme arbeitet in kleinen Schritten.
+- **Behoben:** Holzmauern galten beim Bauen als Bäume und bekamen Lücken.
+- **Behoben:** Haus des Lebens in Memphis (Tür zum Obergeschoss), Truhe im Dachboden der gallischen Hütte.
+
 ## 2026-12-23 – Memphis, Pferde mit Rang, dein Palast
 - **Memphis, die Hauptstadt Ägyptens:** weiße Mauern mit Pylonentoren, Palast mit Pharao auf dem Thron, großer Tempel, Basar, Werft, rund 40 Häuser. Geplant wie deine eigene Stadt.
   Audienz mit Handel, Bündnis, Krieg und Frieden; seine treuen Dörfer folgen ihm. `docs/systeme/hauptstaedte.md`.

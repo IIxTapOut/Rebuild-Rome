@@ -1,0 +1,30 @@
+{
+  "people": "illyrian",
+  "packs": {
+    "illyria": {
+      "name": "Rebuild Rome Illyria",
+      "path": "rebuildrome/illyria"
+    }
+  },
+  "buildings": [
+    { "pack": "illyria", "path": "capital/agora", "site": "forum", "tiers": [1], "near": 0, "leveled": false, "entrance": "south" },
+    { "pack": "illyria", "path": "capital/castle", "site": "at_forum", "tiers": [1], "near": 0, "leveled": false, "entrance": "south" },
+    { "pack": "illyria", "path": "royal_tombs", "site": "at_forum", "tiers": [1], "near": 0, "leveled": false, "entrance": "south" },
+    { "pack": "illyria", "path": "capital/market", "site": "at_forum", "tiers": [1], "near": 0, "leveled": false, "entrance": "south" },
+    { "pack": "illyria", "path": "capital/ship_shed", "site": "town", "tiers": [1], "near": 45, "leveled": false, "entrance": "south" },
+    { "pack": "illyria", "path": "capital/shield_house", "site": "town", "tiers": [1, 1], "near": 62, "leveled": false, "entrance": "south" },
+    { "pack": "illyria", "path": "chief_tower", "site": "town", "tiers": [2, 2], "near": 34, "leveled": true, "entrance": "south" },
+    { "pack": "illyria", "path": "fisher", "site": "town", "tiers": [2, 3, 3], "near": 60, "leveled": false, "entrance": "south" },
+    { "pack": "illyria", "path": "watchtower", "site": "town", "tiers": [3, 3], "near": 80, "leveled": false, "entrance": "south" },
+    { "pack": "illyria", "path": "shrine", "site": "town", "tiers": [1, 2, 3], "near": 50, "leveled": false, "entrance": "south" },
+    { "pack": "illyria", "path": "house", "site": "town", "tiers": [1, 1, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3], "near": 24, "leveled": true, "entrance": "south" },
+    { "pack": "illyria", "path": "hut", "site": "town", "tiers": [3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4], "near": 60, "leveled": true, "entrance": "south" },
+    { "pack": "illyria", "path": "olive_grove", "site": "outside", "tiers": [4, 4, 4], "near": 25, "leveled": false, "entrance": "south" },
+    { "pack": "illyria", "path": "capital/olives", "site": "town", "tiers": [1, 2, 3], "near": 32, "leveled": false, "entrance": "south", "laid": true },
+    { "pack": "illyria", "path": "capital/serpent_stone", "site": "filler", "tiers": [1, 2, 3], "near": 18, "leveled": false, "entrance": "south", "laid": true },
+    { "pack": "illyria", "path": "capital/cistern", "site": "filler", "tiers": [1, 2, 3, 3], "near": 22, "leveled": false, "entrance": "south", "laid": true },
+    { "pack": "illyria", "path": "capital/beacon", "site": "filler", "tiers": [1, 2, 3], "near": 16, "leveled": false, "entrance": "south", "laid": true },
+    { "pack": "illyria", "path": "capital/bench", "site": "filler", "tiers": [1, 2, 3], "near": 20, "leveled": false, "entrance": "south", "laid": true },
+    { "pack": "illyria", "path": "capital/boat", "site": "filler", "tiers": [2, 3, 3], "near": 45, "leveled": false, "entrance": "south", "laid": true }
+  ]
+}

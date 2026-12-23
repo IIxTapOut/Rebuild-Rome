@@ -1,0 +1,18 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:savanna",
+    {
+      "id": "natures_spirit:shrubland",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:flowering_shrubland",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:tropical_shores",
+      "required": false
+    }
+  ]
+}
