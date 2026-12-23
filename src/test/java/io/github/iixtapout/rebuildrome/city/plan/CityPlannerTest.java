@@ -1,0 +1,110 @@
+package io.github.iixtapout.rebuildrome.city.plan;
+
+import org.junit.jupiter.api.DynamicTest;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestFactory;
+
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.DataInputStream;
+import java.io.DataOutputStream;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+/** The rules of a good city, checked on made-up ground and on real places from the world generator. */
+class CityPlannerTest {
+    private static final CityPlanner.Params SIZE = CityPlanner.Params.size(150);
+
+    private static Map<String, CityMap> lands() throws IOException {
+        Map<String, CityMap> m = new LinkedHashMap<>(Lands.madeUp());
+        try (var files = Files.list(Path.of("src/test/resources/terrains"))) {
+            for (Path f : files.sorted().toList()) m.put(f.getFileName().toString(), Lands.read(Files.newInputStream(f)));
+        }
+        return m;
+    }
+
+    /** Everything reachable on foot, entrances at street level, wall closed, nothing in the water, at least one gate. */
+    @TestFactory
+    List<DynamicTest> citiesAreSoundEverywhere() throws IOException {
+        List<DynamicTest> out = new ArrayList<>();
+        lands().forEach((name, land) -> out.add(DynamicTest.dynamicTest(name, () -> {
+            CityPlan p = CityPlanner.plan(land, Lands.MID, Lands.MID, Program.full(), SIZE);
+            assertNotNull(p, "no plan");
+            PlanCheck c = new PlanCheck(land, p);
+            assertEquals(List.of(), c.faults);
+            assertTrue(c.siteEarth < 2.6, "sites are cut too deep: " + c);
+            assertTrue(c.perLot < 2300, "too much earth moved: " + c);
+            assertTrue(c.used > 0.25, "too much empty ground inside the wall: " + c);
+        })));
+        return out;
+    }
+
+    @Test
+    void flatGroundTakesTheWholeProgram() {
+        CityMap land = Lands.madeUp().get("flat");
+        CityPlan p = CityPlanner.plan(land, Lands.MID, Lands.MID, Program.full(), SIZE);
+        assertTrue(p.lots.size() > 0.9 * Program.full().size(), p.lots.size() + " lots");
+        assertEquals(4, p.wall.gates().size());
+        for (Lot l : p.lots)                                          // the town hall looks onto the forum or stands right by it
+            if (l.wish().id().equals("townhall")) assertTrue(Math.hypot(l.rect().centerX() - p.forum().rect().centerX(), l.rect().centerZ() - p.forum().rect().centerZ()) < 75);
+    }
+
+    /** What stands already is never built over, and the town still works around it. */
+    @Test
+    void existingHousesAreLeftAlone() {
+        CityMap rolling = Lands.madeUp().get("rolling");
+        boolean[] fixed = new boolean[Lands.SIZE * Lands.SIZE];
+        int[][] houses = {{-60, -40, 20, 16}, {30, 25, 25, 28}, {-30, 60, 14, 15}, {70, -70, 21, 22}};
+        for (int[] h : houses) for (int z = 0; z < h[3]; z++) for (int x = 0; x < h[2]; x++) fixed[(Lands.MID + h[1] + z) * Lands.SIZE + Lands.MID + h[0] + x] = true;
+        CityMap land = new CityMap(rolling.ground, null, fixed);
+        CityPlan p = CityPlanner.plan(land, Lands.MID, Lands.MID, Program.full(), SIZE);
+        assertEquals(List.of(), new PlanCheck(land, p).faults);
+        for (int i = 0; i < fixed.length; i++) if (fixed[i]) assertTrue(p.use[i] == CityPlan.NATURAL && p.target[i] == land.ground.get(i % land.w, i / land.w), "touched an existing house");
+    }
+
+    @Test
+    void aPlanSurvivesSaving() throws IOException {
+        CityMap land = Lands.madeUp().get("hills");
+        CityPlan p = CityPlanner.plan(land, Lands.MID, Lands.MID, Program.full(), SIZE);
+        ByteArrayOutputStream b = new ByteArrayOutputStream();
+        p.write(new DataOutputStream(b));
+        CityPlan q = CityPlan.read(new DataInputStream(new ByteArrayInputStream(b.toByteArray())));
+        assertEquals(p.lots, q.lots);
+        assertEquals(p.wall, q.wall);
+        assertEquals(p.insulae, q.insulae);
+        assertArrayEquals(p.level, q.level);
+        assertArrayEquals(p.stage, q.stage);
+        byte[] a = new byte[p.w * p.d], c = new byte[p.w * p.d];
+        assertArrayEquals(p.ground(land, 5, true, a), q.ground(land, 5, true, c));
+        assertArrayEquals(p.target, q.ground(land, 5, true, c));
+    }
+
+    /** Each tier only touches the ground around what it adds, and all entrances of its houses are reachable. */
+    @Test
+    void theCityOpensRingByRing() {
+        CityMap land = Lands.madeUp().get("rolling");
+        CityPlan p = CityPlanner.plan(land, Lands.MID, Lands.MID, Program.full(), SIZE);
+        int before = 0;
+        for (int tier = 0; tier <= 5; tier++) {
+            byte[] use = new byte[p.w * p.d];
+            p.ground(land, tier, tier == 5, use);
+            int streets = 0;
+            for (byte u : use) if (u == CityPlan.STREET) streets++;
+            assertTrue(streets > before, "tier " + tier + " adds streets");
+            before = streets;
+            for (Lot l : p.lots) {
+                if (l == p.forum() || l.tier() > tier) continue;
+                boolean street = false;
+                for (int k = 1; k <= 3; k++) street |= use[(l.doorZ() + Lot.DZ[l.side()] * k) * p.w + l.doorX() + Lot.DX[l.side()] * k] == CityPlan.STREET;
+                assertTrue(street, "tier " + tier + ": no street yet at " + l.wish().id());
+            }
+        }
+    }
+}

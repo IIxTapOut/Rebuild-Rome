@@ -1,0 +1,64 @@
+package io.github.iixtapout.rebuildrome.city.plan;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/** What the bench asks the planner to build: the measured buildings of the Roman list (city_plan/roman.json). */
+final class Program {
+    private Program() {}
+
+    private static void add(List<CityWish> out, int count, String id, CityWish.Site site, int sx, int sz, int side, int door, int tier, int near) {
+        for (int i = 0; i < count; i++) out.add(new CityWish(id, site, sx, sz, side, door, tier + i / 4, near + i * 5));
+    }
+
+    static List<CityWish> full() {
+        List<CityWish> w = new ArrayList<>();
+        add(w, 1, "forum", CityWish.Site.FORUM, 37, 37, 2, 18, 1, 0);
+        add(w, 1, "townhall", CityWish.Site.AT_FORUM, 25, 28, 2, 12, 0, 0);
+        add(w, 1, "temple", CityWish.Site.AT_FORUM, 21, 35, 2, 10, 1, 0);
+        add(w, 1, "basilica", CityWish.Site.AT_FORUM, 23, 39, 2, 11, 2, 0);
+        add(w, 1, "mercatus", CityWish.Site.AT_FORUM, 27, 25, 2, 13, 1, 0);
+        add(w, 1, "moneta", CityWish.Site.AT_FORUM, 17, 19, 2, 8, 2, 5);
+        add(w, 1, "pantheon", CityWish.Site.AT_FORUM, 27, 37, 2, 13, 4, 10);
+        add(w, 1, "macellum", CityWish.Site.TOWN, 39, 39, 2, 19, 2, 15);
+        add(w, 1, "thermae", CityWish.Site.TOWN, 33, 35, 2, 16, 3, 25);
+        add(w, 1, "theatrum", CityWish.Site.TOWN, 47, 36, 2, 23, 3, 40);
+        add(w, 2, "builder", CityWish.Site.TOWN, 14, 15, 1, 5, 0, 20);
+        add(w, 1, "tavern", CityWish.Site.TOWN, 24, 26, 3, 12, 0, 15);
+        add(w, 1, "restaurant", CityWish.Site.TOWN, 19, 20, 2, 9, 0, 20);
+        add(w, 1, "warehouse", CityWish.Site.TOWN, 21, 22, 2, 10, 0, 30);
+        add(w, 1, "postoffice", CityWish.Site.TOWN, 12, 24, 0, 5, 0, 35);
+        add(w, 1, "guard", CityWish.Site.TOWN, 9, 9, 2, 4, 0, 40);
+        add(w, 6, "house_classic", CityWish.Site.TOWN, 18, 16, 1, 6, 0, 25);
+        add(w, 6, "house_modern", CityWish.Site.TOWN, 13, 12, 1, 5, 0, 25);
+        add(w, 8, "insula", CityWish.Site.TOWN, 17, 17, 3, 9, 1, 40);
+        add(w, 4, "domus", CityWish.Site.TOWN, 19, 31, 2, 9, 1, 45);
+        add(w, 1, "barracks", CityWish.Site.TOWN, 37, 32, 2, 18, 1, 70);
+        add(w, 1, "stonemason", CityWish.Site.TOWN, 26, 35, 1, 20, 1, 70);
+        add(w, 1, "sawmill", CityWish.Site.TOWN, 29, 23, 2, 14, 1, 70);
+        add(w, 1, "blacksmith", CityWish.Site.TOWN, 15, 21, 0, 7, 1, 60);
+        add(w, 1, "smelter", CityWish.Site.TOWN, 16, 26, 2, 8, 2, 80);
+        add(w, 1, "baker", CityWish.Site.TOWN, 15, 15, 2, 7, 1, 45);
+        add(w, 1, "fletcher", CityWish.Site.TOWN, 15, 12, 2, 7, 2, 70);
+        add(w, 1, "glassblower", CityWish.Site.TOWN, 19, 15, 2, 9, 3, 80);
+        add(w, 1, "dyer", CityWish.Site.TOWN, 9, 20, 0, 4, 3, 80);
+        add(w, 1, "hospital", CityWish.Site.TOWN, 21, 25, 2, 10, 1, 50);
+        add(w, 1, "library", CityWish.Site.TOWN, 25, 25, 1, 12, 2, 40);
+        add(w, 1, "florist", CityWish.Site.TOWN, 21, 21, 0, 10, 3, 80);
+        add(w, 1, "horreum", CityWish.Site.TOWN, 27, 19, 2, 13, 2, 80);
+        add(w, 1, "campus", CityWish.Site.TOWN, 33, 30, 2, 16, 2, 90);
+        add(w, 2, "farm", CityWish.Site.OUTSIDE, 16, 24, 0, 8, 0, 25);
+        add(w, 1, "forester", CityWish.Site.OUTSIDE, 13, 21, 0, 6, 0, 40);
+        add(w, 1, "mine", CityWish.Site.SLOPE, 21, 22, 2, 10, 0, 40);
+        add(w, 1, "cows", CityWish.Site.OUTSIDE, 21, 23, 3, 10, 1, 45);
+        add(w, 1, "villa_rustica", CityWish.Site.OUTSIDE, 43, 35, 2, 21, 2, 70);
+        add(w, 1, "lapicidina", CityWish.Site.SLOPE, 25, 25, 2, 12, 1, 60);
+        add(w, 1, "amphitheatrum", CityWish.Site.OUTSIDE, 61, 51, 2, 30, 3, 20);
+        add(w, 1, "circus", CityWish.Site.OUTSIDE, 106, 37, 2, 9, 4, 30);
+        add(w, 1, "horrea_portus", CityWish.Site.SHORE, 19, 15, 2, 9, 2, 40);
+        return w;
+    }
+
+    /** A small town: everything up to the given tier. */
+    static List<CityWish> upTo(int tier) { return full().stream().filter(w -> w.tier() <= tier).toList(); }
+}

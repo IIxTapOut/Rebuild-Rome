@@ -67,6 +67,8 @@ neoForge {
             // -PplayerBalance[=roman] → a player in iron/diamond/netherite against every soldier (log: [Duel])
             systemProperty 'rebuildrome.playerBalance', project.hasProperty('playerBalance') ? (project.property('playerBalance') ?: 'true').toString() : 'false'
             systemProperty 'rebuildrome.tacticsBalance', project.hasProperty('tacticsBalance') ? (project.property('tacticsBalance') ?: 'true').toString() : 'false'
+            // -PcityTerrains=<count> → height maps of real places for the city planner's test bench
+            systemProperty 'rebuildrome.cityTerrains', (project.findProperty('cityTerrains') ?: '0').toString()
             systemProperty 'rebuildrome.worldgenPreview', project.hasProperty('worldgenPreview').toString()
         }
         configureEach {
