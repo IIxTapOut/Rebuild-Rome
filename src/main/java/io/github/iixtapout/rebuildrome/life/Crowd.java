@@ -87,6 +87,7 @@ public final class Crowd implements Leisure {
             }
             if (asleep > 60) version = Integer.MIN_VALUE;                 // looked at anew after a while
             asleep = 0;
+            if (!level.tickRateManager().runsNormally()) return true;     // /tick freeze
             survey();
             if (!ready) return true;
             long now = level.getGameTime();
@@ -444,6 +445,15 @@ public final class Crowd implements Leisure {
 
     /** Straight home, or to the next door if there is danger. */
     void home(Townsman t, boolean hurry) {
+        Step now = t.plan.peekFirst();
+        if (t.leader == null && !t.inside && now != null && (now.what() == Step.What.IN || now.what() == Step.What.OUT) && !now.door().gate() && t.route >= 0) {
+            release(t);                                                  // on somebody's doorstep: in there, whatever he had in mind
+            t.plan.clear();
+            t.plan.add(Step.in(now.door(), -1));
+            t.route = Math.min(t.route, now.door().way().size() - 1);
+            t.hurry |= hurry;
+            return;
+        }
         release(t);
         if (t.leader != null && !hurry) return;
         t.leader = null;
@@ -597,7 +607,15 @@ public final class Crowd implements Leisure {
     private boolean walk(Townsman t, int goal, double v) {
         double lx = t.getX() - place.x0(), lz = t.getZ() - place.z0();
         double[] to = map.ahead(way(goal), lx, lz, 9);
-        if (to == null) { if (t.stuck++ > 100) lost(t); return false; }
+        if (to == null) {                                                // off the streets: straight back to them
+            if (t.stuck++ > 100) { lost(t); return false; }
+            int cx = Mth.floor(lx), cz = Mth.floor(lz), best = -1;
+            byte[] f = way(goal);
+            for (int r = 1; r < 6 && best < 0; r++) for (int z = cz - r; z <= cz + r && best < 0; z++) for (int x = cx - r; x <= cx + r; x++)
+                if (Math.max(Math.abs(x - cx), Math.abs(z - cz)) == r && map.open(x, z) && f[z * map.w + x] != WalkMap.NONE) { best = z * map.w + x; break; }
+            if (best >= 0) t.approach(place.x0() + best % map.w + 0.5, place.z0() + best / map.w + 0.5, map.feet[best], v, true);
+            return false;
+        }
         double dx = to[0] - lx, dz = to[1] - lz, far = Math.hypot(dx, dz);
         if (far > 1.2) {                                                 // everybody keeps to the right of the street, as far as it has one
             double rx = -dz / far, rz = dx / far;
@@ -672,7 +690,7 @@ public final class Crowd implements Leisure {
 
     private void lost(Townsman t) {
         t.stuck = 0;
-        if (!seen(t.getX(), t.getY(), t.getZ(), 10)) { release(t); t.discard(); }
+        if (!seen(t.getX(), t.getY(), t.getZ(), 10) || t.lost++ > 1) { release(t); t.discard(); }
         else { home(t, false); version = Integer.MIN_VALUE; }
     }
 

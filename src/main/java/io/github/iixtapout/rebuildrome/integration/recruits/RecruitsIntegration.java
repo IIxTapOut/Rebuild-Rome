@@ -138,6 +138,8 @@ public final class RecruitsIntegration implements FactionAccess, io.github.iixta
             case "thracian" -> ChatFormatting.DARK_PURPLE;
             case "scythian" -> ChatFormatting.GOLD;
             case "illyrian" -> ChatFormatting.DARK_AQUA;
+            case "carthaginian" -> ChatFormatting.LIGHT_PURPLE;
+            case "egyptian" -> ChatFormatting.YELLOW;
             case "roman" -> ChatFormatting.DARK_RED;
             default -> ChatFormatting.GRAY;
         };

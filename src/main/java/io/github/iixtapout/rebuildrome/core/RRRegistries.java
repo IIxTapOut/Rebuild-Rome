@@ -33,6 +33,11 @@ public final class RRRegistries {
             ATTACHMENTS.register("stance", () -> net.neoforged.neoforge.attachment.AttachmentType.builder(() -> 0)
                     .sync(net.minecraft.network.codec.ByteBufCodecs.VAR_INT).build());
 
+    /** Which people a soldier or merchant belongs to ({@link io.github.iixtapout.rebuildrome.people.People}), synced to clients. */
+    public static final DeferredHolder<net.neoforged.neoforge.attachment.AttachmentType<?>, net.neoforged.neoforge.attachment.AttachmentType<String>> PEOPLE =
+            ATTACHMENTS.register("people", () -> net.neoforged.neoforge.attachment.AttachmentType.builder(() -> "")
+                    .sync(net.minecraft.network.codec.ByteBufCodecs.STRING_UTF8).build());
+
     /** Glory and learnt skills of a player. */
     public static final DeferredHolder<net.neoforged.neoforge.attachment.AttachmentType<?>, net.neoforged.neoforge.attachment.AttachmentType<io.github.iixtapout.rebuildrome.skill.SkillData>> SKILLS =
             ATTACHMENTS.register("skills", () -> net.neoforged.neoforge.attachment.AttachmentType.builder(() -> io.github.iixtapout.rebuildrome.skill.SkillData.NONE)

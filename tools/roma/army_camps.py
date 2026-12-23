@@ -112,7 +112,8 @@ def supplies():
 
 
 COLOURS = {"roman": ("brown", "red", "red"), "greek": ("white", "light_blue", "light_blue"), "gallic": ("green", "brown", "green"),
-           "germanic": ("brown", "gray", "black"), "thracian": ("light_gray", "purple", "purple"), "illyrian": ("white", "cyan", "cyan")}
+           "germanic": ("brown", "gray", "black"), "thracian": ("light_gray", "purple", "purple"), "illyrian": ("white", "cyan", "cyan"),
+           "carthaginian": ("white", "purple", "purple"), "egyptian": ("white", "yellow", "light_blue")}
 PIECES = {"fire": fire, "supplies": supplies, "scythian_tent": lambda: yurt_tent(False), "scythian_command": lambda: yurt_tent(True)}
 for _c, (_a, _b, _d) in COLOURS.items():
     PIECES[f"{_c}_tent"] = lambda a=_a, b=_b: tent(a, b)

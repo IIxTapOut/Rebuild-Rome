@@ -169,7 +169,8 @@ public final class RecruitmentScreen extends Screen {
     private static int color(String culture) {
         return switch (culture) {
             case "greek" -> 0x1F5FA0; case "gallic", "germanic" -> 0x2E6B1F;
-            case "thracian" -> 0x5B2C6F; case "scythian" -> 0x9A6A12; case "illyrian" -> 0x16606A; default -> 0x7A1712;
+            case "thracian" -> 0x5B2C6F; case "scythian" -> 0x9A6A12; case "illyrian" -> 0x16606A;
+            case "carthaginian" -> 0x6B2A7A; case "egyptian" -> 0x9A7A10; default -> 0x7A1712;
         };
     }
 

@@ -33,9 +33,10 @@ import java.util.UUID;
  * One bout, from the fanfare to the last cheer. Side 0 enters through the left gate (the player if he fights himself),
  * side 1 through the right one. Nobody dies: who is beaten goes down and waits for the end.
  */
-final class ArenaMatch {
+public final class ArenaMatch {
     /** Marks fighters and crowd; whoever still carries it without a bout is removed. */
-    static final String TAG = "rebuildrome_gladiator", CROWD = "rebuildrome_crowd";
+    public static final String TAG = "rebuildrome_gladiator";
+    static final String CROWD = "rebuildrome_crowd";
     private static final int ENTRY = 90, AFTER = 110, LONGEST = 20 * 180;
 
     enum Kind { CAREER, CHALLENGE, BET, GAMES }

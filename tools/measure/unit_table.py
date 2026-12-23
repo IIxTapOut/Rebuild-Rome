@@ -9,7 +9,8 @@ import json, os, re, sys
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 LANG = json.load(open(os.path.join(ROOT, "src/main/resources/assets/rebuildrome/lang/de_de.json"), encoding="utf-8"))
 PEOPLES = [("roman", "Römer"), ("greek", "Griechen"), ("gallic", "Gallier"), ("germanic", "Germanen"), ("thracian", "Thraker und Daker"),
-           ("illyrian", "Illyrer"), ("scythian", "Skythen")]
+           ("illyrian", "Illyrer"), ("scythian", "Skythen"),
+           ("carthaginian", "Karthager"), ("egyptian", "Ägypter")]
 KITS = ["iron", "iron+shield", "diamond", "legionary", "diamond IV/V"]
 ABILITY = {"rage": "Kampfrausch: unter halbem Leben stärker und schneller", "javelin": "{ammo} Wurfspeere", "pilum": "{ammo} Pilum",
            "shieldwall": "Schild: −25 % Nahkampfschaden von vorn", "sunder": "umgeht Schilde (+15 % gegen Schildträger)",

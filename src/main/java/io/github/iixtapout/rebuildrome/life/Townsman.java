@@ -48,7 +48,7 @@ public final class Townsman extends Entity {
     Townsman leader;
     int file;
     Spot spot;
-    int ticks, stuck, quiet, greeted;
+    int ticks, stuck, lost, quiet, greeted;
     int route;
     /** Column of the map he last had under his feet. */
     int ground = -1;

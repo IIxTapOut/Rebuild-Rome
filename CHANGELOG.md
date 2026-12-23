@@ -2,6 +2,17 @@
 
 Neueste Einträge oben. Format: `## JJJJ-MM-TT – Kurztitel` + Stichpunkte.
 
+## 2026-12-23 – Zwei neue Einheiten, Truppen erholen sich
+- **Eques Singularis** (kaiserliche Gardereiterei, Elite ab Urbs, 40 Denare): Lanze, Schild, violettes Rossharnisch, Sturmangriff. Schlägt
+  Prätorianer auf offenem Feld knapp (8 gegen 8: im Schnitt 4,0 : 1,3 Überlebende).
+- **Auxiliar** (ab Oppidum, 7 Denare): früher Speerträger mit ovalem Schild gegen Reiterei.
+- **Erholung:** Soldaten, Pferde und Leibwächter werden acht Sekunden nach dem letzten Schlag von selbst gesund, in etwa einer Minute ganz.
+  Heilende Fähigkeiten gelten weiter. Einstellung `army.recoverySeconds`.
+
+## 2026-12-23 – Soldaten sehen aus wie ihr Volk
+- **Menschen statt Dorfbewohner:** Soldaten, Räuber, Gladiatoren und Händler haben Gesicht, Haare und Kleidung ihres Volks, je acht Varianten.
+- **Leibwächter** haben eigene, feste Gesichter und edlere Kleidung, in der Welt und im Gefolge-Menü. `docs/systeme/volksmodelle.md`.
+
 ## 2026-12-23 – Lebendige Stadt
 - **Menschen in den Straßen:** In deiner geplanten Stadt sind Leute unterwegs, solange du da bist: Wasserholen am Brunnen, Einkaufen, Händler am Stand,
   Spaziergänger auf den Bänken, Familien, spielende Kinder, Tempelbesuch, Reisende, nachts die Vigiles mit Laterne. Sie kommen aus echten Haustüren, grüßen,

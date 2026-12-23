@@ -49,6 +49,38 @@
       "ammo": 3
     },
     {
+      "id": "auxiliarii",
+      "role": "infantry",
+      "min_tier": 2,
+      "entity": "recruits:recruit_shieldman",
+      "loadout": [
+        "antiquelegacy:bronze_montefortino_helmet",
+        "antiquelegacy:late_hamata+antiquelegacy:chiton_decoration#5F7A3A",
+        "antiquelegacy:brown_celtic_pants",
+        "antiquelegacy:sandals",
+        "antiquelegacy:iron_antique_spear",
+        "antiquelegacy:bronze_tureos@green;circle/yellow;border/yellow|white;stripe_center/green;border/green|green;stripe_center/white;border/white"
+      ],
+      "variants": [
+        [
+          "antiquelegacy:bronze_coolus"
+        ],
+        [
+          "antiquelegacy:late_hamata+antiquelegacy:chiton_decoration#C9B98A"
+        ],
+        [
+          "antiquelegacy:green_celtic_pants"
+        ]
+      ],
+      "cost": {
+        "denarii": 7,
+        "items": {
+          "minecraft:bread": 6,
+          "minecraft:iron_ingot": 2
+        }
+      }
+    },
+    {
       "id": "hastati",
       "promotes_to": "principes",
       "role": "infantry",
@@ -285,6 +317,44 @@
         }
       },
       "ability": "eagle"
+    },
+    {
+      "id": "equites_singulares",
+      "role": "cavalry",
+      "min_tier": 5,
+      "entity": "recruits:horseman",
+      "elite": true,
+      "loadout": [
+        "antiquelegacy:roman_parade_helmet+antiquelegacy:roman_feathers_decoration#F2EDE0",
+        "antiquelegacy:officer_squamata+antiquelegacy:chiton_decoration#E8E2D0+antiquelegacy:antique_cloak_decoration#5B1F6B+antiquelegacy:iron_right_hand_manika_decoration",
+        "antiquelegacy:iron_roman_greaves",
+        "antiquelegacy:sandals",
+        "antiquelegacy:iron_doru",
+        "antiquelegacy:bronze_republic_scutum@purple;border/yellow;rhombus/yellow;magistuarmory:eagle/yellow"
+      ],
+      "variants": [
+        [
+          "antiquelegacy:golden_ridge_helmet+antiquelegacy:roman_feathers_decoration#F2EDE0"
+        ],
+        [
+          "antiquelegacy:golden_ridge_helmet+antiquelegacy:roman_crest_decoration#5B1F6B"
+        ]
+      ],
+      "horse": "magistuarmory:barding@purple;border/yellow;magistuarmory:eagle/yellow",
+      "attributes": {
+        "minecraft:generic.max_health": 21.0,
+        "minecraft:generic.knockback_resistance": 0.15
+      },
+      "cost": {
+        "denarii": 40,
+        "items": {
+          "minecraft:bread": 12,
+          "minecraft:iron_ingot": 12,
+          "minecraft:gold_ingot": 3,
+          "minecraft:saddle": 1
+        }
+      },
+      "ability": "charge"
     },
     {
       "id": "praetoriani",

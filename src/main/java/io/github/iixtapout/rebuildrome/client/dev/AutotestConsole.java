@@ -66,6 +66,7 @@ final class AutotestConsole {
                 }
                 case "village", "link", "walk", "gate", "centre", "grow", "roadpoint", "gallery", "building", "army", "column" -> server.submit(() -> VillageScenes.run(server.overworld(), server.getPlayerList().getPlayers().get(0), s)).join();
                 case "city" -> { if (!server.submit(() -> CityScenes.run(server.overworld(), s.split("\\s+"))).join()) { line--; wait = 20; } }
+                case "people" -> server.submit(() -> PeopleScenes.run(server.overworld(), server.getPlayerList().getPlayers().get(0), s.split("\\s+"))).join();
                 case "far" -> mc.options.renderDistance().set(Integer.parseInt(arg));
                 case "citycam" -> CityScenes.camera(mc, arg.split("\\s+"));
                 case "vcam" -> {

@@ -83,7 +83,7 @@ public final class RetinueNetwork {
 
     /** Picture of somebody who is not hired yet. */
     private static CompoundTag sample(ServerPlayer p, RetinueDefinition d) {
-        return SAMPLES.computeIfAbsent(d.id(), id -> {
+        return SAMPLES.computeIfAbsent(d.id() + p.getUUID(), k -> {
             var e = BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.parse(d.horse() ? "minecraft:horse" : d.entity())).create(p.serverLevel());
             if (!(e instanceof Mob m)) return new CompoundTag();
             if (d.horse()) {
@@ -92,18 +92,23 @@ public final class RetinueNetwork {
                     h.setTamed(true);
                     h.equipSaddle(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.SADDLE), null);
                 }
-            } else RetinueService.body(new Companion(p.getUUID(), id), m);
+            } else RetinueService.body(new Companion(p.getUUID(), d.id()), m);
             m.setCustomNameVisible(false);
             CompoundTag t = new CompoundTag();
             m.saveAsPassenger(t);
-            return slim(t);
+            return slim(t, d.horse() ? "" : RetinueService.look(new Companion(p.getUUID(), d.id())));
         });
     }
 
     /** Only what is needed to draw him. */
-    private static CompoundTag slim(CompoundTag body) {
+    private static CompoundTag slim(CompoundTag body, String look) {
         CompoundTag t = body.copy();
         for (String k : java.util.List.of("Items", "Inventory", "NeoForgeData", "neoforge:attachments", "Brain", "active_effects", "UUID", "Pos", "Motion", "Passengers", "leash", "attributes")) t.remove(k);
+        if (!look.isEmpty()) {                                               // his face
+            CompoundTag own = new CompoundTag();
+            own.putString(io.github.iixtapout.rebuildrome.people.People.KEY, look);
+            t.put("NeoForgeData", own);
+        }
         return t;
     }
 
@@ -134,7 +139,7 @@ public final class RetinueNetwork {
             } else {
                 LivingEntity e = RetinueService.live(server, c);
                 if (e != null && !c.wounded()) RetinueService.snapshot(c, e);
-                t.put("body", slim(c.body));
+                t.put("body", slim(c.body, c.def() == null || c.def().horse() ? "" : RetinueService.look(c)));
                 t.putString("name", c.name);
                 t.putString("color", c.color);
                 t.putFloat("health", e != null ? e.getHealth() : c.wounded() ? (float) (100 * RetinueRules.health(c.woundedAt, c.healedAt, now)) : c.body.getFloat("Health"));

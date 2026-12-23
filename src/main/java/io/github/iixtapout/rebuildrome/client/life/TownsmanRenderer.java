@@ -107,8 +107,11 @@ public class TownsmanRenderer extends EntityRenderer<Townsman> {
         int back = (int) (Minecraft.getInstance().options.getBackgroundOpacity(0.35f) * 255) << 24;
         for (int k = 0; k < lines.size(); k++) {
             float x = -font.width(lines.get(k)) / 2f;
-            font.drawInBatch(lines.get(k), x, k * 10, 0xFFFFF3D6, false, pose.last().pose(), buffers, Font.DisplayMode.NORMAL, back, light);
+            font.drawInBatch(lines.get(k), x, k * 10, 0x20FFF3D6, false, pose.last().pose(), buffers, Font.DisplayMode.NORMAL, back, light);
         }
+        pose.translate(0, 0, 0.6);                                       // the letters in front of the ground they stand on
+        for (int k = 0; k < lines.size(); k++)
+            font.drawInBatch(lines.get(k), -font.width(lines.get(k)) / 2f, k * 10, 0xFFFFF3D6, false, pose.last().pose(), buffers, Font.DisplayMode.NORMAL, 0, light);
         pose.popPose();
     }
 }

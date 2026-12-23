@@ -82,7 +82,7 @@ final class TacticsScenes {
             case "horses" -> {                                          // the caparisons of all peoples, two riders each, side on
                 java.util.Random rnd = new java.util.Random(3);
                 int n = 0;
-                for (String c : List.of("roman", "greek", "gallic", "germanic", "thracian", "scythian", "illyrian"))
+                for (String c : List.of("roman", "greek", "gallic", "germanic", "thracian", "scythian", "illyrian", "carthaginian", "egyptian"))
                     for (var role : CultureRegistry.INSTANCE.get(ResourceLocation.fromNamespaceAndPath(RebuildRome.MOD_ID, c)).orElseThrow().unitRoles()) {
                         if (!role.mounted() || role.horse().isBlank()) continue;
                         for (String paint : role.horse().substring(role.horse().indexOf('@') + 1).split("\\|")) {

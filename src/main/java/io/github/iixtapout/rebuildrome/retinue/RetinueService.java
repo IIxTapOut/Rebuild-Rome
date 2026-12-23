@@ -229,8 +229,15 @@ public final class RetinueService {
         });
     }
 
+    /** His face, the same for as long as the player has him: shield bearers and swordsmen differ, and so do the guards of two players. */
+    public static String look(Companion c) {
+        var d = c.def();
+        return "guard#" + (Math.floorMod(c.owner.hashCode(), 4) + 4 * Math.floorMod(d == null ? 0 : d.order(), 2));
+    }
+
     /** Puts on the gear of his rank in the player's colour. */
     static void equip(Companion c, Mob m) {
+        io.github.iixtapout.rebuildrome.people.People.set(m, look(c));
         String hex = COLORS.getOrDefault(c.color, "5B1F6B");
         UnitOutfitter.equip(m, c.def().gearAt(c.level()).stream().map(s -> s.replace("{dye}", c.color).replace("{hex}", hex)).toList());
         for (var slot : net.minecraft.world.entity.EquipmentSlot.values()) m.setDropChance(slot, 0);
@@ -756,8 +763,8 @@ public final class RetinueService {
                     if (p != null && !Integrations.units().isOwnedBy(m, c.owner)) Integrations.units().hire(m, p);
                     c.follow = Integrations.units().following(m);
                 }
-                if (tick % 80 == 0 && m.tickCount - m.getLastHurtByMobTimestamp() > 160 && m.getHealth() < m.getMaxHealth()) m.heal(1 + (float) c.trait("vigor"));
-                else if (tick % 60 == 0 && c.trait("vigor") > 0) m.heal((float) c.trait("vigor"));
+                if (tick % io.github.iixtapout.rebuildrome.military.recruit.Recovery.STEP == 0) io.github.iixtapout.rebuildrome.military.recruit.Recovery.rest(m);
+                if (tick % 60 == 0 && c.trait("vigor") > 0) m.heal((float) c.trait("vigor"));
                 if (tick % 200 == 0) snapshot(c, m);
             }
             // guards never stay behind: they turn up beside the player wherever he goes

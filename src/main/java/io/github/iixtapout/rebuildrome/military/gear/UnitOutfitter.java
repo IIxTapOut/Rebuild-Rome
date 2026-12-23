@@ -54,6 +54,7 @@ public final class UnitOutfitter {
             t.putInt("maxAmmo", role.ammo());
         }
         mob.getPersistentData().put(UNIT_KEY, t);
+        if (t.contains("culture")) io.github.iixtapout.rebuildrome.people.People.set(mob, io.github.iixtapout.rebuildrome.people.People.look(t.getString("culture")));
     }
 
     /** Puts every piece into its slot (armour by type, shield to the off hand, the first weapon to the main hand). */
