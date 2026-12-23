@@ -20,6 +20,7 @@ final class Program {
         add(w, 1, "mercatus", CityWish.Site.AT_FORUM, 27, 25, 2, 13, 1, 0);
         add(w, 1, "moneta", CityWish.Site.AT_FORUM, 17, 19, 2, 8, 2, 5);
         add(w, 1, "pantheon", CityWish.Site.AT_FORUM, 27, 37, 2, 13, 4, 10);
+        add(w, 1, "palatium", CityWish.Site.AT_FORUM, 51, 49, 2, 25, 4, 0);
         add(w, 1, "macellum", CityWish.Site.TOWN, 39, 39, 2, 19, 2, 15);
         add(w, 1, "thermae", CityWish.Site.TOWN, 33, 35, 2, 16, 3, 25);
         add(w, 1, "theatrum", CityWish.Site.TOWN, 47, 36, 2, 23, 3, 40);
@@ -72,5 +73,26 @@ final class Program {
     }
 
     /** A small town: everything up to the given tier. */
+    /** The capital of the Egyptians (city_plan/egyptian.json): a palace and a temple larger than any insula. */
+    static List<CityWish> memphis() {
+        List<CityWish> w = new ArrayList<>();
+        add(w, 1, "forum", CityWish.Site.FORUM, 35, 35, 2, 17, 1, 0);
+        add(w, 1, "palace", CityWish.Site.AT_FORUM, 51, 49, 2, 25, 1, 0);
+        add(w, 1, "temple", CityWish.Site.AT_FORUM, 41, 63, 2, 20, 1, 0);
+        add(w, 1, "bazaar", CityWish.Site.AT_FORUM, 25, 21, 2, 12, 1, 0);
+        add(w, 1, "house_of_life", CityWish.Site.AT_FORUM, 23, 23, 2, 11, 1, 6);
+        add(w, 2, "barracks", CityWish.Site.TOWN, 27, 25, 2, 13, 1, 62);
+        add(w, 1, "dockyard", CityWish.Site.TOWN, 27, 25, 2, 13, 1, 55);
+        add(w, 2, "nomarch", CityWish.Site.TOWN, 21, 21, 2, 10, 1, 36);
+        add(w, 1, "pylon_temple", CityWish.Site.TOWN, 19, 31, 2, 9, 2, 60);
+        add(w, 3, "granary", CityWish.Site.TOWN, 13, 13, 2, 6, 2, 60);
+        add(w, 14, "house", CityWish.Site.TOWN, 15, 15, 2, 7, 2, 26);
+        add(w, 16, "hut", CityWish.Site.TOWN, 11, 11, 2, 5, 3, 60);
+        add(w, 3, "garden", CityWish.Site.OUTSIDE, 15, 15, 2, 7, 4, 25);
+        add(w, 4, "well", CityWish.Site.FILLER, 7, 7, 2, 3, 1, 22);
+        add(w, 4, "oven", CityWish.Site.FILLER, 7, 7, 2, 3, 2, 45);
+        return w;
+    }
+
     static List<CityWish> upTo(int tier) { return full().stream().filter(w -> w.tier() <= tier).toList(); }
 }

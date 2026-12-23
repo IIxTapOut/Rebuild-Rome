@@ -14,10 +14,15 @@ import java.util.List;
  *   <li><b>plaza posts</b>: the four corners of the agora/forum, one block inside;</li>
  *   <li><b>plaza round</b>: a walk around the plaza edge;</li>
  *   <li><b>street round</b>: plaza edge → gate → next plaza edge → gate … (walks every main street).</li>
+ *   <li><b>palace posts</b>: beside the doors of a king's palace, for his elite; empty in ordinary towns.</li>
  * </ul>
  */
 public record GuardPlan(List<int[]> gates, List<int[]> gatePosts, List<int[]> plazaPosts, List<int[]> plazaRound,
-                        List<int[]> streetRound) {
+                        List<int[]> streetRound, List<int[]> palacePosts) {
+
+    public GuardPlan(List<int[]> gates, List<int[]> gatePosts, List<int[]> plazaPosts, List<int[]> plazaRound, List<int[]> streetRound) {
+        this(gates, gatePosts, plazaPosts, plazaRound, streetRound, List.of());
+    }
 
     /** A main-street end counts as a gate only this far beyond the plaza edge (shorter stubs are no real entrance). */
     static final int MIN_GATE_DISTANCE = 10;

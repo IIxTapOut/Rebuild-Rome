@@ -1,4 +1,4 @@
-# Gefolge: Leibwache und eigenes Pferd
+# Gefolge: Leibwache, eigenes Pferd und Elefant
 
 Finn (22.12. 19:48–19:52): zwei Prätorianer als Leibwächter, stärker als normale, sterben nicht, sondern kommen verletzt ins Lager und
 regenerieren dort; besondere Verzierungen, eigene Fähigkeiten, teuer oder an eine Stadtstufe gekoppelt. Dazu ein eigenes Pferd: stirbt nie
@@ -15,12 +15,43 @@ dauerhaft, jederzeit rufbar, verschiedene Rüstungen.
 - **Rüstung fürs Pferd:** Inventar beim Reiten (E) oder schleichend mit der neuen Rüstung in der Hand anklicken (die alte kommt zurück).
   Es passen alle Rossharnische aus Minecraft und Epic Knights.
 
+## Stall: Pferde und Elefant kaufen
+Finn (23.12. 15:01): verschiedene Pferde mit verschiedenen Werten kaufen, teurere sind stärker, das vorhandene System nur erweitern; dazu ein
+Elefant als festes Reittier zum Kaufen, mit Rüstung.
+
+Es bleibt bei **einem eigenen Pferd** mit Namen, Rang und Eigenschaften. Neu ist der **Stall** (Knopf „Stall“ auf der Karte im Gefolge und am
+Marktplatz): Dort stehen alle gekauften Rassen für immer, und der Sattel lässt sich jederzeit kostenlos wechseln. Harnisch, Name, Rang und gewählte
+Fellfarbe je Rasse bleiben. Auch das selbst gezähmte Pferd behält seinen Platz im Stall.
+
+| Rasse | Denare | ab Stadtstufe | Leben | Tempo (Blöcke/s) | Sprung (Blöcke) | Rüstung | von Natur aus | auch bei |
+|---|---|---|---|---|---|---|---|---|
+| Landpferd | 60 | Vicus | 36 | 11,7 | 3,3 | 0 | heilt 25 % schneller | – |
+| Gallisches Schlachtross | 180 | Oppidum | 54 | 11,0 | 2,9 | 3 | Niederreiten 2 Schaden | Galliern |
+| Numidischer Renner | 220 | Oppidum | 30 | 14,5 | 4,0 | 0 | – | Karthagern |
+| Skythisches Steppenpferd | 300 | Municipium | 42 | 13,2 | 5,3 | 0 | heilt 40 % schneller | Skythen |
+| Nisäer | 600 | Colonia | 56 | 14,7 | 5,3 | 4 | Niederreiten 2, 5 % mehr Schaden im Sattel | – |
+| Elefant mit Decke | 900 | Colonia | 140 | siehe unten | – | 8 | Rüssel, Trampeln | Karthagern, Ägyptern |
+| Bronzerüstung (nach der Decke) | 300 | Colonia | 160 | | – | 12 | | ebenso |
+| Prunkrüstung mit Turm (nach Bronze) | 600 | Colonia | 180 | | – | 16 | Rüssel +4 | ebenso |
+
+Dazu kommen Rang (+1 Leben je Rang, Elefant +5) und Eigenschaften. Gekauft wird in der eigenen Stadt mit Marktplatz (Stadtstufe zählt, Rabatte
+des Marktes gelten) oder im Dorf des Volks: dort ohne Stadtstufe und 25 % billiger, dazu gilt der übliche Preis nach Vertrag und Bündnis, bei Krieg
+gar nicht. Alle Werte stehen in `data/rebuildrome/rebuildrome/mount/*.json` (`MountBreed`).
+
+**Elefant** (`elephas`, eigener Rang und eigene Eigenschaften, Naturalist nötig): Du lenkst, er kämpft. Er trampelt nieder, wer im Weg steht, und
+schlägt alle 1,5 s von selbst mit dem Rüssel nach Feinden vor ihm (16 Schaden, Nebenstehende gut die Hälfte; je Rang +2 %). Nahkämpfer, die dich
+nicht erreichen, gehen auf das Tier los; feindliche Pferde scheuen. Tödlich getroffen erholt er sich wie das Pferd (6 min). Ein Kriegselefant ohne
+Treiber lässt sich nach der Schlacht einfangen und mit N zum eigenen machen. Die Decke trägt deine Farbe und einen Adler.
+**Taste N** ruft das Tier, das du zuletzt geritten hast, schleichend das andere. Eigenschaften: Flink, Starkes Herz (je +25 Leben), Dickes Fell,
+Rüsselschlag (je +3), Wucht (je +2 beim Trampeln), Schrecken (je 1 s gelähmt), Gutes Heilfleisch.
+
 ## Anwerben
 | | Stadtstufe | Preis |
 |---|---|---|
 | Schildwächter (`custos_scuti`) | Municipium | 200 Denare, 16 Gold, 4 Diamanten, 24 Eisen |
 | Schwertwächter (`custos_gladii`) | Colonia | 400 Denare, 32 Gold, 8 Diamanten, 32 Eisen |
-| Pferd (`equus`) | – | ein gezähmtes Pferd |
+| Pferd (`equus`) | – | ein gezähmtes Pferd oder eins aus dem Stall |
+| Elefant (`elephas`) | Colonia (Kauf) | 900 Denare oder einer aus der Schlacht |
 
 Nur in der eigenen Stadt; bezahlt wird aus den Taschen, dann aus dem Lagerhaus. Der Einstellwert „Preise“ gilt. Leibwächter zählen nicht zur
 Armee, brauchen kein Essen und gehorchen nicht den Taktik-Befehlen der Legion (sie bleiben beim Spieler).
@@ -76,5 +107,7 @@ steht er auf). Gesunde Wächter kommen von selbst zurück, das Pferd wartet auf 
   beim Laden verworfen (`onJoin`). So kann man immer rufen, ohne Chunks zu laden, und nichts verdoppelt sich.
 - Daten: `data/rebuildrome/rebuildrome/retinue/*.json` (Preis, Stufe, Leben, Ausrüstung je Rang mit `{dye}`/`{hex}`, Eigenschaften).
 - Fremde Reiter steigen nicht auf das eigene Pferd (`onMount`). Beim Teleportieren eines Spielers nimmt Recruits folgende Rekruten selbst mit.
-- Tests: `RetinueRulesTest`; GameTests `RetinueGameTests` (5). Autotest: `scene retinue <Erfahrung> [Farbe]`, `scene retinue_camp <Erfahrung>`,
-  `retinue <Befehl>`, `retinuehover <wer>/<was>`, `ride [off]`, `settings`. Befehl `/rebuildrome retinue <Erfahrung>`.
+- `Stable` (kaufen, satteln, Aussehen), `ElephantRide` (Rüssel und Trampeln unter dem Spieler), `client/StableScreen`, Decken in acht Farben aus
+  `tools/elephant_gear.py`.
+- Tests: `RetinueRulesTest`; GameTests `RetinueGameTests` (6), `StableGameTests` (3). Autotest: `scene retinue <Erfahrung> [Farbe]`, `scene retinue_camp <Erfahrung>`,
+  `retinue <Befehl>` (`retinue stable`, `retinue buy <Rasse>`), `mountcard 0|1`, `stabletab 0|1`, `press forward 1`, `retinuehover <wer>/<was>`, `ride [off]`, `settings`. Befehl `/rebuildrome retinue <Erfahrung>`.

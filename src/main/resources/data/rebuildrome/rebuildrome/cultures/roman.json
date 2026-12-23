@@ -50,7 +50,7 @@
     },
     {
       "id": "auxiliarii",
-      "attributes": {"minecraft:generic.max_health": 23.0},
+      "attributes": {"minecraft:generic.max_health": 22.7},
       "role": "infantry",
       "min_tier": 2,
       "entity": "recruits:recruit_shieldman",
@@ -87,7 +87,7 @@
       "role": "infantry",
       "min_tier": 2,
       "entity": "recruits:recruit_shieldman",
-      "attributes": {"minecraft:generic.max_health": 23.0}, "loadout": [
+      "attributes": {"minecraft:generic.max_health": 23.2}, "loadout": [
         "antiquelegacy:bronze_coolus+antiquelegacy:triple_feather_decoration#1E1A18",
         "antiquelegacy:hamata+antiquelegacy:chiton_decoration#9E1B1B",
         "antiquelegacy:bronze_roman_greaves",
@@ -125,6 +125,7 @@
       "role": "infantry",
       "min_tier": 3,
       "entity": "recruits:recruit_shieldman",
+      "attributes": {"minecraft:generic.max_health": 20.8},
       "loadout": [
         "antiquelegacy:gallea+antiquelegacy:roman_crest_decoration#B01818",
         "antiquelegacy:segmentata+antiquelegacy:chiton_decoration#9E1B1B",
@@ -182,7 +183,7 @@
         ]
       ],
       "attributes": {
-        "minecraft:generic.max_health": 24.0
+        "minecraft:generic.max_health": 19.5
       },
       "cost": {
         "denarii": 24,
@@ -281,7 +282,7 @@
         ]
       ],
       "attributes": {
-        "minecraft:generic.max_health": 32.0,
+        "minecraft:generic.max_health": 30.0,
         "minecraft:generic.knockback_resistance": 0.3
       },
       "cost": {
@@ -308,7 +309,7 @@
         "antiquelegacy:eagle_standard"
       ],
       "attributes": {
-        "minecraft:generic.max_health": 30.0
+        "minecraft:generic.max_health": 28.0
       },
       "cost": {
         "denarii": 40,
@@ -343,7 +344,7 @@
       ],
       "horse": "magistuarmory:barding@purple;border/yellow;magistuarmory:eagle/yellow",
       "attributes": {
-        "minecraft:generic.max_health": 21.0,
+        "minecraft:generic.max_health": 15.0,
         "minecraft:generic.knockback_resistance": 0.15
       },
       "cost": {

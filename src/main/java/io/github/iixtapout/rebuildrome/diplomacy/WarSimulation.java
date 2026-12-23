@@ -63,7 +63,7 @@ public final class WarSimulation {
                 }
                 // the more aggressive side takes the field; the battle is decided when its army arrives
                 if (CampaignService.between(level, a.id(), b.id())) continue;
-                SettlementState first = aggression(a) + a.tier() * 0.1 >= aggression(b) + b.tier() * 0.1 ? a : b, second = first == a ? b : a;
+                SettlementState first = aggression(a) + a.rank() * 0.1 >= aggression(b) + b.rank() * 0.1 ? a : b, second = first == a ? b : a;
                 if (rnd.nextDouble() < CampaignRules.launchChance(aggression(first))
                         && (CampaignService.launch(level, first, second).isPresent() || CampaignService.launch(level, second, first).isPresent())) events++;
             }
@@ -72,7 +72,7 @@ public final class WarSimulation {
 
     /** A battle at a settlement is over: the loser is plundered or, if the attacker won, perhaps taken. */
     public static void outcome(ServerLevel level, long day, SettlementState winner, SettlementState loser, boolean attackerWon) {
-        if (attackerWon && WarRules.conquers(WarRules.ravaged(loser.lastDefeat(), day), winner.tier(), loser.tier(), level.getRandom().nextDouble())) {
+        if (attackerWon && WarRules.conquers(WarRules.ravaged(loser.lastDefeat(), day), winner.rank(), loser.rank(), level.getRandom().nextDouble())) {
             conquer(level, day, winner, loser);
             return;
         }

@@ -1,5 +1,6 @@
 package io.github.iixtapout.rebuildrome.tomb;
 
+import io.github.iixtapout.rebuildrome.core.Chunks;
 import io.github.iixtapout.rebuildrome.RebuildRome;
 import io.github.iixtapout.rebuildrome.bandits.BanditState;
 import io.github.iixtapout.rebuildrome.core.RRConfig;
@@ -125,7 +126,7 @@ public final class TombService {
         if (st.processed(key)) return;
         int[] c = SettlementCells.candidate(cx, cz, spacing, worldSeed(level));
         if (Math.hypot(player.getX() - c[0], player.getZ() - c[1]) > 150) return;
-        if (!level.hasChunksAt(new BlockPos(c[0] - 40, 0, c[1] - 40), new BlockPos(c[0] + 40, 0, c[1] + 40))) return;
+        if (!Chunks.ready(level, c[0] - 40, c[1] - 40, c[0] + 40, c[1] + 40)) return;
         st.mark(key);
         UUID mapped = st.promised().remove(key);
         if (mapped == null && !wanted(level, cx, cz, c)) return;
@@ -195,6 +196,7 @@ public final class TombService {
 
     private static boolean neighbours(ServerLevel level, int x, int z) {
         if (SettlementSpawner.tooCloseToColony(level, x, z)) return true;
+        if (io.github.iixtapout.rebuildrome.capital.CapitalService.reserved(level, x, z, 20)) return true;
         for (SettlementState s : SettlementManager.get(level).all()) if (Math.hypot(s.center().getX() - x, s.center().getZ() - z) < 150) return true;
         for (var camp : BanditState.get(level).camps()) if (Math.hypot(camp.center.getX() - x, camp.center.getZ() - z) < 60) return true;
         for (var t : TombState.get(level).tombs()) if (Math.hypot(t.center.getX() - x, t.center.getZ() - z) < 200) return true;

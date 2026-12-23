@@ -1,8 +1,12 @@
 # Übergabe
 
-**Stand:** 2026-12-23 (morgens) · zuletzt bearbeitet von: Claude (Opus 5.6) · Version 0.6.0+
+**Stand:** 2026-12-23 (abends) · zuletzt bearbeitet von: Claude (Opus 5.6) · Version 0.6.0+
 
 ## Zuletzt erledigt
+- **23.12. tagsüber/abends – Zierplätze, lebendige Stadt, Volksmodelle, Erholung, Keil und Gruppen, Karthager, Ägypter, Kriegselefanten** (alles gepusht), dann:
+  **Stall** mit Pferderassen und Reitelefant (`gefolge.md`), **Memphis** als erste Hauptstadt mit Pharao und Pyramide (`hauptstaedte.md`), **Palatium** (`palast.md`),
+  **Ausbau von selbst** und Abtragen alter Ruinen (`stadtplaner.md`), Ruckler beim Erkunden behoben (`core/Chunks`: nie auf Gelände warten, das noch entsteht).
+  Bilder an Finn: `Rom_von_oben.jpg`, `Rom_Nordwest.jpg`, `Palast_aussen.jpg`, `Palast_innen.jpg`, `Memphis_Zwischenstand.jpg` → Feedback _offen_.
 - **23.12. nachts/morgens – Stadtplaner, Hilfstruppen, Gladiatorenkämpfe, alte Gräber mit Legenden, Großwildjagd, Gefangene, Späher** (Punkte 2 bis 6). Im Client gezeigt: Ein Baumeister
   baut nach dem Plan eine Hütte fertig und beginnt von selbst das nächste Haus. Alle 101 GameTests grün. Bilder an Finn: `Stadtplaner.jpg`, `Hilfstruppen.jpg`,
   `Gladiatorenkaempfe.jpg`, `Alte-Graeber.jpg`, `Jagd-Gefangene-Spaeher.jpg` → Feedback _offen_.
@@ -40,9 +44,14 @@ Neues, das Zeit oder Geld kostet, immer daran messen. Balance der Soldaten bleib
 4. ✅ **Gladiatorenkämpfe** (`arena.md`)
 5. ✅ **Legendäre Waffen und Rüstungen** in **alten Gräbern und Ruinen** (`graeber.md`)
 6. ✅ **Großwildjagd** (`jagd.md`), **Gefangene** (`gefangene.md`), **Späher** (`spaeher.md`)
-7. **Karthager und Ägypter** als neue Völker, **Kriegselefanten**. Grundlage gefunden und schon im Paket:
-   **Naturalist** (ADR-0011), `naturalist:elephant` trägt Sattel, Truhe und Banner und wird geritten (`setSaddled`, `setBanner`, `isSaddled` per NBT)
-8. **Feldherren-KI** (Flanken, Reserven, Rückzug) und **große Schlachten optimieren** (100+ Soldaten messen, dann beschleunigen)
+7. ✅ **Karthager und Ägypter, Kriegselefanten** (`siedlungen.md`, `kriegselefanten.md`)
+8. **Neue Reihenfolge von Finn (23.12. nachmittags/abends):**
+   a. **Balance** aller Völker fertig messen (gleich stark mit eigenem Schwerpunkt, Rom einen Tick stärker, Roms Elite etwas mehr; mit Elefanten), Tabelle an Finn.
+      Messen: `RR_ARGS=-PtacticsBalance=<Filter> tools/gametests.sh TacticsBalanceTests`. Ziel Überlebende von 12: Rom +2,5 bis +4 auf Stufe 3, etwas mehr auf Stufe 5.
+   b. **Hauptstädte der übrigen Völker** nach dem Vorbild Memphis (`hauptstaedte.md`): Griechen (Rhodos mit Koloss, begonnen in `tools/roma/capital_graecia.py`),
+      Karthago mit Kothon, Gallier mit Steinkreis, Skythen mit Königskurgan, Daker mit Sonnenheiligtum, Germanen und Illyrer offen.
+   c. **Alle Gebäude jeder Nation prüfen:** Details, Gelände, Eingänge, Innenräume (`check_ways.py`, `check_holes.py`, `tools/render_scene.py`, Client).
+9. **Feldherren-KI** (Flanken, Reserven, Rückzug) und **große Schlachten optimieren** (100+ Soldaten messen, dann beschleunigen)
 
 **Nicht bauen:** Belagerungen (zurückgestellt), berühmte Gegner (nur Idee) und was Finn in `IDEEN.md` nicht gewählt hat.
 
@@ -52,11 +61,11 @@ Neues, das Zeit oder Geld kostet, immer daran messen. Balance der Soldaten bleib
 - Eigene römische Hütten (statt der byzantinischen) nach und nach bauen, dann über `city_plan/*.json` eintragen.
 - Mauern, die von Hand oder vor dem 22.12. gebaut wurden, kennt der Spawnschutz nicht (dort gilt die Hülle um die Gebäude).
 
-**Für Punkt 7 (Vorarbeit):** Völker sind Daten: `cultures/<id>.json`, `blueprint_pools/<id>.json`, Biom-Tag, Texte, Farbe in `RecruitmentScreen.color`; Baupläne aus
-`tools/roma/peoples_<id>.py` (Vorbild `peoples_illyria.py`). Gedacht war: Karthager mit Kubushäusern, Tophet, Baal-Tempel, Purpurfärber und Elefantenstall;
-Ägypter mit Lehmhäusern, Pylonentempel, Obelisken, Kornspeichern und Schaduf. Elefant: Soldat reitet `naturalist:elephant` (wie `Garrison.mount` beim Pferd).
-
 **Technik, die Zeit spart:**
+- Bauplan ansehen ohne Spiel: `tools/render_scene.py`; Wege und Löcher: `tools/roma/check_ways.py`, `check_holes.py`. Stadtplan ohne Spiel: `CityBench`.
+- Konsole: `city capital egyptian 0 0` (Memphis an seinem natürlichen Platz), `citycam … w` (Kamera am Weltwunder), `incam <Bauplan>[#n] x y z tx ty tz` (Kamera in
+  Bauplan-Koordinaten), `city fill 5 5` nach `busy`. Bauarbeiten laufen nur, wenn der Spieler in der Nähe ist: vorher `cmd tp @s x y z`.
+- Protokoll `Building took N ms in one tick` zeigt Bauschritte, die das Spiel anhalten.
 - Langer Client-Lauf in Bergen mit vielen neuen Gegenden: nach etwa 25 Minuten ging der Speicher aus. Lieber zwei kurze Läufe.
 - Zwei Kerne, 8 GB: Client und GameTests nie gleichzeitig, vor dem Client `./gradlew --stop`. Alle GameTests dauern etwa 4 Minuten (immer in frischer Welt); eine einzelne
   Klasse läuft mit `tools/gametests.sh KlassenName` (in einer Kopie, Ergebnis in `/tmp/gametests.log`).

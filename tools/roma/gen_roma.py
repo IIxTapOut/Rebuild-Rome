@@ -18,6 +18,7 @@ import bandits
 import castra
 import urbs
 import civic
+import palatium
 import ornament as o
 
 M = 1
@@ -519,6 +520,7 @@ BUILDINGS = {
     "religion/temple": (lambda _: temple(), [0]),
     "civic/forum": (lambda _: urbs.forum(), [0]),
     "civic/basilica": (lambda _: civic.basilica(), [0]),
+    "civic/palatium": (lambda _: palatium.palatium(), [0]),
     "civic/thermae": (lambda _: civic.thermae(), [0]),
     "civic/macellum": (lambda _: macellum(), [0]),
     "civic/moneta": (lambda _: civic.moneta(), [0]),

@@ -14,7 +14,9 @@ import java.util.List;
 
 /**
  * Not a test but a measurement: the same battles with and without tactics, several times each, results in the log.
- * Only runs with {@code ./gradlew runGameTestServer -PtacticsBalance[=phalanx]}; otherwise succeeds at once.
+ * Only runs with {@code ./gradlew runGameTestServer -PtacticsBalance[=phalanx]}; otherwise succeeds at once. Several words
+ * joined by + must all be in the name of the match: {@code army3+greek} = the Greeks against everybody at tier 3;
+ * a comma separates alternatives: {@code army5+roman,army3+greek}.
  */
 @GameTestHolder(RebuildRome.MOD_ID)
 @PrefixGameTestTemplate(false)
@@ -79,7 +81,7 @@ public final class TacticsBalanceTests {
         TacticsGameTests.loop(() -> {
             if (match >= MATCHES.size()) { table.forEach((k, v) -> RebuildRome.LOGGER.info(String.format(java.util.Locale.ROOT, "[Table] %-16s won %.0f of %.0f, men left %.1f", k, v[0], v[1], v[2] / v[1]))); TacticsAI.onlyTeam = null; TacticsAI.enabled = io.github.iixtapout.rebuildrome.military.cavalry.RiderService.enabled = true; h.succeed(); return true; }
             Match m = MATCHES.get(match);
-            if (!FILTER.equals("true") && !m.name.contains(FILTER)) { match++; return false; }
+            if (!FILTER.equals("true") && java.util.Arrays.stream(FILTER.split(",")).noneMatch(f -> java.util.Arrays.stream(f.split("\\+")).allMatch(m.name::contains))) { match++; return false; }
             if (a.isEmpty()) {
                 boolean first = run % 2 == 0 || m.name.startsWith("army"), riders = m.name.startsWith("riders:");
                 TacticsAI.enabled = first || riders;

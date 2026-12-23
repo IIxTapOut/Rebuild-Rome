@@ -141,6 +141,34 @@ public final class MineColoniesIntegration implements ColonyAccess {
         return c.getWorkManager().getWorkOrders().values().stream().anyMatch(o -> o.getLocation().equals(anchor)) ? Order.ORDERED : Order.WAITING;
     }
 
+    @Override
+    public Order upgradeHut(ServerLevel level, int colonyId, BlockPos hut, net.minecraft.world.entity.player.Player player) {
+        IColony c = IColonyManager.getInstance().getColonyByWorld(colonyId, level);
+        if (c == null) return Order.NO_COLONY;
+        var b = c.getServerBuildingManager().getBuilding(hut);
+        if (b == null || b.getBuildingLevel() < 1 || b.getBuildingLevel() >= b.getMaxBuildingLevel() || b.isDeconstructed()) return Order.BLOCKED;
+        if (c.getWorkManager().getWorkOrders().values().stream().anyMatch(o -> o.getLocation().equals(hut))) return Order.ORDERED;
+        int to = b.getBuildingLevel() + 1;
+        var pack = com.ldtteam.structurize.storage.StructurePacks.getStructurePack(b.getStructurePack());
+        String path = b.getBlueprintPath().replace(".blueprint", "").replaceAll("[0-9]$", "") + to + ".blueprint";
+        if (pack == null || !java.nio.file.Files.exists(pack.getPath().resolve(path))) return Order.BLOCKED;
+        // everything MineColonies would refuse with a message to all players is looked at first
+        var builders = builders(c);
+        if (builders.isEmpty()) return Order.NO_BUILDER;
+        if (locked(c, b.getBuildingType().getBuildingBlock())) return Order.NOT_YET;
+        BlockPos by = BlockPos.ZERO;
+        if (b.getBuildingType() == com.minecolonies.api.colony.buildings.ModBuildings.builder.get()) {
+            if (!builders.contains(b)) return Order.NOT_YET;             // a builder raises his own hut
+            by = hut;
+        } else {
+            var near = builders.stream().filter(x -> x.getBuildingLevel() >= to).min(java.util.Comparator.comparingDouble(x -> x.getPosition().distSqr(hut))).orElse(null);
+            if (near == null) return Order.NOT_YET;
+            if (near.getPosition().distSqr(hut) > 95 * 95) by = near.getPosition();
+        }
+        b.requestUpgrade(player, by);
+        return c.getWorkManager().getWorkOrders().values().stream().anyMatch(o -> o.getLocation().equals(hut)) ? Order.ORDERED : Order.BLOCKED;
+    }
+
     /** Builders' huts that stand and have somebody working there. */
     private static java.util.List<com.minecolonies.api.colony.buildings.IBuilding> builders(IColony c) {
         return c.getServerBuildingManager().getBuildings().values().stream()

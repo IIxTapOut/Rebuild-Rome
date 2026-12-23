@@ -7,6 +7,7 @@
     {"pack": "roma", "path": "civic/mercatus", "site": "at_forum", "tiers": [1], "near": 0, "leveled": false, "entrance": "south"},
     {"pack": "roma", "path": "civic/basilica", "site": "at_forum", "tiers": [2], "near": 0, "leveled": false, "entrance": "south"},
     {"pack": "roma", "path": "civic/moneta", "site": "at_forum", "tiers": [2], "near": 5, "leveled": false, "entrance": "south"},
+    {"pack": "roma", "path": "civic/palatium", "site": "at_forum", "tiers": [4], "near": 0, "leveled": false, "entrance": "south", "room": 80},
     {"pack": "roma", "path": "religion/pantheon", "site": "at_forum", "tiers": [4], "near": 10, "leveled": false, "entrance": "south"},
     {"pack": "byzantine", "path": "fundamentals/builder/builder", "site": "town", "tiers": [0, 1], "near": 20, "order": 1},
     {"pack": "byzantine", "path": "fundamentals/tavern/tavern", "site": "town", "tiers": [0], "near": 15, "order": 9},

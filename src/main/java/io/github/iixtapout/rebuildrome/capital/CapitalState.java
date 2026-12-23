@@ -1,0 +1,109 @@
+package io.github.iixtapout.rebuildrome.capital;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.saveddata.SavedData;
+
+import java.util.Collection;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.UUID;
+
+/** Where the capitals lie and how far they are. */
+public final class CapitalState extends SavedData {
+    private static final String NAME = "rebuildrome_capitals";
+
+    public enum Phase {
+        /** The place is known, nobody has been near. */
+        SITE,
+        /** Being built. */
+        BUILDING,
+        STANDING,
+        /** There is no land for it in this world. */
+        NOWHERE
+    }
+
+    public static final class Capital {
+        public final String culture;
+        public Phase phase = Phase.SITE;
+        /** The crossing of its main streets. */
+        public BlockPos site = BlockPos.ZERO;
+        public String ruler = "";
+        public UUID settlement;
+        /** Middle of the wonder on the ground; null as long as it has no place. */
+        public BlockPos wonder;
+        public boolean wonderBuilt;
+        /** Day help was sent last, −1 = never. */
+        public long helped = -1;
+        /** The players have heard of it. */
+        public boolean told;
+
+        public Capital(String culture) { this.culture = culture; }
+
+        public CapitalDefinition definition() { return CapitalDefinition.Registry.INSTANCE.of(culture); }
+    }
+
+    private final Map<String, Capital> all = new LinkedHashMap<>();
+
+    public static CapitalState get(ServerLevel level) {
+        return level.getServer().overworld().getDataStorage().computeIfAbsent(new SavedData.Factory<>(CapitalState::new, CapitalState::load, null), NAME);
+    }
+
+    public Collection<Capital> all() { return java.util.List.copyOf(all.values()); }
+
+    public Capital of(String culture) { return all.get(culture); }
+
+    public Capital of(UUID settlement) {
+        for (Capital c : all.values()) if (settlement.equals(c.settlement)) return c;
+        return null;
+    }
+
+    public void put(Capital c) {
+        all.put(c.culture, c);
+        setDirty();
+    }
+
+    public void remove(String culture) { if (all.remove(culture) != null) setDirty(); }
+
+    @Override
+    public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
+        ListTag l = new ListTag();
+        for (Capital c : all.values()) {
+            CompoundTag t = new CompoundTag();
+            t.putString("culture", c.culture);
+            t.putString("phase", c.phase.name());
+            t.putLong("site", c.site.asLong());
+            t.putString("ruler", c.ruler);
+            if (c.settlement != null) t.putUUID("settlement", c.settlement);
+            if (c.wonder != null) t.putLong("wonder", c.wonder.asLong());
+            t.putBoolean("wonderBuilt", c.wonderBuilt);
+            t.putLong("helped", c.helped);
+            t.putBoolean("told", c.told);
+            l.add(t);
+        }
+        tag.put("capitals", l);
+        return tag;
+    }
+
+    private static CapitalState load(CompoundTag tag, HolderLookup.Provider registries) {
+        CapitalState s = new CapitalState();
+        for (Tag e : tag.getList("capitals", Tag.TAG_COMPOUND)) {
+            CompoundTag t = (CompoundTag) e;
+            Capital c = new Capital(t.getString("culture"));
+            c.phase = Phase.valueOf(t.getString("phase"));
+            c.site = BlockPos.of(t.getLong("site"));
+            c.ruler = t.getString("ruler");
+            if (t.hasUUID("settlement")) c.settlement = t.getUUID("settlement");
+            if (t.contains("wonder")) c.wonder = BlockPos.of(t.getLong("wonder"));
+            c.wonderBuilt = t.getBoolean("wonderBuilt");
+            c.helped = t.getLong("helped");
+            c.told = t.getBoolean("told");
+            s.all.put(c.culture, c);
+        }
+        return s;
+    }
+}

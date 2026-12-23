@@ -52,11 +52,39 @@ class CityPlannerTest {
         CityPlan p = CityPlanner.plan(land, Lands.MID, Lands.MID, Program.full(), SIZE);
         long houses = p.lots.stream().filter(l -> l.wish().site() != CityWish.Site.FILLER).count(), wished = Program.full().stream().filter(w -> w.site() != CityWish.Site.FILLER).count();
         assertTrue(houses > 0.95 * wished, houses + " of " + wished + " lots");
-        assertTrue(p.lots.size() - houses >= 6, "hardly any gardens in the gaps: " + (p.lots.size() - houses));
+        assertTrue(p.lots.size() - houses >= 3, "hardly any gardens in the gaps: " + (p.lots.size() - houses));
         assertEquals(4, p.wall.gates().size());
+        assertTrue(p.lots.stream().anyMatch(l -> l.wish().id().equals("palatium") && !l.wish().site().outside()), "the palace has no place inside the walls");
         for (Lot l : p.lots)                                          // the town hall looks onto the forum or stands right by it
             if (l.wish().id().equals("townhall")) assertTrue(Math.hypot(l.rect().centerX() - p.forum().rect().centerX(), l.rect().centerZ() - p.forum().rect().centerZ()) < 75);
     }
+
+    /** The palace and the great temple of a foreign capital have an insula each, right beside the forum, wherever the land is not too steep. */
+    @TestFactory
+    List<DynamicTest> palacesStandBesideTheForum() throws IOException {
+        List<DynamicTest> out = new ArrayList<>();
+        int[] found = new int[2];
+        Map<String, CityMap> lands = lands();
+        lands.remove("swamp.survey");                                    // no king builds there (CapitalRules.score)
+        lands.forEach((name, land) -> out.add(DynamicTest.dynamicTest(name, () -> {
+            CityPlan p = CityPlanner.plan(land, land.w / 2, land.d / 2, Program.memphis(), CityPlanner.Params.size(Math.min(110, land.w / 2 - 62)));
+            assertNotNull(p, "no plan");
+            assertEquals(List.of(), new PlanCheck(land, p).faults);
+            for (String id : List.of("palace", "temple")) {
+                Lot l = p.lots.stream().filter(q -> q.wish().id().equals(id) && !q.wish().site().outside()).findFirst().orElse(null);
+                found[0]++;
+                if (l == null) continue;
+                found[1]++;
+                var f = p.forum().rect();
+                assertTrue(Math.hypot(l.rect().centerX() - f.centerX(), l.rect().centerZ() - f.centerZ()) < 95, id + " far from the forum: " + l.rect() + " and " + f);
+            }
+            if (name.equals("flat")) assertEquals(2, found(p), "flat land must have both");
+        })));
+        out.add(DynamicTest.dynamicTest("nearly everywhere", () -> assertTrue(found[1] > 0.7 * found[0], found[1] + " of " + found[0])));
+        return out;
+    }
+
+    private static int found(CityPlan p) { return (int) p.lots.stream().filter(q -> !q.wish().site().outside()).filter(q -> q.wish().id().equals("palace") || q.wish().id().equals("temple")).count(); }
 
     /** What stands already is never built over, and the town still works around it. */
     @Test

@@ -40,6 +40,13 @@ public final class RetinueNetwork {
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 
+    /** Server → client: all breeds with price and strength, and what the player has of them. */
+    public record StableMenu(CompoundTag data) implements CustomPacketPayload {
+        public static final Type<StableMenu> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(RebuildRome.MOD_ID, "stable_menu"));
+        public static final StreamCodec<ByteBuf, StableMenu> CODEC = ByteBufCodecs.TRUSTED_COMPOUND_TAG.map(StableMenu::new, StableMenu::data);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
     public static void register(RegisterPayloadHandlersEvent event) {
         var r = event.registrar("1");
         r.playToServer(Order.TYPE, Order.CODEC, (payload, ctx) -> ctx.enqueueWork(() -> {
@@ -48,6 +55,8 @@ public final class RetinueNetwork {
         // the handler only touches client classes when a packet arrives on the client
         r.playToClient(Menu.TYPE, Menu.CODEC, (payload, ctx) -> ctx.enqueueWork(
                 () -> io.github.iixtapout.rebuildrome.client.RetinueScreen.show(payload.data())));
+        r.playToClient(StableMenu.TYPE, StableMenu.CODEC, (payload, ctx) -> ctx.enqueueWork(
+                () -> io.github.iixtapout.rebuildrome.client.StableScreen.show(payload.data())));
     }
 
     public static void run(ServerPlayer p, String command) {
@@ -55,6 +64,16 @@ public final class RetinueNetwork {
         switch (a[0]) {
             case "whistle" -> { RetinueService.whistle(p); return; }
             case "guards" -> { RetinueService.guards(p); return; }
+            case "stable", "buy", "saddle" -> {                          // stable; buy <breed>; saddle <place> [breed]
+                if (a[0].equals("buy") && a.length > 1) {
+                    Stable.Status s = Stable.buy(p, a[1]);
+                    if (s != Stable.Status.OK) p.displayClientMessage(net.minecraft.network.chat.Component.translatable("rebuildrome.stable.status." + s.name().toLowerCase(java.util.Locale.ROOT)), true);
+                }
+                Companion c = a[0].equals("saddle") && a.length > 1 ? RetinueState.get(p.getServer()).of(p.getUUID(), a[1]) : null;
+                if (c != null && c.owns(a.length > 2 ? a[2] : "")) Stable.saddle(p.getServer(), c, a.length > 2 ? a[2] : "");
+                PacketDistributor.sendToPlayer(p, new StableMenu(stable(p)));
+                return;
+            }
             case "hire" -> { if (a.length > 1) RetinueService.hire(p, a[1]); }
             default -> {
                 Companion c = a.length > 1 ? RetinueState.get(p.getServer()).of(p.getUUID(), a[1]) : null;
@@ -84,20 +103,67 @@ public final class RetinueNetwork {
     /** Picture of somebody who is not hired yet. */
     private static CompoundTag sample(ServerPlayer p, RetinueDefinition d) {
         return SAMPLES.computeIfAbsent(d.id() + p.getUUID(), k -> {
-            var e = BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.parse(d.horse() ? "minecraft:horse" : d.entity())).create(p.serverLevel());
-            if (!(e instanceof Mob m)) return new CompoundTag();
             if (d.horse()) {
-                if (m instanceof net.minecraft.world.entity.animal.horse.Horse h) {
-                    h.setVariant(net.minecraft.world.entity.animal.horse.Variant.WHITE);
-                    h.setTamed(true);
-                    h.equipSaddle(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.SADDLE), null);
-                }
-            } else RetinueService.body(new Companion(p.getUUID(), d.id()), m);
+                var last = MountBreed.Registry.INSTANCE.all().stream().filter(b -> b.mount().equals(d.id())).reduce((x, y) -> y);
+                return last.map(b -> picture(p, b, "purple")).orElseGet(CompoundTag::new);
+            }
+            var e = BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.parse(d.entity())).create(p.serverLevel());
+            if (!(e instanceof Mob m)) return new CompoundTag();
+            RetinueService.body(new Companion(p.getUUID(), d.id()), m);
             m.setCustomNameVisible(false);
             CompoundTag t = new CompoundTag();
             m.saveAsPassenger(t);
-            return slim(t, d.horse() ? "" : RetinueService.look(new Companion(p.getUUID(), d.id())));
+            return slim(t, RetinueService.look(new Companion(p.getUUID(), d.id())));
         });
+    }
+
+    private static CompoundTag picture(ServerPlayer p, MountBreed b, String color) {
+        CompoundTag t = new CompoundTag();
+        if (Stable.sample(p, b, color) instanceof Mob m) m.saveAsPassenger(t);
+        return t.isEmpty() ? t : slim(t, b.mount().equals("equus") ? "" : Stable.gear(color, b.coat()));
+    }
+
+    /** Everything for the stable screen. */
+    public static CompoundTag stable(ServerPlayer p) {
+        ListTag list = new ListTag();
+        for (MountBreed b : MountBreed.Registry.INSTANCE.all()) {
+            Companion c = RetinueState.get(p.getServer()).of(p.getUUID(), b.mount());
+            CompoundTag t = new CompoundTag();
+            t.putString("id", b.id());
+            t.putString("mount", b.mount());
+            t.putString("status", Stable.status(p, b).name());
+            t.putBoolean("saddled", c != null && c.breed.equals(b.id()));
+            t.putInt("price", Stable.cost(p, b));
+            t.putInt("list", b.cost(io.github.iixtapout.rebuildrome.core.RRConfig.PRICE_FACTOR.get()));
+            t.putString("needTier", io.github.iixtapout.rebuildrome.empire.CityTierRegistry.INSTANCE.byOrder(b.cityTier()).map(x -> x.translationKey()).orElse(""));
+            t.putString("after", b.after());
+            ListTag peoples = new ListTag();
+            b.peoples().forEach(x -> peoples.add(net.minecraft.nbt.StringTag.valueOf(x)));
+            t.put("peoples", peoples);
+            t.putDouble("health", b.health());
+            t.putDouble("speed", b.attribute("movement_speed"));
+            t.putDouble("jump", b.attribute("jump_strength"));
+            t.putDouble("armor", b.attribute("armor"));
+            CompoundTag bonus = new CompoundTag();
+            b.bonus().forEach(bonus::putDouble);
+            t.put("bonus", bonus);
+            t.put("body", picture(p, b, c == null ? "purple" : c.color));
+            list.add(t);
+        }
+        CompoundTag out = new CompoundTag();
+        out.put("breeds", list);
+        out.putInt("denarii", Stable.denarii(p));
+        CompoundTag own = new CompoundTag();                              // the animals he tamed himself
+        for (RetinueDefinition d : RetinueRegistry.INSTANCE.mounts()) {
+            Companion c = RetinueState.get(p.getServer()).of(p.getUUID(), d.id());
+            if (c == null || !c.owns("") && !c.breed.isEmpty()) continue;
+            CompoundTag t = c.owns("") ? c.stable.getCompound(Stable.OWN).copy() : new CompoundTag();
+            t.putBoolean("saddled", c.breed.isEmpty());
+            t.putString("name", c.name);
+            own.put(d.id(), t);
+        }
+        out.put("own", own);
+        return out;
     }
 
     /** Only what is needed to draw him. */
@@ -139,11 +205,12 @@ public final class RetinueNetwork {
             } else {
                 LivingEntity e = RetinueService.live(server, c);
                 if (e != null && !c.wounded()) RetinueService.snapshot(c, e);
-                t.put("body", slim(c.body, c.def() == null || c.def().horse() ? "" : RetinueService.look(c)));
+                t.put("body", slim(c.body, c.def() == null ? "" : !c.def().horse() ? RetinueService.look(c) : c.def().id().equals("equus") ? "" : Stable.gear(c)));
+                if (c.def() != null && c.def().horse()) t.putString("breed", c.breed.isEmpty() ? "own" : c.breed);
                 t.putString("name", c.name);
                 t.putString("color", c.color);
                 t.putFloat("health", e != null ? e.getHealth() : c.wounded() ? (float) (100 * RetinueRules.health(c.woundedAt, c.healedAt, now)) : c.body.getFloat("Health"));
-                t.putFloat("maxHealth", e != null ? e.getMaxHealth() : c.wounded() ? 100 : (float) (d.health() + d.growth() * (c.level() - 1) + c.trait(d.horse() ? "cor" : "robur")));
+                t.putFloat("maxHealth", e != null ? e.getMaxHealth() : c.wounded() ? 100 : (float) ((c.breed() == null ? d.health() : c.breed().health()) + d.growth() * (c.level() - 1) + c.trait(d.horse() ? "cor" : "robur")));
                 t.putInt("level", c.level());
                 t.putInt("xp", (int) c.xp);
                 t.putInt("from", RetinueRules.experience(c.level()));

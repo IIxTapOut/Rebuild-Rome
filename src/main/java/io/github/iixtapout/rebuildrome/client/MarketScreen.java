@@ -68,14 +68,18 @@ public final class MarketScreen extends Screen {
         addRenderableWidget(Button.builder(Component.translatable("rebuildrome.market.amount", AMOUNTS[amount]), b -> {
             amount = (amount + 1) % AMOUNTS.length;
             rebuildWidgets();
-        }).bounds(left + 6, y, 110, 18).build());
+        }).bounds(left + 6, y, 84, 18).build());
         boolean always = counter().getBoolean("pocket");
         var to = addRenderableWidget(Button.builder(Component.translatable(always || pocket ? "rebuildrome.market.to_pocket" : "rebuildrome.market.to_store"), b -> {
             pocket = !pocket;
             rebuildWidgets();
-        }).bounds(left + 120, y, 160, 18).build());
+        }).bounds(left + 93, y, 142, 18).build());
         to.active = !always;
-        addRenderableWidget(Button.builder(Component.translatable("gui.done"), b -> onClose()).bounds(left + W - 96, y, 90, 18).build());
+        Button stable = Button.builder(Component.translatable("rebuildrome.stable.open"), b -> PacketDistributor.sendToServer(new io.github.iixtapout.rebuildrome.retinue.RetinueNetwork.Order("stable")))
+                .bounds(left + 238, y, 62, 18).build();
+        stable.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("rebuildrome.stable.open.hint")));
+        addRenderableWidget(stable);
+        addRenderableWidget(Button.builder(Component.translatable("gui.done"), b -> onClose()).bounds(left + W - 77, y, 71, 18).build());
     }
 
     private CompoundTag lotAt(double mx, double my) {

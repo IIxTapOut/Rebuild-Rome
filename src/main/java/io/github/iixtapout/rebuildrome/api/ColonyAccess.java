@@ -89,6 +89,12 @@ public interface ColonyAccess {
     default Order orderNew(ServerLevel level, int colonyId, String hut, String pack, String path, BlockPos anchor, int turns, String name,
                            net.minecraft.world.entity.player.Player player) { return Order.NO_COLONY; }
 
+    /**
+     * Has a hut raised by one level. {@code NOT_YET}: no builder is good enough or research is missing; {@code BLOCKED}: it has
+     * its highest level already, or there is no blueprint for the next one.
+     */
+    default Order upgradeHut(ServerLevel level, int colonyId, BlockPos hut, net.minecraft.world.entity.player.Player player) { return Order.NO_COLONY; }
+
     /** Founds the player's colony with its town hall at {@code pos} (the hut is placed, its order follows once there is a builder); returns its id or −1. */
     default int found(ServerLevel level, BlockPos pos, net.minecraft.world.entity.player.Player owner, String name, String pack, String path, int turns) { return -1; }
 

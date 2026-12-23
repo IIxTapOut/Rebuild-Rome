@@ -49,7 +49,8 @@ final class EscortGoal extends Goal {
         }
         last = ahead.position();
         double r = Math.toRadians(yaw), fx = -Math.sin(r), fz = Math.cos(r);
-        double x = ahead.getX() - fx * BEHIND + fz * ASIDE * side, z = ahead.getZ() - fz * BEHIND - fx * ASIDE * side;
+        double aside = ASIDE + Math.max(0, ahead.getBbWidth() - 1.5) / 2;                    // an elephant takes more of the road
+        double x = ahead.getX() - fx * BEHIND + fz * aside * side, z = ahead.getZ() - fz * BEHIND - fx * aside * side;
         double far = Math.hypot(x - horse.getX(), z - horse.getZ());
         mob.getLookControl().setLookAt(mob.getX() + fx * 8, mob.getEyeY(), mob.getZ() + fz * 8);
         if (far < 1.2 && pace < 0.05) {

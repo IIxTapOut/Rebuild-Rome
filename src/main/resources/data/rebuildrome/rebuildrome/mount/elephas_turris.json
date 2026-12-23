@@ -1,0 +1,20 @@
+{
+  "order": 13,
+  "mount": "elephas",
+  "price": 600,
+  "city_tier": 3,
+  "peoples": [
+    "carthaginian",
+    "egyptian"
+  ],
+  "after": "elephas_aes",
+  "coat": 2,
+  "health": 180,
+  "attributes": {
+    "minecraft:generic.movement_speed": 0.34,
+    "minecraft:generic.armor": 16
+  },
+  "bonus": {
+    "proboscis": 4
+  }
+}

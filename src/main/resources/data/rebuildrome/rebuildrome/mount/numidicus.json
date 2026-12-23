@@ -1,0 +1,16 @@
+{
+  "order": 3,
+  "mount": "equus",
+  "price": 220,
+  "city_tier": 1,
+  "peoples": [
+    "carthaginian"
+  ],
+  "coat": 1,
+  "health": 30,
+  "attributes": {
+    "minecraft:generic.movement_speed": 0.335,
+    "minecraft:generic.jump_strength": 0.85,
+    "minecraft:generic.armor": 0
+  }
+}

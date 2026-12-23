@@ -88,7 +88,9 @@ public final class WarElephants {
         List<Mob> all = rider.level() instanceof ServerLevel level ? LOADED.get(level) : null;
         if (all == null || all.isEmpty()) return null;
         for (Mob b : all)
-            if (b.isAlive() && b.distanceToSqr(rider) < ElephantRules.SHY * ElephantRules.SHY && (b.getTeam() == null || b.getTeam() != rider.getTeam())
+            if (b.isAlive() && b.distanceToSqr(rider) < ElephantRules.SHY * ElephantRules.SHY && b.getFirstPassenger() instanceof Player p) {
+                if (FormationService.hostile(rider, p)) return b;
+            } else if (b.isAlive() && b.distanceToSqr(rider) < ElephantRules.SHY * ElephantRules.SHY && is(b) && (b.getTeam() == null || b.getTeam() != rider.getTeam())
                     && !(b.getFirstPassenger() instanceof Mob m && Integrations.units().owner(m) != null && Integrations.units().owner(m).equals(Integrations.units().owner(rider)))) return b;
         return null;
     }
@@ -147,8 +149,10 @@ public final class WarElephants {
             long now = level.getGameTime();
             if (now % CHECK != 1) continue;
             List<Mob> all = new ArrayList<>(level.getEntities(EntityTypeTest.forClass(Mob.class), m -> m.isAlive() && is(m)));
-            LOADED.put(level, all);
             for (Mob beast : all) keep(level, beast, now);
+            for (Player p : level.players())                              // a player's own elephant frightens the enemy's horses as well
+                if (p.getVehicle() instanceof Mob m && !(m instanceof net.minecraft.world.entity.animal.horse.AbstractHorse) && io.github.iixtapout.rebuildrome.retinue.RetinueService.is(m)) all.add(m);
+            LOADED.put(level, all);
         }
     }
 
@@ -178,7 +182,7 @@ public final class WarElephants {
     }
 
     /** Men on the ground cannot reach the tower: whoever fights the crew hand to hand goes for the animal. */
-    private static void draw(ServerLevel level, Mob beast, Mob rider) {
+    public static void draw(ServerLevel level, Mob beast, LivingEntity rider) {
         for (Mob m : level.getEntitiesOfClass(Mob.class, beast.getBoundingBox().inflate(16, 6, 16), m -> m.isAlive() && m != beast && m.getTarget() == rider)) {
             String type = UnitOutfitter.type(m);
             if ("archer".equals(type) || "horse_archer".equals(type) || m.getMainHandItem().getItem() instanceof net.minecraft.world.item.ProjectileWeaponItem) continue;
@@ -230,7 +234,7 @@ public final class WarElephants {
         return e.hurt(beast.damageSources().mobAttack(rider != null ? rider : beast), (float) (e instanceof Player ? damage * ElephantRules.PLAYER : damage));
     }
 
-    static void hurl(Mob beast, LivingEntity e, double force, double up) {
+    public static void hurl(Mob beast, LivingEntity e, double force, double up) {
         e.knockback(force, beast.getX() - e.getX(), beast.getZ() - e.getZ());
         double firm = 1 - e.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE);
         if (firm > 0) { e.setDeltaMovement(e.getDeltaMovement().add(0, up * firm, 0)); e.hurtMarked = true; }

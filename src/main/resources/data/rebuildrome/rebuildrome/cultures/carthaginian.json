@@ -24,7 +24,7 @@
       "min_tier": 1,
       "entity": "recruits:recruit_shieldman",
       "attributes": {
-        "minecraft:generic.max_health": 24.0
+        "minecraft:generic.max_health": 24.5
       },
       "loadout": [
         "antiquelegacy:bronze_montefortino_helmet",
@@ -148,7 +148,7 @@
       "min_tier": 4,
       "entity": "recruits:horseman",
       "attributes": {
-        "minecraft:generic.max_health": 26.0
+        "minecraft:generic.max_health": 32.0
       },
       "loadout": [
         "antiquelegacy:beotian_helmet+antiquelegacy:hair_plume_decoration#6B2A7A",
@@ -175,7 +175,7 @@
       "entity": "recruits:recruit_shieldman",
       "elite": true,
       "attributes": {
-        "minecraft:generic.max_health": 40.0,
+        "minecraft:generic.max_health": 55.0,
         "minecraft:generic.knockback_resistance": 0.4
       },
       "loadout": [

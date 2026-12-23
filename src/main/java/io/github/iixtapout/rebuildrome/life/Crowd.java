@@ -1,5 +1,6 @@
 package io.github.iixtapout.rebuildrome.life;
 
+import io.github.iixtapout.rebuildrome.core.Chunks;
 import io.github.iixtapout.rebuildrome.api.Leisure;
 import io.github.iixtapout.rebuildrome.core.RRConfig;
 import io.github.iixtapout.rebuildrome.core.RRRegistries;
@@ -123,13 +124,13 @@ public final class Crowd implements Leisure {
             int g = place.walk(scan);
             if (g == Place.NO) continue;
             left--;
-            if (!level.hasChunk(place.x0() + scan % next.w >> 4, place.z0() + scan / next.w >> 4)) { missed = true; continue; }
+            if (!Chunks.readyAt(level, place.x0() + scan % next.w, place.z0() + scan / next.w)) { missed = true; continue; }
             next.feet[scan] = foot(scan % next.w, scan / next.w, g);
         }
         if (scan < n) return;
         for (int k = 0; k < DOORS_PER_TICK && door < buildings.size(); k++, door++) {
             Place.Building b = buildings.get(door);
-            if (!level.hasChunk(b.minX() - 2 >> 4, b.minZ() - 2 >> 4) || !level.hasChunk(b.maxX() + 2 >> 4, b.maxZ() + 2 >> 4)) { missed = true; continue; }
+            if (!Chunks.readyAt(level, b.minX() - 2, b.minZ() - 2) || !Chunks.readyAt(level, b.maxX() + 2, b.maxZ() + 2)) { missed = true; continue; }
             Door d = Door.find(level, place, next, b);
             if (d != null) fresh.add(d);
         }

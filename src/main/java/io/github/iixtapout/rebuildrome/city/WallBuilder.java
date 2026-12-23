@@ -33,9 +33,11 @@ final class WallBuilder {
     private final CityPlan plan;
     private final int x0, z0;
     private final CityMap land;
+    private final CityStyle style;
 
     /** @param land survey before the works began (used only for what must be left alone) */
-    WallBuilder(CityPlan plan, int x0, int z0, CityMap land) {
+    WallBuilder(CityPlan plan, int x0, int z0, CityMap land, CityStyle style) {
+        this.style = style;
         this.plan = plan;
         this.x0 = x0;
         this.z0 = z0;
@@ -56,8 +58,8 @@ final class WallBuilder {
         return out;
     }
 
-    private static Blueprint load(String name) {
-        return BlueprintLocator.load("rebuildrome/roma/walls/" + name + ".blueprint").orElseThrow(() -> new IllegalStateException("wall piece missing: " + name));
+    private Blueprint load(String name) {
+        return BlueprintLocator.load(style.pieces() + "/" + name + ".blueprint").orElseThrow(() -> new IllegalStateException("wall piece missing: " + name));
     }
 
     /** World position of the anchor of a piece: ground level of the piece is the block below. */
@@ -85,21 +87,14 @@ final class WallBuilder {
     }
 
     /** Masonry from {@code y} down to firm ground. */
-    private static void footing(ServerLevel level, int x, int z, int y) {
+    private void footing(ServerLevel level, int x, int z, int y) {
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
         for (int n = 0; n < 40; n++, y--) {
             BlockState s = level.getBlockState(p.set(x, y, z));
             if (s.blocksMotion() && RoadBuilder.natural(s) && !s.is(net.minecraft.tags.BlockTags.LEAVES) && !s.is(net.minecraft.tags.BlockTags.LOGS)) break;
             if (!RoadBuilder.natural(s)) break;
-            level.setBlock(p, masonry(x, y, z), FLAGS);
+            level.setBlock(p, style.masonry(x, y, z), FLAGS);
         }
-    }
-
-    static final java.util.Set<Block> MASONRY = java.util.Set.of(Blocks.STONE_BRICKS, Blocks.MOSSY_STONE_BRICKS, Blocks.CRACKED_STONE_BRICKS);
-
-    static BlockState masonry(int x, int y, int z) {
-        int h = Math.floorMod((x * 73856093) ^ (y * 19349663) ^ (z * 83492791), 13);
-        return (h == 0 ? Blocks.MOSSY_STONE_BRICKS : h == 1 ? Blocks.CRACKED_STONE_BRICKS : Blocks.STONE_BRICKS).defaultBlockState();
     }
 
     /** Natural things in the way of a piece (ground, trees). */

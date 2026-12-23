@@ -640,7 +640,93 @@ def gladiator(n):
     return s.im
 
 
-PEOPLES = {"guard": guard, "gladiator": gladiator, "roman": roman, "greek": greek, "gallic": gallic, "germanic": germanic, "thracian": thracian, "scythian": scythian, "illyrian": illyrian, "carthaginian": carthaginian, "egyptian": egyptian, "bandit": bandit}
+def king(n):
+    """The rulers in their capitals: 0 Egyptian, 1 Punic, 2 Greek, 3 Gallic, 4 Germanic, 5 Thracian, 6 Scythian, 7 Illyrian (RulerService.kings)."""
+    base, m = [(egyptian, 6), (carthaginian, 0), (greek, 3), (gallic, 0), (germanic, 0), (thracian, 0), (scythian, 0), (illyrian, 0)][n]
+    s = Skin(1900 + n); b = boxes()
+    s.im = base(m); s.px = s.im.load()
+    gold, dark, purple = (232, 188, 72), (176, 128, 44), (108, 40, 96)
+
+    def cloak(colour, edge, rows=11):
+        """Mantle over both shoulders, open in front, with a woven border and golden stars."""
+        def f(side, x, y):
+            if side == "bottom" or y > rows or side == "front" and 1 < x < 6 and y > 1 or side == "front" and 2 < x < 5:
+                return None
+            if y == rows or side == "front" and x in (1, 6) and y > 1:
+                return edge
+            return gold if side == "back" and (x * 3 + y * 5) % 11 == 0 else colour
+        s.fill(b["drape"], f, noise=0.05)
+        for arm in ("rsleeve", "lsleeve"):
+            s.fill(b[arm], lambda side, x, y: None if side == "bottom" or y > 4 else edge if y == 4 else colour, noise=0.05)
+
+    def ring(y, stones=None, points=False):
+        """Diadem: a band of gold round the brow, with stones or points."""
+        for side in SIDES:
+            for x in range(8):
+                s.put(b["hat"], side, x, y, shade(stones if stones and x % 3 == 1 else gold, 1.12 if x % 2 else 0.96))
+                if points and x % 2 == 0 and y > 0:
+                    s.put(b["hat"], side, x, y - 1, shade(gold, 1.1))
+
+    def jewels():
+        for arm in ("rarm", "larm"):
+            for y in (3, 8):
+                s.edge(b[arm], y, shade(gold, 1.05))
+    if n == 0:                                                              # nemes, cobra on the brow, false beard, broad collar, pleated kilt with a golden apron
+        blue = (38, 74, 148)
+        ring(2)
+        for y, c in ((0, (196, 52, 40)), (1, gold), (2, gold)):
+            s.put(b["hat"], "front", 3, y, shade(c, 1.1)); s.put(b["hat"], "front", 4, y, shade(c, 0.95))
+        for y in range(5):
+            for x in (3, 4):
+                for side in ("front", "back"):
+                    s.put(b["beard"], side, x, y, shade(blue if y % 2 else gold, 1))
+        for y in range(4):
+            for x in range(8):
+                if y < 3 or 1 <= x <= 6:
+                    c = [gold, blue, (180, 62, 44), gold][y]
+                    s.put(b["body"], "front", x, y, shade(c, 1.1 if x % 2 else 0.92)); s.put(b["body"], "back", x, y, shade(c, 1.0)) if y < 3 else None
+        for y in range(9):
+            for x in (2, 3, 4, 5):
+                s.put(b["skirt"], "front", x, y, shade(blue if (x + y) % 3 == 0 else gold, 1.05 if y % 2 else 0.9))
+        for y in range(7):                                                  # thin white mantle down the back
+            for x in range(8):
+                s.put(b["drape"], "back", x, y + 2, shade((240, 236, 224), 0.94 if x % 2 else 1.02))
+        jewels()
+    elif n == 1:
+        cloak(purple, gold); ring(2, (60, 120, 150)); jewels(); torc(s, b, gold)
+    elif n == 2:                                                            # white fillet of the kings, purple chlamys with stars
+        cloak(purple, gold)
+        for side in SIDES:
+            for x in range(8):
+                s.put(b["hat"], side, x, 2, shade((246, 242, 232), 1.0 if x % 2 else 0.93))
+        for y in (3, 4, 5):
+            s.put(b["hat"], "back", 3, y, shade((246, 242, 232), 1)); s.put(b["hat"], "back", 5, y, shade((246, 242, 232), 0.94))
+        s.put(b["drape"], "front", 1, 1, shade(gold, 1.2)); jewels()
+    elif n == 3:
+        cloak((150, 40, 34), gold); paint(s, b["drape"], checks((150, 40, 34), (40, 84, 60), gold), sides=("back",), y1=10); ring(1, None); torc(s, b, gold)
+        for x in range(1, 7):
+            s.put(b["body"], "front", x, 0, shade(gold, 1.1 if x % 2 else 0.95))
+        jewels()
+    elif n == 4:
+        fur(s, b, (92, 66, 44), rows=9); ring(1, (150, 40, 40)); jewels(); torc(s, b, gold)
+    elif n == 5:
+        cap(s, b, (150, 34, 34), point=True, band=gold); fur(s, b, (120, 92, 62), rows=8); torc(s, b, gold); jewels()
+    elif n == 6:                                                            # sewn with golden plaques all over
+        cap(s, b, (140, 36, 32), point=True, flaps=True, band=gold)
+        for box in ("body", "skirt", "rarm", "larm", "rleg", "lleg"):
+            for side in SIDES:
+                ox, oy, w, h = s.face(b[box], side)
+                for y in range(h if box not in ("rleg", "lleg") else 9):
+                    for x in range(w):
+                        if (x + 2 * y) % 5 == 0 and s.px[ox + x, oy + y][3]:
+                            s.px[ox + x, oy + y] = shade(gold, 1.1)
+        torc(s, b, gold)
+    else:
+        cloak((40, 66, 120), gold); ring(2, (160, 40, 40)); torc(s, b, gold); jewels()
+    return s.im
+
+
+PEOPLES = {"king": king, "guard": guard, "gladiator": gladiator, "roman": roman, "greek": greek, "gallic": gallic, "germanic": germanic, "thracian": thracian, "scythian": scythian, "illyrian": illyrian, "carthaginian": carthaginian, "egyptian": egyptian, "bandit": bandit}
 COUNT = 8                                                                  # see People.VARIANTS
 
 

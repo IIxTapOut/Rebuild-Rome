@@ -27,7 +27,7 @@ public final class SpoilsService {
 
     /** The treasury goes to the conqueror, the town's goods to the storehouse of his nearest city. Returns the denarii. */
     public static int plunder(ServerLevel level, SettlementState s, ServerPlayer by) {
-        int coins = Pace.reward(WarSpoils.treasury(s.tier()));
+        int coins = Pace.reward(WarSpoils.treasury(s.rank()));
         for (int left = coins; left > 0; left -= 64)
             by.getInventory().placeItemBackInInventory(new ItemStack(RRRegistries.DENARIUS.get(), Math.min(64, left)));
         MutableComponent goods = Component.empty();

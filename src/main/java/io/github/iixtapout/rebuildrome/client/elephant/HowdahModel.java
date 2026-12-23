@@ -20,6 +20,10 @@ final class HowdahModel {
     static final ModelLayerLocation LAYER = new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(RebuildRome.MOD_ID, "howdah"), "main");
     static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(RebuildRome.MOD_ID, "textures/entity/elephant/howdah.png");
 
+    /** The same in the player's eight colours, with an eagle instead of the sign of Tanit. */
+    static final ResourceLocation[] OWN = java.util.stream.Stream.of("purple", "red", "blue", "cyan", "green", "orange", "white", "black")
+            .map(c -> ResourceLocation.fromNamespaceAndPath(RebuildRome.MOD_ID, "textures/entity/elephant/own_" + c + ".png")).toArray(ResourceLocation[]::new);
+
     static LayerDefinition layer() {
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition root = mesh.getRoot();

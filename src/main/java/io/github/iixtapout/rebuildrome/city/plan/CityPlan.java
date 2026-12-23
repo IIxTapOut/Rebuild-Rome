@@ -131,6 +131,8 @@ public final class CityPlan {
 
         StreetNet net = new StreetNet(map, streets, squares);
         int roadSections = net.count;
+        for (int k = town.size() - 1; k > 0; k--)                        // a garden whose street ends before it reaches it is left out
+            if (town.get(k).wish().site() == CityWish.Site.FILLER && LevelSolver.section(map, net, town.get(k)) < 0) { town.remove(k); lots.remove(k); blockOf.remove(k); }
         if (out != null) for (var path : out.paths) net.path(path, 1, map.water);
         LevelSolver levels = new LevelSolver(map, net, lots, 0);
         for (int i = 0; i < lots.size(); i++) lots.set(i, lots.get(i).withLevel(levels.site[i]));

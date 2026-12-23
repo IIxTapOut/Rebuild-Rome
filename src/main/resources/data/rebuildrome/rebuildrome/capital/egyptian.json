@@ -1,0 +1,112 @@
+{
+  "name": "Memphis",
+  "title": "rebuildrome.ruler.pharaoh",
+  "rulers": [
+    "Psammetich",
+    "Nektanebos",
+    "Amasis",
+    "Necho",
+    "Ptolemaios",
+    "Teos"
+  ],
+  "radius": 110,
+  "biomes": [
+    "#rebuildrome:nile_heart",
+    "#rebuildrome:nile_lands"
+  ],
+  "from": 1200,
+  "to": 5500,
+  "river": true,
+  "palace": "egypt:capital/great_palace",
+  "throne": [
+    0,
+    2,
+    -43,
+    2
+  ],
+  "wonder": {
+    "name": "rebuildrome.wonder.egyptian",
+    "reach": 92,
+    "height": 53,
+    "ground": "minecraft:sand",
+    "pieces": [
+      {
+        "path": "rebuildrome/egypt/wonder/great_pyramid",
+        "dx": -20,
+        "dz": -35
+      },
+      {
+        "path": "rebuildrome/egypt/wonder/mortuary_temple",
+        "dx": -20,
+        "dz": 34,
+        "level": true
+      },
+      {
+        "path": "rebuildrome/egypt/wonder/sphinx",
+        "dx": 50,
+        "dz": 55,
+        "level": true
+      },
+      {
+        "path": "rebuildrome/egypt/wonder/queen_pyramid",
+        "dx": 50,
+        "dz": -70,
+        "level": true
+      },
+      {
+        "path": "rebuildrome/egypt/wonder/queen_pyramid",
+        "dx": 50,
+        "dz": -37,
+        "level": true
+      },
+      {
+        "path": "rebuildrome/egypt/wonder/queen_pyramid",
+        "dx": 50,
+        "dz": -4,
+        "level": true
+      },
+      {
+        "path": "rebuildrome/egypt/wonder/sacred_way",
+        "dx": -20,
+        "dz": 70,
+        "level": true
+      },
+      {
+        "path": "rebuildrome/egypt/wonder/mastaba",
+        "dx": -46,
+        "dz": 62,
+        "level": true
+      },
+      {
+        "path": "rebuildrome/egypt/wonder/mastaba",
+        "dx": -66,
+        "dz": 62,
+        "level": true
+      },
+      {
+        "path": "rebuildrome/egypt/wonder/mastaba",
+        "dx": -46,
+        "dz": 80,
+        "level": true
+      },
+      {
+        "path": "rebuildrome/egypt/wonder/mastaba",
+        "dx": -66,
+        "dz": 80,
+        "level": true
+      },
+      {
+        "path": "rebuildrome/egypt/wonder/mastaba",
+        "dx": 9,
+        "dz": 62,
+        "level": true
+      },
+      {
+        "path": "rebuildrome/egypt/wonder/mastaba",
+        "dx": 9,
+        "dz": 80,
+        "level": true
+      }
+    ]
+  }
+}

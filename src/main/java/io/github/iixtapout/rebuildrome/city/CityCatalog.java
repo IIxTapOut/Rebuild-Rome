@@ -22,7 +22,7 @@ import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 
 /**
- * The buildings a Roman city may consist of ({@code data/<ns>/rebuildrome/city_plan/*.json}, all files together). A new
+ * The buildings a planned city may consist of, for each people ({@code data/<ns>/rebuildrome/city_plan/*.json}, all files together). A new
  * building only needs a line there: size, anchor and entrance are measured from its blueprints.
  */
 public final class CityCatalog extends SimpleJsonResourceReloadListener {
@@ -77,14 +77,16 @@ public final class CityCatalog extends SimpleJsonResourceReloadListener {
         }
     }
 
-    private record File(Map<String, Pack> packs, List<Entry> buildings) {
+    /** {@code people}: whose city it is; the player builds the Roman one, the others are the capitals of foreign kings. */
+    private record File(String people, Map<String, Pack> packs, List<Entry> buildings) {
         static final Codec<File> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.STRING.optionalFieldOf("people", ROMAN).forGetter(File::people),
                 Codec.unboundedMap(Codec.STRING, Pack.CODEC).optionalFieldOf("packs", Map.of()).forGetter(File::packs),
                 Entry.CODEC.listOf().fieldOf("buildings").forGetter(File::buildings)).apply(i, File::new));
     }
 
     /** A building of the catalogue with its measures. */
-    public record Building(Entry entry, Pack pack, BuildingShape shape) {
+    public record Building(Entry entry, Pack pack, BuildingShape shape, String people) {
         /** Position of the anchor for a lot: column relative to the lot's corner after {@code turns} quarter turns. */
         public int[] anchor(int turns) {
             int x = shape.anchorX(), z = shape.anchorZ(), sx = shape.sizeX(), sz = shape.sizeZ();
@@ -100,8 +102,12 @@ public final class CityCatalog extends SimpleJsonResourceReloadListener {
         }
     }
 
+    public static final String ROMAN = "roman";
     private Map<String, Pack> packs = Map.of();
     private List<Entry> entries = List.of();
+    /** Whose building an entry is, by position in {@link #entries}; and the packs of the Roman ones. */
+    private List<String> peoples = List.of();
+    private List<String> roman = List.of();
     private volatile CompletableFuture<Map<String, Building>> measured;
 
     private CityCatalog() { super(new Gson(), "rebuildrome/city_plan"); }
@@ -110,28 +116,38 @@ public final class CityCatalog extends SimpleJsonResourceReloadListener {
     protected void apply(Map<ResourceLocation, JsonElement> files, ResourceManager manager, ProfilerFiller profiler) {
         Map<String, Pack> p = new LinkedHashMap<>();
         List<Entry> e = new ArrayList<>();
+        List<String> whose = new ArrayList<>(), names = new ArrayList<>();
         files.forEach((id, json) -> File.CODEC.parse(JsonOps.INSTANCE, json)
                 .resultOrPartial(err -> RebuildRome.LOGGER.error("Invalid city plan {}: {}", id, err))
-                .ifPresent(f -> { p.putAll(f.packs()); e.addAll(f.buildings()); }));
+                .ifPresent(f -> {
+                    p.putAll(f.packs());
+                    e.addAll(f.buildings());
+                    for (int i = 0; i < f.buildings().size(); i++) whose.add(f.people());
+                    if (f.people().equals(ROMAN)) f.packs().values().forEach(x -> names.add(x.name()));
+                }));
         packs = Map.copyOf(p);
         entries = List.copyOf(e);
+        peoples = List.copyOf(whose);
+        roman = List.copyOf(names);
         measured = null;
         RebuildRome.LOGGER.info("Loaded city plan: {} kinds of buildings", e.size());
     }
 
-    /** Names of the Structurize packs the city uses. */
-    public List<String> packNames() { return packs.values().stream().map(Pack::name).toList(); }
+    /** Names of the Structurize packs the Roman city uses. */
+    public List<String> packNames() { return roman; }
 
     /** Measures all buildings once, in the background; reading a few hundred blueprints takes some seconds. */
     public CompletableFuture<Map<String, Building>> buildings() {
         CompletableFuture<Map<String, Building>> m = measured;
         if (m != null) return m;
         List<Entry> list = entries;
+        List<String> whose = peoples;
         Map<String, Pack> folders = packs;
         return measured = CompletableFuture.supplyAsync(() -> {
             long t = System.nanoTime();
             Map<String, Building> out = new LinkedHashMap<>();
-            for (Entry e : list) {
+            for (int i = 0; i < list.size(); i++) {
+                Entry e = list.get(i);
                 Pack pack = folders.get(e.pack());
                 if (pack == null) { RebuildRome.LOGGER.error("City plan: unknown pack {}", e.pack()); continue; }
                 List<Blueprint> levels = new ArrayList<>();
@@ -142,7 +158,7 @@ public final class CityCatalog extends SimpleJsonResourceReloadListener {
                     BlueprintLocator.load(base + l + ".blueprint").ifPresent(levels::add);
                 }
                 if (levels.isEmpty()) { RebuildRome.LOGGER.warn("City plan: no blueprint for {}", e.id()); continue; }
-                out.put(e.id(), new Building(e, pack, BuildingShape.measure(levels, e.entrance().filter("south"::equals).isPresent())));
+                out.put(e.id(), new Building(e, pack, BuildingShape.measure(levels, e.entrance().filter("south"::equals).isPresent()), whose.get(i)));
             }
             RebuildRome.LOGGER.info("Measured {} kinds of buildings in {} ms", out.size(), (System.nanoTime() - t) / 1_000_000);
             return out;
@@ -155,13 +171,15 @@ public final class CityCatalog extends SimpleJsonResourceReloadListener {
     }
 
     /** What a city of this radius should get up to {@code tier}, less what stands already ({@code have}: hut id → number). A small one has each large garden once. */
-    public static List<CityWish> wishes(Map<String, Building> buildings, int tier, Map<String, Integer> have, int radius) {
+    public static List<CityWish> wishes(Map<String, Building> buildings, int tier, Map<String, Integer> have, int radius) { return wishes(buildings, tier, have, radius, ROMAN); }
+
+    public static List<CityWish> wishes(Map<String, Building> buildings, int tier, Map<String, Integer> have, int radius, String people) {
         List<CityWish> out = new ArrayList<>();
         Map<String, Integer> left = new java.util.HashMap<>(have);
         for (Building b : buildings.values()) {
             BuildingShape s = b.shape();
             int n = 0;
-            if (b.entry().room() > radius) continue;
+            if (b.entry().room() > radius || !b.people().equals(people)) continue;
             for (int t : radius < 110 && b.entry().laid() && b.entry().where() == CityWish.Site.TOWN ? b.entry().tiers().subList(0, 1) : b.entry().tiers()) {
                 String key = s.hut() != null ? s.hut() : b.entry().path();
                 if (left.getOrDefault(key, 0) > 0) { left.merge(key, -1, Integer::sum); continue; }

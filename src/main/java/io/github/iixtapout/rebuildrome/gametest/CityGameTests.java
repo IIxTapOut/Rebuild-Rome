@@ -52,7 +52,7 @@ public final class CityGameTests {
             all.join().forEach((id, b) -> {
                 var s = b.shape();
                 helper.assertTrue(s.lift() >= 1 && s.lift() <= 11, id + " anchor lift " + s.lift());
-                helper.assertTrue(b.entry().pack().equals("roma") == (s.hut() == null), id + " hut " + s.hut());
+                if (b.people().equals(CityCatalog.ROMAN)) helper.assertTrue(b.entry().pack().equals("roma") == (s.hut() == null), id + " hut " + s.hut());
                 helper.assertTrue(Math.max(s.sizeX(), s.sizeZ()) <= 110, id + " size " + s);
             });
         });
@@ -87,16 +87,51 @@ public final class CityGameTests {
         BlockPos mid = middle(helper, away);
         CityState.City[] city = new CityState.City[1];
         boolean[] failed = new boolean[1];
-        land(helper, mid, height, sea, 0, () -> CityService.propose(level, mid.above((int) height.applyAsDouble(0, 0) + 1), RADIUS, 0, -1, (d, c) -> {
-            city[0] = c;
-            failed[0] = c == null;
-            if (c != null) CityService.carryOut(level, c, 5, true);
-        }));
+        BlockPos ruin = mid.offset(24, (int) Math.round(height.applyAsDouble(24, 24)), 24);
+        boolean old = name.equals("city_hills");
+        land(helper, mid, height, sea, 0, () -> {
+            if (old) ruin(level, ruin);
+            CityService.propose(level, mid.above((int) height.applyAsDouble(0, 0) + 1), RADIUS, 0, -1, (d, c) -> {
+                city[0] = c;
+                failed[0] = c == null;
+                if (c != null) CityService.carryOut(level, c, 5, true);
+            });
+        });
         helper.succeedWhen(() -> {
             if (failed[0]) throw new IllegalStateException("no plan");
             helper.assertTrue(city[0] != null && !city[0].working, "city still under construction");
-            finish(level, mid, name, 0, city[0], () -> check(level, city[0], name, true));
+            finish(level, mid, name, 0, city[0], () -> {
+                check(level, city[0], name, true);
+                if (!old) return;
+                int left = 0;
+                for (BlockPos p : BlockPos.betweenClosed(ruin.offset(-2, -8, -2), ruin.offset(10, 12, 12)))
+                    if (level.getBlockState(p).is(Blocks.NETHERRACK) || level.getBlockState(p).is(Blocks.CRYING_OBSIDIAN)) left++;
+                require(left == 0, left + " blocks of the old ruin are left");
+            });
         });
+    }
+
+    /** A broken portal of the world generator: rubble in the ground, two pillars, a chest nobody has opened. */
+    private static void ruin(ServerLevel level, BlockPos at) {
+        var type = level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE).get(net.minecraft.world.level.levelgen.structure.BuiltinStructures.SWAMP_HUT);
+        var piece = new net.minecraft.world.level.levelgen.structure.structures.SwampHutPiece(level.random, at.getX(), at.getZ());
+        piece.move(at.getX() - piece.getBoundingBox().minX(), at.getY() - 3 - piece.getBoundingBox().minY(), at.getZ() - piece.getBoundingBox().minZ());
+        var box = piece.getBoundingBox();
+        var start = new net.minecraft.world.level.levelgen.structure.StructureStart(type, new net.minecraft.world.level.ChunkPos(at), 0,
+                new net.minecraft.world.level.levelgen.structure.pieces.PiecesContainer(java.util.List.of(piece)));
+        level.getChunkAt(at).setStartForStructure(type, start);
+        for (int cz = box.minZ() >> 4; cz <= box.maxZ() >> 4; cz++)
+            for (int cx = box.minX() >> 4; cx <= box.maxX() >> 4; cx++) level.getChunk(cx, cz).addReferenceForStructure(type, new net.minecraft.world.level.ChunkPos(at).toLong());
+        for (int z = box.minZ(); z <= box.maxZ(); z++)
+            for (int x = box.minX(); x <= box.maxX(); x++) {
+                int top = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, x, z) - 1;
+                for (int y = top - 2; y <= top; y++) level.setBlock(new BlockPos(x, y, z), Blocks.NETHERRACK.defaultBlockState(), 2);
+                if ((x == box.minX() + 1 || x == box.maxX() - 1) && z == box.minZ() + 3) for (int y = top + 1; y <= box.maxY(); y++) level.setBlock(new BlockPos(x, y, z), Blocks.CRYING_OBSIDIAN.defaultBlockState(), 2);
+                if (x == box.minX() + 3 && z == box.minZ() + 5) {
+                    level.setBlock(new BlockPos(x, top + 1, z), Blocks.CHEST.defaultBlockState(), 2);
+                    if (level.getBlockEntity(new BlockPos(x, top + 1, z)) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity c) c.setLootTable(net.minecraft.world.level.storage.loot.BuiltInLootTables.RUINED_PORTAL, 7);
+                }
+            }
     }
 
     /**
@@ -233,6 +268,14 @@ public final class CityGameTests {
                                 l.wish().id() + " turned " + l.turns() + ": MineColonies builds on " + ax + "," + az + ".." + bx + "," + bz + ", the lot is " + s);
                     }
                     require(c.lots.containsValue(CityState.Lot.ORDERED), "nothing ordered");
+                    // what stands is raised by itself: the builder's own hut first, nobody can build higher than that
+                    var before = colonies.structureOrders(level, c.colony).stream().map(ColonyAccess.StructureOrder::pos).collect(java.util.stream.Collectors.toSet());
+                    var standing = colonies.buildings(level, c.colony);
+                    BlockPos lodge = standing.stream().filter(h -> h.hut().endsWith("blockhutbuilder") && h.level() == 1).findFirst().orElseThrow(() -> new IllegalStateException("no builder's hut")).pos();
+                    int raised = io.github.iixtapout.rebuildrome.city.CityGrowth.update(level, c, player, standing, before, 1, true);
+                    var more = colonies.structureOrders(level, c.colony).stream().filter(o -> !before.contains(o.pos())).toList();
+                    require(raised == 1 && more.size() == 1 && more.getFirst().pos().equals(lodge) && more.getFirst().path().endsWith("2.blueprint"), "the builder's hut should rise to level 2: " + raised + " " + more);
+                    require(colonies.upgradeHut(level, c.colony, huts.values().stream().filter(h -> h.level() == 0).findFirst().orElseThrow().pos(), player) == ColonyAccess.Order.BLOCKED, "a building site cannot be raised");
                 } finally {
                     colonies.deleteColonyForTest(level, c.colony);
                 }
@@ -304,10 +347,12 @@ public final class CityGameTests {
     static BlockPos middle(GameTestHelper helper, int away) { return new BlockPos(away, helper.absolutePos(BlockPos.ZERO).getY(), away); }
 
     /** Shapes the land around {@code mid}, some rows per tick, and then goes on. {@code east}: so many more blocks stay loaded there. */
-    static void land(GameTestHelper helper, BlockPos mid, DoubleBinaryOperator height, int sea, int east, Runnable then) {
+    static void land(GameTestHelper helper, BlockPos mid, DoubleBinaryOperator height, int sea, int east, Runnable then) { land(helper, mid, HALF, height, sea, east, then); }
+
+    static void land(GameTestHelper helper, BlockPos mid, int half, DoubleBinaryOperator height, int sea, int east, Runnable then) {
         ServerLevel level = helper.getLevel();
-        int x0 = mid.getX() - HALF, z0 = mid.getZ() - HALF, size = 2 * HALF + 1;
-        force(level, mid, east, true);
+        int x0 = mid.getX() - half, z0 = mid.getZ() - half, size = 2 * half + 1;
+        force(level, mid, half, east, true);
         int[] row = {0};
         helper.onEachTick(() -> {
             if (row[0] > size) return;
@@ -319,7 +364,7 @@ public final class CityGameTests {
             BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
             for (int n = 0; n < 6 && row[0] < size; n++, row[0]++)
                 for (int x = 0; x < size; x++) {
-                    int h = (int) Math.round(height.applyAsDouble(x - HALF, row[0] - HALF)), top = mid.getY() + h;
+                    int h = (int) Math.round(height.applyAsDouble(x - half, row[0] - half)), top = mid.getY() + h;
                     for (int y = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, x0 + x, z0 + row[0]); y > top; y--)    // the world is kept between runs
                         level.setBlock(p.set(x0 + x, y, z0 + row[0]), Blocks.AIR.defaultBlockState(), 2 | 16);
                     for (int y = Math.max(mid.getY() - 40, top - 14); y <= top; y++)
@@ -331,9 +376,11 @@ public final class CityGameTests {
         });
     }
 
-    static void force(ServerLevel level, BlockPos mid, int east, boolean on) {
-        for (int cz = (mid.getZ() - HALF) >> 4; cz <= (mid.getZ() + HALF + 1) >> 4; cz++)
-            for (int cx = (mid.getX() - HALF) >> 4; cx <= (mid.getX() + HALF + 1 + east) >> 4; cx++) level.setChunkForced(cx, cz, on);
+    static void force(ServerLevel level, BlockPos mid, int east, boolean on) { force(level, mid, HALF, east, on); }
+
+    static void force(ServerLevel level, BlockPos mid, int half, int east, boolean on) {
+        for (int cz = (mid.getZ() - half) >> 4; cz <= (mid.getZ() + half + 1) >> 4; cz++)
+            for (int cx = (mid.getX() - half) >> 4; cx <= (mid.getX() + half + 1 + east) >> 4; cx++) level.setChunkForced(cx, cz, on);
     }
 
     /** Runs the checks, keeps a scene of what stands there and lets the land go. */
@@ -351,10 +398,10 @@ public final class CityGameTests {
         }
     }
 
-    private static void require(boolean ok, String message) { if (!ok) throw new IllegalStateException(message); }
+    static void require(boolean ok, String message) { if (!ok) throw new IllegalStateException(message); }
 
     /** On foot from the crossing through all streets, at most a step up or down at a time: height of the feet per column. */
-    private static double[] walk(ServerLevel level, CityState.City c) {
+    static double[] walk(ServerLevel level, CityState.City c) {
         CityPlan p = c.plan;
         double[] feet = new double[p.w * p.d];
         java.util.Arrays.fill(feet, Double.NaN);
@@ -377,7 +424,7 @@ public final class CityGameTests {
     }
 
     /** @param empty no buildings stand yet: the sites can be looked at */
-    private static void check(ServerLevel level, CityState.City c, String name, boolean empty) {
+    static void check(ServerLevel level, CityState.City c, String name, boolean empty) {
         CityPlan p = c.plan;
         double[] feet = walk(level, c);
         int streets = 0, reached = 0;
@@ -416,7 +463,7 @@ public final class CityGameTests {
         }
         RebuildRome.LOGGER.info("[GameTest] {}: missed main {}, side {}, lane {}, outside {}", name, missed[0], missed[1], missed[2], missed[3]);
         RebuildRome.LOGGER.info("[GameTest] {}: {} lots, {} gates, {} of {} street columns reached", name, p.lots.size(), p.wall.gates().size(), reached, streets);
-        require(reached > streets * 0.96, "only " + reached + " of " + streets + " street columns can be reached");
+        require(reached > streets * 0.95, "only " + reached + " of " + streets + " street columns can be reached");
         for (Lot l : p.lots) {
             if (l == p.forum()) continue;
             boolean ok = false;

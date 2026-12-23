@@ -124,14 +124,18 @@ public final class HouseService {
 
     /** Orders every upgradable house to the level of the city; returns how many orders the builders got. */
     public static int upgrade(ServerLevel level, int colony) {
-        int allowed = HouseRules.allowed(EmpireState.get(level).tierOrder(colony)), n = 0;
-        for (var e : upgradable(level, colony)) {
-            var to = new ColonyAccess.StructureOrder(e.pack(), e.kind() + allowed + ".blueprint", e.pos(), e.orientation());
-            if (!Integrations.colonies().orderUpgrade(level, colony, to, "rebuildrome.house." + new HouseRules.House(e.kind(), allowed).name(), allowed - 1)) continue;
-            HouseState.get(level).put(colony, e.with(e.level(), allowed));
-            n++;
-        }
+        int n = 0;
+        for (var e : upgradable(level, colony)) if (upgrade(level, colony, e)) n++;
         return n;
+    }
+
+    /** Orders one house to the level of the city. */
+    public static boolean upgrade(ServerLevel level, int colony, HouseState.Entry e) {
+        int allowed = HouseRules.allowed(EmpireState.get(level).tierOrder(colony));
+        var to = new ColonyAccess.StructureOrder(e.pack(), e.kind() + allowed + ".blueprint", e.pos(), e.orientation());
+        if (!Integrations.colonies().orderUpgrade(level, colony, to, "rebuildrome.house." + new HouseRules.House(e.kind(), allowed).name(), allowed - 1)) return false;
+        HouseState.get(level).put(colony, e.with(e.level(), allowed));
+        return true;
     }
 
     public static int prestige(ServerLevel level, int colony) {
@@ -142,6 +146,8 @@ public final class HouseService {
     public static void offer(ServerLevel level, int colony) {
         int n = upgradable(level, colony).size();
         if (n == 0) return;
+        var city = io.github.iixtapout.rebuildrome.city.CityState.get(level).of(colony);
+        if (city != null && city.grow) return;                           // the builders see to it by themselves
         for (ServerPlayer p : level.players()) if (Integrations.colonies().isMember(level, colony, p)) p.sendSystemMessage(offer(level, colony, n));
     }
 

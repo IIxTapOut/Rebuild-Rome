@@ -43,6 +43,11 @@ public final class RetinueState extends SavedData {
         /** Where he recovers; null = nowhere in particular. */
         public BlockPos place;
         public String placeName = "";
+        /** Mounts: the breed under the saddle ("" = the animal he tamed himself), and all in the stable with coat and marks. */
+        public String breed = "";
+        public CompoundTag stable = new CompoundTag();
+        /** Game time he last called or rode it: the whistle calls the latest. */
+        public long used;
 
         Companion(UUID owner, String id) {
             this.owner = owner;
@@ -55,14 +60,21 @@ public final class RetinueState extends SavedData {
 
         public RetinueDefinition def() { return RetinueRegistry.INSTANCE.byId(id); }
 
-        /** Value of a trait: rank times amount, 0 if not learnt. */
+        /** What he has from training and, a mount, from its breed; 0 if neither. */
         public double trait(String t) {
+            var b = breed();
+            double born = b == null ? 0 : b.bonus().getOrDefault(t, 0.0);
             int r = ranks.getOrDefault(t, 0);
-            if (r == 0) return 0;
+            if (r == 0) return born;
             var d = def();
             var x = d == null ? null : d.trait(t);
-            return x == null ? 0 : Math.min(r, x.ranks()) * x.amount();
+            return born + (x == null ? 0 : Math.min(r, x.ranks()) * x.amount());
         }
+
+        /** The bought breed under the saddle, or null. */
+        public MountBreed breed() { return breed.isEmpty() ? null : MountBreed.Registry.INSTANCE.byId(breed); }
+
+        public boolean owns(String breed) { return stable.contains(breed.isEmpty() ? "own" : breed); }
     }
 
     private final Map<UUID, Map<String, Companion>> all = new HashMap<>();
@@ -106,6 +118,9 @@ public final class RetinueState extends SavedData {
             t.putLong("healed", c.healedAt);
             if (c.place != null) t.putLong("place", c.place.asLong());
             t.putString("placeName", c.placeName);
+            if (!c.breed.isEmpty()) t.putString("breed", c.breed);
+            if (!c.stable.isEmpty()) t.put("stable", c.stable);
+            if (c.used > 0) t.putLong("used", c.used);
             l.add(t);
         }
         tag.put("companions", l);
@@ -131,6 +146,9 @@ public final class RetinueState extends SavedData {
             c.healedAt = t.getLong("healed");
             c.place = t.contains("place") ? BlockPos.of(t.getLong("place")) : null;
             c.placeName = t.getString("placeName");
+            c.breed = t.getString("breed");
+            c.stable = t.getCompound("stable");
+            c.used = t.getLong("used");
         }
         s.setDirty(false);
         return s;

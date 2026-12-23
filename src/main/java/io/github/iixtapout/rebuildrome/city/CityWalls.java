@@ -29,7 +29,10 @@ public final class CityWalls {
 
     /** End of a main street outside a gate: {x, z, dx, dz} in world columns, dx/dz pointing away from the city. */
     public static List<int[]> exits(ServerLevel level, int colony) {
-        CityState.City c = CityState.get(level).of(colony);
+        return exits(CityState.get(level).of(colony));
+    }
+
+    public static List<int[]> exits(CityState.City c) {
         List<int[]> out = new ArrayList<>();
         if (c == null) return out;
         for (WallPlan.Gate g : c.plan.wall.gates()) {

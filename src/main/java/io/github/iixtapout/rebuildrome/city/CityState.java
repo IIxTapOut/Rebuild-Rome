@@ -55,9 +55,15 @@ public final class CityState extends SavedData {
         public boolean working;
         /** The builders get the lots one after the other without being asked. */
         public boolean auto = true;
+        /** What stands is raised to the next level without being asked (see {@link CityGrowth}). */
+        public boolean grow = true;
         /** The land when it was surveyed, for the map (see {@link LandSurvey#picture}). */
         public byte[] ground = new byte[0];
         public final Map<Integer, Lot> lots = new HashMap<>();
+        /** Whose city it is: the player's own is Roman, the others are capitals of foreign kings (see {@link #settlement}). */
+        public String people = CityCatalog.ROMAN;
+        /** The settlement behind a foreign capital, or null. */
+        public java.util.UUID settlement;
         /** The wall stands; later rings leave it alone. */
         public boolean walled;
         /** Up to this ring the free ground has been planted. */
@@ -74,6 +80,8 @@ public final class CityState extends SavedData {
             this.z0 = z0;
             this.plan = plan;
         }
+
+        public boolean foreign() { return !people.equals(CityCatalog.ROMAN); }
 
         public Lot lot(int i) { return lots.getOrDefault(i, Lot.OPEN); }
 
@@ -98,6 +106,9 @@ public final class CityState extends SavedData {
 
     public City of(int colony) { return colony < 0 ? null : cities.stream().filter(c -> c.colony == colony && c.opened >= 0).findFirst().orElse(null); }
 
+    /** The city plan of a foreign capital. */
+    public City of(java.util.UUID settlement) { return cities.stream().filter(c -> settlement.equals(c.settlement)).findFirst().orElse(null); }
+
     public void put(City c) {
         cities.removeIf(o -> o.groma.equals(c.groma));
         cities.add(c);
@@ -121,8 +132,11 @@ public final class CityState extends SavedData {
             t.putBoolean("wall", c.wall);
             t.putBoolean("working", c.working);
             t.putBoolean("auto", c.auto);
+            t.putBoolean("grow", c.grow);
             t.putByteArray("ground", c.ground);
             t.putBoolean("walled", c.walled);
+            if (c.foreign()) t.putString("people", c.people);
+            if (c.settlement != null) t.putUUID("settlement", c.settlement);
             t.putInt("greened", c.greened);
             if (c.laid != null) t.putByteArray("laid", pack(c.laid));
             int[] lots = new int[c.lots.size() * 2];
@@ -186,8 +200,11 @@ public final class CityState extends SavedData {
                 c.wall = t.getBoolean("wall");
                 c.working = t.getBoolean("working");
                 c.auto = t.getBoolean("auto");
+                c.grow = !t.contains("grow") || t.getBoolean("grow");
                 c.ground = t.getByteArray("ground");
                 c.walled = t.getBoolean("walled");
+                if (t.contains("people")) c.people = t.getString("people");
+                if (t.hasUUID("settlement")) c.settlement = t.getUUID("settlement");
                 c.greened = t.getInt("greened");
                 if (t.contains("laid")) c.laid = shorts(t.getByteArray("laid"), c.plan.w * c.plan.d);
                 int[] lots = t.getIntArray("lots");

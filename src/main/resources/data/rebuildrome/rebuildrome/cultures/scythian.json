@@ -14,7 +14,7 @@
       "role": "horse_archer",
       "min_tier": 1,
       "entity": "recruits:nomad",
-      "attributes": {"minecraft:generic.max_health": 26.0}, "loadout": [
+      "attributes": {"minecraft:generic.max_health": 28.0}, "loadout": [
         "antiquelegacy:bronze_scythian_scale_helmet",
         "antiquelegacy:linothorax+antique_cloak_decoration#9A6A12",
         "antiquelegacy:red_celtic_pants",
@@ -42,7 +42,7 @@
       "role": "archer",
       "min_tier": 1,
       "entity": "recruits:bowman",
-      "attributes": {"minecraft:generic.max_health": 26.0}, "loadout": [
+      "attributes": {"minecraft:generic.max_health": 28.0}, "loadout": [
         "antiquelegacy:phrygian_cap",
         "antiquelegacy:celtic_tunic",
         "antiquelegacy:red_celtic_pants",
@@ -63,7 +63,7 @@
       "role": "infantry",
       "min_tier": 1,
       "entity": "recruits:recruit_shieldman",
-      "attributes": {"minecraft:generic.max_health": 28.0}, "loadout": [
+      "attributes": {"minecraft:generic.max_health": 31.0}, "loadout": [
         "antiquelegacy:bronze_scythian_scale_helmet",
         "antiquelegacy:scale_thorax",
         "antiquelegacy:black_celtic_pants",
@@ -88,6 +88,7 @@
       "role": "cavalry",
       "min_tier": 3,
       "entity": "recruits:horseman",
+      "attributes": {"minecraft:generic.max_health": 23.0},
       "loadout": [
         "antiquelegacy:iron_scythian_scale_helmet",
         "antiquelegacy:scythian_scale_thorax",
@@ -127,7 +128,7 @@
       ],
       "horse": "magistuarmory:barding@orange;border/red;magistuarmory:horse/yellow|orange;border/yellow",
       "attributes": {
-        "minecraft:generic.max_health": 40.0,
+        "minecraft:generic.max_health": 45.0,
         "minecraft:generic.knockback_resistance": 0.4
       },
       "ability": "charge"

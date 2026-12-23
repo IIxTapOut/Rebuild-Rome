@@ -57,7 +57,7 @@ public final class CityMenu {
     // ------------------------------------------------------------------ orders of the player
 
     /**
-     * {@code propose <size 0–2> <variant>}, {@code accept}, {@code next} (opens the next ring), {@code wall}, {@code auto},
+     * {@code propose <size 0–2> <variant>}, {@code accept}, {@code next} (opens the next ring), {@code wall}, {@code auto}, {@code grow},
      * {@code lot <n> close|open|build|swap}, {@code refresh}
      */
     static void run(ServerPlayer p, BlockPos groma, String command) {
@@ -84,6 +84,7 @@ public final class CityMenu {
                 case "next" -> { if (c != null && c.opened >= 0 && !c.working && c.opened < allowed(level, c)) CityService.carryOut(level, c, c.opened + 1, false); }
                 case "wall" -> { if (c != null && c.opened >= 0 && !c.working && !c.wall) wall(p, c); }
                 case "auto" -> { if (c != null) { c.auto = !c.auto; CityState.get(level).setDirty(); } }
+                case "grow" -> { if (c != null) { c.grow = !c.grow; CityState.get(level).setDirty(); } }
                 case "lot" -> { if (c != null) lot(p, c, Integer.parseInt(a[1]), a[2]); }
                 default -> { }
             }
@@ -212,6 +213,28 @@ public final class CityMenu {
         }
     }
 
+    /** Level of the building on every lot, 0 = none or it has no levels; plus {@link #RISING} while the builders raise it. */
+    private static int[] levels(ServerLevel level, CityState.City c) {
+        int[] out = new int[c.plan.lots.size()];
+        if (c.colony < 0 || c.foreign() || !CityCatalog.INSTANCE.buildings().isDone()) return out;
+        Map<BlockPos, Integer> at = new java.util.HashMap<>();
+        for (var h : Integrations.colonies().buildings(level, c.colony)) at.put(h.pos(), h.level());
+        for (var e : io.github.iixtapout.rebuildrome.monument.HouseState.get(level).of(c.colony)) at.put(e.pos(), e.level());
+        var orders = new java.util.HashSet<BlockPos>();
+        for (var o : Integrations.colonies().structureOrders(level, c.colony)) orders.add(o.pos());
+        var all = CityCatalog.INSTANCE.buildings().join();
+        for (int i = 0; i < out.length; i++) {
+            CityCatalog.Building b = all.get(c.plan.lots.get(i).wish().id());
+            if (b == null || !b.entry().leveled()) continue;
+            BlockPos p = CityService.anchor(c, i, b);
+            int l = at.getOrDefault(p, 0);
+            out[i] = l == 0 ? 0 : l + (orders.contains(p) ? RISING : 0);
+        }
+        return out;
+    }
+
+    public static final int RISING = 16;
+
     static void send(ServerPlayer p, BlockPos groma, CityState.City c, boolean open) {
         ServerLevel level = p.serverLevel();
         CompoundTag t = new CompoundTag();
@@ -227,6 +250,7 @@ public final class CityMenu {
             t.putInt("allowed", allowed(level, c));
             t.putBoolean("wall", c.wall);
             t.putBoolean("auto", c.auto);
+            t.putBoolean("grow", c.grow);
             t.putInt("bricks", bricks(c));
             t.putInt("bricksThere", c.colony < 0 ? 0 : p.isCreative() ? 999999 : bricksThere(level, c.colony));
             CityWorks w = CityService.works(c);
@@ -238,6 +262,7 @@ public final class CityMenu {
                 names.add(net.minecraft.nbt.StringTag.valueOf(CityOrders.name(c.plan.lots.get(i).wish())));
             }
             t.putIntArray("lots", state);
+            t.putIntArray("levels", levels(level, c));
             t.put("names", names);
         }
         PacketDistributor.sendToPlayer(p, new CityNetwork.Menu(t));

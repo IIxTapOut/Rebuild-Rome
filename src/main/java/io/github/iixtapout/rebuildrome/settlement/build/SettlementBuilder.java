@@ -310,6 +310,113 @@ public final class SettlementBuilder {
 
     // ------------------------------------------------------------------ jobs
 
+    /**
+     * One building by itself in the open land: its ground is fitted into the terrain, then the blueprint is set.
+     *
+     * @param middle column of the middle of its footprint; {@code turns} = clockwise quarter turns
+     * @param floor  receives the height of its ground; if it holds a height already (not {@link Integer#MIN_VALUE}) that one is kept as long as it is near the natural one
+     */
+    public static PlacementQueue.Job alone(ServerLevel level, Blueprint bp, BlockPos middle, int turns, BlockState wall, java.util.concurrent.atomic.AtomicInteger floor) {
+        return PlacementQueue.lazy("building alone", () -> {
+            Rotation rot = Rotation.values()[turns & 3];
+            int sx = BlueprintPlacer.rotatedSizeX(bp, rot), sz = BlueprintPlacer.rotatedSizeZ(bp, rot), x0 = middle.getX() - sx / 2, z0 = middle.getZ() - sz / 2;
+            int minY = Math.max(level.getMinBuildHeight(), middle.getY() - 48), top = Math.min(level.getMaxBuildHeight() - 1, middle.getY() + 64);
+            BlockPos base = new BlockPos(x0 - MARGIN, 0, z0 - MARGIN);
+            Rect rect = Rect.ofSize(MARGIN, MARGIN, sx, sz);
+            BlockPos[] sub = new BlockPos[1];
+            TerrainPlan terrain = fitRect(level, base, rect, minY, top, sub, floor.get());
+            floor.set(terrain.floorY());
+            var placement = BlueprintPlacer.prepare(level, bp, new BlockPos(x0, terrain.floorY(), z0), rot);
+            return PlacementQueue.sequence(List.of(PlacementQueue.terrain(sub[0], terrain, wall), PlacementQueue.blueprint(placement)));
+        });
+    }
+
+    /** How gently a field runs out into the land around it. */
+    private static final TerrainFitter.Params FIELD = new TerrainFitter.Params(96, 10, 28, 1, 1.2);
+    /** Columns a field reaches beyond its edge. */
+    public static final int FIELD_EDGE = FIELD.maxBlend() + 2;
+
+    /**
+     * Levels a whole piece of land ({@code r} in world columns) with long slopes around it and fells what grows there.
+     *
+     * @param cover what the ground is covered with, thinning out towards the edge; null = as it is
+     * @param floor its height, known when the job has run
+     */
+    public static PlacementQueue.Job field(ServerLevel level, Rect r, int about, BlockState wall, @org.jetbrains.annotations.Nullable BlockState cover, java.util.concurrent.atomic.AtomicInteger floor) {
+        int minY = Math.max(level.getMinBuildHeight(), about - 60), top = Math.min(level.getMaxBuildHeight() - 1, about + 70), sx = r.sizeX() + 2 * FIELD_EDGE, sz = r.sizeZ() + 2 * FIELD_EDGE;
+        BlockPos o = new BlockPos(r.minX() - FIELD_EDGE, top, r.minZ() - FIELD_EDGE), base = new BlockPos(o.getX(), 0, o.getZ());
+        HeightGrid[] land = new HeightGrid[1];
+        java.util.concurrent.CompletableFuture<?>[] drawn = new java.util.concurrent.CompletableFuture<?>[1];
+        TerrainPlan[] fitted = new TerrainPlan[1];
+        // the ground is read here, the plateau is worked out in the background
+        PlacementQueue.Job survey = new PlacementQueue.Job() {
+            @Override public boolean step(ServerLevel lvl, int budget) {
+                if (drawn[0] == null) {
+                    land[0] = TerrainSampler.sample(lvl, o, sx, sz, minY);
+                    drawn[0] = java.util.concurrent.CompletableFuture.runAsync(() ->
+                            fitted[0] = TerrainFitter.fit(land[0], new Footprint(FIELD_EDGE, FIELD_EDGE, FIELD_EDGE + r.sizeX() - 1, FIELD_EDGE + r.sizeZ() - 1), FIELD));
+                    return false;
+                }
+                if (!drawn[0].isDone()) return false;
+                drawn[0].join();
+                return true;
+            }
+            @Override public String describe() { return "surveying the field"; }
+        };
+        return PlacementQueue.sequence(List.of(survey, PlacementQueue.lazy("field", () -> {
+            HeightGrid g = land[0];
+            TerrainPlan plan = fitted[0];
+            floor.set(plan.floorY());
+            List<PlacementQueue.Job> jobs = new ArrayList<>();
+            for (int z = 0; z < sz; z += 24) for (int x = 0; x < sx; x += 24) jobs.add(fell(base, g, Rect.ofSize(x, z, Math.min(24, sx - x), Math.min(24, sz - z)), top));
+            jobs.add(PlacementQueue.terrain(base, plan, wall));
+            if (cover != null) for (int z = 0; z < sz; z += 24) for (int x = 0; x < sx; x += 24) jobs.add(cover(base, plan, Rect.ofSize(x, z, Math.min(24, sx - x), Math.min(24, sz - z)), r.sizeX(), r.sizeZ(), cover));
+            for (int z = -20; z < sz + 20; z += 48) for (int x = -20; x < sx + 20; x += 48) jobs.add(floatingLeavesCleanup(base.offset(x, 0, z), 64, minY, top));
+            return PlacementQueue.sequence(jobs);
+        })));
+    }
+
+    /** Sand (or whatever it is) over a patch of the field; beyond its edge in drifts that become fewer. */
+    private static PlacementQueue.Job cover(BlockPos base, TerrainPlan plan, Rect r, int sx, int sz, BlockState with) {
+        return PlacementQueue.once("covering the ground", lvl -> {
+            BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+            boolean loose = with.getBlock() instanceof net.minecraft.world.level.block.FallingBlock;
+            for (int z = r.minZ(); z <= r.maxZ(); z++)
+                for (int x = r.minX(); x <= r.maxX(); x++) {
+                    double dx = Math.max(0, Math.max(FIELD_EDGE - x, x - FIELD_EDGE - sx + 1)), dz = Math.max(0, Math.max(FIELD_EDGE - z, z - FIELD_EDGE - sz + 1));
+                    double drift = 0.5 + 0.35 * Math.sin((base.getX() + x) * 0.23 + (base.getZ() + z) * 0.11) + 0.35 * Math.sin((base.getZ() + z) * 0.19 - (base.getX() + x) * 0.07);
+                    if (Math.hypot(dx, dz) > 6 + drift * (FIELD_EDGE - 6)) continue;
+                    int y = plan.targetHeight(x, z);
+                    for (int k = 0; k < 3; k++) {
+                        BlockState s = lvl.getBlockState(p.set(base.getX() + x, y - k, base.getZ() + z));
+                        if (!s.getFluidState().isEmpty() || !io.github.iixtapout.rebuildrome.terrain.TerrainApplier.isNaturalSurface(s) && !s.is(BlockTags.TERRACOTTA)) break;
+                        if (loose && lvl.getBlockState(p.below()).isAir()) break;
+                        lvl.setBlock(p, with, Block.UPDATE_CLIENTS);
+                    }
+                    BlockState plant = lvl.getBlockState(p.set(base.getX() + x, y + 1, base.getZ() + z));
+                    if (!plant.isAir() && !plant.blocksMotion() && plant.getFluidState().isEmpty()) {              // meadow flowers do not grow in the desert
+                        lvl.setBlock(p.move(0, 1, 0), lvl.getBlockState(p).blocksMotion() || !lvl.getBlockState(p).getFluidState().isEmpty() ? lvl.getBlockState(p) : Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+                        lvl.setBlock(p.move(0, -1, 0), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+                    }
+                }
+        });
+    }
+
+    /** Takes trees and bushes off a patch of ground. */
+    private static PlacementQueue.Job fell(BlockPos base, HeightGrid g, Rect r, int top) {
+        return PlacementQueue.once("felling", lvl -> {
+            BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+            for (int z = r.minZ(); z <= r.maxZ(); z++)
+                for (int x = r.minX(); x <= r.maxX(); x++) {
+                    int wx = base.getX() + x, wz = base.getZ() + z;
+                    for (int y = Math.min(top, lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, wx, wz)); y > g.get(x, z); y--) {
+                        BlockState s = lvl.getBlockState(p.set(wx, y, wz));
+                        if (s.is(BlockTags.LEAVES) || s.is(BlockTags.LOGS) || s.is(Blocks.CACTUS) || s.is(Blocks.VINE)) lvl.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+                    }
+                }
+        });
+    }
+
     /** Samples the terrain around {@code rect} now and returns the plan and the world origin of the sub-grid. */
     private static TerrainPlan fitRect(ServerLevel level, BlockPos base, Rect rect, int minY, int top, BlockPos[] subOrigin) {
         return fitRect(level, base, rect, minY, top, subOrigin, Integer.MIN_VALUE);
@@ -692,13 +799,8 @@ public final class SettlementBuilder {
      * Earthworks and squares cut trees off at the foot: what is left of the trunk hangs in the air. Removes every group of
      * logs that touches nothing but leaves and air (beams of buildings always touch a wall or another block).
      */
-    private static int removeHangingTrunks(ServerLevel lvl, BlockPos base, int size, int minY, int top) {
-        var logs = new it.unimi.dsi.fastutil.longs.LongOpenHashSet();
+    private static int removeHangingTrunks(ServerLevel lvl, it.unimi.dsi.fastutil.longs.LongOpenHashSet logs, BlockPos base, int size, int minY, int top) {
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
-        for (int y = minY; y <= top; y++)
-            for (int z = 0; z < size; z++)
-                for (int x = 0; x < size; x++)
-                    if (lvl.getBlockState(p.set(base.getX() + x, y, base.getZ() + z)).is(BlockTags.LOGS)) logs.add(p.asLong());
         int removed = 0;
         while (!logs.isEmpty()) {
             long first = logs.iterator().nextLong();
@@ -733,30 +835,59 @@ public final class SettlementBuilder {
      * Removes natural (non-persistent) leaves without any log within 5 blocks.
      */
     public static PlacementQueue.Job floatingLeavesCleanup(BlockPos base, int size, int minY, int top) {
-        return PlacementQueue.once("floating leaves cleanup", lvl -> {
-            BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos(), q = new BlockPos.MutableBlockPos();
-            int removed = removeHangingTrunks(lvl, base, size, minY, top);
-            for (int y = minY; y <= top; y++)
-                for (int z = 0; z < size; z++)
-                    for (int x = 0; x < size; x++) {
-                        p.set(base.getX() + x, y, base.getZ() + z);
-                        BlockState s = lvl.getBlockState(p);
+        return new PlacementQueue.Job() {
+            /** Columns and milliseconds per tick: a whole town at once, or a piece of dense forest, stops the game for a second. */
+            private static final int COLUMNS = 700, MILLIS = 12;
+            private final it.unimi.dsi.fastutil.longs.LongOpenHashSet logs = new it.unimi.dsi.fastutil.longs.LongOpenHashSet();
+            private int column, removed;
+            private boolean trunks;
+
+            @Override
+            public boolean step(ServerLevel lvl, int budget) {
+                BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos(), q = new BlockPos.MutableBlockPos();
+                int total = size * size, until = Math.min(total, column + COLUMNS);
+                long end = System.nanoTime() + MILLIS * 1_000_000L;
+                for (; column < until; column++) {
+                    if (System.nanoTime() > end) return false;
+                    int wx = base.getX() + column % size, wz = base.getZ() + column / size;
+                    int high = Math.min(top, lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, wx, wz));
+                    for (int y = minY; y <= high; y++) {
+                        BlockState s = lvl.getBlockState(p.set(wx, y, wz));
+                        if (s.isAir()) continue;
+                        if (!trunks) {
+                            if (s.is(BlockTags.LOGS)) logs.add(p.asLong());
+                            continue;
+                        }
                         if (s.is(Blocks.BAMBOO)) {                       // cut off at the foot: from the bottom up the whole cane goes
-                            BlockState foot = lvl.getBlockState(q.set(p.getX(), y - 1, p.getZ()));
+                            BlockState foot = lvl.getBlockState(q.set(wx, y - 1, wz));
                             if (!foot.is(Blocks.BAMBOO) && !foot.is(BlockTags.BAMBOO_PLANTABLE_ON)) { lvl.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS); removed++; }
                             continue;
                         }
                         if (!s.is(BlockTags.LEAVES) || !s.hasProperty(net.minecraft.world.level.block.LeavesBlock.PERSISTENT)
                                 || s.getValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT)) continue;
-                        boolean supported = false;
-                        for (int dy = -5; dy <= 5 && !supported; dy++)
-                            for (int dz = -5; dz <= 5 && !supported; dz++)
-                                for (int dx = -5; dx <= 5 && !supported; dx++)
-                                    if (lvl.getBlockState(q.set(p.getX() + dx, y + dy, p.getZ() + dz)).is(BlockTags.LOGS)) supported = true;
-                        if (!supported) { lvl.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS); removed++; }
+                        if (!supported(lvl, q, wx, y, wz)) { lvl.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS); removed++; }
                     }
-            RebuildRome.LOGGER.debug("Removed {} floating logs, canes and leaves", removed);
-        });
+                }
+                if (column < total) return false;
+                if (trunks) {
+                    RebuildRome.LOGGER.debug("Removed {} floating logs, canes and leaves", removed);
+                    return true;
+                }
+                removed += removeHangingTrunks(lvl, logs, base, size, minY, top);
+                trunks = true;
+                column = 0;
+                return false;
+            }
+
+            private boolean supported(ServerLevel lvl, BlockPos.MutableBlockPos q, int wx, int y, int wz) {
+                for (int dy : new int[]{0, -1, 1, -2, 2, -3, 3, -4, 4, -5, 5})                  // most trunks are close by: from the middle outwards
+                    for (int dz = -5; dz <= 5; dz++)
+                        for (int dx = -5; dx <= 5; dx++) if (lvl.getBlockState(q.set(wx + dx, y + dy, wz + dz)).is(BlockTags.LOGS)) return true;
+                return false;
+            }
+
+            @Override public String describe() { return "floating leaves cleanup"; }
+        };
     }
 
     private static boolean isProtected(List<Rect> rects, int gx, int gz) {

@@ -81,6 +81,20 @@ public final class MapService {
         tombs.marks().forEach((id, at) -> list.add(tomb(level, id, net.minecraft.network.chat.Component.translatable("rebuildrome.tomb.marked").getString(), at[0], level.getSeaLevel() + 8, at[1])));
         for (var b : io.github.iixtapout.rebuildrome.hunt.HuntState.get(level).beasts())
             if (b.told) { CompoundTag t = tomb(level, b.id, b.title().getString(), b.lair.getX(), b.lair.getY(), b.lair.getZ()); t.putString("status", "HUNT"); t.putString("culture", "beast"); list.add(t); }
+        for (var c : io.github.iixtapout.rebuildrome.capital.CapitalState.get(level).all()) {                       // capitals one has heard of, and their wonders
+            if (c.definition() == null) continue;
+            java.util.UUID id = java.util.UUID.nameUUIDFromBytes(("capital " + c.culture).getBytes());
+            if (c.told && c.settlement == null && c.phase != io.github.iixtapout.rebuildrome.capital.CapitalState.Phase.NOWHERE) {
+                CompoundTag t = tomb(level, id, c.definition().name(), c.site.getX(), c.site.getY(), c.site.getZ());
+                t.putString("culture", c.culture);
+                t.putInt("tier", 5);
+                t.putString("status", "NEUTRAL");
+                list.add(t);
+            }
+            if (c.wonderBuilt && c.wonder != null)
+                list.add(tomb(level, new java.util.UUID(id.getMostSignificantBits(), ~id.getLeastSignificantBits()), net.minecraft.network.chat.Component.translatable(c.definition().wonder().name()).getString(),
+                        c.wonder.getX(), c.wonder.getY() + 4, c.wonder.getZ()));
+        }
         // armies the player has seen, or that march against him
         for (var c : io.github.iixtapout.rebuildrome.military.campaign.CampaignState.get(level).campaigns()) {
             var from = SettlementManager.get(level).get(c.attacker);

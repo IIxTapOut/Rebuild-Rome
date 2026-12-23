@@ -128,7 +128,7 @@ public final class RetinueService {
         t.remove("Passengers");
         t.remove("leash");
         c.body = t;
-        if (e instanceof Mob m && !c.wounded() && !(e instanceof AbstractHorse)) c.follow = Integrations.units().following(m);
+        if (e instanceof Mob m && !c.wounded() && c.def() != null && !c.def().horse()) c.follow = Integrations.units().following(m);
         RetinueState.get(e.getServer()).setDirty();
     }
 
@@ -144,6 +144,15 @@ public final class RetinueService {
         c.generation++;
         RetinueState.get(e.getServer()).setDirty();
     }
+
+    /** Whether the player sits on something his guards should ride beside: any horse, or his own elephant. */
+    static boolean mounted(ServerPlayer p) {
+        Companion c = of(p.getVehicle());
+        return p.getVehicle() instanceof AbstractHorse || c != null && c.def() != null && c.def().horse();
+    }
+
+    /** A new companion steps into the world. */
+    static void enter(Companion c, Entity e) { mark(c, e); }
 
     private static void mark(Companion c, Entity e) {
         CompoundTag t = new CompoundTag();
@@ -188,7 +197,7 @@ public final class RetinueService {
                 : Math.max(1, body.getHealth()));
         level.addFreshEntity(body);
         ServerPlayer p = owner(level.getServer(), c);
-        if (p != null && p.getTeam() != null && !(body instanceof AbstractHorse)) Integrations.factions().assignToFaction(body, p.getTeam().getName());
+        if (p != null && p.getTeam() != null && !c.def().horse()) Integrations.factions().assignToFaction(body, p.getTeam().getName());
         dress(c, body);
         RetinueState.get(level.getServer()).setDirty();
         return body;
@@ -199,12 +208,14 @@ public final class RetinueService {
         RetinueDefinition d = c.def();
         if (d == null) return;
         float share = e.getHealth() / e.getMaxHealth();
+        if (d.horse()) Stable.nature(c, e);
         bonus(e, "generic.max_health", "level", d.growth() * (c.level() - 1), AttributeModifier.Operation.ADD_VALUE);
         bonus(e, "generic.max_health", "trait", c.trait(d.horse() ? "cor" : "robur"), AttributeModifier.Operation.ADD_VALUE);
         bonus(e, "generic.movement_speed", "trait", c.trait(d.horse() ? "pernicitas" : "celeritas"), AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         if (d.horse()) {
             bonus(e, "generic.jump_strength", "trait", c.trait("saltus"), AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
             bonus(e, "generic.armor", "trait", c.trait("cutis"), AttributeModifier.Operation.ADD_VALUE);
+            if (!(e instanceof AbstractHorse)) io.github.iixtapout.rebuildrome.people.People.set(e, Stable.gear(c));
         } else {
             CompoundTag unit = e.getPersistentData().getCompound(UnitOutfitter.UNIT_KEY);
             if (!d.ability().isEmpty()) unit.putInt("maxAmmo", d.ammo() + (int) c.trait("pila"));
@@ -215,14 +226,18 @@ public final class RetinueService {
     }
 
     private static void bonus(LivingEntity e, String attribute, String key, double value, AttributeModifier.Operation op) {
-        AttributeInstance a = BuiltInRegistries.ATTRIBUTE.getHolder(ResourceLocation.withDefaultNamespace(attribute)).map(e::getAttribute).orElse(null);
+        AttributeInstance a = attribute(e, attribute).orElse(null);
         if (a == null) return;
         ResourceLocation id = ResourceLocation.fromNamespaceAndPath(RebuildRome.MOD_ID, "retinue/" + key);
         a.removeModifier(id);
         if (value != 0) a.addPermanentModifier(new AttributeModifier(id, value, op));
     }
 
-    private static void base(LivingEntity e, Map<String, Double> attributes, boolean atLeast) {
+    static Optional<AttributeInstance> attribute(LivingEntity e, String name) {
+        return BuiltInRegistries.ATTRIBUTE.getHolder(ResourceLocation.withDefaultNamespace(name)).map(e::getAttribute);
+    }
+
+    static void base(LivingEntity e, Map<String, Double> attributes, boolean atLeast) {
         attributes.forEach((k, v) -> {
             AttributeInstance a = BuiltInRegistries.ATTRIBUTE.getHolder(ResourceLocation.parse(k)).map(e::getAttribute).orElse(null);
             if (a != null) a.setBaseValue(atLeast ? Math.max(a.getBaseValue(), v) : v);
@@ -256,7 +271,7 @@ public final class RetinueService {
         return best;
     }
 
-    private static int colonyHere(ServerPlayer p) {
+    static int colonyHere(ServerPlayer p) {
         var c = Integrations.colonies().colonyAt(p.serverLevel(), p.blockPosition());
         return c.isPresent() && Integrations.colonies().isMember(p.serverLevel(), c.get().id(), p) ? c.get().id() : -1;
     }
@@ -354,7 +369,7 @@ public final class RetinueService {
         m.setHealth(m.getMaxHealth());
     }
 
-    private static int take(ServerPlayer p, Item item, int count) {
+    static int take(ServerPlayer p, Item item, int count) {
         int taken = 0;
         var inv = p.getInventory();
         for (int s = 0; s < inv.getContainerSize() && taken < count; s++) {
@@ -367,11 +382,21 @@ public final class RetinueService {
         return taken;
     }
 
-    /** Makes the tamed horse the player rides his own; if he has one already, a second press swaps it (rank and name stay). */
-    public static Optional<Companion> claimHorse(ServerPlayer p, AbstractHorse h) {
-        RetinueDefinition d = RetinueRegistry.INSTANCE.horse();
+    /** The place in the retinue for this animal, or null if nobody rides such a thing. */
+    static RetinueDefinition place(Entity animal) {
+        String id = animal instanceof AbstractHorse ? "minecraft:horse" : BuiltInRegistries.ENTITY_TYPE.getKey(animal.getType()).toString();
+        for (RetinueDefinition d : RetinueRegistry.INSTANCE.mounts()) if (d.animal().equals(id)) return d;
+        return null;
+    }
+
+    /**
+     * Makes the tamed animal the player rides his own; if he had tamed one before, a second press swaps it. Rank and name stay,
+     * and so do the breeds he has bought: they only go back into the stable.
+     */
+    public static Optional<Companion> claim(ServerPlayer p, Mob h) {
+        RetinueDefinition d = place(h);
         if (d == null) return Optional.empty();
-        if (!h.isTamed()) {
+        if (h instanceof AbstractHorse x ? !x.isTamed() : !(h instanceof net.minecraft.world.entity.TamableAnimal t && t.isTame())) {
             hint(p, "horse.wild");
             return Optional.empty();
         }
@@ -379,14 +404,25 @@ public final class RetinueService {
         Companion c = st.of(p.getUUID(), d.id());
         long now = now(p.getServer());
         if (c != null) {
-            long[] asked = SWAP.get(p.getUUID());
-            if (asked == null || now - asked[0] > 100 || asked[1] != h.getId()) {
-                SWAP.put(p.getUUID(), new long[]{now, h.getId()});
-                hint(p, "horse.swap", c.name);
-                return Optional.empty();
+            if (c.breed.isEmpty() || c.owns("")) {
+                long[] asked = SWAP.get(p.getUUID());
+                if (asked == null || now - asked[0] > 100 || asked[1] != h.getId()) {
+                    SWAP.put(p.getUUID(), new long[]{now, h.getId()});
+                    hint(p, "horse.swap", c.name);
+                    return Optional.empty();
+                }
+                SWAP.remove(p.getUUID());
+                Stable.saddle(p.getServer(), c, "");
+                release(p, c);
+            } else {                                                                    // the bought one goes into the stable, its harness goes on the new one
+                LivingEntity old = live(p.getServer(), c);
+                if (old != null) putAway(c, old);
+                ItemStack harness = ItemStack.parseOptional(p.registryAccess(), c.body.getCompound("body_armor_item"));
+                if (!harness.isEmpty() && h.isBodyArmorItem(harness)) {
+                    if (h.getBodyArmorItem().isEmpty()) h.setBodyArmorItem(harness);
+                    else p.getInventory().placeItemBackInInventory(harness);
+                }
             }
-            SWAP.remove(p.getUUID());
-            release(p, c);
         } else {
             c = st.add(p.getUUID(), d.id());
             c.name = h.hasCustomName() ? h.getCustomName().getString() : d.names().get(p.getRandom().nextInt(d.names().size()));
@@ -394,16 +430,18 @@ public final class RetinueService {
         c.woundedAt = c.healedAt = 0;
         c.place = null;
         c.generation++;
+        c.breed = "";
+        c.used = now;
         mark(c, h);
-        h.setOwnerUUID(p.getUUID());
+        if (h instanceof AbstractHorse x) x.setOwnerUUID(p.getUUID());
         h.setPersistenceRequired();
-        AttributeInstance hp = h.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH);
-        if (hp != null) hp.setBaseValue(Math.max(hp.getBaseValue(), d.health()));
+        attribute(h, "generic.max_health").ifPresent(hp -> hp.setBaseValue(Math.max(hp.getBaseValue(), d.health())));
         base(h, d.attributes(), true);
+        Stable.remember(c, h);
         dress(c, h);
         h.setHealth(h.getMaxHealth());
         snapshot(c, h);
-        h.playSound(SoundEvents.HORSE_AMBIENT, 1, 1);
+        h.playAmbientSound();
         p.serverLevel().sendParticles(ParticleTypes.HEART, h.getX(), h.getY(1), h.getZ(), 8, 0.6, 0.4, 0.6, 0);
         tell(p, ChatFormatting.GOLD, "horse.own", c.name);
         return Optional.of(c);
@@ -413,7 +451,7 @@ public final class RetinueService {
     private static void release(ServerPlayer p, Companion c) {
         c.woundedAt = c.healedAt = 0;
         LivingEntity old = live(p.getServer(), c);
-        if (old == null) old = restore(p.serverLevel(), c, placeNear(p.serverLevel(), p, 3, 8, "minecraft:horse").orElse(p.position()), p.getYRot());
+        if (old == null) old = restore(p.serverLevel(), c, placeNear(p.serverLevel(), p, 3, 8, c.def().animal()).orElse(p.position()), p.getYRot());
         if (old == null) return;
         old.getPersistentData().remove(TAG);
         for (String a : List.of("generic.max_health", "generic.movement_speed", "generic.jump_strength", "generic.armor"))
@@ -423,22 +461,32 @@ public final class RetinueService {
 
     // ------------------------------------------------------------------ calling
 
-    /** Key "own horse": makes the ridden horse the own one, or whistles for it. */
+    /** Key "own horse": makes the ridden animal the own one, or whistles for the one he rode last (sneaking: for the other). */
     public static void whistle(ServerPlayer p) {
-        RetinueDefinition d = RetinueRegistry.INSTANCE.horse();
-        if (d == null || p.isSpectator() || !p.isAlive()) return;
-        Companion c = RetinueState.get(p.getServer()).of(p.getUUID(), d.id());
-        if (p.getVehicle() instanceof AbstractHorse h) {
-            if (of(h) != null) hint(p, "horse.riding", c == null ? "" : c.name);
-            else claimHorse(p, h);
+        if (p.isSpectator() || !p.isAlive()) return;
+        if (p.getVehicle() instanceof Mob h && place(h) != null) {
+            Companion on = of(h);
+            if (on != null) hint(p, "horse.riding", on.name);
+            else claim(p, h);
             return;
         }
-        if (c == null) {
+        List<Companion> own = new ArrayList<>(RetinueState.get(p.getServer()).of(p.getUUID()).stream().filter(c -> c.def() != null && c.def().horse()).toList());
+        if (own.isEmpty()) {
             hint(p, "horse.none");
             return;
         }
+        own.sort(java.util.Comparator.comparingLong((Companion c) -> -c.used));
+        Companion c = own.size() > 1 && (p.isShiftKeyDown() || own.getFirst().wounded() && !own.get(1).wounded()) ? own.get(1) : own.getFirst();
         p.serverLevel().playSound(null, p, SoundEvents.NOTE_BLOCK_FLUTE.value(), SoundSource.PLAYERS, 1.2f, 1.6f);
         call(p, c);
+    }
+
+    /** His bodyguards who follow him on foot and are within {@code range}. */
+    public static List<LivingEntity> beside(ServerPlayer p, double range) {
+        List<LivingEntity> out = new ArrayList<>();
+        for (Companion c : RetinueState.get(p.getServer()).of(p.getUUID()))
+            if (c.def() != null && !c.def().horse() && !c.wounded() && live(p.getServer(), c) instanceof Mob m && m.level() == p.level() && m.distanceTo(p) < range && Integrations.units().following(m)) out.add(m);
+        return out;
     }
 
     /** Key "bodyguards": calls them to the player; if they are all with him, they hold their post here. */
@@ -485,9 +533,10 @@ public final class RetinueService {
         }
         CALLED.put(c.live, now(server));
         c.follow = true;
-        if (e instanceof AbstractHorse h) {
+        if (c.def().horse() && e instanceof Mob h) {
             COMING.put(h.getUUID(), now(server) + 300);
-            h.playSound(SoundEvents.HORSE_AMBIENT, 1, 1);
+            c.used = now(server);
+            h.playAmbientSound();
         } else if (e instanceof Mob m) {
             Integrations.units().followOwner(m);
             hint(p, "guards.follow");
@@ -572,7 +621,7 @@ public final class RetinueService {
         MinecraftServer server = level.getServer();
         ServerPlayer p = owner(server, c);
         level.sendParticles(ParticleTypes.POOF, e.getX(), e.getY(0.5), e.getZ(), 25, 0.5, 0.6, 0.5, 0.03);
-        level.playSound(null, e, c.def().horse() ? SoundEvents.HORSE_DEATH : SoundEvents.PLAYER_HURT, SoundSource.NEUTRAL, 1, 0.8f);
+        level.playSound(null, e, !c.def().horse() ? SoundEvents.PLAYER_HURT : e instanceof AbstractHorse ? SoundEvents.HORSE_DEATH : SoundEvents.RAVAGER_STUNNED, SoundSource.NEUTRAL, 1, 0.8f);
         putAway(c, e);
         c.place = null;
         c.placeName = "";
@@ -625,6 +674,7 @@ public final class RetinueService {
         m.setTarget(null);
         m.setHealth((float) Math.max(1, m.getMaxHealth() * share));
         if (m instanceof AbstractHorse h) h.setEating(share < 0.6);
+        else if (c.def().horse()) return;
         else if (share < 0.6) m.setPose(Pose.SLEEPING);
         else up(m);
     }
@@ -676,7 +726,7 @@ public final class RetinueService {
 
     /** The guards mount when their master does, and get off with him; a fallen horse is replaced after a minute. */
     public static void ride(ServerPlayer p) {
-        boolean riding = p.getVehicle() instanceof AbstractHorse;
+        boolean riding = mounted(p);
         long now = now(p.getServer());
         for (Companion c : RetinueState.get(p.getServer()).of(p.getUUID())) {
             if (c.def() == null || c.def().horse() || c.wounded() || !(live(p.getServer(), c) instanceof Mob m) || m.level() != p.level()) continue;
@@ -707,7 +757,7 @@ public final class RetinueService {
         horse.setVariant(Variant.byId(look.coat()));
         AttributeInstance speed = horse.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED), hp = horse.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH),
                 jump = horse.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.JUMP_STRENGTH);
-        if (speed != null && p.getVehicle() instanceof LivingEntity master)                        // keeps up with his master
+        if (speed != null && p.getVehicle() instanceof AbstractHorse master)                        // keeps up with his master
             speed.setBaseValue(Math.max(0.27, master.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED) * 1.1));
         if (hp != null) hp.setBaseValue(40 + 2 * c.level());
         if (jump != null) jump.setBaseValue(0.8);
@@ -782,16 +832,16 @@ public final class RetinueService {
         long now = now(server);
         COMING.entrySet().removeIf(en -> {
             for (ServerLevel l : server.getAllLevels()) {
-                if (!(l.getEntity(en.getKey()) instanceof AbstractHorse h)) continue;
+                if (!(l.getEntity(en.getKey()) instanceof Mob h)) continue;
                 Companion c = of(h);
                 ServerPlayer p = c == null ? null : owner(server, c);
-                if (p == null || p.level() != l || h.isVehicle() || now > en.getValue() || h.distanceTo(p) < 3) {
+                if (p == null || p.level() != l || h.isVehicle() || now > en.getValue() || h.distanceTo(p) < 2 + h.getBbWidth() / 1.4) {
                     h.getNavigation().stop();
                     return true;
                 }
-                if (now % 10 == 0) h.getNavigation().moveTo(p, 2.2);
+                if (now % 10 == 0) h.getNavigation().moveTo(p, h instanceof AbstractHorse ? 2.2 : 1.2);
                 if (en.getValue() - now < 160 && h.getNavigation().isDone()) {          // no way: he is simply there
-                    placeNear(l, p, 2, 5, "minecraft:horse").ifPresent(v -> h.teleportTo(v.x, v.y, v.z));
+                    placeNear(l, p, 2 + h.getBbWidth() / 2, 5 + h.getBbWidth(), c.def().animal()).ifPresent(v -> h.teleportTo(v.x, v.y, v.z));
                     return true;
                 }
                 return false;
@@ -876,7 +926,7 @@ public final class RetinueService {
         c.color = color;
         LivingEntity e = live(server, c);
         if (e instanceof Horse h) paint(h, color);
-        else if (e instanceof Mob m && !(e instanceof AbstractHorse)) equip(c, m);
+        else if (e instanceof Mob m && !c.def().horse()) equip(c, m);
         changed(server, c);
     }
 
@@ -898,10 +948,7 @@ public final class RetinueService {
         int v = h.getVariant().getId(), m = h.getMarkings().getId();
         if (markings) m = (m + 1) % Markings.values().length;
         else v = (v + 1) % Variant.values().length;
-        CompoundTag t = new CompoundTag();
-        h.addAdditionalSaveData(t);
-        t.putInt("Variant", v & 255 | m << 8 & 65280);
-        h.readAdditionalSaveData(t);
+        Stable.coat(h, v & 255 | m << 8 & 65280);
         dress(c, h);
         snapshot(c, h);
     }

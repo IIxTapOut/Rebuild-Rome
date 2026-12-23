@@ -70,6 +70,8 @@ auf Bestand, höchstens ein Block Stufe.
 | `CityWorks` | baut einen Ring: Bäume fällen (`TreeFeller`, immer ganz), Boden, Pflaster mit Stufen, Terrassenmauern, Laternen, zuletzt die Mauer |
 | `WallBuilder` | Türme und Tore als Baupläne, Kurtinen Scheibe für Scheibe, Fundamente bis auf den Boden |
 | `CityOrders` | gibt den Baumeistern je zwei Aufträge, verfolgt Stand und Abbruch |
+| `CityGrowth`, `GrowthRules` | „Ausbau: von selbst“: hebt Hütten und Wohnhäuser nacheinander auf die nächste Stufe |
+| `Ruins` | findet Reste der Weltgenerierung auf dem Baugrund (Portalruinen, verlassene Lager und Kolonien) und trägt sie ab |
 | `CityWalls` | meldet Türme und Tore an Prachtbauten, Schutzgebiet und Straßennetz |
 | `CityService` | Vermessung → Plan → Bau, Neustart mitten im Bau, nächster Ring |
 | `CityMenu`, `client/CityPlanScreen`, `client/CityOutlines` | Karte, Knöpfe, Umrisse in der Welt |
@@ -80,6 +82,13 @@ auf Bestand, höchstens ein Block Stufe.
   Annehmen ans Tor umgelegt, der Rest wird zurückgebaut (`RoadService.throughGates`).
 - **Baumeister:** MineColonies verlangt einen Baumeister mit Hütte ab Stufe 1 im Umkreis von 100 Blöcken. Darum: erst dessen Hütte, dann der Rest; was weiter
   weg liegt, bekommt der nächste Baumeister namentlich. Was Forschung braucht, kommt später von selbst dran.
+
+- **Ausbau von selbst** (Schalter im Stadtplan, Finn 23.12. 19:34; am Anfang an): die niedrigste Stufe zuerst, der Baumeister eine voraus (niemand baut höher als
+  seine eigene Hütte), dann das Rathaus, dann der Rest. Neue Bauplätze gehen vor: Solange es welche gibt, bauen höchstens die Hälfte der Baumeister aus, danach alle.
+  Höchststufe = Stadtstufe + 2 (Vicus 2 … ab Colonia 5), Wohnhäuser wie bisher Stadtstufe + 1. Was MineColonies ablehnen würde (Forschung, zu niedriger Baumeister, kein Bauplan),
+  prüft `upgradeHut` vorher und fragt nach einem Tag wieder. Im Plan steht bei jedem Haus die Stufe.
+- **Alte Ruinen** auf dem Baugrund gelten als freies Land und verschwinden mit dem Ring, in dem sie liegen; der Boden wird aufgefüllt. Ungeöffnete Truhen lassen ihren Inhalt fallen.
+  Stehen bleiben Dörfer und Großbauten (Tag `worldgen/structure/city_stays`) und jede Ruine, in deren Kisten jemand etwas gelagert hat.
 
 ## Prüfstand und Tests
 - **Prüfstand** (Sekunden, ohne Spiel): `CityBench` plant auf allen Geländen eines Ordners, druckt Kennzahlen und malt Karten. Gelände: 18 ausgedachte,

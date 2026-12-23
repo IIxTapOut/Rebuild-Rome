@@ -58,13 +58,18 @@ public final class RetinueGameTests {
     @GameTest(template = "empty")
     public static void retinue_is_complete(GameTestHelper h) {
         var all = RetinueRegistry.INSTANCE.all();
-        h.assertTrue(all.size() == 3 && RetinueRegistry.INSTANCE.horse() != null, "places: " + all.size());
+        h.assertTrue(all.size() == 4 && RetinueRegistry.INSTANCE.horse() != null, "places: " + all.size());
         for (String lang : new String[]{"de_de", "en_us"}) {
             com.google.gson.JsonObject t;
             try (var in = new java.io.InputStreamReader(RetinueGameTests.class.getResourceAsStream("/assets/rebuildrome/lang/" + lang + ".json"), java.nio.charset.StandardCharsets.UTF_8)) {
                 t = com.google.gson.JsonParser.parseReader(in).getAsJsonObject();
             } catch (java.io.IOException e) {
                 throw new java.io.UncheckedIOException(e);
+            }
+            for (var b : io.github.iixtapout.rebuildrome.retinue.MountBreed.Registry.INSTANCE.all()) {
+                for (String x : new String[]{"", ".short", ".desc"}) h.assertTrue(t.has("rebuildrome.mount." + b.id() + x), "no text " + b.id() + x);
+                for (String x : b.peoples()) h.assertTrue(t.has("rebuildrome.stable.at." + x), "no seller " + x);
+                h.assertTrue(b.bonus().keySet().stream().allMatch(x -> RetinueRegistry.INSTANCE.byId(b.mount()).trait(x) != null), "unknown trait of " + b.id());
             }
             for (var d : all) {
                 h.assertTrue(t.has("rebuildrome.retinue." + d.id()), "no name " + d.id());
@@ -189,10 +194,10 @@ public final class RetinueGameTests {
         ServerLevel level = h.getLevel();
         Master p = new Master(h, 12, 12);
         Horse wild = h.spawn(EntityType.HORSE, 13, 1, 13);
-        h.assertTrue(RetinueService.claimHorse(p, wild).isEmpty(), "a wild horse");
+        h.assertTrue(RetinueService.claim(p, wild).isEmpty(), "a wild horse");
         wild.setTamed(true);
         wild.equipSaddle(new ItemStack(Items.SADDLE), null);
-        var c = RetinueService.claimHorse(p, wild).orElseThrow(() -> new GameTestAssertException("not claimed"));
+        var c = RetinueService.claim(p, wild).orElseThrow(() -> new GameTestAssertException("not claimed"));
         h.assertTrue(wild.getMaxHealth() >= 34 && wild.getAttributeValue(Attributes.MOVEMENT_SPEED) >= 0.27 - 1e-6, "too weak: " + wild.getMaxHealth());
         for (String a : new String[]{"minecraft:leather_horse_armor", "minecraft:diamond_horse_armor", "magistuarmory:barding", "magistuarmory:chainmail_horse_armor"}) {
             ItemStack s = new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse(a)));

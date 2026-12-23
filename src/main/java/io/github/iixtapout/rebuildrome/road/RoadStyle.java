@@ -40,6 +40,16 @@ public record RoadStyle(String id, double pave, double curb, double shoulder,
             Blocks.COBBLESTONE, Blocks.SMOOTH_SANDSTONE, Blocks.SANDSTONE_WALL, Blocks.SMOOTH_SANDSTONE,
             Blocks.SMOOTH_SANDSTONE, Blocks.SANDSTONE_WALL, 300, Blocks.SANDSTONE_WALL);
 
+    /** Streets of an Egyptian city: packed mud between sandstone kerbs, outside the gates a sandy track. */
+    public static final RoadStyle EGYPTIAN = new RoadStyle("egyptian", 1.5, 2.5, 3.5,
+            new Block[]{Blocks.PACKED_MUD, Blocks.PACKED_MUD, Blocks.MUD_BRICKS, Blocks.PACKED_MUD, Blocks.SMOOTH_SANDSTONE, Blocks.PACKED_MUD, Blocks.COARSE_DIRT, Blocks.PACKED_MUD},
+            new Block[]{Blocks.MUD_BRICK_SLAB, Blocks.MUD_BRICK_SLAB, Blocks.SMOOTH_SANDSTONE_SLAB},
+            new Block[]{Blocks.SMOOTH_SANDSTONE, Blocks.CUT_SANDSTONE, Blocks.SMOOTH_SANDSTONE},
+            new Block[]{Blocks.SMOOTH_SANDSTONE_SLAB, Blocks.CUT_SANDSTONE_SLAB, Blocks.SMOOTH_SANDSTONE_SLAB},
+            new Block[]{Blocks.COARSE_DIRT, Blocks.DIRT_PATH, Blocks.PACKED_MUD, Blocks.COARSE_DIRT},
+            Blocks.SANDSTONE, Blocks.SMOOTH_SANDSTONE, Blocks.SANDSTONE_WALL, Blocks.SANDSTONE,
+            Blocks.CUT_SANDSTONE, Blocks.SANDSTONE_WALL, 300, Blocks.SANDSTONE_WALL);
+
     public static final RoadStyle TRACK = new RoadStyle("track", 1.0, 1.0, 2.0,
             new Block[]{Blocks.DIRT_PATH, Blocks.DIRT_PATH, Blocks.DIRT_PATH, Blocks.COARSE_DIRT, Blocks.DIRT_PATH, Blocks.GRAVEL},
             new Block[]{},
@@ -61,6 +71,7 @@ public record RoadStyle(String id, double pave, double curb, double shoulder,
     public static RoadStyle byId(String id) {
         return switch (id) {
             case "greek" -> GREEK;
+            case "egyptian" -> EGYPTIAN;
             case "track" -> TRACK;
             default -> ROMAN;
         };

@@ -1,5 +1,6 @@
 package io.github.iixtapout.rebuildrome.settlement.gen;
 
+import io.github.iixtapout.rebuildrome.core.Chunks;
 import io.github.iixtapout.rebuildrome.RebuildRome;
 import io.github.iixtapout.rebuildrome.core.RRConfig;
 import io.github.iixtapout.rebuildrome.culture.CultureDefinition;
@@ -59,12 +60,16 @@ public final class SettlementSpawner {
         if (dist > 150) return; // wait until the player comes closer so the whole site is loaded
         BlockPos min = new BlockPos(c[0] - AREA_RADIUS, 0, c[1] - AREA_RADIUS);
         BlockPos max = new BlockPos(c[0] + AREA_RADIUS, 0, c[1] + AREA_RADIUS);
-        if (!level.hasChunksAt(min, max)) return;
+        if (!Chunks.ready(level, min.getX(), min.getZ(), max.getX(), max.getZ())) return;
 
         manager.markCellProcessed(key);
         BlockPos spawn = level.getSharedSpawnPos();
         if (Math.hypot(c[0] - spawn.getX(), c[1] - spawn.getZ()) < RRConfig.SETTLEMENT_MIN_SPAWN_DISTANCE.get()) return;
         if (SettlementCells.roll(cx, cz, seed, 1) > RRConfig.SETTLEMENT_CHANCE.get()) return;
+        if (io.github.iixtapout.rebuildrome.capital.CapitalService.reserved(level, c[0], c[1], 90)) {
+            RebuildRome.LOGGER.info("Cell {},{}: skipped, land of a capital", cx, cz);
+            return;
+        }
         if (tooCloseToColony(level, c[0], c[1])) {
             RebuildRome.LOGGER.info("Cell {},{}: skipped, a player colony is too close", cx, cz);
             return;

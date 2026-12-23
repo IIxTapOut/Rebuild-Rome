@@ -1,0 +1,17 @@
+{
+  "order": 5,
+  "mount": "equus",
+  "price": 600,
+  "city_tier": 3,
+  "coat": 0,
+  "health": 56,
+  "attributes": {
+    "minecraft:generic.movement_speed": 0.34,
+    "minecraft:generic.jump_strength": 1.0,
+    "minecraft:generic.armor": 4
+  },
+  "bonus": {
+    "calcatio": 2,
+    "audacia": 0.05
+  }
+}

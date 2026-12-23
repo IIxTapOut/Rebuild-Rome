@@ -92,6 +92,13 @@ Mod-Verfügbarkeit für Minecraft 1.21.1 / NeoForge am 20.12.2026 über die Modr
   Hilfe je treuem Dorf bis 15, Nachschub 4 am Tag, je verlorenem Dorf −10 % (höchstens −40 %).
   Finn 14:34: „Nein das klingt gut so mach das so.“ → **beschlossen, Ägypten zuerst** (Memphis am Fluss, Pyramide mit Sphinx).
 
+**Finn 23.12. 16:58: Palast für Rom** (ersetzt das „nicht gewählt“ beim Kaiserpalast vom 22.12.)
+- „hätte ich ganz gerne auch für Rom einen Palast, wo ich dann später drin residieren kann … sehr hochwertig, von innen und von außen“. Er gehört in den
+  Stadtplaner und steht an einer sinnvollen Stelle: eigene Insula am Forum (wie der Palast in Memphis), hohe Stadtstufe.
+- Zugesagt: rund 50 × 50 Blöcke; Säulenfront, Freitreppe, Innenhof mit Becken und Garten; Thronsaal, Speisesaal, Arbeitszimmer mit Karte, Bad, Schlafgemach,
+  Schatzkammer, Räume der Leibwache; eigenes Bett, Thron, Lager; Leibwachen auf Posten; auch in schon bestehenden Städten, wenn Platz ist.
+- Reihenfolge: nach Pferden, Elefant und Memphis.
+
 **Später (Mythologie, M9)**: Opfer im Tempel → Segen (Ernte, Sieg, Wetter); Orakel in Delphi.
 
 ## Mods, die passen würden (alle für 1.21.1 NeoForge verfügbar)

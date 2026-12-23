@@ -1,5 +1,6 @@
 package io.github.iixtapout.rebuildrome.city;
 
+import io.github.iixtapout.rebuildrome.core.Chunks;
 import io.github.iixtapout.rebuildrome.city.plan.CityMap;
 import io.github.iixtapout.rebuildrome.road.RoadBuilder;
 import io.github.iixtapout.rebuildrome.road.RoadState;
@@ -27,9 +28,13 @@ public final class LandSurvey {
     private final boolean[] fixed, road;
     /** Lava pools: ground that has to be filled up, whatever is planned there. */
     final boolean[] lava;
+    /** Top of an old ruin that has to go ({@link Ruins#NONE} elsewhere); such columns are open ground. */
+    final int[] ruin;
+    private int[] ruins;
     /** What the works of this city have laid out before; null for a first plan. */
     private CityState.City own;
     private short[] laid;
+    private java.util.Set<net.minecraft.world.level.block.Block> works = java.util.Set.of();
     /** What was taken for somebody's work, for the log. */
     private final java.util.Map<net.minecraft.world.level.block.Block, Integer> foreign = new java.util.HashMap<>();
     private int next;
@@ -46,6 +51,8 @@ public final class LandSurvey {
         fixed = new boolean[w * d];
         road = new boolean[w * d];
         lava = new boolean[w * d];
+        ruin = new int[w * d];
+        Arrays.fill(ruin, Ruins.NONE);
         Arrays.fill(water, CityMap.DRY);
         for (BlockPos[] s : sites) {
             int ax = Math.min(s[0].getX(), s[1].getX()) - x0, bx = Math.max(s[0].getX(), s[1].getX()) - x0;
@@ -65,6 +72,7 @@ public final class LandSurvey {
     /** The streets, terraces and lanterns of this city are its own work and not somebody else's. */
     LandSurvey knowing(CityState.City city) {
         own = city.laid == null ? null : city;
+        works = CityStyle.of(city.people).blocks();
         laid = city.laid == null ? null : city.laid.clone();             // as it was before the works that begin now
         return this;
     }
@@ -74,15 +82,14 @@ public final class LandSurvey {
 
     /** Chunk columns the survey needs (all must be loaded before {@link #step}). */
     public boolean loaded() {
-        for (int cz = z0 >> 4; cz <= (z0 + d - 1) >> 4; cz++)
-            for (int cx = x0 >> 4; cx <= (x0 + w - 1) >> 4; cx++) if (!level.hasChunk(cx, cz)) return false;
-        return true;
+        return Chunks.ready(level, x0, z0, x0 + w - 1, z0 + d - 1);
     }
 
     public double progress() { return next / (double) (w * d); }
 
     /** Reads up to {@code columns} columns; true when done. */
     public boolean step(int columns) {
+        if (ruins == null) ruins = Ruins.tops(level, x0, z0, w, d);
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
         for (int n = 0; n < columns && next < w * d; n++, next++) {
             int x = x0 + next % w, z = z0 + next / w, y = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z) - 1;
@@ -99,7 +106,7 @@ public final class LandSurvey {
                 boolean wild = RoadBuilder.natural(s);
                 if (!wild && street != Integer.MIN_VALUE) {
                     if (fitting(s, y - street)) continue;
-                    wild = y <= street && CityWorks.OWN.contains(s.getBlock());
+                    wild = y <= street && works.contains(s.getBlock());
                 }
                 if (!wild && water[next] != CityMap.DRY) wild = true;                 // a wreck on the sea bed is nobody's house
                 if (!wild && s.is(net.minecraft.world.level.block.Blocks.MOSSY_COBBLESTONE) && level.getBiome(p).is(net.minecraft.tags.BiomeTags.IS_TAIGA)) continue;   // boulders
@@ -115,7 +122,8 @@ public final class LandSurvey {
                 break;
             }
             ground[next] = y;
-            if (built && !road[next]) {
+            if (built && ruins[next] != Ruins.NONE && !fixed[next] && !own(next)) ruin[next] = Math.max(ruins[next], y);
+            else if (built && !road[next]) {
                 fixed[next] = true;
                 if (first != null) foreign.merge(first, 1, Integer::sum);
             }
@@ -175,7 +183,7 @@ public final class LandSurvey {
         boolean[] known = new boolean[w * d];
         for (int i = 0; i < w * d; i++) {
             if (fixed[i] && own(i)) g[i] = laid[i];
-            if (!fixed[i] || own(i)) { known[i] = true; q.add(i); }
+            if ((!fixed[i] || own(i)) && ruin[i] == Ruins.NONE) { known[i] = true; q.add(i); }
         }
         while (!q.isEmpty()) {
             int i = q.poll(), x = i % w, z = i / w;

@@ -1,4 +1,5 @@
-"""Texture of the war elephant's tower, cloth and head plate (256×128), see client/elephant/HowdahModel.java.
+"""Textures of the elephants' tower, cloth and head plate (256×128), see client/elephant/HowdahModel.java: howdah.png for the
+war elephants of Carthage, own_<colour>.png for the player's own animal (cloth in his colour with a golden eagle).
 
     python3 tools/elephant_gear.py
 """
@@ -7,9 +8,7 @@ from PIL import Image
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src/main/resources/assets/rebuildrome/textures/entity/elephant")
 W, H = 256, 128
-img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-px = img.load()
-rnd = random.Random(7)
+img = px = rnd = None
 
 PURPLE, DARK, GOLD, PALE = (106, 42, 122), (78, 28, 92), (222, 176, 66), (240, 226, 196)
 WOOD, PLANK, BEAM = (128, 86, 52), (150, 104, 64), (92, 58, 36)
@@ -38,12 +37,16 @@ def box(u, v, dx, dy, dz, paint):
                     put(x0 + x, y0 + y, c)
 
 
-SIGN = ["..###..", ".#...#.", ".#...#.", "..###..", "#######", "...#...", "..###..", ".#####.", "#######"]        # sign of Tanit
+TANIT = ["..###..", ".#...#.", ".#...#.", "..###..", "#######", "...#...", "..###..", ".#####.", "#######"]        # sign of Tanit
 
 
-def sign(x, y, cx, cy):
-    r, c = y - cy, x - cx
-    return 0 <= r < len(SIGN) and 0 <= c < 7 and SIGN[r][c] == "#"
+EAGLE = ["....##.....", "#...###...#", "##..##...##", "###.###.###", "###########", ".#########.", "..#######..", "....###....", "...#####...", "..#.#.#.#.."]
+SIGN, MARK = TANIT, PALE
+
+
+def sign(x, y, w, h):
+    r, c = y - (h // 2 - 6), x - (w - len(SIGN[0])) // 2
+    return 0 <= r < len(SIGN) and 0 <= c < len(SIGN[0]) and SIGN[r][c] == "#"
 
 
 def cloth(side, x, y, w, h):
@@ -56,7 +59,7 @@ def cloth(side, x, y, w, h):
             return GOLD if x % 2 == 0 else None
         if y >= h - 4 or x in (0, w - 1) or y == h - 7:
             return GOLD
-        return PALE if sign(x, y, w // 2 - 3, h // 2 - 6) else DARK if (x + y) % 8 == 0 else PURPLE
+        return MARK if sign(x, y, w, h) else DARK if (x + y) % 8 == 0 else PURPLE
     if y >= h - 4:
         return None
     return GOLD if y in (h - 5, h - 6) or x in (0, w - 1) else PURPLE
@@ -97,6 +100,8 @@ def shield(side, x, y, w, h):
         return None
     if d > w / 2 - 1.1:
         return BRONZE
+    if SIGN is not TANIT:                                              # Roman: a boss and two wings
+        return GOLD if d < 1.3 or abs(y - cy) < 0.6 else PURPLE
     return GOLD if d < 1.3 else PALE if 2.0 < d < 2.9 and y > cy - 1 else PURPLE     # disc over a crescent
 
 
@@ -117,16 +122,31 @@ def strap(side, x, y, w, h):
     return LEATHER
 
 
-box(0, 0, 28, 22, 26, cloth)                                           # 108 × 48
-box(0, 50, 24, 2, 22, planks)                                          # 92 × 24
-box(110, 0, 24, 11, 2, wall)                                           # 52 × 13
-box(110, 14, 2, 11, 18, wall)                                          # 40 × 29
-box(152, 14, 3, 18, 3, post)                                           # 12 × 21
-box(166, 14, 4, 3, 2, merlon)                                          # 12 × 5
-box(182, 14, 1, 9, 9, shield)                                          # 20 × 18
-box(110, 46, 14, 17, 1, plate)                                         # 30 × 18
-box(142, 46, 30, 3, 3, strap)                                          # 66 × 6
+def paint(name):
+    global img, px, rnd
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    px = img.load()
+    rnd = random.Random(7)
+    box(0, 0, 28, 22, 26, cloth)                                       # 108 × 48
+    box(0, 50, 24, 2, 22, planks)                                      # 92 × 24
+    box(110, 0, 24, 11, 2, wall)                                       # 52 × 13
+    box(110, 14, 2, 11, 18, wall)                                      # 40 × 29
+    box(152, 14, 3, 18, 3, post)                                       # 12 × 21
+    box(166, 14, 4, 3, 2, merlon)                                      # 12 × 5
+    box(182, 14, 1, 9, 9, shield)                                      # 20 × 18
+    box(110, 46, 14, 17, 1, plate)                                     # 30 × 18
+    box(142, 46, 30, 3, 3, strap)                                      # 66 × 6
+    img.save(os.path.join(OUT, name + ".png"))
+
 
 os.makedirs(OUT, exist_ok=True)
-img.save(os.path.join(OUT, "howdah.png"))
-img.resize((W * 4, H * 4), Image.NEAREST).save("/tmp/howdah.png")
+paint("howdah")
+SIGN, MARK = EAGLE, GOLD
+for name, cloth_colour in {"purple": (91, 31, 107), "red": (158, 27, 27), "blue": (31, 63, 143), "cyan": (22, 96, 106), "green": (46, 107, 31),
+                           "orange": (184, 96, 26), "white": (232, 226, 208), "black": (43, 43, 43)}.items():
+    PURPLE, DARK = cloth_colour, tuple(int(v * 0.78) for v in cloth_colour)
+    if name in ("white", "orange"):
+        MARK = (122, 23, 18)
+    else:
+        MARK = GOLD
+    paint("own_" + name)

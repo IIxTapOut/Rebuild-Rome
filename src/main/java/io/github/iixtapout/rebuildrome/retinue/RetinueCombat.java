@@ -74,6 +74,7 @@ public final class RetinueCombat {
             FALLEN.clear();
             TRAMPLED.clear();
             BLOWS.clear();
+            ElephantRide.clear();
             RetinueService.clear();
         });
     }
@@ -97,7 +98,7 @@ public final class RetinueCombat {
         double m = 1;
         Companion hit = RetinueService.of(target);
         if (hit != null) {
-            if (hit.wounded() || FALLEN.contains(target.getUUID()) || attacker != null && attacker.getUUID().equals(hit.owner) && !(target instanceof AbstractHorse)) {
+            if (hit.wounded() || FALLEN.contains(target.getUUID()) || attacker != null && attacker.getUUID().equals(hit.owner) && !hit.def().horse()) {
                 event.setCanceled(true);                                 // patients are left alone; a stray blow of his master does not count
                 return;
             }
@@ -292,17 +293,22 @@ public final class RetinueCombat {
         }
     }
 
-    /** The own horse at a gallop knocks down who stands in the way. */
+    /** The own horse at a gallop knocks down who stands in the way; an elephant does more. */
     private static void trample(ServerPlayer p) {
-        if (!(p.getVehicle() instanceof AbstractHorse h)) return;
+        if (!(p.getVehicle() instanceof Mob h)) return;
         Companion c = RetinueService.of(h);
+        boolean elephant = c != null && !(h instanceof AbstractHorse);
         double damage = c == null ? 0 : c.trait("calcatio");
-        if (damage <= 0) return;
+        if (damage <= 0 && !elephant) return;
         var data = h.getPersistentData();
         double dx = h.getX() - data.getDouble("rebuildrome_x"), dz = h.getZ() - data.getDouble("rebuildrome_z");
         data.putDouble("rebuildrome_x", h.getX());
         data.putDouble("rebuildrome_z", h.getZ());
         double speed = Math.sqrt(dx * dx + dz * dz) / 2;
+        if (elephant) {
+            ElephantRide.tick(p, h, c, speed);
+            return;
+        }
         if (speed < 0.22 || speed > 3) return;
         long now = h.level().getGameTime();
         if (now % 200 == 0) TRAMPLED.values().removeIf(t -> t < now);

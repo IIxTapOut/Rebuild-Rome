@@ -1,0 +1,11 @@
+{
+  "blueprints": [
+    "civic/palatium"
+  ],
+  "max": 1,
+  "bonuses": {
+    "army_limit": 6,
+    "reputation": 2,
+    "prestige": 30
+  }
+}

@@ -32,12 +32,14 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/** The retinue: one card each for the two bodyguards and the own horse, with picture, rank, traits and orders. */
+/** The retinue: one card each for the two bodyguards and for the own mount (horse or elephant), with picture, rank, traits and orders. */
 public final class RetinueScreen extends Screen {
     private static final int BORDER = 0xFF3B2414, GOLD = 0xFFC9A43A, PARCHMENT = 0xFFEFE2C0, DARK = 0xFFE2D1A6, CRIMSON = 0xFF7A1712, INK = 0x3B2414, MUTED = 0x7A6446;
     private static final int HEADER = 38, GAP = 6, NODE = 22, CARD_H = 224, TAB = 74;
     private static final List<String> COLORS = List.of("purple", "red", "blue", "cyan", "green", "orange", "white", "black");
     private static final int[] CLOTH = {0x5B1F6B, 0x9E1B1B, 0x1F3F8F, 0x16606A, 0x2E6B1F, 0xB8601A, 0xE8E2D0, 0x2B2B2B};
+    /** Width of the small buttons for horse and elephant in the head of the card. */
+    private static final int SWITCH = 20;
     private static final String[] TABS = {"tree", "ways", "deeds", "retinue"};
 
     private record Node(CompoundTag trait, String who, boolean owned, int x, int y) {}
@@ -67,7 +69,7 @@ public final class RetinueScreen extends Screen {
         data = d;
         received = net.minecraft.Util.getMillis();
         bodies.clear();
-        for (Tag t : places()) {
+        for (Tag t : everything()) {
             CompoundTag p = (CompoundTag) t, body = p.getCompound("body");
             if (body.isEmpty() || Minecraft.getInstance().level == null) continue;
             try {
@@ -83,7 +85,24 @@ public final class RetinueScreen extends Screen {
         }
     }
 
-    private ListTag places() { return data.getList("places", Tag.TAG_COMPOUND); }
+    /** Which mount the last card shows. */
+    private static int mount;
+
+    private ListTag everything() { return data.getList("places", Tag.TAG_COMPOUND); }
+
+    private List<CompoundTag> mounts() { return everything().stream().map(t -> (CompoundTag) t).filter(t -> t.getBoolean("horse")).toList(); }
+
+    /** The cards: guards, and the chosen one of the mounts. */
+    private ListTag places() {
+        ListTag l = new ListTag();
+        for (Tag t : everything()) if (!((CompoundTag) t).getBoolean("horse")) l.add(t);
+        var m = mounts();
+        if (!m.isEmpty()) l.add(m.get(Math.floorMod(mount, m.size())));
+        return l;
+    }
+
+    /** For pictures of the menu: 0 horse, 1 elephant. */
+    public static void devMount(int m) { mount = m; }
 
     private static void send(String order) { PacketDistributor.sendToServer(new RetinueNetwork.Order(order)); }
 
@@ -102,6 +121,11 @@ public final class RetinueScreen extends Screen {
             String id = p.getString("id");
             int x = cardX(i), y = top + HEADER, bottom = y + CARD_H - 20;
             boolean owned = p.getBoolean("owned"), horse = p.getBoolean("horse");
+            if (horse) {
+                Button stable = Button.builder(Component.translatable("rebuildrome.stable.open"), b -> send("stable")).bounds(x + 4, owned ? y + 54 : bottom, owned ? 38 : card - 8, owned ? 14 : 17).build();
+                stable.setTooltip(Tooltip.create(Component.translatable("rebuildrome.stable.open.hint")));
+                addRenderableWidget(stable);
+            }
             // traits: two rows
             ListTag traits = p.getList("traits", Tag.TAG_COMPOUND);
             int per = (traits.size() + 1) / 2;
@@ -118,7 +142,7 @@ public final class RetinueScreen extends Screen {
                 addRenderableWidget(hire);
                 continue;
             }
-            EditBox name = new EditBox(font, x + 24, y + 4, card - 30, 12, Component.empty()) {
+            EditBox name = new EditBox(font, x + 24, y + 4, card - (horse ? 24 + 2 * SWITCH : 30), 12, Component.empty()) {
                 @Override public boolean keyPressed(int key, int scan, int mods) {
                     if (key == org.lwjgl.glfw.GLFW.GLFW_KEY_ENTER || key == org.lwjgl.glfw.GLFW.GLFW_KEY_KP_ENTER) { setFocused(false); return true; }
                     return super.keyPressed(key, scan, mods);
@@ -145,13 +169,16 @@ public final class RetinueScreen extends Screen {
             addRenderableWidget(call);
             addRenderableWidget(rest);
             if (horse) {
+                boolean coats = p.getString("id").equals("equus");
                 Button coat = Button.builder(Component.translatable("rebuildrome.retinue.coat"), b -> send("coat " + id)).bounds(x + 4, y + 22, 38, 14).build();
                 Button marks = Button.builder(Component.translatable("rebuildrome.retinue.marks"), b -> send("marks " + id)).bounds(x + 4, y + 38, 38, 14).build();
                 coat.active = marks.active = well && p.getInt("dist") >= 0;
                 coat.setTooltip(Tooltip.create(Component.translatable("rebuildrome.retinue.coat.hint")));
                 marks.setTooltip(Tooltip.create(Component.translatable("rebuildrome.retinue.marks.hint")));
-                addRenderableWidget(coat);
-                addRenderableWidget(marks);
+                if (coats) {
+                    addRenderableWidget(coat);
+                    addRenderableWidget(marks);
+                }
             }
         }
     }
@@ -170,8 +197,21 @@ public final class RetinueScreen extends Screen {
         return -1;
     }
 
+    /** Mount button under the mouse, or −1. */
+    private int switchAt(double mx, double my) {
+        int n = mounts().size(), x = cardX(places().size() - 1) + card - n * SWITCH, y = top + HEADER;
+        return n > 1 && my >= y && my < y + 17 && mx >= x && mx < x + n * SWITCH ? (int) (mx - x) / SWITCH : -1;
+    }
+
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
+        int other = switchAt(mx, my);
+        if (other >= 0) {
+            mount = other;
+            click(SoundEvents.UI_BUTTON_CLICK.value(), 1);
+            rebuildWidgets();
+            return true;
+        }
         for (int i = 0; i < 3; i++)
             if (my >= top + 19 && my < top + 34 && mx >= left + 8 + i * TAB && mx < left + 8 + i * TAB + TAB - 2) {
                 SkillScreen.devPage(i);
@@ -246,13 +286,24 @@ public final class RetinueScreen extends Screen {
         g.fill(x, y + 17, x + card, y + 18, GOLD);
         g.renderItem(new ItemStack(BuiltInRegistries.ITEM.getOptional(ResourceLocation.parse(p.getString("icon"))).orElse(Items.BOOK)), x + 3, y + 1);
         if (!owned) g.drawString(font, Component.translatable("rebuildrome.retinue." + id), x + 24, y + 5, 0xFFF6E3A8, false);
+        if (horse) {
+            var all = mounts();
+            for (int k = 0; k < all.size() && all.size() > 1; k++) {
+                int sx = x + card - (all.size() - k) * SWITCH;
+                boolean on = all.get(k).getString("id").equals(id);
+                g.fill(sx, y, sx + SWITCH, y + 17, BORDER);
+                g.fill(sx + 1, y + 1, sx + SWITCH - 1, y + 16, on ? 0xFFF3D98A : 0xFF9C8C6C);
+                g.renderItem(new ItemStack(BuiltInRegistries.ITEM.getOptional(ResourceLocation.parse(all.get(k).getString("icon"))).orElse(Items.BOOK)), sx + 2, y);
+            }
+        }
         // picture
         g.fillGradient(x + 1, y + 18, x + card - 1, y + 104, 0xFFB9D2DE, 0xFFE9D9AE);
         g.fill(x + 1, y + 96, x + card - 1, y + 104, 0xFFC9B27C);
         LivingEntity body = bodies.get(id);
         if (body != null) {
             float turn = horse ? 60 : 25;
-            InventoryScreen.renderEntityInInventoryFollowsAngle(g, x + (horse ? 44 : 30), y + 16, x + card - 14, y + 106, horse ? 25 : 32, horse ? 0.02f : 0.1f, turn / 40f, 0.05f, body);
+            boolean big = horse && body.getBbHeight() > 2.2f;
+            InventoryScreen.renderEntityInInventoryFollowsAngle(g, x + (horse ? 44 : 30), y + 16, x + card - 14, y + 106, big ? 14 : horse ? 25 : 32, horse ? 0.02f : 0.1f, turn / 40f, 0.05f, body);
         }
         if (!owned) {
             g.pose().pushPose();
@@ -280,9 +331,11 @@ public final class RetinueScreen extends Screen {
                     g.fill(cx, cy, cx + 8, cy + 8, on ? 0xFFFFE27A : over == c ? 0xFFFFFFFF : BORDER);
                     g.fill(cx + 1, cy + 1, cx + 7, cy + 7, 0xFF000000 | CLOTH[c]);
                 }
-                if (over >= 0) tip = List.of(Component.translatable(p.getBoolean("horse") ? "rebuildrome.retinue.color.horse" : "rebuildrome.retinue.color.guard"));
+                if (over >= 0) tip = List.of(Component.translatable(p.getBoolean("horse") ? "rebuildrome.retinue.color." + (p.getString("id").equals("equus") ? "horse" : "elephant") : "rebuildrome.retinue.color.guard"));
             }
         }
+        int other = switchAt(mx, my);
+        if (other >= 0) tip = List.of(Component.translatable("rebuildrome.retinue." + mounts().get(other).getString("id")));
         Node hover = devHover.isEmpty() ? at(mx, my) : nodes.stream().filter(n -> (n.who + "/" + n.trait.getString("id")).equals(devHover)).findFirst().orElse(null);
         for (Node n : nodes) node(g, n, n == hover);
         if (hover != null) g.renderComponentTooltip(font, tooltip(hover), devHover.isEmpty() ? mx : hover.x + 12, devHover.isEmpty() ? my : hover.y + 12);
@@ -317,7 +370,7 @@ public final class RetinueScreen extends Screen {
             int ty = y + 26;
             g.pose().pushPose();
             g.pose().translate(0, 0, 300);
-            for (var line : font.split(Component.translatable("rebuildrome.retinue.horse.how", io.github.iixtapout.rebuildrome.client.tactics.TacticsClient.HORSE.getTranslatedKeyMessage()), card - 14)) {
+            for (var line : font.split(Component.translatable(p.getString("id").equals("equus") ? "rebuildrome.retinue.horse.how" : "rebuildrome.retinue.elephant.how", io.github.iixtapout.rebuildrome.client.tactics.TacticsClient.HORSE.getTranslatedKeyMessage()), card - 14)) {
                 g.drawString(font, line, x + 7, ty, 0xFFFFFFFF, true);
                 ty += 10;
             }

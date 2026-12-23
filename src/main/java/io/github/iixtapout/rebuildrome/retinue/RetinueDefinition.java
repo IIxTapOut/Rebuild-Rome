@@ -8,18 +8,19 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * One place in the player's retinue ({@code data/<ns>/rebuildrome/retinue/*.json}): a bodyguard or the own horse.
+ * One place in the player's retinue ({@code data/<ns>/rebuildrome/retinue/*.json}): a bodyguard, the own horse or the own elephant ({@code horse} = to ride on).
  *
  * @param cityTier  order of the city tier one of the player's towns must have reached
  * @param health    health at rank 1, {@code growth} more per further rank
  * @param dealt     share of extra damage he deals, {@code taken} share he takes less
  * @param recovery  minutes in camp until he is well again
  * @param mount     the horse he brings when his master rides
+ * @param animal    kind of the own mount
  * @param gear      equipment by rank (gear specs, see GearSpec; {dye} and {hex} = the player's colour)
  */
 public record RetinueDefinition(String id, int order, boolean horse, String icon, List<String> names, int cityTier, CultureDefinition.Cost cost,
                                 String entity, String type, String ability, int ammo, double health, double growth, double dealt, double taken,
-                                double recovery, Map<String, Double> attributes, List<Gear> gear, Mount mount, List<Trait> traits) {
+                                double recovery, Map<String, Double> attributes, List<Gear> gear, Mount mount, List<Trait> traits, String animal) {
 
     public record Gear(int level, List<String> loadout) {
         static final Codec<Gear> CODEC = RecordCodecBuilder.create(i -> i.group(
@@ -72,9 +73,10 @@ public record RetinueDefinition(String id, int order, boolean horse, String icon
                 Codec.DOUBLE.optionalFieldOf("health_per_level", 0.0).forGetter(RetinueDefinition::growth),
                 Codec.DOUBLE.fieldOf("recovery_minutes").forGetter(RetinueDefinition::recovery),
                 Codec.unboundedMap(Codec.STRING, Codec.DOUBLE).optionalFieldOf("attributes", Map.of()).forGetter(RetinueDefinition::attributes),
-                Trait.CODEC.listOf().fieldOf("traits").forGetter(RetinueDefinition::traits)
-        ).apply(i, (order, horse, icon, names, tier, cost, man, health, growth, recovery, attributes, traits) -> new RetinueDefinition(id, order, horse, icon, names, tier, cost,
-                man.entity, man.type, man.ability, man.ammo, health, growth, man.dealt, man.taken, recovery, attributes, man.gear, man.mount, traits)));
+                Trait.CODEC.listOf().fieldOf("traits").forGetter(RetinueDefinition::traits),
+                Codec.STRING.optionalFieldOf("animal", "minecraft:horse").forGetter(RetinueDefinition::animal)
+        ).apply(i, (order, horse, icon, names, tier, cost, man, health, growth, recovery, attributes, traits, animal) -> new RetinueDefinition(id, order, horse, icon, names, tier, cost,
+                man.entity, man.type, man.ability, man.ammo, health, growth, man.dealt, man.taken, recovery, attributes, man.gear, man.mount, traits, animal)));
     }
 
     public Trait trait(String t) {

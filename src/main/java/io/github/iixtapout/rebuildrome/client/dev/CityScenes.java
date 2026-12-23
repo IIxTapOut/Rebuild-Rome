@@ -19,7 +19,8 @@ final class CityScenes {
     private CityScenes() {}
 
     static CityState.City city;
-    private static boolean supplied;
+    static io.github.iixtapout.rebuildrome.capital.CapitalState.Capital capital;
+    private static boolean supplied, asked;
     static boolean drafting;
 
     /** Returns false while the command has to be repeated (waiting). */
@@ -40,6 +41,19 @@ final class CityScenes {
                 });
             }
             case "wait" -> { return !drafting; }
+            case "capital" -> {                                              // city capital <people> <x> <z> [city]: founds it there (0 0 = where it lies by nature); repeated until it stands
+                var st = io.github.iixtapout.rebuildrome.capital.CapitalState.get(level);
+                int x = Integer.parseInt(a[3]), z = Integer.parseInt(a[4]);
+                capital = st.of(a[2]);
+                if (capital == null && x == 0 && z == 0) return false;            // still being looked for
+                if (capital == null || capital.phase == io.github.iixtapout.rebuildrome.capital.CapitalState.Phase.SITE)
+                    capital = io.github.iixtapout.rebuildrome.capital.CapitalService.found(level, a[2], x == 0 && z == 0 || asked ? capital.site : new BlockPos(x, 64, z));
+                asked = true;
+                boolean stands = capital.settlement != null;
+                if (stands) city = CityState.get(level).of(capital.settlement);
+                return a.length > 5 ? stands : capital.wonderBuilt || capital.phase == io.github.iixtapout.rebuildrome.capital.CapitalState.Phase.NOWHERE;
+            }
+            case "audience" -> io.github.iixtapout.rebuildrome.capital.RulerService.audience(level.getServer().getPlayerList().getPlayers().get(0), capital.settlement);
             case "menu" -> {                                                 // the map of the last plan, as at the groma
                 if (city == null) break;
                 var p = level.getServer().getPlayerList().getPlayers().get(0);
@@ -111,13 +125,56 @@ final class CityScenes {
     }
 
     /** Camera command for a view given relative to the crossing. */
+    /** incam &lt;part of the name&gt;[#n] x y z  tx ty tz: camera inside a building of the city, in the coordinates of its blueprint. */
+    static void inside(Minecraft mc, String[] c) {
+        String[] name = c[0].split("#");
+        int nth = name.length > 1 ? Integer.parseInt(name[1]) : 0;
+        if (name[0].equals("gate")) {                                        // the gate stands at 0 0, the land outside begins towards +z
+            var g = city.plan.wall.gates().get(nth % city.plan.wall.gates().size());
+            double[] v = new double[6];
+            for (int k = 0; k < 6; k += 3) {
+                double x = Double.parseDouble(c[1 + k]), z = Double.parseDouble(c[3 + k]);
+                for (int t = 0; t < (g.side() - 2 & 3); t++) { double n = -z; z = x; x = n; }
+                v[k] = city.x0 + g.x() + 0.5 + x;
+                v[k + 1] = city.plan.level[g.z() * city.plan.w + g.x()] + Double.parseDouble(c[2 + k]);
+                v[k + 2] = city.z0 + g.z() + 0.5 + z;
+            }
+            look(mc, v[0], v[1], v[2], v[3] - v[0], v[4] - v[1], v[5] - v[2]);
+            return;
+        }
+        var all = CityCatalog.INSTANCE.buildings().join();
+        for (int i = 0; i < city.plan.lots.size(); i++) {
+            var lot = city.plan.lots.get(i);
+            if (!lot.wish().id().contains(name[0]) || nth-- > 0) continue;
+            var b = all.get(lot.wish().id());
+            var bp = io.github.iixtapout.rebuildrome.settlement.build.BlueprintLocator.load(b.pack().path() + "/" + b.entry().path() + (b.entry().leveled() ? "5" : "") + ".blueprint")
+                    .or(() -> io.github.iixtapout.rebuildrome.settlement.build.BlueprintLocator.load(b.pack().path() + "/" + b.entry().path() + "3.blueprint")).orElseThrow();
+            BlockPos a = CityService.anchor(city, i, b);
+            double[] v = new double[6];
+            for (int k = 0; k < 6; k += 3) {
+                double x = Double.parseDouble(c[1 + k]) - bp.anchor()[0], z = Double.parseDouble(c[3 + k]) - bp.anchor()[2];
+                for (int t = 0; t < (lot.turns() & 3); t++) { double n = -z; z = x; x = n; }
+                v[k] = a.getX() + 0.5 + x;
+                v[k + 1] = a.getY() + Double.parseDouble(c[2 + k]) - bp.anchor()[1];
+                v[k + 2] = a.getZ() + 0.5 + z;
+            }
+            look(mc, v[0], v[1], v[2], v[3] - v[0], v[4] - v[1], v[5] - v[2]);
+            return;
+        }
+        RebuildRome.LOGGER.warn("[City] no building {}", c[0]);
+    }
+
+    private static void look(Minecraft mc, double x, double y, double z, double dx, double dy, double dz) {
+        mc.player.connection.sendCommand(String.format(java.util.Locale.ROOT, "tp @s %.2f %.2f %.2f %.1f %.1f", x, y - mc.player.getEyeHeight(), z,
+                Math.toDegrees(Math.atan2(-dx, dz)), -Math.toDegrees(Math.atan2(dy, Math.hypot(dx, dz)))));
+    }
+
     static void camera(Minecraft mc, String[] c) {
         double[] v = new double[6];
         for (int i = 0; i < 6; i++) v[i] = Double.parseDouble(c[i]);
-        int y = city.plan.level[city.plan.cz * city.plan.w + city.plan.cx];
-        Vec3 o = new Vec3(city.x0 + city.plan.cx + 0.5, y + 1, city.z0 + city.plan.cz + 0.5);
+        Vec3 o = c.length > 6 ? Vec3.atBottomCenterOf(capital.wonder)                // a seventh word: relative to the wonder of the capital
+                : new Vec3(city.x0 + city.plan.cx + 0.5, city.plan.level[city.plan.cz * city.plan.w + city.plan.cx] + 1, city.z0 + city.plan.cz + 0.5);
         double x = o.x + v[0], yy = o.y + v[1], z = o.z + v[2], dx = v[3] - v[0], dy = v[4] - v[1], dz = v[5] - v[2];
-        mc.player.connection.sendCommand(String.format(java.util.Locale.ROOT, "tp @s %.2f %.2f %.2f %.1f %.1f", x, yy - mc.player.getEyeHeight(), z,
-                Math.toDegrees(Math.atan2(-dx, dz)), -Math.toDegrees(Math.atan2(dy, Math.hypot(dx, dz)))));
+        look(mc, x, yy, z, dx, dy, dz);
     }
 }

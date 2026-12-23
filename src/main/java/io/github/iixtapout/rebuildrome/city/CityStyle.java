@@ -1,0 +1,58 @@
+package io.github.iixtapout.rebuildrome.city;
+
+import io.github.iixtapout.rebuildrome.road.RoadStyle;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * What a planned city is made of, by people: paving, steps, masonry of terraces and footings, the square, the pieces of the
+ * wall and the plants of its gardens. The plan itself is the same for all.
+ *
+ * @param road     paving, kerb, tracks and lantern posts of the streets
+ * @param step     stairs where a street climbs, {@code threshold} before the doors
+ * @param masonry  courses of terrace walls and footings, the first most often
+ * @param parapet  wall block along a street above a terrace
+ * @param border   edge of the market square, {@code joint} its grid, {@code field} the two kinds of its fields
+ * @param pieces   folder of the wall pieces below {@code blueprints/} (murus, turris, turris_angularis, turris_angularis_interna, porta)
+ * @param soil     cover of bare rock between the houses
+ * @param palms    date palms and tamarisks in the gardens instead of cypresses and olives
+ */
+public record CityStyle(RoadStyle road, Block step, Block threshold, List<Block> masonry, Block parapet, Block border, Block joint, Block[] field,
+                        String pieces, Block soil, boolean palms) {
+
+    public static final CityStyle ROMAN = new CityStyle(RoadStyle.ROMAN, Blocks.POLISHED_ANDESITE_STAIRS, Blocks.POLISHED_ANDESITE,
+            List.of(Blocks.STONE_BRICKS, Blocks.MOSSY_STONE_BRICKS, Blocks.CRACKED_STONE_BRICKS), Blocks.STONE_BRICK_WALL,
+            Blocks.POLISHED_ANDESITE, Blocks.STONE_BRICKS, new Block[]{Blocks.SMOOTH_SANDSTONE, Blocks.CUT_SANDSTONE}, "rebuildrome/roma/walls", Blocks.GRASS_BLOCK, false);
+
+    public static final CityStyle EGYPTIAN = new CityStyle(RoadStyle.EGYPTIAN, Blocks.SMOOTH_SANDSTONE_STAIRS, Blocks.CUT_SANDSTONE,
+            List.of(Blocks.SMOOTH_SANDSTONE, Blocks.CUT_SANDSTONE, Blocks.SANDSTONE), Blocks.SANDSTONE_WALL,
+            Blocks.CUT_SANDSTONE, own("blue_kaolin", Blocks.LAPIS_BLOCK), new Block[]{Blocks.SMOOTH_SANDSTONE, Blocks.SANDSTONE}, "rebuildrome/egypt/walls", Blocks.SAND, true);
+
+    private static final Map<String, CityStyle> ALL = Map.of("egyptian", EGYPTIAN);
+
+    public static CityStyle of(String people) { return ALL.getOrDefault(people, ROMAN); }
+
+    /** A block of Nature's Spirit, or the vanilla one that comes closest. */
+    private static Block own(String id, Block otherwise) { return BuiltInRegistries.BLOCK.getOptional(ResourceLocation.fromNamespaceAndPath("natures_spirit", id)).orElse(otherwise); }
+
+    /** Every block the works of this people lay: columns of the city that show one of them are its own. */
+    Set<Block> blocks() {
+        Set<Block> s = new HashSet<>(masonry);
+        s.addAll(List.of(step, threshold, border, joint, field[0], field[1]));
+        for (Block[] of : new Block[][]{road.paveBlocks(), road.curbBlocks(), road.shoulderBlocks()}) s.addAll(List.of(of));
+        return s;
+    }
+
+    /** A stone of a terrace wall or a footing. */
+    net.minecraft.world.level.block.state.BlockState masonry(int x, int y, int z) {
+        int h = Math.floorMod((x * 73856093) ^ (y * 19349663) ^ (z * 83492791), 13);
+        return masonry.get(h == 0 ? 1 : h == 1 ? 2 : 0).defaultBlockState();
+    }
+}

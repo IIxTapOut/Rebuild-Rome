@@ -84,6 +84,7 @@ final class LevelSolver {
         }
         street = new int[n];
         for (int s = 0; s < n; s++) street[s] = (int) Math.floor(y[s] + 0.5);
+        dry();
         for (double[] l : doors) if ((int) l[0] != market) site[(int) l[0]] = street[(int) l[1]];
         if (market >= 0) {                                           // the square lies as most of its streets do
             java.util.List<Integer> t = new ArrayList<>();
@@ -91,6 +92,30 @@ final class LevelSolver {
             java.util.Collections.sort(t);
             if (!t.isEmpty()) site[market] = t.get(t.size() / 2);
         }
+    }
+
+    /** An embankment keeps every street above the water it crosses; the streets next to it rise with it, a block per step. */
+    private void dry() {
+        java.util.ArrayDeque<Integer> up = new java.util.ArrayDeque<>();
+        for (int s = 0; s < street.length; s++) {
+            int top = Integer.MIN_VALUE;
+            for (int c : net.cells.get(s)) if (map.water[c]) top = Math.max(top, map.waterTop[c] + 1);
+            if (street[s] < top) { street[s] = top; up.add(s); }
+        }
+        if (up.isEmpty()) return;
+        List<Integer>[] nb = neighbours();
+        while (!up.isEmpty()) {
+            int s = up.poll();
+            for (int o : nb[s]) if (street[o] < street[s] - 1) { street[o] = street[s] - 1; up.add(o); }
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private List<Integer>[] neighbours() {
+        List<Integer>[] nb = new List[street.length];
+        for (int i = 0; i < nb.length; i++) nb[i] = new ArrayList<>(4);
+        for (int[] l : net.links) { nb[l[0]].add(l[1]); nb[l[1]].add(l[0]); }
+        return nb;
     }
 
     /** The cross-section in front of the entrance. */

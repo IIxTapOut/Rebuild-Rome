@@ -1,0 +1,20 @@
+{
+  "order": 2,
+  "mount": "equus",
+  "price": 180,
+  "city_tier": 1,
+  "peoples": [
+    "gallic"
+  ],
+  "coat": 5,
+  "markings": 3,
+  "health": 54,
+  "attributes": {
+    "minecraft:generic.movement_speed": 0.255,
+    "minecraft:generic.jump_strength": 0.7,
+    "minecraft:generic.armor": 3
+  },
+  "bonus": {
+    "calcatio": 2
+  }
+}

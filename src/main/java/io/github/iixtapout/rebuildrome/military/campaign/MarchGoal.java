@@ -66,7 +66,7 @@ final class MarchGoal extends Goal {
         }
         if (pace == 0 && dist < 6) { mob.getNavigation().stop(); return; }
         double[] to = dist > 6 ? here : place(army, index, 3.5);
-        if (!(mob.level() instanceof ServerLevel level) || !level.hasChunk((int) Math.floor(to[0]) >> 4, (int) Math.floor(to[1]) >> 4)) return;
+        if (!(mob.level() instanceof ServerLevel level) || !io.github.iixtapout.rebuildrome.core.Chunks.readyAt(level, (int) Math.floor(to[0]), (int) Math.floor(to[1]))) return;
         double y = FormationService.ground(level, to[0], to[1], mover.getY());
         if (Double.isNaN(y)) y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(to[0]), (int) Math.floor(to[1]));
         mob.getNavigation().moveTo(to[0], y, to[1], gait.modifier(mover, Math.max(pace, dist > 6 ? 0.2 : 0)));

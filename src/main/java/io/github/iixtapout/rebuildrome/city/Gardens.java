@@ -26,6 +26,7 @@ final class Gardens {
 
     private final ServerLevel level;
     private final CityState.City city;
+    private final CityStyle style;
     private final CityPlan plan;
     private final CityMap land;
     private final int[] ground;
@@ -37,6 +38,7 @@ final class Gardens {
     Gardens(ServerLevel level, CityState.City city, CityMap land, int[] ground, byte[] use) {
         this.level = level;
         this.city = city;
+        this.style = CityStyle.of(city.people);
         this.plan = city.plan;
         this.land = land;
         this.ground = ground;
@@ -133,7 +135,7 @@ final class Gardens {
                 else set(x, y + 1, z, rnd.nextInt(10) < 6 ? flowers[(x < mx) == (z < mz) ? 0 : 1] : Blocks.SHORT_GRASS.defaultBlockState());
             }
         if (!fountain) { cypress(mx, y + 1, mz); return; }
-        BlockState rim = BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath(io.github.iixtapout.rebuildrome.RebuildRome.MOD_ID, "marble_bricks")).defaultBlockState();
+        BlockState rim = BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath(io.github.iixtapout.rebuildrome.RebuildRome.MOD_ID, style.palms() ? "smooth_marble" : "marble_bricks")).defaultBlockState();
         for (int dz = -1; dz <= 1; dz++) for (int dx = -1; dx <= 1; dx++) set(mx + dx, y + 1, mz + dz, dx == 0 && dz == 0 ? Blocks.WATER.defaultBlockState() : rim);
         for (int k = 0; k < 4; k++) {                                    // urns with flowers at the corners of the basin
             int x = mx + (k % 2 == 0 ? -1 : 1), z = mz + (k < 2 ? -1 : 1);
@@ -151,6 +153,22 @@ final class Gardens {
                 else olive(x, y(x, z) + 1, z);
             }
         scatter(r, 7);
+    }
+
+    /** Date palm: a slender trunk, sometimes bent, and hanging fronds. */
+    private void palm(int x, int y, int z) {
+        BlockState log = of("coconut_log", Blocks.JUNGLE_LOG).defaultBlockState(), leaf = leaf(of("coconut_leaves", Blocks.JUNGLE_LEAVES));
+        int h = 5 + rnd.nextInt(3), s = rnd.nextInt(4), bent = rnd.nextInt(3) == 0 ? 1 : 0;
+        for (int k = 0; k < h; k++) set(x + (k >= h - 2 ? CityWorks.DX[s] * bent : 0), y + k, z + (k >= h - 2 ? CityWorks.DZ[s] * bent : 0), log);
+        int cx = x + CityWorks.DX[s] * bent, cz = z + CityWorks.DZ[s] * bent, t = y + h;
+        set(cx, t, cz, leaf);
+        for (int k = 0; k < 4; k++) {
+            int dx = CityWorks.DX[k], dz = CityWorks.DZ[k];
+            air(cx + dx, t, cz + dz, leaf);
+            air(cx + 2 * dx, t, cz + 2 * dz, leaf);
+            air(cx + 3 * dx, t - 1, cz + 3 * dz, leaf);
+        }
+        for (int dx = -1; dx <= 1; dx += 2) for (int dz = -1; dz <= 1; dz += 2) { air(cx + dx, t, cz + dz, leaf); air(cx + 2 * dx, t - 1, cz + 2 * dz, leaf); }
     }
 
     /** A narrow strip: cypresses at its ends, flowers in between. */
@@ -179,7 +197,7 @@ final class Gardens {
 
     private BlockState pick(Block[] of) { return of[rnd.nextInt(of.length)].defaultBlockState(); }
 
-    private BlockState hedge() { return leaf(rnd.nextInt(7) == 0 ? Blocks.FLOWERING_AZALEA_LEAVES : Blocks.OAK_LEAVES); }
+    private BlockState hedge() { return style.palms() ? leaf(of("tamarix_leaves", Blocks.ACACIA_LEAVES)) : leaf(rnd.nextInt(7) == 0 ? Blocks.FLOWERING_AZALEA_LEAVES : Blocks.OAK_LEAVES); }
 
     private static BlockState leaf(Block b) {
         BlockState s = b.defaultBlockState();
@@ -192,6 +210,7 @@ final class Gardens {
     }
 
     private void cypress(int x, int y, int z) {
+        if (style.palms()) { palm(x, y, z); return; }
         BlockState log = of("cypress_log", Blocks.SPRUCE_LOG).defaultBlockState(), leaf = leaf(of("cypress_leaves", Blocks.SPRUCE_LEAVES));
         int h = 6 + rnd.nextInt(3);
         for (int k = 0; k < h; k++) {
@@ -203,6 +222,7 @@ final class Gardens {
     }
 
     private void olive(int x, int y, int z) {
+        if (style.palms()) { palm(x, y, z); return; }
         BlockState log = of("olive_log", Blocks.OAK_LOG).defaultBlockState(), leaf = leaf(of("olive_leaves", Blocks.OAK_LEAVES));
         int h = 2 + rnd.nextInt(2);
         for (int k = 0; k <= h; k++) set(x, y + k, z, log);

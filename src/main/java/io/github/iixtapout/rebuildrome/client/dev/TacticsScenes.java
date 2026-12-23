@@ -187,7 +187,7 @@ final class TacticsScenes {
                 for (String id : List.of("custos_scuti", "custos_gladii")) if (st.of(player.getUUID(), id) == null) io.github.iixtapout.rebuildrome.retinue.RetinueService.hire(player, id);
                 if (st.of(player.getUUID(), "equus") == null) {
                     var h = Garrison.spawnHorse(level, BlockPos.containing(origin.add(4, 0, 4)), new java.util.Random(3), "magistuarmory:barding@red;border/yellow;magistuarmory:eagle/yellow");
-                    io.github.iixtapout.rebuildrome.retinue.RetinueService.claimHorse(player, h);
+                    io.github.iixtapout.rebuildrome.retinue.RetinueService.claim(player, h);
                 }
                 int i = 0;
                 for (var c : st.of(player.getUUID())) {

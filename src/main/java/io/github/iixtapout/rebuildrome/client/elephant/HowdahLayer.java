@@ -27,13 +27,14 @@ import java.util.List;
  */
 public final class HowdahLayer<T extends LivingEntity, M extends EntityModel<T>> extends RenderLayer<T, M> {
     private static final List<String> TO_BODY = List.of("root", "body"), TO_HEAD = List.of("root", "body", "skullRot", "attack", "neck");
-    private final ModelPart body, plate;
+    private final ModelPart body, tower, plate;
     private final PersonModel<T> mahout;
 
     private HowdahLayer(RenderLayerParent<T, M> parent, EntityModelSet models) {
         super(parent);
         ModelPart root = models.bakeLayer(HowdahModel.LAYER);
         body = root.getChild("body");
+        tower = body.getChild("tower");
         plate = root.getChild("plate");
         mahout = new PersonModel<>(models.bakeLayer(PersonLooks.LAYER));
     }
@@ -62,23 +63,28 @@ public final class HowdahLayer<T extends LivingEntity, M extends EntityModel<T>>
     public void render(PoseStack pose, MultiBufferSource buffers, int light, T beast, float swing, float amount, float partial, float age, float yaw, float pitch) {
         if (beast.isInvisible() || !People.marked(beast) || !(getParentModel() instanceof HierarchicalModel<?> model)) return;
         int overlay = LivingEntityRenderer.getOverlayCoords(beast, 0);
-        var gear = buffers.getBuffer(RenderType.entityCutoutNoCull(HowdahModel.TEXTURE));
+        // the player's own animal: cloth in his colour, then head plate, then tower and mahout
+        String look = People.of(beast);
+        int own = look.startsWith("mount#") ? Integer.parseInt(look.substring(6)) : -1, stage = own < 0 ? 3 : own / 8;
+        ResourceLocation texture = own < 0 ? HowdahModel.TEXTURE : HowdahModel.OWN[own % 8];
+        tower.visible = stage >= 2;
+        var gear = buffers.getBuffer(RenderType.entityCutoutNoCull(texture));
         pose.pushPose();
         if (walk(model.root(), TO_BODY, pose)) {
             body.render(pose, gear, light, overlay);
-            if (beast.isVehicle() && !(beast.getFirstPassenger() instanceof net.minecraft.world.entity.player.Player)) {                                   // the mahout sits on the neck, in front of the tower
+            if (own >= 0 ? stage >= 2 : beast.isVehicle() && !(beast.getFirstPassenger() instanceof net.minecraft.world.entity.player.Player)) {                                   // the mahout sits on the neck, in front of the tower
                 pose.pushPose();
                 pose.translate(0, -29 / 16f, -19 / 16f);
                 mahout.riding = true;
                 mahout.young = false;
                 mahout.setupAnim(beast, 0, 0, age, 0, 0);
-                mahout.renderToBuffer(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(PersonLooks.texture(beast))), light, overlay);
+                mahout.renderToBuffer(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(own < 0 ? PersonLooks.texture(beast) : PersonLooks.texture("roman", 5))), light, overlay);
                 pose.popPose();
             }
         }
         pose.popPose();
         pose.pushPose();
-        if (walk(model.root(), TO_HEAD, pose)) plate.render(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(HowdahModel.TEXTURE)), light, overlay);
+        if (stage >= 1 && walk(model.root(), TO_HEAD, pose)) plate.render(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(texture)), light, overlay);
         pose.popPose();
     }
 }

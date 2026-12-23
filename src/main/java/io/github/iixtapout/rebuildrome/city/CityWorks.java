@@ -34,21 +34,13 @@ public final class CityWorks implements PlacementQueue.Job {
     /** Slopes beside streets and houses higher than this become terrace walls, up to a height that is a cliff. */
     private static final int STEP = 2, CLIFF = 16;
 
-    /** Everything the works build with: columns of the city that show one of these are its own. */
-    static final java.util.Set<Block> OWN = own();
-
-    private static java.util.Set<Block> own() {
-        java.util.Set<Block> s = new java.util.HashSet<>(List.of(Blocks.POLISHED_ANDESITE, Blocks.POLISHED_ANDESITE_STAIRS, Blocks.STONE_BRICKS, Blocks.MOSSY_STONE_BRICKS,
-                Blocks.CRACKED_STONE_BRICKS, Blocks.SMOOTH_SANDSTONE, Blocks.CUT_SANDSTONE));
-        for (Block[] of : new Block[][]{RoadStyle.ROMAN.paveBlocks(), RoadStyle.ROMAN.curbBlocks(), RoadStyle.ROMAN.shoulderBlocks()}) s.addAll(List.of(of));
-        return s;
-    }
-
     private enum Phase { SURVEY, PLAN, GROUND, PAVE, TERRACES, LANTERNS, SQUARES, GARDENS, WALL, DONE }
 
     private final CityState.City city;
+    private final CityStyle style;
     private final CityPlan plan;
     final LandSurvey survey;
+    private final java.util.Set<Block> own;
     private final int x0, z0, tier;
     private final boolean wall;
     private final java.util.function.Consumer<ServerLevel> done;
@@ -72,6 +64,8 @@ public final class CityWorks implements PlacementQueue.Job {
      */
     public CityWorks(ServerLevel level, CityState.City city, List<BlockPos[]> sites, int tier, boolean wall, java.util.function.Consumer<ServerLevel> done) {
         this.city = city;
+        this.style = CityStyle.of(city.people);
+        this.own = style.blocks();
         this.plan = city.plan;
         this.x0 = city.x0;
         this.z0 = city.z0;
@@ -88,6 +82,8 @@ public final class CityWorks implements PlacementQueue.Job {
         double r = Math.max(plan.w, plan.d) / 2.0 + 160;
         return survey.level.players().stream().anyMatch(p -> Math.abs(p.getX() - x0 - plan.w / 2.0) < r && Math.abs(p.getZ() - z0 - plan.d / 2.0) < r);
     }
+
+    boolean foreign() { return city.foreign(); }
 
     /** 0–1, for the progress bar. */
     public double progress() {
@@ -164,7 +160,7 @@ public final class CityWorks implements PlacementQueue.Job {
                 city.greened = Math.max(city.greened, tier);
                 boolean build = wall && !city.walled;
                 phase = build ? Phase.WALL : Phase.DONE;
-                if (build) wallJob = PlacementQueue.sequence(new WallBuilder(plan, x0, z0, now).jobs(level));
+                if (build) wallJob = PlacementQueue.sequence(new WallBuilder(plan, x0, z0, now, style).jobs(level));
             }
             case WALL -> { if (wallJob.step(level, budget)) phase = Phase.DONE; }
             case DONE -> {
@@ -202,7 +198,8 @@ public final class CityWorks implements PlacementQueue.Job {
         int w = plan.w, n = 0;
         long[] key = new long[w * plan.d];
         for (int i = 0; i < w * plan.d; i++) {
-            if (now.fixed[i] || use[i] == CityPlan.NATURAL && ground[i] == now.g(i % w, i / w) && !aboveCut(i) && !(survey.lava[i] && plan.inside[i])) continue;
+            boolean ruin = survey.ruin[i] != Ruins.NONE && plan.inside[i] && plan.stage(i) <= tier;
+            if (now.fixed[i] || use[i] == CityPlan.NATURAL && ground[i] == now.g(i % w, i / w) && !aboveCut(i) && !(survey.lava[i] && plan.inside[i]) && !ruin) continue;
             int dx = i % w - plan.cx, dz = i / w - plan.cz;
             key[n++] = ((long) (dx * dx + dz * dz) << 32) | i;
         }
@@ -224,6 +221,7 @@ public final class CityWorks implements PlacementQueue.Job {
             tidy(level, i);
             if (t == g && use[i] != CityPlan.STREET && plan.stage(i) <= city.greened) return;             // laid out before: what grows there now is a garden
         }
+        if (survey.ruin[i] != Ruins.NONE) { raze(level, i, t); g = t; }
         // trees and plants
         int top = Math.max(g, t) + (given ? 26 : 4);
         for (int y = g + 1; y <= top; y++) {
@@ -257,8 +255,41 @@ public final class CityWorks implements PlacementQueue.Job {
         // bare rock between houses gets a cover of soil
         if (plan.inside[i] && use[i] != CityPlan.STREET && use[i] != CityPlan.WALL) {
             BlockState s = level.getBlockState(p.set(x, t, z));
-            if (s.is(BlockTags.BASE_STONE_OVERWORLD) || s.is(Blocks.GRAVEL)) level.setBlock(p, Blocks.GRASS_BLOCK.defaultBlockState(), FLAGS);
+            if (s.is(BlockTags.BASE_STONE_OVERWORLD) || s.is(Blocks.GRAVEL)) level.setBlock(p, style.soil().defaultBlockState(), FLAGS);
         }
+    }
+
+    /** An old ruin goes down to the new ground, and its cellar is filled. */
+    private void raze(ServerLevel level, int i, int t) {
+        int x = x0 + i % plan.w, z = z0 + i / plan.w;
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+        for (int y = Math.max(survey.ruin[i], t + 1); y > t; y--) {
+            BlockState s = level.getBlockState(p.set(x, y, z));
+            if (!s.isAir() && (!RoadBuilder.natural(s) || !s.getFluidState().isEmpty() || !s.is(BlockTags.LOGS) && !s.is(BlockTags.LEAVES))) Ruins.clear(level, p.immutable());
+        }
+        BlockState surface = around(level, i), sub = subsoil(surface);
+        for (int y = t; y > t - 16; y--) {
+            BlockState s = level.getBlockState(p.set(x, y, z));
+            if (y < t && s.blocksMotion() && RoadBuilder.natural(s)) break;
+            if (level.getBlockEntity(p) != null) Ruins.clear(level, p.immutable());
+            level.setBlock(p, y == t ? surface : t - y <= 3 ? sub : Blocks.STONE.defaultBlockState(), FLAGS);
+        }
+    }
+
+    /** The cover of the land beside a ruin. */
+    private BlockState around(ServerLevel level, int i) {
+        int gx = i % plan.w, gz = i / plan.w;
+        for (int r = 1; r <= 24; r++)
+            for (int k = 0; k < 4; k++) {
+                int nx = gx + DX[k] * r, nz = gz + DZ[k] * r, j = nz * plan.w + nx;
+                if (!now.in(nx, nz) || survey.ruin[j] != Ruins.NONE || now.fixed[j]) continue;
+                for (int y : new int[]{ground[j], now.g(nx, nz)}) {
+                    BlockPos at = new BlockPos(x0 + nx, y, z0 + nz);
+                    BlockState s = level.getBlockState(at);
+                    if (s.blocksMotion() && RoadBuilder.natural(s) && !own.contains(s.getBlock())) return surface(level, at);
+                }
+            }
+        return Blocks.GRASS_BLOCK.defaultBlockState();
     }
 
     /** A lantern where a new street runs now, a parapet above ground that has risen, masonry that holds nothing any more. */
@@ -267,7 +298,7 @@ public final class CityWorks implements PlacementQueue.Job {
         int y = now.g(i % plan.w, i / plan.w);
         if (use[i] == CityPlan.STREET || use[i] == CityPlan.SITE)
             for (int k = 3; k > 0; k--) if (LandSurvey.fitting(level.getBlockState(p.setY(y + k)), k)) level.setBlock(p, Blocks.AIR.defaultBlockState(), FLAGS);
-        if (ground[i] == y && use[i] != CityPlan.STREET && WallBuilder.MASONRY.contains(level.getBlockState(p.setY(y)).getBlock())) level.setBlock(p, surface(level, p), FLAGS);
+        if (ground[i] == y && use[i] != CityPlan.STREET && style.masonry().contains(level.getBlockState(p.setY(y)).getBlock())) level.setBlock(p, surface(level, p), FLAGS);
     }
 
     /** Logs in a column somebody has built on are his. */
@@ -279,9 +310,9 @@ public final class CityWorks implements PlacementQueue.Job {
     /** The natural cover of a column: grass, sand, snow … never bare earth or the paving of an old road. */
     private BlockState surface(ServerLevel level, BlockPos at) {
         BlockState s = level.getBlockState(at);
-        if (OWN.contains(s.getBlock()))                                  // paved before: whatever grows around it
-            for (int r = 2; r <= 8 && OWN.contains(s.getBlock()); r += 2)
-                for (int k = 0; k < 4 && OWN.contains(s.getBlock()); k++) {
+        if (own.contains(s.getBlock()))                                  // paved before: whatever grows around it
+            for (int r = 2; r <= 8 && own.contains(s.getBlock()); r += 2)
+                for (int k = 0; k < 4 && own.contains(s.getBlock()); k++) {
                     int gx = at.getX() - x0 + DX[k] * r, gz = at.getZ() - z0 + DZ[k] * r;
                     if (now.in(gx, gz)) s = level.getBlockState(new BlockPos(x0 + gx, now.g(gx, gz), z0 + gz));
                 }
@@ -316,8 +347,8 @@ public final class CityWorks implements PlacementQueue.Job {
             if (now.fixed[i]) return;
             Rect r = forum.rect();
             int a = Math.min(gx - r.minX(), r.maxX() - gx), b = Math.min(gz - r.minZ(), r.maxZ() - gz);
-            Block s = Math.min(a, b) <= 1 ? Blocks.POLISHED_ANDESITE : (gx - r.minX()) % 6 == 0 || (gz - r.minZ()) % 6 == 0 ? Blocks.STONE_BRICKS
-                    : ((gx - r.minX()) / 6 + (gz - r.minZ()) / 6) % 2 == 0 ? Blocks.SMOOTH_SANDSTONE : Blocks.CUT_SANDSTONE;
+            Block s = Math.min(a, b) <= 1 ? style.border() : (gx - r.minX()) % 6 == 0 || (gz - r.minZ()) % 6 == 0 ? style.joint()
+                    : ((gx - r.minX()) / 6 + (gz - r.minZ()) / 6) % 2 == 0 ? style.field()[0] : style.field()[1];
             level.setBlock(at, s.defaultBlockState(), FLAGS);
             return;
         }
@@ -325,7 +356,7 @@ public final class CityWorks implements PlacementQueue.Job {
         for (Lot l : plan.lots) {
             if (l == forum || l.tier() > tier) continue;
             int along = l.side() % 2 == 0 ? gx - l.doorX() : gz - l.doorZ(), out = (gx - l.doorX()) * DX[l.side()] + (gz - l.doorZ()) * DZ[l.side()];
-            if (Math.abs(along) <= 1 && out >= 1 && out <= 2) { level.setBlock(at, Blocks.POLISHED_ANDESITE.defaultBlockState(), FLAGS); return; }
+            if (Math.abs(along) <= 1 && out >= 1 && out <= 2) { level.setBlock(at, style.threshold().defaultBlockState(), FLAGS); return; }
         }
     }
 
@@ -339,17 +370,17 @@ public final class CityWorks implements PlacementQueue.Job {
             if (!street(bx, bz) || ground[bz * plan.w + bx] >= y) continue;
             if (street(fx, fz) && ground[fz * plan.w + fx] < y) continue;     // a crest: no room for a step
             Direction up = Direction.fromDelta(-DX[k], 0, -DZ[k]);
-            return Blocks.POLISHED_ANDESITE_STAIRS.defaultBlockState().setValue(StairBlock.FACING, up);
+            return style.step().defaultBlockState().setValue(StairBlock.FACING, up);
         }
         Street.Kind kind = Street.Kind.values()[plan.streetKind[i]];
         boolean kerb = false;
         for (int k = 0; k < 4; k++) kerb |= !street(gx + DX[k], gz + DZ[k]);
         int r = Math.floorMod((x0 + gx) * 73856093 ^ (z0 + gz) * 19349663, 97);
         if (kind == Street.Kind.OUTSIDE && !main(gx, gz)) {
-            Block[] track = RoadStyle.ROMAN.shoulderBlocks();
+            Block[] track = style.road().shoulderBlocks();
             return track[r % track.length].defaultBlockState();
         }
-        Block[] of = kerb ? RoadStyle.ROMAN.curbBlocks() : RoadStyle.ROMAN.paveBlocks();
+        Block[] of = kerb ? style.road().curbBlocks() : style.road().paveBlocks();
         return of[r % of.length].defaultBlockState();
     }
 
@@ -371,12 +402,12 @@ public final class CityWorks implements PlacementQueue.Job {
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
         int x = x0 + gx, z = z0 + gz;
         for (int y = low + 1; y < top; y++)
-            if (RoadBuilder.natural(level.getBlockState(p.set(x, y, z)))) level.setBlock(p, WallBuilder.masonry(x, y, z), FLAGS);
+            if (RoadBuilder.natural(level.getBlockState(p.set(x, y, z)))) level.setBlock(p, style.masonry(x, y, z), FLAGS);
         if (use[i] == CityPlan.GRADED || use[i] == CityPlan.NATURAL && RoadBuilder.natural(level.getBlockState(p.set(x, top, z)))) {
-            level.setBlock(p.set(x, top, z), WallBuilder.masonry(x, top, z), FLAGS);
+            level.setBlock(p.set(x, top, z), style.masonry(x, top, z), FLAGS);
         } else if (use[i] == CityPlan.STREET && top - low >= 3 && plan.streetKind[i] == Street.Kind.MAIN.ordinal()) {
             // a parapet where a main street runs above a terrace
-            level.setBlock(p.set(x, top + 1, z), Block.updateFromNeighbourShapes(Blocks.STONE_BRICK_WALL.defaultBlockState(), level, p.immutable()), Block.UPDATE_ALL);
+            level.setBlock(p.set(x, top + 1, z), Block.updateFromNeighbourShapes(style.parapet().defaultBlockState(), level, p.immutable()), Block.UPDATE_ALL);
         }
     }
 
@@ -414,7 +445,7 @@ public final class CityWorks implements PlacementQueue.Job {
             for (int y = 0; y < 3; y++) free &= RoadBuilder.natural(level.getBlockState(base.above(y)));
             if (!free) continue;
             posts.add(new int[]{gx, gz});
-            BlockState post = RoadStyle.ROMAN.lanternPost().defaultBlockState();
+            BlockState post = style.road().lanternPost().defaultBlockState();
             level.setBlock(base, post, FLAGS);
             level.setBlock(base.above(), post, FLAGS);
             level.setBlock(base.above(2), Blocks.LANTERN.defaultBlockState(), FLAGS);

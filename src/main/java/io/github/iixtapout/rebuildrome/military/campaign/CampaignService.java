@@ -1,5 +1,6 @@
 package io.github.iixtapout.rebuildrome.military.campaign;
 
+import io.github.iixtapout.rebuildrome.core.Chunks;
 import io.github.iixtapout.rebuildrome.RebuildRome;
 import io.github.iixtapout.rebuildrome.core.RRRegistries;
 import io.github.iixtapout.rebuildrome.culture.CultureDefinition;
@@ -97,7 +98,7 @@ public final class CampaignService {
         var road = RoadService.route(level, RoadState.settlementNode(from.id()), node);
         road.ifPresent(route::addAll);
         route.add(new double[]{goal.getX() + 0.5, goal.getZ() + 0.5});
-        Campaign c = new Campaign(UUID.randomUUID(), from.id(), to, colony, name, from.tier(), CampaignRules.men(from.tier()), route, road.isPresent());
+        Campaign c = new Campaign(UUID.randomUUID(), from.id(), to, colony, name, from.rank(), CampaignRules.men(from.rank()), route, road.isPresent());
         c.done = Math.min(c.length * 0.4, 70);                         // it assembles before the walls
         c.enter(Phase.MARCH, level.getGameTime());
         st.add(c);
@@ -232,7 +233,7 @@ public final class CampaignService {
             // the column goes in through the gate; whoever holds the plaza for half a minute has the town
             boolean plaza = c.done > c.length - 6 && now - c.lastFight > 600;
             if (defenders > 0 && !plaza && now - c.since <= CampaignRules.BATTLE_LIMIT) return;
-            boolean won = defenders == 0 || plaza || c.men / (double) c.full > defenders / (double) (Garrison.footSoldiers(to.tier()) + Garrison.riders(to.tier()));
+            boolean won = defenders == 0 || plaza || c.men / (double) c.full > defenders / (double) men(level, to);
             RebuildRome.LOGGER.info("[Campaign] battle of {} fought out: {} men left, {} defenders", to.name(), c.men, defenders);
             WarSimulation.outcome(level, day, won ? from : to, won ? to : from, won);
             turnHome(level, c, now);
@@ -241,7 +242,7 @@ public final class CampaignService {
         if (now - c.since < 600) return;                               // half a minute of fighting nobody sees
         Random rnd = new Random(c.id.getLeastSignificantBits() ^ now);
         boolean won = WarRules.battle(CampaignRules.strength(c.tier, c.men),
-                WarRules.strength(to.tier(), Garrison.footSoldiers(to.tier()) + Garrison.riders(to.tier())), rnd.nextDouble(), rnd.nextDouble()) > 0;
+                WarRules.strength(to.rank(), men(level, to)), rnd.nextDouble(), rnd.nextDouble()) > 0;
         if (c.materialized) dematerialize(level, c);
         c.men = CampaignRules.survivors(c.men, won);
         WarSimulation.outcome(level, day, won ? from : to, won ? to : from, won);
@@ -372,7 +373,7 @@ public final class CampaignService {
         if (c.phase == Phase.CAMP && c.camp != null) return ArmyCamp.post(level, c.camp.center, i);
         double[] s = MarchGoal.place(c, i, 0);
         int x = (int) Math.floor(s[0]), z = (int) Math.floor(s[1]);
-        if (!level.hasChunk(x >> 4, z >> 4)) { x = (int) Math.floor(c.position()[0]); z = (int) Math.floor(c.position()[1]); }
+        if (!Chunks.readyAt(level, x, z)) { x = (int) Math.floor(c.position()[0]); z = (int) Math.floor(c.position()[1]); }
         return new BlockPos(x, RoadService.realColumn(level, x, z)[0] + 1, z);
     }
 
@@ -507,5 +508,10 @@ public final class CampaignService {
         c.train.remove(event.getEntity().getUUID());
         Entity by = event.getSource().getEntity();
         if (by instanceof Player || by instanceof Mob m && Integrations.units().owned(m)) c.byPlayer = true;
+    }
+
+    private static int men(ServerLevel level, SettlementState s) {
+        int[] n = Garrison.strength(level, s);
+        return n[0] + n[1];
     }
 }

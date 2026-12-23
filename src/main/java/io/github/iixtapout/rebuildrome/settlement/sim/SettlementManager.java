@@ -33,6 +33,12 @@ public final class SettlementManager extends SavedData {
         setDirty();
     }
 
+    /** For tests that must not leave a village behind. */
+    public void remove(UUID id) {
+        settlements.remove(id);
+        setDirty();
+    }
+
     public Collection<SettlementState> all() { return settlements.values(); }
 
     public Optional<SettlementState> get(UUID id) { return Optional.ofNullable(settlements.get(id)); }

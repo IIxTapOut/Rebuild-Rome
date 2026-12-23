@@ -69,7 +69,7 @@ public final class ConquestService {
         by.connection.send(new ClientboundSetTitlesAnimationPacket(10, 80, 20));
         by.connection.send(new ClientboundSetTitleTextPacket(Component.translatable("rebuildrome.conquest.title").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD)));
         by.connection.send(new ClientboundSetSubtitleTextPacket(Component.translatable("rebuildrome.conquest.subtitle", s.name())));
-        by.sendSystemMessage(Component.translatable("rebuildrome.conquest.chat", s.name(), TRIBUTE_PER_TIER * s.tier()).withStyle(ChatFormatting.GOLD));
+        by.sendSystemMessage(Component.translatable("rebuildrome.conquest.chat", s.name(), TRIBUTE_PER_TIER * s.rank()).withStyle(ChatFormatting.GOLD));
         SpoilsService.plunder(level, s, by);
         level.playSound(null, by.blockPosition(), SoundEvents.RAID_HORN.value(), SoundSource.PLAYERS, 1f, 1.2f);
         SettlementGrowthService.reinforce(level, s); // the new garrison serves the player
@@ -90,6 +90,6 @@ public final class ConquestService {
         DiplomacyState ds = DiplomacyState.get(level);
         for (ServerLevel l : level.getServer().getAllLevels())
             for (SettlementState s : SettlementManager.get(l).all())
-                if (s.factionId() != null && playerFactions.contains(s.factionId())) ds.addTribute(s.factionId(), TRIBUTE_PER_TIER * s.tier());
+                if (s.factionId() != null && playerFactions.contains(s.factionId())) ds.addTribute(s.factionId(), TRIBUTE_PER_TIER * s.rank());
     }
 }

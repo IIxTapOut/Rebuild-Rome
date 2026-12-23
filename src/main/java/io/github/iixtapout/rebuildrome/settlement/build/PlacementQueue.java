@@ -81,12 +81,16 @@ public final class PlacementQueue {
 
     private static boolean run(Entry e, int slice) {
         boolean finished;
+        long t = System.nanoTime();
+        String what = RebuildRome.LOGGER.isDebugEnabled() ? e.job().describe() : "";
         try {
             finished = e.job().step(e.level(), slice);
         } catch (RuntimeException ex) {
             RebuildRome.LOGGER.error("Placement job failed: {}", e.job().describe(), ex);
             finished = true;
         }
+        long ms = (System.nanoTime() - t) / 1_000_000;
+        if (ms > 120) RebuildRome.LOGGER.debug("Building took {} ms in one tick: {}", ms, what);
         if (finished) e.ticket().done = true;
         return finished;
     }
@@ -168,7 +172,7 @@ public final class PlacementQueue {
                 if (inner == null) inner = factory.get();
                 return inner.step(level, budget);
             }
-            @Override public String describe() { return name; }
+            @Override public String describe() { return inner == null ? name + " (begin)" : name + ": " + inner.describe(); }
         };
     }
 
@@ -223,7 +227,7 @@ public final class PlacementQueue {
                 if (index < jobs.size() && jobs.get(index).step(level, budget)) index++;
                 return index >= jobs.size();
             }
-            @Override public String describe() { return "sequence(" + jobs.size() + ")"; }
+            @Override public String describe() { return index < jobs.size() ? jobs.get(index).describe() : "sequence(" + jobs.size() + ")"; }
         };
     }
 }

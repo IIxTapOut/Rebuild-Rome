@@ -72,6 +72,8 @@ public final class SettlementState {
     /** Street mask of the masterplan (grid w × d), needed to re-level streets after an expansion; null for old saves. */
     private int gridWidth, gridDepth;
     private java.util.BitSet roads;
+    /** The seat of its people's king: a planned city (see package capital), stronger than any other town. */
+    private boolean capital;
     /** Plaza / village green of the masterplan (grid coordinates); null for old saves (= default agora square). */
     private Rect plaza;
 
@@ -109,6 +111,10 @@ public final class SettlementState {
     public void setLastDefeat(long day) { this.lastDefeat = day; }
     public long lastMuster() { return lastMuster; }
     public void setLastMuster(long t) { this.lastMuster = t; }
+    public boolean capital() { return capital; }
+    public void setCapital(boolean c) { this.capital = c; }
+    /** What counts for soldiers, armies, spoils and tribute: the tier, and for a capital one more than the largest town has. */
+    public int rank() { return capital ? io.github.iixtapout.rebuildrome.capital.CapitalRules.RANK : tier; }
     public Rect plaza() { return plaza; }
     public void setPlaza(Rect r) { this.plaza = r; }
     public int gridWidth() { return gridWidth; }
@@ -147,6 +153,7 @@ public final class SettlementState {
         if (lastDefeat >= 0) t.putLong("lastDefeat", lastDefeat);
         if (lastMuster >= 0) t.putLong("lastMuster", lastMuster);
         t.putInt("builtTier", builtTier);
+        if (capital) t.putBoolean("capital", true);
         if (plaza != null) t.putIntArray("plaza", new int[]{plaza.minX(), plaza.minZ(), plaza.maxX(), plaza.maxZ()});
         if (roads != null) {
             t.putInt("gw", gridWidth);
@@ -166,6 +173,7 @@ public final class SettlementState {
         s.lastGrowthTick = t.contains("lastGrowth") ? t.getLong("lastGrowth") : -1;
         if (t.contains("lastDefeat")) s.lastDefeat = t.getLong("lastDefeat");
         if (t.contains("lastMuster")) s.lastMuster = t.getLong("lastMuster");
+        s.capital = t.getBoolean("capital");
         s.builtTier = t.contains("builtTier") ? t.getInt("builtTier") : s.tier;
         if (t.contains("plaza")) {
             int[] r = t.getIntArray("plaza");

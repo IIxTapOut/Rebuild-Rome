@@ -142,7 +142,7 @@ public final class RaidService {
         var roles = culture.get().unitRoles().stream().filter(u -> u.minTier() <= Math.max(1, attacker.tier()) && (r.men > 0 || !u.mounted())).toList();
         if (roles.isEmpty()) { RaidState.get(level).remove(r); return List.of(); }
         Random rnd = new Random(r.id.getMostSignificantBits());
-        int n = r.men > 0 ? r.men : RaidRules.partySize(attacker.tier());
+        int n = r.men > 0 ? r.men : RaidRules.partySize(attacker.rank());
         List<Mob> party = new java.util.ArrayList<>();
         for (int i = 0; i < n; i++) {
             var role = Garrison.pick(roles, i);
@@ -186,7 +186,7 @@ public final class RaidService {
     }
 
     private static void repelled(ServerLevel level, RaidState.Raid r, io.github.iixtapout.rebuildrome.api.ColonyAccess.ColonyInfo colony, SettlementState attacker) {
-        int spoils = io.github.iixtapout.rebuildrome.core.Pace.reward(RaidRules.partySize(attacker.tier()) * io.github.iixtapout.rebuildrome.diplomacy.WarSpoils.PER_ATTACKER);
+        int spoils = io.github.iixtapout.rebuildrome.core.Pace.reward(RaidRules.partySize(attacker.rank()) * io.github.iixtapout.rebuildrome.diplomacy.WarSpoils.PER_ATTACKER);
         Integrations.colonies().putInStorage(level, colony.id(), new ItemStack(RRRegistries.DENARIUS.get(), spoils));
         attacker.setProsperity(0);
         SettlementManager.get(level).setDirty();

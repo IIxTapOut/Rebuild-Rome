@@ -1,0 +1,320 @@
+{
+  "people": "egyptian",
+  "packs": {
+    "egypt": {
+      "name": "Rebuild Rome Egypt",
+      "path": "rebuildrome/egypt"
+    }
+  },
+  "buildings": [
+    {
+      "pack": "egypt",
+      "path": "capital/agora",
+      "site": "forum",
+      "tiers": [
+        1
+      ],
+      "near": 0,
+      "leveled": false,
+      "entrance": "south"
+    },
+    {
+      "pack": "egypt",
+      "path": "capital/great_palace",
+      "site": "at_forum",
+      "tiers": [
+        1
+      ],
+      "near": 0,
+      "leveled": false,
+      "entrance": "south"
+    },
+    {
+      "pack": "egypt",
+      "path": "capital/ptah_temple",
+      "site": "at_forum",
+      "tiers": [
+        1
+      ],
+      "near": 0,
+      "leveled": false,
+      "entrance": "south"
+    },
+    {
+      "pack": "egypt",
+      "path": "capital/bazaar",
+      "site": "at_forum",
+      "tiers": [
+        1
+      ],
+      "near": 0,
+      "leveled": false,
+      "entrance": "south"
+    },
+    {
+      "pack": "egypt",
+      "path": "capital/house_of_life",
+      "site": "at_forum",
+      "tiers": [
+        1
+      ],
+      "near": 6,
+      "leveled": false,
+      "entrance": "south"
+    },
+    {
+      "pack": "egypt",
+      "path": "capital/barracks",
+      "site": "town",
+      "tiers": [
+        1,
+        1
+      ],
+      "near": 62,
+      "leveled": false,
+      "entrance": "south"
+    },
+    {
+      "pack": "egypt",
+      "path": "capital/dockyard",
+      "site": "town",
+      "tiers": [
+        1
+      ],
+      "near": 55,
+      "leveled": false,
+      "entrance": "south"
+    },
+    {
+      "pack": "egypt",
+      "path": "nomarch",
+      "site": "town",
+      "tiers": [
+        1,
+        2
+      ],
+      "near": 36,
+      "leveled": true,
+      "entrance": "south"
+    },
+    {
+      "pack": "egypt",
+      "path": "pylon_temple",
+      "site": "town",
+      "tiers": [
+        2
+      ],
+      "near": 60,
+      "leveled": false,
+      "entrance": "south"
+    },
+    {
+      "pack": "egypt",
+      "path": "granary",
+      "site": "town",
+      "tiers": [
+        2,
+        2,
+        3
+      ],
+      "near": 60,
+      "leveled": false,
+      "entrance": "south"
+    },
+    {
+      "pack": "egypt",
+      "path": "brewery",
+      "site": "town",
+      "tiers": [
+        2,
+        3
+      ],
+      "near": 45,
+      "leveled": false,
+      "entrance": "south"
+    },
+    {
+      "pack": "egypt",
+      "path": "chapel",
+      "site": "town",
+      "tiers": [
+        2,
+        3
+      ],
+      "near": 50,
+      "leveled": false,
+      "entrance": "south"
+    },
+    {
+      "pack": "egypt",
+      "path": "watch",
+      "site": "town",
+      "tiers": [
+        3,
+        3
+      ],
+      "near": 75,
+      "leveled": false,
+      "entrance": "south"
+    },
+    {
+      "pack": "egypt",
+      "path": "house",
+      "site": "town",
+      "tiers": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "near": 26,
+      "leveled": true,
+      "entrance": "south"
+    },
+    {
+      "pack": "egypt",
+      "path": "hut",
+      "site": "town",
+      "tiers": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "near": 60,
+      "leveled": true,
+      "entrance": "south"
+    },
+    {
+      "pack": "egypt",
+      "path": "shaduf_garden",
+      "site": "outside",
+      "tiers": [
+        4,
+        4,
+        4
+      ],
+      "near": 25,
+      "leveled": false,
+      "entrance": "south"
+    },
+    {
+      "pack": "egypt",
+      "path": "capital/lake",
+      "site": "town",
+      "tiers": [
+        1
+      ],
+      "near": 28,
+      "leveled": false,
+      "entrance": "south",
+      "laid": true
+    },
+    {
+      "pack": "egypt",
+      "path": "capital/garden_court",
+      "site": "town",
+      "tiers": [
+        1,
+        3
+      ],
+      "near": 35,
+      "leveled": false,
+      "entrance": "south",
+      "laid": true
+    },
+    {
+      "pack": "egypt",
+      "path": "capital/obelisk",
+      "site": "filler",
+      "tiers": [
+        1,
+        2,
+        3
+      ],
+      "near": 15,
+      "leveled": false,
+      "entrance": "south",
+      "laid": true
+    },
+    {
+      "pack": "egypt",
+      "path": "capital/well",
+      "site": "filler",
+      "tiers": [
+        1,
+        2,
+        3,
+        3
+      ],
+      "near": 22,
+      "leveled": false,
+      "entrance": "south",
+      "laid": true
+    },
+    {
+      "pack": "egypt",
+      "path": "capital/statue",
+      "site": "filler",
+      "tiers": [
+        1,
+        2,
+        3
+      ],
+      "near": 18,
+      "leveled": false,
+      "entrance": "south",
+      "laid": true
+    },
+    {
+      "pack": "egypt",
+      "path": "capital/oven",
+      "site": "filler",
+      "tiers": [
+        2,
+        3,
+        3
+      ],
+      "near": 45,
+      "leveled": false,
+      "entrance": "south",
+      "laid": true
+    },
+    {
+      "pack": "egypt",
+      "path": "capital/shrine",
+      "site": "filler",
+      "tiers": [
+        2,
+        2,
+        3
+      ],
+      "near": 35,
+      "leveled": false,
+      "entrance": "south",
+      "laid": true
+    }
+  ]
+}

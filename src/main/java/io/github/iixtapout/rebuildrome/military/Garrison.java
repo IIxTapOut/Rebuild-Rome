@@ -1,6 +1,7 @@
 package io.github.iixtapout.rebuildrome.military;
 
 import io.github.iixtapout.rebuildrome.RebuildRome;
+import io.github.iixtapout.rebuildrome.capital.CapitalRules;
 import io.github.iixtapout.rebuildrome.culture.CultureDefinition;
 import io.github.iixtapout.rebuildrome.integration.Integrations;
 import net.minecraft.core.BlockPos;
@@ -30,12 +31,19 @@ public final class Garrison {
 
     /** Number of foot soldiers for a settlement tier. */
     public static int footSoldiers(int tier) {
-        return 2 + 2 * tier;
+        return tier > 5 ? CapitalRules.FOOT : 2 + 2 * tier;
     }
 
     /** Number of riders for a settlement tier (only if the culture has cavalry at that tier). */
     public static int riders(int tier) {
-        return Math.max(0, tier - 1);
+        return tier > 5 ? CapitalRules.RIDERS : Math.max(0, tier - 1);
+    }
+
+    /** Full strength of a town now: {foot soldiers, riders}. A capital is weaker for every town its king has lost. */
+    public static int[] strength(ServerLevel level, io.github.iixtapout.rebuildrome.settlement.sim.SettlementState s) {
+        if (!s.capital()) return new int[]{footSoldiers(s.tier()), riders(s.tier())};
+        int lost = io.github.iixtapout.rebuildrome.capital.CapitalService.lost(level, s);
+        return new int[]{CapitalRules.foot(lost), CapitalRules.riders(lost)};
     }
 
     /**
@@ -55,7 +63,9 @@ public final class Garrison {
     /** Living garrison of a settlement: {foot soldiers, riders}. */
     public static int[] count(ServerLevel level, BlockPos center, java.util.UUID settlement) {
         int[] n = new int[2];
-        var box = new net.minecraft.world.phys.AABB(center).inflate(100, 64, 100);
+        var town = io.github.iixtapout.rebuildrome.settlement.sim.SettlementManager.get(level).get(settlement);
+        double far = town.isPresent() && town.get().capital() ? 170 : 100;
+        var box = new net.minecraft.world.phys.AABB(center).inflate(far, 64, far);
         for (Mob m : level.getEntitiesOfClass(Mob.class, box, m -> m.isAlive() && m.getPersistentData().contains(GARRISON_KEY))) {
             var t = m.getPersistentData().getCompound(GARRISON_KEY);
             if (!t.getString("s").equals(settlement.toString())) continue;
@@ -79,6 +89,13 @@ public final class Garrison {
     public static List<Soldier> deploy(ServerLevel level, BlockPos origin, GuardPlan guards, CultureDefinition culture,
                                        int tier, String factionId, long seed, java.util.UUID settlement,
                                        int haveFoot, int haveRiders, int most) {
+        return deploy(level, origin, guards, culture, tier, factionId, seed, settlement, haveFoot, haveRiders, most, new int[]{footSoldiers(tier), riders(tier)});
+    }
+
+    /** The same up to a given strength ({foot soldiers, riders}). */
+    public static List<Soldier> deploy(ServerLevel level, BlockPos origin, GuardPlan guards, CultureDefinition culture,
+                                       int tier, String factionId, long seed, java.util.UUID settlement,
+                                       int haveFoot, int haveRiders, int most, int[] strength) {
         List<CultureDefinition.UnitRole> roles = culture.unitRoles().stream().filter(r -> r.minTier() <= tier).toList();
         List<CultureDefinition.UnitRole> foot = roles.stream().filter(r -> !r.mounted()).toList();
         List<CultureDefinition.UnitRole> cavalry = roles.stream().filter(r -> r.mounted() && !r.elite() && r.officer() == 0).toList();
@@ -89,14 +106,18 @@ public final class Garrison {
         List<BlockPos> streetRound = guards.streetRound().stream().map(world).toList();
         int gateSlot = 0, postSlot = 0, roundSlot = 0;
 
-        for (int i = 0; i < footSoldiers(tier) && !foot.isEmpty(); i++) {
+        int palace = 0;
+        for (int i = 0; i < strength[0] && !foot.isEmpty(); i++) {
             CultureDefinition.UnitRole role = pick(foot, i);
             if (role == null) break;
             String duty;
             BlockPos at;
             boolean guardsGate = (role.role().equals("infantry") || role.role().equals("heavy_infantry"))
                     && gateSlot < guards.gatePosts().size();
-            if (guardsGate) {
+            if (role.elite() && !guards.palacePosts().isEmpty()) {
+                at = world.apply(guards.palacePosts().get(palace++ % guards.palacePosts().size()));
+                duty = "palace";
+            } else if (guardsGate) {
                 // fill one post per gate first, then the second post of each gate
                 int n = guards.gates().size(), gate = gateSlot % n, which = gateSlot / n;
                 at = world.apply(guards.gatePosts().get(gate * 2 + which));
@@ -120,9 +141,9 @@ public final class Garrison {
             out.add(new Soldier(mob, role.id(), duty));
         }
         if (!cavalry.isEmpty() && !streetRound.isEmpty()) {
-            for (int i = 0; i < riders(tier); i++) {
+            for (int i = 0; i < strength[1]; i++) {
                 CultureDefinition.UnitRole role = cavalry.get(i % cavalry.size());
-                int start = (i * streetRound.size()) / Math.max(1, riders(tier));
+                int start = (i * streetRound.size()) / Math.max(1, strength[1]);
                 BlockPos at = streetRound.get(start);
                 if (i < haveRiders) continue;
                 if (out.size() >= most) break;

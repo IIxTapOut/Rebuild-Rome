@@ -2,6 +2,19 @@
 
 Neueste Einträge oben. Format: `## JJJJ-MM-TT – Kurztitel` + Stichpunkte.
 
+## 2026-12-23 – Memphis, Pferde mit Rang, dein Palast
+- **Memphis, die Hauptstadt Ägyptens:** weiße Mauern mit Pylonentoren, Palast mit Pharao auf dem Thron, großer Tempel, Basar, Werft, rund 40 Häuser. Geplant wie deine eigene Stadt.
+  Audienz mit Handel, Bündnis, Krieg und Frieden; seine treuen Dörfer folgen ihm. `docs/systeme/hauptstaedte.md`.
+- **Weltwunder:** Große Pyramide mit begehbaren Kammern, Sphinx, Totentempel und Prozessionsstraße auf einem Wüstenplateau. Schätze inbegriffen, Grabraub kostet Ruf.
+- **Stall:** fünf Pferderassen von 60 bis 600 Denaren mit eigenen Werten, dazu ein Elefant als festes Reittier mit drei Rüstungsstufen. Beim Volk, das sie züchtet, sind sie günstiger.
+- **Palatium:** dein Palast am Forum ab Stufe Urbs, mit Thronsaal, Säulenhof, Bad, Schatzkammer und Schlafgemach. Auf dem Thron regierst du das Reich. `docs/systeme/palast.md`.
+- **Ausbau von selbst:** neuer Schalter im Stadtplan. Die Baumeister heben Häuser, Werkstätten und Rathaus nacheinander auf die nächste Stufe, die niedrigsten zuerst.
+  Der Plan zeigt bei jedem Gebäude die Stufe.
+- **Alte Ruinen** der Weltgenerierung (Portale, verlassene Lager) auf dem Baugrund der Stadt werden abgetragen statt halb stehen zu bleiben.
+- **Alle Völker angeglichen:** ähnlich stark mit eigenem Schwerpunkt, Rom einen Tick voraus. Tabelle in `docs/systeme/balance.md`.
+- **Behoben:** Ruckler beim Erkunden. Dörfer, Räuberlager, Gräber und Stadtpläne warteten auf Gelände, das noch erzeugt wurde, und hielten dabei das Spiel an.
+- **Behoben:** Stadttore standen auf Stelzen, wenn dort ein Baum wuchs. Straßen im Sumpf lagen unter Wasser.
+
 ## 2026-12-23 – Karthager, Ägypter, Kriegselefanten
 - **Karthager** in Savanne und Dschungel: weiße Turmhäuser mit Purpurband, Byrsa, Tempel des Baal, Purpurfärberei, Elefantenstall. Libysche Speerträger, balearische
   Schleuderer, Iberer, numidische Reiter, Heilige Schar.

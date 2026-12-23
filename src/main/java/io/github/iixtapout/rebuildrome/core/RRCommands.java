@@ -19,6 +19,7 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
 /**
  * /rebuildrome settlement found <culture> [tier]   – founds a settlement ~90 blocks in front of you
  * /rebuildrome settlement list                     – lists known settlements
+ * /rebuildrome capital list | found <culture>      – capitals of the foreign peoples
  */
 public final class RRCommands {
     private RRCommands() {}
@@ -55,6 +56,11 @@ public final class RRCommands {
                                                 .executes(c -> found(c, IntegerArgumentType.getInteger(c, "tier"))))))
                         .then(Commands.literal("list").executes(RRCommands::list))
                         .then(Commands.literal("grow").executes(RRCommands::grow)))
+                .then(Commands.literal("capital")
+                        .then(Commands.literal("list").executes(RRCommands::capitals))
+                        .then(Commands.literal("found").then(Commands.argument("culture", StringArgumentType.word())
+                                .suggests((c, b) -> SharedSuggestionProvider.suggest(io.github.iixtapout.rebuildrome.capital.CapitalDefinition.Registry.INSTANCE.all().stream().map(d -> d.culture()), b))
+                                .executes(RRCommands::capitalFound))))
                 .then(Commands.literal("monuments").executes(RRCommands::monuments))
                 .then(Commands.literal("raid").executes(RRCommands::raid))
                 .then(Commands.literal("campaign").executes(RRCommands::campaign))
@@ -88,6 +94,35 @@ public final class RRCommands {
         }
         src.sendSuccess(() -> Component.translatable("rebuildrome.command.found_started", founded.get().state().name(),
                 center.getX(), center.getY(), center.getZ()), true);
+        return 1;
+    }
+
+    /** Where the capitals lie or will lie, with their wonders. */
+    private static int capitals(CommandContext<CommandSourceStack> ctx) {
+        ServerLevel level = ctx.getSource().getServer().overworld();
+        var all = io.github.iixtapout.rebuildrome.capital.CapitalState.get(level).all();
+        for (var c : all) {
+            if (c.definition() == null) continue;
+            String where = c.site == null ? "-" : c.site.getX() + " " + c.site.getZ();
+            ctx.getSource().sendSuccess(() -> Component.literal(" - " + c.definition().name() + " (" + c.culture + ", " + c.phase.name().toLowerCase(java.util.Locale.ROOT) + ") @ " + where
+                    + (c.wonder == null ? "" : ", wonder @ " + c.wonder.getX() + " " + c.wonder.getZ()))
+                    .withStyle(st -> c.site == null ? st : st.withClickEvent(new net.minecraft.network.chat.ClickEvent(net.minecraft.network.chat.ClickEvent.Action.SUGGEST_COMMAND, "/tp @s " + c.site.getX() + " 120 " + c.site.getZ()))), false);
+        }
+        return all.size();
+    }
+
+    /** Founds the capital of a people 260 blocks in front of the player (for the playtest). */
+    private static int capitalFound(CommandContext<CommandSourceStack> ctx) {
+        CommandSourceStack src = ctx.getSource();
+        ServerLevel level = src.getServer().overworld();
+        String culture = StringArgumentType.getString(ctx, "culture");
+        BlockPos at = BlockPos.containing(src.getPosition().add(Vec3.directionFromRotation(0, src.getRotation().y).scale(260)));
+        var c = io.github.iixtapout.rebuildrome.capital.CapitalService.found(level, culture, at);
+        if (c == null) {
+            src.sendFailure(Component.translatable("rebuildrome.command.found_failed", culture));
+            return 0;
+        }
+        src.sendSuccess(() -> Component.translatable("rebuildrome.command.found_started", c.definition().name(), at.getX(), at.getY(), at.getZ()), true);
         return 1;
     }
 

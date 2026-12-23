@@ -94,6 +94,7 @@ public final class CityPlanner {
             CityPlanner c = new CityPlanner(map, cx, cz, wishes, p, cap);
             if (!c.crossing()) return null;
             c.settle();
+            if (c.lots.isEmpty() || c.lots.getFirst().wish().site() != CityWish.Site.FORUM) return null;      // too steep even for the square
             Outline o = c.outline();
             // where the straightened wall runs into the water the strips that stick out there are shortened
             if (attempt < 6 && c.shorten(o)) continue;
@@ -136,6 +137,7 @@ public final class CityPlanner {
     /** Chooses the corner for the forum and moves the crossing a little if that saves a lot of digging. */
     private boolean crossing() {
         CityWish market = wishes.stream().filter(w -> w.site() == CityWish.Site.FORUM).findFirst().orElseThrow();
+        int[] large = wishes.stream().filter(CityPlanner::giant).mapToInt(w -> Math.max(w.sizeX(), w.sizeZ())).sorted().toArray();
         int size = Math.max(market.sizeX(), market.sizeZ()), bx = cx, bz = cz;
         double best = Double.MAX_VALUE;
         for (int dz = -24; dz <= 24; dz += 4)
@@ -149,7 +151,7 @@ public final class CityPlanner {
                     double cost = e[0] * 3 + Math.max(0, Math.max(e[1], e[2]) - 3) + Math.hypot(dx, dz) * 0.06
                             + (p.variant() == 0 ? 0 : new java.util.Random(p.variant() * 7919L + q * 31L + (x / 8) * 131L + (z / 8) * 17L).nextInt(1000) * 0.0016)
                             + Math.max(0, 34 - map.shore(new Rect(x, z, x, z))) * 0.12     // both sides of the main streets should have room
-                            + streets;
+                            + streets + besides(x, z, q, large);
                     if (cost < best) { best = cost; cx = x; cz = z; forumQuarter = q; forum = f; }
                 }
             }
@@ -165,6 +167,62 @@ public final class CityPlanner {
     }
 
     private static final double STREET_CUT = 5;
+
+    // ------------------------------------------------------------------ palaces
+
+    /** Too large for an ordinary insula: palaces and great temples get one of their own beside the forum. */
+    private static boolean giant(CityWish w) { return w.site() == CityWish.Site.AT_FORUM && Math.min(w.front(), w.depth()) + 2 * BlockPacker.SETBACK > STRIP + 3; }
+
+    /** Earthworks for the giants (sizes in ascending order) in the quarters beside a forum in quarter q. */
+    private double besides(int x, int z, int q, int[] large) {
+        double sum = 0;
+        for (int k = large.length - 1, n = 0; k >= 0 && n < 2; k--, n++) {
+            double least = 60;
+            for (int o = 1; o <= 2; o++) {
+                Rect r = corner(x, z, q ^ (large.length > 1 && n == 1 ? 3 - o : o), large[k]);
+                if (!map.in(r.expand(4)) || map.blocked(r.expand(1)) > 0) continue;
+                double[] e = map.earthwork(r, map.mean(r));
+                least = Math.min(least, e[0] * 3 + Math.max(0, Math.max(e[1], e[2]) - 5) * 3);
+            }
+            sum += least;
+        }
+        return sum;
+    }
+
+    /** The insula of a giant: which wish, where it stands and how large the insula is. */
+    private record Giant(int wish, Lot lot, int depth, int length) {}
+
+    private final Giant[] giants = new Giant[4];
+
+    /** Every giant gets the first insula of a quarter, facing the forum across the main street if the ground allows it. */
+    private void giants() {
+        List<Integer> large = new ArrayList<>(open.stream().filter(i -> giant(wishes.get(i))).toList());
+        large.sort(Comparator.comparingInt(i -> -wishes.get(i).sizeX() * wishes.get(i).sizeZ()));
+        for (int i : large) {
+            CityWish w = wishes.get(i);
+            Giant best = null;
+            int home = -1;
+            double least = Double.MAX_VALUE;
+            for (int across = 1; across <= 3; across++) {
+                int q = forumQuarter ^ across;
+                if (giants[q] != null) continue;
+                Frame f = frames[q];
+                boolean head = across == 3 || (across == 1) != f.swap();       // it looks along the strip or across it
+                int in = BlockPacker.SETBACK, front = w.front(), deep = w.depth();
+                Lot lot = head ? Lot.of(w, f.rect(in, in, in + deep - 1, in + front - 1), f.side(Frame.U_LOW), w.tier())
+                        : Lot.of(w, f.rect(in, in, in + front - 1, in + deep - 1), f.side(Frame.V_LOW), w.tier());
+                double cost = packer.earth(lot, GIANT_EARTH) + (across == 3 ? 4 : 0);
+                if (cost >= least) continue;
+                least = cost;
+                home = q;
+                best = new Giant(i, lot, (head ? front : deep) + 2 * in, (head ? deep : front) + 2 * in);
+            }
+            if (best != null) giants[home] = best;
+        }
+    }
+
+    /** Deepest cut and highest fill under a giant: more than under a house, its terraces are part of the show. */
+    private static final int GIANT_EARTH = 10;
 
     private static int qx(int q) { return q % 2 == 0 ? -1 : 1; }
 
@@ -186,7 +244,8 @@ public final class CityPlanner {
         for (int i = 0; i < wishes.size(); i++) if (!wishes.get(i).site().outside() && wishes.get(i).site() != CityWish.Site.FORUM) open.add(i);
         CityWish market = wishes.stream().filter(w -> w.site() == CityWish.Site.FORUM).findFirst().orElseThrow();
         for (int q = 0; q < 4; q++) frames[q] = frame(q);
-        PriorityQueue<Strip> frontier = new PriorityQueue<>(Comparator.comparingDouble(this::distance));
+        giants();
+        PriorityQueue<Strip> frontier = new PriorityQueue<>(Comparator.comparingDouble(s -> s.u == 0 && s.index == 0 && s.f == frames[forumQuarter] ? -1 : distance(s) + 0.01 * (List.of(frames).indexOf(s.f) ^ forumQuarter)));       // the square before everything else
         for (int q = 0; q < 4; q++) {
             Strip s = strip(frames[q], null, q);
             if (s != null) frontier.add(s);
@@ -205,6 +264,15 @@ public final class CityPlanner {
                 addBlock(s, s.blocks.getLast());
                 s.u = forum.sizeX() + 2 * BlockPacker.SETBACK + SIDE;
                 s.end = s.u - SIDE;
+            } else if (start && s.index == 0 && giants[q] != null) {
+                Giant g = giants[q];
+                BlockPacker.Block b = new BlockPacker.Block(0, g.length, List.of(g.lot), List.of(g.wish), 1);
+                s.blocks.add(b);
+                lots.add(g.lot);
+                addBlock(s, b);
+                open.removeAll(b.used());
+                s.end = g.length;
+                s.u = s.end + SIDE;
             } else {
                 boolean besideForum = q == forumQuarter && s.index == 0 && s.blocks.size() == 1;
                 BlockPacker.Block b = s.limit - s.u < 24 ? null : packer.pack(s.f, s.v0, s.depth, s.u, s.limit, start || besideForum, open);
@@ -305,6 +373,7 @@ public final class CityPlanner {
         int v0 = before == null ? 0 : before.v0 + before.depth + SIDE;
         int depth = STRIP, side = f.side(Frame.V_HIGH);
         if (q == forumQuarter && before == null) depth = forum.sizeZ() + 2 * BlockPacker.SETBACK;
+        else if (before == null && giants[q] != null) depth = giants[q].depth;
         else {
             // a steep hillside gets narrow terraces with one row of houses instead of deep ones with two
             double steep = across(f, v0);
@@ -315,7 +384,11 @@ public final class CityPlanner {
                 if (c < best) { best = c; depth = t; }
             }
         }
-        if (v0 + depth + SIDE > reach[side] - HALF || v0 + depth > p.radius()) return null;
+        if (v0 + depth + SIDE > reach[side] - HALF || v0 + depth > p.radius()) {
+            if (before != null || giants[q] == null) return null;
+            giants[q] = null;
+            return strip(f, null, q);
+        }
         Strip s = new Strip(f, before == null ? 0 : before.index + 1, v0, depth);
         int low = before == null ? reach[f.side(Frame.U_HIGH)] - HALF - 1 : streetReach(f, v0 - SIDE);
         int high = streetReach(f, v0 + depth);
@@ -325,6 +398,10 @@ public final class CityPlanner {
             int both = Math.min(s.limit, before.limit);
             if (before.end <= both) before.limit = both;
             s.limit = both;
+        }
+        if (before == null && giants[q] != null && s.limit < giants[q].length) {        // no room for it here after all
+            giants[q] = null;
+            return strip(f, null, q);
         }
         if (s.limit < 30) return null;
         strips.add(s);
@@ -397,7 +474,10 @@ public final class CityPlanner {
 
     private CityPlan finish(Outline outline) {
         List<Street> streets = streets(outline, sides, gate);
-        return CityPlan.assemble(map, cx, cz, streets, lots, blocks, blockOf, sides, gates(outline, gate), outline, wishes, p);
+        List<CityWish> all = new ArrayList<>(wishes);
+        for (CityWish w : wishes)                                       // a palace that finds no room beside the forum (the town stands already) becomes a villa before the gates
+            if (giant(w) && lots.stream().noneMatch(l -> l.wish() == w)) all.add(new CityWish(w.id(), CityWish.Site.OUTSIDE, w.sizeX(), w.sizeZ(), w.side(), w.door(), w.tier(), 30));
+        return CityPlan.assemble(map, cx, cz, streets, lots, blocks, blockOf, sides, gates(outline, gate), outline, all, p);
     }
 
     /** No main street gets out on gentle ground: the least steep one becomes the gate road, whatever steps it takes. */

@@ -156,7 +156,7 @@ public final class UnitAbilities {
         if (dist < 5 || dist > 16) return;
         LivingEntity mount = m.getVehicle() instanceof LivingEntity v ? v : m;
         mount.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 60, 2, true, false));
-        m.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 80, 0, true, false));
+        m.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 45, 0, true, false));          // for the first blows only
         level.playSound(null, m, net.minecraft.sounds.SoundEvents.HORSE_GALLOP, net.minecraft.sounds.SoundSource.HOSTILE, 1.0f, 0.9f);
         t.putLong("cooldown", now + 240);
     }

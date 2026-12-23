@@ -38,10 +38,12 @@ public final class CityService {
         final int radius, variant, colony;
         final LandSurvey survey;
         final BiConsumer<Draft, CityState.City> done;
+        final String people;
         CompletableFuture<CityPlan> plan;
         int age;
 
-        Draft(ServerLevel level, BlockPos groma, int radius, int variant, int colony, BiConsumer<Draft, CityState.City> done) {
+        Draft(ServerLevel level, BlockPos groma, int radius, int variant, int colony, String people, BiConsumer<Draft, CityState.City> done) {
+            this.people = people;
             this.level = level;
             this.groma = groma;
             this.radius = radius;
@@ -72,8 +74,13 @@ public final class CityService {
      * @param done runs on the server thread with the proposal, or with null if there is no room for a city
      */
     public static Draft propose(ServerLevel level, BlockPos groma, int radius, int variant, int colony, BiConsumer<Draft, CityState.City> done) {
+        return propose(level, groma, radius, variant, colony, CityCatalog.ROMAN, done);
+    }
+
+    /** @param people whose city it is to be: decides which buildings it gets and what it is made of */
+    public static Draft propose(ServerLevel level, BlockPos groma, int radius, int variant, int colony, String people, BiConsumer<Draft, CityState.City> done) {
         DRAFTS.removeIf(d -> d.groma.equals(groma));
-        Draft d = new Draft(level, groma, radius, variant, colony, done);
+        Draft d = new Draft(level, groma, radius, variant, colony, people, done);
         DRAFTS.add(d);
         CityCatalog.INSTANCE.buildings();                                // starts measuring if that has not happened yet
         return d;
@@ -93,7 +100,7 @@ public final class CityService {
                 && net.neoforged.fml.ModList.get().isLoaded("structurize")) onlyRoman(event.getServer());
         // while somebody is near, the whole building site stays loaded, however far he can see
         if (event.getServer().getTickCount() % 40 == 7)
-            WORKS.values().forEach(w -> { if (w.watched()) keepLoaded(w.survey.level, w.survey, 40); });
+            WORKS.values().forEach(w -> { if (w.watched() || w.foreign()) keepLoaded(w.survey.level, w.survey, 40); });
     }
 
     public static void onServerStopped(ServerStoppedEvent event) {
@@ -117,6 +124,7 @@ public final class CityService {
             if (c.opened < 0) continue;
             if (c.colony >= 0 && Integrations.colonies().colonies(level).stream().noneMatch(i -> i.id() == c.colony)) { c.colony = -1; c.opened = -1; CityState.get(level).setDirty(); continue; }
             if (c.working && !WORKS.containsKey(c)) carryOut(level, c, c.opened, c.wall);
+            if (c.foreign()) continue;                                   // a king builds without builders (see CapitalWorks)
             CityOrders.update(level, c);
             if (!c.working && !squares(c, c.opened).isEmpty()) carryOut(level, c, c.opened, false);       // chosen or opened again by the player
             if (c.auto && !c.working && c.opened < CityMenu.allowed(level, c)) {
@@ -135,7 +143,7 @@ public final class CityService {
             if (!d.survey.loaded()) return d.age > 20 * 60 * 5;
             var buildings = CityCatalog.INSTANCE.buildings();
             if (!d.survey.step(COLUMNS_PER_TICK) || !buildings.isDone()) return false;
-            List<CityWish> wishes = CityCatalog.wishes(buildings.join(), 5, standing(d.level, d.colony), d.radius);
+            List<CityWish> wishes = CityCatalog.wishes(buildings.join(), 5, standing(d.level, d.colony), d.radius, d.people);
             int half = d.radius + AROUND;
             d.plan = CompletableFuture.supplyAsync(() -> CityPlanner.plan(d.survey.map(), half, half, wishes, new CityPlanner.Params(d.radius, true, true, d.variant)));
             return false;
@@ -151,6 +159,8 @@ public final class CityService {
                 c.radius = d.radius;
                 c.variant = d.variant;
                 c.colony = d.colony;
+                c.people = d.people;
+                c.auto = !c.foreign();
                 c.ground = d.survey.picture();
                 CityState.get(d.level).put(c);
                 RebuildRome.LOGGER.info("City plan at {}: {} sites, {} gates, {} insulae", d.groma, p.lots.size(), p.wall.gates().size(), p.insulae.size());
@@ -168,6 +178,18 @@ public final class CityService {
         for (int cz = s.z0 >> 4; cz <= (s.z0 + s.d - 1) >> 4; cz++)
             for (int cx = s.x0 >> 4; cx <= (s.x0 + s.w - 1) >> 4; cx++) {
                 if (Math.max(Math.abs(cx - mx), Math.abs(cz - mz)) > ring) continue;
+                ChunkPos p = new ChunkPos(cx, cz);
+                level.getChunkSource().addRegionTicket(TICKET, p, 1, p);
+            }
+    }
+
+    /** Keeps the whole area of a city loaded for the next five seconds. */
+    public static void keepLoaded(ServerLevel level, CityState.City c) { keepLoaded(level, c.x0, c.z0, c.plan.w, c.plan.d); }
+
+    /** The same for any piece of land. */
+    public static void keepLoaded(ServerLevel level, int x0, int z0, int w, int d) {
+        for (int cz = z0 >> 4; cz <= (z0 + d - 1) >> 4; cz++)
+            for (int cx = x0 >> 4; cx <= (x0 + w - 1) >> 4; cx++) {
                 ChunkPos p = new ChunkPos(cx, cz);
                 level.getChunkSource().addRegionTicket(TICKET, p, 1, p);
             }
@@ -220,16 +242,22 @@ public final class CityService {
             var lot = c.plan.lots.get(i);
             CityCatalog.Building b = all.get(lot.wish().id());
             if (b == null || lot.opens() > tier || c.lot(i) == CityState.Lot.BUILT) continue;
-            String path = b.pack().path() + "/" + b.entry().path();
-            int lv = buildingLevel;
-            while (b.entry().leveled() && lv > 1 && !io.github.iixtapout.rebuildrome.settlement.build.BlueprintLocator.exists(path + lv + ".blueprint")) lv--;
-            var bp = io.github.iixtapout.rebuildrome.settlement.build.BlueprintLocator.load(path + (b.entry().leveled() ? lv : "") + ".blueprint");
-            if (bp.isEmpty()) continue;
-            PlacementQueue.submit(level, PlacementQueue.blueprint(placement(level, c, i, b, bp.get())));
+            var job = building(level, c, i, b, buildingLevel);
+            if (job == null) continue;
+            PlacementQueue.submit(level, job);
             c.lots.put(i, CityState.Lot.BUILT);
             n++;
         }
         return n;
+    }
+
+    /** Sets a finished building onto its lot, at most of this level; null if there is no blueprint. */
+    public static PlacementQueue.Job building(ServerLevel level, CityState.City c, int i, CityCatalog.Building b, int buildingLevel) {
+        String path = b.pack().path() + "/" + b.entry().path();
+        int lv = buildingLevel;
+        while (b.entry().leveled() && lv > 1 && !io.github.iixtapout.rebuildrome.settlement.build.BlueprintLocator.exists(path + lv + ".blueprint")) lv--;
+        var bp = io.github.iixtapout.rebuildrome.settlement.build.BlueprintLocator.load(path + (b.entry().leveled() ? lv : "") + ".blueprint");
+        return bp.map(x -> PlacementQueue.blueprint(placement(level, c, i, b, x))).orElse(null);
     }
 
     /** Puts a blueprint onto its lot. */

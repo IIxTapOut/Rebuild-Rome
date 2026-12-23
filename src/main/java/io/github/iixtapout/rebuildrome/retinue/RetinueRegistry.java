@@ -40,6 +40,9 @@ public final class RetinueRegistry extends SimpleJsonResourceReloadListener {
         return null;
     }
 
+    /** The places for something to ride on. */
+    public List<RetinueDefinition> mounts() { return all.stream().filter(RetinueDefinition::horse).toList(); }
+
     public RetinueDefinition horse() {
         for (RetinueDefinition d : all) if (d.horse()) return d;
         return null;

@@ -1,5 +1,6 @@
 package io.github.iixtapout.rebuildrome.bandits;
 
+import io.github.iixtapout.rebuildrome.core.Chunks;
 import io.github.iixtapout.rebuildrome.RebuildRome;
 import io.github.iixtapout.rebuildrome.core.RRConfig;
 import io.github.iixtapout.rebuildrome.core.RRRegistries;
@@ -109,12 +110,13 @@ public final class BanditService {
         long seed = level.getSeed() ^ 0x6A09E667L;
         int[] c = SettlementCells.candidate(cx, cz, spacing, seed);
         if (Math.hypot(player.getX() - c[0], player.getZ() - c[1]) > 140) return;
-        if (!level.hasChunksAt(new BlockPos(c[0] - 20, 0, c[1] - 20), new BlockPos(c[0] + 20, 0, c[1] + 20))) return;
+        if (!Chunks.ready(level, c[0] - 20, c[1] - 20, c[0] + 20, c[1] + 20)) return;
         st.markCellProcessed(key);
         if (SettlementCells.roll(cx, cz, seed, SALT) > RRConfig.BANDIT_CHANCE.get()) return;
         BlockPos spawn = level.getSharedSpawnPos();
         if (Math.hypot(c[0] - spawn.getX(), c[1] - spawn.getZ()) < 300) return;
         if (SettlementSpawner.tooCloseToColony(level, c[0], c[1])) return;
+        if (io.github.iixtapout.rebuildrome.capital.CapitalService.reserved(level, c[0], c[1], 20)) return;
         for (SettlementState s : SettlementManager.get(level).all())
             if (Math.hypot(s.center().getX() - c[0], s.center().getZ() - c[1]) < 160) return;
         found(level, new BlockPos(c[0], 0, c[1]), new Random(seed ^ key));

@@ -31,6 +31,9 @@ public final class RRConfig {
     public static final ModConfigSpec.DoubleValue SETTLEMENT_CHANCE = BUILDER
             .comment("Chance that a cell with a suitable biome gets a settlement.")
             .defineInRange("settlements.chance", 0.7, 0.0, 1.0);
+    public static final ModConfigSpec.BooleanValue CAPITALS = BUILDER
+            .comment("Every people has one great capital with the seat of its ruler and a wonder of the world near it")
+            .define("settlements.capitals", true);
     public static final ModConfigSpec.IntValue SETTLEMENT_MIN_SPAWN_DISTANCE = BUILDER
             .comment("No settlements closer than this to the world spawn (room for the player's own city).")
             .defineInRange("settlements.minSpawnDistance", 400, 0, 10000);

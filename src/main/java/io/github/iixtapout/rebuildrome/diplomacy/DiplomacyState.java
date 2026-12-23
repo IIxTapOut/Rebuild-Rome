@@ -59,6 +59,8 @@ public final class DiplomacyState extends SavedData {
         return java.util.Set.copyOf(playerFactions.values());
     }
 
+    public boolean isPlayerFaction(String faction) { return playerFactions.containsValue(faction); }
+
     public String playerFaction(UUID player) {
         return playerFactions.get(player);
     }

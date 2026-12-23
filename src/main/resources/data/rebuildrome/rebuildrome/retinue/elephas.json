@@ -1,0 +1,19 @@
+{
+  "order": 3,
+  "horse": true,
+  "animal": "naturalist:elephant",
+  "icon": "minecraft:goat_horn",
+  "names": ["Surus", "Aias", "Patroclus", "Moles", "Nicaea"],
+  "health": 140, "health_per_level": 5,
+  "recovery_minutes": 6,
+  "attributes": { "minecraft:generic.movement_speed": 0.34, "minecraft:generic.armor": 8, "minecraft:generic.knockback_resistance": 1 },
+  "traits": [
+    { "id": "pernicitas", "icon": "minecraft:sugar", "ranks": 3, "amount": 0.05, "unit": "percent" },
+    { "id": "cor", "icon": "minecraft:golden_carrot", "ranks": 3, "amount": 25 },
+    { "id": "cutis", "icon": "minecraft:diamond_horse_armor", "ranks": 3, "amount": 2 },
+    { "id": "proboscis", "icon": "minecraft:goat_horn", "ranks": 3, "amount": 3 },
+    { "id": "moles", "icon": "minecraft:anvil", "ranks": 3, "amount": 2, "level": 3 },
+    { "id": "terror", "icon": "minecraft:wither_skeleton_skull", "ranks": 3, "amount": 1, "unit": "seconds", "level": 4 },
+    { "id": "medicina", "icon": "minecraft:honey_bottle", "ranks": 2, "amount": 0.25, "unit": "percent" }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "order": 4,
+  "mount": "equus",
+  "price": 300,
+  "city_tier": 2,
+  "peoples": [
+    "scythian"
+  ],
+  "coat": 3,
+  "markings": 4,
+  "health": 42,
+  "attributes": {
+    "minecraft:generic.movement_speed": 0.305,
+    "minecraft:generic.jump_strength": 1.0,
+    "minecraft:generic.armor": 0
+  },
+  "bonus": {
+    "medicina": 0.4
+  }
+}

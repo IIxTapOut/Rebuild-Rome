@@ -1,5 +1,6 @@
 package io.github.iixtapout.rebuildrome.military.campaign;
 
+import io.github.iixtapout.rebuildrome.core.Chunks;
 import io.github.iixtapout.rebuildrome.integration.Integrations;
 import io.github.iixtapout.rebuildrome.road.RoadService;
 import io.github.iixtapout.rebuildrome.settlement.build.Blueprint;
@@ -131,7 +132,7 @@ public final class ArmyCamp {
             boolean bad = false;
             List<Integer> hs = new ArrayList<>();
             for (int dx = -10; dx <= 10 && !bad; dx += 5) for (int dz = -10; dz <= 10; dz += 5) {
-                if (!level.hasChunk((cx + dx) >> 4, (cz + dz) >> 4)) { bad = true; break; }
+                if (!Chunks.readyAt(level, cx + dx, cz + dz)) { bad = true; break; }
                 int[] col = RoadService.realColumn(level, cx + dx, cz + dz);
                 if (col[1] != Integer.MIN_VALUE) { bad = true; break; }
                 lo = Math.min(lo, col[0]);
@@ -234,7 +235,7 @@ public final class ArmyCamp {
 
     static boolean loaded(ServerLevel level, Built b) {
         for (int dx : new int[]{-16, 16}) for (int dz : new int[]{-16, 16})
-            if (!level.hasChunk((b.center.getX() + dx) >> 4, (b.center.getZ() + dz) >> 4)) return false;
+            if (!Chunks.readyAt(level, b.center.getX() + dx, b.center.getZ() + dz)) return false;
         return true;
     }
 

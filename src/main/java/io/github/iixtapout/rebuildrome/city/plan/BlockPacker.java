@@ -167,6 +167,17 @@ final class BlockPacker {
         return area * (1 + fit - j[0] - 0.03 * door - twin + taste);
     }
 
+    /** Earth to be moved for a building of its own insula, with the climb to its door; infinite if the ground does not allow it. */
+    double earth(Lot lot, int most) {
+        Rect r = lot.rect();
+        if (!map.in(r.expand(2)) || map.blocked(r.expand(GAP)) > 0 || map.shore(r) < CityPlanner.SHORE - 3) return Double.POSITIVE_INFINITY;
+        double h = map.mean(r);
+        double[] e = map.earthwork(r, h);
+        int fx = lot.doorX() + Lot.DX[lot.side()] * 3, fz = lot.doorZ() + Lot.DZ[lot.side()] * 3;
+        double worst = Math.max(e[1], e[2]), door = map.in(fx, fz) ? Math.abs(map.smooth[fz * map.w + fx] - h) : 9;
+        return worst > most || door > MAX_EARTH ? Double.POSITIVE_INFINITY : e[0] + 0.3 * door + Math.max(0, worst - 4) * 0.4;
+    }
+
     /** Smaller squares and gardens in what an insula leaves free: near where they are wanted, on even ground, not two alike side by side; NaN = impossible. */
     double filler(Lot lot, List<Lot> others) {
         Rect m = lot.rect().expand(GAP);

@@ -1,0 +1,15 @@
+{
+  "order": 1,
+  "mount": "equus",
+  "price": 60,
+  "coat": 2,
+  "health": 36,
+  "attributes": {
+    "minecraft:generic.movement_speed": 0.27,
+    "minecraft:generic.jump_strength": 0.75,
+    "minecraft:generic.armor": 0
+  },
+  "bonus": {
+    "medicina": 0.25
+  }
+}

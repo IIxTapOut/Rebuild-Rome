@@ -96,8 +96,8 @@ public final class CityPlanScreen extends Screen {
                 Button next = button("rebuildrome.city.next", "rebuildrome.city.next.hint", bw, k -> send("next"));
                 next.active = !busy && data.getInt("opened") < data.getInt("allowed");
                 if (data.getInt("opened") < 5) buttons.add(next);
-                Button auto = button(data.getBoolean("auto") ? "rebuildrome.city.auto_on" : "rebuildrome.city.auto_off", "rebuildrome.city.auto.hint", bw, k -> send("auto"));
-                buttons.add(auto);
+                buttons.add(button(data.getBoolean("grow") ? "rebuildrome.city.grow_on" : "rebuildrome.city.grow_off", "rebuildrome.city.grow.hint", bw, k -> send("grow")));
+                buttons.add(button(data.getBoolean("auto") ? "rebuildrome.city.auto_on" : "rebuildrome.city.auto_off", "rebuildrome.city.auto.hint", bw, k -> send("auto")));
             }
             default -> { }
         }
@@ -243,7 +243,10 @@ public final class CityPlanScreen extends Screen {
             y += text(g, name(selected).copy().withStyle(ChatFormatting.BOLD), x, y, SIDE - 4);
             y += text(g, Component.translatable("rebuildrome.city.lot.size", l.rect().sizeX(), l.rect().sizeZ()), x, y, SIDE - 4);
             y += text(g, Component.translatable("rebuildrome.city.lot.tier", Component.translatable("rebuildrome.city.tier." + Math.clamp(l.tier(), 0, 5))), x, y, SIDE - 4);
-            text(g, Component.translatable("rebuildrome.city.lot.state." + lots[selected]), x, y, SIDE - 4);
+            int[] levels = data.getIntArray("levels");
+            int lv = selected < levels.length ? levels[selected] : 0, rising = io.github.iixtapout.rebuildrome.city.CityMenu.RISING;
+            text(g, lv > rising ? Component.translatable("rebuildrome.city.lot.rising", lv - rising, lv - rising + 1) : lv > 0 ? Component.translatable("rebuildrome.city.lot.level", lv)
+                    : Component.translatable("rebuildrome.city.lot.state." + lots[selected]), x, y, SIDE - 4);
         } else {
             int built = 0;
             for (int v : lots) if (v == 2) built++;

@@ -1,5 +1,6 @@
 package io.github.iixtapout.rebuildrome.scout;
 
+import io.github.iixtapout.rebuildrome.core.Chunks;
 import io.github.iixtapout.rebuildrome.core.Pace;
 import io.github.iixtapout.rebuildrome.core.RRRegistries;
 import io.github.iixtapout.rebuildrome.culture.CultureRegistry;
@@ -45,7 +46,7 @@ public final class ScoutService {
     public static String blocked(ServerPlayer p, SettlementState s) {
         ScoutState st = ScoutState.get(p.serverLevel());
         if (st.missions.stream().anyMatch(m -> m.town().equals(s.id()))) return "under_way";
-        if (p.getInventory().countItem(RRRegistries.DENARIUS.get()) < price(s.tier())) return "money";
+        if (p.getInventory().countItem(RRRegistries.DENARIUS.get()) < price(s.rank())) return "money";
         return null;
     }
 
@@ -53,7 +54,7 @@ public final class ScoutService {
         ServerLevel level = p.serverLevel();
         SettlementState s = SettlementManager.get(level).get(town).orElse(null);
         if (s == null || blocked(p, s) != null) return false;
-        p.getInventory().clearOrCountMatchingItems(i -> i.is(RRRegistries.DENARIUS.get()), price(s.tier()), p.inventoryMenu.getCraftSlots());
+        p.getInventory().clearOrCountMatchingItems(i -> i.is(RRRegistries.DENARIUS.get()), price(s.rank()), p.inventoryMenu.getCraftSlots());
         int minutes = minutes(Math.sqrt(s.center().distSqr(p.blockPosition())));
         ScoutState st = ScoutState.get(level);
         st.missions.add(new ScoutState.Mission(p.getUUID(), town, level.getGameTime() + minutes * 1200L));
@@ -95,11 +96,11 @@ public final class ScoutService {
 
     /** What he sees. If the town is not loaded he counts the men it should have. */
     static ScoutState.Report look(ServerLevel level, SettlementState s, String own) {
-        int foot = Garrison.footSoldiers(s.tier()), riders = 0;
+        int foot = Garrison.strength(level, s)[0], riders = 0;
         BlockPos c = s.center();
         var culture = CultureRegistry.INSTANCE.get(ResourceLocation.fromNamespaceAndPath("rebuildrome", s.culture()));
-        if (culture.isPresent() && culture.get().unitRoles().stream().anyMatch(u -> u.mounted() && u.minTier() <= s.tier())) riders = Garrison.riders(s.tier());
-        if (level.hasChunksAt(c.offset(-60, 0, -60), c.offset(60, 0, 60))) {
+        if (culture.isPresent() && culture.get().unitRoles().stream().anyMatch(u -> u.mounted() && u.minTier() <= s.tier())) riders = Garrison.strength(level, s)[1];
+        if (Chunks.around(level, c, 60)) {
             int[] n = Garrison.count(level, c, s.id());
             foot = n[0];
             riders = n[1];
@@ -111,7 +112,7 @@ public final class ScoutService {
             var r = DiplomacyState.get(level).relation(own, s.factionId());
             if (r.war() || r.reputation() <= DiplomacyRules.HOSTILE_MAX) plan = 2;
         }
-        return new ScoutState.Report(DiplomacyService.day(level), foot, riders, Pace.reward(WarSpoils.treasury(s.tier())), plan, target, men);
+        return new ScoutState.Report(DiplomacyService.day(level), foot, riders, Pace.reward(WarSpoils.treasury(s.rank())), plan, target, men);
     }
 
     /** For the menu; empty if there is no fresh report. */

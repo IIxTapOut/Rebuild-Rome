@@ -30,7 +30,10 @@ public final class CityOrders {
 
     private CityOrders() {}
 
-    static void clear() { REFUSED.clear(); }
+    static void clear() {
+        REFUSED.clear();
+        CityGrowth.clear();
+    }
 
     /** Brings the state of all lots up to date and orders what is next; returns how many orders were given. */
     public static int update(ServerLevel level, CityState.City c) { return update(level, c, member(level, c.colony)); }
@@ -42,7 +45,8 @@ public final class CityOrders {
         ColonyAccess colonies = Integrations.colonies();
         Map<BlockPos, Integer> huts = new HashMap<>();
         int builders = 0;
-        for (var b : colonies.buildings(level, c.colony)) {
+        var standing = colonies.buildings(level, c.colony);
+        for (var b : standing) {
             huts.put(b.pos(), b.level());
             if (b.hut().endsWith("blockhutbuilder") && b.level() > 0) builders++;
         }
@@ -66,15 +70,16 @@ public final class CityOrders {
         if (player != null)                                              // huts that stand there already and only lack a builder
             for (int i = 0; i < c.plan.lots.size(); i++)
                 if (c.lot(i) == CityState.Lot.WAITING && order(level, c, i, player) == ColonyAccess.Order.ORDERED) open++;
-        if (!c.auto || c.working) return 0;
-        if (player == null) return 0;
-        int given = 0;
-        for (int i : queue(c, all)) {
-            if (open + given >= Math.max(1, builders) * PER_BUILDER) break;
+        if (player == null || c.working) return 0;
+        int given = 0, room = Math.max(1, builders) * PER_BUILDER;
+        boolean held = false;
+        if (c.auto) for (int i : queue(c, all)) {
+            if (open + given >= room) break;
             var r = order(level, c, i, player);
             if (r == ColonyAccess.Order.ORDERED) given++;
-            if (r == ColonyAccess.Order.NO_BUILDER || r == ColonyAccess.Order.WAITING) break;      // the builder's hut comes first
+            if (r == ColonyAccess.Order.NO_BUILDER || r == ColonyAccess.Order.WAITING) { held = true; break; }      // the builder's hut comes first
         }
+        if (c.grow && !held && builders > 0) CityGrowth.update(level, c, player, standing, ordered, builders, open + given < builders);
         return given;
     }
 

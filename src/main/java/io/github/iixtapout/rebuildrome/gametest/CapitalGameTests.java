@@ -1,0 +1,151 @@
+package io.github.iixtapout.rebuildrome.gametest;
+
+import io.github.iixtapout.rebuildrome.RebuildRome;
+import io.github.iixtapout.rebuildrome.capital.CapitalDefinition;
+import io.github.iixtapout.rebuildrome.capital.CapitalLoot;
+import io.github.iixtapout.rebuildrome.capital.CapitalRules;
+import io.github.iixtapout.rebuildrome.capital.CapitalService;
+import io.github.iixtapout.rebuildrome.capital.CapitalState;
+import io.github.iixtapout.rebuildrome.capital.RulerService;
+import io.github.iixtapout.rebuildrome.city.CityCatalog;
+import io.github.iixtapout.rebuildrome.city.CityService;
+import io.github.iixtapout.rebuildrome.city.CityState;
+import io.github.iixtapout.rebuildrome.diplomacy.DiplomacyRules;
+import io.github.iixtapout.rebuildrome.diplomacy.DiplomacyState;
+import io.github.iixtapout.rebuildrome.military.Garrison;
+import io.github.iixtapout.rebuildrome.military.tactics.FormationService;
+import io.github.iixtapout.rebuildrome.settlement.build.BlueprintLocator;
+import io.github.iixtapout.rebuildrome.settlement.sim.SettlementManager;
+import io.github.iixtapout.rebuildrome.settlement.sim.SettlementState;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.phys.AABB;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+import static io.github.iixtapout.rebuildrome.gametest.CityGameTests.require;
+
+/** Capitals of the foreign peoples: their data, and one built from the first survey to the king on his throne. */
+@GameTestHolder(RebuildRome.MOD_ID)
+@PrefixGameTestTemplate(false)
+public final class CapitalGameTests {
+    private CapitalGameTests() {}
+
+    /** Every capital has all its pieces, a palace in its city plan with the seat of the ruler in it, and a ruler with a face. */
+    @GameTest(template = "empty_small", timeoutTicks = 1200)
+    public static void capitals_are_complete(GameTestHelper helper) {
+        var all = CityCatalog.INSTANCE.buildings();
+        helper.succeedWhen(() -> {
+            helper.assertTrue(all.isDone(), "still measuring");
+            var capitals = CapitalDefinition.Registry.INSTANCE.all();
+            helper.assertTrue(!capitals.isEmpty(), "no capitals");
+            for (CapitalDefinition d : capitals) {
+                var palace = all.join().get(d.palace());
+                helper.assertTrue(palace != null && palace.people().equals(d.culture()), d.name() + ": no palace " + d.palace());
+                helper.assertTrue(RulerService.kings().contains(d.culture()), d.name() + ": no face for the ruler");
+                var bp = BlueprintLocator.load(palace.pack().path() + "/" + palace.entry().path() + ".blueprint").orElseThrow();
+                BlockPos seat = new BlockPos(bp.anchor()[0], bp.anchor()[1], bp.anchor()[2]).offset(d.throne()[0], d.throne()[1], d.throne()[2]);
+                String s = bp.blockId(seat.getX(), seat.getY(), seat.getZ());
+                helper.assertTrue(s.endsWith("_stairs"), d.name() + ": no throne at " + seat.toShortString() + " but " + s);
+                for (var p : d.wonder().pieces()) {
+                    helper.assertTrue(BlueprintLocator.exists(p.path() + ".blueprint"), "missing " + p.path());
+                    helper.assertTrue(Math.max(Math.abs(p.dx()), Math.abs(p.dz())) <= d.wonder().reach(), p.path() + " lies outside the land of the wonder");
+                }
+                helper.assertTrue(all.join().values().stream().filter(b -> b.people().equals(d.culture())).count() >= 12, d.name() + ": too few kinds of buildings");
+            }
+        });
+    }
+
+    /** A capital on dunes: planned, built and settled; one can walk through it, the king sits on his throne and can be talked to. */
+    @GameTest(template = "empty_small", timeoutTicks = 60000, batch = "capital")
+    public static void capital_rises_with_its_king(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos mid = CityGameTests.middle(helper, 27000);
+        CapitalDefinition d = CapitalDefinition.Registry.INSTANCE.of("egyptian");
+        int half = d.radius() + 62;
+        CapitalState.Capital[] c = new CapitalState.Capital[1];
+        CityGameTests.land(helper, mid, half, (x, z) -> 12 + 4 * Math.sin(x / 31.0) + 3 * Math.cos(z / 24.0), -99, 0, () -> c[0] = CapitalService.found(level, "egyptian", mid.above(13)));
+        helper.onEachTick(() -> {
+            if (c[0] != null && c[0].phase == CapitalState.Phase.BUILDING && helper.getTick() % 40 == 0) CapitalService.push(level, c[0]);
+        });
+        helper.succeedWhen(() -> {
+            if (c[0] != null && c[0].phase != CapitalState.Phase.BUILDING && c[0].phase != CapitalState.Phase.STANDING) throw new IllegalStateException("does not fit here");
+            helper.assertTrue(c[0] != null && c[0].phase == CapitalState.Phase.STANDING, "still under construction");
+            SettlementState s = SettlementManager.get(level).get(c[0].settlement).orElseThrow();
+            CityState.City city = CityState.get(level).of(s.id());
+            try {
+                CityGameTests.check(level, city, "capital", false);
+                double[] feet = CityGameTests.walk(level, city);
+                // the way from the street through the gate and the court to the steps of the throne
+                var palace = city.plan.lots.stream().filter(l -> l.wish().id().equals(d.palace())).findFirst().orElseThrow();
+                var king = RulerService.enthrone(level, c[0]).orElseThrow(() -> new IllegalStateException("no king"));
+                require(king.isPassenger(), "the king does not sit");
+                require(near(level, city, feet, palace.rect(), king.blockPosition()), "nobody can walk up to the throne at " + king.blockPosition().toShortString());
+                int[] men = Garrison.count(level, s.center(), s.id()), full = Garrison.strength(level, s);
+                RebuildRome.LOGGER.info("[GameTest] capital: {} foot and {} riders of {} and {}, {} lots", men[0], men[1], full[0], full[1], city.plan.lots.size());
+                require(full[0] == CapitalRules.FOOT && men[0] >= CapitalRules.FOOT - 2 && men[1] >= CapitalRules.RIDERS - 2, "garrison " + men[0] + "+" + men[1]);
+                require(s.capital() && s.rank() == CapitalRules.RANK, "not a capital");
+                var merchants = level.getEntitiesOfClass(net.minecraft.world.entity.npc.WanderingTrader.class, new AABB(s.center()).inflate(90, 40, 90), e -> e != king);
+                require(merchants.size() >= 2, "merchants are missing: " + merchants.size());
+                BlockPos chest = BlockPos.betweenClosedStream(new AABB(king.blockPosition()).inflate(26, 8, 26)).map(BlockPos::immutable)
+                        .filter(b -> level.getBlockEntity(b) instanceof net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity e && e.getLootTable() != null).findFirst().orElse(null);
+                require(chest != null, "the treasury is empty");
+                require(CapitalLoot.owner(level, chest, new boolean[1]) == c[0], "nobody misses the treasure at " + chest.toShortString());
+                // two loyal towns follow their king into the war
+                SettlementState town = DiplomacyGameTests.settlement(level, "egyptian", "Sais" + System.nanoTime() % 10000, mid.offset(900, 0, 0), 2);
+                String player = "rr_test_capital_" + System.nanoTime() % 100000;
+                require(CapitalService.loyal(level, s).contains(town), "the town does not follow the king");
+                CapitalService.follow(level, player, s, DiplomacyRules.Action.DECLARE_WAR);
+                require(DiplomacyState.get(level).relation(player, town.factionId()).war(), "the towns stay at peace while their king is at war");
+                CapitalService.follow(level, player, s, DiplomacyRules.Action.OFFER_PEACE);
+                require(!DiplomacyState.get(level).relation(player, town.factionId()).war(), "the towns go on fighting after the peace");
+                SettlementManager.get(level).remove(town.id());
+            } catch (IllegalStateException e) {
+                RebuildRome.LOGGER.error("[GameTest] capital: {}", e.getMessage());
+                throw e;
+            } finally {
+                SceneExporter.export(level, mid.offset(-half + 20, -2, -half + 20), mid.offset(half - 20, 75, half - 20), "capital");
+                CityState.get(level).remove(city);
+                CapitalState.get(level).remove("egyptian");
+                SettlementManager.get(level).remove(s.id());
+                CityGameTests.force(level, mid, half, 0, false);
+            }
+        });
+    }
+
+    /** On foot over floors and steps from the street in front of the building to within three blocks of a place inside. */
+    private static boolean near(ServerLevel level, CityState.City c, double[] street, io.github.iixtapout.rebuildrome.settlement.plan.Rect r, BlockPos goal) {
+        int w = c.plan.w;
+        double[] feet = street.clone();
+        var q = new java.util.ArrayDeque<Integer>();
+        for (int z = r.minZ() - 2; z <= r.maxZ() + 2; z++) for (int x = r.minX() - 2; x <= r.maxX() + 2; x++) if (!Double.isNaN(feet[z * w + x])) q.add(z * w + x);
+        double closest = 99;
+        String where = "";
+        while (!q.isEmpty()) {
+            int i = q.poll();
+            double far = Math.hypot(c.x0 + i % w - goal.getX(), c.z0 + i / w - goal.getZ());
+            if (far < closest) { closest = far; where = (c.x0 + i % w) + " " + feet[i] + " " + (c.z0 + i / w); }
+            if (Math.hypot(c.x0 + i % w - goal.getX(), c.z0 + i / w - goal.getZ()) < 3 && Math.abs(feet[i] - goal.getY()) < 2.5) return true;
+            for (int k = 0; k < 4; k++) {
+                int x = i % w + (k == 0 ? 1 : k == 1 ? -1 : 0), z = i / w + (k == 2 ? 1 : k == 3 ? -1 : 0);
+                if (!r.expand(2).contains(x, z) || !Double.isNaN(feet[z * w + x])) continue;
+                double g = FormationService.ground(level, c.x0 + x + 0.5, c.z0 + z + 0.5, feet[i]);
+                if (Double.isNaN(g) || Math.abs(g - feet[i]) > 1.08) continue;
+                feet[z * w + x] = g;
+                q.add(z * w + x);
+            }
+        }
+        RebuildRome.LOGGER.info("[GameTest] capital: closest to {} one gets at {}", goal.toShortString(), where);
+        for (int z = r.minZ() - 1; z <= r.maxZ() + 1; z++) {                    // heights above the street, . = not reached
+            StringBuilder row = new StringBuilder();
+            for (int x = r.minX() - 1; x <= r.maxX() + 1; x++) {
+                double f = feet[z * w + x];
+                row.append(c.x0 + x == goal.getX() && c.z0 + z == goal.getZ() ? 'K' : Double.isNaN(f) ? '.' : (char) ('0' + Math.max(0, Math.min(30, (int) Math.round(f - goal.getY() + 5)))));
+            }
+            RebuildRome.LOGGER.info("[GameTest] capital: {}", row);
+        }
+        return false;
+    }
+}

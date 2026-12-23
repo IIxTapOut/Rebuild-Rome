@@ -1,5 +1,6 @@
 package io.github.iixtapout.rebuildrome.settlement;
 
+import io.github.iixtapout.rebuildrome.core.Chunks;
 import io.github.iixtapout.rebuildrome.RebuildRome;
 import io.github.iixtapout.rebuildrome.core.RRConfig;
 import io.github.iixtapout.rebuildrome.culture.CultureRegistry;
@@ -62,14 +63,14 @@ public final class SettlementGrowthService {
             }
             manager.setDirty();
             if (!playerNear(level, s.center()) || !areaLoaded(level, s.center())) continue;
-            if (s.builtTier() < s.tier()) startExpansion(level, s);
+            if (s.builtTier() < s.tier() && !s.capital()) startExpansion(level, s);
             else muster(level, s, now);
         }
     }
 
     /** Debug/command: lets the settlement grow one tier right now and starts construction immediately. */
     public static Optional<SettlementBuilder.Expansion> growNow(ServerLevel level, SettlementState s) {
-        if (s.tier() >= SettlementGrowth.MAX_TIER) return Optional.empty();
+        if (s.tier() >= SettlementGrowth.MAX_TIER || s.capital()) return Optional.empty();
         s.setTier(s.tier() + 1);
         s.setProsperity(0);
         SettlementManager.get(level).setDirty();
@@ -104,7 +105,9 @@ public final class SettlementGrowthService {
         if (days < 1 || !entitiesLoaded(level, s.center()) || foughtOver(level, s)) return 0;
         s.setLastMuster(now);
         int[] have = Garrison.count(level, s.center(), s.id());
-        int men = MusterRules.recruits(Garrison.footSoldiers(s.tier()) + Garrison.riders(s.tier()), have[0] + have[1], days);
+        int[] full = Garrison.strength(level, s);
+        int men = MusterRules.recruits(full[0] + full[1], have[0] + have[1], days);
+        if (s.capital()) men = Math.min(men, (int) Math.ceil(io.github.iixtapout.rebuildrome.capital.CapitalRules.RECRUITS * days));
         return men == 0 ? 0 : reinforce(level, s, men);
     }
 
@@ -134,9 +137,10 @@ public final class SettlementGrowthService {
         var culture = CultureRegistry.INSTANCE.get(ResourceLocation.fromNamespaceAndPath(RebuildRome.MOD_ID, s.culture()));
         if (culture.isEmpty() || s.roads() == null) return 0;
         int[] have = Garrison.count(level, s.center(), s.id());
-        var guards = GuardPlan.of(planOf(s));
+        var guards = s.capital() ? io.github.iixtapout.rebuildrome.capital.CapitalService.guards(level, s) : GuardPlan.of(planOf(s));
+        if (guards == null) return 0;
         var added = Garrison.deploy(level, s.planOrigin(), guards, culture.get(), s.tier(), s.factionId(),
-                s.id().getLeastSignificantBits() ^ s.tier(), s.id(), have[0], have[1], most);
+                s.id().getLeastSignificantBits() ^ s.tier(), s.id(), have[0], have[1], most, Garrison.strength(level, s));
         RebuildRome.LOGGER.info("Garrison of {} reinforced: {} new (had {} foot, {} riders)", s.name(), added.size(), have[0], have[1]);
         return added.size();
     }
@@ -154,7 +158,7 @@ public final class SettlementGrowthService {
     }
 
     private static boolean areaLoaded(ServerLevel level, BlockPos c) {
-        return level.hasChunksAt(c.offset(-AREA_RADIUS, 0, -AREA_RADIUS), c.offset(AREA_RADIUS, 0, AREA_RADIUS));
+        return Chunks.around(level, c, AREA_RADIUS);
     }
 
     private static void announce(ServerLevel level, SettlementState s) {

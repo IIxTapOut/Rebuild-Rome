@@ -23,6 +23,8 @@ public final class PersonLooks {
         }
     }
 
+    public static ResourceLocation texture(String look, int variant) { return TEXTURES.get(look)[variant]; }
+
     public static ResourceLocation texture(Entity e) {
         People.Face f = People.face(e);
         return TEXTURES.getOrDefault(f.look(), TEXTURES.get("roman"))[f.variant()];

@@ -88,8 +88,15 @@ final class GateBuilder {
         return new BlockPos(wx + right.getStepX() * k + out.getStepX() * r, y, wz + right.getStepZ() * k + out.getStepZ() * r);
     }
 
+    /** The ground, not a branch or a trunk above it: a tree over the street once lifted a whole gatehouse on stilts. */
     private int groundY(int x, int z) {
-        return io.github.iixtapout.rebuildrome.military.Duty.surface(level, x, z).getY();
+        BlockPos.MutableBlockPos p = io.github.iixtapout.rebuildrome.military.Duty.surface(level, x, z).mutable();
+        while (p.getY() > level.getMinBuildHeight()) {
+            BlockState s = level.getBlockState(p.below());
+            if (s.blocksMotion() && !s.is(BlockTags.LEAVES) && !s.is(BlockTags.LOGS) && !s.is(Blocks.MANGROVE_ROOTS) && !s.is(Blocks.BARRIER)) break;
+            p.move(0, -1, 0);
+        }
+        return p.getY();
     }
 
     private void set(int k, int r, int y, BlockState s) {

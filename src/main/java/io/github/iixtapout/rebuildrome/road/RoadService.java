@@ -1,5 +1,6 @@
 package io.github.iixtapout.rebuildrome.road;
 
+import io.github.iixtapout.rebuildrome.core.Chunks;
 import io.github.iixtapout.rebuildrome.RebuildRome;
 import io.github.iixtapout.rebuildrome.bandits.BanditState;
 import io.github.iixtapout.rebuildrome.diplomacy.DiplomacyService;
@@ -99,6 +100,15 @@ public final class RoadService {
      */
     static int[] endpoint(ServerLevel level, Node n, int tx, int tz) {
         SettlementState s = n.settlement;
+        if (s != null && s.capital()) {                                       // a planned city like the player's
+            int[] gate = null;
+            double least = Double.MAX_VALUE;
+            for (int[] e : io.github.iixtapout.rebuildrome.city.CityWalls.exits(io.github.iixtapout.rebuildrome.city.CityState.get(level).of(s.id()))) {
+                double way = Math.hypot(tx - (e[0] + e[2] * STRAIGHT), tz - (e[1] + e[3] * STRAIGHT));
+                if (way < least) { least = way; gate = e; }
+            }
+            if (gate != null) return gate;
+        }
         if (s != null && s.roads() != null) {
             boolean[] mask = s.roadMask();
             int w = s.gridWidth(), d = s.gridDepth();
@@ -346,7 +356,7 @@ public final class RoadService {
                     long key = ((long) cx << 32) ^ (cz & 0xFFFFFFFFL);
                     if (key == last) continue;
                     last = key;
-                    if (!level.hasChunk(cx, cz)) return false;
+                    if (!Chunks.ready(level, cx, cz)) return false;
                 }
             }
         }
@@ -460,7 +470,7 @@ public final class RoadService {
             long k = ((long) x << 32) ^ (z & 0xFFFFFFFFL);
             int[] r = real.get(k);
             if (r != null) return r;
-            if (live != null && live.hasChunk(x >> 4, z >> 4)) return cache.computeIfAbsent(k, q -> realColumn(live, x, z));
+            if (live != null && Chunks.readyAt(live, x, z)) return cache.computeIfAbsent(k, q -> realColumn(live, x, z));
             // generated land: the quick estimate (the real heights are used when a stretch is laid)
             int g = roughGround(x, z);
             return new int[]{g, g < seaLevel - 1 ? seaLevel - 1 : Integer.MIN_VALUE};
@@ -476,7 +486,7 @@ public final class RoadService {
             long k = ((long) x << 32) ^ (z & 0xFFFFFFFFL);
             int[] r = real.get(k);
             if (r != null) return r[0];
-            if (live != null && live.hasChunk(x >> 4, z >> 4)) return column(x, z)[0];
+            if (live != null && Chunks.readyAt(live, x, z)) return column(x, z)[0];
             return rough.computeIfAbsent(k, q -> {
                 var f = rs.router().initialDensityWithoutJaggedness();
                 int top = heights.getMaxBuildHeight() - 8, bottom = heights.getMinBuildHeight() + 8;
@@ -494,7 +504,7 @@ public final class RoadService {
         @Override public int roughWater(int x, int z) {
             int[] r = real.get(((long) x << 32) ^ (z & 0xFFFFFFFFL));
             if (r != null) return r[1];
-            if (live != null && live.hasChunk(x >> 4, z >> 4)) return column(x, z)[1];
+            if (live != null && Chunks.readyAt(live, x, z)) return column(x, z)[1];
             return roughGround(x, z) < seaLevel - 1 ? seaLevel - 1 : Integer.MIN_VALUE;
         }
 
@@ -508,6 +518,9 @@ public final class RoadService {
             return false;
         }
     }
+
+    /** The land as the world generator will make it (loaded chunks as they are): heights without loading anything. One per thread. */
+    public static RoadRules.Terrain land(ServerLevel level) { return new Terrain(level); }
 
     private static Terrain terrain(ServerLevel level, Node a, Node b, int[] ea, int[] eb) {
         Terrain t = new Terrain(level);
@@ -532,7 +545,7 @@ public final class RoadService {
             for (int dz = -28; dz <= 28; dz++)
                 for (int dx = -28; dx <= 28; dx++) {
                     int x = e[0] + dx, z = e[1] + dz;
-                    if (!level.hasChunk(x >> 4, z >> 4)) continue;
+                    if (!Chunks.readyAt(level, x, z)) continue;
                     t.real.put(((long) x << 32) ^ (z & 0xFFFFFFFFL), realColumn(level, x, z));
                 }
         return t;

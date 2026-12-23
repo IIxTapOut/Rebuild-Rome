@@ -49,9 +49,10 @@ final class AutotestConsole {
         while (line < lines.size() && wait <= 0) {
             String s = lines.get(line++).trim();
             if (s.isEmpty() || s.startsWith("#")) continue;
-            if (!s.startsWith("ready") && !s.startsWith("busy")) RebuildRome.LOGGER.info("[Console] {}", s);
+            if (!s.startsWith("ready") && !s.startsWith("busy") && !s.startsWith("city capital")) RebuildRome.LOGGER.info("[Console] {}", s);
             String[] p = s.split(" ", 2);
             String arg = p.length > 1 ? p[1].trim() : "";
+            try {
             switch (p[0]) {
                 case "scene" -> server.submit(() -> TacticsScenes.prepare(server.overworld(), server.getPlayerList().getPlayers().get(0), arg)).join();
                 case "cmd" -> mc.player.connection.sendCommand(arg);
@@ -68,7 +69,8 @@ final class AutotestConsole {
                 case "city" -> { if (!server.submit(() -> CityScenes.run(server.overworld(), s.split("\\s+"))).join()) { line--; wait = 20; } }
                 case "people" -> server.submit(() -> PeopleScenes.run(server.overworld(), server.getPlayerList().getPlayers().get(0), s.split("\\s+"))).join();
                 case "far" -> mc.options.renderDistance().set(Integer.parseInt(arg));
-                case "citycam" -> CityScenes.camera(mc, arg.split("\\s+"));
+                case "citycam" -> { CityScenes.camera(mc, arg.split("\\s+")); wait = 25; }
+                case "incam" -> { CityScenes.inside(mc, arg.split("\\s+")); wait = 25; }
                 case "vcam" -> {
                     String[] c = arg.split("\\s+");
                     var a = VillageScenes.at(Double.parseDouble(c[0]), Double.parseDouble(c[1]), Double.parseDouble(c[2]));
@@ -88,11 +90,22 @@ final class AutotestConsole {
                 case "retinue" -> PacketDistributor.sendToServer(new io.github.iixtapout.rebuildrome.retinue.RetinueNetwork.Order(arg));
                 case "retinuehover" -> io.github.iixtapout.rebuildrome.client.RetinueScreen.devHover = arg;
                 case "settings" -> mc.setScreen(new io.github.iixtapout.rebuildrome.client.SettingsScreen(null));
+                case "mountcard" -> io.github.iixtapout.rebuildrome.client.RetinueScreen.devMount(Integer.parseInt(arg));
+                case "stabletab" -> io.github.iixtapout.rebuildrome.client.StableScreen.devTab(Integer.parseInt(arg));
+                case "press" -> {                                                       // press <key> <0|1>: e.g. forward, sprint
+                    String[] k = arg.split(" ");
+                    var o = mc.options;
+                    (switch (k[0]) { case "sprint" -> o.keySprint; case "left" -> o.keyLeft; case "right" -> o.keyRight; case "jump" -> o.keyJump; default -> o.keyUp; }).setDown(k[1].equals("1"));
+                }
                 case "ride" -> server.submit(() -> {
                     var sp = server.getPlayerList().getPlayers().get(0);
-                    var horses = sp.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.animal.horse.AbstractHorse.class, sp.getBoundingBox().inflate(24));
                     if (arg.equals("off")) sp.stopRiding();
-                    else horses.stream().min(java.util.Comparator.comparingDouble(h -> h.distanceToSqr(sp))).ifPresent(h -> { h.setTamed(true); sp.startRiding(h, true); });
+                    else sp.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, sp.getBoundingBox().inflate(24),
+                                    m -> m instanceof net.minecraft.world.entity.animal.horse.AbstractHorse || io.github.iixtapout.rebuildrome.retinue.RetinueService.of(m) instanceof io.github.iixtapout.rebuildrome.retinue.RetinueState.Companion c && c.def().horse())
+                            .stream().min(java.util.Comparator.comparingDouble(m -> m.distanceToSqr(sp))).ifPresent(m -> {
+                                if (m instanceof net.minecraft.world.entity.animal.horse.AbstractHorse h) h.setTamed(true);
+                                sp.startRiding(m, true);
+                            });
                 }).join();
                 case "auxilia" -> server.submit(() -> AuxiliaScenes.run(server.overworld(), server.getPlayerList().getPlayers().get(0), arg)).join();
                 case "arena" -> { if (!server.submit(() -> ArenaScenes.run(server.overworld(), server.getPlayerList().getPlayers().get(0), s.split("\\s+"))).join()) { line--; wait = 20; } }
@@ -173,6 +186,9 @@ final class AutotestConsole {
                 case "close" -> mc.setScreen(null);
                 case "quit" -> { return true; }
                 default -> RebuildRome.LOGGER.warn("[Console] unknown command {}", s);
+            }
+            } catch (RuntimeException e) {                                                      // a typing error must not cost the session
+                RebuildRome.LOGGER.error("[Console] {} failed", s, e);
             }
         }
         return false;

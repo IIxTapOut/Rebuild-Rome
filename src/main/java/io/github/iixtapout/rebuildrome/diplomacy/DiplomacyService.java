@@ -88,7 +88,7 @@ public final class DiplomacyService {
         }
         int cost = switch (action) {
             case GIFT -> DiplomacyRules.GIFT_COST;
-            case BUY_PEACE -> DiplomacyRules.peacePrice(st.tier());
+            case BUY_PEACE -> DiplomacyRules.peacePrice(st.rank());
             default -> 0;
         };
         if (cost > 0 && !pay(player, cost)) {
@@ -97,6 +97,7 @@ public final class DiplomacyService {
         }
         Relation after = DiplomacyRules.apply(r, action, today);
         set(level, pf.get(), st.factionId(), after);
+        if (st.capital()) io.github.iixtapout.rebuildrome.capital.CapitalService.follow(level, pf.get(), st, action);
         String me = player.getGameProfile().getName();
         switch (action) {
             case DECLARE_WAR -> {
@@ -225,9 +226,10 @@ public final class DiplomacyService {
             r.put("blocked", blocked);
             String noScout = own ? "own" : io.github.iixtapout.rebuildrome.scout.ScoutService.blocked(player, s);
             r.putString("noScout", noScout == null ? "" : noScout);
-            r.putInt("scoutPrice", io.github.iixtapout.rebuildrome.scout.ScoutService.price(s.tier()));
+            r.putInt("scoutPrice", io.github.iixtapout.rebuildrome.scout.ScoutService.price(s.rank()));
             r.put("report", io.github.iixtapout.rebuildrome.scout.ScoutService.tag(level, s.id()));
-            r.putInt("peacePrice", DiplomacyRules.peacePrice(s.tier()));
+            r.putInt("peacePrice", DiplomacyRules.peacePrice(s.rank()));
+            r.putBoolean("capital", s.capital());
             list.add(r);
         }
         t.put("realms", list);
@@ -249,7 +251,7 @@ public final class DiplomacyService {
         return t;
     }
 
-    static String compass(int dx, int dz) {
+    public static String compass(int dx, int dz) {
         double a = Math.toDegrees(Math.atan2(dx, -dz));
         String[] dirs = {"N", "NO", "O", "SO", "S", "SW", "W", "NW"};
         return dirs[(int) Math.round(((a % 360) + 360) % 360 / 45.0) % 8];
