@@ -1,4 +1,5 @@
 {
+ "gui_light": "front",
  "textures": {
   "fur": "rebuildrome:block/trophy/deer_fur",
   "face": "rebuildrome:block/trophy/deer_face",

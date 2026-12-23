@@ -75,7 +75,7 @@ public final class AuxiliaGameTests {
             helper.assertTrue(men.get(1).isRemoved() && men.get(0).isAlive() && EmpireState.get(level).army(id).size() == 1, "the wrong man left");
         } finally {
             // provinces of this test must not pay tribute in others
-            DiplomacyService.playerFaction(player).ifPresent(own -> io.github.iixtapout.rebuildrome.settlement.sim.SettlementManager.get(level).all().stream().filter(s -> own.equals(s.factionId())).toList().forEach(s -> s.setFactionId(null)));
+            DiplomacyService.playerFaction(player).ifPresent(own -> io.github.iixtapout.rebuildrome.settlement.sim.SettlementManager.get(level).all().stream().filter(s -> own.equals(s.factionId())).toList().forEach(s -> s.setFactionId(Integrations.factions().createAiFaction("Libera", "thracian").orElseThrow())));
             for (Mob m : men) {
                 if (m.getVehicle() != null) m.getVehicle().discard();
                 m.discard();

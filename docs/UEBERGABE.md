@@ -4,7 +4,8 @@
 
 ## Zuletzt erledigt
 - **23.12. nachts/morgens – Stadtplaner, Hilfstruppen, Gladiatorenkämpfe, alte Gräber mit Legenden, Großwildjagd, Gefangene, Späher** (Punkte 2 bis 6). Im Client gezeigt: Ein Baumeister
-  baut nach dem Plan eine Hütte fertig und beginnt von selbst das nächste Haus. Bilder an Finn → Feedback _offen_.
+  baut nach dem Plan eine Hütte fertig und beginnt von selbst das nächste Haus. Alle 101 GameTests grün. Bilder an Finn: `Stadtplaner.jpg`, `Hilfstruppen.jpg`,
+  `Gladiatorenkaempfe.jpg`, `Alte-Graeber.jpg`, `Jagd-Gefangene-Spaeher.jpg` → Feedback _offen_.
 - **22./23.12. nachts – Übungsplatz, sechs Rohstoffgebäude, Staatsspeicher, günstigere Prachtbauten, Marktplatz, Kriegsbeute.** Bilder an Finn:
   `Uebungsplatz.jpg`, `Rohstoffgebaeude.jpg`, `Marktplatz.jpg` → Feedback _offen_.
 - **22.12. abends – Finns Liste von 19:48–19:54:** Fähigkeiten erweitert, Leibwächter, eigenes Pferd, Veteranen, eigener Marmor, Tempo und
@@ -51,8 +52,13 @@ Neues, das Zeit oder Geld kostet, immer daran messen. Balance der Soldaten bleib
 - Eigene römische Hütten (statt der byzantinischen) nach und nach bauen, dann über `city_plan/*.json` eintragen.
 - Mauern, die von Hand oder vor dem 22.12. gebaut wurden, kennt der Spawnschutz nicht (dort gilt die Hülle um die Gebäude).
 
+**Für Punkt 7 (Vorarbeit):** Völker sind Daten: `cultures/<id>.json`, `blueprint_pools/<id>.json`, Biom-Tag, Texte, Farbe in `RecruitmentScreen.color`; Baupläne aus
+`tools/roma/peoples_<id>.py` (Vorbild `peoples_illyria.py`). Gedacht war: Karthager mit Kubushäusern, Tophet, Baal-Tempel, Purpurfärber und Elefantenstall;
+Ägypter mit Lehmhäusern, Pylonentempel, Obelisken, Kornspeichern und Schaduf. Elefant: Soldat reitet `naturalist:elephant` (wie `Garrison.mount` beim Pferd).
+
 **Technik, die Zeit spart:**
-- Zwei Kerne, 8 GB: Client und GameTests nie gleichzeitig, vor dem Client `./gradlew --stop`. Alle GameTests dauern etwa 5–7 Minuten; eine einzelne
+- Langer Client-Lauf in Bergen mit vielen neuen Gegenden: nach etwa 25 Minuten ging der Speicher aus. Lieber zwei kurze Läufe.
+- Zwei Kerne, 8 GB: Client und GameTests nie gleichzeitig, vor dem Client `./gradlew --stop`. Alle GameTests dauern etwa 4 Minuten (immer in frischer Welt); eine einzelne
   Klasse läuft mit `tools/gametests.sh KlassenName` (in einer Kopie, Ergebnis in `/tmp/gametests.log`).
 - Client-Konsole: `tools/autotest.sh -Pscene=console`, Befehle an `run/autotest.cmd` anhängen, Start dauert 4–6 Minuten (`taktiken.md`). `cam` nimmt x y z, `vcam` dagegen
   „vor, rechts, hoch“ (vor = weg vom Gebäude, zum Betrachter).

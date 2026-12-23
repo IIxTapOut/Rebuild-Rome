@@ -87,7 +87,7 @@ M = {
 for n, (tex, parts) in M.items():
     t = {k: "rebuildrome:block/trophy/" + v for k, v in tex.items()}
     t.update({"wood": "minecraft:block/dark_oak_planks", "gold": "minecraft:block/gold_block", "particle": "rebuildrome:block/trophy/" + tex["fur"]})
-    write(A + f"models/block/trophy_{n}.json", {"textures": t, "elements": [json.loads(json.dumps(b)) for b in BOARD] + parts,
+    write(A + f"models/block/trophy_{n}.json", {"gui_light": "front", "textures": t, "elements": [json.loads(json.dumps(b)) for b in BOARD] + parts,
           "display": {"gui": {"rotation": [20, 205, 0], "translation": [0, 0, 0], "scale": [0.9, 0.9, 0.9]}, "ground": {"scale": [0.5, 0.5, 0.5], "translation": [0, 2, 0]},
                       "fixed": {"rotation": [0, 180, 0], "scale": [0.9, 0.9, 0.9]}, "thirdperson_righthand": {"rotation": [60, 180, 0], "translation": [0, 2, 1], "scale": [0.45, 0.45, 0.45]},
                       "firstperson_righthand": {"rotation": [0, 200, 0], "translation": [0, 2, 0], "scale": [0.5, 0.5, 0.5]}}})

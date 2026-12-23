@@ -1,4 +1,5 @@
 {
+ "gui_light": "front",
  "textures": {
   "fur": "rebuildrome:block/trophy/boar_fur",
   "bristle": "rebuildrome:block/trophy/boar_bristle",
