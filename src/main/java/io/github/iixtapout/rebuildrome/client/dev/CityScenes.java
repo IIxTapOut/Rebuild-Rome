@@ -172,6 +172,7 @@ final class CityScenes {
     static void camera(Minecraft mc, String[] c) {
         double[] v = new double[6];
         for (int i = 0; i < 6; i++) v[i] = Double.parseDouble(c[i]);
+        if (c.length > 6) for (int t = 0; t < capital.wonderTurns; t++) for (int k = 0; k < 6; k += 3) { double n = -v[k + 2]; v[k + 2] = v[k]; v[k] = n; }   // turned with it
         Vec3 o = c.length > 6 ? Vec3.atBottomCenterOf(capital.wonder)                // a seventh word: relative to the wonder of the capital
                 : new Vec3(city.x0 + city.plan.cx + 0.5, city.plan.level[city.plan.cz * city.plan.w + city.plan.cx] + 1, city.z0 + city.plan.cz + 0.5);
         double x = o.x + v[0], yy = o.y + v[1], z = o.z + v[2], dx = v[3] - v[0], dy = v[4] - v[1], dz = v[5] - v[2];

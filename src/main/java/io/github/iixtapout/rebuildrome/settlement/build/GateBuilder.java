@@ -93,7 +93,7 @@ final class GateBuilder {
         BlockPos.MutableBlockPos p = io.github.iixtapout.rebuildrome.military.Duty.surface(level, x, z).mutable();
         while (p.getY() > level.getMinBuildHeight()) {
             BlockState s = level.getBlockState(p.below());
-            if (s.blocksMotion() && !s.is(BlockTags.LEAVES) && !s.is(BlockTags.LOGS) && !s.is(Blocks.MANGROVE_ROOTS) && !s.is(Blocks.BARRIER)) break;
+            if (s.blocksMotion() && !s.is(BlockTags.LEAVES) && !io.github.iixtapout.rebuildrome.city.TreeFeller.trunk(s) && !s.is(Blocks.MANGROVE_ROOTS) && !s.is(Blocks.BARRIER)) break;
             p.move(0, -1, 0);
         }
         return p.getY();
@@ -159,7 +159,7 @@ final class GateBuilder {
         // trees whose crowns hang into the gatehouse
         for (int k = -HALF; k <= HALF; k++) for (int r = -2; r <= 2; r++) for (int y = top; y < top + 11; y++) {
             BlockState s = level.getBlockState(at(k, r, y));
-            if (s.is(BlockTags.LEAVES) || s.is(BlockTags.LOGS) || !s.isAir() && !s.blocksMotion()) set(k, r, y, Blocks.AIR.defaultBlockState());
+            if (s.is(BlockTags.LEAVES) || io.github.iixtapout.rebuildrome.city.TreeFeller.trunk(s) || !s.isAir() && !s.blocksMotion()) set(k, r, y, Blocks.AIR.defaultBlockState());
         }
     }
 

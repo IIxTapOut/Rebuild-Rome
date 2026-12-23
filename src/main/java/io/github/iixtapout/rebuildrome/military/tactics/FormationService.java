@@ -397,7 +397,9 @@ public final class FormationService {
             if (Math.hypot(adx, adz) > 1.5) f.wantYaw = Math.toDegrees(Math.atan2(-adx, adz));
         double off = Math.abs(TacticRules.wrap(f.wantYaw - f.yaw));
         if (now % 10 == 0 && !f.mounted) squeeze(level, f, men.size(), now);
-        if (off > (push ? 80 : f.mounted ? 65 : 50) || f.cohesion < (push ? 0.3 : f.mounted ? 0.4 : 0.6)) return;   // wheel first, wait for stragglers
+        // driven off and held fast: after three seconds nobody waits for the block any longer, every man follows to the commander as he gets free
+        boolean run = f.mode == Formation.Mode.ATTACK && f.act == BattleMind.Act.RETREAT && now - f.actSince > 60;
+        if (!run && (off > (push ? 80 : f.mounted ? 65 : 50) || f.cohesion < (push ? 0.3 : f.mounted ? 0.4 : 0.6))) return;   // wheel first, wait for stragglers
         double fast = f.mounted ? push || left < 15 && f.mode == Formation.Mode.ATTACK ? GALLOP : CANTER : f.tactic.speed * (f.act == BattleMind.Act.RETREAT && push ? 1.25 : 1);
         if (push && f.contact && !f.mounted && f.act == BattleMind.Act.THROUGH) fast *= 0.4;     // shoulder to shoulder into them, blow by blow
         double v = Math.min(fast * (off > 20 ? 0.5 : 1) * (f.mode == Formation.Mode.FOLLOW && left > 10 ? 1.35 : 1), d);

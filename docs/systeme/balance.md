@@ -157,16 +157,22 @@ satt, Schwierigkeit Normal. Je 3 Kämpfe. Ein geübter Spieler schneidet besser 
   zurück. Deshalb die Grenze beim Lebensraub.
 
 ## Völker gegeneinander
-`-PtacticsBalance=army3` bzw. `army5`: jedes Volk gegen jedes, 12 Mann, wie ein Dorf dieser Stufe sie stellt, je 4 Kämpfe.
-Gewonnene Kämpfe auf Dorfstufe 3 (von 24):
+`-PtacticsBalance=army3` bzw. `army5` (dazu `-PbalanceRuns=6`): jedes Volk gegen jedes, 12 Mann, wie ein Dorf dieser Stufe sie stellt. Gemessen werden die Überlebenden.
+Vier Kämpfe je Paar schwanken um etwa ±2 Mann, für feine Unterschiede also sechs oder mehr nehmen.
 
-| | Rom | Thraker | Gallier | Germanen | Illyrer | Griechen | Skythen |
-|---|---|---|---|---|---|---|---|
-| nach der Anpassung | 23 | 15 | 14 | 12 | 11 | 6 → danach gestärkt | 3 → danach gestärkt: 11 |
+**Ziel (Finn, 23.12. 14:58):** Alle Völker ähnlich stark, jedes mit eigenem Schwerpunkt, Rom immer einen Tick stärker, Roms Elite etwas mehr. Stand 24.12.:
 
-Vorher verloren die Gallier jeden Kampf mit 0 Überlebenden, jetzt schlagen sie Griechen und Illyrer. Rom gewinnt weiter fast immer,
-aber es bleiben im Mittel 5 statt 7 von 12 Mann übrig. Das ist gewollt: Nur der Spieler führt Römer, und er bezahlt sie.
-Nach der Stärkung der Griechen wurden nur ihre Kämpfe gegen die Skythen neu gemessen (5:1).
+| Vorsprung Roms in Männern (von 12) | Griechen | Gallier | Germanen | Thraker/Daker | Skythen | Illyrer | Karthager | Ägypter | Schnitt |
+|---|---|---|---|---|---|---|---|---|---|
+| Stufe 3 (6 Kämpfe je Paar) | +1,6 | +3,3 | +1,6 | +1,3 | +1,8 | +1,3 | +3,7 | +2,6 | **+2,1** |
+| Stufe 5 mit Elite und Elefanten (8 Kämpfe je Paar) | +1,6 | +4,9 | +5,0 | +6,0 | +2,4 | +3,2 | +3,8 | +2,1 | **+3,6** |
+
+Untereinander liegen die anderen Völker auf Stufe 3 im Schnitt zwischen −2,5 und +2,6 Mann. Kein Volk gewinnt gegen alle: Skythen reiten Griechen nieder, scheitern aber an Illyrern
+und Ägyptern; Griechen schlagen Illyrer; Karthager schlagen Thraker und Skythen. Stufe 5 wurde vor der letzten kleinen Anpassung gemessen (römische Linie +0,5 Leben, danach nur Stufe 3 erneut). Nach dieser Messung wurden Ägypter und Illyrer etwas gesenkt, Thraker und Skythen etwas angehoben.
+
+- Eingestellt wird über `minecraft:generic.max_health` je Einheit in `cultures/<volk>.json`. Schon ein halbes Leben mehr oder weniger ist messbar.
+- **Phalanx:** Von vorn hält sie 32 % Nahkampfschaden ab (vorher 25 %), dafür haben Hopliten etwas weniger Leben. Sonst verlor sie frontal jeden zweiten Kampf gegen zehn Krieger.
+- **Kampfrausch** (Gallier, Germanen) greift bei Kriegern erst unter 35 % Leben, bei der Elite unter 50 %.
 
 ## Offen
 - Es gibt keinen laufenden Sold. Spät im Spiel fehlt damit eine dauerhafte Ausgabe; möglich wäre ein kleiner Tagessold.

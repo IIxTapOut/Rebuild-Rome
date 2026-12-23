@@ -22,6 +22,12 @@ public final class TreeFeller {
 
     private TreeFeller() {}
 
+    /** Part of a giant mushroom of the dark forest. */
+    public static boolean mushroom(BlockState s) { return s.is(Blocks.RED_MUSHROOM_BLOCK) || s.is(Blocks.BROWN_MUSHROOM_BLOCK) || s.is(Blocks.MUSHROOM_STEM); }
+
+    /** Something that is felled as a whole: the trunk of a tree or a giant mushroom. */
+    public static boolean trunk(BlockState s) { return s.is(BlockTags.LOGS) || mushroom(s); }
+
     /** @param keep columns (packed position) whose logs belong to somebody's house; returns how many blocks were removed (none if it is no tree) */
     public static int fell(ServerLevel level, BlockPos start, LongPredicate keep) {
         LongOpenHashSet trunk = new LongOpenHashSet();
@@ -29,6 +35,7 @@ public final class TreeFeller {
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
         q.enqueue(start.asLong());
         trunk.add(start.asLong());
+        boolean cap = mushroom(level.getBlockState(start));
         int x0 = start.getX(), y0 = start.getY(), z0 = start.getZ(), x1 = x0, y1 = y0, z1 = z0;
         while (!q.isEmpty() && trunk.size() < LOGS) {
             long at = q.dequeueLong();
@@ -39,10 +46,14 @@ public final class TreeFeller {
                 int nx = x + dx, ny = y + dy, nz = z + dz;
                 if (Math.abs(nx - start.getX()) > SPREAD || Math.abs(nz - start.getZ()) > SPREAD) continue;
                 long n = BlockPos.asLong(nx, ny, nz);
-                if (trunk.contains(n) || keep.test(n) || !level.isLoaded(p.set(nx, ny, nz)) || !level.getBlockState(p).is(BlockTags.LOGS)) continue;
+                if (trunk.contains(n) || keep.test(n) || !level.isLoaded(p.set(nx, ny, nz)) || !(cap ? mushroom(level.getBlockState(p)) : level.getBlockState(p).is(BlockTags.LOGS))) continue;
                 trunk.add(n);
                 q.enqueue(n);
             }
+        }
+        if (cap) {
+            for (long l : trunk) level.setBlock(p.set(l), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+            return trunk.size();
         }
         if (built(level, trunk)) return 0;
         // leaves belong to the nearest trunk: ours and all others grow outwards at the same pace

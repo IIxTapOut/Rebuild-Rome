@@ -133,6 +133,7 @@ public final class SettlementBuilder {
         jobs.add(gates(base, plan, layout, cultureId, cultureDef.flatMap(io.github.iixtapout.rebuildrome.culture.CultureDefinition::fortification).orElse(null), pool));
         jobs.add(floatingLeavesCleanup(base, size, minY, origin.getY()));
         Built[] self = new Built[1];
+        jobs.add(PlacementQueue.snow(center, 80));
         jobs.add(PlacementQueue.once("light", lvl -> PlacementQueue.submit(lvl, PlacementQueue.light(center, 90))));
         if (onComplete != null) jobs.add(PlacementQueue.once("settlement complete", lvl -> onComplete.accept(lvl, self[0])));
 
@@ -260,6 +261,7 @@ public final class SettlementBuilder {
         }
         jobs.add(PlacementQueue.once("record floors", lvl2 -> recordFloors(state, placed)));
         jobs.add(floatingLeavesCleanup(base, 2 * half + 1, minY, top));
+        jobs.add(PlacementQueue.snow(center, 80));
         jobs.add(PlacementQueue.once("light", lvl -> PlacementQueue.submit(lvl, PlacementQueue.light(center, 90))));
         if (onComplete != null) jobs.add(PlacementQueue.once("growth complete", onComplete::accept));
         PlacementQueue.Ticket ticket = PlacementQueue.submit(level, PlacementQueue.sequence(jobs));
@@ -413,7 +415,8 @@ public final class SettlementBuilder {
                     int wx = base.getX() + x, wz = base.getZ() + z;
                     for (int y = Math.min(top, lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, wx, wz)); y > g.get(x, z); y--) {
                         BlockState s = lvl.getBlockState(p.set(wx, y, wz));
-                        if (s.is(BlockTags.LEAVES) || s.is(BlockTags.LOGS) || s.is(Blocks.CACTUS) || s.is(Blocks.VINE)) lvl.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+                        if (io.github.iixtapout.rebuildrome.city.TreeFeller.mushroom(s)) io.github.iixtapout.rebuildrome.city.TreeFeller.fell(lvl, p.immutable(), l -> false);
+                        else if (s.is(BlockTags.LEAVES) || s.is(BlockTags.LOGS) || s.is(Blocks.CACTUS) || s.is(Blocks.VINE)) lvl.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
                     }
                 }
         });
@@ -710,7 +713,7 @@ public final class SettlementBuilder {
                     for (int y = ground + 1; y < t; y++) lvl.setBlock(p.set(wx, y, wz), Blocks.DIRT.defaultBlockState(), Block.UPDATE_CLIENTS);
                     for (int y = t + 1; y <= Math.max(ground, t) + 4; y++) {
                         BlockState s = lvl.getBlockState(p.set(wx, y, wz));
-                        if (!s.isAir() && (y <= ground || !s.blocksMotion() || s.is(BlockTags.LEAVES) || s.is(BlockTags.LOGS)))
+                        if (!s.isAir() && (y <= ground || !s.blocksMotion() || s.is(BlockTags.LEAVES) || io.github.iixtapout.rebuildrome.city.TreeFeller.trunk(s)))
                             lvl.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
                     }
                     lvl.setBlock(p.set(wx, t, wz), pick(surface, x, z), Block.UPDATE_CLIENTS);
@@ -821,7 +824,7 @@ public final class SettlementBuilder {
                     if (logs.remove(n)) group.add(n);
                     else if (!held && Math.abs(dx) + Math.abs(dy) + Math.abs(dz) == 1) {
                         BlockState s = lvl.getBlockState(p.set(x + dx, y + dy, z + dz));
-                        held = s.blocksMotion() && !s.is(BlockTags.LEAVES) && !s.is(BlockTags.LOGS) && !s.is(Blocks.BEE_NEST) && !s.is(Blocks.COCOA) && !s.is(Blocks.BAMBOO);
+                        held = s.blocksMotion() && !s.is(BlockTags.LEAVES) && !io.github.iixtapout.rebuildrome.city.TreeFeller.trunk(s) && !s.is(Blocks.BEE_NEST) && !s.is(Blocks.COCOA) && !s.is(Blocks.BAMBOO);
                     }
                 }
             }
@@ -858,7 +861,7 @@ public final class SettlementBuilder {
                         BlockState s = lvl.getBlockState(p.set(wx, y, wz));
                         if (s.isAir()) continue;
                         if (!trunks) {
-                            if (s.is(BlockTags.LOGS) && logs.add(p.asLong())) order.add(p.asLong());
+                            if (io.github.iixtapout.rebuildrome.city.TreeFeller.trunk(s) && logs.add(p.asLong())) order.add(p.asLong());
                             continue;
                         }
                         if (s.is(Blocks.BAMBOO)) {                       // cut off at the foot: from the bottom up the whole cane goes

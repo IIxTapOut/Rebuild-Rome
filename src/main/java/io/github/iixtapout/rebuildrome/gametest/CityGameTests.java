@@ -8,6 +8,7 @@ import io.github.iixtapout.rebuildrome.city.CityOrders;
 import io.github.iixtapout.rebuildrome.city.CityService;
 import io.github.iixtapout.rebuildrome.city.CityState;
 import io.github.iixtapout.rebuildrome.city.CityWalls;
+import io.github.iixtapout.rebuildrome.city.TreeFeller;
 import io.github.iixtapout.rebuildrome.city.plan.CityPlan;
 import io.github.iixtapout.rebuildrome.city.plan.Lot;
 import io.github.iixtapout.rebuildrome.city.plan.WallPlan;
@@ -342,6 +343,25 @@ public final class CityGameTests {
                 }
             });
         });
+    }
+
+    /** A giant mushroom goes as a whole, a tree goes with its leaves, a palisade of stripped trunks stays. */
+    @GameTest(template = "empty_small", timeoutTicks = 100)
+    public static void felling_takes_mushrooms_and_trees_but_no_palisades(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos o = helper.absolutePos(new BlockPos(1, 1, 1));
+        for (int y = 0; y < 4; y++) level.setBlock(o.above(y), Blocks.MUSHROOM_STEM.defaultBlockState(), 2);
+        for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) level.setBlock(o.offset(x, 4, z), Blocks.RED_MUSHROOM_BLOCK.defaultBlockState(), 2);
+        int n = TreeFeller.fell(level, o, l -> false);
+        helper.assertTrue(n == 13, "the mushroom has 13 blocks, felled: " + n);
+        for (int x = 0; x < 6; x++) for (int y = 0; y < 3; y++) level.setBlock(o.offset(x, y, 3), (x % 2 == 0 ? Blocks.STRIPPED_SPRUCE_LOG : Blocks.SPRUCE_LOG).defaultBlockState(), 2);
+        helper.assertTrue(TreeFeller.fell(level, o.offset(1, 0, 3), l -> false) == 0 && level.getBlockState(o.offset(1, 2, 3)).is(Blocks.SPRUCE_LOG), "the palisade has been felled like a tree");
+        for (int x = 0; x < 6; x++) for (int y = 0; y < 3; y++) level.setBlock(o.offset(x, y, 3), Blocks.AIR.defaultBlockState(), 2);
+        for (int y = 0; y < 5; y++) level.setBlock(o.above(y), Blocks.OAK_LOG.defaultBlockState(), 2);
+        for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) if (x != 0 || z != 0) level.setBlock(o.offset(x, 4, z), Blocks.OAK_LEAVES.defaultBlockState(), 2);
+        TreeFeller.fell(level, o, l -> false);
+        helper.assertTrue(level.getBlockState(o.offset(1, 4, 1)).isAir() && level.getBlockState(o.above(2)).isAir(), "something of the tree is left");
+        helper.succeed();
     }
 
     static BlockPos middle(GameTestHelper helper, int away) { return new BlockPos(away, helper.absolutePos(BlockPos.ZERO).getY(), away); }

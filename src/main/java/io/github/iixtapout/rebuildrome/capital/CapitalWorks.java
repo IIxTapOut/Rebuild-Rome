@@ -164,6 +164,7 @@ final class CapitalWorks {
                 CityState.get(l).setDirty();
             }));
         }
+        jobs.add(PlacementQueue.snow(c.site, city.radius + 40));
         jobs.add(PlacementQueue.once("light", l -> PlacementQueue.submit(l, PlacementQueue.light(c.site, city.radius + 40))));
         return PlacementQueue.sequence(jobs);
     }
@@ -204,6 +205,7 @@ final class CapitalWorks {
             }));
         }
         if (d.wonder().shore()) jobs.add(PlacementQueue.lazy("channel", () -> HarbourChannel.dig(c.wonder, CapitalSites.FRONT[c.wonderTurns & 3], d.wonder().mouth(), wall)));
+        jobs.add(PlacementQueue.snow(c.wonder, d.wonder().reach() + SettlementBuilder.FIELD_EDGE));
         jobs.add(PlacementQueue.once("light", l -> PlacementQueue.submit(l, PlacementQueue.light(c.wonder, d.wonder().reach() + SettlementBuilder.FIELD_EDGE))));
         return PlacementQueue.sequence(jobs);
     }

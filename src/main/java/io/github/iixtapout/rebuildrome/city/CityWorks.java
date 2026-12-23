@@ -228,7 +228,7 @@ public final class CityWorks implements PlacementQueue.Job {
             BlockState s = level.getBlockState(p.set(x, y, z));
             if (s.isAir()) continue;
             if (!RoadBuilder.natural(s) && !s.is(Blocks.MOSSY_COBBLESTONE)) break;         // (the survey has told boulders from walls)
-            if (s.is(BlockTags.LOGS)) { if (given || t != g) TreeFeller.fell(level, p.immutable(), this::keep); }
+            if (TreeFeller.trunk(s)) { if (given || t != g || TreeFeller.mushroom(s)) TreeFeller.fell(level, p.immutable(), this::keep); }
             else if (!s.getFluidState().isEmpty() && s.getBlock() instanceof net.minecraft.world.level.block.LiquidBlock && y > t) continue;
             else if (given || !s.is(BlockTags.LEAVES) && (t != g || y <= t || now.pond(i))) level.setBlock(p, Blocks.AIR.defaultBlockState(), FLAGS);
         }

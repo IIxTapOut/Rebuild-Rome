@@ -242,7 +242,7 @@ def kings_house():
     for x in (c - 9, c - 3, c + 3, c + 9):
         m.set(x, F + 5, 25, d.lantern()) if m.get(x, F + 6, 25) != AIR and m.get(x, F + 5, 25) == AIR else None
     # inside: columns, painted beams, hearth, throne
-    for x in range(a0 + 4, a1 - 2, 5):
+    for x in (c - 9, c - 4, c + 4, c + 9):
         for z in (b0 + 5, b1 - 5):
             for y in range(F, F + 13):
                 if m.get(x, y, z) == AIR:
@@ -254,7 +254,7 @@ def kings_house():
     for z in (b0 + 5, b1 - 5):
         for x in range(a0 + 1, a1):
             put(m, x, F + 9, z, MC + "stripped_spruce_log[axis=x]")
-    for x in (c - 9, c - 4, c + 1, c + 6):
+    for x in (c - 9, c - 4, c + 4, c + 9):
         light(m, x, F + 8, (b0 + b1) // 2, 2) if m.get(x, F + 9, (b0 + b1) // 2) != AIR else None
     for x in range(c - 1, c + 2):
         for z in range(b0 + 8, b0 + 11):
@@ -669,6 +669,8 @@ def sun_mountain():
                     m.set(x, y, z, None)
                 elif q <= r + 1.8:
                     m.set(x, y, z, PA if (x + y + z) % 3 else GOLD if y == F + 4 else SB)
+            if q <= A:
+                m.set(x, F + 10, z, PA if (x + z) % 3 else SB)
     for s in (-1, 1):
         for z in range(cz, zf + 1):
             for x in range(c + 9 * s - 2, c + 9 * s + 3):

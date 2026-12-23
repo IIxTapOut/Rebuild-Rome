@@ -50,7 +50,7 @@
       "role": "infantry",
       "min_tier": 1,
       "entity": "recruits:recruit_shieldman",
-      "attributes": {"minecraft:generic.max_health": 29.4}, "loadout": [
+      "attributes": {"minecraft:generic.max_health": 30.0}, "loadout": [
         "antiquelegacy:bronze_phrygian_helmet",
         "antiquelegacy:scale_thorax",
         "antiquelegacy:red_celtic_pants",
@@ -140,7 +140,7 @@
         ]
       ],
       "attributes": {
-        "minecraft:generic.max_health": 33.2
+        "minecraft:generic.max_health": 34.0
       },
       "ability": "sunder"
     },

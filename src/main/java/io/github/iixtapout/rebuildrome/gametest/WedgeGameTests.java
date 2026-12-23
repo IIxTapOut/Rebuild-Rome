@@ -128,7 +128,7 @@ public final class WedgeGameTests {
                 Vec3 p = h.absoluteVec(new Vec3(22 + Math.cos(a) * 8, 1, 23 + Math.sin(a) * 8));
                 foes.get(i).moveTo(p.x, p.y, p.z);
             }
-            battle(h, verdict, f, men, foes, false, 420, seen -> {
+            battle(h, verdict, f, men, foes, false, 560, seen -> {
                 RebuildRome.LOGGER.info("[Wedge] {} survivors, they came within {} blocks of the commander", alive(men), (int) back);
                 clear(h, men, foes);
                 h.getLevel().removePlayerImmediately(there, net.minecraft.world.entity.Entity.RemovalReason.DISCARDED);

@@ -16,7 +16,7 @@ Stand 23.12.2026. Paket `military/tactics/`, Darstellung `client/tactics/` + zwe
 | Schildwall | 4 Schildträger | 70 % abgewehrt (vorn) | −30 % Schaden | hinten +15 % | 2,3 Blöcke/s |
 | Testudo | 6 Scuta | **97 %** (hinten 90 %) | −20 %, teilt nur 70 % aus | hinten +20 % | 1,5 Blöcke/s |
 | Keil | 5 Mann, beritten 5 Reiter mit Schwert oder Lanze | 30 % (vorn) | −15 %, teilt 20 % mehr aus | Flanke +15 %, hinten +30 % | 3,4 Blöcke/s, beritten 6–9 |
-| Phalanx | 6 Speere/Sarissen | 35 % (vorn) | −25 %, hält Gegner auf Abstand | Flanke +15 %, hinten +30 % | 1,9 Blöcke/s |
+| Phalanx | 6 Speere/Sarissen | 35 % (vorn) | −32 %, hält Gegner auf Abstand | Flanke +15 %, hinten +30 % | 1,9 Blöcke/s |
 
 Alles skaliert mit der **Ordnung** (Anteil der Männer am Platz: unter 40 % kein Schutz, ab 80 % voller Schutz).
 Ein Pilum, das im Schild steckt, nimmt dem Mann 5 s die Deckung; Rhomphaia/Falx umgehen den Schild zur Hälfte.

@@ -130,6 +130,34 @@ public final class PlacementQueue {
         };
     }
 
+    /** What has been built in a land of snow is snowed over like everything around it, by the rules of the weather: nothing green cut out of the white. */
+    public static Job snow(BlockPos center, int radius) {
+        return new Job() {
+            private int column;
+
+            @Override
+            public boolean step(ServerLevel level, int budget) {
+                int size = 2 * radius + 1;
+                long end = System.nanoTime() + 6_000_000L;
+                BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+                BlockState snow = net.minecraft.world.level.block.Blocks.SNOW.defaultBlockState();
+                for (int n = 0; column < size * size; column++, n++) {
+                    if ((n & 63) == 63 && System.nanoTime() > end) return false;
+                    int x = center.getX() - radius + column % size, z = center.getZ() - radius + column / size;
+                    if (!level.isLoaded(p.set(x, center.getY(), z))) continue;
+                    p.setY(level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, x, z));
+                    BlockState there = level.getBlockState(p);
+                    if ((there.isAir() || there.is(net.minecraft.world.level.block.Blocks.SHORT_GRASS)) && level.getBiome(p).value().coldEnoughToSnow(p)
+                            && level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, p) < 10 && snow.canSurvive(level, p)) level.setBlock(p, snow, net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
+                }
+                return true;
+            }
+
+            @Override
+            public String describe() { return "snow " + center.toShortString(); }
+        };
+    }
+
     /** Applies a terrain plan column by column (one column ≈ 8 budget units). */
     public static Job terrain(BlockPos origin, TerrainPlan plan, BlockState foundation) {
         return terrain(origin, plan, foundation, (x, z) -> true);

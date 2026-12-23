@@ -90,7 +90,7 @@ public final class TerrainApplier {
 
     private static boolean isClearable(BlockState state) {
         return state.is(BlockTags.LEAVES) || state.is(BlockTags.REPLACEABLE) || state.is(BlockTags.FLOWERS)
-                || state.is(BlockTags.LOGS) || !state.blocksMotion();
+                || io.github.iixtapout.rebuildrome.city.TreeFeller.trunk(state) || !state.blocksMotion();
     }
 
     private static BlockState surfaceOf(BlockState top) {

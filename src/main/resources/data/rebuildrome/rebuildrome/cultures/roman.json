@@ -50,7 +50,7 @@
     },
     {
       "id": "auxiliarii",
-      "attributes": {"minecraft:generic.max_health": 22.7},
+      "attributes": {"minecraft:generic.max_health": 23.2},
       "role": "infantry",
       "min_tier": 2,
       "entity": "recruits:recruit_shieldman",
@@ -87,7 +87,7 @@
       "role": "infantry",
       "min_tier": 2,
       "entity": "recruits:recruit_shieldman",
-      "attributes": {"minecraft:generic.max_health": 23.2}, "loadout": [
+      "attributes": {"minecraft:generic.max_health": 23.8}, "loadout": [
         "antiquelegacy:bronze_coolus+antiquelegacy:triple_feather_decoration#1E1A18",
         "antiquelegacy:hamata+antiquelegacy:chiton_decoration#9E1B1B",
         "antiquelegacy:bronze_roman_greaves",
@@ -125,7 +125,7 @@
       "role": "infantry",
       "min_tier": 3,
       "entity": "recruits:recruit_shieldman",
-      "attributes": {"minecraft:generic.max_health": 20.8},
+      "attributes": {"minecraft:generic.max_health": 21.3},
       "loadout": [
         "antiquelegacy:gallea+antiquelegacy:roman_crest_decoration#B01818",
         "antiquelegacy:segmentata+antiquelegacy:chiton_decoration#9E1B1B",

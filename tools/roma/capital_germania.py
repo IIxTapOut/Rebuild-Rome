@@ -208,7 +208,7 @@ def kings_hall():
             m.set(x, 4, z, PANE); m.set(x, 5, z, PANE)
     # inside: three aisles, the long fire, tables
     ty = 9
-    for x in range(x0 + 4, x1 - 2, 4):
+    for x in [c + k for k in (-17, -13, -9, -5, 5, 9, 13, 17)]:
         for z in (z0 + 4, z1 - 4):
             for q in range(1, 14):
                 if m.get(x, q, z) == AIR or q < 8:
@@ -223,8 +223,8 @@ def kings_hall():
     for x in range(c - 10, c + 11):
         m.set(x, 0, zm, mix(BOULDER, x, 0, zm)); m.set(x, 0, zm + 1, mix(BOULDER, x, 0, zm + 1))
         for z in (zm, zm + 1):
-            m.set(x, 1, z, campfire() if (x - c) % 3 == 0 else sl(MC + "cobblestone") if (x + z) % 4 else None)
-    for x in (c - 12, c - 4, c + 4, c + 12):
+            m.set(x, 1, z, campfire() if (x - c) % 5 == 0 and z == zm else sl(MC + "cobblestone") if (x + z) % 4 or z == zm else None)
+    for x in (c - 13, c - 5, c + 5, c + 13):
         light(m, x, ty - 1, zm, 1); m.set(x, ty, zm, BEAM + "[axis=z]")
     for s, z in ((-1, z0 + 5), (1, z1 - 5)):
         for x in range(x0 + 6, x1 - 5):
@@ -586,6 +586,40 @@ def thunder_oak():
                         m.set(x, y + k - j, z, MC + "chain[axis=y,waterlogged=false]")
                     m.set(x, y + k - n, z, d.lantern())
                 break
+    vine = lambda x, y, z: m.get(x, y, z) == AIR
+    for i in range(46):                                                   # glow berries hang from the boughs and the lodge, lichen shines on the bark
+        a, r = i * 2.39996, 12.2 if i % 3 == 0 else 14 + (i * 7) % 15
+        x, z = int(round(c + r * math.cos(a))), int(round(c + r * math.sin(a)))
+        ys = [y for y in range(y0 + 14, y0 + 44) if vine(x, y, z) and m.get(x, y + 1, z) != AIR and "chain" not in m.get(x, y + 1, z) and "lantern" not in m.get(x, y + 1, z) and "fence" not in m.get(x, y + 1, z) and "slab" not in m.get(x, y + 1, z)]
+        if not ys:
+            continue
+        y, n = ys[0], 4 + (i * 5) % 7
+        if any("leaves" in m.get(x, y + 1, z) for _ in (0,)):
+            m.set(x, y + 1, z, MC + "oak_wood[axis=y]")
+        for k in range(n):
+            if not vine(x, y - k, z) or y - k <= y0 + 5:
+                break
+            last = k == n - 1 or not vine(x, y - k - 1, z) or y - k - 1 <= y0 + 5
+            m.set(x, y - k, z, MC + ("cave_vines[age=25,berries=%s]" if last else "cave_vines_plant[berries=%s]") % ("true" if (k + i) % 2 or last else "false"))
+    for y in range(y0 + 1, y0 + 25):
+        for i in range(24):
+            a = i * math.pi / 12
+            if (i * 7 + y * 5) % 9:
+                continue
+            r = radius(y, a)
+            for q in (r + 0.4, r + 0.9, r + 1.4, r + 1.9):
+                x, z = int(round(c + q * math.cos(a))), int(round(c + q * math.sin(a)))
+                if vine(x, y, z):
+                    for f, (dx, dz) in (("west", (-1, 0)), ("east", (1, 0)), ("north", (0, -1)), ("south", (0, 1))):
+                        if m.get(x + dx, y, z + dz).startswith((MC + "oak_wood", MC + "stripped_oak_wood")):
+                            m.set(x, y, z, MC + "glow_lichen[down=false,east=%s,north=%s,south=%s,up=false,waterlogged=false,west=%s]" % tuple(str(f == g_).lower() for g_ in ("east", "north", "south", "west")))
+                            break
+                    break
+    for i in range(12):                                                   # bowls of fire between the roots
+        a = i * math.pi / 6 + math.pi / 12
+        x, z = int(round(c + 17 * math.cos(a))), int(round(c + 17 * math.sin(a)))
+        if vine(x, y0, z) and abs(x - c) > 2:
+            m.set(x, y0, z, MC + "mossy_cobblestone"); m.set(x, y0 + 1, z, campfire())
     # below: chamber of the spring among the roots, a stair down behind the hall's wall
     for x in range(c - 13, c + 14):
         for z in range(c - 13, c + 14):

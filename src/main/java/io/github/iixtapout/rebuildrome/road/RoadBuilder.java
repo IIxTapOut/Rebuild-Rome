@@ -328,7 +328,7 @@ public final class RoadBuilder {
         for (int n = 0; n < MAX_FILL && p.getY() > level.getMinBuildHeight(); n++) {
             BlockState s = level.getBlockState(p);
             boolean hole = s.isAir() || s.canBeReplaced() || s.is(BlockTags.LEAVES) || !s.getFluidState().isEmpty()
-                    || s.is(BlockTags.LOGS) && removeTree(level, p.immutable()) > 0;
+                    || s.is(BlockTags.LOGS) && removeTree(level, p.immutable()) > 0 || io.github.iixtapout.rebuildrome.city.TreeFeller.mushroom(s) && io.github.iixtapout.rebuildrome.city.TreeFeller.fell(level, p.immutable(), l -> false) > 0;
             if (!hole) break;
             level.setBlock(p, filler.defaultBlockState(), FLAGS);
             edits++;
@@ -349,6 +349,7 @@ public final class RoadBuilder {
             }
             if (!natural(s)) break;
             if (s.is(BlockTags.LOGS)) { edits += removeTree(level, p.immutable()); continue; }
+            if (io.github.iixtapout.rebuildrome.city.TreeFeller.mushroom(s)) { edits += io.github.iixtapout.rebuildrome.city.TreeFeller.fell(level, p.immutable(), l -> false); continue; }
             if (yy > from + CLEAR_ABOVE - 1 && !solidTerrain(s)) continue;   // leave canopies above the clearance
             level.setBlock(p, Blocks.AIR.defaultBlockState(), FLAGS);
             edits++;

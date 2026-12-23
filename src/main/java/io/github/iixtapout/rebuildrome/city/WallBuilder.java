@@ -103,7 +103,7 @@ final class WallBuilder {
         for (int y = from; y <= to; y++) {
             BlockState s = level.getBlockState(p.set(x, y, z));
             if (s.isAir() || !RoadBuilder.natural(s)) continue;
-            if (s.is(net.minecraft.tags.BlockTags.LOGS)) TreeFeller.fell(level, p.immutable(), l -> false);
+            if (TreeFeller.trunk(s)) TreeFeller.fell(level, p.immutable(), l -> false);
             else level.setBlock(p, Blocks.AIR.defaultBlockState(), FLAGS);
         }
     }

@@ -26,4 +26,4 @@ while kill -0 $job 2> /dev/null; do
 done
 wait $job
 grep -a "required tests\|failed at\|error:" $log | tail -20
-pgrep -f 'gameTestServerRunVmArgs' > /dev/null || ./gradlew --stop > /dev/null 2>&1      # not while another one is running
+pgrep -f 'gameTestServerRunVmArgs|GradleWrapperMain|gradle-wrapper.jar' > /dev/null || ./gradlew --stop > /dev/null 2>&1      # not while another one is running

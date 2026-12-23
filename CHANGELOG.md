@@ -9,6 +9,9 @@ Neueste Einträge oben. Format: `## JJJJ-MM-TT – Kurztitel` + Stichpunkte.
   Schlangen des Kadmos. Alle begehbar, mit Schätzen. `docs/systeme/hauptstaedte.md`.
 - **Häfen am Meer:** Rhodos und Karthago entstehen nur an der Küste. Der Hafen dreht sich zum Wasser, liegt auf Meereshöhe und hat eine Ausfahrt zwischen zwei Molen.
 - **Wachen** der geplanten Städte stehen auf Straßen statt auf Dächern. Das Aufräumen loser Blätter und Stämme arbeitet in kleinen Schritten.
+- **Stärke der Völker** neu eingemessen, mit Elite und Elefanten: Rom liegt gegen jedes Volk einen Tick vorn, die anderen sind untereinander ausgeglichen. Phalanx von vorn fester.
+- **Umzingelter Keil:** Kommt er nicht als Block frei, schlägt sich nach drei Sekunden jeder Mann einzeln zu dir durch. Im Test überleben jetzt alle acht statt drei bis sieben.
+- **Schnee:** Neue Dörfer, Hauptstädte und Weltwunder in kalten Gegenden schneien mit ein. Riesenpilze auf Baugrund verschwinden ganz.
 - **Alle Bauten geprüft:** Wege, Eingänge, Innenräume und Dichtigkeit bei allen Völkern. Sechs schlichte Bauten der Skythen und Daker sind neu und reicher.
 - **Behoben:** Holzmauern galten beim Bauen als Bäume und bekamen Lücken.
 - **Behoben:** Haus des Lebens in Memphis (Tür zum Obergeschoss), Truhe im Dachboden der gallischen Hütte.

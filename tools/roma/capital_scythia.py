@@ -262,7 +262,7 @@ def royal_court():
     # inside
     F = y0
     for i in range(10):                                                   # ring of gilded posts
-        a = i * 2 * math.pi / 10 + math.pi / 10
+        a = i * 2 * math.pi / 10
         x, z = c + int(round(7.6 * math.cos(a))), cz + int(round(7.6 * math.sin(a)))
         y = F
         while y < 32 and (m.get(x, y, z) == AIR or "trapdoor" in m.get(x, y, z)):
@@ -592,7 +592,7 @@ def royal_kurgan():
             e = abs(x - c) == 6 or abs(z - c) == 2
             m.set(x, top + 1, z, MC + "polished_andesite"); m.set(x, top + 2, z, MC + "polished_andesite" if not e else sl(MC + "polished_andesite")); m.set(x, top + 3, z, GOLD if not e and abs(x - c) < 5 else None)
     for px in (c - 3, c + 4):                                             # it stands on two short pillars
-        for y in range(top + 3, top + 7):
+        for y in range(top + 3, top + 10):
             m.set(px, y, c, MC + "polished_andesite")
     stag(m, c, top + 3, c, 1.15)
     for i in range(6):
@@ -677,6 +677,8 @@ def royal_kurgan():
                 m.set(x, 1, z, MC + "polished_andesite"); m.set(x, 2, z, SU + "statue[facing=%s,powered=false,waterlogged=false]" % ("west" if s > 0 else "east"))
     for x in range(c - 5, c + 6, 2):
         m.set(x, 1, c - 8, [MC + "gold_block", SU + "urn", chest(), chest(), SU + "urn", MC + "gold_block"][(x - c + 5) // 2])
+    for dx, dz in ((-6, -6), (6, -6), (-6, 6), (6, 6)):                   # standing lamps in the corners
+        m.set(c + dx, 1, c + dz, MC + "polished_andesite"); m.set(c + dx, 2, c + dz, wall(MC + "andesite")); m.set(c + dx, 3, c + dz, d.lantern(False))
     light(m, c, 14, c, 6); m.set(c, 15, c, MC + "stone_bricks") if m.get(c, 15, c) == AIR else None
     for y in range(15, 20):
         if m.get(c, y, c) == AIR:

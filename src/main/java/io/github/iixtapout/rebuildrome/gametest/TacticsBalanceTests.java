@@ -69,7 +69,7 @@ public final class TacticsBalanceTests {
     private static final double[][] sum = new double[2][3];
     private static List<Mob> a = List.of(), b = List.of();
 
-    @GameTest(template = "empty", timeoutTicks = 200000, batch = "tactics_balance")
+    @GameTest(template = "empty", timeoutTicks = 600000, batch = "tactics_balance")
     public static void balance(GameTestHelper h) {
         if (FILTER.equals("false")) { h.succeed(); return; }
         TacticsGameTests.floor(h);

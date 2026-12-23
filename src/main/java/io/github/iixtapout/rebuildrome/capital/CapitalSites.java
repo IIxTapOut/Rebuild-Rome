@@ -206,7 +206,7 @@ final class CapitalSites {
         double[] s = survey(land, x, z, d.radius(), steps);
         if (s[3] > 0) return Double.NEGATIVE_INFINITY;                          // the crossing itself in the water
         return CapitalRules.score(fitting, (int) s[0], s[1], s[2] > 0, d.river()) - Math.hypot(x - spawn.getX(), z - spawn.getZ()) / 400
-                - 0.12 * Math.max(0, s[4] - 90);                                  // a king does not live up in the mountains
+                - (d.wonder().shore() ? 0.3 : 0.12) * Math.max(0, s[4] - 90);     // a king does not live up in the mountains, a seafaring one still less
     }
 
     /** {height span without the extremes, share of water inside, water around, middle wet, usual height}. */
