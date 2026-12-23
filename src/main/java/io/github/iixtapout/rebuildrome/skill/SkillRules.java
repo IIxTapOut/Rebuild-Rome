@@ -67,7 +67,7 @@ public final class SkillRules {
         return switch (deed) {
             case "conquests" -> 150;
             case "triumphs" -> 80;
-            case "monuments", "alliances" -> 60;
+            case "monuments", "alliances", "tombs" -> 60;
             case "camps" -> 40;
             case "orders" -> 20;
             case "buildings" -> 15;

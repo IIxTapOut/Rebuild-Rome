@@ -97,6 +97,17 @@ public final class RRConfig {
             .comment("Chance that a bandit cell gets a camp.")
             .defineInRange("bandits.chance", 0.45, 0.0, 1.0);
 
+    // --- Tombs ---
+    public static final ModConfigSpec.BooleanValue TOMBS_ENABLED = BUILDER
+            .comment("Generate old tombs and ruins while exploring.")
+            .define("tombs.enabled", true);
+    public static final ModConfigSpec.IntValue TOMB_SPACING = BUILDER
+            .comment("Size of a tomb world cell in blocks; at most one tomb per cell.")
+            .defineInRange("tombs.spacing", 700, 250, 10000);
+    public static final ModConfigSpec.DoubleValue TOMB_CHANCE = BUILDER
+            .comment("Chance that a cell gets a tomb.")
+            .defineInRange("tombs.chance", 0.6, 0.0, 1.0);
+
     // --- Building / placement ---
     public static final ModConfigSpec.IntValue BLOCKS_PER_TICK = BUILDER
             .comment("World edits (terrain + buildings) per server tick done by the placement queue.")

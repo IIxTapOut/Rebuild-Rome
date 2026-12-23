@@ -1,0 +1,12 @@
+{
+  "item": "antiquelegacy:bronze_republic_scutum#7A1712",
+  "tombs": [
+    "tumulus",
+    "templum"
+  ],
+  "power": "ancile",
+  "attributes": {
+    "minecraft:generic.armor": 3,
+    "minecraft:generic.knockback_resistance": 0.2
+  }
+}

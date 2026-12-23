@@ -75,6 +75,10 @@ public final class MapService {
             t.putString("status", "BANDITS");
             list.add(t);
         }
+        var tombs = io.github.iixtapout.rebuildrome.tomb.TombState.get(level);
+        for (var o : tombs.tombs())
+            if (o.discovered && !o.cleared) list.add(tomb(level, o.id, net.minecraft.network.chat.Component.translatable("rebuildrome.tomb." + o.type).getString(), o.center.getX(), o.center.getY(), o.center.getZ()));
+        tombs.marks().forEach((id, at) -> list.add(tomb(level, id, net.minecraft.network.chat.Component.translatable("rebuildrome.tomb.marked").getString(), at[0], level.getSeaLevel() + 8, at[1])));
         // armies the player has seen, or that march against him
         for (var c : io.github.iixtapout.rebuildrome.military.campaign.CampaignState.get(level).campaigns()) {
             var from = SettlementManager.get(level).get(c.attacker);
@@ -95,5 +99,19 @@ public final class MapService {
         CompoundTag root = new CompoundTag();
         root.put("settlements", list);
         return root;
+    }
+
+    private static CompoundTag tomb(ServerLevel level, java.util.UUID id, String name, int x, int y, int z) {
+        CompoundTag t = new CompoundTag();
+        t.putUUID("id", id);
+        t.putString("name", name);
+        t.putString("culture", "tomb");
+        t.putInt("tier", 0);
+        t.putInt("x", x);
+        t.putInt("y", y);
+        t.putInt("z", z);
+        t.putString("dim", level.dimension().location().toString());
+        t.putString("status", "TOMB");
+        return t;
     }
 }

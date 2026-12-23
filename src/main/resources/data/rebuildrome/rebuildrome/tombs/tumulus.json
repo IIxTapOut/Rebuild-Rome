@@ -1,0 +1,57 @@
+{
+  "blueprint": "rebuildrome/tombs/tumulus.blueprint",
+  "biomes": [
+    "#minecraft:is_forest",
+    "#rebuildrome:thracian_lands"
+  ],
+  "weight": 10,
+  "guards": [
+    {
+      "entity": "minecraft:skeleton",
+      "gear": [
+        "antiquelegacy:bronze_montefortino_helmet",
+        "antiquelegacy:cardiophylax",
+        "antiquelegacy:iron_antique_sword"
+      ],
+      "health": 24
+    },
+    {
+      "entity": "minecraft:skeleton",
+      "gear": [
+        "antiquelegacy:chalcidian_helmet",
+        "antiquelegacy:linothorax",
+        "antiquelegacy:iron_kopis",
+        "antiquelegacy:bronze_hoplon"
+      ],
+      "health": 24
+    },
+    {
+      "entity": "minecraft:skeleton",
+      "gear": [
+        "antiquelegacy:celtic_tunic#5A4632",
+        "minecraft:bow"
+      ],
+      "health": 18
+    },
+    {
+      "entity": "minecraft:skeleton",
+      "gear": [
+        "antiquelegacy:bronze_montefortino_helmet",
+        "antiquelegacy:bronze_roman_greaves",
+        "antiquelegacy:iron_antique_dagger"
+      ],
+      "health": 20
+    }
+  ],
+  "guardian": {
+    "entity": "minecraft:skeleton",
+    "gear": [
+      "antiquelegacy:corinthian_helmet+antiquelegacy:greek_high_crest_decoration#7A1712",
+      "antiquelegacy:bronze_muscle_cuirass+antiquelegacy:antique_cloak_decoration#4A1C1C",
+      "antiquelegacy:greek_greaves",
+      "antiquelegacy:iron_antique_sword",
+      "antiquelegacy:bronze_hoplon"
+    ],
+    "health": 110
+  }
+}

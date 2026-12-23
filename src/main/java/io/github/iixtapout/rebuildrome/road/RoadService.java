@@ -525,6 +525,8 @@ public final class RoadService {
         }
         for (var camp : BanditState.get(level).camps())
             if (!camp.cleared) t.circles.add(new int[]{camp.center.getX(), camp.center.getZ(), 30});
+        for (var tomb : io.github.iixtapout.rebuildrome.tomb.TombState.get(level).tombs())
+            t.circles.add(new int[]{tomb.center.getX(), tomb.center.getZ(), 30});
         // real terrain around the ends (already built settlements, flattened colony ground)
         for (int[] e : List.of(ea, eb))
             for (int dz = -28; dz <= 28; dz++)

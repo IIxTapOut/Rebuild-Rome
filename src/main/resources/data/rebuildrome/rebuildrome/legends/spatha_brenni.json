@@ -1,0 +1,15 @@
+{
+  "item": "antiquelegacy:iron_celtic_sword",
+  "tombs": [
+    "barrow",
+    "tumulus"
+  ],
+  "power": "vae_victis",
+  "attributes": {
+    "minecraft:generic.attack_damage": 3
+  },
+  "enchantments": {
+    "minecraft:sharpness": 4,
+    "minecraft:looting": 3
+  }
+}

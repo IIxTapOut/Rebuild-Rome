@@ -200,6 +200,7 @@
     "Uscudama"
   ],
   "market_sell": [
+    { "item": "rebuildrome:old_map", "count": 1, "price": 18 },
     {
       "item": "minecraft:sweet_berries",
       "count": 12,

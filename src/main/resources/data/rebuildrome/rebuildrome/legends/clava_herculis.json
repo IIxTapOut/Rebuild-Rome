@@ -1,0 +1,11 @@
+{
+  "item": "rebuildrome:clava",
+  "tombs": [
+    "templum",
+    "barrow"
+  ],
+  "power": "quake",
+  "enchantments": {
+    "minecraft:sharpness": 4
+  }
+}

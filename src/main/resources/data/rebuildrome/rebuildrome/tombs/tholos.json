@@ -1,0 +1,50 @@
+{
+  "blueprint": "rebuildrome/tombs/tholos.blueprint",
+  "biomes": [
+    "#minecraft:is_savanna",
+    "#minecraft:is_hill",
+    "#minecraft:is_mountain",
+    "#minecraft:is_badlands"
+  ],
+  "weight": 10,
+  "guards": [
+    {
+      "entity": "minecraft:skeleton",
+      "gear": [
+        "antiquelegacy:corinthian_helmet",
+        "antiquelegacy:linothorax",
+        "antiquelegacy:iron_doru",
+        "antiquelegacy:bronze_hoplon"
+      ],
+      "health": 24
+    },
+    {
+      "entity": "minecraft:skeleton",
+      "gear": [
+        "antiquelegacy:weathered_corinthian_helmet",
+        "antiquelegacy:bell_cuirass",
+        "antiquelegacy:iron_xiphos"
+      ],
+      "health": 24
+    },
+    {
+      "entity": "minecraft:skeleton",
+      "gear": [
+        "antiquelegacy:bronze_pilos",
+        "minecraft:bow"
+      ],
+      "health": 18
+    }
+  ],
+  "guardian": {
+    "entity": "minecraft:skeleton",
+    "gear": [
+      "antiquelegacy:corinthian_helmet+antiquelegacy:greek_high_crest_decoration#1E3A5A",
+      "antiquelegacy:bell_cuirass+antiquelegacy:antique_cloak_decoration#1E3A5A",
+      "antiquelegacy:greek_greaves",
+      "antiquelegacy:iron_xiphos",
+      "antiquelegacy:bronze_hoplon"
+    ],
+    "health": 120
+  }
+}

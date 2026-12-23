@@ -1,0 +1,14 @@
+{
+  "item": "antiquelegacy:iron_doru",
+  "tombs": [
+    "tholos"
+  ],
+  "power": "pierce",
+  "attributes": {
+    "minecraft:generic.attack_damage": 2,
+    "minecraft:player.entity_interaction_range": 0.8
+  },
+  "enchantments": {
+    "minecraft:sharpness": 3
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "blueprint": "rebuildrome/tombs/kurgan.blueprint",
+  "biomes": [
+    "minecraft:plains",
+    "minecraft:desert",
+    "#rebuildrome:scythian_steppe"
+  ],
+  "weight": 10,
+  "guards": [
+    {
+      "entity": "minecraft:skeleton",
+      "gear": [
+        "antiquelegacy:scythian_attic_helmet",
+        "antiquelegacy:scythian_scale_thorax",
+        "antiquelegacy:iron_antique_spear"
+      ],
+      "health": 24
+    },
+    {
+      "entity": "minecraft:skeleton",
+      "gear": [
+        "antiquelegacy:bronze_scythian_scale_helmet",
+        "minecraft:bow"
+      ],
+      "health": 18
+    },
+    {
+      "entity": "minecraft:skeleton",
+      "gear": [
+        "antiquelegacy:kuban_helmet",
+        "antiquelegacy:scale_thorax",
+        "antiquelegacy:iron_antique_dagger",
+        "antiquelegacy:pelta"
+      ],
+      "health": 24
+    }
+  ],
+  "guardian": {
+    "entity": "minecraft:skeleton",
+    "gear": [
+      "antiquelegacy:iron_scythian_scale_helmet+antiquelegacy:hair_plume_decoration#C9A43A",
+      "antiquelegacy:scythian_scale_thorax+antiquelegacy:fur_cloak_decoration#6A1C14",
+      "antiquelegacy:greek_greaves",
+      "antiquelegacy:iron_single_edged_sword",
+      "antiquelegacy:pelta"
+    ],
+    "health": 110
+  }
+}

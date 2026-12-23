@@ -1,0 +1,16 @@
+{
+  "item": "antiquelegacy:linothorax+antiquelegacy:fur_cloak_decoration#C9963A",
+  "tombs": [
+    "templum",
+    "tholos"
+  ],
+  "power": "lion",
+  "attributes": {
+    "minecraft:generic.armor": 4,
+    "minecraft:generic.armor_toughness": 3,
+    "minecraft:generic.max_health": 4
+  },
+  "enchantments": {
+    "minecraft:protection": 4
+  }
+}

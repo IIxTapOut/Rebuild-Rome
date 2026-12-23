@@ -1,0 +1,15 @@
+{
+  "item": "antiquelegacy:iron_gladius",
+  "tombs": [
+    "tumulus",
+    "templum"
+  ],
+  "power": "founder",
+  "attributes": {
+    "minecraft:generic.attack_damage": 3
+  },
+  "enchantments": {
+    "minecraft:sharpness": 4,
+    "minecraft:looting": 2
+  }
+}

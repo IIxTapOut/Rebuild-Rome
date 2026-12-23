@@ -732,7 +732,7 @@ public final class SettlementBuilder {
      * Earthworks remove tree trunks without neighbour updates, so natural leaves would keep floating.
      * Removes natural (non-persistent) leaves without any log within 5 blocks.
      */
-    private static PlacementQueue.Job floatingLeavesCleanup(BlockPos base, int size, int minY, int top) {
+    public static PlacementQueue.Job floatingLeavesCleanup(BlockPos base, int size, int minY, int top) {
         return PlacementQueue.once("floating leaves cleanup", lvl -> {
             BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos(), q = new BlockPos.MutableBlockPos();
             int removed = removeHangingTrunks(lvl, base, size, minY, top);

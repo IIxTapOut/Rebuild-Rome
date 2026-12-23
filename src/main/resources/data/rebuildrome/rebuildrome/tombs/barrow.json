@@ -1,0 +1,50 @@
+{
+  "blueprint": "rebuildrome/tombs/barrow.blueprint",
+  "biomes": [
+    "#minecraft:is_taiga",
+    "minecraft:dark_forest",
+    "minecraft:snowy_plains",
+    "minecraft:grove"
+  ],
+  "weight": 10,
+  "guards": [
+    {
+      "entity": "minecraft:stray",
+      "gear": [
+        "antiquelegacy:agen_port_helmet",
+        "antiquelegacy:celtic_tunic+antiquelegacy:fur_cloak_decoration#4A3A2A",
+        "antiquelegacy:iron_celtic_sword"
+      ],
+      "health": 24
+    },
+    {
+      "entity": "minecraft:stray",
+      "gear": [
+        "antiquelegacy:waterloo_helmet",
+        "antiquelegacy:celtic_tunic#3A4A3A",
+        "antiquelegacy:iron_antique_spear",
+        "antiquelegacy:bronze_tureos"
+      ],
+      "health": 24
+    },
+    {
+      "entity": "minecraft:stray",
+      "gear": [
+        "antiquelegacy:celtic_tunic#4A4038",
+        "minecraft:bow"
+      ],
+      "health": 18
+    }
+  ],
+  "guardian": {
+    "entity": "minecraft:stray",
+    "gear": [
+      "antiquelegacy:la_gorge_meillet",
+      "antiquelegacy:hamata+antiquelegacy:fur_cloak_decoration#2E2620",
+      "antiquelegacy:celtic_tunic_boots",
+      "antiquelegacy:iron_celtic_sword",
+      "antiquelegacy:bronze_tureos"
+    ],
+    "health": 110
+  }
+}

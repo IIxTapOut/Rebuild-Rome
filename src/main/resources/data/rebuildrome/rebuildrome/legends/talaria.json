@@ -1,0 +1,16 @@
+{
+  "item": "antiquelegacy:sandals",
+  "tombs": [
+    "templum"
+  ],
+  "attributes": {
+    "minecraft:generic.movement_speed%": 0.2,
+    "minecraft:generic.safe_fall_distance": 20,
+    "minecraft:generic.step_height": 0.5,
+    "minecraft:generic.jump_strength": 0.1,
+    "minecraft:generic.armor": 2
+  },
+  "enchantments": {
+    "minecraft:protection": 4
+  }
+}

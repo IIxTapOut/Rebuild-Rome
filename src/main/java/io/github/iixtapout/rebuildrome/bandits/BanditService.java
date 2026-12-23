@@ -254,6 +254,8 @@ public final class BanditService {
         var tag = event.getEntity().getPersistentData().getCompound(TAG);
         if (tag.isEmpty()) return;
         var rnd = event.getEntity().getRandom();
+        if (tag.getBoolean("leader") && rnd.nextInt(5) < 2)                       // robbers know where the rich dead lie
+            event.getDrops().add(new ItemEntity(event.getEntity().level(), event.getEntity().getX(), event.getEntity().getY(), event.getEntity().getZ(), new ItemStack(RRRegistries.OLD_MAP.get())));
         int n = tag.getBoolean("leader") ? 8 + rnd.nextInt(8) : rnd.nextInt(4);
         if (n <= 0) return;
         var e = event.getEntity();

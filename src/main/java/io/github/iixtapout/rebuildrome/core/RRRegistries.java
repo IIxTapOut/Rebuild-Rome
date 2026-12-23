@@ -49,11 +49,20 @@ public final class RRRegistries {
     public static final DeferredItem<io.github.iixtapout.rebuildrome.military.field.AquilaItem> AQUILA = ITEMS.register("aquila",
             () -> new io.github.iixtapout.rebuildrome.military.field.AquilaItem(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC)));
 
-    /** The wooden sword of a freed gladiator: the prize for the last bout of the career. Hits like iron and never wears out. */
+    /** The wooden sword of a freed gladiator: the prize for the last bout of the career. A little better than diamond, and it never wears out. */
     public static final DeferredItem<net.minecraft.world.item.SwordItem> RUDIS = ITEMS.register("rudis",
             () -> new net.minecraft.world.item.SwordItem(net.minecraft.world.item.Tiers.DIAMOND, new Item.Properties().stacksTo(1).rarity(Rarity.EPIC)
                     .component(net.minecraft.core.component.DataComponents.UNBREAKABLE, new net.minecraft.world.item.component.Unbreakable(false))
                     .attributes(net.minecraft.world.item.SwordItem.createAttributes(net.minecraft.world.item.Tiers.DIAMOND, 4, -2.2f))));
+
+    /** Heavy oak club; the club of Hercules is made of it ({@code legends/clava_herculis.json}). */
+    public static final DeferredItem<net.minecraft.world.item.SwordItem> CLAVA = ITEMS.register("clava",
+            () -> new net.minecraft.world.item.SwordItem(net.minecraft.world.item.Tiers.DIAMOND, new Item.Properties().stacksTo(1)
+                    .attributes(net.minecraft.world.item.SwordItem.createAttributes(net.minecraft.world.item.Tiers.DIAMOND, 8, -3.0f))));
+
+    /** Shows the way to a tomb nobody has found. */
+    public static final DeferredItem<io.github.iixtapout.rebuildrome.tomb.OldMapItem> OLD_MAP = ITEMS.register("old_map",
+            () -> new io.github.iixtapout.rebuildrome.tomb.OldMapItem(new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON)));
 
     /** Throwing spears: the heavy Roman pilum and the lighter javelin of skirmishers. */
     public static final DeferredItem<io.github.iixtapout.rebuildrome.military.combat.PilumItem> PILUM = ITEMS.register("pilum",
@@ -120,6 +129,8 @@ public final class RRRegistries {
                 out.accept(AQUILA.get());
                 out.accept(CASTRA_KIT.get());
                 out.accept(RUDIS.get());
+                out.accept(OLD_MAP.get());
+                io.github.iixtapout.rebuildrome.tomb.Legend.Registry.INSTANCE.all().values().forEach(l -> { var s = l.stack(params.holders()); if (!s.isEmpty()) out.accept(s); });
                 out.accept(PILUM.get());
                 out.accept(JAVELIN.get());
             })

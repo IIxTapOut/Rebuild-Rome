@@ -292,7 +292,9 @@ public final class MineColoniesIntegration implements ColonyAccess {
                     if (r.getDisplayStacks().isEmpty()) { out.add("? " + r.getShortDisplayString().getString()); continue; }
                     var stack = r.getDisplayStacks().get(0).copy();
                     if (r.getRequest() instanceof com.minecolonies.api.colony.requestsystem.requestable.IDeliverable d) stack.setCount(Math.max(1, d.getCount()));
-                    boolean ok = b.overruleNextOpenRequestOfCitizenWithStack(citizen, stack);
+                    // as a player does it in the hut: the goods go to the man, then the request counts as met
+                    var left = net.neoforged.neoforge.items.ItemHandlerHelper.insertItem(citizen.getInventory(), stack.copy(), false);
+                    boolean ok = left.isEmpty() && b.overruleNextOpenRequestOfCitizenWithStack(citizen, stack);
                     out.add((ok ? "" : "refused: ") + stack);
                 }
         return out;

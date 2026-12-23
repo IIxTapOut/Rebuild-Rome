@@ -49,7 +49,7 @@ final class CityScenes {
                 if (!supplied) net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.tick.ServerTickEvent.Post e) -> {
                     if (e.getServer().getTickCount() % 20 != 7 || city == null || city.colony < 0) return;
                     var given = io.github.iixtapout.rebuildrome.integration.Integrations.colonies().supplyForTest(e.getServer().overworld(), city.colony);
-                    if (!given.isEmpty()) io.github.iixtapout.rebuildrome.RebuildRome.LOGGER.info("[City] handed out: {}", given);
+                    if (!given.isEmpty()) io.github.iixtapout.rebuildrome.RebuildRome.LOGGER.info("[City] handed out {}", given);
                 });
                 supplied = true;
                 io.github.iixtapout.rebuildrome.city.CityMenu.accept(p, city);

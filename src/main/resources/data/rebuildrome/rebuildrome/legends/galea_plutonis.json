@@ -1,0 +1,14 @@
+{
+  "item": "antiquelegacy:bronze_phrygian_helmet+antiquelegacy:hair_plume_decoration#1A1A22",
+  "tombs": [
+    "templum"
+  ],
+  "power": "pluto",
+  "attributes": {
+    "minecraft:generic.armor": 2,
+    "minecraft:generic.armor_toughness": 2
+  },
+  "enchantments": {
+    "minecraft:protection": 4
+  }
+}

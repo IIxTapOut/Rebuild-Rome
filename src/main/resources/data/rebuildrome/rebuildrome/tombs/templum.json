@@ -1,0 +1,45 @@
+{
+  "blueprint": "rebuildrome/tombs/templum.blueprint",
+  "biomes": [],
+  "weight": 10,
+  "guards": [
+    {
+      "entity": "minecraft:skeleton",
+      "gear": [
+        "antiquelegacy:attic_helmet",
+        "antiquelegacy:hamata",
+        "antiquelegacy:iron_republic_gladius",
+        "antiquelegacy:bronze_republic_scutum"
+      ],
+      "health": 24
+    },
+    {
+      "entity": "minecraft:skeleton",
+      "gear": [
+        "antiquelegacy:bronze_montefortino_helmet",
+        "antiquelegacy:linothorax",
+        "antiquelegacy:iron_triarii_spear"
+      ],
+      "health": 24
+    },
+    {
+      "entity": "minecraft:skeleton",
+      "gear": [
+        "antiquelegacy:celtic_tunic#C9C0A8",
+        "minecraft:bow"
+      ],
+      "health": 18
+    }
+  ],
+  "guardian": {
+    "entity": "minecraft:skeleton",
+    "gear": [
+      "antiquelegacy:attic_helmet+antiquelegacy:roman_crest_decoration#7A1712",
+      "antiquelegacy:musculata+antiquelegacy:antique_cloak_decoration#5A1C4A",
+      "antiquelegacy:bronze_roman_greaves",
+      "antiquelegacy:iron_republic_gladius",
+      "antiquelegacy:bronze_republic_scutum"
+    ],
+    "health": 120
+  }
+}

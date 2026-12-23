@@ -1,0 +1,15 @@
+{
+  "item": "antiquelegacy:kuban_helmet+antiquelegacy:hair_plume_decoration#C9A43A",
+  "tombs": [
+    "kurgan"
+  ],
+  "power": "rider",
+  "attributes": {
+    "minecraft:generic.armor": 2,
+    "minecraft:generic.armor_toughness": 2,
+    "minecraft:generic.max_health": 4
+  },
+  "enchantments": {
+    "minecraft:protection": 4
+  }
+}

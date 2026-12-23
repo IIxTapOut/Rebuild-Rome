@@ -1,0 +1,15 @@
+{
+  "item": "antiquelegacy:iron_rhomphaia",
+  "tombs": [
+    "kurgan",
+    "barrow"
+  ],
+  "power": "shieldbreaker",
+  "attributes": {
+    "minecraft:generic.attack_damage": 3
+  },
+  "enchantments": {
+    "minecraft:sharpness": 4,
+    "minecraft:sweeping_edge": 3
+  }
+}

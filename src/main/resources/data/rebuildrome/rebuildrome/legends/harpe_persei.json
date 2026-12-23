@@ -1,0 +1,13 @@
+{
+  "item": "antiquelegacy:iron_sica",
+  "tombs": [
+    "tholos"
+  ],
+  "power": "petrify",
+  "attributes": {
+    "minecraft:generic.attack_damage": 4
+  },
+  "enchantments": {
+    "minecraft:sharpness": 4
+  }
+}

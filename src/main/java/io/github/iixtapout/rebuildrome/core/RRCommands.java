@@ -58,6 +58,8 @@ public final class RRCommands {
                 .then(Commands.literal("monuments").executes(RRCommands::monuments))
                 .then(Commands.literal("raid").executes(RRCommands::raid))
                 .then(Commands.literal("campaign").executes(RRCommands::campaign))
+                .then(Commands.literal("tomb").then(Commands.argument("kind", com.mojang.brigadier.arguments.StringArgumentType.word())
+                        .suggests((c, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(io.github.iixtapout.rebuildrome.tomb.TombType.Registry.INSTANCE.all().keySet(), b)).executes(RRCommands::tombSpawn)))
                 .then(Commands.literal("bandits")
                         .then(Commands.literal("spawn").executes(RRCommands::banditsSpawn))
                         .then(Commands.literal("list").executes(RRCommands::banditsList)))
@@ -137,6 +139,17 @@ public final class RRCommands {
         for (var s : st.pending(col.get().id()))
             ctx.getSource().sendSuccess(() -> Component.translatable("rebuildrome.monument.pending", s.path(), s.pos().toShortString()), false);
         return built.size();
+    }
+
+    /** Debug: builds a tomb of this kind 45 blocks in front of the player. */
+    private static int tombSpawn(com.mojang.brigadier.context.CommandContext<net.minecraft.commands.CommandSourceStack> ctx) {
+        double yaw = Math.toRadians(ctx.getSource().getRotation().y);
+        var pos = ctx.getSource().getPosition();
+        BlockPos at = BlockPos.containing(pos.x - Math.sin(yaw) * 45, 0, pos.z + Math.cos(yaw) * 45);
+        var tomb = io.github.iixtapout.rebuildrome.tomb.TombService.found(ctx.getSource().getLevel(), at, new java.util.Random(), com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "kind"), 20);
+        if (tomb.isEmpty()) { ctx.getSource().sendFailure(Component.translatable("rebuildrome.bandits.unsuitable")); return 0; }
+        ctx.getSource().sendSuccess(() -> Component.literal("Tomb at " + tomb.get().center.toShortString()), true);
+        return 1;
     }
 
     /** Debug: builds a bandit camp 40 blocks in front of the player. */

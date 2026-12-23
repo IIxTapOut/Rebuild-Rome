@@ -1,0 +1,12 @@
+{
+  "item": "minecraft:bow",
+  "tombs": [
+    "tholos"
+  ],
+  "enchantments": {
+    "minecraft:power": 7,
+    "minecraft:infinity": 1,
+    "minecraft:piercing": 3,
+    "minecraft:punch": 1
+  }
+}

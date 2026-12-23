@@ -145,6 +145,7 @@
     "Samarobriva"
   ],
   "market_sell": [
+    { "item": "rebuildrome:old_map", "count": 1, "price": 18 },
     {
       "item": "minecraft:iron_ingot",
       "count": 2,
