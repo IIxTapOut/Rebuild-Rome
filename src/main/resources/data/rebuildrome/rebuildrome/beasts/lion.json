@@ -1,0 +1,17 @@
+{
+  "entities": [
+    "naturalist:lion"
+  ],
+  "biomes": [
+    "#minecraft:is_savanna",
+    "#minecraft:is_badlands",
+    "minecraft:desert",
+    "#rebuildrome:scythian_steppe",
+    "minecraft:plains"
+  ],
+  "health": 100,
+  "strength": 1.4,
+  "scale": 1.4,
+  "trophy": "rebuildrome:trophy_lion",
+  "reward": 55
+}

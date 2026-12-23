@@ -185,7 +185,8 @@ public final class TombService {
                 PlacementQueue.terrain(origin, plan, Blocks.STONE.defaultBlockState()),
                 PlacementQueue.blueprint(BlueprintPlacer.prepare(level, bp, corner, rot)),
                 PlacementQueue.once("furnish tomb", l -> furnish(l, t, seed)),
-                SettlementBuilder.floatingLeavesCleanup(origin.atY(y), Math.max(grid.width(), grid.depth()), y - 2, y + 24))));
+                SettlementBuilder.floatingLeavesCleanup(origin.atY(y), Math.max(grid.width(), grid.depth()), y - 2, y + 24),
+                PlacementQueue.light(t.center.below(4), Math.max(w, d) / 2 + 2))));
         TombState.get(level).add(t);
         RebuildRome.LOGGER.info("Tomb ({}) at {}", type.id(), t.center);
         return Optional.of(t);

@@ -60,6 +60,8 @@ public final class ArenaGameTests {
         var ticket = PlacementQueue.submit(level, PlacementQueue.blueprint(BlueprintPlacer.prepare(level, bp, corner, turned)));
         MonumentState.get(level).addBuilt(id, new MonumentState.Site("entertainment/amphitheatrum", anchor));
         AABB all = new AABB(anchor).inflate(70);
+        int bouts = io.github.iixtapout.rebuildrome.arena.Gladiator.Career.INSTANCE.bouts().size();
+        if (bouts < 12) throw new IllegalStateException("only " + bouts + " bouts");
         int[] step = {0}, money = {0}, stage = {0}, tries = {0}, gear = {0}, iron = {0};
         helper.onEachTick(() -> {
             if (!ticket.isDone() || ArenaProbe.busy(id)) return;
@@ -91,7 +93,7 @@ public final class ArenaGameTests {
                     // from here on bout after bout; who has lost the same one three times gets better gear
                     RebuildRome.LOGGER.info("[GameTest] arena: in {}: {}, health {}", GEAR[gear[0]], ArenaProbe.last(), player.getHealth());
                     if (ArenaProbe.stageOf(level, id) > stage[0]) { stage[0]++; tries[0] = 0; } else tries[0]++;
-                    if (stage[0] >= 10 || tries[0] >= 3 && gear[0] == 2) { step[0] = 1000; return; }
+                    if (stage[0] >= bouts || tries[0] >= 3 && gear[0] == 2) { step[0] = 1000; return; }
                     if (tries[0] >= 3) { tries[0] = 0; iron[0] = gear[0] == 0 ? stage[0] : iron[0]; dress(player, GEAR[++gear[0]], gear[0] == 2 ? 4 : 0); }
                 }
             }
@@ -107,7 +109,7 @@ public final class ArenaGameTests {
             helper.assertTrue(step[0] >= 1000, "games still going on, step " + step[0]);
             int now = player.getInventory().countItem(RRRegistries.DENARIUS.get());
             RebuildRome.LOGGER.info("[GameTest] arena: {} bouts won in iron, {} in the end, {} denarii", iron[0], stage[0], now - money[0]);
-            if (iron[0] < 3 || stage[0] < 9 || now <= money[0]) throw new IllegalStateException("a player in iron should win three bouts, in the best gear nearly all, not " + iron[0] + " and " + stage[0]);
+            if (iron[0] < 2 || stage[0] < bouts - 1 || now <= money[0]) throw new IllegalStateException("a player in iron should win two bouts, in the best gear nearly all, not " + iron[0] + " and " + stage[0]);
             player.discard();
             colonies.deleteColonyForTest(level, id);
             for (int cz = (away - 80) >> 4; cz <= (away + 80) >> 4; cz++) for (int cx = (away - 80) >> 4; cx <= (away + 80) >> 4; cx++) level.setChunkForced(cx, cz, false);

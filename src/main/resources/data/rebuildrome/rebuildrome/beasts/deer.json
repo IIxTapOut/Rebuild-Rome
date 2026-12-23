@@ -1,0 +1,12 @@
+{
+  "entities": [
+    "naturalist:deer"
+  ],
+  "biomes": [
+    "minecraft:the_void"
+  ],
+  "health": 30,
+  "trophy": "rebuildrome:trophy_deer",
+  "reward": 0,
+  "names": 1
+}

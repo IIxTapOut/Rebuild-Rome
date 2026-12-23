@@ -1,11 +1,11 @@
 # Gladiatorenkämpfe im Amphitheater
 
-Finn (22.12.): selbst kämpfen, zuschauen, wetten. Löwen und Gefangene kommen mit der Großwildjagd dazu.
+Finn (22.12.): selbst kämpfen, zuschauen, wetten. Seit der Großwildjagd kämpfen auch Löwen, Bären und Gefangene.
 
 **Ort:** ein fertiges Amphitheater in der eigenen Kolonie. Am Eingang steht der **Lanista**, Rechtsklick öffnet die Spiele.
 
 ## Selbst kämpfen
-- **Laufbahn aus zehn Kämpfen**, vom Tiro bis zum Primus Palus. Der nächste Kampf öffnet sich mit dem Sieg im letzten.
+- **Laufbahn aus zwölf Kämpfen**, vom Tiro bis zum Primus Palus. Der nächste Kampf öffnet sich mit dem Sieg im letzten.
 - Man kämpft mit der **eigenen Ausrüstung**. **Niemand stirbt:** Wer unterliegt, wird begnadigt und verliert weder Leben noch Gegenstände.
 - Lohn: 10 bis 150 Denare, Ruhm und beim ersten Sieg ein Geschenk (Gladiatorenschwert, Dreizack, Helme, Armschutz, Lorbeerkranz). Der letzte Sieg bringt
   die **Rudis**, das Holzschwert der Freiheit: unzerbrechlich und so stark wie ein Diamantschwert.
@@ -19,19 +19,24 @@ Finn (22.12.): selbst kämpfen, zuschauen, wetten. Löwen und Gefangene kommen m
 | Thraex | Sica, greift um den Schild herum |
 | Retiarius | wirft ein Netz: Wen es trifft, der kommt 2,5 Sekunden kaum vom Fleck. Ein Schild hält es auf |
 | Murmillo, Secutor | großer Schild, viel Leben |
+| Löwe, Bär | schnell mit einem Sprung heran, der Bär zäh und schwer (brauchen Naturalist) |
 | Provocator | dazu ein Brustpanzer |
 | Primus Palus | der Meister, verwundet schlägt er schneller |
 
 Gladiatoren mit Schild geben sich alle 7 bis 9 Sekunden eine Blöße. Das ist der Moment zum Zuschlagen; ohne diese Lücken dauerte ein Kampf bis zu
 eineinhalb Minuten.
 
-**Gemessen** (Testspieler mit Schild, GameTest): in Eisen gewinnt er die ersten sechs Kämpfe, in Diamant alle bis auf den letzten, spätestens in verzaubertem
-Netherit auch den. Ein Kampf dauert 5 bis 20 Sekunden, ein echter Spieler braucht eher das Doppelte. Die ganze Laufbahn bringt rund 750 Denare.
+**Gemessen** (Testspieler mit Schild, GameTest): In Eisen gewinnt er die ersten zwei bis sieben Kämpfe, in Diamant fast alle, in verzaubertem Netherit auch
+den letzten. Ein Kampf dauert 5 bis 15 Sekunden, ein echter Spieler braucht eher das Doppelte. Die ganze Laufbahn bringt rund 1.000 Denare.
 
 ## Zuschauen und wetten
 - Immer ein **nächstes Paar** mit Namen und Quote. Einsatz 5, 20 oder 50 Denare, oder nur zuschauen.
 - Jeder hat gute und schlechte Tage (Leben und Kraft ± 20 %), deshalb gewinnt auch der Außenseiter.
 - Die Quoten kommen aus 60 gemessenen Kämpfen je Paar (`against` in den Gladiatoren-JSONs), 6 % behält der Lanista. Wetten macht Spaß, aber nicht reich.
+
+## Gefangene
+Ein Gefangener (`gefangene.md`) kämpft um seine Freiheit, gegen einen etwa gleich starken Gladiator oder ein wildes Tier. Gewinnt er, geht er frei und sein
+Volk dankt es dir. Das bringt 5 Gunst.
 
 ## Große Spiele
 100 Denare, alle drei Tage: drei Kämpfe hintereinander, zuletzt zwei Primi Pali. Dafür +25 Gunst, +25 Ruhm, vier Tage zufriedene Bürger und ein

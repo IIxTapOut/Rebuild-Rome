@@ -79,6 +79,8 @@ public final class MapService {
         for (var o : tombs.tombs())
             if (o.discovered && !o.cleared) list.add(tomb(level, o.id, net.minecraft.network.chat.Component.translatable("rebuildrome.tomb." + o.type).getString(), o.center.getX(), o.center.getY(), o.center.getZ()));
         tombs.marks().forEach((id, at) -> list.add(tomb(level, id, net.minecraft.network.chat.Component.translatable("rebuildrome.tomb.marked").getString(), at[0], level.getSeaLevel() + 8, at[1])));
+        for (var b : io.github.iixtapout.rebuildrome.hunt.HuntState.get(level).beasts())
+            if (b.told) { CompoundTag t = tomb(level, b.id, b.title().getString(), b.lair.getX(), b.lair.getY(), b.lair.getZ()); t.putString("status", "HUNT"); t.putString("culture", "beast"); list.add(t); }
         // armies the player has seen, or that march against him
         for (var c : io.github.iixtapout.rebuildrome.military.campaign.CampaignState.get(level).campaigns()) {
             var from = SettlementManager.get(level).get(c.attacker);

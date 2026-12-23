@@ -1,8 +1,10 @@
 # Übergabe
 
-**Stand:** 2026-12-23 (nachts) · zuletzt bearbeitet von: Claude (Opus 5.6) · Version 0.6.0+
+**Stand:** 2026-12-23 (morgens) · zuletzt bearbeitet von: Claude (Opus 5.6) · Version 0.6.0+
 
 ## Zuletzt erledigt
+- **23.12. nachts/morgens – Stadtplaner, Hilfstruppen, Gladiatorenkämpfe, alte Gräber mit Legenden, Großwildjagd, Gefangene, Späher** (Punkte 2 bis 6). Im Client gezeigt: Ein Baumeister
+  baut nach dem Plan eine Hütte fertig und beginnt von selbst das nächste Haus. Bilder an Finn → Feedback _offen_.
 - **22./23.12. nachts – Übungsplatz, sechs Rohstoffgebäude, Staatsspeicher, günstigere Prachtbauten, Marktplatz, Kriegsbeute.** Bilder an Finn:
   `Uebungsplatz.jpg`, `Rohstoffgebaeude.jpg`, `Marktplatz.jpg` → Feedback _offen_.
 - **22.12. abends – Finns Liste von 19:48–19:54:** Fähigkeiten erweitert, Leibwächter, eigenes Pferd, Veteranen, eigener Marmor, Tempo und
@@ -31,21 +33,22 @@ Chat sinnvoll ist, und ihm dann den genauen Text zum Einfügen gibt.
 Neues, das Zeit oder Geld kostet, immer daran messen. Balance der Soldaten bleibt (Römer am stärksten).
 
 1. ✅ Übungsplatz (`uebungsplatz.md`), ✅ Rohstoffgebäude + Staatsspeicher (`rohstoffe.md`), ✅ Marktplatz + Kriegsbeute (`markt.md`)
-2. **Stadtplaner für die eigene Stadt** (Finn 23.12. 00:20: ja, muss „extrem gut funktionieren“: Gelände sinnvoll ebnen, Straßen, Gebäude und Mauern
-   natürlich in die Welt setzen). Konzept, vorhandene Bausteine und Reihenfolge der Arbeit: `systeme/stadtplaner.md`. Zuerst die Logik und ein
-   Prüfstand mit vielen Geländen, dann erst die Oberfläche.
-3. **Hilfstruppen:** eroberte oder verbündete Völker stellen eigene Einheiten (über die Rekrutierungstafel, mit der Ausrüstung aus ihrer Kultur-JSON)
-4. **Gladiatorenkämpfe** im Amphitheater (selbst kämpfen, zuschauen, wetten; Löwen und Gefangene kommen mit Punkt 6 dazu)
-5. **Legendäre Waffen und Rüstungen**, zu finden in **alten Gräbern und Ruinen** mit Fallen und Schätzen
-6. **Großwildjagd** (Löwe, Bär, Eber, Trophäen), **Gefangene** (Lösegeld, Arena, Dienst), **Späher** (Garnison und Pläne eines Dorfs)
-7. **Karthager und Ägypter** als neue Völker, **Kriegselefanten** (zuerst prüfen, ob es für 1.21.1 NeoForge eine Mod als Grundlage gibt)
+2. ✅ **Stadtplaner für die eigene Stadt** (`stadtplaner.md`, ADR-0010). Straßen zu anderen Dörfern gehen durch unsere Tore, im Bauwerkzeug stehen nur noch
+   Roma und Byzantine (Finn 23.12.: byzantinische gern mitnutzen), neue Gebäude kommen über `city_plan/*.json` dazu.
+3. ✅ **Hilfstruppen** (`hilfstruppen.md`)
+4. ✅ **Gladiatorenkämpfe** (`arena.md`)
+5. ✅ **Legendäre Waffen und Rüstungen** in **alten Gräbern und Ruinen** (`graeber.md`)
+6. ✅ **Großwildjagd** (`jagd.md`), **Gefangene** (`gefangene.md`), **Späher** (`spaeher.md`)
+7. **Karthager und Ägypter** als neue Völker, **Kriegselefanten**. Grundlage gefunden und schon im Paket:
+   **Naturalist** (ADR-0011), `naturalist:elephant` trägt Sattel, Truhe und Banner und wird geritten (`setSaddled`, `setBanner`, `isSaddled` per NBT)
 8. **Feldherren-KI** (Flanken, Reserven, Rückzug) und **große Schlachten optimieren** (100+ Soldaten messen, dann beschleunigen)
 
 **Nicht bauen:** Belagerungen (zurückgestellt), berühmte Gegner (nur Idee) und was Finn in `IDEEN.md` nicht gewählt hat.
 
 **Offene Punkte:**
 - Finns Probespiel steht aus: Stundenangaben, Preise und Mengen sind gerechnet, nicht erspielt.
-- Ein Baumeister, der die neuen Bauten in einer laufenden Kolonie fertigstellt, ist noch nicht getestet.
+- Ein Baumeister hat nach dem Stadtplan eine Hütte fertig gebaut (Client, Material im Test gestellt); eine ganze Stadt hat noch niemand erspielt.
+- Eigene römische Hütten (statt der byzantinischen) nach und nach bauen, dann über `city_plan/*.json` eintragen.
 - Mauern, die von Hand oder vor dem 22.12. gebaut wurden, kennt der Spawnschutz nicht (dort gilt die Hülle um die Gebäude).
 
 **Technik, die Zeit spart:**
@@ -53,6 +56,11 @@ Neues, das Zeit oder Geld kostet, immer daran messen. Balance der Soldaten bleib
   Klasse läuft mit `tools/gametests.sh KlassenName` (in einer Kopie, Ergebnis in `/tmp/gametests.log`).
 - Client-Konsole: `tools/autotest.sh -Pscene=console`, Befehle an `run/autotest.cmd` anhängen, Start dauert 4–6 Minuten (`taktiken.md`). `cam` nimmt x y z, `vcam` dagegen
   „vor, rechts, hoch“ (vor = weg vom Gebäude, zum Betrachter).
+- Konsole für die neuen Systeme: `city plan|accept|report|menu …`, `citycam`, `auxilia menu|men`, `tab <n>`, `arena build|menu|do …`, `arenacam`,
+  `tomb build <art>`, `tombcam`. `city accept` stellt den Baumeistern ihr Material. Ein Spieler hat höchstens eine Kolonie: `city accept` immer vor
+  `arena build` oder `auxilia`.
+- `tools/gametests.sh` beendet den Server jetzt selbst, wenn eine Mod ihn nach dem letzten Test festhält.
+- Zweikämpfe eines echten Spielers testet `PlayerBalanceTests.Duelist` (kämpft mit Schwert und Schild, ist im Gegensatz zum FakePlayer verwundbar).
 - Neue Kolonien im Test haben Stadtstufe −1, FakePlayer sind nicht in der Spielerliste und können nicht reiten.
 - Villager Recruits nicht dekompilieren (ARR): nur `javap -public` und Tests im Spiel.
 - Germanen-Symbole: keine, die an extremistische erinnern (keine Runen, keine geflügelte Irminsul, kein Schwarz-Weiß-Rot).

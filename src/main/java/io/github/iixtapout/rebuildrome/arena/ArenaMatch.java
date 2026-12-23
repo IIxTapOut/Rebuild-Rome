@@ -76,6 +76,9 @@ final class ArenaMatch {
         this.step = step;
     }
 
+    /** Told whether side 0 has won. */
+    java.util.function.Consumer<Boolean> after;
+
     boolean playerFights() { return kind == Kind.CAREER || kind == Kind.CHALLENGE; }
 
     /** (A test player is on no list.) */
@@ -232,7 +235,8 @@ final class ArenaMatch {
 
     boolean standing(LivingEntity m) { return m.isAlive() && !beaten.contains(m.getUUID()); }
 
-    boolean net(LivingEntity e) { Gladiator g = kinds.get(e.getUUID()); return g != null && g.net(); }
+    /** Fights with the retiarius or an animal are short enough as they are. */
+    boolean net(LivingEntity e) { Gladiator g = kinds.get(e.getUUID()); return g != null && (g.net() || g.beast()); }
 
     boolean has(LivingEntity e) { return kinds.containsKey(e.getUUID()); }
 
@@ -264,7 +268,7 @@ final class ArenaMatch {
             netted.put(caught.getUUID(), age + 40);
             caught.stopUsingItem();
             caught.setNoAi(true);
-        } else foe.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 50, 3), m);
+        } else foe.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 2), m);
         level.sendParticles(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, net.minecraft.world.level.block.Blocks.COBWEB.defaultBlockState()), foe.getX(), foe.getY() + 1, foe.getZ(), 30, 0.4, 0.6, 0.4, 0);
     }
 

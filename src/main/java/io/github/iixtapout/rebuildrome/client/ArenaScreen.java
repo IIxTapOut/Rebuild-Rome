@@ -25,7 +25,7 @@ import java.util.List;
 public final class ArenaScreen extends Screen {
     private static final int BORDER = 0xFF3B2414, GOLD = 0xFFC9A43A, PARCHMENT = 0xFFEFE2C0, DARK = 0xFFE2D1A6, HOVER = 0xFFD9C48F, CRIMSON = 0xFF7A1712, INK = 0x3B2414, MUTED = 0x7A6446,
             GREEN = 0x2F6B1E, RED = 0x9A1B12;
-    private static final int W = 392, H = 272, HEAD = 46, ROW = 16, LIST_W = 212;
+    private static final int W = 392, H = 286, HEAD = 46, ROW = 15, LIST_W = 212;
 
     private CompoundTag data;
     private int left, top, selected = -1;

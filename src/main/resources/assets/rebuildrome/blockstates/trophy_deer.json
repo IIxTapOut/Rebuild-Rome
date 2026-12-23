@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "rebuildrome:block/trophy_deer"
+  },
+  "facing=east": {
+   "model": "rebuildrome:block/trophy_deer",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "rebuildrome:block/trophy_deer",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "rebuildrome:block/trophy_deer",
+   "y": 270
+  }
+ }
+}

@@ -55,6 +55,10 @@ public final class RRRegistries {
                     .component(net.minecraft.core.component.DataComponents.UNBREAKABLE, new net.minecraft.world.item.component.Unbreakable(false))
                     .attributes(net.minecraft.world.item.SwordItem.createAttributes(net.minecraft.world.item.Tiers.DIAMOND, 4, -2.2f))));
 
+    /** Heads of big animals for the wall ({@code tools/trophies.py}). */
+    public static final java.util.List<DeferredItem<BlockItem>> TROPHIES = java.util.stream.Stream.of("lion", "bear", "boar", "deer").map(n -> ITEMS.registerSimpleBlockItem(BLOCKS.register("trophy_" + n,
+            () -> new io.github.iixtapout.rebuildrome.hunt.TrophyBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(0.8f).sound(SoundType.WOOD).noOcclusion())))).toList();
+
     /** Heavy oak club; the club of Hercules is made of it ({@code legends/clava_herculis.json}). */
     public static final DeferredItem<net.minecraft.world.item.SwordItem> CLAVA = ITEMS.register("clava",
             () -> new net.minecraft.world.item.SwordItem(net.minecraft.world.item.Tiers.DIAMOND, new Item.Properties().stacksTo(1)
@@ -130,6 +134,7 @@ public final class RRRegistries {
                 out.accept(CASTRA_KIT.get());
                 out.accept(RUDIS.get());
                 out.accept(OLD_MAP.get());
+                TROPHIES.forEach(i -> out.accept(i.get()));
                 io.github.iixtapout.rebuildrome.tomb.Legend.Registry.INSTANCE.all().values().forEach(l -> { var s = l.stack(params.holders()); if (!s.isEmpty()) out.accept(s); });
                 out.accept(PILUM.get());
                 out.accept(JAVELIN.get());

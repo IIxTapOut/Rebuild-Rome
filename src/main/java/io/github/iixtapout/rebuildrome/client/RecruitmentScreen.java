@@ -83,6 +83,14 @@ public final class RecruitmentScreen extends Screen {
         java.util.UUID id = r.getUUID("id");
         CompoundTag blocked = r.getCompound("blocked");
         int bw = (W - 24) / 3;
+        String noScout = r.getString("noScout");
+        if (!noScout.equals("own")) {
+            Button scout = Button.builder(Component.translatable("rebuildrome.scout.send", r.getInt("scoutPrice")), btn -> PacketDistributor.sendToServer(new RecruitmentNetwork.Diplomacy(board, id, "SCOUT")))
+                    .bounds(left + W - 98, actionTop() + 43, 90, 14).build();
+            scout.active = noScout.isEmpty();
+            scout.setTooltip(Tooltip.create(Component.translatable(noScout.isEmpty() ? "rebuildrome.scout.hint" : "rebuildrome.scout.blocked." + noScout)));
+            addRenderableWidget(scout);
+        }
         for (int i = 0; i < ACTIONS.length; i++) {
             String a = ACTIONS[i];
             Component label = a.equals("GIFT") ? Component.translatable("rebuildrome.realms.action.gift", 10)
@@ -130,6 +138,14 @@ public final class RecruitmentScreen extends Screen {
             };
             g.drawString(font, Component.translatable("rebuildrome.realms.status." + st.toLowerCase()), left + 296, y + 3, stColor, false);
         }
+        CompoundTag report = realms().getCompound(selectedRealm).getCompound("report");
+        if (!report.isEmpty()) {                                                      // what the scout has seen takes the place of the chronicle
+            int ry = actionTop() + 46;
+            g.drawString(font, Component.translatable("rebuildrome.scout.title", report.getLong("day") + 1).withStyle(ChatFormatting.BOLD), left + 8, ry, INK, false);
+            int n = 0;
+            for (Component line : io.github.iixtapout.rebuildrome.scout.ScoutService.lines(report)) g.drawString(font, line, left + 8, ry + 11 + n++ * 10, MUTED, false);
+            return;
+        }
         // chronicle: the newest lines under the action buttons
         ListTag ch = data.getList("chronicle", Tag.TAG_COMPOUND);
         int cy = actionTop() + 46;
@@ -157,12 +173,54 @@ public final class RecruitmentScreen extends Screen {
 
     private ListTag peoples() { return data.getList("peoples", Tag.TAG_COMPOUND); }
 
+    private ListTag captives() { return data.getList("captives", Tag.TAG_COMPOUND); }
+
+    /** Peoples, and the captives as the last entry of the list. */
+    private int entries() { return peoples().size() + (captives().isEmpty() ? 0 : 1); }
+
+    private boolean captivesOpen() {
+        selectedPeople = Math.max(0, Math.min(selectedPeople, entries() - 1));
+        return !captives().isEmpty() && selectedPeople == peoples().size();
+    }
+
+    private void initCaptives(BlockPos board) {
+        String[] what = {"ransom", "serve", "arena", "free"};
+        int[] w = {46, 40, 40, 34};
+        for (int i = 0; i < Math.min(CAPTIVES, captives().size()); i++) {
+            CompoundTag c = captives().getCompound(i);
+            int x = left + W - 8;
+            for (int k = 3; k >= 0; k--) {
+                String order = "captive:" + c.getString("id") + ":" + what[k];
+                Component label = k == 0 ? Component.literal(c.getInt("ransom") + " D") : Component.translatable("rebuildrome.captive." + what[k]);
+                Button b = Button.builder(label, btn -> PacketDistributor.sendToServer(new RecruitmentNetwork.ArmyCommand(board, order))).bounds(x -= w[k], top + HEADER + INFO + i * CAPTIVE_ROW + 3, w[k] - 2, 18).build();
+                b.active = k != 2 || !c.getBoolean("rests");
+                b.setTooltip(Tooltip.create(Component.translatable(b.active ? "rebuildrome.captive." + what[k] + ".hint" : "rebuildrome.captive.rests")));
+                addRenderableWidget(b);
+            }
+        }
+    }
+
+    private static final int CAPTIVES = 10, CAPTIVE_ROW = 24;
+
+    private void renderCaptives(GuiGraphics g) {
+        for (int i = 0; i < Math.min(CAPTIVES, captives().size()); i++) {
+            CompoundTag c = captives().getCompound(i);
+            int y = top + HEADER + INFO + i * CAPTIVE_ROW, x = left + PEOPLE_W + 6, room = left + W - 172 - x - 20;
+            g.renderItem(stack(c.getString("icon")), x, y + 4);
+            Component unit = Component.translatable("rebuildrome.unit." + c.getString("unit"));
+            boolean named = !c.getString("name").isEmpty();
+            g.drawString(font, fitted(named ? Component.literal(c.getString("name")) : unit, room), x + 20, y + 3, INK, false);
+            g.drawString(font, fitted(named ? unit : Component.translatable("rebuildrome.culture." + c.getString("culture")), room, false), x + 20, y + 13, color(c.getString("culture")), false);
+        }
+    }
+
     private CompoundTag people() {
         selectedPeople = Math.max(0, Math.min(selectedPeople, peoples().size() - 1));
         return peoples().getCompound(selectedPeople);
     }
 
     private void initAuxilia(BlockPos board) {
+        if (captivesOpen()) { initCaptives(board); return; }
         if (peoples().isEmpty()) return;
         ListTag units = people().getList("units", Tag.TAG_COMPOUND);
         for (int i = 0; i < units.size(); i++) {
@@ -186,13 +244,18 @@ public final class RecruitmentScreen extends Screen {
         Component men = Component.translatable("rebuildrome.auxilia.army", data.getInt("auxilia"), data.getInt("auxiliaLimit"));
         g.drawString(font, men, left + 8, iy, INK, false);
         g.drawString(font, Component.translatable("rebuildrome.recruit.denarii", data.getInt("denarii")), left + 22 + font.width(men), iy, INK, false);
-        if (peoples().isEmpty()) {
+        if (entries() == 0) {
             int y = iy + 50;
             for (var line : font.split(Component.translatable("rebuildrome.auxilia.none"), W - 60)) { g.drawString(font, line, left + (W - font.width(line)) / 2, y, MUTED, false); y += 12; }
             return;
         }
-        g.drawString(font, Component.translatable("rebuildrome.auxilia.hint"), left + 8, iy + 12, MUTED, false);
-        CompoundTag chosen = people();
+        g.drawString(font, Component.translatable(captivesOpen() ? "rebuildrome.captive.hint" : "rebuildrome.auxilia.hint"), left + 8, iy + 12, MUTED, false);
+        if (!captives().isEmpty()) {
+            int y = iy + INFO + peoples().size() * PEOPLE_ROW;
+            g.fill(left + 4, y, left + PEOPLE_W, y + PEOPLE_ROW - 2, captivesOpen() ? 0xFFD9C48F : PARCHMENT_DARK);
+            g.drawString(font, Component.translatable("rebuildrome.captive.title").withStyle(ChatFormatting.BOLD), left + 8, y + 4, 0x7A1712, false);
+            g.drawString(font, Component.translatable("rebuildrome.captive.count", captives().size(), CAPTIVES), left + 8, y + 15, MUTED, false);
+        }
         for (int i = 0; i < peoples().size(); i++) {
             CompoundTag p = peoples().getCompound(i);
             int y = iy + INFO + i * PEOPLE_ROW;
@@ -203,7 +266,8 @@ public final class RecruitmentScreen extends Screen {
                 g.renderComponentTooltip(font, java.util.List.of(Component.translatable("rebuildrome.auxilia.towns", p.getInt("provinces"), p.getInt("allies")),
                         Component.translatable("rebuildrome.auxilia.towns.hint").withStyle(ChatFormatting.GRAY)), mouseX, mouseY);
         }
-        ListTag units = chosen.getList("units", Tag.TAG_COMPOUND);
+        if (captivesOpen()) { renderCaptives(g); return; }
+        ListTag units = people().getList("units", Tag.TAG_COMPOUND);
         for (int i = 0; i < units.size(); i++) {
             CompoundTag u = units.getCompound(i);
             int y = iy + INFO + i * ROW, x = left + PEOPLE_W + 6;
@@ -262,7 +326,7 @@ public final class RecruitmentScreen extends Screen {
         }
         if (tab == 4 && mx >= left + 4 && mx < left + PEOPLE_W) {
             int i = (int) Math.floor((my - top - HEADER - INFO) / PEOPLE_ROW);
-            if (i >= 0 && i < peoples().size() && i != selectedPeople) {
+            if (i >= 0 && i < entries() && i != selectedPeople) {
                 selectedPeople = i;
                 rebuildWidgets();
                 return true;
@@ -444,7 +508,9 @@ public final class RecruitmentScreen extends Screen {
             g.fill(tx - 1, ty - 1, tx + TAB_W + 1, top + HEADER - 4, GOLD);
             g.fill(tx, ty, tx + TAB_W, top + HEADER - (active ? 3 : 5), active ? PARCHMENT : 0xFF5A120E);
         }
-        if (tab == 4 && !peoples().isEmpty()) {
+        if (tab == 4 && captivesOpen()) {
+            for (int i = 0; i < Math.min(CAPTIVES, captives().size()); i += 2) g.fill(left + PEOPLE_W + 4, top + HEADER + INFO + i * CAPTIVE_ROW, left + W - 4, top + HEADER + INFO + (i + 1) * CAPTIVE_ROW, PARCHMENT_DARK);
+        } else if (tab == 4 && !peoples().isEmpty()) {
             int n = people().getList("units", Tag.TAG_COMPOUND).size(), x = left + PEOPLE_W + 4;
             for (int i = 0; i < n; i += 2) g.fill(x, top + HEADER + INFO + i * ROW, left + W - 4, top + HEADER + INFO + (i + 1) * ROW, PARCHMENT_DARK);
         } else if (tab >= 2) {

@@ -68,7 +68,7 @@ public final class SkillRules {
             case "conquests" -> 150;
             case "triumphs" -> 80;
             case "monuments", "alliances", "tombs" -> 60;
-            case "camps" -> 40;
+            case "camps", "hunts" -> 40;
             case "orders" -> 20;
             case "buildings" -> 15;
             case "trades" -> 1;

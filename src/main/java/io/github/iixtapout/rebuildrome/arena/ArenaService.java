@@ -159,7 +159,7 @@ public final class ArenaService {
     static Pair pair(int colony, int number) {
         var known = Gladiator.Registry.INSTANCE.all().values();
         // only kinds with a match among the others: neither beginners nor the master
-        var all = known.stream().filter(g -> known.stream().anyMatch(o -> o != g && even(o, g))).sorted(java.util.Comparator.comparing(Gladiator::id)).toList();
+        var all = known.stream().filter(g -> !g.beast() && known.stream().anyMatch(o -> o != g && !o.beast() && even(o, g))).sorted(java.util.Comparator.comparing(Gladiator::id)).toList();
         if (all.size() < 2) return null;
         Random r = new Random(colony * 7919L + number * 104729L);
         for (int i = 0; i < 20; i++) r.nextInt();
@@ -252,6 +252,32 @@ public final class ArenaService {
         return true;
     }
 
+    /**
+     * A captive fights for his freedom, against a gladiator about as strong or, one time in three, a lion or bear. The crowd
+     * loves it. Returns false (and tells the player why) if there is no arena or it is taken.
+     */
+    public static boolean captive(ServerPlayer p, int colony, io.github.iixtapout.rebuildrome.culture.CultureDefinition.UnitRole unit, String name, double rating, java.util.function.Consumer<Boolean> after) {
+        ServerLevel level = p.serverLevel();
+        Arena arena = arena(level, colony).orElse(null);
+        if (arena == null) { tell(p, "rebuildrome.arena.none"); return false; }
+        if (running(colony) != null) { tell(p, "rebuildrome.arena.busy"); return false; }
+        var known = Gladiator.Registry.INSTANCE.all().values();
+        boolean beast = level.random.nextInt(3) == 0 && known.stream().anyMatch(Gladiator::beast);
+        var foe = known.stream().filter(g -> g.beast() == beast).min(java.util.Comparator.comparingDouble(g -> Math.abs(g.rating() - rating) + level.random.nextDouble() * 0.5)).orElse(null);
+        if (foe == null) return false;
+        ArenaMatch m = new ArenaMatch(level, arena, colony, p, ArenaMatch.Kind.BET, 0);
+        m.enter(0, new Gladiator(unit, rating, false, java.util.Map.of(), false), name);
+        m.enter(1, foe, foe.beast() ? "" : NAMES[level.random.nextInt(NAMES.length)]);
+        m.after = after;
+        m.seat(60);
+        MATCHES.add(m);
+        ArenaState st = ArenaState.get(level);
+        st.of(colony).cheer(5, today(level));
+        st.setDirty();
+        p.sendSystemMessage(Component.translatable("rebuildrome.captive.fights").withStyle(ChatFormatting.GOLD));
+        return true;
+    }
+
     private static ArenaMatch show(ServerLevel level, Arena arena, int colony, ServerPlayer p, int number) {
         ArenaMatch m = new ArenaMatch(level, arena, colony, p, ArenaMatch.Kind.GAMES, number);
         var r = ArenaState.get(level).of(colony);
@@ -282,6 +308,7 @@ public final class ArenaService {
 
     static void over(ArenaMatch m) {
         ArenaProbe.last = m.kind + " " + m.step + ": side " + m.winner + " won after " + (m.ended - 90) / 20 + " s, " + Math.round(m.health(m.winner) * 100) + " % left";
+        if (m.after != null) m.after.accept(m.winner == 0);
         ServerPlayer p = m.player();
         if (p == null) return;
         ArenaState st = ArenaState.get(m.level);
@@ -426,6 +453,11 @@ public final class ArenaService {
         c.putString("name", name);
         c.putDouble("rating", g.rating());
         var items = g.unit().items();
+        if (g.beast()) {
+            c.putString("icon", "rebuildrome:trophy_" + g.id());
+            c.putString("weapon", "rebuildrome:trophy_" + g.id());
+            return c;
+        }
         c.putString("icon", items.isEmpty() ? "minecraft:iron_sword" : items.get(0).toString());
         c.putString("weapon", items.stream().filter(i -> Garrison.slotOf(BuiltInRegistries.ITEM.get(i).getDefaultInstance()) == EquipmentSlot.MAINHAND).findFirst().map(ResourceLocation::toString).orElse("minecraft:iron_sword"));
         return c;

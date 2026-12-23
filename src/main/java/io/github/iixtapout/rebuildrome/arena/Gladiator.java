@@ -7,6 +7,7 @@ import com.mojang.serialization.JsonOps;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.github.iixtapout.rebuildrome.RebuildRome;
 import io.github.iixtapout.rebuildrome.culture.CultureDefinition;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
@@ -19,14 +20,16 @@ import java.util.TreeMap;
 /**
  * A kind of gladiator, from {@code data/<ns>/rebuildrome/gladiators/*.json}: his gear like that of any unit, his
  * strength in single combat ({@code rating}, a Thraex = 1), whether he throws a net, and how he does against certain
- * others ({@code against}: measured chance to win, where it is not what the ratings say).
+ * others ({@code against}: measured chance to win, where it is not what the ratings say). Animals ({@code beast}) fight the
+ * player and captives, nobody bets on them; kinds whose entity does not exist are left out.
  */
-public record Gladiator(CultureDefinition.UnitRole unit, double rating, boolean net, Map<String, Double> against) {
+public record Gladiator(CultureDefinition.UnitRole unit, double rating, boolean net, Map<String, Double> against, boolean beast) {
     static final Codec<Gladiator> CODEC = RecordCodecBuilder.create(i -> i.group(
             CultureDefinition.UnitRole.CODEC.fieldOf("unit").forGetter(Gladiator::unit),
             Codec.DOUBLE.fieldOf("rating").forGetter(Gladiator::rating),
             Codec.BOOL.optionalFieldOf("net", false).forGetter(Gladiator::net),
-            Codec.unboundedMap(Codec.STRING, Codec.doubleRange(0.02, 0.98)).optionalFieldOf("against", Map.of()).forGetter(Gladiator::against)
+            Codec.unboundedMap(Codec.STRING, Codec.doubleRange(0.02, 0.98)).optionalFieldOf("against", Map.of()).forGetter(Gladiator::against),
+            Codec.BOOL.optionalFieldOf("beast", false).forGetter(Gladiator::beast)
     ).apply(i, Gladiator::new));
 
     public String id() { return unit.id(); }
@@ -58,7 +61,8 @@ public record Gladiator(CultureDefinition.UnitRole unit, double rating, boolean 
         @Override
         protected void apply(Map<ResourceLocation, JsonElement> files, ResourceManager manager, ProfilerFiller profiler) {
             Map<String, Gladiator> m = new TreeMap<>();
-            files.forEach((id, json) -> CODEC.parse(JsonOps.INSTANCE, json).resultOrPartial(err -> RebuildRome.LOGGER.error("Invalid gladiator {}: {}", id, err)).ifPresent(g -> m.put(g.id(), g)));
+            files.forEach((id, json) -> CODEC.parse(JsonOps.INSTANCE, json).resultOrPartial(err -> RebuildRome.LOGGER.error("Invalid gladiator {}: {}", id, err))
+                    .filter(g -> BuiltInRegistries.ENTITY_TYPE.containsKey(g.unit().entity())).ifPresent(g -> m.put(g.id(), g)));
             all = Map.copyOf(m);
         }
 
@@ -81,6 +85,7 @@ public record Gladiator(CultureDefinition.UnitRole unit, double rating, boolean 
                         .resultOrPartial(err -> RebuildRome.LOGGER.error("Invalid arena career {}: {}", e.getKey(), err)).ifPresent(b -> bouts = List.copyOf(b));
         }
 
-        public List<Bout> bouts() { return bouts; }
+        /** Without the bouts against animals that no mod brings. */
+        public List<Bout> bouts() { return bouts.stream().filter(b -> b.foes().stream().allMatch(f -> Registry.INSTANCE.get(f) != null)).toList(); }
     }
 }

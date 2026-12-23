@@ -1,0 +1,16 @@
+{
+  "rating": 0.85,
+  "beast": true,
+  "unit": {
+    "id": "bear",
+    "role": "beast",
+    "entity": "naturalist:bear",
+    "loadout": [],
+    "attributes": {
+      "minecraft:generic.max_health": 115,
+      "minecraft:generic.attack_damage": 12,
+      "minecraft:generic.armor": 7,
+      "minecraft:generic.knockback_resistance": 0.6
+    }
+  }
+}

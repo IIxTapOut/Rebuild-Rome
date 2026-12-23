@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "rebuildrome:block/trophy_boar"
+  },
+  "facing=east": {
+   "model": "rebuildrome:block/trophy_boar",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "rebuildrome:block/trophy_boar",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "rebuildrome:block/trophy_boar",
+   "y": 270
+  }
+ }
+}

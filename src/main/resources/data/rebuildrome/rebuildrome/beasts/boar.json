@@ -1,0 +1,10 @@
+{
+  "entities": [
+    "naturalist:boar"
+  ],
+  "health": 80,
+  "strength": 1.8,
+  "scale": 1.7,
+  "trophy": "rebuildrome:trophy_boar",
+  "reward": 40
+}

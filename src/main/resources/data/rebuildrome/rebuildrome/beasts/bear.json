@@ -1,0 +1,17 @@
+{
+  "entities": [
+    "naturalist:bear",
+    "minecraft:polar_bear"
+  ],
+  "biomes": [
+    "#minecraft:is_forest",
+    "#minecraft:is_taiga",
+    "#minecraft:is_mountain",
+    "#rebuildrome:thracian_lands"
+  ],
+  "health": 120,
+  "strength": 1.3,
+  "scale": 1.4,
+  "trophy": "rebuildrome:trophy_bear",
+  "reward": 50
+}

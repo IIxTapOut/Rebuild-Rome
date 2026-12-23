@@ -22,9 +22,9 @@
     }
   },
   "against": {
-    "provocator": 0.13,
-    "retiarius": 0.56,
-    "secutor": 0.2,
+    "provocator": 0.12,
+    "retiarius": 0.6,
+    "secutor": 0.17,
     "thraex": 0.35
   }
 }

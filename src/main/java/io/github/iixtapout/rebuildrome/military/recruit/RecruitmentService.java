@@ -128,6 +128,7 @@ public final class RecruitmentService {
         }
         t.put("units", units);
         t.put("peoples", AuxiliaService.offer(c));
+        t.put("captives", io.github.iixtapout.rebuildrome.captive.CaptiveService.offer(c.level(), c.colony().id()));
         t.putInt("auxilia", AuxiliaService.count(c.level(), c.colony().id()));
         t.putInt("auxiliaLimit", AuxiliaRules.limit(armyLimit(c)));
         // legion overview: every recruited soldier of this colony (loaded ones with health, distance and rations)
@@ -250,6 +251,17 @@ public final class RecruitmentService {
         RebuildRome.LOGGER.info("{} recruited {} for colony {}", player.getName().getString(), role.get().id(), c.colony().name());
         open(player, board); // refresh the menu
         return man;
+    }
+
+    /** A man who joins without pay (a captive taken into service); empty and a word to the player if the army is full. */
+    public static Optional<Mob> enlistFree(ServerPlayer player, BlockPos board, CultureDefinition.UnitRole role) {
+        var ctx = context(player, board, true);
+        if (ctx.isEmpty()) return Optional.empty();
+        if (ctx.get().armySize() >= armyLimit(ctx.get())) {
+            player.displayClientMessage(Component.translatable("rebuildrome.captive.army_full").withStyle(ChatFormatting.RED), true);
+            return Optional.empty();
+        }
+        return enlist(ctx.get(), player, board, role);
     }
 
     /** A new soldier of the role steps up in front of the board, equipped and in the colony's army; not paid for yet. */

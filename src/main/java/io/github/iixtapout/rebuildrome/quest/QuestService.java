@@ -2,6 +2,9 @@ package io.github.iixtapout.rebuildrome.quest;
 
 import io.github.iixtapout.rebuildrome.RebuildRome;
 import io.github.iixtapout.rebuildrome.bandits.BanditState;
+import io.github.iixtapout.rebuildrome.hunt.BeastKind;
+import io.github.iixtapout.rebuildrome.hunt.HuntService;
+import io.github.iixtapout.rebuildrome.hunt.HuntState;
 import io.github.iixtapout.rebuildrome.core.RRRegistries;
 import io.github.iixtapout.rebuildrome.culture.CultureRegistry;
 import io.github.iixtapout.rebuildrome.diplomacy.DiplomacyService;
@@ -23,7 +26,7 @@ import java.util.Random;
 import java.util.UUID;
 
 /**
- * Requests of the settlements: deliver goods they buy (hand in at their merchant), clear the bandit camp near them,
+ * Requests of the settlements: deliver goods they buy (hand in at their merchant), clear the bandit camp near them, bring down a beast,
  * or escort their next caravan. One open request per settlement, renewed every few days; the citizens tell a player
  * who comes near; rewards are denarii and reputation.
  */
@@ -37,6 +40,7 @@ public final class QuestService {
         for (SettlementState s : SettlementManager.get(level).all()) {
             var q = qs.of(s.id());
             if (q != null && day - q.day() < LIFETIME_DAYS && stillValid(level, q)) continue;
+            if (q != null && q.type() == QuestState.Type.HUNT) HuntState.get(level).remove(q.camp());
             qs.remove(s.id());
             create(level, s, day, rnd).ifPresent(qs::put);
         }
@@ -47,6 +51,7 @@ public final class QuestService {
             return BanditState.get(level).camps().stream().anyMatch(c -> c.id.equals(q.camp()) && !c.cleared);
         if (q.type() == QuestState.Type.ESCORT)
             return CaravanState.get(level).caravans().stream().anyMatch(c -> c.from.equals(q.settlement()));
+        if (q.type() == QuestState.Type.HUNT) return HuntState.get(level).of(q.camp()) != null;
         return true;
     }
 
@@ -58,6 +63,13 @@ public final class QuestService {
         boolean caravanOut = CaravanState.get(level).caravans().stream().anyMatch(c -> c.from.equals(s.id()));
         if (caravanOut && rnd.nextDouble() < 0.4)
             return java.util.Optional.of(new QuestState.Quest(s.id(), QuestState.Type.ESCORT, null, 0, null, 15, 10, day));
+        if (rnd.nextDouble() < 0.35) {
+            var beast = HuntService.create(level, s, rnd);
+            if (beast.isPresent()) {
+                int pay = BeastKind.Registry.INSTANCE.all().get(beast.get().kind).reward();
+                return java.util.Optional.of(new QuestState.Quest(s.id(), QuestState.Type.HUNT, null, 0, beast.get().id, io.github.iixtapout.rebuildrome.core.Pace.reward(pay), 12, day));
+            }
+        }
         var culture = CultureRegistry.INSTANCE.get(ResourceLocation.fromNamespaceAndPath(RebuildRome.MOD_ID, s.culture()));
         if (culture.isEmpty() || culture.get().marketBuy().isEmpty()) return java.util.Optional.empty();
         var lot = culture.get().marketBuy().get(rnd.nextInt(culture.get().marketBuy().size()));
@@ -81,6 +93,12 @@ public final class QuestService {
             if (q == null || !qs.tell(p.getUUID(), s.get().id(), day)) continue;
             p.sendSystemMessage(Component.translatable("rebuildrome.quest.request", s.get().name()).withStyle(ChatFormatting.GOLD)
                     .append(Component.literal(" ")).append(describe(level, q).withStyle(ChatFormatting.YELLOW)));
+            var beast = q.type() == QuestState.Type.HUNT ? HuntState.get(level).of(q.camp()) : null;
+            if (beast != null && !beast.told) {
+                beast.told = true;
+                HuntState.get(level).setDirty();
+                io.github.iixtapout.rebuildrome.map.MapService.send(p);
+            }
         }
     }
 
@@ -95,6 +113,13 @@ public final class QuestService {
                         camp.get().center.getZ() - s.get().center().getZ()) : "n";
                 int dist = camp.isPresent() && s.isPresent() ? (int) Math.sqrt(camp.get().center.distSqr(s.get().center())) : 0;
                 yield Component.translatable("rebuildrome.quest.bandits", dist, Component.translatable("rebuildrome.compass." + dir), q.reward(), q.reputation());
+            }
+            case HUNT -> {
+                var b = HuntState.get(level).of(q.camp());
+                var s = SettlementManager.get(level).get(q.settlement());
+                boolean both = b != null && s.isPresent();
+                yield Component.translatable("rebuildrome.quest.hunt", both ? b.title() : "?", both ? (int) Math.sqrt(b.lair.distSqr(s.get().center())) : 0,
+                        Component.translatable("rebuildrome.compass." + (both ? compass(b.lair.getX() - s.get().center().getX(), b.lair.getZ() - s.get().center().getZ()) : "n")), q.reward(), q.reputation());
             }
             case ESCORT -> Component.translatable("rebuildrome.quest.escort", q.reward(), q.reputation());
         };
@@ -127,6 +152,16 @@ public final class QuestService {
             var s = SettlementManager.get(level).get(q.settlement());
             if (s.isEmpty()) continue;
             if (hero != null) complete(level, hero, s.get(), q);
+            else qs.remove(q.settlement());
+        }
+    }
+
+    public static void onBeastSlain(ServerLevel level, UUID beast, ServerPlayer hero) {
+        QuestState qs = QuestState.get(level);
+        for (var q : java.util.List.copyOf(qs.all().values())) {
+            if (q.type() != QuestState.Type.HUNT || !beast.equals(q.camp())) continue;
+            var s = SettlementManager.get(level).get(q.settlement());
+            if (hero != null && s.isPresent()) complete(level, hero, s.get(), q);
             else qs.remove(q.settlement());
         }
     }

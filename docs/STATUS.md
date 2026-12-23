@@ -1,6 +1,6 @@
 # Entwicklungsstand
 
-**Letzte Aktualisierung:** 2026-12-23 · **Meilenstein:** M10 Schritte 1–14 ✅, Schritt 15 (Features) läuft · **Mod-Version:** 0.6.0+ · 86 GameTests, 170+ Unit-Tests
+**Letzte Aktualisierung:** 2026-12-23 · **Meilenstein:** M10 Schritte 1–14 ✅, Schritt 15 (Features) läuft · **Mod-Version:** 0.6.0+ · 100+ GameTests, 225 Unit-Tests
 
 ## Kurzfassung
 Alle drei riskanten Integrationspunkte sind **im echten Spiel (kopfloser Testserver) bewiesen**:
@@ -39,7 +39,11 @@ KI-gegen-KI-Kriege als Hintergrundsimulation (ADR-0005).
 | Legion: Übersicht + Befehle (Antreten/Folgen/Stillgestanden) | `RecruitmentService.armyCommand`, Reiter „Legion“ im Menü | ✅ | GameTest (Antreten erreicht Soldat, Übersicht); Client-Autotest Bild `autotest_legion.png` |
 | Annona (Rationen aus dem Lager) | `military/recruit/Annona` | ✅ alle 5 min (`army.rationIntervalMinutes`) | GameTest: Soldat 0 → 2 Brot, Lager −2 |
 | Anwerbung (Rekrutierungstafel + Menü) | `military/recruit/`, `client/RecruitmentScreen` | ✅ | Unit `RecruitmentRulesTest`; GameTest `recruitment_board_recruits_and_pays` (echte Kolonie mit Rathaus/Kaserne/Lager); Client-Autotest `-Pscene=recruit` (Menü-Screenshot) |
-| **Stadtplaner für die eigene Stadt** (Groma, Plan, Bau, Aufträge, Mauer) | `city/`, `city/plan/`, `client/CityPlanScreen` | ✅ `docs/systeme/stadtplaner.md`; langes Spiel in einer echten Kolonie offen | Unit `CityPlannerTest` (32 Gelände), 7 `CityGameTests`, Prüfstand `CityBench`, Bilder im Client |
+| **Stadtplaner für die eigene Stadt** (Groma, Plan, Bau, Aufträge, Mauer) | `city/`, `city/plan/`, `client/CityPlanScreen` | ✅ `docs/systeme/stadtplaner.md`; Baumeister baut nach Plan (Client), ganze Stadt noch nicht erspielt | Unit `CityPlannerTest` (32 Gelände), 7 `CityGameTests`, Prüfstand `CityBench`, Bilder im Client |
+| **Hilfstruppen** (Provinzen und Verbündete schicken Krieger) | `military/recruit/Auxilia*` | ✅ `docs/systeme/hilfstruppen.md` | Unit `AuxiliaRulesTest`, GameTest `AuxiliaGameTests`, Bilder im Client |
+| **Gladiatorenkämpfe** (Laufbahn, Herausforderung, Wetten, große Spiele) | `arena/`, `client/ArenaScreen` | ✅ `docs/systeme/arena.md` | Unit `ArenaRulesTest`, `ArenaGameTests` (ganze Laufbahn mit Testspieler), Messung `-ParenaBalance`, Bilder im Client |
+| **Alte Gräber und Legenden** (Fallen, Wächter, Alte Karte) | `tomb/`, `tools/roma/tombs.py` | ✅ `docs/systeme/graeber.md` | `TombGameTests` (Wege, Fallen, Wächter, Wirkung), Bilder im Client |
+| **Großwildjagd, Gefangene, Späher** | `hunt/`, `captive/`, `scout/` | ✅ `docs/systeme/jagd.md`, `gefangene.md`, `spaeher.md` | Unit `CaptiveRulesTest`, `HuntGameTests`, Bilder im Client |
 | Bauplan-Pools | `settlement/plan/BlueprintPool*` | ✅ JSON + Loader; Pool `greek` | GameTest `greek_village_on_hills` |
 | Stadtplaner (Raster) | `settlement/plan/GridPlanner` | ✅ Agora, Hauptachsen, Seitenstraßen, Parzellen, Landmarken, Füller (Gärten/Brunnen) | 6 Unit-Tests + `PlanAsciiDump` (ASCII-Karte) |
 | Siedlungsbau | `settlement/build/SettlementBuilder` | ✅ Agora (Pflaster, Brunnen, Marktstände), Gebäude mit Terrain, Straßen geglättet, Schutzbereiche | GameTest `greek_village_on_hills` + Render |

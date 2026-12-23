@@ -223,6 +223,10 @@ public final class DiplomacyService {
                 blocked.putString(a.name(), why == null ? "" : why);
             }
             r.put("blocked", blocked);
+            String noScout = own ? "own" : io.github.iixtapout.rebuildrome.scout.ScoutService.blocked(player, s);
+            r.putString("noScout", noScout == null ? "" : noScout);
+            r.putInt("scoutPrice", io.github.iixtapout.rebuildrome.scout.ScoutService.price(s.tier()));
+            r.put("report", io.github.iixtapout.rebuildrome.scout.ScoutService.tag(level, s.id()));
             r.putInt("peacePrice", DiplomacyRules.peacePrice(s.tier()));
             list.add(r);
         }

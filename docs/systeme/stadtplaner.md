@@ -46,6 +46,10 @@ Ecken und alle etwa 30 Blöcke, dahinter eine Mauergasse. Jede Kurtine hat eine 
 **Höhen gemeinsam** (`StreetNet`, `LevelSolver`): Alle Straßenquerschnitte und Bauplätze zusammen, kleinste Quadrate gegen das natürliche Gelände, höchstens
 eine Stufe je Block Straße, Eingang immer auf Straßenhöhe.
 
+**Freie Ecken** werden Gärten: Beete, Zypressen, Obstbäume, Bänke (`Gardens`). **Sumpf, schmale Bäche und Pfützen** legt der Planer nur trocken, wenn sonst
+weniger als 60 % der Bauten Platz fänden. **Lavabecken** in der Stadt werden aufgefüllt. Jeder Bauplatz öffnet sich mit der Stadtstufe seines Gebäudes,
+nicht erst mit dem Ring, in dem er liegt; die Straße dorthin entsteht mit.
+
 **Dazwischen** (`Grading`): Der Boden bleibt, wie er ist, wo er kann. Neben Straßen und Häusern wird er geböscht, wo es zu eng ist, hält eine Stützmauer. An
 Berghängen wird der Anschnitt nach wenigen Blöcken steil, statt den halben Berg abzutragen.
 

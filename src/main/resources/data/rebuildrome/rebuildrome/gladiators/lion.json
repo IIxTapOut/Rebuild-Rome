@@ -1,0 +1,16 @@
+{
+  "rating": 0.6,
+  "beast": true,
+  "unit": {
+    "id": "lion",
+    "role": "beast",
+    "entity": "naturalist:lion",
+    "loadout": [],
+    "attributes": {
+      "minecraft:generic.max_health": 80,
+      "minecraft:generic.attack_damage": 11,
+      "minecraft:generic.armor": 5,
+      "minecraft:generic.knockback_resistance": 0.6
+    }
+  }
+}

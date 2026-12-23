@@ -50,6 +50,14 @@
     },
     {
       "foes": [
+        "lion"
+      ],
+      "denarii": 48,
+      "glory": 16,
+      "gift": "rebuildrome:trophy_lion"
+    },
+    {
+      "foes": [
         "thraex",
         "retiarius"
       ],
@@ -64,6 +72,14 @@
       "denarii": 65,
       "glory": 22,
       "gift": "antiquelegacy:provocator_helmet"
+    },
+    {
+      "foes": [
+        "bear"
+      ],
+      "denarii": 75,
+      "glory": 25,
+      "gift": "rebuildrome:trophy_bear"
     },
     {
       "foes": [

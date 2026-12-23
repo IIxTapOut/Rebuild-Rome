@@ -18,9 +18,9 @@ import java.util.UUID;
 public final class QuestState extends SavedData {
     private static final String NAME = "rebuildrome_quests";
 
-    public enum Type { DELIVER, BANDITS, ESCORT }
+    public enum Type { DELIVER, BANDITS, ESCORT, HUNT }
 
-    /** @param item/count for DELIVER, camp for BANDITS */
+    /** @param item/count for DELIVER, camp for BANDITS and (the beast) HUNT */
     public record Quest(UUID settlement, Type type, ResourceLocation item, int count, UUID camp, int reward, int reputation, long day) {}
 
     private final Map<UUID, Quest> quests = new HashMap<>();

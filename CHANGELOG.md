@@ -2,6 +2,18 @@
 
 Neueste Einträge oben. Format: `## JJJJ-MM-TT – Kurztitel` + Stichpunkte.
 
+## 2026-12-23 – Großwildjagd, Gefangene, Späher
+- **Neue Mod im Paket: Naturalist** mit Löwen, Bären, Ebern, Hirschen und Elefanten (ADR-0011).
+- **Großwildjagd:** Dörfer setzen Belohnungen auf gefürchtete Bestien aus. Trophäen für die Wand. `docs/systeme/jagd.md`.
+- **Gefangene:** Besiegte Feinde ergeben sich manchmal: Lösegeld, Dienst, Arena oder Freiheit. `docs/systeme/gefangene.md`.
+- **Späher** melden Garnison, Schatz und Pläne eines Dorfs. `docs/systeme/spaeher.md`.
+- **Arena:** Löwe und Bär in der Laufbahn, Gefangene kämpfen um ihre Freiheit.
+
+## 2026-12-23 – Alte Gräber und Legenden
+- **Fünf Arten alter Gräber** entstehen beim Erkunden, mit Fallen, Wächtern und Truhen. Wer schleicht, löst keine Falle aus.
+- **Zwölf legendäre Waffen und Rüstungen** mit eigener Wirkung, jede nur einmal je Welt. Der Wächter am Sarkophag trägt sie.
+- **Alte Karte** (Händler, Räuberhauptmänner) zeigt das nächste unentdeckte Grab. `docs/systeme/graeber.md`.
+
 ## 2026-12-23 – Hilfstruppen, Gladiatorenkämpfe
 - **Hilfstruppen:** Provinzen und Verbündete schicken eigene Krieger, zum Beispiel Falxkämpfer, Spartiaten oder berittene Bogenschützen. Eigene Seite an
   der Rekrutierungstafel, eigene Plätze neben der Legion. `docs/systeme/hilfstruppen.md`.

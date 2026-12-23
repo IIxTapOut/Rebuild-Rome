@@ -58,7 +58,8 @@ public final class RecruitmentNetwork {
         }));
         r.playToServer(Diplomacy.TYPE, Diplomacy.CODEC, (payload, ctx) -> ctx.enqueueWork(() -> {
             if (!(ctx.player() instanceof ServerPlayer sp)) return;
-            if (payload.action().equals("COLLECT_TRIBUTE")) io.github.iixtapout.rebuildrome.diplomacy.DiplomacyService.collectTribute(sp);
+            if (payload.action().equals("SCOUT")) io.github.iixtapout.rebuildrome.scout.ScoutService.send(sp, payload.settlement());
+            else if (payload.action().equals("COLLECT_TRIBUTE")) io.github.iixtapout.rebuildrome.diplomacy.DiplomacyService.collectTribute(sp);
             else {
                 try {
                     io.github.iixtapout.rebuildrome.diplomacy.DiplomacyService.act(sp, payload.settlement(),
@@ -68,7 +69,11 @@ public final class RecruitmentNetwork {
             RecruitmentService.open(sp, payload.board());
         }));
         r.playToServer(ArmyCommand.TYPE, ArmyCommand.CODEC, (payload, ctx) -> ctx.enqueueWork(() -> {
-            if (ctx.player() instanceof ServerPlayer sp) RecruitmentService.armyCommand(sp, payload.board(), payload.command());
+            if (!(ctx.player() instanceof ServerPlayer sp)) return;
+            if (payload.command().startsWith("captive:")) {
+                io.github.iixtapout.rebuildrome.captive.CaptiveService.act(sp, payload.board(), payload.command().substring(8));
+                RecruitmentService.open(sp, payload.board());
+            } else RecruitmentService.armyCommand(sp, payload.board(), payload.command());
         }));
     }
 }

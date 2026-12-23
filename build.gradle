@@ -118,6 +118,7 @@ dependencies {
     localRuntime("maven.modrinth:lithostitched:${lithostitched_modrinth_version}")
     localRuntime("maven.modrinth:natures-spirit:${naturesspirit_modrinth_version}")
     localRuntime("maven.modrinth:tectonic:${tectonic_modrinth_version}")
+    localRuntime("maven.modrinth:naturalist:${naturalist_modrinth_version}")
     // Finns Wunsch-Mods (21.12.): Kampf, Schiffe, Deko, Schnellreise, Karte, Vorgenerierung
     localRuntime("maven.modrinth:better-combat:${bettercombat_modrinth_version}")
     localRuntime("maven.modrinth:playeranimator:${playeranimator_modrinth_version}")

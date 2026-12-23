@@ -67,6 +67,14 @@ public final class RebuildRome {
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.monument.HouseService::onServerTick);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.map.MapService::onServerTick);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.bandits.BanditService::onServerTick);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOW, io.github.iixtapout.rebuildrome.captive.CaptiveService::onDeath);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGHEST, io.github.iixtapout.rebuildrome.captive.CaptiveService::onDrops);
+        NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.captive.CaptiveService::onJoin);
+        NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.captive.CaptiveService::onServerTick);
+        NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.scout.ScoutService::onServerTick);
+        NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.hunt.HuntService::onServerTick);
+        NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.hunt.HuntService::onDeath);
+        NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.hunt.HuntService::onDrops);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.tomb.TombService::onServerTick);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.tomb.TombService::onServerStopped);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.tomb.TombService::onOpen);
@@ -143,6 +151,7 @@ public final class RebuildRome {
         event.addListener(io.github.iixtapout.rebuildrome.monument.MonumentRegistry.INSTANCE);
         event.addListener(io.github.iixtapout.rebuildrome.arena.Gladiator.Registry.INSTANCE);
         event.addListener(io.github.iixtapout.rebuildrome.tomb.Legend.Registry.INSTANCE);
+        event.addListener(io.github.iixtapout.rebuildrome.hunt.BeastKind.Registry.INSTANCE);
         event.addListener(io.github.iixtapout.rebuildrome.tomb.TombType.Registry.INSTANCE);
         event.addListener(io.github.iixtapout.rebuildrome.arena.Gladiator.Career.INSTANCE);
         event.addListener(io.github.iixtapout.rebuildrome.skill.SkillRegistry.INSTANCE);
