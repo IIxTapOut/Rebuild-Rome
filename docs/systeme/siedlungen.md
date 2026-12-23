@@ -108,7 +108,7 @@ Parzelle (Parzelle wird bei Gründung für die größte Stufe reserviert). Nach 
   Illyrer hatten **kein einziges Tor**. Jetzt laufen alle Hauptstraßen (N/O/S/W) durch ein Tor bis an den Planrand.
 - `plan/MainStreets` (rein, Unit-Test): verlängert die Straßen; kein Tor zum Meer oder an einer Klippe (Steigung > 0,85),
   aber immer mindestens zwei Tore.
-- `build/GateBuilder`: Holz-Torhaus (Gallier), Stein-Torhaus mit Zinnen und Fallgitter (Daker, Illyrer), Propylon
+- `build/GateBuilder`: Pylon mit Sonnenscheibe und Fahnenmasten (Ägypter), weiße Zinnentürme mit Purpurband (Karthager), Holz-Torhaus (Gallier), Stein-Torhaus mit Zinnen und Fallgitter (Daker, Illyrer), Propylon
   (Griechen), geschnitzte Pfosten (Germanen, Skythen). 5 Blöcke frei, 4 hoch – Reiter und Formationen passen durch.
 - Straßenhöhen: Mittel aus „nur graben“ und „nur aufschütten“ (Dämme max. 4), Ränder 1:1 abgeböscht (`banks`) – keine
   Schluchten und keine Erdwände mehr.
@@ -126,6 +126,8 @@ Generatoren in `tools/roma/`: `peoples_parts.py` (gemeinsame Bauteile), `peoples
 |---|---|---|---|---|
 | Daker | `house1–5`: Reethütte → Turmhaus mit Galerie | `hut1–3` | `chief_hall1–5` | `great_sanctuary` (Sarmizegetusa) |
 | Illyrer | `house1–5`: Trockensteinhütte → Turmgehöft | `hut1–3` | `chief_tower1–5` | `royal_tombs` (Selca e Poshtme) |
+| Karthager (`carthage/`, `tools/roma/peoples_punica.py`) | `house1–5`: weiß getünchte Turmhäuser mit Purpurband, Zinnen, Dachterrasse mit Sonnensegel | `hut1–3` | `byrsa1–5`: gestufte Burg mit Loggien und Hof | `baal_temple` (Tempel mit zwei Feuersäulen), `dyer` (Purpurfärberei), `elephant_stable`, `tophet`, `watch`, Platzmitte `tanit_well`, Füller `palm_garden` |
+| Ägypter (`egypt/`, `tools/roma/peoples_aegyptus.py`) | `house1–5`: Lehmziegelhaus → Villa mit Säulenhalle, Dachlaube | `hut1–3` | `nomarch1–5`: Palast des Gaufürsten mit Pylon | `pylon_temple` (Fahnenmasten, Obelisken, Sphingen), `pyramid` (ab Stufe 4), `granary`, `brewery`, `chapel`, `watch`, Platzmitte `square_obelisk`, Füller `shaduf_garden` |
 | Skythen | `yurt1–5`: Hirtenzelt → Jurte eines Adligen | `tent1–3` | `royal_yurt1–5` | `great_kurgan` (Kraggang, Grabkammer) |
 
 - Alle Stufen eines Baus haben denselben Grundriss; fehlt eine Stufe, nimmt `blueprintFor` die nächstkleinere.

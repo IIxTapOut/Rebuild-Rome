@@ -12,6 +12,7 @@ public final class ClientSetup {
         container.registerExtensionPoint(net.neoforged.neoforge.client.gui.IConfigScreenFactory.class, (mod, before) -> new SettingsScreen(before));
         modBus.addListener(ClientSetup::renderers);
         modBus.addListener(ClientSetup::layers);
+        modBus.addListener((EntityRenderersEvent.AddLayers e) -> io.github.iixtapout.rebuildrome.client.elephant.HowdahLayer.attach(e));
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(CityOutlines::render);
         io.github.iixtapout.rebuildrome.client.tactics.TacticsClient.register(modBus);
     }
@@ -24,6 +25,7 @@ public final class ClientSetup {
     }
 
     private static void layers(EntityRenderersEvent.RegisterLayerDefinitions e) {
+        io.github.iixtapout.rebuildrome.client.elephant.HowdahLayer.layers(e);
         e.registerLayerDefinition(io.github.iixtapout.rebuildrome.client.people.PersonLooks.LAYER, io.github.iixtapout.rebuildrome.client.people.PersonModel::layer);
         e.registerLayerDefinition(io.github.iixtapout.rebuildrome.client.life.TownsmanRenderer.WIDE, () -> io.github.iixtapout.rebuildrome.client.life.TownsmanModel.layer(false));
         e.registerLayerDefinition(io.github.iixtapout.rebuildrome.client.life.TownsmanRenderer.SLIM, () -> io.github.iixtapout.rebuildrome.client.life.TownsmanModel.layer(true));

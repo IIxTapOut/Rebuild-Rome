@@ -68,6 +68,18 @@ public final class SettlementGameTests {
         village(helper, "illyrian", 3, 9753L, 6);
     }
 
+    /** Carthaginian town with byrsa, temple of Baal and elephant stable (carthage/). */
+    @GameTest(template = "village", timeoutTicks = 12000)
+    public static void carthaginian_town(GameTestHelper helper) {
+        village(helper, "carthaginian", 3, 8642L, 6);
+    }
+
+    /** Egyptian town of mud brick with pylon temple and obelisk (egypt/). */
+    @GameTest(template = "village", timeoutTicks = 12000)
+    public static void egyptian_town(GameTestHelper helper) {
+        village(helper, "egyptian", 3, 4321L, 6);
+    }
+
     private static void village(GameTestHelper helper, String culture, int tier, long seed, int minBuildings) {
         // Rolling hills, height 3..17 relative to the test floor.
         for (int z = 0; z < SIZE; z++)

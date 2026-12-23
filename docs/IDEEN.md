@@ -82,6 +82,16 @@ Mod-Verfügbarkeit für Minecraft 1.21.1 / NeoForge am 20.12.2026 über die Modr
 - **Nicht gewählt** (nicht bauen): Duell der Anführer, wachsende Kaiserrüstung, Adler, Hund/Wolf, Streitwagen, nächtliche Überfälle, Signalfeuer,
   Seeschlachten, Minotaurus/Hydra/Zyklop, Weltwunder, Legionäre als Bauhelfer, Statuen, Kaiserpalast.
 
+**Finn 23.12. 14:17: Hauptstädte und Weltwunder** (ersetzt das „nicht gewählt“ bei Weltwundern vom 22.12.)
+- Je Volk eine Hauptstadt auf höchster Stufe, von Anfang an fertig, sauber ins Gelände geplant „wie unsere Basis“ (Stadtplaner), Sitz des Herrschers.
+  Stark, aber nicht übermächtig. Handel, Krieg und Diplomatie müssen möglich sein.
+- In ihrer Nähe je ein Weltwunder, „wirklich groß und beeindruckend“. Vorschlag: Ägypten Pyramide mit Sphinx, Griechen Koloss, Karthago Kothon,
+  Gallier Steinkreis, Skythen Königskurgan, Daker Sonnenheiligtum, Germanen und Illyrer offen (keine Zeichen, die Extremisten nutzen).
+- Vorgeschlagene Reihenfolge: erst Keil, Gruppen, KI, Karthager, Ägypter, Elefanten; dann ein Volk ganz als Probe (Vorschlag Ägypten), danach die anderen.
+  Vorschlag zur Stärke: 45 Mann Garnison, 30 im Heer; Finn 14:43: „einen Tick schwächer“ → **36 Mann Garnison** (22 Fußvolk, 8 Reiter, 6 Palastwache), **Heer 24**,
+  Hilfe je treuem Dorf bis 15, Nachschub 4 am Tag, je verlorenem Dorf −10 % (höchstens −40 %).
+  Finn 14:34: „Nein das klingt gut so mach das so.“ → **beschlossen, Ägypten zuerst** (Memphis am Fluss, Pyramide mit Sphinx).
+
 **Später (Mythologie, M9)**: Opfer im Tempel → Segen (Ernte, Sieg, Wetter); Orakel in Delphi.
 
 ## Mods, die passen würden (alle für 1.21.1 NeoForge verfügbar)

@@ -3,7 +3,9 @@ package io.github.iixtapout.rebuildrome.military.cavalry;
 import io.github.iixtapout.rebuildrome.integration.Integrations;
 import io.github.iixtapout.rebuildrome.military.ai.GoalSwap;
 import io.github.iixtapout.rebuildrome.military.gear.UnitOutfitter;
+import io.github.iixtapout.rebuildrome.military.tactics.Formation;
 import io.github.iixtapout.rebuildrome.military.tactics.FormationService;
+import io.github.iixtapout.rebuildrome.military.tactics.Tactic;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
@@ -48,6 +50,38 @@ public final class RiderService {
         } finally {
             striking = null;
         }
+    }
+
+    /** What the target's formation holds against a rider coming from {@code bearing}. */
+    private static RiderRules.Front front(LivingEntity target, double bearing) {
+        Formation f = FormationService.protecting(target);
+        if (f == null || Math.abs(RiderRules.wrap(bearing - f.yaw)) >= 70) return RiderRules.Front.NONE;
+        if (f.tactic == Tactic.PHALANX) return RiderRules.Front.SPEARS;
+        return f.tactic != Tactic.LOOSE && f.cohesion() > 0.7 ? RiderRules.Front.SHIELDS : RiderRules.Front.NONE;
+    }
+
+    /** A blow from the saddle at {@code speed}: the faster the harder, and the man struck gets his chance too. */
+    public static void strike(ServerLevel level, Mob mob, Mob horse, LivingEntity target, double speed, double heading) {
+        RiderRules.Front onto = front(target, RiderRules.wrap(RiderRules.yawTo(horse.getX(), horse.getZ(), target.getX(), target.getZ()) + 180));
+        mob.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+        boolean hurt = strikeAtGallop(mob, target, RiderRules.chargeDamage(speed, onto, target instanceof net.minecraft.world.entity.player.Player));
+        riposte(target, mob, onto);
+        if (!hurt || onto != RiderRules.Front.NONE) return;
+        Vec3 v = RiderGoal.dir(heading);
+        target.knockback(0.5 + Math.min(0.7, speed * 1.6), -v.x, -v.z);
+        level.playSound(null, target, net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_KNOCKBACK, net.minecraft.sounds.SoundSource.HOSTILE, 1.0f, 0.8f);
+    }
+
+    /** Whoever stands in the way of a galloping horse is thrown aside. True if there was somebody. */
+    public static boolean trample(ServerLevel level, Mob mob, Mob horse, LivingEntity target, double speed) {
+        if (speed < 0.3) return false;
+        boolean any = false;
+        for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, horse.getBoundingBox().inflate(0.35, 0, 0.35),
+                e -> e != mob && e != horse && e != target && e.isAlive() && !e.isPassenger() && FormationService.hostile(mob, e))) {
+            if (e.hurt(level.damageSources().mobAttack(horse), 2.0f)) e.knockback(0.6, horse.getX() - e.getX(), horse.getZ() - e.getZ());
+            any = true;
+        }
+        return any;
     }
 
     /** The man struck by a rider strikes back while the horse is within reach; returns whether it hurt. */

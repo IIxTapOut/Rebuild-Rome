@@ -13,7 +13,8 @@ import java.util.UUID;
 
 /** One block of men: where it stands, where it is going, who stands where. Moved by {@link FormationService}. */
 public final class Formation {
-    public enum Mode { HOLD, MARCH, FOLLOW }
+    /** ATTACK: looks for the enemy itself (BattleMind) around {@code home}. */
+    public enum Mode { HOLD, MARCH, FOLLOW, ATTACK }
 
     public final UUID id;
     /** The commanding player, null for AI commanders. */
@@ -30,7 +31,29 @@ public final class Formation {
     /** Archers, skirmishers and riders that stay near the block but fight their own way. */
     public final List<UUID> support = new ArrayList<>();
 
+    /** Riders. */
+    public boolean mounted;
+    /** Where an attack was ordered to, and the point of an advance that goes on after the fight. */
+    public double homeX, homeY, homeZ, resumeX, resumeY, resumeZ;
+    public boolean resume;
+
     // ---- runtime only
+    BattleMind.Act act = BattleMind.Act.SEEK;
+    long actSince, calmSince, steadyUntil, movedAt, shotAt;
+    int started, retreats, shots, ringed;
+    /** Second leg of a retreat: out of the ring, now home. */
+    boolean homeward;
+    double rallyX, rallyZ;
+    /** Closed the roof by itself; goes straight on without looking for a way. */
+    boolean roofed, straight;
+    /** A wedge that stands on the defence behind locked shields until its breath is back. */
+    boolean braced;
+    /** The men fight on their own for the moment; the formation is where they are. */
+    boolean loosed;
+    /** Blocks the block moved in the last tick. */
+    double pace;
+    double bornX, bornZ;
+    UUID quarry;
     final Map<UUID, FormationLayout.Slot> places = new HashMap<>();
     final Map<UUID, FormationLayout.Kind> kinds = new HashMap<>();
     double cohesion;
@@ -53,6 +76,9 @@ public final class Formation {
         this.z = z;
         this.yaw = TacticRules.wrap(yaw);
         this.wantYaw = this.yaw;
+        this.homeX = this.bornX = x;
+        this.homeY = y;
+        this.homeZ = this.bornZ = z;
     }
 
     /** Share of men in their places, 0…1. */
@@ -69,6 +95,27 @@ public final class Formation {
     public boolean flanked() {
         return flanked >= 20;
     }
+
+    /** Half the width of the block. */
+    double half() {
+        double h = 0;
+        for (var s : places.values()) h = Math.max(h, Math.abs(s.right()));
+        return h;
+    }
+
+    /** An arrow or javelin came down on one of the men. */
+    public void underFire(long now) {
+        if (now - shotAt > 60) shots = 0;
+        shots++;
+        shotAt = now;
+    }
+
+    public BattleMind.Act act() { return act; }
+
+    public boolean loosed() { return loosed; }
+
+    /** The men are among the enemy whose line they have just broken. */
+    public boolean swing(long now) { return loosed && now - actSince < TacticRules.SWING_TICKS; }
 
     public FormationLayout.Slot place(UUID man) {
         return places.get(man);
@@ -101,6 +148,9 @@ public final class Formation {
         t.putDouble("tx", targetX);
         t.putDouble("ty", targetY);
         t.putDouble("tz", targetZ);
+        t.putBoolean("mounted", mounted);
+        t.putDouble("hx", homeX);
+        t.putDouble("hz", homeZ);
         t.put("men", ids(men));
         t.put("support", ids(support));
         return t;
@@ -118,6 +168,9 @@ public final class Formation {
                 t.getDouble("x"), t.getDouble("y"), t.getDouble("z"), t.getDouble("yaw"));
         if (t.getString("mode").equals("MARCH")) f.march(t.getDouble("tx"), t.getDouble("ty"), t.getDouble("tz"));
         else if (t.getString("mode").equals("FOLLOW")) f.mode = Mode.FOLLOW;
+        else if (t.getString("mode").equals("ATTACK")) f.mode = Mode.ATTACK;
+        f.mounted = t.getBoolean("mounted");
+        if (t.contains("hx")) { f.homeX = t.getDouble("hx"); f.homeZ = t.getDouble("hz"); }
         for (Tag u : t.getList("men", Tag.TAG_INT_ARRAY)) f.men.add(NbtUtils.loadUUID(u));
         for (Tag u : t.getList("support", Tag.TAG_INT_ARRAY)) f.support.add(NbtUtils.loadUUID(u));
         return f;

@@ -32,6 +32,10 @@ public final class TacticsAI {
 
     /** Balance tests switch the commander off to compare the same fight without tactics. */
     public static boolean enabled = true;
+    /** … or lets only one side have one. */
+    public static String onlyTeam;
+
+    private static boolean commanded(Mob m) { return m.getTeam() != null && (onlyTeam == null || onlyTeam.equals(m.getTeam().getName())); }
 
     private TacticsAI() {}
 
@@ -43,13 +47,14 @@ public final class TacticsAI {
 
         Map<String, List<Mob>> byTeam = new HashMap<>();
         for (Mob m : level.getEntities(EntityTypeTest.forClass(Mob.class), m -> m.isAlive()
-                && m.getPersistentData().contains(UnitOutfitter.UNIT_KEY) && m.getTeam() != null
+                && m.getPersistentData().contains(UnitOutfitter.UNIT_KEY) && commanded(m)
                 && FormationService.linesman(m) && st.of(m.getUUID()) == null
                 && io.github.iixtapout.rebuildrome.military.ai.GoalSwap.active(m) == null       // e.g. in a marching column
                 && !io.github.iixtapout.rebuildrome.integration.Integrations.units().owned(m)
                 && m.getPersistentData().getLong(FREE_UNTIL) < now)) {
             byTeam.computeIfAbsent(m.getTeam().getName(), k -> new ArrayList<>()).add(m);
         }
+        squadrons(level, st, now);
         for (List<Mob> team : byTeam.values()) {
             while (team.size() >= Tactic.SHIELDWALL.minMen) {
                 Mob seed = team.get(0);
@@ -58,6 +63,31 @@ public final class TacticsAI {
                 team.removeAll(troop);
                 if (troop.size() >= Tactic.SHIELDWALL.minMen) muster(level, troop);
             }
+        }
+    }
+
+    /** Riders of one side who see the enemy from afar close up to a wedge, if their people knows how. */
+    private static void squadrons(ServerLevel level, FormationState st, long now) {
+        Map<String, List<Mob>> byTeam = new HashMap<>();
+        for (Mob m : level.getEntities(EntityTypeTest.forClass(Mob.class), m -> m.isAlive() && commanded(m) && "cavalry".equals(UnitOutfitter.type(m))
+                && m.getVehicle() instanceof net.minecraft.world.entity.animal.horse.AbstractHorse && st.of(m.getUUID()) == null
+                && !io.github.iixtapout.rebuildrome.integration.Integrations.units().owned(m) && m.getPersistentData().getLong(FREE_UNTIL) < now)) {
+            var busy = io.github.iixtapout.rebuildrome.military.ai.GoalSwap.active(m);
+            if (busy == null || busy instanceof io.github.iixtapout.rebuildrome.military.cavalry.RiderGoal) byTeam.computeIfAbsent(m.getTeam().getName(), k -> new ArrayList<>()).add(m);
+        }
+        for (List<Mob> team : byTeam.values()) {
+            Mob seed = team.get(0);
+            List<Mob> troop = team.stream().filter(m -> m.distanceToSqr(seed) < GATHER * GATHER && Math.abs(m.getY() - seed.getY()) < 6).toList();
+            CultureDefinition culture = troop.size() < Tactic.WEDGE.minMen ? null : culture(seed);
+            if (culture == null || !culture.tactics().contains(Tactic.WEDGE)) continue;
+            Vec3 c = centre(troop);
+            Enemy e = enemy(level, seed, c);
+            if (e.near == null || e.distance < 13) continue;
+            troop.forEach(io.github.iixtapout.rebuildrome.military.cavalry.RiderService::off);
+            double yaw = Math.toDegrees(Math.atan2(-(e.x - c.x), e.z - c.z));
+            Formation f = FormationService.form(level, null, Tactic.WEDGE, troop, c, yaw, true);
+            FormationMind.engage(f, now, c.x, c.y, c.z, false);
+            RebuildRome.LOGGER.info("[Tactics] {} riders of {} form a wedge", troop.size(), seed.getTeam().getName());
         }
     }
 
@@ -74,6 +104,7 @@ public final class TacticsAI {
         RebuildRome.LOGGER.info("[Tactics] {} men of {} form a {} ({} enemies, nearest {})", troop.size(),
                 troop.get(0).getTeam().getName(), t.id(), e.missiles + e.melee + e.riders, (int) e.distance);
         f.lastContact = level.getGameTime();
+        if (t == Tactic.WEDGE) FormationMind.engage(f, level.getGameTime(), c.x, c.y, c.z, false);
     }
 
     private static void command(ServerLevel level, FormationState st, Formation f, long now) {
@@ -83,12 +114,18 @@ public final class TacticsAI {
         Vec3 c = new Vec3(f.x, f.y, f.z);
         Enemy e = enemy(level, men.get(0), c);
         if (e.near == null) {
-            f.hold();
+            if (f.mode != Formation.Mode.ATTACK) f.hold();
             if (now - f.lastEnemy > 160) free(level, f, men, now, 0);
             return;
         }
         f.lastEnemy = now;
-        if (f.flanked >= 45) {                                         // surrounded: every man for himself is better now
+        if (f.mode == Formation.Mode.ATTACK) {                         // the leader in the ranks decides; a beaten enemy is hunted down one by one
+            int foes = e.missiles + e.melee + e.riders;
+            if (!f.mounted && foes * 3 <= men.size() && f.act != BattleMind.Act.RETREAT || men.size() < 3) free(level, f, men, now, 260);
+            return;
+        }
+        if (f.flanked >= 45) {                                         // surrounded: out of here once, after that every man for himself
+            if (f.retreats == 0 && f.cohesion() > 0.4) { FormationMind.cutOut(level, f, men, now); return; }
             RebuildRome.LOGGER.info("[Tactics] {} are outflanked and break ranks", men.get(0).getTeam().getName());
             free(level, f, men, now, 260);
             return;

@@ -35,6 +35,14 @@ final class TacticsScenes {
                 level.setBlock(c.offset(dx, -1, dz), Blocks.GRASS_BLOCK.defaultBlockState(), 2);
             origin = Vec3.atBottomCenterOf(c);
         }
+        if (name.startsWith("foes")) {                                 // foes [n]: gallic warriors in front of the player's own men, who stay
+            FactionAccess f = Integrations.factions();
+            String gaul = f.createAiFaction("Arverni Bild", "gallic").orElse(null), own = io.github.iixtapout.rebuildrome.diplomacy.DiplomacyService.playerFaction(player).orElse(null);
+            f.setRelation(own, gaul, FactionAccess.Relation.ENEMY);
+            for (Mob m : level.getEntitiesOfClass(Mob.class, new AABB(origin, origin).inflate(60), m -> Integrations.units().isOwnedBy(m, player.getUUID()))) f.assignToFaction(m, own);
+            troop(level, "gallic", gaul, 0, 30, "warrior", name.contains(" ") ? Integer.parseInt(name.split(" ")[1]) : 14);
+            return;
+        }
         level.getEntitiesOfClass(net.minecraft.world.entity.Entity.class, new AABB(origin, origin).inflate(60), e -> !(e instanceof ServerPlayer)).forEach(net.minecraft.world.entity.Entity::discard);
         UUID nobody = UUID.nameUUIDFromBytes(name.getBytes());
         FactionAccess fa = Integrations.factions();
@@ -99,6 +107,18 @@ final class TacticsScenes {
             case "legion" -> {                                          // the player's own men, for the menu and orders
                 for (Mob m : troop(level, "roman", null, 0, -6, "hastati", 6, "principes", 8, "centurio", 1, "triarii", 7, "sagittarii", 6, "equites", 4))
                     if (!Integrations.units().hire(m, player)) RebuildRome.LOGGER.warn("[Console] {} not hired", m);
+            }
+            case "army" -> {                                            // every Roman unit, hired; argument: only these
+                String only = name.contains(" ") ? name.split(" ")[1] : "";
+                Object[] all = {"velites", 4, "auxiliarii", 7, "hastati", 5, "principes", 5, "centurio", 1, "aquilifer", 1, "triarii", 6, "praetoriani", 4, "sagittarii", 6, "equites", 3, "equites_singulares", 3};
+                for (int i = 0; i < all.length; i += 2) if (!only.isEmpty() && !List.of(only.split(",")).contains((String) all[i])) all[i + 1] = 0;
+                for (Mob m : troop(level, "roman", null, 0, -6, all)) if (!Integrations.units().hire(m, player)) RebuildRome.LOGGER.warn("[Console] {} not hired", m);
+            }
+            case "hannibal" -> {                                        // war elephants, spears and slingers against a legion
+                String punic = fa.createAiFaction("Karthago Bild", "carthaginian").orElse(null);
+                fa.setRelation(rome, punic, FactionAccess.Relation.ENEMY);
+                troop(level, "carthaginian", punic, 0, -18, "libyan_spearman", 12, "war_elephant", 3, "balearic_slinger", 4, "numidian_rider", 4);
+                troop(level, "roman", rome, 0, 16, "hastati", 12, "principes", 12, "centurio", 2);
             }
             case "veterans" -> {                                        // the ranks 0-3 side by side; argument: unit
                 String id = name.contains(" ") ? name.split(" ")[1] : "hastati";
@@ -207,7 +227,7 @@ final class TacticsScenes {
                 Mob m = Garrison.spawnUnit(level, role, at, faction);
                 if (m == null) continue;
                 Integrations.units().setAggressive(m);
-                if (role.mounted()) Garrison.mount(m, Garrison.spawnHorse(level, at, rnd, role.horse()));
+                Garrison.provide(level, m, role, rnd);
                 out.add(m);
             }
         }

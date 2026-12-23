@@ -1,0 +1,362 @@
+{
+  "display_name": "rebuildrome.culture.carthaginian",
+  "preferred_biome_tags": [
+    "rebuildrome:punic_lands"
+  ],
+  "coastal_bias": 0.8,
+  "hill_bias": 0.2,
+  "layout": "grid",
+  "blueprint_style": "rebuildrome/carthage",
+  "foundation_block": {
+    "block": "minecraft:smooth_sandstone",
+    "terrace": {
+      "courses": [
+        "minecraft:sandstone",
+        "minecraft:cut_sandstone"
+      ],
+      "coping": "minecraft:smooth_sandstone"
+    }
+  },
+  "unit_roles": [
+    {
+      "id": "libyan_spearman",
+      "role": "infantry",
+      "min_tier": 1,
+      "entity": "recruits:recruit_shieldman",
+      "attributes": {
+        "minecraft:generic.max_health": 24.0
+      },
+      "loadout": [
+        "antiquelegacy:bronze_montefortino_helmet",
+        "antiquelegacy:linothorax+antiquelegacy:chiton_decoration#F0E6D0",
+        "antiquelegacy:greek_greaves",
+        "antiquelegacy:sandals",
+        "antiquelegacy:iron_doru",
+        "antiquelegacy:bronze_hoplon@white;magistuarmory:sun/purple;border/purple|purple;magistuarmory:sun/yellow;border/yellow|orange;magistuarmory:horse/black;border/black|white;circle/red;border/red"
+      ],
+      "variants": [
+        [
+          "antiquelegacy:bronze_pilos"
+        ],
+        [
+          "antiquelegacy:bronze_montefortino_helmet+antiquelegacy:hair_plume_decoration#6B2A7A"
+        ],
+        [
+          "antiquelegacy:linothorax+antiquelegacy:chiton_decoration#8E3FA0"
+        ],
+        [
+          "antiquelegacy:cardiophylax+antiquelegacy:chiton_decoration#C46A2A"
+        ],
+        [
+          "antiquelegacy:bronze_phrygian_helmet"
+        ]
+      ]
+    },
+    {
+      "id": "balearic_slinger",
+      "role": "archer",
+      "min_tier": 1,
+      "entity": "recruits:bowman",
+      "attributes": {
+        "minecraft:generic.max_health": 24.0
+      },
+      "loadout": [
+        "antiquelegacy:short_phrygian_cap",
+        "antiquelegacy:celtic_tunic",
+        "antiquelegacy:brown_celtic_pants",
+        "antiquelegacy:sandals",
+        "minecraft:bow"
+      ],
+      "variants": [
+        [
+          "antiquelegacy:celtic_tunic+antiquelegacy:fur_cloak_decoration#8A6A42"
+        ],
+        [
+          "antiquelegacy:bronze_pilos"
+        ],
+        [
+          "antiquelegacy:black_celtic_pants"
+        ]
+      ]
+    },
+    {
+      "id": "caetratus",
+      "role": "skirmisher",
+      "min_tier": 2,
+      "entity": "recruits:recruit",
+      "attributes": {
+        "minecraft:generic.max_health": 25.0
+      },
+      "loadout": [
+        "antiquelegacy:celtic_montefortino_helmet",
+        "antiquelegacy:celtic_tunic+antiquelegacy:antique_cloak_decoration#7A2230",
+        "antiquelegacy:red_celtic_pants",
+        "antiquelegacy:sandals",
+        "antiquelegacy:iron_kopis",
+        "antiquelegacy:pelta"
+      ],
+      "variants": [
+        [
+          "antiquelegacy:bronze_montefortino_helmet"
+        ],
+        [
+          "antiquelegacy:cardiophylax"
+        ],
+        [
+          "antiquelegacy:celtic_tunic+antiquelegacy:antique_cloak_decoration#3A3A3A"
+        ],
+        [
+          "antiquelegacy:iron_sica"
+        ]
+      ],
+      "ability": "javelin",
+      "ammo": 4
+    },
+    {
+      "id": "numidian_rider",
+      "role": "cavalry",
+      "min_tier": 2,
+      "entity": "recruits:horseman",
+      "attributes": {
+        "minecraft:generic.max_health": 24.0
+      },
+      "loadout": [
+        "antiquelegacy:short_phrygian_cap",
+        "antiquelegacy:celtic_tunic+antiquelegacy:antique_cloak_decoration#C89A4A",
+        "antiquelegacy:sandals",
+        "antiquelegacy:iron_antique_spear",
+        "antiquelegacy:pelta"
+      ],
+      "variants": [
+        [
+          "antiquelegacy:bronze_pilos"
+        ],
+        [
+          "antiquelegacy:celtic_tunic+antiquelegacy:fur_cloak_decoration#C08A48"
+        ],
+        [
+          "antiquelegacy:linothorax"
+        ]
+      ],
+      "horse": "",
+      "ability": "javelin",
+      "ammo": 4
+    },
+    {
+      "id": "punic_noble",
+      "role": "cavalry",
+      "min_tier": 4,
+      "entity": "recruits:horseman",
+      "attributes": {
+        "minecraft:generic.max_health": 26.0
+      },
+      "loadout": [
+        "antiquelegacy:beotian_helmet+antiquelegacy:hair_plume_decoration#6B2A7A",
+        "antiquelegacy:tinned_muscle_cuirass+antiquelegacy:antique_cloak_decoration#6B2A7A",
+        "antiquelegacy:greek_greaves",
+        "antiquelegacy:sandals",
+        "antiquelegacy:iron_kopis",
+        "antiquelegacy:bronze_hoplon@purple;magistuarmory:sun/yellow;border/yellow"
+      ],
+      "variants": [
+        [
+          "antiquelegacy:attic_helmet+antiquelegacy:hair_plume_decoration#F0E6D0"
+        ],
+        [
+          "antiquelegacy:bronze_muscle_cuirass+antiquelegacy:antique_cloak_decoration#6B2A7A"
+        ]
+      ],
+      "horse": "magistuarmory:chainmail_horse_armor@purple;border/yellow;magistuarmory:sun/yellow|purple;border/yellow|white;border/purple"
+    },
+    {
+      "id": "sacred_band",
+      "role": "infantry",
+      "min_tier": 4,
+      "entity": "recruits:recruit_shieldman",
+      "elite": true,
+      "attributes": {
+        "minecraft:generic.max_health": 40.0,
+        "minecraft:generic.knockback_resistance": 0.4
+      },
+      "loadout": [
+        "antiquelegacy:corinthian_helmet+antiquelegacy:greek_high_crest_decoration#F0E6D0",
+        "antiquelegacy:tinned_muscle_cuirass+antiquelegacy:chiton_decoration#6B2A7A+antiquelegacy:antique_cloak_decoration#6B2A7A",
+        "antiquelegacy:greek_greaves",
+        "antiquelegacy:sandals",
+        "antiquelegacy:iron_doru",
+        "antiquelegacy:bronze_hoplon@purple;magistuarmory:sun/yellow;border/yellow|white;magistuarmory:sun/purple;border/purple"
+      ],
+      "variants": [
+        [
+          "antiquelegacy:bronze_apulo_corinthian_helmet+antiquelegacy:greek_high_crest_decoration#6B2A7A"
+        ],
+        [
+          "antiquelegacy:chalcidian_helmet+antiquelegacy:greek_high_crest_decoration#F0E6D0"
+        ]
+      ],
+      "ability": "shieldwall"
+    },
+    {
+      "id": "war_elephant",
+      "role": "elephant",
+      "min_tier": 4,
+      "entity": "recruits:recruit",
+      "elite": true,
+      "attributes": {
+        "minecraft:generic.max_health": 30.0
+      },
+      "loadout": [
+        "antiquelegacy:short_phrygian_cap",
+        "antiquelegacy:linothorax+antiquelegacy:chiton_decoration#6B2A7A+antiquelegacy:antique_cloak_decoration#C89A4A",
+        "antiquelegacy:sandals",
+        "antiquelegacy:iron_kopis"
+      ],
+      "variants": [
+        [
+          "antiquelegacy:bronze_pilos"
+        ],
+        [
+          "antiquelegacy:linothorax+antiquelegacy:chiton_decoration#F0E6D0"
+        ]
+      ],
+      "ability": "javelin",
+      "ammo": 8
+    }
+  ],
+  "trade_offers": {
+    "minecraft:purple_dye": 3,
+    "minecraft:gold_nugget": 6
+  },
+  "trade_demands": {
+    "minecraft:iron_ingot": 1,
+    "minecraft:oak_log": 2
+  },
+  "personality": {
+    "aggression": 0.55,
+    "trade": 1.0,
+    "pride": 0.6,
+    "tactics": [
+      "shieldwall",
+      "phalanx",
+      "wedge"
+    ]
+  },
+  "settlement_names": [
+    "Utica",
+    "Hippo Regius",
+    "Hadrumetum",
+    "Leptis Magna",
+    "Sabratha",
+    "Oea",
+    "Gades",
+    "Carthago Nova",
+    "Lixus",
+    "Tharros",
+    "Motya",
+    "Panormus",
+    "Kerkouane",
+    "Thapsus",
+    "Tingis",
+    "Ebusus",
+    "Malaca",
+    "Nora",
+    "Sulcis",
+    "Lilybaeum",
+    "Rusaddir",
+    "Iol"
+  ],
+  "market_sell": [
+    {
+      "item": "rebuildrome:old_map",
+      "count": 1,
+      "price": 18
+    },
+    {
+      "item": "minecraft:purple_dye",
+      "count": 4,
+      "price": 3
+    },
+    {
+      "item": "minecraft:purple_wool",
+      "count": 8,
+      "price": 5
+    },
+    {
+      "item": "minecraft:gold_nugget",
+      "count": 9,
+      "price": 13
+    },
+    {
+      "item": "minecraft:ender_pearl",
+      "count": 1,
+      "price": 9
+    },
+    {
+      "item": "minecraft:glass",
+      "count": 16,
+      "price": 3
+    },
+    {
+      "item": "minecraft:dried_kelp",
+      "count": 16,
+      "price": 2
+    },
+    {
+      "item": "minecraft:leather",
+      "count": 6,
+      "price": 4
+    },
+    {
+      "item": "minecraft:saddle",
+      "count": 1,
+      "price": 11
+    },
+    {
+      "item": "antiquelegacy:iron_kopis",
+      "count": 1,
+      "price": 13
+    },
+    {
+      "item": "antiquelegacy:tinned_muscle_cuirass",
+      "count": 1,
+      "price": 34
+    },
+    {
+      "item": "antiquelegacy:bronze_hoplon",
+      "count": 1,
+      "price": 18
+    }
+  ],
+  "market_buy": [
+    {
+      "item": "minecraft:iron_ingot",
+      "count": 2,
+      "price": 6
+    },
+    {
+      "item": "minecraft:oak_log",
+      "count": 32,
+      "price": 3
+    },
+    {
+      "item": "minecraft:white_wool",
+      "count": 8,
+      "price": 4
+    },
+    {
+      "item": "minecraft:wheat",
+      "count": 16,
+      "price": 3
+    },
+    {
+      "item": "minecraft:honey_bottle",
+      "count": 2,
+      "price": 4
+    },
+    {
+      "item": "rebuildrome:marble",
+      "count": 32,
+      "price": 3
+    }
+  ]
+}

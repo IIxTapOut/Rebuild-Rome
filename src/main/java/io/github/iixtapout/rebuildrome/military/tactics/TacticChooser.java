@@ -30,6 +30,8 @@ public final class TacticChooser {
             case LOOSE -> THRESHOLD;
             // under fire and nobody at the throat yet
             case TESTUDO -> s.shields() < t.minMen || s.missiles() < 2 || s.distance() < 6 ? 0 : 0.2 + 0.8 * shot;
+            // for those who want the fight, and are not too few for it
+            case WEDGE -> s.men() < t.minMen || e > s.men() * 1.3 || s.missiles() > 3 && s.distance() > 16 ? 0 : 0.2 + 0.45 * s.aggression() - 0.2 * shot;
             case PHALANX -> s.spears() < t.minMen ? 0 : 0.6 + 0.1 * horse - 0.3 * shot;
             case SHIELDWALL -> s.shields() < t.minMen ? 0 : 0.42 + 0.3 * shot + 0.3 * horse
                     + (e > s.men() * 1.2 ? 0.25 : 0) - 0.35 * s.aggression();

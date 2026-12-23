@@ -103,6 +103,11 @@ public final class RebuildRome {
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.military.tactics.FormationService::onDeath);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.military.cavalry.RiderService::onServerTick);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.military.cavalry.RiderService::onDeath);
+        NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.military.elephant.WarElephants::onServerTick);
+        NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.military.elephant.WarElephants::onIncomingDamage);
+        NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.military.elephant.WarElephants::onDamage);
+        NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.military.elephant.WarElephants::onDeath);
+        NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.military.elephant.WarElephants::onInteract);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.military.campaign.CampaignService::onServerTick);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.military.campaign.CampaignService::onJoin);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.military.campaign.CampaignService::onDeath);

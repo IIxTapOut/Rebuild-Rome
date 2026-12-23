@@ -15,7 +15,9 @@ public enum Tactic {
     /** The tortoise: shields in front, at the sides and overhead. Nearly arrow-proof, slow, poor at fighting. */
     TESTUDO(6, 0.075, 2.0),
     /** Deep block of levelled spears: unbeatable from the front, helpless in flank and rear. */
-    PHALANX(6, 0.095, 1.4);
+    PHALANX(6, 0.095, 1.4),
+    /** The wedge (cuneus), on foot or on horseback: made for attacking, breaks lines, open at the sides. */
+    WEDGE(5, 0.17, 4.5);
 
     /** Fewest men the tactic works with. */
     public final int minMen;

@@ -128,10 +128,12 @@ public record CultureDefinition(
             this(id, role, minTier, entity, loadout, Cost.FREE);
         }
 
-        /** Rides a horse (cavalry, horse archers). */
+        /** Rides (cavalry, horse archers, war elephants). */
         public boolean mounted() {
-            return role.equals("cavalry") || role.equals("horse_archer");
+            return role.equals("cavalry") || role.equals("horse_archer") || elephant();
         }
+
+        public boolean elephant() { return role.equals("elephant"); }
 
         public static final Codec<UnitRole> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.STRING.fieldOf("id").forGetter(UnitRole::id),

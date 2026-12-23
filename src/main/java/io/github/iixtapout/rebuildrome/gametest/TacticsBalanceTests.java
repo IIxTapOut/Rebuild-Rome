@@ -35,8 +35,29 @@ public final class TacticsBalanceTests {
             new Match("riders: equites vs gauls", new Side("roman", "equites", 8), new Side("gallic", "warrior", 8)),
             new Match("riders: equites vs archers", new Side("roman", "equites", 8), new Side("scythian", "archer", 10)),
             new Match("riders: equites vs hoplites", new Side("roman", "equites", 8), new Side("greek", "hoplite", 8)),
+            new Match("[wedge] gallic warriors vs hastati", new Side("gallic", "warrior", 12), new Side("roman", "hastati", 12)),
+            new Match("[wedge] germanic spears vs warriors", new Side("germanic", "spearman", 12), new Side("thracian", "warrior", 12)),
+            new Match("[wedge] noble riders vs hastati", new Side("scythian", "noble_rider", 8), new Side("roman", "hastati", 12)),
+            new Match("[wedge] equites vs hoplites", new Side("roman", "equites", 8), new Side("greek", "hoplite", 8)),
+            new Match("[wedge] equites vs warriors", new Side("roman", "equites", 8), new Side("gallic", "warrior", 10)),
+            new Match("[elephant][why] hastati vs warriors", new Side("roman", "hastati", 12), new Side("gallic", "warrior", 12)),
+            new Match("[elephant][why] principes vs warriors", new Side("roman", "principes", 12), new Side("gallic", "warrior", 12)),
+            new Match("[elephant][why] auxiliaries vs warriors", new Side("roman", "auxiliarii", 12), new Side("gallic", "warrior", 12)),
+            new Match("[elephant][why] hastati vs germans", new Side("roman", "hastati", 12), new Side("germanic", "spearman", 12)),
+            new Match("[elephant] 1 vs 4 hastati", new Side("carthaginian", "war_elephant", 1), new Side("roman", "hastati", 4)),
+            new Match("[elephant] 1 vs 6 hastati", new Side("carthaginian", "war_elephant", 1), new Side("roman", "hastati", 6)),
+            new Match("[elephant] 1 vs 4 triarii", new Side("carthaginian", "war_elephant", 1), new Side("roman", "triarii", 4)),
+            new Match("[elephant] 1 vs 4 velites", new Side("carthaginian", "war_elephant", 1), new Side("roman", "velites", 4)),
+            new Match("[elephant] 1 vs 4 equites", new Side("carthaginian", "war_elephant", 1), new Side("roman", "equites", 4)),
+            new Match("[elephant] 1 vs 4 praetorians", new Side("carthaginian", "war_elephant", 1), new Side("roman", "praetoriani", 4)),
+            new Match("[elephant] army of Hannibal vs legion", new Side("carthaginian", "libyan_spearman", 8, "war_elephant", 2), new Side("roman", "hastati", 6, "principes", 8)),
+            new Match("riders: [new] singulares vs praetorians", new Side("roman", "equites_singulares", 8), new Side("roman", "praetoriani", 8)),
+            new Match("riders: [new] singulares vs equites", new Side("roman", "equites_singulares", 8), new Side("roman", "equites", 8)),
+            new Match("riders: [new] equites vs praetorians", new Side("roman", "equites", 8), new Side("roman", "praetoriani", 8)),
+            new Match("riders: [new] singulares vs triarii", new Side("roman", "equites_singulares", 8), new Side("roman", "triarii", 8)),
+            new Match("riders: [new] singulares vs auxiliaries", new Side("roman", "equites_singulares", 8), new Side("roman", "auxiliarii", 8)),
             new Match("riders: cataphracts vs legion", new Side("scythian", "cataphract", 5), new Side("roman", "hastati", 8))));
-    private static final List<String> PEOPLES = List.of("roman", "greek", "gallic", "germanic", "thracian", "scythian", "illyrian");
+    private static final List<String> PEOPLES = List.of("roman", "greek", "gallic", "germanic", "thracian", "scythian", "illyrian", "carthaginian", "egyptian");
     private static final int ARMY = 12;
     /** "true" = all battles, any other text = only battles whose name contains it. */
     private static final String FILTER = System.getProperty("rebuildrome.tacticsBalance", "false");
@@ -56,7 +77,7 @@ public final class TacticsBalanceTests {
             MATCHES.add(new Match("army" + tier + ": " + PEOPLES.get(i) + " vs " + PEOPLES.get(j), army(PEOPLES.get(i), tier), army(PEOPLES.get(j), tier)));
         java.util.Map<String, double[]> table = new java.util.TreeMap<>();
         TacticsGameTests.loop(() -> {
-            if (match >= MATCHES.size()) { table.forEach((k, v) -> RebuildRome.LOGGER.info(String.format(java.util.Locale.ROOT, "[Table] %-16s won %.0f of %.0f, men left %.1f", k, v[0], v[1], v[2] / v[1]))); TacticsAI.enabled = io.github.iixtapout.rebuildrome.military.cavalry.RiderService.enabled = true; h.succeed(); return true; }
+            if (match >= MATCHES.size()) { table.forEach((k, v) -> RebuildRome.LOGGER.info(String.format(java.util.Locale.ROOT, "[Table] %-16s won %.0f of %.0f, men left %.1f", k, v[0], v[1], v[2] / v[1]))); TacticsAI.onlyTeam = null; TacticsAI.enabled = io.github.iixtapout.rebuildrome.military.cavalry.RiderService.enabled = true; h.succeed(); return true; }
             Match m = MATCHES.get(match);
             if (!FILTER.equals("true") && !m.name.contains(FILTER)) { match++; return false; }
             if (a.isEmpty()) {
@@ -65,10 +86,12 @@ public final class TacticsBalanceTests {
                 io.github.iixtapout.rebuildrome.military.cavalry.RiderService.enabled = first || !riders;
                 String fa1 = fa.createAiFaction("Balance A", m.a.culture).orElseThrow(), fb1 = fa.createAiFaction("Balance B", m.b.culture).orElseThrow();
                 fa.setRelation(fa1, fb1, FactionAccess.Relation.ENEMY);
+                TacticsAI.onlyTeam = m.name.startsWith("[wedge]") ? fa1 : null;      // the wedge of the first side against men without a commander
                 a = TacticsGameTests.troop(h, m.a.culture, fa1, 16, 6, m.a.units);
                 b = TacticsGameTests.troop(h, m.b.culture, fb1, 16, 34, m.b.units);
                 for (var side : List.of(a, b)) for (Mob x : side) if (TacticsGameTests.rider(x)) TacticsGameTests.horse(h, x);
                 started = (int) h.getTick();
+                if (run == 0) for (var side : List.of(a, b)) { Mob x = side.get(0); RebuildRome.LOGGER.info("[Balance] {} {}: a blow every {} ticks, shield {}", m.name, x.getName().getString(), Integrations.units().attackInterval(x), x.getOffhandItem()); }
                 return false;
             }
             long la = a.stream().filter(Mob::isAlive).count(), lb = b.stream().filter(Mob::isAlive).count();
@@ -85,6 +108,7 @@ public final class TacticsBalanceTests {
             s[0] += la; s[1] += lb; s[2] += took;
             a.forEach(Mob::discard);
             b.forEach(Mob::discard);
+            h.getLevel().getEntitiesOfClass(Mob.class, h.getBounds().inflate(60), io.github.iixtapout.rebuildrome.military.elephant.WarElephants::is).forEach(net.minecraft.world.entity.Entity::discard);
             h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.animal.horse.Horse.class, h.getBounds().inflate(20)).forEach(net.minecraft.world.entity.Entity::discard);
             a = List.of();
             if (++run < (army ? RUNS : RUNS * 2)) return false;

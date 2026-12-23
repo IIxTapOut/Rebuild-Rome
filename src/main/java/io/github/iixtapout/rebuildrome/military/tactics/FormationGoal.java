@@ -60,6 +60,7 @@ public final class FormationGoal extends Goal {
         placed = dist < (placed ? LOST_PLACE : IN_PLACE) && Math.abs(dy) < 4;
         if (mob.isUsingItem()) mob.stopUsingItem();                    // eating and blocking are for later
 
+        if (mob.getVehicle() instanceof Mob horse) { ride(f, slot, horse, w, dx, dz, dist); return; }
         walk(f, w, dx, dz, dist);
         Stance st = placed ? fitting(slot.stance(), FormationService.kind(mob)) : Stance.NONE;
         if (mob.getPersistentData().getLong(FormationService.SHIELD_DOWN) > mob.level().getGameTime()) st = Stance.CARRIED;
@@ -97,6 +98,62 @@ public final class FormationGoal extends Goal {
         mob.hasImpulse = true;
     }
 
+    /** The wedge drives the enemy apart: to the side he stands on, his shield knocked out of the way. */
+    private void burst(Formation f, FormationLayout.Slot slot, LivingEntity e) {
+        double r = Math.toRadians(f.yaw), side = FormationService.local(f, e.getX(), e.getZ())[0] >= 0 ? 1 : -1;
+        e.knockback(0.45, Math.cos(r) * side + Math.sin(r) * 0.4, Math.sin(r) * side - Math.cos(r) * 0.4);
+        e.getPersistentData().putLong(FormationService.SHIELD_DOWN, e.level().getGameTime() + 50);
+    }
+
+    // ------------------------------------------------------------------ on horseback
+
+    private final io.github.iixtapout.rebuildrome.military.ai.Gait gait = new io.github.iixtapout.rebuildrome.military.ai.Gait(0.7);
+
+    private void ride(Formation f, FormationLayout.Slot slot, Mob horse, double[] w, double dx, double dz, double dist) {
+        ServerLevel level = (ServerLevel) mob.level();
+        double speed = gait.track(horse), anchor = f.pace;
+        placed = dist < (placed ? 4.2 : 2.4);
+        if (dist > 9) {
+            if (--nav <= 0) {
+                double gy = FormationService.ground(level, w[0], w[1], f.y);
+                horse.getNavigation().moveTo(w[0], Double.isNaN(gy) ? f.y : gy, w[1], gait.modifier(horse, 0.45));
+                nav = 12;
+            }
+        } else {
+            if (nav > 0 || !horse.getNavigation().isDone()) { horse.getNavigation().stop(); nav = 0; }
+            double r = Math.toRadians(f.yaw), sin = Math.sin(r), cos = Math.cos(r);
+            // ahead of the place while the squadron moves, so that the horse gallops straight on instead of dancing around it
+            double lead = anchor > 0.05 ? 3 : 0, ahead = -sin * dx + cos * dz;
+            double pace = anchor > 0.05 ? Mth.clamp(anchor + ahead * 0.05, 0.12, 0.56) : dist < 0.7 ? 0 : Mth.clamp(dist * 0.08, 0.08, 0.3);
+            if (pace > 0) horse.getMoveControl().setWantedPosition(w[0] - sin * lead, horse.getY(), w[1] + cos * lead, gait.modifier(horse, pace));
+            else {
+                float yaw = Mth.approachDegrees(horse.getYRot(), (float) f.yaw, 6);
+                horse.setYRot(yaw);
+                horse.yBodyRot = yaw;
+                horse.setYHeadRot(yaw);
+            }
+        }
+        boolean lance = FormationService.kind(mob) == FormationLayout.Kind.SHIELD_SPEAR || FormationService.kind(mob) == FormationLayout.Kind.SPEAR;
+        boolean charging = f.mode == Formation.Mode.ATTACK && (f.act() == BattleMind.Act.CLOSE || f.act() == BattleMind.Act.THROUGH);
+        FormationService.stance(mob, !placed ? Stance.NONE : lance ? charging ? Stance.LANCE : Stance.LANCE_UP : charging ? Stance.BLADE_HIGH : Stance.CARRIED);
+        if (cooldown > 0) cooldown--;
+        if (--scan <= 0 || victim == null || !victim.isAlive()) {
+            scan = 4;
+            victim = null;
+            double best = 3.1;
+            for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, horse.getBoundingBox().inflate(2.4, 1, 2.4), e -> e != mob && e != horse && e.isAlive() && FormationService.hostile(mob, e))) {
+                double d = Math.hypot(e.getX() - horse.getX(), e.getZ() - horse.getZ());
+                if (d < best && mob.getSensing().hasLineOfSight(e)) { best = d; victim = e; }
+            }
+        }
+        if (victim != null) mob.getLookControl().setLookAt(victim, 60, 60);
+        if (victim != null && cooldown == 0) {
+            io.github.iixtapout.rebuildrome.military.cavalry.RiderService.strike(level, mob, horse, victim, speed, horse.getYRot());
+            cooldown = speed > 0.25 ? 14 : Integrations.units().attackInterval(mob);
+        }
+        if (level.getGameTime() % 4 == mob.getId() % 4) io.github.iixtapout.rebuildrome.military.cavalry.RiderService.trample(level, mob, horse, victim, speed);
+    }
+
     /** What the man really can do with what he carries. */
     static Stance fitting(Stance wanted, FormationLayout.Kind kind) {
         boolean shield = kind == FormationLayout.Kind.SHIELD || kind == FormationLayout.Kind.SHIELD_SPEAR || kind == FormationLayout.Kind.OFFICER;
@@ -114,7 +171,7 @@ public final class FormationGoal extends Goal {
         if (--scan <= 0) {
             scan = 5;
             victim = null;
-            double facing = f.yaw + (st == Stance.SHIELD_LEFT ? -90 : st == Stance.SHIELD_RIGHT ? 90 : 0);
+            double facing = f.yaw + (st == Stance.SHIELD_LEFT ? -90 : st == Stance.SHIELD_RIGHT ? 90 : f.tactic == Tactic.WEDGE ? slot.right() > 0.1 ? 35 : slot.right() < -0.1 ? -35 : 0 : 0);
             double best = Double.MAX_VALUE;
             for (LivingEntity e : mob.level().getEntitiesOfClass(LivingEntity.class, mob.getBoundingBox().inflate(reach, 1.5, reach),
                     e -> e != mob && e.isAlive() && FormationService.hostile(mob, e))) {
@@ -140,6 +197,7 @@ public final class FormationGoal extends Goal {
             victim.knockback(0.4, mob.getX() - victim.getX(), mob.getZ() - victim.getZ());
             victim.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 25, 1, true, false));
         }
+        if (f.tactic == Tactic.WEDGE && f.cohesion() > 0.5 && off <= 90) burst(f, slot, victim);
         int pace = Integrations.units().attackInterval(mob);
         cooldown = (off > 100 ? pace * 3 / 2 : pace) + mob.getRandom().nextInt(4);
     }

@@ -5,7 +5,7 @@ package io.github.iixtapout.rebuildrome.military.combat;
  * damage for the right match-up, at most −15 % for the wrong one. Equipment, elite status and numbers stay more
  * important. Pure (unit-tested).
  *
- * Types: infantry, heavy_infantry, pikeman, skirmisher, archer, cavalry, horse_archer (null = player/other: neutral).
+ * Types: infantry, heavy_infantry, pikeman, skirmisher, archer, cavalry, horse_archer, elephant (null = player/other: neutral).
  */
 public final class CounterRules {
     private CounterRules() {}
@@ -53,11 +53,23 @@ public final class CounterRules {
                 case "pikeman" -> {
                     if (target.equals("infantry")) m *= 0.9;                          // swordsmen inside the pikes
                 }
+                case "elephant" -> {
+                    if (target.equals("cavalry") || target.equals("horse_archer")) m *= 1.15;
+                    else if (target.equals("skirmisher")) m *= 0.85;                  // light men jump out of the way
+                }
+                default -> { }
+            }
+            if (target.equals("elephant")) switch (attacker) {
+                case "skirmisher" -> m *= 1.25;                                      // javelins from all sides
+                case "archer", "horse_archer", "cavalry" -> m *= 0.85;               // thick hide, shying horses
                 default -> { }
             }
         }
         return Math.max(MAX_MALUS, Math.min(MAX_BONUS, m));
     }
+
+    /** Battle rage takes hold below this share of health: early in the chosen men, late in ordinary warriors. */
+    public static float rageBelow(boolean elite) { return elite ? 0.5f : 0.35f; }
 
     /** Spartiates' shield wall: blows from the front are partly caught by the hoplon. */
     public static double shieldwall(double attackAngleDegrees) {

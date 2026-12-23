@@ -4,6 +4,7 @@ import io.github.iixtapout.rebuildrome.integration.Integrations;
 import io.github.iixtapout.rebuildrome.military.ai.Gait;
 import io.github.iixtapout.rebuildrome.military.cavalry.RiderRules.Phase;
 import io.github.iixtapout.rebuildrome.military.gear.UnitOutfitter;
+import io.github.iixtapout.rebuildrome.military.tactics.BattleMind;
 import io.github.iixtapout.rebuildrome.military.tactics.Formation;
 import io.github.iixtapout.rebuildrome.military.tactics.FormationService;
 import io.github.iixtapout.rebuildrome.military.tactics.Stance;
@@ -23,6 +24,7 @@ import net.minecraft.world.item.ProjectileWeaponItem;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.EnumSet;
+import java.util.List;
 
 /**
  * A rider in battle: horse archers circle their target and shoot at the gallop, everybody else charges, rides through
@@ -85,10 +87,35 @@ public final class RiderGoal extends Goal {
             return;
         }
         lost = 0;
+        if (shy(level, horse)) return;
+        if (!archer && phase == Phase.POSITION && mob.tickCount % 30 == mob.getId() % 30) prey(level);
         mob.getLookControl().setLookAt(target, 60, 60);
         if (archer) quiver(level);
         if (archer && !swordOut) circle(level, horse);
         else charge(level, horse);
+    }
+
+    private int shy, shyRest;
+    private double shyYaw;
+
+    /** Horses fear the smell of elephants: they turn aside, and it takes a while until the rider has them under control again. */
+    private boolean shy(ServerLevel level, Mob horse) {
+        if (shyRest > 0) shyRest--;
+        if (shy > 0) {
+            shy--;
+            ride(level, horse, shyYaw, EVADE, 14);
+            return true;
+        }
+        if (shyRest > 0 || mob.tickCount % 4 != 0) return false;
+        Mob beast = io.github.iixtapout.rebuildrome.military.elephant.WarElephants.frightens(mob);
+        if (beast == null) return false;
+        shy = io.github.iixtapout.rebuildrome.military.elephant.ElephantRules.SHY_FOR;
+        shyRest = io.github.iixtapout.rebuildrome.military.elephant.ElephantRules.SHY_AGAIN;
+        shyYaw = RiderRules.evade(RiderRules.yawTo(horse.getX(), horse.getZ(), beast.getX(), beast.getZ()), side);
+        phase = Phase.POSITION;
+        ticks = 0;
+        level.playSound(null, horse, SoundEvents.HORSE_ANGRY, SoundSource.HOSTILE, 1.0f, 1.1f);
+        return true;
     }
 
     private void chooseTarget() {
@@ -187,12 +214,6 @@ public final class RiderGoal extends Goal {
         return f != null && f.tactic == Tactic.PHALANX ? (Double) f.yaw : null;
     }
 
-    /** Riding into a closed shield wall or testudo from in front. */
-    private RiderRules.Front shields(double bearing) {
-        Formation f = FormationService.protecting(target);
-        return f != null && f.tactic != Tactic.LOOSE && f.cohesion() > 0.7 && Math.abs(RiderRules.wrap(bearing - f.yaw)) < 70 ? RiderRules.Front.SHIELDS : RiderRules.Front.NONE;
-    }
-
     private void charge(ServerLevel level, Mob horse) {
         double dx = target.getX() - horse.getX(), dz = target.getZ() - horse.getZ(), d = Math.hypot(dx, dz);
         double to = RiderRules.yawTo(horse.getX(), horse.getZ(), target.getX(), target.getZ()), bearing = RiderRules.wrap(to + 180);
@@ -220,10 +241,13 @@ public final class RiderGoal extends Goal {
                 double gallop = "charge".equals(ability()) ? GALLOP * 1.2 : GALLOP;
                 if (d < 4) steer(horse, to, gallop, 16);
                 else moved = ride(level, horse, to, gallop, 8);
-                if (d < 2.7 && Math.abs(target.getY() - horse.getY()) < 2.5) strike(level, horse, front, bearing);
+                if (d < 2.7 && Math.abs(target.getY() - horse.getY()) < 2.5) strike(level, horse);
             }
             case THROUGH -> moved = ride(level, horse, heading, GALLOP, 5);
-            case MELEE -> melee(horse, d);
+            case MELEE -> {
+                if (ticks % 10 == 5 && crowded(level, horse)) { phase = Phase.THROUGH; ticks = 0; hit = false; }
+                else melee(horse, d);
+            }
         }
         blocked = moved ? Math.max(0, blocked - 1) : blocked + 1;
         if (phase == Phase.CHARGE || phase == Phase.THROUGH) trample(level, horse);
@@ -237,29 +261,44 @@ public final class RiderGoal extends Goal {
         return w.contains("spear") || w.contains("doru") || w.contains("lance") || w.contains("sarissa");
     }
 
-    private void strike(ServerLevel level, Mob horse, Double front, double bearing) {
-        RiderRules.Front onto = front != null && Math.abs(RiderRules.wrap(bearing - front)) < 70 ? RiderRules.Front.SPEARS : shields(bearing);
-        mob.swing(InteractionHand.MAIN_HAND);
-        boolean hurt = RiderService.strikeAtGallop(mob, target, RiderRules.chargeDamage(speed, onto, target instanceof net.minecraft.world.entity.player.Player));
-        RiderService.riposte(target, mob, onto);
-        if (hurt && onto == RiderRules.Front.NONE) {
-            Vec3 v = dir(heading);
-            target.knockback(0.5 + Math.min(0.7, speed * 1.6), -v.x, -v.z);
-            level.playSound(null, target, SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.HOSTILE, 1.0f, 0.8f);
-        }
+    private void strike(ServerLevel level, Mob horse) {
+        RiderService.strike(level, mob, horse, target, speed, heading);
         charges++;
         hit = true;
     }
 
-    /** Whoever stands in the way of a galloping horse is thrown aside. */
     private void trample(ServerLevel level, Mob horse) {
         if (trample > 0) { trample--; return; }
-        if (speed < 0.3) return;
-        for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, horse.getBoundingBox().inflate(0.35, 0, 0.35),
-                e -> e != mob && e != horse && e != target && e.isAlive() && !e.isPassenger() && FormationService.hostile(mob, e))) {
-            if (e.hurt(level.damageSources().mobAttack(horse), 2.0f)) e.knockback(0.6, horse.getX() - e.getX(), horse.getZ() - e.getZ());
-            trample = 12;
+        if (RiderService.trample(level, mob, horse, target, speed)) trample = 12;
+    }
+
+    /** In the thick of it: more than two around him – out through the gap. */
+    private boolean crowded(ServerLevel level, Mob horse) {
+        double[] weight = new double[8];
+        int n = 0;
+        for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, horse.getBoundingBox().inflate(2.6, 1.5, 2.6), e -> e != mob && e != horse && e.isAlive() && FormationService.hostile(mob, e))) {
+            weight[BattleMind.sector(RiderRules.yawTo(horse.getX(), horse.getZ(), e.getX(), e.getZ()))]++;
+            n++;
         }
+        if (n < 3) return false;
+        heading = RiderRules.wrap(BattleMind.wayOut(weight, BattleMind.sector(heading)) * 45);
+        return true;
+    }
+
+    /** Better prey: men with bows, alone or with their back to us, rather than spears. */
+    private void prey(ServerLevel level) {
+        List<LivingEntity> foes = level.getEntitiesOfClass(LivingEntity.class, mob.getBoundingBox().inflate(20, 6, 20), e -> e != mob && e.isAlive() && FormationService.hostile(mob, e));
+        LivingEntity best = null;
+        double bw = -Double.MAX_VALUE, now = -Double.MAX_VALUE;
+        for (LivingEntity e : foes) {
+            String type = UnitOutfitter.type(e), weapon = BuiltInRegistries.ITEM.getKey(e.getMainHandItem().getItem()).getPath();
+            Formation f = FormationService.protecting(e);
+            boolean front = f != null && Math.abs(RiderRules.wrap(RiderRules.yawTo(f.x, f.z, mob.getX(), mob.getZ()) - f.yaw)) < 70;
+            double w = BattleMind.worth(e.distanceTo(mob), 0, "archer".equals(type) || "skirmisher".equals(type), weapon.contains("spear") || weapon.contains("doru") || weapon.contains("sarissa"), front, true);
+            if (e == target) now = w;
+            if (w > bw && mob.getSensing().hasLineOfSight(e)) { bw = w; best = e; }
+        }
+        if (best != null && best != target && bw > now + 1.2) mob.setTarget(best);
     }
 
     private void melee(Mob horse, double d) {

@@ -143,7 +143,8 @@
   "personality": {
     "aggression": 0.85,
     "trade": 0.6,
-    "pride": 0.7
+    "pride": 0.7,
+    "tactics": ["wedge"]
   },
   "settlement_names": [
     "Gelonos",

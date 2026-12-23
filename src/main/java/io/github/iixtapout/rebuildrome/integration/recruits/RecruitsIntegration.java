@@ -205,6 +205,11 @@ public final class RecruitsIntegration implements FactionAccess, io.github.iixta
     }
 
     @Override
+    public java.util.UUID owner(net.minecraft.world.entity.Mob soldier) {
+        return soldier instanceof com.talhanation.recruits.entities.AbstractRecruitEntity r && r.isOwned() ? r.getOwnerUUID() : null;
+    }
+
+    @Override
     public int attackInterval(net.minecraft.world.entity.Mob soldier) {
         return soldier instanceof com.talhanation.recruits.entities.AbstractRecruitEntity r
                 ? Math.max(8, com.talhanation.recruits.util.AttackUtil.getAttackCooldown(r)) : 20;

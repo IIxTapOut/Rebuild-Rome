@@ -33,6 +33,7 @@ final class FormationCombat {
         else if (target instanceof Player p && (f = FormationService.sheltering(level, p)) != null)
             chance = 0.9 * TacticRules.missileBlock(f.tactic, angle(f, shooter), f.cohesion());   // the commander under his men's shields
         else return false;
+        if (f != null && chance >= 0) f.underFire(level.getGameTime());
         if (level.getRandom().nextDouble() >= chance) return false;
         level.playSound(null, target, SoundEvents.SHIELD_BLOCK, SoundSource.HOSTILE, 0.7f, 0.9f + level.getRandom().nextFloat() * 0.3f);
         // a pilum stays in the shield and drags it down – the reason the Romans threw it
@@ -60,6 +61,7 @@ final class FormationCombat {
 
     static double meleeDealt(LivingEntity attacker, LivingEntity target) {
         Formation f = FormationService.protecting(attacker);
+        if (f == null && FormationService.of(attacker) instanceof Formation in && in.swing(attacker.level().getGameTime())) return TacticRules.SWING;
         return f == null || f.tactic == Tactic.LOOSE ? 1 : TacticRules.meleeDealt(f.tactic, target.isPassenger(), f.cohesion());
     }
 }

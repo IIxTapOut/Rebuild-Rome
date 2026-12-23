@@ -2,6 +2,26 @@
 
 Neueste Einträge oben. Format: `## JJJJ-MM-TT – Kurztitel` + Stichpunkte.
 
+## 2026-12-23 – Karthager, Ägypter, Kriegselefanten
+- **Karthager** in Savanne und Dschungel: weiße Turmhäuser mit Purpurband, Byrsa, Tempel des Baal, Purpurfärberei, Elefantenstall. Libysche Speerträger, balearische
+  Schleuderer, Iberer, numidische Reiter, Heilige Schar.
+- **Ägypter** in Wüste und Badlands: Lehmziegelhäuser, Pylonentempel, Pyramide, Kornspeicher, Obelisk. Nubische Bogenschützen, Chepesch-Kämpfer, Medjai, Wache des Pharao.
+- **Kriegselefanten** mit Turm, Mahut und Speerwerfer: trampeln Linien nieder, Pferde scheuen vor ihnen, Feuer und schwere Wunden lassen sie durchgehen. Karthagische
+  Städte ab Stufe 4 halten sie, als Hilfstruppe kosten sie 80 Denare. Einen herrenlosen kannst du einfangen und reiten. `docs/systeme/kriegselefanten.md`.
+- Beide Völker handeln, führen Krieg, schicken Hilfstruppen und haben eigene Stadttore, Zelte, Gesichter und Kleidung.
+
+## 2026-12-23 – Keil, Gruppenbefehle, klügere Formationen
+- **Keil** für Fußvolk und Reiter: sucht den Feind selbst, bricht durch, kämpft in der Lücke weiter, sammelt sich und kommt wieder. Umzingelt oder zu stark
+  geschwächt schlägt er sich zu dir durch.
+- **Gruppen im Befehlsmenü (H):** Alle, Fußvolk, Schützen, Reiter, umschalten mit Tab. Eine Gruppe mit eigenem Befehl bleibt dabei, bis wieder ein Befehl an alle kommt.
+- **Vorrücken** greift an, was im Weg steht, und marschiert danach weiter. **Halten** heißt weiterhin: Niemand verlässt seinen Platz.
+- **Schildwall unter Pfeilbeschuss** schließt sich von selbst zur Testudo und öffnet sich, wenn Nahkämpfer kommen.
+- **Reiter** suchen lohnende Ziele, meiden Speere und lösen sich, wenn sie eingekeilt sind. Feindliche Feldherren nutzen Keil und Rückzug ebenso.
+- **Behoben:** Angriffe in Flanke und Rücken einer Formation brachten keinen Vorteil. Jetzt +15 bis +30 %.
+- **Werte:** Der Kampfrausch einfacher Krieger beginnt erst unter 35 % Leben und macht nicht mehr schneller, Hastati haben etwas mehr Leben. 12 Hastati schlagen
+  12 gallische Krieger jetzt 7,3 : 0 (vorher 0 : 9,8).
+- Große Schilde stehen in der Testudo außen. Zwei Marken am Bildschirmrand, wenn Fußvolk und Reiter je eine Formation bilden.
+
 ## 2026-12-23 – Zwei neue Einheiten, Truppen erholen sich
 - **Eques Singularis** (kaiserliche Gardereiterei, Elite ab Urbs, 40 Denare): Lanze, Schild, violettes Rossharnisch, Sturmangriff. Schlägt
   Prätorianer auf offenem Feld knapp (8 gegen 8: im Schnitt 4,0 : 1,3 Überlebende).

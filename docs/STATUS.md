@@ -1,6 +1,6 @@
 # Entwicklungsstand
 
-**Letzte Aktualisierung:** 2026-12-23 · **Meilenstein:** M10 Schritte 1–14 ✅, Schritt 15 (Features) läuft · **Mod-Version:** 0.6.0+ · 105 GameTests, 232 Unit-Tests
+**Letzte Aktualisierung:** 2026-12-23 · **Meilenstein:** M10 Schritte 1–14 ✅, Schritt 15 (Features) läuft · **Mod-Version:** 0.6.0+ · 121 GameTests, 240 Unit-Tests
 
 ## Kurzfassung
 Alle drei riskanten Integrationspunkte sind **im echten Spiel (kopfloser Testserver) bewiesen**:
@@ -48,6 +48,9 @@ KI-gegen-KI-Kriege als Hintergrundsimulation (ADR-0005).
 | **Lebendige Stadt** (Stadtbewohner, Freizeit der Kolonie-Bürger) | `life/`, `client/life/`, `integration/minecolonies/CitizenLeisure` | ✅ `docs/systeme/stadtleben.md`, 0,2–0,35 ms je Tick | Unit `LifeTest`, GameTest `LifeGameTests`, Bilder im Client |
 | **Volksmodelle** (Soldaten, Händler, Leibwache als Menschen ihres Volks) | `people/`, `client/people/`, `integration/recruits/client/`, `tools/peoples.py` | ✅ `docs/systeme/volksmodelle.md` | GameTest `PeopleGameTests`, Bilder im Client |
 | **Erholung der Truppen** nach dem Kampf; Auxiliar und Eques Singularis | `military/recruit/Recovery`, `cultures/roman.json` | ✅ `docs/systeme/militaer.md` | GameTest `RecoveryGameTests`, `TacticsBalanceTests` `[new]` |
+| **Keil, Gruppenbefehle, Verstand der Formation** | `military/tactics/{BattleMind,FormationMind}`, `client/tactics/` | ✅ `docs/systeme/taktiken.md` | Unit `BattleMindTest`; GameTests `WedgeGameTests`, `FormationRosterTests`, `ArcherSupportTests` |
+| **Karthager, Ägypter** | `cultures/{carthaginian,egyptian}.json`, `blueprints/rebuildrome/{carthage,egypt}/` | ✅ `docs/systeme/siedlungen.md` | GameTests `carthaginian_town`, `egyptian_town`, Biomwahl; Bilder im Client |
+| **Kriegselefanten** | `military/elephant/`, `client/elephant/`, `tools/elephant_gear.py` | ✅ `docs/systeme/kriegselefanten.md` | Unit `ElephantRulesTest`, GameTests `ElephantGameTests`, `[elephant]` in `TacticsBalanceTests` |
 | Bauplan-Pools | `settlement/plan/BlueprintPool*` | ✅ JSON + Loader; Pool `greek` | GameTest `greek_village_on_hills` |
 | Stadtplaner (Raster) | `settlement/plan/GridPlanner` | ✅ Agora, Hauptachsen, Seitenstraßen, Parzellen, Landmarken, Füller (Gärten/Brunnen) | 6 Unit-Tests + `PlanAsciiDump` (ASCII-Karte) |
 | Siedlungsbau | `settlement/build/SettlementBuilder` | ✅ Agora (Pflaster, Brunnen, Marktstände), Gebäude mit Terrain, Straßen geglättet, Schutzbereiche | GameTest `greek_village_on_hills` + Render |

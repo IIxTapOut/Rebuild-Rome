@@ -128,7 +128,7 @@
     "aggression": 0.8,
     "trade": 0.4,
     "pride": 0.8,
-    "tactics": ["shieldwall"]
+    "tactics": ["wedge", "shieldwall"]
   },
   "settlement_names": [
     "Avaricon",

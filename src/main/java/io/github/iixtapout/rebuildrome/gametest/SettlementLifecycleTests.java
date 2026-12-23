@@ -62,6 +62,11 @@ public final class SettlementLifecycleTests {
         helper.assertTrue("thracian".equals(meadow), "meadow -> " + meadow);
         helper.assertTrue("scythian".equals(sunflower), "sunflower plains -> " + sunflower);
         helper.assertTrue("illyrian".equals(shore), "stony shore -> " + shore);
+        for (String[] w : new String[][]{{"minecraft:savanna", "carthaginian"}, {"minecraft:jungle", "carthaginian"}, {"natures_spirit:tropical_woods", "carthaginian"},
+                {"minecraft:desert", "egyptian"}, {"minecraft:badlands", "egyptian"}, {"natures_spirit:lively_dunes", "egyptian"}}) {
+            String is = io.github.iixtapout.rebuildrome.settlement.gen.SettlementSpawner.chooseCulture(biomes, b.apply(w[0]), 0.0);
+            helper.assertTrue(w[1].equals(is), w[0] + " -> " + is);
+        }
         helper.succeed();
     }
 

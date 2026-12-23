@@ -154,7 +154,7 @@ public final class RaidService {
             t.putString("raid", r.id.toString());
             m.getPersistentData().put(TAG, t);
             m.setCustomName(Component.translatable("rebuildrome.raid.raider", Component.translatable("rebuildrome.unit." + role.id())));
-            if (role.mounted()) Garrison.mount(m, Garrison.spawnHorse(level, at, rnd, role.horse()));
+            Garrison.provide(level, m, role, rnd);
             Integrations.units().setRaiding(m);
             Integrations.units().holdPosition(m, colony.center());
             party.add(m);

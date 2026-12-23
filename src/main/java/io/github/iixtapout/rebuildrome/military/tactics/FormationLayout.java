@@ -26,16 +26,17 @@ public final class FormationLayout {
             case TESTUDO -> Math.max(3, (int) Math.ceil(Math.sqrt(n)));
             case SHIELDWALL -> (int) Math.ceil(n / (double) (n < 6 ? 1 : n <= 20 ? 2 : 3));
             case PHALANX -> (int) Math.ceil(n / (double) (n < 9 ? 2 : n < 20 ? 3 : n < 40 ? 4 : 5));
+            case WEDGE -> (int) Math.ceil((Math.sqrt(8 * n + 1) - 1) / 2);     // 1, 2, 3, 4 …
             case LOOSE -> n;
         };
     }
 
     static double fileSpacing(Tactic t) {
-        return t == Tactic.PHALANX ? 0.95 : t == Tactic.TESTUDO ? 0.82 : 0.85;
+        return t == Tactic.PHALANX || t == Tactic.WEDGE ? 0.95 : t == Tactic.TESTUDO ? 0.82 : 0.85;
     }
 
     static double rankSpacing(Tactic t) {
-        return t == Tactic.TESTUDO ? 0.95 : 1.1;
+        return t == Tactic.TESTUDO || t == Tactic.WEDGE ? 0.95 : 1.1;
     }
 
     /** Width of the block in blocks. */
@@ -52,6 +53,7 @@ public final class FormationLayout {
         List<Slot> out = new ArrayList<>(n);
         if (n <= 0 || t == Tactic.LOOSE) return out;
         int files = Math.max(1, Math.min(preferredFiles(t, n), maxFiles));
+        if (t == Tactic.WEDGE) return wedge(n, files);
         int ranks = (int) Math.ceil(n / (double) files);
         double fs = fileSpacing(t), rs = rankSpacing(t);
         for (int r = 0, left = n; r < ranks; r++) {
@@ -63,6 +65,23 @@ public final class FormationLayout {
             }
         }
         return out;
+    }
+
+    /** One man in front, one more in every rank behind him; the outer men hold their shields to the enemy. */
+    private static List<Slot> wedge(int n, int files) {
+        List<Slot> out = new ArrayList<>(n);
+        double fs = fileSpacing(Tactic.WEDGE), rs = rankSpacing(Tactic.WEDGE);
+        for (int r = 0; out.size() < n; r++) {
+            int inRank = Math.min(Math.min(r + 1, files), n - out.size());
+            for (int f = 0; f < inRank; f++)
+                out.add(new Slot((f - (inRank - 1) / 2.0) * fs, -r * rs, r, f, f == 0 || f == inRank - 1 ? Stance.SHIELD_FRONT : Stance.CARRIED));
+        }
+        return out;
+    }
+
+    /** The same places with the room that horses need. */
+    public static List<Slot> mounted(List<Slot> slots) {
+        return slots.stream().map(s -> new Slot(s.right() * 2.5, s.forward() * 2.8, s.rank(), s.file(), Stance.LANCE_UP)).toList();
     }
 
     private static Stance stance(Tactic t, int rank, int file, int inRank, int files) {
@@ -82,6 +101,7 @@ public final class FormationLayout {
                 }
                 yield Stance.SHIELD_ROOF;
             }
+            case WEDGE -> Stance.SHIELD_FRONT;
             case LOOSE -> Stance.NONE;
         };
     }
@@ -96,9 +116,9 @@ public final class FormationLayout {
         java.util.Arrays.fill(result, -1);
         List<Integer> order = new ArrayList<>();
         for (int i = 0; i < slots.size(); i++) order.add(i);
-        // front rank first, in a rank from the middle outwards
-        order.sort(Comparator.<Integer>comparingInt(i -> slots.get(i).rank()).thenComparingDouble(i -> Math.abs(slots.get(i).right())));
-        // the officer stands at the right end of the front rank
+        // front rank first (tortoise: all outer places first), in a rank from the middle outwards
+        order.sort(Comparator.<Integer>comparingInt(i -> t == Tactic.TESTUDO && slots.get(i).stance() == Stance.SHIELD_ROOF ? 1 : 0).thenComparingInt(i -> slots.get(i).rank()).thenComparingDouble(i -> Math.abs(slots.get(i).right())));
+        // the officer stands at the right end of the front rank – and at the point of a wedge
         int corner = -1;
         for (int i = 0; i < slots.size(); i++)
             if (slots.get(i).rank() == 0 && (corner < 0 || slots.get(i).right() > slots.get(corner).right())) corner = i;

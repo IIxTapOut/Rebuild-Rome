@@ -13,6 +13,7 @@ final class TacticIcons {
         return switch (id) {
             case "testudo" -> painted("antiquelegacy:bronze_imperial_scutum", "straight_cross", "border", "rhombus");
             case "shieldwall" -> painted("antiquelegacy:bronze_republic_scutum", "stripe_center", "border");
+            case "wedge" -> item("antiquelegacy:iron_spatha");
             case "phalanx" -> item("antiquelegacy:iron_doru");
             case "advance" -> item("rebuildrome:aquila");
             case "follow" -> item("minecraft:lead");

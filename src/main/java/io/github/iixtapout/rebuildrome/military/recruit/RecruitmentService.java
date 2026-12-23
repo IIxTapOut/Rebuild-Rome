@@ -287,7 +287,7 @@ public final class RecruitmentService {
         army.putString("role", role.id());
         mob.getPersistentData().put(ARMY_KEY, army);
         EmpireState.get(c.level()).addSoldier(c.colony().id(), mob.getUUID());
-        if (role.mounted()) Garrison.mount(mob, Garrison.spawnHorse(c.level(), at.offset(1, 0, 0), new java.util.Random(), role.horse()));
+        Garrison.provide(c.level(), mob, role, new java.util.Random());
         return Optional.of(mob);
     }
 

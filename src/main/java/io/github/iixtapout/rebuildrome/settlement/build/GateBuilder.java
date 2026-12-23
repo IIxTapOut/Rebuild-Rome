@@ -32,9 +32,11 @@ final class GateBuilder {
     static final int HALF = 6;
     private static final int CLEAR = 2;
 
-    enum Style { TIMBER, STONE, PROPYLON, POSTS }
+    enum Style { TIMBER, STONE, PROPYLON, POSTS, PYLON, PUNIC }
 
-    static Style style(CultureDefinition.Layout layout, CultureDefinition.Fortification fort) {
+    static Style style(CultureDefinition.Layout layout, CultureDefinition.Fortification fort, String culture) {
+        if (culture.endsWith("egyptian")) return Style.PYLON;
+        if (culture.endsWith("carthaginian")) return Style.PUNIC;
         return switch (layout) {
             case GRID -> Style.PROPYLON;
             case SCATTERED -> Style.POSTS;
@@ -75,6 +77,8 @@ final class GateBuilder {
             case STONE -> g.stone(fort);
             case PROPYLON -> g.propylon();
             case POSTS -> g.posts(culture);
+            case PYLON -> g.pylon();
+            case PUNIC -> g.punic();
         }
     }
 
@@ -305,6 +309,71 @@ final class GateBuilder {
         for (int r = -2; r <= 2; r += 4) set(0, r, beam + 5, Blocks.GOLD_BLOCK.defaultBlockState());    // akroterion
         lantern(0, 0, beam - 1);
         connect(-HALF, HALF, -2, 2, top, beam + 5);
+    }
+
+    /** Two battered towers with a hollow cornice, painted bands and flagstaffs, the winged sun over the way – Egyptian towns. */
+    private void pylon() {
+        Block stone = Blocks.SMOOTH_SANDSTONE, dressed = Blocks.CUT_SANDSTONE, stair = Blocks.SMOOTH_SANDSTONE_STAIRS;
+        int head = top + 8;
+        for (int side = -1; side <= 1; side += 2) {
+            for (int a = 3; a <= 5; a++) for (int r = -1; r <= 1; r++) {
+                column(side * a, r, head, stone.defaultBlockState());
+                if (r != 0 || a != 4) for (int y : new int[]{top + 2, top + 5}) set(side * a, r, y, dressed.defaultBlockState());
+                set(side * a, r, head, stone.defaultBlockState());
+            }
+            for (int o = -1; o <= 1; o += 2) for (int a = 3; a <= 5; a++) set(side * a, o, top + 6, (a == 4 ? Blocks.RED_TERRACOTTA : Blocks.BLUE_TERRACOTTA).defaultBlockState());
+            // sloping foot and hollow cornice
+            for (int r = -1; r <= 1; r++) footing(side * 6, r, stairs(stair, side > 0 ? right.getOpposite() : right, false));
+            for (int a = 3; a <= 5; a++) for (int o = -1; o <= 1; o += 2) if (a != 4) footing(side * a, o * 2, stairs(stair, o > 0 ? out.getOpposite() : out, false));
+            for (int a = 2; a <= 6; a++) for (int r = -2; r <= 2; r++) {
+                boolean rim = a == 2 || a == 6 || Math.abs(r) == 2;
+                if (rim) set(side * a, r, head, stairs(stair, Math.abs(r) == 2 ? (r > 0 ? out.getOpposite() : out) : (a == 6) == (side > 0) ? right.getOpposite() : right, true));
+                set(side * a, r, head + 1, Blocks.SMOOTH_SANDSTONE_SLAB.defaultBlockState());
+            }
+            // flagstaff in front of each tower
+            BlockPos foot = at(side * 4, 2, top);
+            int g = groundY(foot.getX(), foot.getZ());
+            for (int y = Math.min(g, top); y <= head + 3; y++) set(side * 4, 2, y, log(Blocks.STRIPPED_MANGROVE_LOG, Direction.Axis.Y));
+            set(side * 4, 2, head + 4, Blocks.GOLD_BLOCK.defaultBlockState());
+            level.setBlock(at(side * 5, 2, head + 3), (side > 0 ? Blocks.LIGHT_BLUE_WOOL : Blocks.RED_WOOL).defaultBlockState(), Block.UPDATE_CLIENTS);
+        }
+        for (int k = -CLEAR; k <= CLEAR; k++) for (int r = -1; r <= 1; r++) {
+            set(k, r, top + 5, dressed.defaultBlockState());
+            set(k, r, top + 6, (r == 0 ? stone : k == 0 ? Blocks.GOLD_BLOCK : Math.abs(k) == 1 ? Blocks.LAPIS_BLOCK : Blocks.BLUE_TERRACOTTA).defaultBlockState());
+            set(k, r, top + 7, Blocks.SMOOTH_SANDSTONE_SLAB.defaultBlockState());
+        }
+        lantern(0, 0, top + 4);
+        connect(-HALF, HALF, -2, 2, top, head + 4);
+    }
+
+    /** Two whitewashed towers with purple bands and stepped battlements, a red beam over the way – Carthaginian towns. */
+    private void punic() {
+        Block white = Blocks.CALCITE, stone = Blocks.SMOOTH_SANDSTONE;
+        int head = top + 7;
+        for (int side = -1; side <= 1; side += 2) {
+            for (int a = 3; a <= 5; a++) for (int r = -1; r <= 1; r++) {
+                column(side * a, r, top + 1, Blocks.RED_TERRACOTTA.defaultBlockState());
+                for (int y = top + 1; y < head; y++) set(side * a, r, y, (y == top + 5 ? Blocks.PURPLE_TERRACOTTA : (a != 4 && r != 0) ? stone : white).defaultBlockState());
+                set(side * a, r, head, stone.defaultBlockState());
+            }
+            for (int a = 2; a <= 6; a++) for (int r = -2; r <= 2; r++) {
+                boolean rim = a == 2 || a == 6 || Math.abs(r) == 2, corner = (a == 2 || a == 6) && Math.abs(r) == 2;
+                if (!rim) continue;
+                set(side * a, r, head, topSlab(Blocks.SMOOTH_SANDSTONE_SLAB));
+                if (corner) { set(side * a, r, head + 1, Blocks.CUT_SANDSTONE.defaultBlockState()); set(side * a, r, head + 2, Blocks.SMOOTH_SANDSTONE_SLAB.defaultBlockState()); }
+                else if ((a + r) % 2 == 0) set(side * a, r, head + 1, Blocks.CUT_SANDSTONE.defaultBlockState());
+            }
+            for (int o = -1; o <= 1; o += 2) banner(side * 4, o * 2, top + 4, Blocks.PURPLE_WALL_BANNER);
+            set(side * 4, 0, head + 1, Blocks.CAMPFIRE.defaultBlockState());
+        }
+        Direction.Axis across = right.getAxis();
+        for (int k = -CLEAR; k <= CLEAR; k++) for (int r = -1; r <= 1; r++) {
+            set(k, r, top + 5, log(Blocks.STRIPPED_MANGROVE_LOG, across));
+            set(k, r, top + 6, (Math.abs(r) == 1 && k == 0 ? Blocks.GOLD_BLOCK : stone).defaultBlockState());
+            if (r != 0 && k % 2 == 0) set(k, r, top + 7, Blocks.CUT_SANDSTONE.defaultBlockState());
+        }
+        lantern(0, 0, top + 4);
+        connect(-HALF, HALF, -2, 2, top, head + 2);
     }
 
     /** Two tall carved posts with a cross-beam, skulls and lanterns – Germanic farmsteads, Scythian camps. */

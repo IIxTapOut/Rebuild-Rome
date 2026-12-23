@@ -11,7 +11,7 @@ import java.util.Set;
 import static org.junit.jupiter.api.Assertions.*;
 
 class FormationLayoutTest {
-    private static final List<Tactic> BLOCKS = List.of(Tactic.SHIELDWALL, Tactic.TESTUDO, Tactic.PHALANX);
+    private static final List<Tactic> BLOCKS = List.of(Tactic.SHIELDWALL, Tactic.TESTUDO, Tactic.PHALANX, Tactic.WEDGE);
 
     @Test
     void everyManHasHisOwnPlaceWithRoomForHisShoulders() {

@@ -44,10 +44,10 @@ public final class UnitAbilities {
         LivingEntity target = event.getEntity();
         Entity src = event.getSource().getEntity();
         if (!(src instanceof LivingEntity attacker) || attacker == target) return;
-        String at = UnitOutfitter.type(attacker), tt = UnitOutfitter.type(target);
+        String at = io.github.iixtapout.rebuildrome.military.elephant.WarElephants.type(attacker, UnitOutfitter.type(attacker)), tt = io.github.iixtapout.rebuildrome.military.elephant.WarElephants.type(target, UnitOutfitter.type(target));
         boolean melee = event.getSource().getDirectEntity() == attacker;
         boolean spear = melee && isSpear(attacker.getMainHandItem());
-        double m = CounterRules.multiplier(at, tt, spear, target.isPassenger());
+        double m = CounterRules.multiplier(at, tt, spear, target.isPassenger() || io.github.iixtapout.rebuildrome.military.elephant.WarElephants.is(target));
         m = FormationCombat.counter(m, attacker, target);
         double wall = "shieldwall".equals(ability(target)) ? CounterRules.shieldwall(angleTo(target, attacker)) : 1.0;
         Entity direct = event.getSource().getDirectEntity();
@@ -55,7 +55,10 @@ public final class UnitAbilities {
             event.setCanceled(true);                                    // the arrow glances off the shields
             return;
         }
-        if (melee) m *= Math.min(wall, FormationCombat.meleeTaken(target, attacker, "sunder".equals(ability(attacker)))) * FormationCombat.meleeDealt(attacker, target);
+        if (melee) {
+            double taken = FormationCombat.meleeTaken(target, attacker, "sunder".equals(ability(attacker)));
+            m *= (taken > 1 ? taken * wall : Math.min(wall, taken)) * FormationCombat.meleeDealt(attacker, target);   // the open side of a block stays open
+        }
         else m *= wall;
         if (melee && "sunder".equals(ability(attacker))) {
             // rhomphaia/falx: the curved blade reaches round the shield
@@ -104,10 +107,10 @@ public final class UnitAbilities {
         switch (ability) {
             case "pilum", "javelin" -> throwAt(level, m, t, now, ability.equals("pilum"));
             case "rage" -> {
-                if (m.getHealth() < m.getMaxHealth() * 0.5f && m.getTarget() != null) {
-                    boolean elite = t.getBoolean("elite");
+                boolean elite = t.getBoolean("elite");
+                if (m.getHealth() < m.getMaxHealth() * CounterRules.rageBelow(elite) && m.getTarget() != null) {
                     m.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 40, elite ? 1 : 0, true, true));
-                    m.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 40, 0, true, true));
+                    if (elite) m.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 40, 0, true, true));
                 }
             }
             case "rally" -> aura(level, m, 12, new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 40, 0, true, false));
@@ -166,7 +169,9 @@ public final class UnitAbilities {
 
     static boolean allied(Mob a, Mob b) {
         if (a.isAlliedTo(b)) return true;
-        return a.getTeam() != null && a.getTeam() == b.getTeam();
+        if (a.getTeam() != null && a.getTeam() == b.getTeam()) return true;
+        java.util.UUID owner = io.github.iixtapout.rebuildrome.integration.Integrations.units().owner(a);
+        return owner != null && owner.equals(io.github.iixtapout.rebuildrome.integration.Integrations.units().owner(b));
     }
 
     /** The eagle bearer fell: the soldiers around him lose heart. */

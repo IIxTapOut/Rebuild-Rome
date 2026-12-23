@@ -40,7 +40,7 @@ public final class TacticsOrders {
                 m -> m.isAlive() && m.getPersistentData().contains(UnitOutfitter.UNIT_KEY) && !io.github.iixtapout.rebuildrome.retinue.RetinueService.is(m) && Integrations.units().isOwnedBy(m, p.getUUID()));
     }
 
-    private static List<Tactic> known() {
+    static List<Tactic> known() {
         return RecruitmentService.playerCulture().map(CultureDefinition::tactics).orElse(List.of());
     }
 
@@ -52,83 +52,153 @@ public final class TacticsOrders {
         return line;
     }
 
-    /** Executes an order from the command menu, the recruitment board or a key. Returns the number of men it reached. */
+    // ------------------------------------------------------------------ groups
+
+    /** Whom an order is meant for. */
+    public enum Group {
+        ALL, FOOT, SHOOTERS, RIDERS;
+
+        public String id() { return name().toLowerCase(java.util.Locale.ROOT); }
+
+        static Group byId(String id) {
+            for (Group g : values()) if (g.id().equals(id)) return g;
+            return ALL;
+        }
+
+        public boolean has(Mob m) { return this == ALL || group(m) == this; }
+    }
+
+    public static Group group(Mob m) {
+        String type = String.valueOf(UnitOutfitter.type(m));
+        return switch (type) {
+            case "cavalry", "horse_archer", "elephant" -> Group.RIDERS;
+            case "archer", "skirmisher" -> Group.SHOOTERS;
+            default -> Group.FOOT;
+        };
+    }
+
+    /** On a soldier: he has orders of his own and does not tag along with the formation. */
+    private static final String APART = "rebuildrome_apart";
+
+    private static void apart(Mob m, boolean own) {
+        if (own) m.getPersistentData().putBoolean(APART, true);
+        else m.getPersistentData().remove(APART);
+    }
+
+    /** Riders fit for a squadron: with sword or lance, in the saddle. */
+    private static List<Mob> squadron(List<Mob> all) {
+        return new ArrayList<>(all.stream().filter(m -> "cavalry".equals(UnitOutfitter.type(m)) && m.getVehicle() instanceof net.minecraft.world.entity.animal.horse.AbstractHorse).toList());
+    }
+
+    // ------------------------------------------------------------------ orders
+
+    /**
+     * Executes an order from the command menu, the recruitment board or a key: {@code order} for everybody or {@code group/order}
+     * for the foot soldiers, the shooters or the riders. Returns the number of men it reached.
+     */
     public static int order(ServerPlayer p, String cmd) {
         Vec3 look = p.getLookAngle().multiply(1, 0, 1);
         look = look.lengthSqr() < 1e-4 ? new Vec3(0, 0, 1) : look.normalize();
         return order(p, cmd, p.position().add(look.scale(4)), p.getYRot());
     }
 
-    public static int order(ServerPlayer p, String cmd, Vec3 place, double yaw) {
+    public static int order(ServerPlayer p, String text, Vec3 place, double yaw) {
+        int slash = text.indexOf('/');
+        Group group = slash < 0 ? Group.ALL : Group.byId(text.substring(0, slash));
+        String cmd = text.substring(slash + 1);
         ServerLevel level = p.serverLevel();
         FormationState st = FormationState.get(level);
-        Formation f = st.ownedBy(p.getUUID());
         var tactic = Tactic.byId(cmd);
-        if (tactic.isPresent() && tactic.get() != Tactic.LOOSE) return formUp(p, tactic.get(), f, place, yaw);
-        List<Mob> all = soldiers(p);
+        if (tactic.isPresent() && tactic.get() != Tactic.LOOSE) return formUp(p, group, tactic.get(), place, yaw);
+
+        List<Mob> all = new ArrayList<>(soldiers(p).stream().filter(group::has).toList());
         all.forEach(io.github.iixtapout.rebuildrome.military.training.TrainingService::dismiss);
         if (all.isEmpty()) {
             say(p, Component.translatable("rebuildrome.tactics.nobody").withStyle(ChatFormatting.RED));
             return 0;
         }
-        switch (cmd) {
-            case "advance" -> {
-                Vec3 to = pointed(p);
-                if (f != null) f.march(to.x, to.y, to.z);
-                else scatter(level, all, to, p.getYRot());
-            }
-            case "follow" -> {
-                if (f != null) f.mode = Formation.Mode.FOLLOW;
-                else all.forEach(Integrations.units()::followOwner);
-            }
-            case "hold" -> {
-                if (f != null) f.hold();
-                else all.forEach(m -> Integrations.units().holdPosition(m, m.blockPosition()));
-            }
-            case "charge" -> {
-                if (f != null) FormationService.dissolve(level, f);
-                Vec3 to = pointed(p);
-                scatter(level, all, to, p.getYRot());
-                charge(level, all, to);
-            }
-            case "loose" -> {
-                if (f != null) FormationService.dissolve(level, f);
-                all.forEach(m -> Integrations.units().holdPosition(m, m.blockPosition()));
-            }
-            default -> { return 0; }
+        if (!List.of("advance", "follow", "hold", "charge", "loose").contains(cmd)) return 0;
+        Formation foot = st.ownedBy(p.getUUID(), false), riders = st.ownedBy(p.getUUID(), true);
+        if (group == Group.FOOT && foot != null)                       // the men behind and beside the block are not meant: they stay
+            for (UUID u : List.copyOf(foot.support)) if (level.getEntity(u) instanceof Mob m) { foot.support.remove(u); apart(m, true); Integrations.units().holdPosition(m, m.blockPosition()); }
+        for (Mob m : all) {
+            apart(m, group != Group.ALL);
+            if (group != Group.ALL && foot != null) foot.support.remove(m.getUUID());
         }
-        if (st.ownedBy(p.getUUID()) == null) PacketDistributor.sendToPlayer(p, new TacticsNetwork.Status(new CompoundTag()));
+        boolean ends = cmd.equals("charge") || cmd.equals("loose");
+        List<Mob> single = new ArrayList<>(all);
+        for (Formation f : new Formation[]{foot, riders}) {
+            if (f == null || group != Group.ALL && group != (f.mounted ? Group.RIDERS : Group.FOOT)) continue;
+            if (ends) { FormationService.dissolve(level, f); continue; }
+            single.removeIf(m -> f.men.contains(m.getUUID()) || f.support.contains(m.getUUID()));
+            f.resume = false;
+            switch (cmd) {
+                case "advance" -> { Vec3 to = pointed(p); f.march(to.x, to.y, to.z); }
+                case "follow" -> f.mode = Formation.Mode.FOLLOW;
+                default -> f.hold();
+            }
+        }
+        switch (cmd) {
+            case "advance" -> scatter(level, single, pointed(p), p.getYRot());
+            case "follow" -> single.forEach(Integrations.units()::followOwner);
+            case "charge" -> { Vec3 to = pointed(p); scatter(level, single, to, p.getYRot()); charge(level, single, to); }
+            default -> single.forEach(m -> Integrations.units().holdPosition(m, m.blockPosition()));
+        }
+        if (group == Group.ALL && foot != null && !ends)               // everybody again: stragglers fall in behind the block
+            for (Mob m : all) if (!foot.men.contains(m.getUUID()) && (riders == null || !riders.men.contains(m.getUUID())) && !foot.support.contains(m.getUUID())) foot.support.add(m.getUUID());
+        if (ends) PacketDistributor.sendToPlayer(p, new TacticsNetwork.Status(new CompoundTag()));
         st.setDirty();
         horn(p, cmd.equals("charge") ? 1.2f : 0.95f);
         say(p, Component.translatable("rebuildrome.tactics.shout." + cmd, all.size()).withStyle(ChatFormatting.GOLD));
         return all.size();
     }
 
-    private static int formUp(ServerPlayer p, Tactic t, Formation old, Vec3 place, double yaw) {
+    private static int formUp(ServerPlayer p, Group group, Tactic t, Vec3 place, double yaw) {
         ServerLevel level = p.serverLevel();
+        boolean mounted = group == Group.RIDERS;
         List<Mob> all = soldiers(p);
-        List<Mob> ranks = ranks(t, all);
+        List<Mob> ranks = mounted ? squadron(all) : ranks(t, all);
         int suited = FormationService.suited(t, ranks);
-        if (!known().contains(t) || suited < t.minMen) {
-            say(p, Component.translatable("rebuildrome.tactics.too_few." + t.id(), t.minMen, suited).withStyle(ChatFormatting.RED));
+        if (!known().contains(t) || suited < t.minMen || group == Group.SHOOTERS || mounted && t != Tactic.WEDGE) {
+            say(p, Component.translatable("rebuildrome.tactics.too_few." + (mounted ? "riders" : t.id()), t.minMen, suited).withStyle(ChatFormatting.RED));
             return 0;
         }
         // men who cannot do anything in this block stay out of it (standard bearers and officers always belong in)
-        ranks.removeIf(m -> FormationService.suited(t, List.of(m)) == 0
+        if (!mounted) ranks.removeIf(m -> FormationService.suited(t, List.of(m)) == 0
                 && !m.getPersistentData().getCompound(UnitOutfitter.UNIT_KEY).getBoolean("officer")
                 && !(t == Tactic.TESTUDO && FormationService.suited(Tactic.SHIELDWALL, List.of(m)) == 1));
+        FormationState st = FormationState.get(level);
+        Formation old = st.ownedBy(p.getUUID(), mounted);
         Formation.Mode mode = Formation.Mode.HOLD;
         if (old != null) {                                             // change of order on the spot
             place = new Vec3(old.x, old.y, old.z);
             yaw = old.yaw;
             mode = old.mode;
             FormationService.dissolve(level, old);
+        } else if (mounted) {                                          // where the horses are, not in front of the foot soldiers' noses
+            double x = 0, z = 0;
+            for (Mob m : ranks) { x += m.getX(); z += m.getZ(); }
+            Vec3 c = new Vec3(x / ranks.size(), p.getY(), z / ranks.size());
+            if (c.distanceTo(p.position()) < 40) place = c;
         }
-        Formation f = FormationService.form(level, p.getUUID(), t, ranks, place, yaw);
-        if (mode == Formation.Mode.FOLLOW) f.mode = mode;
+        ranks.forEach(io.github.iixtapout.rebuildrome.military.cavalry.RiderService::off);
+        Formation f = FormationService.form(level, p.getUUID(), t, ranks, place, yaw, mounted);
+        if (t == Tactic.WEDGE) FormationMind.engage(f, level.getGameTime(), place.x, place.y, place.z, false);   // the wedge looks for its prey
+        else if (mode == Formation.Mode.FOLLOW) f.mode = mode;
         else if (mode == Formation.Mode.MARCH && old != null) f.march(old.targetX, old.targetY, old.targetZ);
-        for (Mob m : all) if (!ranks.contains(m)) f.support.add(m.getUUID());
-        placeSupport(level, f);
+        if (mounted) {
+            Formation foot = st.ownedBy(p.getUUID(), false);
+            if (foot != null) foot.support.removeAll(f.men);
+            ranks.forEach(m -> apart(m, true));
+        } else {
+            Formation riders = st.ownedBy(p.getUUID(), true);
+            for (Mob m : all) {
+                if (ranks.contains(m) || riders != null && riders.men.contains(m.getUUID())) continue;
+                if (group == Group.ALL) apart(m, false);
+                if (!m.getPersistentData().getBoolean(APART)) f.support.add(m.getUUID());
+            }
+            placeSupport(level, f);
+        }
         horn(p, 0.8f);
         say(p, Component.translatable("rebuildrome.tactics.shout." + t.id(), ranks.size()).withStyle(ChatFormatting.GOLD));
         status(p, f, ranks.size());
@@ -183,6 +253,7 @@ public final class TacticsOrders {
         for (var s : f.places.values()) { depth = Math.min(depth, s.forward()); half = Math.max(half, Math.abs(s.right())); }
         List<Mob> foot = new ArrayList<>(), riders = new ArrayList<>();
         for (UUID u : f.support) if (level.getEntity(u) instanceof Mob m && m.isAlive()) (m.isPassenger() ? riders : foot).add(m);
+        foot.sort(java.util.Comparator.comparingInt(m -> switch (String.valueOf(UnitOutfitter.type(m))) { case "archer" -> 2; case "skirmisher" -> 1; default -> 0; }));    // reserve, javelins, bows
         for (int i = 0; i < foot.size(); i++) {
             int per = 8, row = i / per, inRow = Math.min(per, foot.size() - row * per);
             place(level, f, foot.get(i), (i % per - (inRow - 1) / 2.0) * 1.6, depth - 3.5 - row * 1.6);
@@ -203,11 +274,18 @@ public final class TacticsOrders {
         PacketDistributor.sendToPlayer(p, new TacticsNetwork.Status(new CompoundTag()));
     }
 
+    /** What the leader of a formation has to say: retreat, rallied, roof closed. */
+    static void report(ServerPlayer p, Formation f, String what) {
+        say(p, Component.translatable("rebuildrome.tactics.report." + what, Component.translatable("rebuildrome.tactic." + f.tactic.id() + (f.mounted ? ".riders" : "")))
+                .withStyle(what.equals("retreat") ? ChatFormatting.RED : ChatFormatting.GOLD));
+    }
+
     static void status(ServerPlayer p, Formation f, int men) {
         CompoundTag t = new CompoundTag();
         t.putString("tactic", f.tactic.id());
-        t.putString("mode", f.flanked() ? "flanked" : f.contact ? "contact" : f.mode.name().toLowerCase(java.util.Locale.ROOT));
+        t.putString("mode", f.mode == Formation.Mode.ATTACK ? "attack." + f.act.id() : f.flanked() ? "flanked" : f.contact ? "contact" : f.mode.name().toLowerCase(java.util.Locale.ROOT));
         t.putInt("men", men);
+        t.putBoolean("mounted", f.mounted);
         t.putFloat("cohesion", (float) f.cohesion);
         PacketDistributor.sendToPlayer(p, new TacticsNetwork.Status(t));
     }
@@ -217,21 +295,31 @@ public final class TacticsOrders {
         CompoundTag t = new CompoundTag();
         List<Mob> all = soldiers(p);
         t.putInt("soldiers", all.size());
-        t.putInt("line", (int) all.stream().filter(FormationService::linesman).count());
-        t.putInt("riders", (int) all.stream().filter(m -> m.isPassenger()).count());
+        t.putInt("riders", (int) all.stream().filter(m -> group(m) == Group.RIDERS).count());
+        CompoundTag groups = new CompoundTag();
+        for (Group g : Group.values()) groups.putInt(g.id(), (int) all.stream().filter(g::has).count());
+        t.put("groups", groups);
+        t.put("tactics", tactics(known(), all, false));
+        t.put("riderTactics", tactics(known().contains(Tactic.WEDGE) ? List.of(Tactic.WEDGE) : List.of(), all, true));
+        for (boolean mounted : new boolean[]{false, true}) {
+            Formation f = FormationState.get(p.serverLevel()).ownedBy(p.getUUID(), mounted);
+            String mode = f == null ? "" : f.mode == Formation.Mode.ATTACK ? "march" : f.mode.name().toLowerCase(java.util.Locale.ROOT);
+            t.putString(mounted ? "riderActive" : "active", f == null ? "" : f.tactic.id());
+            t.putString(mounted ? "riderMode" : "mode", mode);
+        }
+        return t;
+    }
+
+    private static ListTag tactics(List<Tactic> known, List<Mob> all, boolean mounted) {
         ListTag list = new ListTag();
-        for (Tactic k : known()) {
+        for (Tactic k : known) {
             CompoundTag e = new CompoundTag();
             e.putString("id", k.id());
-            e.putInt("men", FormationService.suited(k, ranks(k, all)));
+            e.putInt("men", FormationService.suited(k, mounted ? squadron(all) : ranks(k, all)));
             e.putInt("min", k.minMen);
             list.add(e);
         }
-        t.put("tactics", list);
-        Formation f = FormationState.get(p.serverLevel()).ownedBy(p.getUUID());
-        t.putString("active", f == null ? "" : f.tactic.id());
-        t.putString("mode", f == null ? "" : f.mode.name().toLowerCase(java.util.Locale.ROOT));
-        return t;
+        return list;
     }
 
     private static void horn(ServerPlayer p, float pitch) {

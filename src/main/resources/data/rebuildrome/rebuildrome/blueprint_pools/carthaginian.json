@@ -1,0 +1,85 @@
+{
+  "style": "rebuildrome/carthage",
+  "landmarks": [
+    {
+      "path": "byrsa",
+      "role": "townhall",
+      "weight": 1,
+      "min_tier": 1,
+      "leveled": true
+    },
+    {
+      "path": "baal_temple",
+      "role": "temple",
+      "weight": 1,
+      "min_tier": 2,
+      "leveled": false
+    }
+  ],
+  "buildings": [
+    {
+      "path": "house",
+      "role": "residential",
+      "weight": 6,
+      "min_tier": 1,
+      "leveled": true
+    },
+    {
+      "path": "hut",
+      "role": "residential",
+      "weight": 5,
+      "min_tier": 1,
+      "leveled": true
+    },
+    {
+      "path": "dyer",
+      "role": "craft",
+      "weight": 2,
+      "min_tier": 1,
+      "leveled": false
+    },
+    {
+      "path": "watch",
+      "role": "military",
+      "weight": 1,
+      "min_tier": 2,
+      "leveled": false
+    },
+    {
+      "path": "elephant_stable",
+      "role": "military",
+      "weight": 1,
+      "min_tier": 3,
+      "leveled": false
+    },
+    {
+      "path": "tophet",
+      "role": "culture",
+      "weight": 1,
+      "min_tier": 4,
+      "leveled": false
+    }
+  ],
+  "fillers": [
+    {
+      "path": "palm_garden",
+      "role": "decor",
+      "weight": 1,
+      "min_tier": 1,
+      "leveled": false
+    }
+  ],
+  "plaza_center": "tanit_well",
+  "road_blocks": [
+    "minecraft:smooth_sandstone",
+    "minecraft:sandstone",
+    "minecraft:gravel",
+    "minecraft:packed_mud"
+  ],
+  "plaza_blocks": [
+    "minecraft:smooth_sandstone",
+    "minecraft:cut_sandstone",
+    "minecraft:sandstone",
+    "minecraft:terracotta"
+  ]
+}

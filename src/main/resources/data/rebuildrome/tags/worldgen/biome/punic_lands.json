@@ -1,0 +1,33 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:savanna",
+    "minecraft:sparse_jungle",
+    "minecraft:jungle",
+    "minecraft:bamboo_jungle",
+    {
+      "id": "natures_spirit:shrubland",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:flowering_shrubland",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:sparse_tropical_woods",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:tropical_woods",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:tropical_basin",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:tropical_shores",
+      "required": false
+    }
+  ]
+}

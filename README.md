@@ -1,7 +1,7 @@
 # Rebuild Rome
 
 Minecraft-Mod + Mod-Paket (NeoForge 1.21.1): Baue ein römisches Dorf zur Stadt, Großstadt und zum Imperium aus,
-erkunde die Welt und triff auf Griechen, Gallier und Germanen – handle mit ihnen oder führe Krieg.
+erkunde die Welt und triff auf Griechen, Gallier, Germanen, Daker, Skythen, Illyrer, Karthager und Ägypter – handle mit ihnen oder führe Krieg.
 
 **Status:** M0 – Fundament (siehe [docs/STATUS.md](docs/STATUS.md))
 

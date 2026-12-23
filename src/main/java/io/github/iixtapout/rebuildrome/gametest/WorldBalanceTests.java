@@ -54,7 +54,7 @@ public final class WorldBalanceTests {
     }
 
     private static void run(ServerLevel level, Random rnd, int world, Map<Integer, double[]> sum) {
-        String[] cultures = {"greek", "gallic", "germanic", "thracian", "scythian", "illyrian", "greek", "gallic", "germanic", "greek"};
+        String[] cultures = {"greek", "gallic", "germanic", "thracian", "scythian", "illyrian", "carthaginian", "egyptian", "germanic", "greek"};
         SettlementManager.get(level).all().clear();
         CampaignState st = CampaignState.get(level);
         List.copyOf(st.campaigns()).forEach(st::remove);

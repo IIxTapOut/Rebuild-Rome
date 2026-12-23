@@ -21,7 +21,7 @@ public final class CoreGameTests {
 
     @GameTest(template = "empty_small")
     public static void cultures_loaded(GameTestHelper helper) {
-        for (String id : new String[]{"roman", "greek", "gallic", "germanic", "thracian", "scythian", "illyrian"}) {
+        for (String id : new String[]{"roman", "greek", "gallic", "germanic", "thracian", "scythian", "illyrian", "carthaginian", "egyptian"}) {
             helper.assertTrue(CultureRegistry.INSTANCE.get(ResourceLocation.fromNamespaceAndPath(RebuildRome.MOD_ID, id)).isPresent(),
                     "culture missing: " + id);
         }

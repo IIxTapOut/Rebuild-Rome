@@ -1,6 +1,6 @@
-# System: Taktiken (Schildwall, Testudo, Phalanx)
+# System: Taktiken (Schildwall, Testudo, Phalanx, Keil)
 
-Stand 22.12.2026. Paket `military/tactics/`, Darstellung `client/tactics/` + zwei Client-Mixins (ADR-0006).
+Stand 23.12.2026. Paket `military/tactics/`, Darstellung `client/tactics/` + zwei Client-Mixins (ADR-0006).
 
 ## Was der Spieler hat
 - **Taste H** (`key.rebuildrome.legion_menu`): Menü „Legionsbefehle“ – Taktiken 1–3, Befehle 4–8 (Klick oder Ziffer).
@@ -15,10 +15,39 @@ Stand 22.12.2026. Paket `military/tactics/`, Darstellung `client/tactics/` + zwe
 |---|---|---|---|---|---|
 | Schildwall | 4 Schildträger | 70 % abgewehrt (vorn) | −30 % Schaden | hinten +15 % | 2,3 Blöcke/s |
 | Testudo | 6 Scuta | **97 %** (hinten 90 %) | −20 %, teilt nur 70 % aus | hinten +20 % | 1,5 Blöcke/s |
+| Keil | 5 Mann, beritten 5 Reiter mit Schwert oder Lanze | 30 % (vorn) | −15 %, teilt 20 % mehr aus | Flanke +15 %, hinten +30 % | 3,4 Blöcke/s, beritten 6–9 |
 | Phalanx | 6 Speere/Sarissen | 35 % (vorn) | −25 %, hält Gegner auf Abstand | Flanke +15 %, hinten +30 % | 1,9 Blöcke/s |
 
 Alles skaliert mit der **Ordnung** (Anteil der Männer am Platz: unter 40 % kein Schutz, ab 80 % voller Schutz).
 Ein Pilum, das im Schild steckt, nimmt dem Mann 5 s die Deckung; Rhomphaia/Falx umgehen den Schild zur Hälfte.
+
+**Nachgemessen** (`FormationRosterTests`, alle elf römischen Einheiten in jeder Formation, `[Roster]`): Alle Boni wirken. Bis 23.12. war die offene Seite
+wirkungslos (`Math.min` mit dem Schildwert in `UnitAbilities`). Schützen hinter Schildwall und Testudo treffen auf 27 Blöcke mit 9 von 10 Pfeilen, nie die eigenen
+Leute (`ArcherSupportTests`).
+
+## Gruppen (Finn 23.12. 13:32)
+Reiter im Menü: Alle, Fußvolk, Schützen (mit Plänklern), Reiter (mit Elefanten); Tab oder Pfeiltasten wechseln. Befehl an den Server: `riders/advance`, ohne Gruppe
+wie bisher. Wer einen eigenen Befehl hat, trägt `rebuildrome_apart` und läuft nicht mehr mit dem Block mit, bis „Alle“ gerufen wird. Ein Spieler hat höchstens zwei
+Formationen: eine zu Fuß, eine zu Pferd (`Formation.mounted`).
+
+## Der Verstand der Formation (Finn 23.12. 13:34)
+`BattleMind` (rein, Unit-Test) entscheidet, `FormationMind` führt aus, nur im Modus `ATTACK`:
+suchen → anrücken (um eine feindliche Front herum) → durchbrechen → **freier Kampf** (`Formation.loosed`: die Männer bekommen ihr eigenes Verhalten zurück) → sammeln → suchen.
+- Der freie Kampf nach dem Stoß ist wichtig: In der ersten Fassung standen Reiter im Pulk still und verloren Kämpfe, die sie einzeln gewannen.
+- **Rückzug** (`mustWithdraw`): umzingelt (5 von 8 Richtungen über 2 s, genug Gegner dicht dran), Hälfte gefallen bei etwa gleich starkem Gegner, unter 40 % Leben oder
+  2,5-fache Übermacht. Nie, wenn der Gegner fast geschlagen ist. Weg durch die Lücke, dann zum Feldherrn (KI: zum Ausgangspunkt). Danach decken sie sich im
+  Schildwall, bis sie wieder bei Atem sind; frühestens nach 15 s erneut.
+- **Vorrücken** weckt den Angriff ab 11 Blöcken (Reiter 18), danach geht der Marsch weiter. **Halten** startet nie einen Angriff.
+- **Dach:** Fünf Geschosse in 3 s und kein Nahkämpfer in 10 Blöcken: Schildwall → Testudo, und zurück.
+- KI: Völker mit `wedge` in `tactics` nutzen ihn auch, Reiter ab 5 Mann. Umgangene Blöcke hauen sich einmal heraus, bevor sie sich auflösen.
+
+| Messung `[wedge]`, nur eine Seite mit Keil | mit | ohne |
+|---|---|---|
+| 8 Equites – 10 gallische Krieger | 4,3 : 0,5 | 1,0 : 3,3 |
+| 8 Adelsreiter – 12 Hastati | 0 : 7,3 | 0 : 10,8 |
+| 12 gallische Krieger – 12 Hastati | 8,3 : 0 | 8,8 : 0 |
+
+Danach bekam das Fußvolk 10 s lang 15 % mehr Schaden nach dem Durchbruch (`TacticRules.SWING`).
 
 ## Aufbau
 - `Tactic`, `Stance`, `FormationLayout` (Plätze, Zuteilung: Offizier vorn rechts, Schilde vorn, Sarissen dahinter,
@@ -48,4 +77,4 @@ Phalanx–Reiter 8:1 (ohne 12:0), Legion–Bogenschützen 12:0, Germanen–Legio
 gewollt für den Spieler, gehört aber in die Gesamt-Balance (Punkt 5 der Liste).
 
 ## Ideen für später
-Keil (cuneus) für Germanen/Gallier, Kreis der Skythen, Orbis (Rundumverteidigung), Sold/Moral-Einfluss.
+Kreis der Skythen, Orbis (Rundumverteidigung), Sold/Moral-Einfluss.

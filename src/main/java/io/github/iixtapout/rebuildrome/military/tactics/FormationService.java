@@ -101,7 +101,7 @@ public final class FormationService {
                 // a tortoise needs the big scutum, not a round shield
                 case TESTUDO -> { if (shield && BuiltInRegistries.ITEM.getKey(m.getOffhandItem().getItem()).getPath().contains("scutum")) n++; }
                 case PHALANX -> { if (k == FormationLayout.Kind.SHIELD_SPEAR || k == FormationLayout.Kind.PIKE || k == FormationLayout.Kind.SPEAR) n++; }
-                case LOOSE -> n++;
+                case WEDGE, LOOSE -> n++;                              // everybody who can strike
             }
         }
         return n;
@@ -116,13 +116,20 @@ public final class FormationService {
     /** Small helper: same scoreboard team or same owner. */
     private static final class UnitAlly {
         static boolean same(Mob a, LivingEntity b) {
-            return a.getTeam() != null && a.getTeam() == b.getTeam();
+            if (a.getTeam() != null && a.getTeam() == b.getTeam()) return true;
+            UUID owner = b instanceof Mob m ? Integrations.units().owner(a) : null;
+            return owner != null && owner.equals(Integrations.units().owner((Mob) b));
         }
     }
 
     // ------------------------------------------------------------------ forming up and dissolving
 
     public static Formation form(ServerLevel level, UUID owner, Tactic tactic, Collection<Mob> men, Vec3 anchor, double yaw) {
+        return form(level, owner, tactic, men, anchor, yaw, false);
+    }
+
+    /** @param mounted a squadron of riders */
+    public static Formation form(ServerLevel level, UUID owner, Tactic tactic, Collection<Mob> men, Vec3 anchor, double yaw, boolean mounted) {
         FormationState st = FormationState.get(level);
         for (Mob m : men) {
             Formation old = st.of(m.getUUID());
@@ -130,7 +137,9 @@ public final class FormationService {
         }
         double y = ground(level, anchor.x, anchor.z, anchor.y);
         Formation f = new Formation(UUID.randomUUID(), owner, tactic, anchor.x, Double.isNaN(y) ? anchor.y : y, anchor.z, yaw);
+        f.mounted = mounted;
         for (Mob m : men) f.men.add(m.getUUID());
+        f.started = f.men.size();
         f.created = f.lastEnemy = f.lastContact = level.getGameTime();
         st.add(f);
         men.forEach(FormationService::enlist);
@@ -173,9 +182,13 @@ public final class FormationService {
         for (UUID u : f.men) {
             if (!(level.getEntity(u) instanceof Mob m) || !m.isAlive()) continue;
             ids.add(u);
-            men.add(new FormationLayout.Man(m.getX(), m.getZ(), kind(m)));
+            var k = kind(m);
+            // front and sides of a tortoise belong to the big scuta; oval shields close the roof
+            if (f.tactic == Tactic.TESTUDO && (k == FormationLayout.Kind.SHIELD || k == FormationLayout.Kind.SHIELD_SPEAR) && suited(Tactic.TESTUDO, List.of(m)) == 0) k = FormationLayout.Kind.SPEAR;
+            men.add(new FormationLayout.Man(m.getX(), m.getZ(), k));
         }
         var slots = FormationLayout.layout(f.tactic, ids.size(), f.maxFiles);
+        if (f.mounted) slots = FormationLayout.mounted(slots);
         int[] a = FormationLayout.assign(f.tactic, slots, men, f.x, f.z, f.yaw);
         f.places.clear();
         for (int i = 0; i < ids.size(); i++) if (a[i] >= 0) f.places.put(ids.get(i), slots.get(a[i]));
@@ -200,8 +213,15 @@ public final class FormationService {
             if (f.owner == null) st.remove(f);
             return;                                                    // the player's legion is just not loaded
         }
+        if (f.loosed && f.mode != Formation.Mode.ATTACK) { f.loosed = false; f.dirtyLayout = true; men.forEach(io.github.iixtapout.rebuildrome.military.cavalry.RiderService::off); }
+        if (f.loosed) { free(level, st, f, men, now); return; }
         men.forEach(FormationService::enlist);                         // no-op unless he was just loaded
         if (f.places.size() != men.size() || f.dirtyLayout) relayout(level, f);
+        if (f.mounted) for (Mob m : List.copyOf(men)) if (!m.isPassenger()) {       // his horse is gone: he fights on foot
+            st.removeMan(f, m.getUUID());
+            release(m);
+            men.remove(m);
+        }
         if (suited(f.tactic, men) < Math.max(2, (f.tactic.minMen + 1) / 2) || !level.isLoaded(BlockPos.containing(f.x, f.y, f.z))) {
             if (f.owner != null && level.getPlayerByUUID(f.owner) instanceof ServerPlayer p) TacticsOrders.broken(p, f);
             dissolve(level, f);
@@ -213,15 +233,61 @@ public final class FormationService {
             f.cohesion = in / (double) men.size();
             look(level, f, men, now);
         }
+        if (now % 20 == 0) letIn(f, men, now);
+        FormationMind.tick(level, f, men, now);
+        double wasX = f.x, wasZ = f.z;
         move(level, f, men, now);
-        double rate = f.tactic.turn * (f.cohesion < 0.5 ? 0.4 : f.contact ? 1 : 2);   // shields engaged: hard to wheel
+        f.pace = Math.hypot(f.x - wasX, f.z - wasZ);
+        if (f.pace > 0.01) f.movedAt = now;
+        double rate = f.tactic.turn * (f.cohesion < 0.5 && !f.mounted ? 0.4 : f.contact ? 1 : 2);   // shields engaged: hard to wheel
         double turned = TacticRules.turnTowards(f.yaw, f.wantYaw, rate);
         if (Math.abs(TacticRules.wrap(turned - f.yaw)) > 1e-6) pivot(level, f, turned);
         if (f.owner != null) {
             if (now % 200 == 0) st.setDirty();
-            if (now % 40 == 0) TacticsOrders.placeSupport(level, f);
+            if (now % 40 == 0 && f.mode != Formation.Mode.ATTACK) TacticsOrders.placeSupport(level, f);     // the archers do not run into the fray
             if (now % 10 == 0 && level.getPlayerByUUID(f.owner) instanceof ServerPlayer p) TacticsOrders.status(p, f, men.size());
         }
+    }
+
+    /**
+     * A block that has closed before everybody was in: the man outside takes the place of the comrade next to him, who moves up
+     * towards the gap. Nobody has to squeeze through the ranks.
+     */
+    private static void letIn(Formation f, List<Mob> men, long now) {
+        if (f.mounted || f.contact || f.mode != Formation.Mode.HOLD || f.cohesion < 0.7 || f.cohesion >= 0.999 || now - Math.max(f.movedAt, f.created) < 100 || Math.abs(TacticRules.wrap(f.wantYaw - f.yaw)) > 2) return;
+        for (Mob out : men) {
+            var gap = f.places.get(out.getUUID());
+            if (gap == null || stanceOf(out) != Stance.NONE) continue;
+            double[] g = FormationLayout.world(gap, f.x, f.z, f.yaw);
+            double far = Math.hypot(out.getX() - g[0], out.getZ() - g[1]), best = far;
+            Mob next = null;
+            for (Mob in : men) {
+                if (in == out || stanceOf(in) == Stance.NONE) continue;
+                double between = Math.hypot(in.getX() - g[0], in.getZ() - g[1]);
+                double d = Math.hypot(in.getX() - out.getX(), in.getZ() - out.getZ());
+                if (between < far - 0.3 && d < best) { best = d; next = in; }
+            }
+            if (next == null) continue;
+            f.places.put(out.getUUID(), f.places.put(next.getUUID(), gap));
+            return;
+        }
+    }
+
+    /** The men fight one by one: the leader is in their midst and decides when to gather them again. */
+    private static void free(ServerLevel level, FormationState st, Formation f, List<Mob> men, long now) {
+        double x = 0, z = 0;
+        for (Mob m : men) { x += m.getX(); z += m.getZ(); }
+        f.x = x / men.size();
+        f.z = z / men.size();
+        double g = ground(level, f.x, f.z, f.y);
+        f.y = Double.isNaN(g) ? men.get(0).getY() : g;
+        f.cohesion = 1;
+        if (now % 5 == 0) look(level, f, men, now);
+        FormationMind.tick(level, f, men, now);
+        if (men.size() < 3) {
+            if (f.owner != null && level.getPlayerByUUID(f.owner) instanceof ServerPlayer p) TacticsOrders.broken(p, f);
+            st.remove(f);
+        } else if (f.owner != null && now % 10 == 0 && level.getPlayerByUUID(f.owner) instanceof ServerPlayer p) TacticsOrders.status(p, f, men.size());
     }
 
     /** Wheels the block around its middle, not around the front rank, so nobody has to sprint a great arc. */
@@ -250,7 +316,7 @@ public final class FormationService {
         int n = 0, close = 0, inFront = 0;
         double depth = 0;
         for (var s : f.places.values()) depth = Math.min(depth, s.forward());
-        double half = FormationLayout.width(f.tactic, FormationLayout.preferredFiles(f.tactic, men.size())) / 2 + 1;
+        double half = f.mounted ? f.half() + 1.5 : FormationLayout.width(f.tactic, FormationLayout.preferredFiles(f.tactic, men.size())) / 2 + 1;
         for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(f.x, f.y, f.z, f.x, f.y, f.z).inflate(range, 10, range), LivingEntity::isAlive)) {
             if (e == eye || !hostile(eye, e)) continue;
             double d = e.distanceToSqr(f.x, f.y, f.z);
@@ -267,9 +333,10 @@ public final class FormationService {
         if (near == null) return;
         f.lastEnemy = now;
         double[] local = local(f, near.getX(), near.getZ());
-        f.contact = local[1] > -1 && local[1] < (f.tactic == Tactic.PHALANX ? 4.0 : 2.6) && Math.abs(local[0]) < half;
+        f.contact = local[1] > -1 && local[1] < (f.tactic == Tactic.PHALANX ? 4.0 : f.mounted ? 3.4 : 2.6) && Math.abs(local[0]) < half;
         if (f.contact) f.lastContact = now;
         if (f.mode == Formation.Mode.MARCH && !f.contact && Math.sqrt(best) > 8) return;   // keep marching where we were sent
+        if (moving(f)) return;                                         // eyes on the way
         // face the mass of the enemy, or the one at our throat if he is close
         double tx = Math.sqrt(best) < 5 ? near.getX() : ex / n, tz = Math.sqrt(best) < 5 ? near.getZ() : ez / n;
         double cx = f.x, cz = f.z;
@@ -298,17 +365,20 @@ public final class FormationService {
             f.targetX = p.getX();
             f.targetY = p.getY();
             f.targetZ = p.getZ();
+        } else if (f.mode == Formation.Mode.ATTACK) {
+            if (!moving(f)) return;
         } else if (f.mode != Formation.Mode.MARCH) return;
-        if (f.contact) return;                                         // shields against shields: no step further
+        boolean push = f.mode == Formation.Mode.ATTACK && (f.act == BattleMind.Act.THROUGH || f.act == BattleMind.Act.RETREAT);
+        if (f.contact && !push) return;                                // shields against shields: no step further
         double left = Math.hypot(f.targetX - f.x, f.targetZ - f.z);
         if (left < stop) {
-            if (f.mode == Formation.Mode.MARCH) f.hold();
+            if (f.mode == Formation.Mode.MARCH) FormationMind.arrived(level, f, men, now);
             return;
         }
         // way: a real path, so the block goes round houses and through gates
         if (now >= f.pathAt) {
             f.pathAt = now + (f.mode == Formation.Mode.FOLLOW ? 30 : 80);
-            f.path = path(f, men.get(0), left);
+            f.path = f.straight && left < 20 ? List.of() : path(f, men.get(0), left);
             f.pathIndex = 0;
         }
         tx = f.targetX;
@@ -323,18 +393,28 @@ public final class FormationService {
         // face where the way leads a few steps ahead, not every bend of it
         double[] ahead = f.pathIndex + 4 < f.path.size() ? f.path.get(f.pathIndex + 4) : new double[]{f.targetX, f.targetZ};
         double adx = ahead[0] - f.x, adz = ahead[1] - f.z;
-        if (now - f.lastEnemy > 20 || f.mode == Formation.Mode.MARCH)
+        if (now - f.lastEnemy > 20 || f.mode == Formation.Mode.MARCH || f.mode == Formation.Mode.ATTACK)
             if (Math.hypot(adx, adz) > 1.5) f.wantYaw = Math.toDegrees(Math.atan2(-adx, adz));
         double off = Math.abs(TacticRules.wrap(f.wantYaw - f.yaw));
-        if (now % 10 == 0) squeeze(level, f, men.size(), now);
-        if (off > 50 || f.cohesion < 0.6) return;                      // wheel first, wait for stragglers
-        double v = Math.min(f.tactic.speed * (off > 20 ? 0.5 : 1) * (f.mode == Formation.Mode.FOLLOW && left > 10 ? 1.35 : 1), d);
+        if (now % 10 == 0 && !f.mounted) squeeze(level, f, men.size(), now);
+        if (off > (push ? 80 : f.mounted ? 65 : 50) || f.cohesion < (push ? 0.3 : f.mounted ? 0.4 : 0.6)) return;   // wheel first, wait for stragglers
+        double fast = f.mounted ? push || left < 15 && f.mode == Formation.Mode.ATTACK ? GALLOP : CANTER : f.tactic.speed * (f.act == BattleMind.Act.RETREAT && push ? 1.25 : 1);
+        if (push && f.contact && !f.mounted && f.act == BattleMind.Act.THROUGH) fast *= 0.4;     // shoulder to shoulder into them, blow by blow
+        double v = Math.min(fast * (off > 20 ? 0.5 : 1) * (f.mode == Formation.Mode.FOLLOW && left > 10 ? 1.35 : 1), d);
         double nx = f.x + dx / d * v, nz = f.z + dz / d * v;
         double g = ground(level, nx, nz, f.y);
         if (Double.isNaN(g)) { f.pathAt = Math.min(f.pathAt, now + 10); return; }
         f.x = nx;
         f.z = nz;
         f.y = g;
+    }
+
+    /** Pace of a squadron in blocks per tick: on the way, and in the charge. */
+    private static final double CANTER = 0.3, GALLOP = 0.44;
+
+    /** In an attack: on the way to somewhere, not standing and fighting. */
+    private static boolean moving(Formation f) {
+        return f.mode == Formation.Mode.ATTACK && (f.act == BattleMind.Act.CLOSE || f.act == BattleMind.Act.THROUGH || f.act == BattleMind.Act.RETREAT);
     }
 
     private static List<double[]> path(Formation f, Mob guide, double left) {

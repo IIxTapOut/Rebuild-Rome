@@ -59,6 +59,7 @@ public final class Garrison {
         for (Mob m : level.getEntitiesOfClass(Mob.class, box, m -> m.isAlive() && m.getPersistentData().contains(GARRISON_KEY))) {
             var t = m.getPersistentData().getCompound(GARRISON_KEY);
             if (!t.getString("s").equals(settlement.toString())) continue;
+            if (t.getString("role").equals("elephant")) continue;
             n[t.getString("role").equals("cavalry") || t.getString("role").equals("horse_archer") ? 1 : 0]++;
         }
         return n;
@@ -128,9 +129,26 @@ public final class Garrison {
                 Mob mob = spawnUnit(level, role, at, factionId);
                 if (mob == null) continue;
                 tag(mob, settlement, role);
-                mount(mob, spawnHorse(level, at.offset(1, 0, 0), rnd, role.horse()));
+                provide(level, mob, role, rnd);
                 Duty.patrol(mob, streetRound, start);
                 out.add(new Soldier(mob, role.id(), "street_patrol"));
+            }
+        }
+        var elephants = roles.stream().filter(CultureDefinition.UnitRole::elephant).findFirst();
+        if (elephants.isPresent() && !guards.gates().isEmpty() && out.size() < most) {      // too big for the streets: they stand before the gates
+            long there = settlement == null ? 0 : level.getEntitiesOfClass(Mob.class, new net.minecraft.world.phys.AABB(origin).inflate(160, 64, 160), m -> m.isAlive()
+                    && m.getPersistentData().getCompound(GARRISON_KEY).getString("s").equals(settlement.toString()) && m.getPersistentData().getCompound(GARRISON_KEY).getString("role").equals("elephant")).size();
+            int cx = (int) guards.plazaPosts().stream().mapToInt(q -> q[0]).average().orElse(0), cz = (int) guards.plazaPosts().stream().mapToInt(q -> q[1]).average().orElse(0);
+            for (int i = (int) there; i < io.github.iixtapout.rebuildrome.military.elephant.ElephantRules.garrison(tier); i++) {
+                int[] g = guards.gates().get(i % guards.gates().size());
+                boolean ew = Math.abs(g[0] - cx) > Math.abs(g[1] - cz);
+                BlockPos at = world.apply(new int[]{g[0] + (ew ? 7 * Integer.signum(g[0] - cx) : 5), g[1] + (ew ? 5 : 7 * Integer.signum(g[1] - cz))});
+                Mob mob = spawnUnit(level, elephants.get(), at, factionId);
+                if (mob == null) continue;
+                tag(mob, settlement, elephants.get());
+                provide(level, mob, elephants.get(), rnd);
+                Duty.guard(mob, at);
+                out.add(new Soldier(mob, elephants.get().id(), "gate_elephant"));
             }
         }
         return out;
@@ -193,6 +211,15 @@ public final class Garrison {
         if (spd != null) spd.setBaseValue(Math.max(spd.getBaseValue(), 0.25));
         var variants = net.minecraft.world.entity.animal.horse.Variant.values();
         horse.setVariant(variants[rnd.nextInt(variants.length)]);
+        return horse;
+    }
+
+    /** Gives a mounted soldier what he rides, a horse or a war elephant; null for men on foot (and if there are no elephants). */
+    public static Mob provide(ServerLevel level, Mob rider, CultureDefinition.UnitRole role, Random rnd) {
+        if (rider == null || !role.mounted()) return null;
+        if (role.elephant()) return io.github.iixtapout.rebuildrome.military.elephant.WarElephants.mount(level, rider);
+        var horse = spawnHorse(level, rider.blockPosition(), rnd, role.horse());
+        mount(rider, horse);
         return horse;
     }
 

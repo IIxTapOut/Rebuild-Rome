@@ -544,7 +544,7 @@ public final class SettlementBuilder {
         List<PlacementQueue.Job> jobs = new ArrayList<>();
         BlockState paving = resolve(pool.roadBlocks(), Blocks.GRAVEL).get(0);
         for (var g : io.github.iixtapout.rebuildrome.settlement.plan.MainStreets.gates(plan))
-            jobs.add(PlacementQueue.once("gate", lvl -> GateBuilder.build(lvl, base, g, GateBuilder.style(layout, fort), culture, fort, paving)));
+            jobs.add(PlacementQueue.once("gate", lvl -> GateBuilder.build(lvl, base, g, GateBuilder.style(layout, fort, culture), culture, fort, paving)));
         return PlacementQueue.sequence(jobs);
     }
 

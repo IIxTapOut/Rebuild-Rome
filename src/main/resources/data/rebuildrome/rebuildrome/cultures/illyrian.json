@@ -167,7 +167,7 @@
     "aggression": 0.85,
     "trade": 0.5,
     "pride": 0.7,
-    "tactics": ["shieldwall"]
+    "tactics": ["shieldwall", "wedge"]
   },
   "settlement_names": [
     "Rhizon",

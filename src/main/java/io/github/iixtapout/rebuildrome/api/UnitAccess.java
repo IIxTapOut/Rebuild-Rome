@@ -46,6 +46,11 @@ public interface UnitAccess {
         return false;
     }
 
+    /** The player he belongs to, or null. */
+    default java.util.UUID owner(Mob soldier) {
+        return null;
+    }
+
     /** Ticks between two blows with his weapon. */
     default int attackInterval(Mob soldier) {
         return 20;

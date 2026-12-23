@@ -34,9 +34,10 @@ public final class AuxiliaRules {
             case "heavy_infantry" -> 16;
             case "cavalry" -> 16;
             case "horse_archer" -> 18;
+            case "elephant" -> 80;
             default -> 10;
         };
-        int p = elite ? 36 : base + Math.max(0, roleMinTier - 1);
+        int p = role.equals("elephant") ? base : elite ? 36 : base + Math.max(0, roleMinTier - 1);
         return Math.max(1, (int) Math.round(p * (province ? PROVINCE_PRICE : 1)));
     }
 

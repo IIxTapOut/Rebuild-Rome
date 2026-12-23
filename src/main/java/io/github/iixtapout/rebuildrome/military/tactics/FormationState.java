@@ -33,9 +33,12 @@ public final class FormationState extends SavedData {
         return byMan.get(man);
     }
 
-    /** The formation a player commands, or null. */
-    public Formation ownedBy(UUID player) {
-        for (Formation f : formations.values()) if (player.equals(f.owner)) return f;
+    /** The formation of the player's foot soldiers, or null. */
+    public Formation ownedBy(UUID player) { return ownedBy(player, false); }
+
+    /** The formation of the player's foot soldiers or of his riders, or null. */
+    public Formation ownedBy(UUID player, boolean mounted) {
+        for (Formation f : formations.values()) if (player.equals(f.owner) && f.mounted == mounted) return f;
         return null;
     }
 

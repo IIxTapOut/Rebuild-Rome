@@ -12,7 +12,7 @@ PEOPLES = [("roman", "Römer"), ("greek", "Griechen"), ("gallic", "Gallier"), ("
            ("illyrian", "Illyrer"), ("scythian", "Skythen"),
            ("carthaginian", "Karthager"), ("egyptian", "Ägypter")]
 KITS = ["iron", "iron+shield", "diamond", "legionary", "diamond IV/V"]
-ABILITY = {"rage": "Kampfrausch: unter halbem Leben stärker und schneller", "javelin": "{ammo} Wurfspeere", "pilum": "{ammo} Pilum",
+ABILITY = {"rage": "Kampfrausch: unter 35 % Leben stärker (Elite: unter 50 %, auch schneller)", "javelin": "{ammo} Wurfspeere", "pilum": "{ammo} Pilum",
            "shieldwall": "Schild: −25 % Nahkampfschaden von vorn", "sunder": "umgeht Schilde (+15 % gegen Schildträger)",
            "rally": "Soldaten in 12 Blöcken: −20 % Schaden", "eagle": "Soldaten in 16 Blöcken: +3 Schaden; fällt er, verlieren sie den Mut",
            "charge": "Sturmritt alle 12 s", "": ""}

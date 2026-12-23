@@ -196,7 +196,7 @@
     "aggression": 0.4,
     "trade": 0.9,
     "pride": 0.7,
-    "tactics": ["phalanx", "shieldwall"]
+    "tactics": ["phalanx", "shieldwall", "wedge"]
   },
   "settlement_names": [
     "Athenai",

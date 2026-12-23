@@ -53,6 +53,7 @@ public final class TacticsGameTests {
                 Mob m = Garrison.spawnUnit(h.getLevel(), role, h.absolutePos(new BlockPos(x + (n % 6) * 2, 1, z + (n / 6) * 2)), faction);
                 h.assertTrue(m != null, "no " + id);
                 Integrations.units().setAggressive(m);
+                if (role.elephant()) Garrison.provide(h.getLevel(), m, role, new java.util.Random(n));
                 out.add(m);
             }
         }

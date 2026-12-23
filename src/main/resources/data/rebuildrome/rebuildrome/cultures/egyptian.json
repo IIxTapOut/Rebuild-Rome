@@ -1,0 +1,319 @@
+{
+  "display_name": "rebuildrome.culture.egyptian",
+  "preferred_biome_tags": [
+    "rebuildrome:nile_lands"
+  ],
+  "coastal_bias": 0.1,
+  "hill_bias": 0.0,
+  "layout": "grid",
+  "blueprint_style": "rebuildrome/egypt",
+  "foundation_block": {
+    "block": "minecraft:sandstone",
+    "terrace": {
+      "courses": [
+        "minecraft:sandstone",
+        "minecraft:sandstone",
+        "minecraft:cut_sandstone"
+      ],
+      "coping": "minecraft:smooth_sandstone"
+    }
+  },
+  "unit_roles": [
+    {
+      "id": "machimos",
+      "role": "infantry",
+      "min_tier": 1,
+      "entity": "recruits:recruit_shieldman",
+      "attributes": {
+        "minecraft:generic.max_health": 26.0
+      },
+      "loadout": [
+        "antiquelegacy:linothorax+antiquelegacy:chiton_decoration#F2EDE0",
+        "antiquelegacy:sandals",
+        "antiquelegacy:iron_antique_spear",
+        "antiquelegacy:bronze_tureos@white;stripe_center/red;border/red|light_blue;stripe_center/yellow;border/yellow|white;circle/blue;border/blue|orange;stripe_center/white;border/white"
+      ],
+      "variants": [
+        [
+          "antiquelegacy:linothorax+antiquelegacy:chiton_decoration#2F8F9A"
+        ],
+        [
+          "antiquelegacy:bronze_pilos"
+        ],
+        [
+          "antiquelegacy:cardiophylax+antiquelegacy:chiton_decoration#F2EDE0"
+        ],
+        [
+          "antiquelegacy:linothorax+antiquelegacy:chiton_decoration#C8902A"
+        ]
+      ]
+    },
+    {
+      "id": "nubian_archer",
+      "role": "archer",
+      "min_tier": 1,
+      "entity": "recruits:bowman",
+      "attributes": {
+        "minecraft:generic.max_health": 28.0
+      },
+      "loadout": [
+        "antiquelegacy:celtic_tunic+antiquelegacy:antique_cloak_decoration#C8902A",
+        "antiquelegacy:sandals",
+        "minecraft:bow"
+      ],
+      "variants": [
+        [
+          "antiquelegacy:cardiophylax+antiquelegacy:antique_cloak_decoration#B04A2A"
+        ],
+        [
+          "antiquelegacy:celtic_tunic+antiquelegacy:fur_cloak_decoration#D8A850"
+        ],
+        [
+          "antiquelegacy:linothorax"
+        ]
+      ]
+    },
+    {
+      "id": "khopesh",
+      "role": "infantry",
+      "min_tier": 2,
+      "entity": "recruits:recruit",
+      "attributes": {
+        "minecraft:generic.max_health": 24.0
+      },
+      "loadout": [
+        "antiquelegacy:bronze_scythian_scale_helmet",
+        "antiquelegacy:scythian_scale_thorax+antiquelegacy:chiton_decoration#F2EDE0",
+        "antiquelegacy:bronze_roman_greaves",
+        "antiquelegacy:sandals",
+        "antiquelegacy:iron_sica",
+        "antiquelegacy:bronze_tureos@light_blue;stripe_center/yellow;border/yellow|red;stripe_center/yellow;border/yellow"
+      ],
+      "variants": [
+        [
+          "antiquelegacy:scythian_attic_helmet"
+        ],
+        [
+          "antiquelegacy:scale_thorax+antiquelegacy:chiton_decoration#2F8F9A"
+        ],
+        [
+          "antiquelegacy:linothorax+antiquelegacy:chiton_decoration#F2EDE0"
+        ]
+      ],
+      "ability": "sunder"
+    },
+    {
+      "id": "medjay",
+      "role": "skirmisher",
+      "min_tier": 2,
+      "entity": "recruits:recruit",
+      "attributes": {
+        "minecraft:generic.max_health": 26.0
+      },
+      "loadout": [
+        "antiquelegacy:linothorax+antiquelegacy:chiton_decoration#3A5FA0",
+        "antiquelegacy:sandals",
+        "antiquelegacy:iron_antique_spear",
+        "antiquelegacy:pelta"
+      ],
+      "variants": [
+        [
+          "antiquelegacy:celtic_tunic+antiquelegacy:antique_cloak_decoration#3A5FA0"
+        ],
+        [
+          "antiquelegacy:cardiophylax+antiquelegacy:chiton_decoration#F2EDE0"
+        ],
+        [
+          "antiquelegacy:short_phrygian_cap"
+        ]
+      ],
+      "ability": "javelin",
+      "ammo": 5
+    },
+    {
+      "id": "temple_rider",
+      "role": "cavalry",
+      "min_tier": 3,
+      "entity": "recruits:horseman",
+      "attributes": {
+        "minecraft:generic.max_health": 24.0
+      },
+      "loadout": [
+        "antiquelegacy:bronze_scythian_scale_helmet+antiquelegacy:hair_plume_decoration#2F8F9A",
+        "antiquelegacy:scale_thorax+antiquelegacy:antique_cloak_decoration#2F8F9A",
+        "antiquelegacy:bronze_roman_greaves",
+        "antiquelegacy:sandals",
+        "antiquelegacy:iron_sica",
+        "antiquelegacy:bronze_tureos@light_blue;circle/yellow;border/yellow"
+      ],
+      "variants": [
+        [
+          "antiquelegacy:beotian_helmet"
+        ],
+        [
+          "antiquelegacy:scythian_scale_thorax+antiquelegacy:antique_cloak_decoration#C8902A"
+        ]
+      ],
+      "horse": "minecraft:leather_horse_armor#2F8F9A@light_blue;border/yellow|yellow;border/light_blue"
+    },
+    {
+      "id": "pharaoh_guard",
+      "role": "heavy_infantry",
+      "min_tier": 4,
+      "entity": "recruits:recruit_shieldman",
+      "elite": true,
+      "attributes": {
+        "minecraft:generic.max_health": 38.0,
+        "minecraft:generic.knockback_resistance": 0.4
+      },
+      "loadout": [
+        "antiquelegacy:golden_ridge_helmet+antiquelegacy:hair_plume_decoration#2F8F9A",
+        "antiquelegacy:musculata+antiquelegacy:chiton_decoration#F2EDE0+antiquelegacy:antique_cloak_decoration#2F8F9A",
+        "antiquelegacy:bronze_roman_greaves",
+        "antiquelegacy:sandals",
+        "antiquelegacy:iron_doru",
+        "antiquelegacy:bronze_imperial_scutum@light_blue;stripe_center/yellow;border/yellow;magistuarmory:eagle/yellow|light_blue;magistuarmory:sun/yellow;border/yellow"
+      ],
+      "variants": [
+        [
+          "antiquelegacy:scythian_scale_thorax+antiquelegacy:chiton_decoration#F2EDE0+antiquelegacy:antique_cloak_decoration#C8902A"
+        ]
+      ],
+      "ability": "shieldwall"
+    }
+  ],
+  "trade_offers": {
+    "minecraft:wheat": 4,
+    "minecraft:paper": 3
+  },
+  "trade_demands": {
+    "minecraft:oak_log": 3,
+    "minecraft:iron_ingot": 1
+  },
+  "personality": {
+    "aggression": 0.35,
+    "trade": 0.85,
+    "pride": 0.95,
+    "tactics": [
+      "shieldwall"
+    ]
+  },
+  "settlement_names": [
+    "Memphis",
+    "Thebai Aigyptiai",
+    "Abydos",
+    "Edfu",
+    "Dendera",
+    "Philae",
+    "Syene",
+    "Elephantine",
+    "Heliopolis",
+    "Sais",
+    "Bubastis",
+    "Tanis",
+    "Buto",
+    "Hermopolis",
+    "Oxyrhynchos",
+    "Koptos",
+    "Esna",
+    "Kom Ombo",
+    "Naukratis",
+    "Krokodilopolis",
+    "Pelusion",
+    "Rhakotis"
+  ],
+  "market_sell": [
+    {
+      "item": "rebuildrome:old_map",
+      "count": 1,
+      "price": 18
+    },
+    {
+      "item": "minecraft:wheat",
+      "count": 32,
+      "price": 4
+    },
+    {
+      "item": "minecraft:paper",
+      "count": 8,
+      "price": 2
+    },
+    {
+      "item": "minecraft:lapis_lazuli",
+      "count": 4,
+      "price": 4
+    },
+    {
+      "item": "minecraft:gold_ingot",
+      "count": 1,
+      "price": 12
+    },
+    {
+      "item": "minecraft:glass",
+      "count": 16,
+      "price": 3
+    },
+    {
+      "item": "minecraft:sandstone",
+      "count": 64,
+      "price": 2
+    },
+    {
+      "item": "minecraft:melon_slice",
+      "count": 12,
+      "price": 2
+    },
+    {
+      "item": "minecraft:book",
+      "count": 1,
+      "price": 5
+    },
+    {
+      "item": "antiquelegacy:iron_sica",
+      "count": 1,
+      "price": 13
+    },
+    {
+      "item": "antiquelegacy:scythian_scale_thorax",
+      "count": 1,
+      "price": 28
+    },
+    {
+      "item": "antiquelegacy:bronze_tureos",
+      "count": 1,
+      "price": 16
+    }
+  ],
+  "market_buy": [
+    {
+      "item": "minecraft:oak_log",
+      "count": 32,
+      "price": 4
+    },
+    {
+      "item": "minecraft:iron_ingot",
+      "count": 2,
+      "price": 6
+    },
+    {
+      "item": "minecraft:honey_bottle",
+      "count": 2,
+      "price": 5
+    },
+    {
+      "item": "minecraft:leather",
+      "count": 4,
+      "price": 3
+    },
+    {
+      "item": "minecraft:white_wool",
+      "count": 8,
+      "price": 3
+    },
+    {
+      "item": "rebuildrome:marble",
+      "count": 32,
+      "price": 3
+    }
+  ]
+}

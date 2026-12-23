@@ -1,0 +1,92 @@
+{
+  "style": "rebuildrome/egypt",
+  "landmarks": [
+    {
+      "path": "nomarch",
+      "role": "townhall",
+      "weight": 1,
+      "min_tier": 1,
+      "leveled": true
+    },
+    {
+      "path": "pylon_temple",
+      "role": "temple",
+      "weight": 1,
+      "min_tier": 2,
+      "leveled": false
+    },
+    {
+      "path": "pyramid",
+      "role": "culture",
+      "weight": 1,
+      "min_tier": 4,
+      "leveled": false
+    }
+  ],
+  "buildings": [
+    {
+      "path": "house",
+      "role": "residential",
+      "weight": 6,
+      "min_tier": 1,
+      "leveled": true
+    },
+    {
+      "path": "hut",
+      "role": "residential",
+      "weight": 5,
+      "min_tier": 1,
+      "leveled": true
+    },
+    {
+      "path": "granary",
+      "role": "craft",
+      "weight": 2,
+      "min_tier": 1,
+      "leveled": false
+    },
+    {
+      "path": "brewery",
+      "role": "craft",
+      "weight": 1,
+      "min_tier": 1,
+      "leveled": false
+    },
+    {
+      "path": "watch",
+      "role": "military",
+      "weight": 1,
+      "min_tier": 2,
+      "leveled": false
+    },
+    {
+      "path": "chapel",
+      "role": "culture",
+      "weight": 1,
+      "min_tier": 2,
+      "leveled": false
+    }
+  ],
+  "fillers": [
+    {
+      "path": "shaduf_garden",
+      "role": "decor",
+      "weight": 1,
+      "min_tier": 1,
+      "leveled": false
+    }
+  ],
+  "plaza_center": "square_obelisk",
+  "road_blocks": [
+    "minecraft:packed_mud",
+    "minecraft:coarse_dirt",
+    "minecraft:sandstone",
+    "minecraft:packed_mud"
+  ],
+  "plaza_blocks": [
+    "minecraft:sandstone",
+    "minecraft:smooth_sandstone",
+    "minecraft:mud_bricks",
+    "minecraft:cut_sandstone"
+  ]
+}

@@ -37,6 +37,9 @@ public final class People {
         return s.isEmpty() ? e.getPersistentData().getString(KEY) : s;
     }
 
+    /** Carries the mark of a people. */
+    public static boolean marked(Entity e) { return !of(e).isEmpty(); }
+
     public static void set(Entity e, String look) {
         if (!e.getExistingData(RRRegistries.PEOPLE.get()).orElse("").equals(look)) e.setData(RRRegistries.PEOPLE.get(), look);
     }

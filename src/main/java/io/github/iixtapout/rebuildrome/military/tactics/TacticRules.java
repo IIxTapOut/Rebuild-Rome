@@ -23,6 +23,7 @@ public final class TacticRules {
             case TESTUDO -> a <= REAR ? 0.97 : 0.9;                 // closed on all sides: the answer to archers, on foot or on horseback
             case SHIELDWALL -> a <= FRONT ? 0.7 : 0;
             case PHALANX -> a <= FRONT ? 0.35 : 0;
+            case WEDGE -> a <= FRONT ? 0.3 : 0;
             case LOOSE -> 0;
         };
         return chance * effect(cohesion);
@@ -35,6 +36,7 @@ public final class TacticRules {
             case TESTUDO -> a <= REAR ? 0.8 : 1.2;
             case SHIELDWALL -> a <= FRONT ? 0.7 : a >= REAR ? 1.15 : 1.0;
             case PHALANX -> a <= FRONT ? 0.75 : a >= REAR ? 1.3 : 1.15;
+            case WEDGE -> a <= FRONT ? 0.85 : a >= REAR ? 1.3 : 1.15;
             case LOOSE -> 1.0;
         };
         // the open side stays open however good the order is
@@ -46,9 +48,14 @@ public final class TacticRules {
         return switch (t) {
             case TESTUDO -> 0.7;                                    // hardly room to swing
             case PHALANX -> targetMounted ? 1 + 0.15 * effect(cohesion) : 1.0;
+            case WEDGE -> 1 + 0.2 * effect(cohesion);                // everybody pushes the same way
             default -> 1.0;
         };
     }
+
+    /** Men who have just broken a line fight with the swing of it for a while. */
+    public static final double SWING = 1.15;
+    public static final int SWING_TICKS = 200;
 
     /** Reach (centre to centre) of a man in the block. */
     public static double reach(FormationLayout.Kind kind) {

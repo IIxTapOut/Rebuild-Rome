@@ -18,12 +18,16 @@ import org.lwjgl.glfw.GLFW;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Command menu of the legion in the field: tactics on top, orders below; click or press the number. */
+/** Command menu of the legion in the field: whom it concerns, tactics, orders; click or press the number, Tab changes the group. */
 public final class LegionCommandScreen extends Screen {
-    private static final int CARD = 78, GAP = 6, TACTIC_H = 58, ORDER_H = 40, PAD = 10;
+    private static final int CARD = 78, GAP = 6, TACTIC_H = 58, ORDER_H = 40, PAD = 10, TAB_H = 18;
     private static final int BORDER = 0xFF3B2414, GOLD = 0xFFC9A43A, PARCHMENT = 0xFFEFE2C0, DARK = 0xFFE2D1A6, CRIMSON = 0xFF7A1712,
             INK = 0x3B2414, MUTED = 0x7A6446, RED = 0xA01E14, GREEN = 0x2E6B1F;
     private static final String[] ORDERS = {"advance", "follow", "hold", "charge", "loose"};
+
+    private static final String[] GROUPS = {"all", "foot", "shooters", "riders"};
+    /** Group the next order is for; stays as it was last time. */
+    private static String group = "all";
 
     private record Card(String id, int x, int y, int w, int h, boolean tactic, boolean active, int men, int min) {}
 
@@ -44,24 +48,40 @@ public final class LegionCommandScreen extends Screen {
     protected void init() {
         cards.clear();
         w = ORDERS.length * CARD + (ORDERS.length - 1) * GAP + 2 * PAD;
-        h = 26 + TACTIC_H + 14 + ORDER_H + 22 + PAD;
+        h = 26 + TAB_H + 8 + TACTIC_H + 14 + ORDER_H + 22 + PAD;
+        if (men(group) == 0) group = "all";
+        boolean riders = group.equals("riders");
+        String now = data.getString(riders ? "riderActive" : "active"), mode = data.getString(riders ? "riderMode" : "mode");
+        int row = top() + 26 + TAB_H + 8;
         left = (width - w) / 2;
-        top = height - h - 48;                                         // low, so the battlefield stays visible
-        ListTag tactics = data.getList("tactics", Tag.TAG_COMPOUND);
-        int n = tactics.size(), tw = n == 0 ? 0 : Math.min(130, (w - 2 * PAD - (n - 1) * GAP) / n);
+        ListTag tactics = group.equals("shooters") ? new ListTag() : data.getList(riders ? "riderTactics" : "tactics", Tag.TAG_COMPOUND);
+        int n = tactics.size(), tw = n == 0 ? 0 : Math.min(98, (w - 2 * PAD - (n - 1) * GAP) / n);
         int x = left + (w - (n * tw + (n - 1) * GAP)) / 2;
         for (Tag t : tactics) {
             CompoundTag c = (CompoundTag) t;
-            cards.add(new Card(c.getString("id"), x, top + 26, tw, TACTIC_H, true, c.getString("id").equals(data.getString("active")), c.getInt("men"), c.getInt("min")));
+            cards.add(new Card(c.getString("id"), x, row, tw, TACTIC_H, true, c.getString("id").equals(now), c.getInt("men"), c.getInt("min")));
             x += tw + GAP;
         }
         x = left + PAD;
         for (String o : ORDERS) {
-            boolean active = !data.getString("active").isEmpty() && (o.equals("hold") && data.getString("mode").equals("hold")
-                    || o.equals("follow") && data.getString("mode").equals("follow") || o.equals("advance") && data.getString("mode").equals("march"));
-            cards.add(new Card(o, x, top + 26 + TACTIC_H + 14, CARD, ORDER_H, false, active, data.getInt("soldiers"), 1));
+            boolean active = !group.equals("shooters") && !now.isEmpty() && (o.equals("hold") && mode.equals("hold") || o.equals("follow") && mode.equals("follow") || o.equals("advance") && mode.equals("march"));
+            cards.add(new Card(o, x, row + TACTIC_H + 14, CARD, ORDER_H, false, active, men(group), 1));
             x += CARD + GAP;
         }
+    }
+
+    /** Low on the screen, so the battlefield stays visible. */
+    private int top() { return top = height - h - 48; }
+
+    private int men(String g) { return data.getCompound("groups").getInt(g); }
+
+    private int tabWidth() { return (w - 2 * PAD - 3 * GAP) / 4; }
+
+    private void turnTo(String g) {
+        if (men(g) == 0) return;
+        group = g;
+        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.2f));
+        init();
     }
 
     private boolean usable(Card c) {
@@ -73,12 +93,16 @@ public final class LegionCommandScreen extends Screen {
             Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.VILLAGER_NO, 1f));
             return;
         }
-        PacketDistributor.sendToServer(new TacticsNetwork.Order(c.id()));
+        PacketDistributor.sendToServer(new TacticsNetwork.Order(group.equals("all") ? c.id() : group + "/" + c.id()));
         onClose();
     }
 
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
+        for (int i = 0; i < 4; i++) {
+            int x = left + PAD + i * (tabWidth() + GAP);
+            if (mx >= x && mx < x + tabWidth() && my >= top + 26 && my < top + 26 + TAB_H) { turnTo(GROUPS[i]); return true; }
+        }
         for (Card c : cards) if (mx >= c.x() && mx < c.x() + c.w() && my >= c.y() && my < c.y() + c.h()) { choose(c); return true; }
         return super.mouseClicked(mx, my, button);
     }
@@ -87,6 +111,11 @@ public final class LegionCommandScreen extends Screen {
     public boolean keyPressed(int key, int scan, int mods) {
         int i = key >= GLFW.GLFW_KEY_1 && key <= GLFW.GLFW_KEY_9 ? key - GLFW.GLFW_KEY_1 : -1;
         if (i >= 0 && i < cards.size()) { choose(cards.get(i)); return true; }
+        if (key == GLFW.GLFW_KEY_TAB || key == GLFW.GLFW_KEY_LEFT || key == GLFW.GLFW_KEY_RIGHT) {
+            int at = List.of(GROUPS).indexOf(group), step = key == GLFW.GLFW_KEY_LEFT ? 3 : 1;
+            for (int k = 1; k < 4; k++) if (men(GROUPS[(at + k * step) % 4]) > 0) { turnTo(GROUPS[(at + k * step) % 4]); break; }
+            return true;
+        }
         if (TacticsClient.MENU.matches(key, scan)) { onClose(); return true; }
         return super.keyPressed(key, scan, mods);
     }
@@ -106,6 +135,18 @@ public final class LegionCommandScreen extends Screen {
         g.drawString(font, title.copy().withStyle(ChatFormatting.BOLD), left + PAD, top + 6, 0xFFE8C766, true);
         Component men = Component.translatable("rebuildrome.tactics.soldiers", data.getInt("soldiers"), data.getInt("riders"));
         g.drawString(font, men, left + w - PAD - font.width(men), top + 6, 0xFFF3E6C4, false);
+        for (int i = 0; i < 4; i++) {
+            int x = left + PAD + i * (tabWidth() + GAP), y = top + 26, n = men(GROUPS[i]);
+            boolean on = GROUPS[i].equals(group), over = mx >= x && mx < x + tabWidth() && my >= y && my < y + TAB_H;
+            g.fill(x - 1, y - 1, x + tabWidth() + 1, y + TAB_H + 1, on ? CRIMSON : over && n > 0 ? GOLD : BORDER);
+            g.fill(x, y, x + tabWidth(), y + TAB_H, on ? CRIMSON : DARK);
+            Component label = Component.translatable("rebuildrome.tactics.group." + GROUPS[i], n);
+            g.drawString(font, label, x + (tabWidth() - font.width(label)) / 2, y + 5, on ? 0xFFE8C766 : n > 0 ? INK : 0xB0A080, false);
+        }
+        if (group.equals("shooters")) {
+            int y = top + 26 + TAB_H + 14;
+            for (FormattedCharSequence line : font.split(Component.translatable("rebuildrome.tactics.shooters"), w - 6 * PAD)) { g.drawString(font, line, left + (w - font.width(line)) / 2, y, INK, false); y += 11; }
+        }
         Card hover = null;
         for (int i = 0; i < cards.size(); i++) {
             Card c = cards.get(i);
@@ -128,7 +169,7 @@ public final class LegionCommandScreen extends Screen {
             }
         }
         Component hint = hover == null ? Component.translatable("rebuildrome.tactics.hint")
-                : Component.translatable("rebuildrome.tactics.help." + hover.id());
+                : Component.translatable("rebuildrome.tactics.help." + hover.id() + (group.equals("riders") && hover.tactic() ? ".riders" : ""));
         int y = top + h - 24;
         for (FormattedCharSequence line : font.split(hint, w - 2 * PAD)) {
             g.drawString(font, line, left + PAD, y, MUTED, false);

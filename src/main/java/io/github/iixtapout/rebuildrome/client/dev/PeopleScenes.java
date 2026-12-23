@@ -70,7 +70,7 @@ final class PeopleScenes {
         if (a[1].equals("one")) {
             var role = CultureRegistry.INSTANCE.get(ResourceLocation.fromNamespaceAndPath(RebuildRome.MOD_ID, a[2])).orElseThrow().unitRoles().stream().filter(r -> r.id().equals(a[3])).findFirst().orElseThrow();
             m = Garrison.spawnUnit(level, role, STAGE, null);
-            if (role.mounted() && m.getVehicle() == null) Garrison.mount(m, Garrison.spawnHorse(level, STAGE, new java.util.Random(4), role.horse()));
+            if (m.getVehicle() == null) Garrison.provide(level, m, role, new java.util.Random(4));
         } else {
             var d = io.github.iixtapout.rebuildrome.retinue.RetinueRegistry.INSTANCE.byId(a[2]);
             m = (Mob) net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.parse(d.entity())).create(level);

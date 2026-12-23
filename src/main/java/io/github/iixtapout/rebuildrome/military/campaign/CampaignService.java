@@ -343,11 +343,10 @@ public final class CampaignService {
             c.soldiers.add(m.getUUID());
             Integrations.units().setAggressive(m);
             if (role.mounted()) {
-                var h = Garrison.spawnHorse(level, m.blockPosition(), rnd, role.horse());
+                Mob h = Garrison.provide(level, m, role, rnd);
                 if (h != null) {
                     tag(h, c);
                     c.train.add(h.getUUID());
-                    Garrison.mount(m, h);
                 }
             }
         }
