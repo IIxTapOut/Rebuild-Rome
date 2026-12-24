@@ -2,7 +2,9 @@
 
 Neueste Einträge oben. Format: `## JJJJ-MM-TT – Kurztitel` + Stichpunkte.
 
-## 2026-12-25 – Dörfer im Wald
+## 2026-12-25 – Neun neue Werkstätten, Dörfer im Wald
+- **Neun neue Werkstätten** in Dörfern und Hauptstädten: Karthager bekommen Töpfer, Glasbläser und Schiffbauer (mit einer Galeere auf der Helling), Ägypter Kupferschmied, Papyrusmacher und Leinenweber,
+  Illyrer Helmschmied, Hirtenhof mit Käserei und die Brauerei für ihr Gerstenbier Sabaia. `tools/roma/peoples_workshops.py`.
 - **Dörfer schlagen sich eine Lichtung:** Ganze Bäume und Riesenpilze zwischen den Häusern verschwinden, einzelne bleiben stehen, hier und da ein Stumpf. Wächst das Dorf, wächst die Lichtung mit. Gärten und
   heilige Haine behalten ihre Bäume. Gilt für neue Dörfer und beim nächsten Wachstum alter Dörfer. `docs/systeme/siedlungen.md`.
 - **Kein Dorf ohne Anführer:** Die Halle bekommt auch am Steilhang einen Platz, notfalls auf einem Podest. Geht es gar nicht, entsteht das Dorf an einer anderen Stelle.

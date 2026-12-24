@@ -46,6 +46,27 @@
       "leveled": false
     },
     {
+      "path": "sabaia",
+      "role": "craft",
+      "weight": 2,
+      "min_tier": 2,
+      "leveled": false
+    },
+    {
+      "path": "herder",
+      "role": "craft",
+      "weight": 2,
+      "min_tier": 1,
+      "leveled": false
+    },
+    {
+      "path": "smithy",
+      "role": "craft",
+      "weight": 2,
+      "min_tier": 1,
+      "leveled": false
+    },
+    {
       "path": "shrine",
       "role": "culture",
       "weight": 1,

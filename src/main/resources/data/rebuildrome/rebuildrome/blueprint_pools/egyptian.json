@@ -48,7 +48,28 @@
     {
       "path": "brewery",
       "role": "craft",
-      "weight": 1,
+      "weight": 2,
+      "min_tier": 1,
+      "leveled": false
+    },
+    {
+      "path": "papyrus_maker",
+      "role": "craft",
+      "weight": 2,
+      "min_tier": 2,
+      "leveled": false
+    },
+    {
+      "path": "weaver",
+      "role": "craft",
+      "weight": 2,
+      "min_tier": 1,
+      "leveled": false
+    },
+    {
+      "path": "coppersmith",
+      "role": "craft",
+      "weight": 2,
       "min_tier": 1,
       "leveled": false
     },

@@ -135,6 +135,33 @@
     },
     {
       "pack": "egypt",
+      "path": "coppersmith",
+      "site": "town",
+      "tiers": [1],
+      "near": 58,
+      "leveled": false,
+      "entrance": "south"
+    },
+    {
+      "pack": "egypt",
+      "path": "weaver",
+      "site": "town",
+      "tiers": [1],
+      "near": 52,
+      "leveled": false,
+      "entrance": "south"
+    },
+    {
+      "pack": "egypt",
+      "path": "papyrus_maker",
+      "site": "town",
+      "tiers": [1],
+      "near": 46,
+      "leveled": false,
+      "entrance": "south"
+    },
+    {
+      "pack": "egypt",
       "path": "chapel",
       "site": "town",
       "tiers": [

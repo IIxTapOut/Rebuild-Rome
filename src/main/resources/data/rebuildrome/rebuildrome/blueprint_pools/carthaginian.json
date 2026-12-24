@@ -46,9 +46,23 @@
       "leveled": false
     },
     {
+      "path": "glassblower",
+      "role": "craft",
+      "weight": 2,
+      "min_tier": 2,
+      "leveled": false
+    },
+    {
+      "path": "potter",
+      "role": "craft",
+      "weight": 2,
+      "min_tier": 1,
+      "leveled": false
+    },
+    {
       "path": "elephant_stable",
       "role": "military",
-      "weight": 1,
+      "weight": 2,
       "min_tier": 3,
       "leveled": false
     },
@@ -57,6 +71,13 @@
       "role": "culture",
       "weight": 1,
       "min_tier": 4,
+      "leveled": false
+    },
+    {
+      "path": "shipwright",
+      "role": "craft",
+      "weight": 2,
+      "min_tier": 3,
       "leveled": false
     }
   ],

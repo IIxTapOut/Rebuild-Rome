@@ -5,7 +5,7 @@
 ## Nächste Aufgaben
 1. **Finn, 24.12. 23:52: „Überarbeite das gerne alles nacheinander“** – alle neun Punkte aus der Übersicht („Rebuild Rome: Was drin ist, was fehlt“) der Reihe nach, auch Belagerungen. Nach jedem Punkt testen, pushen, Bild:
    1 Häfen am Meer (✅ am selben Abend behoben), 2 Dörfer im Wald und am Steilhang (✅ 25.12.), 3 mehr Werkstätten für Karthager, Illyrer,
-   Ägypter, 4 eigene römische Hütten, 5 Tagessold, 6 volle Legendenausrüstung, 7 Phalanx der KI, 8 Schützen auf „Halten“, 9 Belagerungen.
+   Ägypter (✅ 25.12.), 4 eigene römische Hütten, 5 Tagessold, 6 volle Legendenausrüstung, 7 Phalanx der KI, 8 Schützen auf „Halten“, 9 Belagerungen.
 2. Danach: Finns Probespiel und was er daraus wünscht.
 
 ## Zuletzt erledigt
@@ -85,7 +85,6 @@ Neues, das Zeit oder Geld kostet, immer daran messen. Balance der Soldaten bleib
 
 **Offene Punkte:**
 - Finns Probespiel steht aus: Stundenangaben und Preise sind gerechnet, nicht erspielt.
-- Wenig Abwechslung bei den Werkstätten: Illyrer nur Fischer, Karthager nur Färber, Ägypter ohne Schmiede.
 - Werkstatt: ein vollständiger Bau vom ersten Stein bis zum Dach nur mit ihr ist noch nicht zu Ende beobachtet.
 - Ein Baumeister hat nach dem Stadtplan eine Hütte fertig gebaut (Client, Material im Test gestellt); eine ganze Stadt hat noch niemand erspielt.
 - Eigene römische Hütten (statt der byzantinischen) nach und nach bauen, dann über `city_plan/*.json` eintragen.
