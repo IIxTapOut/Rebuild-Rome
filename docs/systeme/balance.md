@@ -167,26 +167,31 @@ satt, Schwierigkeit Normal. Je 3 Kämpfe. Ein geübter Spieler schneidet besser 
   zurück. Deshalb die Grenze beim Lebensraub.
 
 ## Völker gegeneinander
-**Ziel (Finn, 23.12. 14:58):** Alle Völker ähnlich stark, jedes mit eigenem Schwerpunkt, Rom immer einen Tick stärker, Roms Elite etwas mehr.
+**Ziel (Finn, 24.12. 11:53):** Locker spielbar. Die Gegner bleiben Gegner, in die man etwas Kraft stecken muss, aber Roms Truppen sind ein gutes Stück stärker (besser ausgebildet, besser
+ausgerüstet), nicht doppelt so stark. Untereinander sind die Völker ähnlich stark, jedes mit eigenem Schwerpunkt (Finn, 23.12. 14:58).
 
-Gemessen am 24.12. früh mit `RR_ARGS="-PgreatBalance=<Stufe> -PbalanceRuns=<Kämpfe> -PgreatMen=<12|36>" tools/gametests.sh BattleLoadTests` (Zeilen `[Great]`): Rom gegen jedes Volk,
-Aufgebote wie aus einer Stadt dieser Stufe, **bis zur Entscheidung**. In Klammern, wie viele Kämpfe Rom gewinnt; davor, wie viele Männer im Schnitt übrig sind (Rom : Gegner).
+Gemessen am 24.12. mittags mit `RR_ARGS="-PgreatBalance=<Stufe> -PbalanceRuns=<Kämpfe> [-PgreatMen=<Römer> -PgreatFoeMen=<Gegner>] [-PgreatFoes=…]" tools/gametests.sh BattleLoadTests`
+(Zeilen `[Great]`): Aufgebote wie aus einer Stadt dieser Stufe, **bis zur Entscheidung**. Davor, wie viele Männer im Schnitt übrig sind (Rom : Gegner), in Klammern Siege von Kämpfen.
 
-| Rom gegen | Dorfkampf 12 : 12, Stufe 3 (8 Kämpfe) | Schlacht 36 : 36, Stufe 3 (4) | Dorfkampf 12 : 12, Stufe 5 mit Elite (8) | Schlacht 36 : 36, Stufe 5 mit Elite und Elefanten (4) |
-|---|---|---|---|---|
-| Griechen | 4,1 : 2,9 (6) | 12,0 : 1,5 (4) | 3,9 : 3,1 (3) | 11,8 : 5,3 (3) |
-| Gallier | 5,5 : 2,4 (6) | 15,8 : 2,0 (4) | 6,9 : 1,9 (8) | 5,0 : 4,0 (2) |
-| Germanen | 3,9 : 3,8 (5) | 7,8 : 3,8 (3) | 5,0 : 2,3 (7) | 6,5 : 9,5 (1) |
-| Thraker/Daker | 4,5 : 2,0 (7) | 5,5 : 7,0 (2) | 8,0 : 2,1 (7) | 7,3 : 3,5 (2) |
-| Skythen | 3,9 : 3,3 (6) | 16,0 : 2,0 (4) | 3,5 : 3,5 (3) | 18,0 : 2,0 (4) |
-| Illyrer | 4,5 : 2,5 (7) | 11,3 : 1,8 (4) | 9,9 : 5,8 (5) | 17,8 : 2,0 (4) |
-| Karthager | 3,8 : 3,1 (6) | 14,3 : 3,3 (3) | 5,3 : 3,5 (5) | 4,0 : 7,0 (1) |
-| Ägypter | 4,0 : 2,5 (6) | 6,8 : 2,3 (3) | 7,1 : 2,3 (6) | 17,5 : 2,0 (4) |
-| **Rom gewinnt** | **77 %** | **84 %** | **69 %** | **66 %** |
+| Rom gegen | 36 : 36, Stufe 3 | 36 : 36, Stufe 5 mit Elite und Elefanten |
+|---|---|---|
+| Griechen | 16,8 : 1,8 (4 von 4) | 17,5 : 1,8 (4 von 4) |
+| Gallier | 18,3 : 2,0 (4 von 4) | 7,4 : 3,2 (4 von 5) |
+| Germanen | 19,8 : 1,8 (4 von 4) | 16,2 : 2,0 (6 von 6) |
+| Thraker/Daker | 11,0 : 3,8 (3 von 4) | 12,2 : 2,6 (4 von 5) |
+| Skythen | 14,5 : 2,0 (4 von 4) | 18,5 : 2,0 (4 von 4) |
+| Illyrer | 15,3 : 2,0 (4 von 4) | 22,5 : 2,0 (4 von 4) |
+| Karthager | 17,8 : 2,0 (4 von 4) | 10,5 : 1,8 (6 von 6) |
+| Ägypter | 10,8 : 1,8 (4 von 4) | 11,4 : 2,0 (5 von 5) |
+| **zusammen** | **31 von 32** | **37 von 39** |
 
-- Vergleichsmaß: Rom gegen Rom, 36 : 36. Dem Sieger bleiben 4–14 Mann, im Schnitt 9. Ein Vorsprung von 15 Mann heißt also nicht „doppelt so stark“, kleine Vorteile schaukeln sich auf.
-- Auf Stufe 5 sind Germanen und Karthager (mit Elefanten) in großen Schlachten eher stärker als Rom. Bei vier Kämpfen je Paar ist das nur eine Tendenz. Griechen und Karthager
-  wurden nach der letzten Anpassung (Phalanx, Elefant) noch einmal gemessen, die übrigen Zeilen stammen von kurz davor.
+**Gegen eine Übermacht** (Stufe 3, Gallier und Griechen): 30 gegen 33 gewinnt Rom 9 von 10 Kämpfen, 30 gegen 38 verliert Rom alle acht Kämpfe. Der Vorsprung liegt also grob zwischen einem Zehntel und einem Viertel mehr
+Gegnern. Wer schlecht führt oder zu wenig Männer mitbringt, verliert weiterhin.
+
+- Eingestellt am 24.12.: Rom +7 % Leben, Germanen −5 %, Karthager −8 % (Heilige Schar −13 %), Gallier −5 % (Soldurii −9 %), Daker und Ägypter −3 %. Bis dahin gewann Rom bei gleicher Zahl 84 %
+  (Stufe 3) und 66 % (Stufe 5).
+- Vergleichsmaß: Rom gegen Rom, 36 : 36. Dem Sieger bleiben 4–14 Mann, im Schnitt 9. Kleine Vorteile schaukeln sich auf: Ein Vorsprung von 15 Mann heißt nicht „doppelt so stark“.
+- Kleine Dorfkämpfe (12 : 12) sind seit der Änderung nicht neu gemessen; davor gewann Rom dort 69–77 %.
 - Die ältere Messung (`-PtacticsBalance=army3|army5`, jedes Volk gegen jedes, Abbruch nach 75 s) taugt für den Vergleich der Völker untereinander: Am 24.12. lagen sie auf Stufe 3
   zwischen −2,5 (Ägypter, danach gestärkt) und +1,9 Mann (Germanen, danach etwas geschwächt). Für Rom ist sie irreführend, weil viele Kämpfe beim Abbruch noch offen sind.
 - **Zenturio:** stützt nur noch Angeschlagene (unter 60 % Leben), höchstens sieben. Vorher galten die 20 % für jeden in 12 Blöcken, in großen Schlachten also für das ganze Heer.

@@ -80,7 +80,7 @@ KI-gegen-KI-Kriege als Hintergrundsimulation (ADR-0005).
 | Modpack `.mrpack` | `tools/build_mrpack.py`, `pack/modlist.json` | ✅ 25 Modrinth-Mods (inkl. Better Combat, Small Ships, Supplementaries, Via Romana, JourneyMap, Chunky) + MineColonies-Jars als Overrides + Tectonic-Profil | Hash-Prüfung aller Downloads |
 | Weltgen-Vorschau | `gametest/WorldgenPreviewTests`, `tools/render_worldgen.py` | ✅ 4×4-km-Karte (Höhe + Biome inkl. Nature's Spirit) | nur mit `-PworldgenPreview` |
 | Hill-Fort/Streusiedlung (Barbaren) | – | ⬜ | M7 |
-| Diplomatie/Handel/Krieg | `diplomacy/` | ⬜ | M6 |
+| Diplomatie/Handel/Krieg | `diplomacy/` | ✅ `reich-diplomatie-krieg.md` | M6 |
 | Feldzüge der KI (Heere, Nachtlager, Schlacht am Ziel) | `military/campaign/` | ✅ `docs/systeme/feldzug.md`, ADR-0007 | Unit `CampaignRulesTest`; GameTests `army_marches_camps_and_leaves_no_trace`, `unseen_campaign_ends_with_a_decision`, `army_fights_the_garrison_for_real`; Konsole `army` |
 | Reiter-KI (Umkreisen, Galoppangriff, Wiederaufsitzen) | `military/cavalry/`, `military/ai/GoalSwap` | ✅ `docs/systeme/reiterei.md` | Unit `RiderRulesTest`; GameTests `horse_archers_circle_and_shoot`, `lancers_charge_ride_through_and_wheel`, `rider_gets_back_on_his_horse`; Messung `-PtacticsBalance=riders` |
 | Völker Thraker/Daker, Skythen, Illyrer | Kultur-JSONs, `tools/roma/peoples*.py`, `blueprints/rebuildrome/{thracia,scythia,illyria}/` | ✅ Siedlungen, Einheiten, Ringmauern, Bauten mit Ausbaustufen, je ein Prachtbau | GameTests `thracian_village_on_hills`, `scythian_camp`, `illyrian_village`, `spawner_chooses_culture_by_biome`; Autotest `-Pculture=…` |
@@ -94,7 +94,6 @@ KI-gegen-KI-Kriege als Hintergrundsimulation (ADR-0005).
 | Übungsplatz | `military/training/`, `military/campus` | ✅ `docs/systeme/uebungsplatz.md`; Probespiel offen | Unit `TrainingRulesTest`; GameTests `TrainingGameTests` |
 | Rohstoffgebäude, Staatsspeicher | `industry/`, `tools/roma/industry.py`, `industries/*.json` | ✅ `docs/systeme/rohstoffe.md`; Mengen nach dem Probespiel prüfen | Unit `IndustryRulesTest`; GameTests `IndustryGameTests` |
 | Marktplatz, Kriegsbeute | `trade/market/`, `diplomacy/WarSpoils`, `diplomacy/SpoilsService`, `market/*.json` | ✅ `docs/systeme/markt.md`, `balance.md`; Preise nach dem Probespiel prüfen | Unit `CityMarketRulesTest`; GameTests `the_market_sells_for_denarii`, `conquest_makes_a_province_that_pays_tribute` |
-| Stadtplaner für die eigene Stadt | – | ⬜ Konzept `docs/systeme/stadtplaner.md`, nächste Aufgabe | – |
 | Marmor | `tools/marble.py`, `core/RRRegistries` | ✅ `docs/systeme/prachtbauten.md` | GameTest `marble_without_quartz` |
 | Spawnschutz, Dorfwachen, Reparaturen | `settlement/safety/`, `military/Duty` | ✅ `docs/systeme/siedlungen.md` (Sicherheit) | Unit `SafeZoneTest`; GameTests `SafetyGameTests` |
 | Münzschmiede | `trade/MintService`, `civic/moneta` | ✅ | Unit `MintRulesTest`; GameTest `the_mint_strikes_denarii` |
@@ -103,7 +102,7 @@ KI-gegen-KI-Kriege als Hintergrundsimulation (ADR-0005).
 | Höfe der Völker (Arbeitsplätze, Bäume, Blumen, Vorräte oben) | `tools/roma/yards.py`, eigene Stadt: `city/YardPlants` | ✅ | `check_ways.py`; GameTest `yards_of_finished_houses_turn_green` |
 | Tore + durchgehende Hauptstraßen | `settlement/plan/MainStreets`, `settlement/build/GateBuilder` | ✅ | Unit `MainStreetsTest`; alle Dorf-GameTests (`waysOut`); Client `walk` |
 | Militär/Loadouts | `military/` | 🟡 Loadouts je Kultur, Garnison, Anwerbung, Reiter sitzen sofort auf (Kriegspferde 36 HP); Reiter-KI siehe eigene Zeile | – |
-| Loot/Gegner | `loot/` | ⬜ | M7 |
+| Loot/Gegner | `tomb/`, `bandits/`, `hunt/` | ✅ Gräber, Räuber, Jagd | M7 |
 
 
 Legende: ✅ fertig · 🟡 begonnen · ⬜ offen · 🔴 kaputt
@@ -117,7 +116,9 @@ Legende: ✅ fertig · 🟡 begonnen · ⬜ offen · 🔴 kaputt
 - Schützen auf „Halten“ weichen einem Gegner aus, der auf wenige Blöcke heran ist (Verhalten von Villager Recruits), und kehren erst auf ihren Platz zurück, wenn sie kein Ziel
   mehr haben. Gemessen: bis 16 Blöcke. Solange niemand heran ist, bleiben sie auf etwa 4 Blöcke genau stehen.
 - Das Hängen beim Verlassen der Welt (ADR-0012) kam nur einmal in rund zehn Läufen vor. Die Ursache ist im Stapelabbild gesehen und begrenzt, aber nicht gezielt nachgestellt.
-- Dass ein Dorf ganz von selbst entsteht, ist im Client bisher einmal beobachtet (gallisch), die Platzwahl dagegen über vier Welten gemessen.
+- Dass ein Dorf ganz von selbst entsteht, ist im Client bisher zweimal beobachtet (gallisch, griechisch), die Platzwahl dagegen über vier Welten gemessen.
+- Wer seine Stadt genau auf den Platz einer Hauptstadt setzt, die gerade gebaut wird (nur mit Teleport denkbar), verliert seine Bauhütte an sie. Der Stadtplaner prüft das nicht.
+- Volle Legendenausrüstung zusammen mit 60 Fähigkeitspunkten ist kaum zu besiegen (12 Prätorianer ohne Verlust). Gewollt als Ziel am Ende, im Probespiel beobachten.
 - Phalanx gegen reine Reiterei ist schwächer als dieselben Männer in lockerer Ordnung (KI löst sie nach Umgehung auf).
 - KI-Kriege sind reine Zahlen (Plünderung = Wohlstand weg); KI-Eroberungen und Überfälle auf die Spieler-Kolonie sind inzwischen da (siehe oben).
 - Rekrutierungstafel: Stadtstufe zählt aktuell Bürger, Rathaus-Stufe, Gebäudezahl, Kaserne – Provinzen/Forschung noch nicht.
@@ -128,5 +129,6 @@ Legende: ✅ fertig · 🟡 begonnen · ⬜ offen · 🔴 kaputt
 - Fremd-Mods sind im `neoforge.mods.toml` noch `optional`.
 
 ## Letzter Testlauf
-2026-12-24 11:32: alle 143 GameTests und alle Unit-Tests bestanden (Endstand des Vormittags). `WedgeGameTests` davor achtmal hintereinander ohne Fehler. Client am selben Morgen: Marobudum,
+2026-12-24 15:21: voller Lauf mit allen GameTests, einer fiel durch (erwartete noch die alte Heilung des Gladius), angepasst, `TombGameTests` 15:33 grün. Alle Unit-Tests grün. Client am
+Nachmittag: Baumeister baut mit Material aus der Werkstatt (Hütte halb fertig gesehen), Legenden an Rüstungsständern. Client am selben Morgen: Marobudum,
 Bibracte, Höfe aller sieben Völker, eine Schlacht 40 gegen 40, ein germanisches Dorf angesehen.

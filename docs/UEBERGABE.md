@@ -1,8 +1,11 @@
 # Übergabe
 
-**Stand:** 2026-12-24 (vormittags) · zuletzt bearbeitet von: Claude (Opus 5.6) · Version 0.6.0+
+**Stand:** 2026-12-24 (nachmittags) · zuletzt bearbeitet von: Claude (Opus 5.6) · Version 0.6.0+
 
 ## Zuletzt erledigt
+- **24.12. nachmittags – Finn 11:53 und 11:58:** Rom ein gutes Stück stärker (`balance.md`), Reiche rund um die Hauptstädte (`Realms`, `hauptstaedte.md`), Spieler, Leibwache und Wirtschaft
+  nachgemessen, Werkstatt im Staatsspeicher (`Workshop`, `rohstoffe.md`), Kupfer-Engpass behoben, alle Legenden mit eigenem Aussehen (`tools/legends.py`, `client/legend/`).
+  Bild an Finn: `Legenden_neu.jpg` → Feedback _offen_. **Offene Frage:** Reiche von Anfang an grob auf der Karte? Jetzt sinnvoll, weil Dörfer und Hauptstadt zusammengehören.
 - **24.12. vormittags:** Dorfplätze werden verglichen statt ausgelost (`SiteScout`), schwarze Flecken weg (`LightCare`), eigene Arbeitsfäden für die Platzsuche (`core/Surveyor`),
   Hängen beim Beenden begrenzt (`ChunkMapMixin`, ADR-0012, der einzige eigene Mixin), Ausbruch des Keils meidet Hindernisse (`FormationMind.retreat`). Phalanx von vorn 38 %
   Schutz, Elefant 260 Leben/Rüssel 21, danach Griechen und Karthager neu gemessen (`balance.md`). Schwach bleibt Rom auf Stufe 5 in großen Schlachten gegen Germanen und Karthager.
@@ -67,7 +70,9 @@ Neues, das Zeit oder Geld kostet, immer daran messen. Balance der Soldaten bleib
 **Nicht bauen:** Belagerungen (zurückgestellt), berühmte Gegner (nur Idee) und was Finn in `IDEEN.md` nicht gewählt hat.
 
 **Offene Punkte:**
-- Finns Probespiel steht aus: Stundenangaben, Preise und Mengen sind gerechnet, nicht erspielt.
+- Finns Probespiel steht aus: Stundenangaben und Preise sind gerechnet, nicht erspielt.
+- Griechen bauen als einziges Volk noch mit einem fremden Baupaket (`ancientathens`). Eigene Bauten wie bei den anderen wären möglich.
+- Werkstatt: ein vollständiger Bau vom ersten Stein bis zum Dach nur mit ihr ist noch nicht zu Ende beobachtet.
 - Ein Baumeister hat nach dem Stadtplan eine Hütte fertig gebaut (Client, Material im Test gestellt); eine ganze Stadt hat noch niemand erspielt.
 - Eigene römische Hütten (statt der byzantinischen) nach und nach bauen, dann über `city_plan/*.json` eintragen.
 - Mauern, die von Hand oder vor dem 22.12. gebaut wurden, kennt der Spawnschutz nicht (dort gilt die Hülle um die Gebäude).
@@ -81,6 +86,7 @@ Neues, das Zeit oder Geld kostet, immer daran messen. Balance der Soldaten bleib
   Bauplan-Koordinaten), `city fill 5 5` nach `busy`. Bauarbeiten laufen nur, wenn der Spieler in der Nähe ist: vorher `cmd tp @s x y z`.
 - Protokoll `Building took N ms in one tick` zeigt Bauschritte, die das Spiel anhalten.
 - Langer Client-Lauf in Bergen mit vielen neuen Gegenden: nach etwa 25 Minuten ging der Speicher aus. Lieber zwei kurze Läufe.
+- Mehrere Messungen hintereinander: nie zwei Testserver zugleich, der Speicher reicht nicht. Gradle im Arbeitsordner dann mit `--no-daemon`.
 - Zwei Kerne, 8 GB: Client und GameTests nie gleichzeitig, vor dem Client `./gradlew --stop`. Alle GameTests dauern etwa 4 Minuten (immer in frischer Welt); eine einzelne
   Klasse läuft mit `tools/gametests.sh KlassenName` (in einer Kopie, Ergebnis in `/tmp/gametests.log`).
 - Client-Konsole: `tools/autotest.sh -Pscene=console`, Befehle an `run/autotest.cmd` anhängen, Start dauert 4–6 Minuten (`taktiken.md`). `cam` nimmt x y z, `vcam` dagegen

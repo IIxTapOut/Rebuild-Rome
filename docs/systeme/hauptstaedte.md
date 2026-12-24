@@ -31,12 +31,12 @@ Finn (24.12. 11:53): Die Hauptstadt muss in dem Gebiet liegen, in dem auch die D
 
 - **Vorher** richteten sich Dörfer und Hauptstädte nur nach der Landschaft an ihrem eigenen Platz und wussten nichts voneinander. In der ersten Testwelt gehörten 4 von 43 Dörfern im
   Umkreis von 1.600 Blöcken zum Volk der Hauptstadt.
-- **Hauptstadt:** Bei der Platzsuche zählt jetzt auch das Land ringsum bis 1.400 Blöcke, ob ihr Volk dort leben kann (`CapitalSites.country`, `CapitalRules.COUNTRY`). Hauptstädte halten
+- **Hauptstadt:** Bei der Platzsuche zählt jetzt auch das Land ringsum bis 1.400 Blöcke, ob ihr Volk dort leben kann (`CapitalSites.country`, `CapitalRules.COUNTRY`). Ab 20 Blöcken Höhenunterschied im Stadtgebiet zählt ein Hang dafür doppelt gegen den Platz. Hauptstädte halten
   1.900 Blöcke Abstand (vorher 1.100). Findet sich kein gutes Land, geht die Suche bis 7.150 Blöcke hinaus.
 - **Dörfer** (`Realms`): Erst entscheidet das Land, dann die Hauptstadt. Bis 2.600 Blöcke um ihren Sitz siedelt ein Volk bevorzugt, am Rand immer weniger. Bis 1.700 Blöcke bekommt jede
   Zelle ein Dorf, und es sucht sich einen Platz, an dem das Volk leben kann. Wo es wirklich nicht hinpasst, siedelt weiter ein anderes.
 - **Wo ein Volk leben kann:** Tags `<volk>_realm` (weit gefasst, gilt nur nahe der Hauptstadt), `preferred_biome_tags` der Kultur (überall), der erste Tag der Hauptstadt (Heimat).
-- **Ergebnis** über fünf Welten: 199 von 291 Dörfern im Umkreis gehören zum eigenen Volk, jede Hauptstadt hat mindestens eins, bis auf zwei von vierzig. Messen:
+- **Ergebnis** über fünf Welten: 214 von 308 Dörfern im Umkreis gehören zum eigenen Volk, jede der 40 Hauptstädte hat mindestens eins. Messen:
   `RR_ARGS=-PrealmSeeds=5 tools/gametests.sh WorldgenPreviewTests` (`[Realms]`), Landschaften mit Klima und Volk: `-PrealmBiomes` (`[Biome]`).
 - **Tempo:** `core/ColumnNoise` merkt sich je Säule, was nur von x und z abhängt. Ein Blick auf den Boden kostet statt 1,4 ms noch 0,09 ms (gemessen, gleiche Werte,
   GameTest `a_quick_look_at_the_ground_is_exact`). Alle acht Hauptstädte sind damit in gut einer Minute gefunden. So lange warten neue Dörfer (`CapitalService.seats`).

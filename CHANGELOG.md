@@ -9,7 +9,7 @@ Neueste Einträge oben. Format: `## JJJJ-MM-TT – Kurztitel` + Stichpunkte.
   nichts mehr von Hand herstellen. `docs/systeme/rohstoffe.md`.
 - **Mehr Rohstoffe, wo es klemmte:** Kupfer 256 statt 64 am Tag, polierter Andesit und Steinfliesen 320 statt 192, geschnittener Sandstein 384 statt 256.
 - **Alle zwölf Legenden haben ein eigenes Aussehen,** im Inventar, in der Hand und am Körper: Löwenkopf auf dem Rücken, Flügel an den Sandalen, achtförmiger Schild, eigener Bogen.
-- **Rom klar vorn:** Römische Soldaten haben 7 % mehr Leben, Germanen, Karthager, Gallier, Daker und Ägypter 3 bis 8 % weniger, ihre Elite bis 13 %. Messwerte in `docs/systeme/balance.md`.
+- **Rom klar vorn:** Römische Soldaten haben 7 % mehr Leben, Germanen, Karthager, Gallier, Daker und Ägypter 3 bis 8 % weniger, ihre Elite bis 13 %. Bei gleicher Zahl gewinnt Rom große Schlachten fast immer, gegen ein Viertel mehr Gegner verliert es. Messwerte in `docs/systeme/balance.md`.
 - **Legenden gezügelt:** Fünf Legenden machten auch ohne Fähigkeiten fast unverwundbar. Der Gladius des Romulus heilt 3 statt 5 Leben je Gefallenem, das Ancile stößt höchstens alle 1,5 Sekunden zurück.
 - **Schneller:** Der Blick auf ungeladenes Land ist etwa 15-mal schneller (`core/ColumnNoise`). Hauptstädte sind in gut einer statt über zehn Minuten gefunden, Dorfplätze und Straßen profitieren mit.
 - **Behoben:** Passt an einem Ort das Rathaus nicht in den Stadtplan, sagt das Spiel es jetzt. Vorher hieß es, man habe vielleicht schon eine Kolonie.
