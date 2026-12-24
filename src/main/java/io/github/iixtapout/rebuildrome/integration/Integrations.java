@@ -41,9 +41,10 @@ public final class Integrations {
     /** Player city: blend the terrain around every finished/upgraded building (docs/systeme/terrain.md). */
     private static void onPlayerBuildingFinished(ColonyAccess.BuildingFinished e) {
         io.github.iixtapout.rebuildrome.skill.SkillService.onBuilt(e.level(), e.colonyId());
-        if (!RRConfig.PLAYER_BUILDING_TERRAIN.get()) return;
         BlockPos min = BlockPos.min(e.corner1(), e.corner2());
         BlockPos max = BlockPos.max(e.corner1(), e.corner2());
+        io.github.iixtapout.rebuildrome.city.YardPlants.plant(e.level(), min, max, e.anchor().getY() - 1);
+        if (!RRConfig.PLAYER_BUILDING_TERRAIN.get()) return;
         BuildingTerrainPass.schedule(e.level(), min, max, e.anchor().getY() - 1, BuildingTerrainPass.params());
     }
 

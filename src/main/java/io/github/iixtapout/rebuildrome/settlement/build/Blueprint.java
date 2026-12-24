@@ -106,12 +106,21 @@ public final class Blueprint {
     }
 
     /**
-     * Main entrance: the door closest to the footprint edge on the two layers above ground level, as
+     * Packs whose buildings all show their front to the south (portico, gate, open workshop). Their doors do not tell: smithies and
+     * halls have none, and the door nearest to the edge is often the one into the back yard.
+     */
+    private static final List<String> FRONT_SOUTH = List.of("rebuildrome/", "minecolonies/ancientathens/");
+
+    private boolean southFront() { return FRONT_SOUTH.stream().anyMatch(name::startsWith); }
+
+    /**
+     * Main entrance: the door closest to the footprint edge (to the front, if that is known) on the two layers above ground level, as
      * {x, y, z, side} with side 0 north, 1 east, 2 south, 3 west; null if the blueprint has no door there.
      */
     public int[] entrance() {
         int[] best = null;
         int bestDist = Integer.MAX_VALUE;
+        boolean south = southFront();
         for (int y = groundLevel + 1; y <= Math.min(sizeY - 1, groundLevel + 2); y++)
             for (int z = 0; z < sizeZ; z++)
                 for (int x = 0; x < sizeX; x++) {
@@ -119,12 +128,14 @@ public final class Blueprint {
                     if (!id.contains("door") || id.contains("trapdoor")) continue;
                     int[] dist = {z, sizeX - 1 - x, sizeZ - 1 - z, x};
                     for (int s = 0; s < 4; s++)
-                        if (dist[s] < bestDist) { bestDist = dist[s]; best = new int[]{x, y, z, s}; }
+                        if (dist[s] < bestDist && (!south || s == 2)) { bestDist = dist[s]; best = new int[]{x, y, z, s}; }
                 }
         return best;
     }
 
+    /** The side people come in from, -1 if nothing tells. */
     public int entranceSide() {
+        if (southFront()) return 2;
         int[] e = entrance();
         return e == null ? -1 : e[3];
     }

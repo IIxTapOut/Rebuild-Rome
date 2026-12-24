@@ -12,9 +12,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Random;
 
 /**
@@ -22,8 +20,6 @@ import java.util.Random;
  * armies ({@link CampaignService}), a lost battle costs the prosperity or the settlement itself, and wars end after a while.
  */
 public final class WarSimulation {
-    private static final Map<String, Integer> WAR_DAYS = new HashMap<>();
-
     private WarSimulation() {}
 
     public static void onNewDay(ServerLevel overworld, long day) {
@@ -47,16 +43,17 @@ public final class WarSimulation {
                     if (rnd.nextDouble() < p) {
                         SettlementState attacker = aggression(a) >= aggression(b) ? a : b, defender = attacker == a ? b : a;
                         DiplomacyService.set(level, a.factionId(), b.factionId(), r.withFlags(true, false, false).withReputation(r.reputation() - 40));
-                        WAR_DAYS.put(key, 0);
+                        ds.warDays(key, 0);
                         news(level, day, "rebuildrome.chronicle.ai_war", attacker.name(), defender.name());
                         events++;
                     }
                     continue;
                 }
-                int days = WAR_DAYS.merge(key, 1, Integer::sum);
+                int days = ds.warDays(key) + 1;
+                ds.warDays(key, days);
                 if (rnd.nextDouble() < WarRules.peaceChance(days)) {
                     DiplomacyService.set(level, a.factionId(), b.factionId(), r.withFlags(false, false, false).withReputation(Math.max(r.reputation(), -40)));
-                    WAR_DAYS.remove(key);
+                    ds.warDays(key, -1);
                     news(level, day, "rebuildrome.chronicle.ai_peace", a.name(), b.name());
                     events++;
                     continue;
@@ -117,7 +114,7 @@ public final class WarSimulation {
         loser.setProsperity(0);
         loser.setLastDefeat(-1);
         SettlementManager.get(level).setDirty();
-        WAR_DAYS.remove(DiplomacyState.key(winner.factionId(), lostFaction));
+        DiplomacyState.get(level).warDays(DiplomacyState.key(winner.factionId(), lostFaction), -1);
         news(level, day, wasProvince ? "rebuildrome.chronicle.province_lost" : "rebuildrome.chronicle.ai_conquest", winner.name(), loser.name());
         // the old garrison is gone, the conqueror's men hold the place
         if (level.isLoaded(loser.center()))

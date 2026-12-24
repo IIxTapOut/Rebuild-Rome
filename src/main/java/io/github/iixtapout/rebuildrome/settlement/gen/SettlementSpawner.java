@@ -25,66 +25,101 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Places foreign settlements while the player explores: every few seconds the cells around each player are
- * checked; when a cell's candidate site is fully loaded, a culture is chosen by biome preference and the
- * settlement is founded (tier 1). Cells are examined only once (stored in SettlementManager).
- *
- * Later improvement: build the core already during chunk generation (custom structure) so it is never seen popping in.
+ * Places foreign settlements while the player explores: every few seconds the cells around each player are checked. A site is
+ * decided on ({@link #wanted}) long before anybody can see it, its land is loaded ahead of the player, a culture is chosen by biome
+ * preference and the settlement founded (tier 1); the land stays loaded until the last house stands, so nobody sees it grow out of
+ * the ground. Cells are examined only once (stored in SettlementManager).
  */
 public final class SettlementSpawner {
     private static final int CHECK_INTERVAL = 100;
     private static final int AREA_RADIUS = 76; // settlement radius + terrain margin
+    /** Blocks from the player at which the work begins, and at which a site that is not founded yet is given up again. */
+    public static final int REACH = 380, LOST = 520;
+
+    /** A site whose land is being loaded or built on. */
+    private static final class Site {
+        final int cx, cz, x, z;
+        final long since;
+        io.github.iixtapout.rebuildrome.settlement.build.PlacementQueue.Ticket works;
+        Site(int cx, int cz, int[] at, long now) { this.cx = cx; this.cz = cz; x = at[0]; z = at[1]; since = now; }
+    }
+
+    private static final Map<Long, Site> SITES = new java.util.LinkedHashMap<>();
 
     private SettlementSpawner() {}
+
+    public static void onServerStopped(net.neoforged.neoforge.event.server.ServerStoppedEvent event) { SITES.clear(); }
 
     public static void onServerTick(ServerTickEvent.Post event) {
         if (!RRConfig.SETTLEMENTS_ENABLED.get()) return;
         ServerLevel level = event.getServer().overworld();
-        if (level.getGameTime() % CHECK_INTERVAL != 0) return;
+        long now = level.getGameTime();
+        if (now % 20 == 0 && !SITES.isEmpty()) SITES.values().removeIf(s -> !work(level, s, now));
+        if (now % CHECK_INTERVAL != 0) return;
         int spacing = RRConfig.SETTLEMENT_SPACING.get();
         SettlementManager manager = SettlementManager.get(level);
         for (ServerPlayer player : level.players()) {
             int pcx = SettlementCells.cellOf(player.getBlockX(), spacing), pcz = SettlementCells.cellOf(player.getBlockZ(), spacing);
             for (int dz = -1; dz <= 1; dz++)
-                for (int dx = -1; dx <= 1; dx++)
-                    tryCell(level, manager, player, pcx + dx, pcz + dz, spacing);
+                for (int dx = -1; dx <= 1; dx++) tryCell(level, manager, player, pcx + dx, pcz + dz, spacing);
         }
     }
 
     private static void tryCell(ServerLevel level, SettlementManager manager, ServerPlayer player, int cx, int cz, int spacing) {
         long key = SettlementCells.key(cx, cz);
-        if (manager.isCellProcessed(key)) return;
-        long seed = level.getSeed();
-        int[] c = SettlementCells.candidate(cx, cz, spacing, seed);
+        if (manager.isCellProcessed(key) || SITES.containsKey(key)) return;
+        int[] c = SettlementCells.candidate(cx, cz, spacing, level.getSeed());
         double dist = Math.hypot(player.getX() - c[0], player.getZ() - c[1]);
-        if (dist > 150) return; // wait until the player comes closer so the whole site is loaded
-        BlockPos min = new BlockPos(c[0] - AREA_RADIUS, 0, c[1] - AREA_RADIUS);
-        BlockPos max = new BlockPos(c[0] + AREA_RADIUS, 0, c[1] + AREA_RADIUS);
-        if (!Chunks.ready(level, min.getX(), min.getZ(), max.getX(), max.getZ())) return;
+        // one site after the other: loading land is work, too – unless the player is almost there
+        if (dist > REACH || dist > 150 && SITES.values().stream().anyMatch(s -> s.works == null)) return;
+        if (!wanted(level, cx, cz, c)) { manager.markCellProcessed(key); return; }
+        SITES.put(key, new Site(cx, cz, c, level.getGameTime()));
+    }
 
-        manager.markCellProcessed(key);
+    /** What can be said about a site without looking at it: lots, distance from the spawn point, capitals and colonies. */
+    private static boolean wanted(ServerLevel level, int cx, int cz, int[] c) {
         BlockPos spawn = level.getSharedSpawnPos();
-        if (Math.hypot(c[0] - spawn.getX(), c[1] - spawn.getZ()) < RRConfig.SETTLEMENT_MIN_SPAWN_DISTANCE.get()) return;
-        if (SettlementCells.roll(cx, cz, seed, 1) > RRConfig.SETTLEMENT_CHANCE.get()) return;
+        if (Math.hypot(c[0] - spawn.getX(), c[1] - spawn.getZ()) < RRConfig.SETTLEMENT_MIN_SPAWN_DISTANCE.get()) return false;
+        if (SettlementCells.roll(cx, cz, level.getSeed(), 1) > RRConfig.SETTLEMENT_CHANCE.get()) return false;
         if (io.github.iixtapout.rebuildrome.capital.CapitalService.reserved(level, c[0], c[1], 90)) {
             RebuildRome.LOGGER.info("Cell {},{}: skipped, land of a capital", cx, cz);
-            return;
+            return false;
         }
         if (tooCloseToColony(level, c[0], c[1])) {
             RebuildRome.LOGGER.info("Cell {},{}: skipped, a player colony is too close", cx, cz);
-            return;
+            return false;
         }
+        return true;
+    }
 
-        int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, c[0], c[1]);
-        BlockPos center = new BlockPos(c[0], y, c[1]);
+    /** Once a second: keeps the land loaded, founds the settlement as soon as all of it is there. @return false when done with it */
+    private static boolean work(ServerLevel level, Site s, long now) {
+        if (s.works != null && s.works.isDone()) return false;
+        // from the middle outwards, so the land is not asked for all at once
+        int r = s.works != null ? AREA_RADIUS : (int) Math.min(AREA_RADIUS, 16 + (now - s.since) / 2);
+        io.github.iixtapout.rebuildrome.city.CityService.keepLoaded(level, s.x - r, s.z - r, 2 * r + 1, 2 * r + 1);
+        if (s.works != null) return true;
+        if (level.players().stream().noneMatch(p -> Math.hypot(p.getX() - s.x, p.getZ() - s.z) < LOST)) return false;      // he went elsewhere; next time
+        if (r < AREA_RADIUS || !Chunks.ready(level, s.x - r, s.z - r, s.x + r, s.z + r)) return true;
+        SettlementManager.get(level).markCellProcessed(SettlementCells.key(s.cx, s.cz));
+        long t = System.nanoTime();
+        s.works = found(level, s);
+        long ms = (System.nanoTime() - t) / 1_000_000;
+        if (ms > 60) RebuildRome.LOGGER.debug("Founding a settlement took {} ms in one tick", ms);
+        return s.works != null;
+    }
+
+    private static io.github.iixtapout.rebuildrome.settlement.build.PlacementQueue.Ticket found(ServerLevel level, Site s) {
+        long key = SettlementCells.key(s.cx, s.cz), seed = level.getSeed();
+        int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, s.x, s.z);
+        BlockPos center = new BlockPos(s.x, y, s.z);
         Holder<Biome> biome = level.getBiome(center);
-        if (biome.is(BiomeTags.IS_OCEAN) || biome.is(BiomeTags.IS_RIVER) || biome.is(BiomeTags.IS_DEEP_OCEAN)) return;
-
-        String culture = chooseCulture(level.registryAccess().registryOrThrow(Registries.BIOME), biome, SettlementCells.roll(cx, cz, seed, 2));
-        if (culture == null) return;
-        long siteSeed = seed ^ key;
-        var founded = SettlementService.found(level, center, culture, 1, siteSeed, 4); // village core (35 % of the plan) needs 4+ buildings
-        RebuildRome.LOGGER.info("Cell {},{}: {} {}", cx, cz, culture, founded.isPresent() ? "founded" : "site unsuitable");
+        if (biome.is(BiomeTags.IS_OCEAN) || biome.is(BiomeTags.IS_RIVER) || biome.is(BiomeTags.IS_DEEP_OCEAN)) return null;
+        String culture = chooseCulture(level.registryAccess().registryOrThrow(Registries.BIOME), biome, SettlementCells.roll(s.cx, s.cz, seed, 2));
+        if (culture == null) return null;
+        var founded = SettlementService.found(level, center, culture, 1, seed ^ key, 4); // village core (35 % of the plan) needs 4+ buildings
+        RebuildRome.LOGGER.info("Cell {},{}: {} {}", s.cx, s.cz, culture, founded.isPresent() ? "founded" : "site unsuitable");
+        return founded.map(f -> f.built().ticket()).orElse(null);
     }
 
     /** True if a player colony centre lies within {@code settlements.minColonyDistance} of the site. */

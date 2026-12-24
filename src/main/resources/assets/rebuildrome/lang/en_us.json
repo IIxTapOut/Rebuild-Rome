@@ -9,7 +9,7 @@
   "rebuildrome.city_tier.colonia": "Colonia (City)",
   "rebuildrome.city_tier.urbs": "Urbs (Metropolis)",
   "rebuildrome.city_tier.caput_imperii": "Caput Imperii",
-  "rebuildrome.settlement.founded": "%2$s (%1$s) has arisen nearby.",
+  "rebuildrome.settlement.founded": "Smoke on the horizon: %2$s (%1$s) lies nearby.",
   "rebuildrome.command.found_failed": "Could not found a settlement of culture %s (unknown culture or unsuitable terrain).",
   "rebuildrome.command.found_started": "%s is being built at %s %s %s …",
   "rebuildrome.unit.hoplite": "Hoplite",

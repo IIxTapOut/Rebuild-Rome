@@ -66,6 +66,7 @@ public final class RebuildRome {
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.people.People::onJoin);
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST, io.github.iixtapout.rebuildrome.people.People::onServerTick);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.settlement.gen.SettlementSpawner::onServerTick);
+        NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.settlement.gen.SettlementSpawner::onServerStopped);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.capital.CapitalService::onServerTick);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.capital.CapitalService::onServerStopped);
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGH, io.github.iixtapout.rebuildrome.capital.RulerService::onInteract);

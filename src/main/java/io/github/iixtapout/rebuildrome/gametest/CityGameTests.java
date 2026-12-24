@@ -43,6 +43,26 @@ public final class CityGameTests {
 
     static final int RADIUS = 90, HALF = RADIUS + 62;
 
+    /** The yard of a finished house turns green by itself: something on the grass, nothing on the way, walls untouched. */
+    @GameTest(template = "empty_small", timeoutTicks = 100)
+    public static void yards_of_finished_houses_turn_green(GameTestHelper h) {
+        int grass = 0, plants = 0;
+        for (int x = 0; x < 9; x++)
+            for (int z = 0; z < 9; z++) {
+                h.setBlock(x, 1, z, x == 4 ? Blocks.DIRT_PATH : Blocks.GRASS_BLOCK);
+                if (z == 0) h.setBlock(x, 2, z, Blocks.BRICKS);
+            }
+        int n = io.github.iixtapout.rebuildrome.city.YardPlants.plant(h.getLevel(), h.absolutePos(new BlockPos(0, 1, 0)), h.absolutePos(new BlockPos(8, 5, 8)), h.absolutePos(new BlockPos(0, 3, 0)).getY());
+        for (int x = 0; x < 9; x++)
+            for (int z = 1; z < 9; z++) {
+                BlockState s = h.getBlockState(new BlockPos(x, 2, z));
+                if (x == 4) h.assertTrue(s.isAir(), "something grows on the way");
+                else { grass++; if (!s.isAir()) { plants++; h.assertTrue(s.canSurvive(h.getLevel(), h.absolutePos(new BlockPos(x, 2, z))), s + " cannot stay"); } }
+            }
+        h.assertTrue(n == plants && plants >= grass / 10 && plants <= grass * 3 / 4, plants + " plants on " + grass + " blocks of grass");
+        h.succeed();
+    }
+
     /** Every building of the list exists, its hut lies above the ground, its entrance leads out. */
     @GameTest(template = "empty_small", timeoutTicks = 1200)
     public static void city_buildings_are_measured(GameTestHelper helper) {

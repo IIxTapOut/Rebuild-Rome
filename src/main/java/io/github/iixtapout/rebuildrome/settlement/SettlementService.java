@@ -77,7 +77,7 @@ public final class SettlementService {
                 built.origin().getZ() + plaza.maxZ() - 3);
         io.github.iixtapout.rebuildrome.trade.SettlementMarket.spawnTrader(level, state, stall);
         level.players().forEach(p -> {
-            if (p.blockPosition().distSqr(state.center()) < 300 * 300) {
+            if (p.blockPosition().distSqr(state.center()) < 480 * 480) {
                 p.displayClientMessage(Component.translatable("rebuildrome.settlement.founded",
                         Component.translatable(culture.displayName()), state.name()), false);
             }

@@ -90,7 +90,10 @@ final class FieldCommand {
             c = TacticsAI.centre(army);
         }
         List<Mob> foot = new ArrayList<>(army.stream().filter(FormationService::linesman).toList());
-        CultureDefinition culture = foot.size() < FieldPlan.LINE ? null : TacticsAI.culture(foot.get(0));
+        // peoples with few heavy foot put their javelin men into the line, as a block of their own on the wing
+        List<Mob> light = foot.size() * 20 >= army.size() * 9 ? List.of() : army.stream().filter(m -> !m.isPassenger() && "skirmisher".equals(UnitOutfitter.type(m))).toList();
+        if (light.size() < 5) light = List.of();
+        CultureDefinition culture = foot.size() + light.size() < FieldPlan.LINE || foot.size() < 6 ? null : TacticsAI.culture(foot.get(0));
         if (culture == null || culture.tactics().isEmpty()) return;
         List<LivingEntity> foes = foes(level, foot.get(0), c);
         double near = nearest(foes, c.x, c.z);
@@ -105,9 +108,13 @@ final class FieldCommand {
         foot.sort(Comparator.comparingInt((Mob m) -> "heavy_infantry".equals(UnitOutfitter.type(m)) ? 0 : 1).thenComparingDouble(m -> FormationService.local(eye, m.getX(), m.getZ())[1]));
         List<Mob> reserve = List.copyOf(foot.subList(0, held)), front = new ArrayList<>(foot.subList(held, foot.size()));
         front.sort(Comparator.comparingDouble(m -> FormationService.local(eye, m.getX(), m.getZ())[0]));
-        int[] sizes = FieldPlan.blocks(front.size());
+        int[] sizes = FieldPlan.blocks(front.size(), tactic(culture, front) == Tactic.PHALANX);
         List<List<Mob>> blocks = new ArrayList<>();
         for (int i = 0, at = 0; i < sizes.length; at += sizes[i++]) blocks.add(front.subList(at, at + sizes[i]));
+        b.side = foes.stream().mapToDouble(x -> FormationService.local(eye, x.getX(), x.getZ())[0]).sum() > 0 ? -1 : 1;      // the horse: on the wing with fewer enemies before it
+        if (!light.isEmpty() && tactic(culture, light) != Tactic.LOOSE) blocks.add(b.side < 0 ? blocks.size() : 0, light);
+        else light = List.of();
+        sizes = blocks.stream().mapToInt(List::size).toArray();
         Tactic[] how = new Tactic[sizes.length];
         double[] wide = new double[sizes.length];
         for (int i = 0; i < sizes.length; i++) {
@@ -131,11 +138,11 @@ final class FieldCommand {
         }
         List<Mob> horse = army.stream().filter(m -> "cavalry".equals(UnitOutfitter.type(m)) && m.getVehicle() instanceof net.minecraft.world.entity.animal.horse.AbstractHorse).toList();
         if (horse.size() >= Tactic.WEDGE.minMen && culture.tactics().contains(Tactic.WEDGE)) {
-            b.side = foes.stream().mapToDouble(x -> FormationService.local(eye, x.getX(), x.getZ())[0]).sum() > 0 ? -1 : 1;      // the wing with fewer enemies before it
             horse.forEach(io.github.iixtapout.rebuildrome.military.cavalry.RiderService::off);
             b.horse = new Block(form(level, b, Tactic.WEDGE, horse, b.side * (b.half + 8), -3, true), b.side * (b.half + 8));
         }
-        List<Mob> bows = army.stream().filter(m -> !m.isPassenger() && ("archer".equals(UnitOutfitter.type(m)) || "skirmisher".equals(UnitOutfitter.type(m)))).toList();
+        List<Mob> inLine = light;
+        List<Mob> bows = army.stream().filter(m -> !m.isPassenger() && !inLine.contains(m) && ("archer".equals(UnitOutfitter.type(m)) || "skirmisher".equals(UnitOutfitter.type(m)))).toList();
         for (Mob m : bows) {                                             // behind the block they are nearest to
             double r = FormationService.local(eye, m.getX(), m.getZ())[0];
             b.line.stream().min(Comparator.comparingDouble(k -> Math.abs(k.off - r) + k.f.support.size())).ifPresent(k -> k.f.support.add(m.getUUID()));
@@ -221,6 +228,7 @@ final class FieldCommand {
             if (!met) return true;
         }
         long fought = now - b.met;
+        if (fought > 60) for (Block k : b.line) skirmishers(level, k.f, foes);
         for (Block k : List.copyOf(b.line)) fight(level, st, k.f, foes, now);
         if (b.horse != null && b.horse.f.mode != Formation.Mode.ATTACK && FieldPlan.ride(fought, (int) foes.stream().filter(FieldCommand::shoots).count(), foes.size())) {
             FormationMind.engage(b.horse.f, now, e.x, e.y, e.z, false);
@@ -280,6 +288,17 @@ final class FieldCommand {
         if (near == null) return;
         f.lastEnemy = now;
         if (f.tactic == Tactic.WEDGE) { FormationMind.engage(f, now, near.getX(), near.getY(), near.getZ(), false); return; }
+        if (f.flanked >= 45 && f.tactic == Tactic.PHALANX) {             // long spears cannot turn round: every man for himself
+            RebuildRome.LOGGER.info("[Tactics] a phalanx of {} is outflanked and breaks ranks", f.men.size());
+            for (UUID u : List.copyOf(f.men)) if (level.getEntity(u) instanceof Mob m) {
+                st.removeMan(f, u);
+                FormationService.release(m);
+                Integrations.units().setAggressive(m);
+                foes.stream().min(Comparator.comparingDouble(x -> x.distanceToSqr(m))).ifPresent(m::setTarget);
+            }
+            st.remove(f);
+            return;
+        }
         if (f.flanked >= 45 && f.retreats == 0 && f.cohesion() > 0.4) {
             List<Mob> men = new ArrayList<>();
             for (UUID u : f.men) if (level.getEntity(u) instanceof Mob m && m.isAlive()) men.add(m);
@@ -288,6 +307,18 @@ final class FieldCommand {
         }
         if (f.inContact()) f.hold();
         else if (f.cohesion() >= 0.5 && Math.sqrt(best) > 2.5) f.march(near.getX(), near.getY(), near.getZ());
+    }
+
+    /** Javelin men have thrown what they had: they draw their swords and go in beside the line. Archers go on shooting over it. */
+    private static void skirmishers(ServerLevel level, Formation f, List<LivingEntity> foes) {
+        for (UUID u : List.copyOf(f.support)) {
+            if (!(level.getEntity(u) instanceof Mob m) || !m.isAlive()) { f.support.remove(u); continue; }
+            if (!"skirmisher".equals(UnitOutfitter.type(m))) continue;
+            f.support.remove(u);
+            Integrations.units().holdPosition(m, m.blockPosition());
+            Integrations.units().setAggressive(m);
+            foes.stream().min(Comparator.comparingDouble(x -> x.distanceToSqr(m))).ifPresent(m::setTarget);
+        }
     }
 
     /** What is left of a broken block joins its neighbour. */

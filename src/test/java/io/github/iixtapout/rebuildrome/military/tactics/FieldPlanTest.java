@@ -10,11 +10,12 @@ class FieldPlanTest {
     @Test void everybodyHasABlock() {
         for (int n = FieldPlan.LINE; n <= 200; n++) {
             int line = n - FieldPlan.reserve(n);
-            int[] b = FieldPlan.blocks(line);
+            int[] b = FieldPlan.blocks(line, false);
             assertEquals(line, Arrays.stream(b).sum());
             assertTrue(b.length >= 2 && b.length <= 5);
             assertTrue(Arrays.stream(b).max().orElse(0) - Arrays.stream(b).min().orElse(0) <= 1);
         }
+        assertEquals(1, FieldPlan.blocks(14, true).length, "a small phalanx stays together");
         assertEquals(0, FieldPlan.reserve(20), "a small army holds nobody back");
         assertEquals(10, FieldPlan.reserve(50));
     }

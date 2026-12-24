@@ -24,7 +24,7 @@
       "min_tier": 1,
       "entity": "recruits:recruit_shieldman",
       "attributes": {
-        "minecraft:generic.max_health": 26.3
+        "minecraft:generic.max_health": 30.0
       },
       "loadout": [
         "antiquelegacy:bronze_montefortino_helmet",
@@ -58,7 +58,7 @@
       "min_tier": 1,
       "entity": "recruits:bowman",
       "attributes": {
-        "minecraft:generic.max_health": 25.0
+        "minecraft:generic.max_health": 28.5
       },
       "loadout": [
         "antiquelegacy:short_phrygian_cap",
@@ -85,7 +85,7 @@
       "min_tier": 2,
       "entity": "recruits:recruit",
       "attributes": {
-        "minecraft:generic.max_health": 26.5
+        "minecraft:generic.max_health": 30.2
       },
       "loadout": [
         "antiquelegacy:celtic_montefortino_helmet",
@@ -118,7 +118,7 @@
       "min_tier": 2,
       "entity": "recruits:horseman",
       "attributes": {
-        "minecraft:generic.max_health": 25.0
+        "minecraft:generic.max_health": 28.5
       },
       "loadout": [
         "antiquelegacy:short_phrygian_cap",
@@ -148,7 +148,7 @@
       "min_tier": 4,
       "entity": "recruits:horseman",
       "attributes": {
-        "minecraft:generic.max_health": 33.5
+        "minecraft:generic.max_health": 36.9
       },
       "loadout": [
         "antiquelegacy:beotian_helmet+antiquelegacy:hair_plume_decoration#6B2A7A",
@@ -175,7 +175,7 @@
       "entity": "recruits:recruit_shieldman",
       "elite": true,
       "attributes": {
-        "minecraft:generic.max_health": 55.0,
+        "minecraft:generic.max_health": 59.4,
         "minecraft:generic.knockback_resistance": 0.4
       },
       "loadout": [
@@ -203,7 +203,7 @@
       "entity": "recruits:recruit",
       "elite": true,
       "attributes": {
-        "minecraft:generic.max_health": 30.0
+        "minecraft:generic.max_health": 31.5
       },
       "loadout": [
         "antiquelegacy:short_phrygian_cap",

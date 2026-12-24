@@ -27,6 +27,8 @@ public final class DiplomacyState extends SavedData {
     private final List<ChronicleEntry> chronicle = new ArrayList<>();
     /** Tribute collected from conquered settlements, waiting to be picked up (per player faction). */
     private final Map<String, Integer> tribute = new HashMap<>();
+    /** Days a war between two AI realms has lasted: the longer, the more likely they make peace. */
+    private final Map<String, Integer> warDays = new HashMap<>();
     private long lastDay = -1;
 
     /** A chronicle line: translation key + plain string arguments (names), with the in-game day. */
@@ -47,6 +49,14 @@ public final class DiplomacyState extends SavedData {
 
     public void setRelation(String a, String b, Relation r) {
         relations.put(key(a, b), r);
+        setDirty();
+    }
+
+    int warDays(String key) { return warDays.getOrDefault(key, 0); }
+
+    /** @param days negative: the war is over */
+    void warDays(String key, int days) {
+        if (days < 0) warDays.remove(key); else warDays.put(key, days);
         setDirty();
     }
 
@@ -131,6 +141,9 @@ public final class DiplomacyState extends SavedData {
         CompoundTag tr = new CompoundTag();
         tribute.forEach(tr::putInt);
         tag.put("tribute", tr);
+        CompoundTag wd = new CompoundTag();
+        warDays.forEach(wd::putInt);
+        tag.put("warDays", wd);
         tag.putLong("lastDay", lastDay);
         return tag;
     }
@@ -153,6 +166,8 @@ public final class DiplomacyState extends SavedData {
         }
         CompoundTag tr = tag.getCompound("tribute");
         for (String k : tr.getAllKeys()) s.tribute.put(k, tr.getInt(k));
+        CompoundTag wd = tag.getCompound("warDays");
+        for (String k : wd.getAllKeys()) s.warDays.put(k, wd.getInt(k));
         s.lastDay = tag.contains("lastDay") ? tag.getLong("lastDay") : -1;
         return s;
     }

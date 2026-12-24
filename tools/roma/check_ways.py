@@ -9,7 +9,8 @@ from check_holes import BASE, read
 
 SOFT = ("air", "carpet", "torch", "lantern", "banner", "button", "pressure_plate", "sconce", "rope", "flower", "fern", "tulip", "poppy", "dandelion",
         "allium", "bluet", "bush", "rose", "wheat", "carrots", "potatoes", "beetroots", "vine", "sign", "awning", "_door", "fence_gate", "rail",
-        "tripwire", "lever", "shelf", "sapling", "short_grass", "tall_grass", "string", "chain", "candle", "blocksubstitution", "azure", "lily", "peony", "orchid", "daisy", "sheaf")
+        "tripwire", "lever", "shelf", "sapling", "short_grass", "tall_grass", "string", "chain", "candle", "blocksubstitution", "azure", "lily", "peony", "orchid", "daisy", "sheaf",
+        "_grass", "marigold", "hibiscus", "heather", "_iris", "lilac", "anemone", "bluebell", "lavender", ":stick", "cobweb")
 THING = ("bed", "chest", "barrel", "lectern", "furnace", "loom", "anvil", "cauldron", "smithing", "grindstone", "crafting", "bookshelf", "sack", "jar", "brewing", "cartography")
 WALK, JUMP, BODY = 0.61, 1.25, 1.8
 
@@ -37,7 +38,7 @@ def shape(name, p):
         return [], []
     if n.endswith(("_block", "_planks", "_log", "_wood", "_bricks")):
         return [(0.0, 1.0)], [1.0]
-    if any(s in n for s in SOFT):
+    if any(s in name for s in SOFT) and n != "grass_block":
         return [], []
     if "fence" in n or n.endswith("_wall") or "pane" in n or n == "iron_bars" or n == "post":
         return [(0.0, 1.5 if "pane" not in n and n != "iron_bars" else 1.0)], []

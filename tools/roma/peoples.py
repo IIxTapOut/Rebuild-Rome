@@ -260,6 +260,8 @@ def main():
     out = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "src/main/resources/blueprints/rebuildrome"))
     for rel, fn in PIECES.items():
         m, off = fn()
+        import yards
+        yards.dress(m, off, *rel.split("/"))
         trim(m)
         path = os.path.join(out, rel + ".blueprint")
         os.makedirs(os.path.dirname(path), exist_ok=True)

@@ -298,7 +298,8 @@ public final class SettlementBuilder {
                 continue;
             }
             entries.put(e.path(), e);
-            out.add(new PlotSpec(e.path(), e.role(), e.weight(), e.minTier(), biggest.sizeX(), biggest.sizeZ(), biggest.entranceSide()));
+            out.add(new PlotSpec(e.path(), e.role(), e.weight(), e.minTier(), biggest.sizeX(), biggest.sizeZ(),
+                    e.role().equals("decor") ? -1 : biggest.entranceSide()));
         }
         return out;
     }
@@ -416,11 +417,11 @@ public final class SettlementBuilder {
                     for (int y = Math.min(top, lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, wx, wz)); y > g.get(x, z); y--) {
                         BlockState s = lvl.getBlockState(p.set(wx, y, wz));
                         if (io.github.iixtapout.rebuildrome.city.TreeFeller.mushroom(s)) io.github.iixtapout.rebuildrome.city.TreeFeller.fell(lvl, p.immutable(), l -> false);
-                        else if (s.getFluidState().is(net.minecraft.tags.FluidTags.LAVA)) lvl.setBlock(p, Blocks.STONE.defaultBlockState(), Block.UPDATE_CLIENTS);
+                        else if (s.getFluidState().is(net.minecraft.tags.FluidTags.LAVA)) lvl.setBlock(p, (lvl.getBlockState(p.above()).isAir() ? Blocks.GRASS_BLOCK : Blocks.STONE).defaultBlockState(), Block.UPDATE_CLIENTS);
                         else if (s.is(BlockTags.LEAVES) || s.is(BlockTags.LOGS) || s.is(Blocks.CACTUS) || s.is(Blocks.VINE)) lvl.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
                     }
                     for (int y = g.get(x, z); y > g.get(x, z) - 10; y--)     // a lava pool cut open would run over the field
-                        if (lvl.getFluidState(p.set(wx, y, wz)).is(net.minecraft.tags.FluidTags.LAVA)) lvl.setBlock(p, Blocks.STONE.defaultBlockState(), Block.UPDATE_CLIENTS);
+                        if (lvl.getFluidState(p.set(wx, y, wz)).is(net.minecraft.tags.FluidTags.LAVA)) lvl.setBlock(p, (lvl.getBlockState(p.above()).isAir() ? Blocks.GRASS_BLOCK : Blocks.STONE).defaultBlockState(), Block.UPDATE_CLIENTS);
                 }
         });
     }
@@ -521,7 +522,7 @@ public final class SettlementBuilder {
         for (SettlementPlan.Plot plot : plan.plots()) {
             BlueprintPool.Entry entry = entries.get(plot.spec().id());
             Blueprint bp = entry == null ? null : blueprintFor(plot, entry, pool, Math.max(tier, plot.spec().minTier()), cache, new int[1]);
-            int side = bp == null ? -1 : bp.entranceSide();
+            int side = bp == null || plot.spec().entranceSide() < 0 ? -1 : bp.entranceSide();
             int turns = plot.rotationQuarterTurns();
             if (side >= 0) {
                 withDoor++;

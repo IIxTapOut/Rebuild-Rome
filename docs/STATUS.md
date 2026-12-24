@@ -99,8 +99,10 @@ KI-gegen-KI-Kriege als Hintergrundsimulation (ADR-0005).
 | Spawnschutz, Dorfwachen, Reparaturen | `settlement/safety/`, `military/Duty` | ✅ `docs/systeme/siedlungen.md` (Sicherheit) | Unit `SafeZoneTest`; GameTests `SafetyGameTests` |
 | Münzschmiede | `trade/MintService`, `civic/moneta` | ✅ | Unit `MintRulesTest`; GameTest `the_mint_strikes_denarii` |
 | Taktiken (Schildwall, Testudo, Phalanx) | `military/tactics/`, `client/tactics/` | ✅ Spielerbefehle (H), Tafel, HUD, KI | Unit `FormationLayoutTest`, `TacticRulesTest`; GameTests `testudo_…`, `shieldwall_…`, `ai_greeks_…`, `player_orders_…`; Client `-Pscene=console` |
+| Feldherr der KI-Heere (Linie, Reserve, Flankenangriff) | `military/tactics/FieldCommand`, `FieldPlan` | ✅ `docs/systeme/taktiken.md` | Unit `FieldPlanTest`; GameTest `a_general_draws_up_his_army`; Messung `BattleLoadTests` |
+| Höfe der Völker (Arbeitsplätze, Bäume, Blumen, Vorräte oben) | `tools/roma/yards.py`, eigene Stadt: `city/YardPlants` | ✅ | `check_ways.py`; GameTest `yards_of_finished_houses_turn_green` |
 | Tore + durchgehende Hauptstraßen | `settlement/plan/MainStreets`, `settlement/build/GateBuilder` | ✅ | Unit `MainStreetsTest`; alle Dorf-GameTests (`waysOut`); Client `walk` |
-| Militär/Loadouts | `military/` | 🟡 Loadouts je Kultur, Garnison, Anwerbung, Reiter sitzen sofort auf (Kriegspferde 36 HP); offen: Reiter-KI | – |
+| Militär/Loadouts | `military/` | 🟡 Loadouts je Kultur, Garnison, Anwerbung, Reiter sitzen sofort auf (Kriegspferde 36 HP); Reiter-KI siehe eigene Zeile | – |
 | Loot/Gegner | `loot/` | ⬜ | M7 |
 
 
@@ -110,15 +112,10 @@ Legende: ✅ fertig · 🟡 begonnen · ⬜ offen · 🔴 kaputt
 - Stilpfade der Kulturen eingetragen und geprüft: Römer `byzantine/Byzantine_for_1.20`, Griechen `minecolonies/ancientathens`,
   Gallier und Germanen seit 22.12. eigene Bauten (alte Dörfer: `gallic_old.json` = Caledonia, `germanic_old.json` = Nordic).
 - Terrain-Pass an Gebäudegrenzen: Mauern/Zäune passen ihre Form an das neue Gelände an (gewollt).
-- Gebäude ohne Tür im Bauplan (offene Säulenhallen wie Rathaus, Bibliothek, Steinmetz) werden zufällig halb gedreht.
-- Stadtrand wirkt noch locker; ggf. Felder/Weiden als Füller am Rand.
-- Siedlungen entstehen zur Laufzeit, sobald man ~150 Blöcke herankommt → Bau kann man in der Ferne „wachsen“ sehen.
-  Später: Kern schon bei der Chunk-Generierung (eigene Struktur).
-- Rom ist im direkten Vergleich deutlich stärker als alle anderen (12 gegen 12 meist ohne große Verluste) → Gesamt-Balance.
+- Stadtrand der Dörfer wirkt noch locker; ggf. Felder/Weiden als Füller am Rand.
+- Siedlungen entstehen zur Laufzeit, seit 24.12. aus 380 Blöcken (`SettlementSpawner.REACH`, Land wird vorausgeladen). Wer sehr schnell fliegt, kann noch eine Baustelle sehen.
 - Phalanx gegen reine Reiterei ist schwächer als dieselben Männer in lockerer Ordnung (KI löst sie nach Umgehung auf).
-- Kriegsdauer der KI-Kriege wird nicht gespeichert (nach Neustart beginnt die Friedenschance wieder niedrig).
 - KI-Kriege sind reine Zahlen (Plünderung = Wohlstand weg); KI-Eroberungen und Überfälle auf die Spieler-Kolonie sind inzwischen da (siehe oben).
-- Gefallene Garnisonssoldaten werden beim nächsten Wachstum ersetzt (noch kein regelmäßiger Nachschub ohne Wachstum).
 - Rekrutierungstafel: Stadtstufe zählt aktuell Bürger, Rathaus-Stufe, Gebäudezahl, Kaserne – Provinzen/Forschung noch nicht.
 - Recruits-Sold (`RecruitsPayment`) ist standardmäßig aus; Recruits-Upkeep-Kisten funktionieren nicht mit dem
   MineColonies-Warenhaus (braucht vanilla `Container`) → eigene Annona-Versorgung. Recruits-Einheitenlimit (100) bleibt.

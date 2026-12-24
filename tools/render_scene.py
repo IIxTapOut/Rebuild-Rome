@@ -26,9 +26,18 @@ DEFAULT_JARS = [
 ]
 GRASS_TINT = (145, 189, 89)
 FOLIAGE_TINT = (119, 171, 47)
-SKIP = ("short_grass", "tall_grass", "fern", "dead_bush", "torch", "flower", "dandelion", "poppy",
-        "tulip", "azure_bluet", "oxeye_daisy", "cornflower", "allium", "lily_of_the_valley", "sapling", "button",
-        "barrier", "structure_void", "light")
+SKIP = ("torch", "button", "barrier", "structure_void", ":light")
+# plants: drawn as little pictures standing in the cell
+PLANTS = ("short_grass", "tall_grass", "fern", "dead_bush", "sunflower", "wildflower", "dandelion", "poppy", "tulip", "azure_bluet", "oxeye_daisy", "cornflower", "allium",
+          "lily_of_the_valley", "sapling", "orchid", "rose_bush", "lilac", "peony", "wheat", "carrots", "potatoes", "beetroots", "_grass", "marigold", "hibiscus", "_iris",
+          "heather", "bluebell", "lavender", "anemone", "cattail", "flax", "sweet_berry_bush", "sugar_cane", "cobweb")
+NO_PLANT = ("block", "potted", "leaves")
+CROPS = {"wheat": "wheat_stage7", "carrots": "carrots_stage3", "potatoes": "potatoes_stage3", "beetroots": "beetroots_stage3", "sweet_berry_bush": "sweet_berry_bush_stage3", "flax": "flax_stage7"}
+
+
+def plant(state):
+    n = state.split("[")[0].split("|")[0]
+    return any(p in n for p in PLANTS) and not any(p in n for p in NO_PLANT) and not n.endswith(("_slab", "_stairs"))
 STRIP_SUFFIXES = ("_stairs", "_slab", "_wall", "_fence_gate", "_fence", "_pressure_plate", "_trapdoor",
                   "_door", "_pane", "_carpet", "_vertical_slab")
 WOODS = ("oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "mangrove", "cherry", "bamboo", "crimson", "warped")
@@ -78,6 +87,28 @@ class Palette:
             return None
         n = len(px)
         return tuple(sum(p[i] for p in px) // n for i in range(3))
+
+    def sprite(self, state, size):
+        """Picture of a plant, {size} pixels high, or None."""
+        key = ("sprite", state, size)
+        if key not in self.cache:
+            full = state.split("[")[0].split("|")[0]
+            ns, name = full.split(":") if ":" in full else ("minecraft", full)
+            half = "upper" if "half=upper" in state else "lower"
+            img = None
+            for c in (CROPS.get(name), name, f"{name}_{'top' if half == 'upper' else 'bottom'}", f"{name}_{half}", f"{name}_top", f"{name}_1", f"{name}_0", f"{name}_stage7"):
+                hit = c and (self.index.get((ns, c)) or self.index.get(("minecraft", c)))
+                if hit:
+                    img = Image.open(io.BytesIO(hit[0].read(hit[1]) if hit[0] else open(hit[1], "rb").read())).convert("RGBA").crop((0, 0, 16, 16))
+                    if any(q in name for q in ("grass", "fern")):
+                        r, g, b, a = img.split()
+                        img = Image.merge("RGBA", [q.point(lambda v, t=t: v * t // 255) for q, t in zip((r, g, b), GRASS_TINT)] + [a])
+                    img = img.resize((size, size), Image.NEAREST)
+                    break
+            if img is None:
+                self.unknown.add(state)
+            self.cache[key] = img
+        return self.cache[key]
 
     def _candidates(self, name, face):
         base = name
@@ -252,7 +283,7 @@ def render(path, out_dir, pal, scale, angle, below=None, front=None):
         sy, layers = min(sy, below), layers[:below]
     if front is not None:
         sz, layers = min(sz, front), [l[:min(sz, front) * sx] for l in layers]
-    solid = [i != 0 and not any(s in palette[i].split("|")[0].split("[")[0] for s in SKIP) for i in range(len(palette))]
+    solid = [i != 0 and not any(palette[i].split(",")[0].split("|")[0].split("[")[0].endswith(s) if s == ":light" else s in palette[i].split("|")[0].split("[")[0] for s in SKIP) for i in range(len(palette))]
 
     def get(x, y, z):
         if 0 <= x < sx and 0 <= y < sy and 0 <= z < sz:
@@ -274,7 +305,8 @@ def render(path, out_dir, pal, scale, angle, below=None, front=None):
     ox, oy = sz * w2, sy * h2 + scale
 
     shapes = [shape(p) for p in palette]
-    full = [solid[i] and shapes[i] is FULL and not palette[i].split("[")[0].endswith(("_leaves", "glass")) for i in range(len(palette))]
+    grows = [plant(p) for p in palette]
+    full = [solid[i] and not grows[i] and shapes[i] is FULL and not palette[i].split("[")[0].endswith(("_leaves", "glass")) for i in range(len(palette))]
     # neighbours that would hide a block: above and the two sides that face the camera
     inv = lambda a, b: next((dx, dz) for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)) if tuple(p - q for p, q in zip(rot(dx, dz), rot(0, 0))) == (a, b))
     seen = [(0, 1, 0)] + [(q[0], 0, q[1]) for q in (inv(1, 0), inv(0, 1))]
@@ -304,6 +336,11 @@ def render(path, out_dir, pal, scale, angle, below=None, front=None):
 
     for _, y, rx, rz, x, z, idx in blocks:
         bid = palette[idx].split("[")[0]
+        if grows[idx]:
+            pic = pal.sprite(palette[idx], max(4, int(scale * 0.62)))
+            if pic:
+                img.paste(pic, (int(ox + (rx - rz) * w2 - pic.width / 2), int(oy + (rx + rz + 1) * h4 - (y - 1) * h2 - pic.height)), pic)
+            continue
         top = pal.color(bid, "top")
         side = pal.color(bid, "side")
         for x0, y0, z0, x1, y1, z1 in shapes[idx]:

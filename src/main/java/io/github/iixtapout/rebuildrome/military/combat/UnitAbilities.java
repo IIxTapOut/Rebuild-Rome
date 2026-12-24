@@ -113,8 +113,8 @@ public final class UnitAbilities {
                     if (elite) m.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 40, 0, true, true));
                 }
             }
-            case "rally" -> aura(level, m, 12, new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 40, 0, true, false));
-            case "eagle" -> aura(level, m, 16, new MobEffectInstance(MobEffects.DAMAGE_BOOST, 40, 0, true, false));
+            case "rally" -> aura(level, m, 12, CENTURY, a -> a.getHealth() < a.getMaxHealth() * RALLIED, new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 40, 0, true, false));
+            case "eagle" -> aura(level, m, 16, EAGLE, a -> true, new MobEffectInstance(MobEffects.DAMAGE_BOOST, 40, 0, true, false));
             case "charge" -> charge(level, m, t, now);
             default -> { }
         }
@@ -161,10 +161,16 @@ public final class UnitAbilities {
         t.putLong("cooldown", now + 240);
     }
 
-    private static void aura(ServerLevel level, Mob leader, double radius, MobEffectInstance effect) {
-        for (Mob ally : level.getEntitiesOfClass(Mob.class, leader.getBoundingBox().inflate(radius),
-                a -> a != leader && a.isAlive() && a.getPersistentData().contains(UnitOutfitter.UNIT_KEY) && allied(leader, a)))
-            ally.addEffect(new MobEffectInstance(effect));
+    /** So many men an officer can lead: the nearest. Without a limit one voice carries a whole legion, and great battles tip over. */
+    private static final int CENTURY = 7, EAGLE = 14;
+    /** The centurion steadies those who falter: men with less than this share of their health. */
+    private static final float RALLIED = 0.6f;
+
+    private static void aura(ServerLevel level, Mob leader, double radius, int men, java.util.function.Predicate<Mob> needs, MobEffectInstance effect) {
+        List<Mob> near = level.getEntitiesOfClass(Mob.class, leader.getBoundingBox().inflate(radius),
+                a -> a != leader && a.isAlive() && a.getPersistentData().contains(UnitOutfitter.UNIT_KEY) && allied(leader, a) && needs.test(a));
+        if (near.size() > men) near.sort(java.util.Comparator.comparingDouble(a -> a.distanceToSqr(leader)));
+        for (Mob ally : near.subList(0, Math.min(men, near.size()))) ally.addEffect(new MobEffectInstance(effect));
     }
 
     static boolean allied(Mob a, Mob b) {

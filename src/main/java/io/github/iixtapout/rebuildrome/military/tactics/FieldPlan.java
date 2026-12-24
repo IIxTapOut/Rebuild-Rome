@@ -12,9 +12,9 @@ public final class FieldPlan {
     /** Men held back: a fifth of an army that can spare them. */
     public static int reserve(int linesmen) { return linesmen < 24 ? 0 : Math.max(5, linesmen / 5); }
 
-    /** Sizes of the blocks from left to right for so many men in the line: about thirteen each, two at least. */
-    public static int[] blocks(int men) {
-        int n = Math.max(2, Math.min(5, (int) Math.round(men / 13.0)));
+    /** Sizes of the blocks from left to right for so many men in the line: about thirteen each, two at least; a phalanx needs depth ({@code deep}): twenty, and one is enough. */
+    public static int[] blocks(int men, boolean deep) {
+        int n = Math.max(deep ? 1 : 2, Math.min(5, (int) Math.round(men / (deep ? 20.0 : 13.0))));
         int[] out = new int[n];
         for (int i = 0; i < n; i++) out[i] = men / n + (i < men % n ? 1 : 0);
         return out;
@@ -41,8 +41,11 @@ public final class FieldPlan {
      */
     public static boolean commit(double worst, boolean turned, long ticks) { return ticks > 40 && (worst < 0.55 || turned) || ticks > 420; }
 
-    /** Horse against the flank once the lines hold each other fast; at once if the enemy's archers stand open. */
-    public static boolean ride(long ticksOfFight, int enemyShooters, int enemies) { return ticksOfFight > (enemyShooters * 3 > enemies ? 0 : 60); }
+    /** Horse against the flank once the lines hold each other fast; at once if the enemy is hardly more than archers. */
+    public static boolean ride(long ticksOfFight, int enemyShooters, int enemies) { return ticksOfFight > (enemyShooters * 2 > enemies ? 0 : 80); }
+
+    /** What riders of a general see in enemy riders: they are met first, or they would be among our archers. */
+    public static final double INTERCEPT = 4;
 
     /** A people that keeps its head lets the enemy come through its arrows first. */
     public static boolean await(double aggression, int shooters, int enemyShooters, long ticks) { return aggression < 0.5 && shooters >= 4 && shooters > enemyShooters * 1.2 && ticks < 260; }

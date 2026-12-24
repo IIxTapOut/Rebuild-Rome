@@ -49,6 +49,19 @@ suchen → anrücken (um eine feindliche Front herum) → durchbrechen → **fre
 
 Danach bekam das Fußvolk 10 s lang 15 % mehr Schaden nach dem Durchbruch (`TacticRules.SWING`).
 
+## Der Feldherr der KI (24.12.)
+Ab 20 Mann einer Seite, davon 12 in der Linie, und 12 Gegnern in 50 Blöcken führt `FieldCommand` das ganze Heer (Zahlen in `FieldPlan`, rein, Unit-Test):
+- **Aufstellen:** zwei bis fünf Blöcke zu rund 13 Mann nebeneinander, Schützen dahinter, ein Fünftel als Reserve 11 Blöcke zurück (die Schwersten),
+  Reiter als Keil auf dem Flügel mit weniger Gegnern. Taktik je Block: Phalanx, wer Speere und das Wissen hat; hitzige Völker (Angriffslust > 0,65) Keil; sonst Schildwall.
+- **Vorrücken:** die Linie geht im Takt ihres langsamsten Blocks und dreht sich mit dem Gegner. Besonnene Völker (< 0,5) mit mehr Schützen lassen ihn bis zu 13 s kommen.
+- **Treffen:** jeder Block geht an den Gegner. Reiter greifen nach 3 s die Flanke an, bei vielen feindlichen Schützen sofort. Die Reserve geht dorthin, wo ein Block
+  unter 55 % fällt oder umgangen wird, spätestens nach 21 s. Reste unter vier Mann schließen sich dem Nachbarn an.
+- Rückzug nur einmal je Block. Trupps unter neun Mann bilden neben der Linie keine eigenen Formationen mehr.
+- Wo keine Linie stehen kann (Gassen, Klippen, Wasser), bleibt es bei der Trupp-KI (`TacticsAI`).
+
+Gemessen mit `RR_ARGS=-PbigBattle=60 tools/gametests.sh BattleLoadTests` (60 gegen 60, Zeilen `[Load]`): Vorher standen nach drei Minuten noch die Hälfte der Männer in
+winzigen Schildwällen herum, bei 45 Rückzügen. Jetzt treffen die Linien nach rund 20 s aufeinander, nach weiteren 45 s ist die Schlacht entschieden. Serverzeit 5–13 ms je Tick.
+
 ## Aufbau
 - `Tactic`, `Stance`, `FormationLayout` (Plätze, Zuteilung: Offizier vorn rechts, Schilde vorn, Sarissen dahinter,
   Adlerträger in die Mitte), `TacticRules` (Zahlen), `TacticChooser` (KI-Entscheidung) – rein, mit Unit-Tests.

@@ -283,6 +283,8 @@ def write(pieces, base):
     os.makedirs(out, exist_ok=True)
     for rel, fn in pieces.items():
         m, off = fn()
+        import yards
+        scenes = yards.dress(m, off, base, rel)
         trim(m)
         m.save(os.path.join(out, rel + ".blueprint"), rel + ".blueprint", off)
-        print("wrote", base + "/" + rel, f"{m.sx}x{m.sy}x{m.sz}")
+        print("wrote", base + "/" + rel, f"{m.sx}x{m.sy}x{m.sz}", *(scenes or ()))

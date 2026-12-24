@@ -162,10 +162,12 @@ final class FormationMind {
     private static void aim(ServerLevel level, Formation f, List<Foe> foes) {
         Foe best = null;
         double bw = -Double.MAX_VALUE;
+        boolean led = f.mounted && FieldCommand.leads(level, f);
         for (Foe x : foes) {
             int company = 0;
             for (Foe o : foes) if (o != x && o.e.distanceToSqr(x.e) < 25) company++;
-            double w = BattleMind.worth(x.distance, company, x.shoots, x.spear, front(f, x), f.mounted) + (x.e.getUUID().equals(f.quarry) ? 1 : 0);
+            double w = BattleMind.worth(x.distance, company, x.shoots, x.spear, front(f, x), f.mounted) + (x.e.getUUID().equals(f.quarry) ? 1 : 0)
+                    + (led && x.e.isPassenger() ? FieldPlan.INTERCEPT : 0);
             if (w > bw) { bw = w; best = x; }
         }
         if (best == null) return;

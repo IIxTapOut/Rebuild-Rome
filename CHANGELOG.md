@@ -2,6 +2,18 @@
 
 Neueste Einträge oben. Format: `## JJJJ-MM-TT – Kurztitel` + Stichpunkte.
 
+## 2026-12-24 – Feldherren, Höfe, Dörfer ohne Baustelle
+- **Feldherr für Heere ohne Spieler:** Ab 20 Mann stellt er eine Schlachtreihe auf, mit Schützen dahinter, Reserve und Reitern auf dem Flügel. Die Linien rücken geschlossen vor,
+  die Reiter gehen in die Flanke, die Reserve dorthin, wo es bricht. Vorher zerfielen große Schlachten in viele kleine Trupps, die ständig zurückwichen. `docs/systeme/taktiken.md`.
+- **Dörfer stehen schon, wenn du ankommst:** Sie entstehen jetzt aus 380 statt 150 Blöcken Entfernung, ihr Land wird vorher geladen. Man sieht sie nicht mehr aus dem Boden wachsen,
+  und sie stehen früher auf der Karte.
+- **Höfe aller Völker belebt:** Backofen, Holzstapel, Bienenkörbe, Webgestell, Kessel, Teppiche mit Krug, Heuschober, Obstbäume, Beete, Blumen und Gras, je nach Volk und Haus
+  verschieden (`tools/roma/yards.py`). Leere Obergeschosse und Turmdecks haben Vorräte und Waffen.
+- **Deine eigene Stadt grünt auch:** Um fertige Häuser wachsen von selbst Gras und Blumen, ohne Kosten.
+- **Behoben:** Offene Werkstätten, Kornspeicher und Hallen standen in Dörfern oft mit dem Rücken zur Straße. Jetzt schaut jede Vorderseite zum Weg.
+- **Behoben:** Standbilder von bis zu fünf Sekunden, wenn eine Stadt im dichten Wald entstand (das Aufräumen loser Blätter lud Gelände nach).
+- **Behoben:** Lava im Baugrund lief über den Platz der Donnereiche. Kriege zwischen anderen Reichen vergessen nach einem Neustart nicht mehr, wie lange sie dauern.
+
 ## 2026-12-23 – Hauptstädte und Weltwunder aller Völker
 - **Sieben neue Hauptstädte**, jede mit eigenem Straßenbild, eigener Mauer, Palast, Herrscher auf dem Thron und eigenen Plätzen: Rhodos (Griechen), Karthago, Bibracte (Gallier),
   Marobudum (Germanen), Gelonos (Skythen), Sarmizegetusa (Daker), Skodra (Illyrer).
