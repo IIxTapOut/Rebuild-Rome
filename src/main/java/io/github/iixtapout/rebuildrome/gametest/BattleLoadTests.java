@@ -145,7 +145,7 @@ public final class BattleLoadTests {
         h.succeedWhen(() -> h.assertTrue(done[0], "they still fight"));
     }
 
-    private static final int TIER = Integer.getInteger("rebuildrome.greatBalance", 0), GREAT = 36, RUNS = Integer.getInteger("rebuildrome.balanceRuns", 4), LIMIT = 3600;
+    private static final int TIER = Integer.getInteger("rebuildrome.greatBalance", 0), GREAT = Integer.getInteger("rebuildrome.greatMen", 36), RUNS = Integer.getInteger("rebuildrome.balanceRuns", 4), LIMIT = 3600;
     private static final List<String> FOES = List.of(System.getProperty("rebuildrome.greatFoes", "greek,gallic,germanic,thracian,scythian,illyrian,carthaginian,egyptian").split(","));
 
     /**

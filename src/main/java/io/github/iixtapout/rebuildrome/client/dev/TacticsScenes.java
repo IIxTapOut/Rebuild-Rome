@@ -71,6 +71,12 @@ final class TacticsScenes {
                 troop(level, "greek", greece, 0, -16, "hoplite", 7, "phalangite", 13);
                 troop(level, "roman", rome, 0, 14, "hastati", 9, "principes", 9, "centurio", 2);
             }
+            case "great" -> {                                           // two generals draw up their armies; argument: the enemy (gallic, greek, …)
+                String c = name.contains(" ") ? name.split(" ")[1] : "gallic", foe = fa.createAiFaction("Heer Bild", c).orElse(null);
+                fa.setRelation(rome, foe, FactionAccess.Relation.ENEMY);
+                great(level, "roman", rome, -30, -1);
+                great(level, c, foe, 14, 1);
+            }
             case "charge" -> {
                 troop(level, "greek", greece, 0, -16, "hoplite", 7, "phalangite", 11);
                 troop(level, "gallic", gaul, 0, 14, "warrior", 14, "noble_rider", 4);
@@ -211,6 +217,19 @@ final class TacticsScenes {
                 }
             }
             default -> RebuildRome.LOGGER.warn("[Console] unknown scene {}", name);
+        }
+    }
+
+    /** Forty men as a city of the fourth tier would send them, twelve abreast. */
+    private static void great(ServerLevel level, String culture, String faction, int dz, int dir) {
+        var roles = CultureRegistry.INSTANCE.get(ResourceLocation.fromNamespaceAndPath(RebuildRome.MOD_ID, culture)).orElseThrow().unitRoles().stream().filter(r -> r.minTier() <= 4 && !r.elephant()).toList();
+        for (int i = 0; i < 40; i++) {
+            var role = Garrison.pick(roles, i);
+            BlockPos at = BlockPos.containing(origin.add((i % 12 - 5.5) * 2, 0, dz + dir * (i / 12) * 2.0));
+            Mob m = Garrison.spawnUnit(level, role, at, faction);
+            if (m == null) continue;
+            Integrations.units().setAggressive(m);
+            Garrison.provide(level, m, role, new java.util.Random(i));
         }
     }
 

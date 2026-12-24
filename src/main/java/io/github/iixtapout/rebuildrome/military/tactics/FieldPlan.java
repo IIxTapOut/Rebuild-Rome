@@ -44,6 +44,9 @@ public final class FieldPlan {
     /** Horse against the flank once the lines hold each other fast; at once if the enemy is hardly more than archers. */
     public static boolean ride(long ticksOfFight, int enemyShooters, int enemies) { return ticksOfFight > (enemyShooters * 2 > enemies ? 0 : 80); }
 
+    /** Wedges to ride in: more than eight in one get into each other's way. Both wings from the second on. */
+    public static int squadrons(int riders) { return Math.max(1, Math.min(4, (riders + 2) / 6)); }
+
     /** What riders of a general see in enemy riders: they are met first, or they would be among our archers. */
     public static final double INTERCEPT = 4;
 

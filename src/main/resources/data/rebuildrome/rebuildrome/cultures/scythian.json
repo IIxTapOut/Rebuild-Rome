@@ -128,7 +128,7 @@
       ],
       "horse": "magistuarmory:barding@orange;border/red;magistuarmory:horse/yellow|orange;border/yellow",
       "attributes": {
-        "minecraft:generic.max_health": 42.7,
+        "minecraft:generic.max_health": 43.2,
         "minecraft:generic.knockback_resistance": 0.4
       },
       "ability": "charge"

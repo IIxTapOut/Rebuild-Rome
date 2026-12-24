@@ -20,7 +20,7 @@
       "role": "infantry",
       "min_tier": 1,
       "entity": "recruits:recruit_shieldman",
-      "attributes": {"minecraft:generic.max_health": 29.4}, "loadout": [
+      "attributes": {"minecraft:generic.max_health": 29.5}, "loadout": [
         "antiquelegacy:illirian_helmet",
         "antiquelegacy:linothorax",
         "antiquelegacy:brown_celtic_pants",
@@ -48,7 +48,7 @@
       "role": "skirmisher",
       "min_tier": 1,
       "entity": "recruits:recruit",
-      "attributes": {"minecraft:generic.max_health": 26.5}, "loadout": [
+      "attributes": {"minecraft:generic.max_health": 26.6}, "loadout": [
         "antiquelegacy:phrygian_cap",
         "antiquelegacy:celtic_tunic",
         "antiquelegacy:brown_celtic_pants",
@@ -71,7 +71,7 @@
       "role": "infantry",
       "min_tier": 1,
       "entity": "recruits:recruit_shieldman",
-      "attributes": {"minecraft:generic.max_health": 29.3}, "loadout": [
+      "attributes": {"minecraft:generic.max_health": 29.4}, "loadout": [
         "antiquelegacy:illirian_helmet",
         "antiquelegacy:scale_thorax",
         "antiquelegacy:black_celtic_pants",
@@ -110,7 +110,7 @@
         ]
       ],
       "attributes": {
-        "minecraft:generic.max_health": 24.4, "minecraft:generic.movement_speed": 0.33
+        "minecraft:generic.max_health": 24.5, "minecraft:generic.movement_speed": 0.33
       }
     },
     {
@@ -118,7 +118,7 @@
       "role": "cavalry",
       "min_tier": 3,
       "entity": "recruits:horseman",
-      "attributes": {"minecraft:generic.max_health": 24.4},
+      "attributes": {"minecraft:generic.max_health": 24.5},
       "loadout": [
         "antiquelegacy:illirian_helmet+hair_plume_decoration#16606A",
         "antiquelegacy:scale_thorax",
@@ -149,7 +149,7 @@
         ]
       ],
       "attributes": {
-        "minecraft:generic.max_health": 76.2,
+        "minecraft:generic.max_health": 76.9,
         "minecraft:generic.knockback_resistance": 0.3,
         "minecraft:generic.movement_speed": 0.3
       },

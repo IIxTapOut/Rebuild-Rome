@@ -27,6 +27,11 @@ class FieldPlanTest {
         assertEquals(-at[0], at[2], 1e-9);
     }
 
+    @Test void noSquadronIsTooSmallForAWedge() {
+        for (int n = Tactic.WEDGE.minMen; n < 60; n++) assertTrue(n / FieldPlan.squadrons(n) >= Tactic.WEDGE.minMen, n + " riders");
+        assertEquals(2, FieldPlan.squadrons(12));
+    }
+
     @Test void theReserveGoesWhereItIsNeeded() {
         assertFalse(FieldPlan.commit(0.9, false, 200), "the line holds");
         assertTrue(FieldPlan.commit(0.5, false, 200), "a block is breaking");

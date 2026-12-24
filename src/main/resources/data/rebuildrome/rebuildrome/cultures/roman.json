@@ -50,7 +50,7 @@
     },
     {
       "id": "auxiliarii",
-      "attributes": {"minecraft:generic.max_health": 21.3},
+      "attributes": {"minecraft:generic.max_health": 21.6},
       "role": "infantry",
       "min_tier": 2,
       "entity": "recruits:recruit_shieldman",
@@ -87,7 +87,7 @@
       "role": "infantry",
       "min_tier": 2,
       "entity": "recruits:recruit_shieldman",
-      "attributes": {"minecraft:generic.max_health": 21.9}, "loadout": [
+      "attributes": {"minecraft:generic.max_health": 22.1}, "loadout": [
         "antiquelegacy:bronze_coolus+antiquelegacy:triple_feather_decoration#1E1A18",
         "antiquelegacy:hamata+antiquelegacy:chiton_decoration#9E1B1B",
         "antiquelegacy:bronze_roman_greaves",
@@ -125,7 +125,7 @@
       "role": "infantry",
       "min_tier": 3,
       "entity": "recruits:recruit_shieldman",
-      "attributes": {"minecraft:generic.max_health": 19.6},
+      "attributes": {"minecraft:generic.max_health": 19.8},
       "loadout": [
         "antiquelegacy:gallea+antiquelegacy:roman_crest_decoration#B01818",
         "antiquelegacy:segmentata+antiquelegacy:chiton_decoration#9E1B1B",
@@ -183,7 +183,7 @@
         ]
       ],
       "attributes": {
-        "minecraft:generic.max_health": 23.4
+        "minecraft:generic.max_health": 21.8
       },
       "cost": {
         "denarii": 24,
@@ -283,7 +283,7 @@
         ]
       ],
       "attributes": {
-        "minecraft:generic.max_health": 26.4,
+        "minecraft:generic.max_health": 26.7,
         "minecraft:generic.knockback_resistance": 0.3
       },
       "cost": {
@@ -345,7 +345,7 @@
       ],
       "horse": "magistuarmory:barding@purple;border/yellow;magistuarmory:eagle/yellow",
       "attributes": {
-        "minecraft:generic.max_health": 19.5,
+        "minecraft:generic.max_health": 18.0,
         "minecraft:generic.knockback_resistance": 0.15
       },
       "cost": {
@@ -385,7 +385,7 @@
         ]
       ],
       "attributes": {
-        "minecraft:generic.max_health": 38.9,
+        "minecraft:generic.max_health": 39.4,
         "minecraft:generic.knockback_resistance": 0.4
       },
       "cost": {

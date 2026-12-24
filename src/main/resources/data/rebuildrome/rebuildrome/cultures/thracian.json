@@ -166,7 +166,7 @@
         ]
       ],
       "attributes": {
-        "minecraft:generic.max_health": 74.5,
+        "minecraft:generic.max_health": 76.7,
         "minecraft:generic.knockback_resistance": 0.35
       },
       "ability": "sunder"

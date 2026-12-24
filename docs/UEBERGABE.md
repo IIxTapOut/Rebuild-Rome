@@ -1,8 +1,13 @@
 # Übergabe
 
-**Stand:** 2026-12-23 (abends) · zuletzt bearbeitet von: Claude (Opus 5.6) · Version 0.6.0+
+**Stand:** 2026-12-24 (morgens) · zuletzt bearbeitet von: Claude (Opus 5.6) · Version 0.6.0+
 
 ## Zuletzt erledigt
+- **24.12. nachts – Finn 01:03 „Features optimieren, alle Gebäude nochmal verbessern, danach Balance“:**
+  **Feldherr für KI-Heere** (`taktiken.md`, `FieldCommand`/`FieldPlan`, Punkt 9 der Liste), **Dörfer entstehen außer Sicht** (`SettlementSpawner.REACH`), Vorderseiten der
+  Bauten schauen zum Weg (`Blueprint.FRONT_SOUTH`), **Höfe und Obergeschosse** aller Völkerbauten (`tools/roma/yards.py`, läuft beim Erzeugen der Baupläne von selbst mit),
+  Begrünung in der eigenen Stadt (`YardPlants`), Standbilder beim Laubräumen behoben. **Balance neu, jetzt auch in großen Schlachten** (`balance.md`). Bilder an Finn: Höfe, Schlacht
+  → Feedback _offen_.
 - **23.12. abends – Hauptstädte und Weltwunder aller acht Völker** (`hauptstaedte.md`, `tools/roma/capital_*.py`), Häfen nur noch am Meer (Finn 21:22), `TreeFeller` schont Holzbauten,
   alle Gebäude aller Völker geprüft (`check_ways.py`, `check_holes.py`, Übersichten außen/innen), sechs schlichte Bauten neu (skythischer Kurgan, Gerberei, Wagen, Steinkrieger;
   dakischer Obstgarten, Steinsonne). Balance neu gemessen (`balance.md`). Bilder an Finn: `Rhodos_*.png`, `Karthago_Hafen_am_Meer.png` → Feedback _offen_.
@@ -53,7 +58,8 @@ Neues, das Zeit oder Geld kostet, immer daran messen. Balance der Soldaten bleib
    a. ✅ **Balance** aller Völker (`balance.md`). Messen: `RR_ARGS="-PtacticsBalance=army3+roman -PbalanceRuns=8" tools/gametests.sh TacticsBalanceTests`; 4 Kämpfe je Paar schwanken um ±2 Mann.
    b. ✅ **Hauptstädte der übrigen Völker** (`hauptstaedte.md`)
    c. ✅ **Alle Gebäude jeder Nation geprüft**
-9. **Feldherren-KI** (Flanken, Reserven, Rückzug) und **große Schlachten optimieren** (100+ Soldaten messen, dann beschleunigen)
+9. ✅ **Feldherren-KI** (Linie, Reserve, Flanke) und **große Schlachten**: 200 Mann kosten 7–15 ms je Tick, es musste nichts beschleunigt werden (`taktiken.md`)
+10. **Damit ist Finns Liste abgearbeitet.** Als Nächstes sein Probespiel und was er daraus wünscht. Vorschlag, noch nicht entschieden: Reiche von Anfang an grob auf der Karte.
 
 **Nicht bauen:** Belagerungen (zurückgestellt), berühmte Gegner (nur Idee) und was Finn in `IDEEN.md` nicht gewählt hat.
 
@@ -64,6 +70,9 @@ Neues, das Zeit oder Geld kostet, immer daran messen. Balance der Soldaten bleib
 - Mauern, die von Hand oder vor dem 22.12. gebaut wurden, kennt der Spawnschutz nicht (dort gilt die Hülle um die Gebäude).
 
 **Technik, die Zeit spart:**
+- Große Schlachten messen: `RR_ARGS="-PgreatBalance=3 -PbalanceRuns=4 [-PgreatFoes=greek,gallic] [-PgreatTactics=none|rome|foe]" tools/gametests.sh BattleLoadTests` → `[Great]` mit
+  Überlebenden und Schaden je Einheitentyp. Im Client: `scene great gallic`.
+- Baupläne der Völker nur über `tools/roma/peoples*.py` ändern: Danach laufen die Höfe automatisch darüber. `render_scene.py` zeichnet jetzt auch Pflanzen.
 - Bauplan ansehen ohne Spiel: `tools/render_scene.py`; Wege und Löcher: `tools/roma/check_ways.py`, `check_holes.py`. Stadtplan ohne Spiel: `CityBench`.
 - Konsole: `city capital egyptian 0 0` (Memphis an seinem natürlichen Platz), `citycam … w` (Kamera am Weltwunder), `incam <Bauplan>[#n] x y z tx ty tz` (Kamera in
   Bauplan-Koordinaten), `city fill 5 5` nach `busy`. Bauarbeiten laufen nur, wenn der Spieler in der Nähe ist: vorher `cmd tp @s x y z`.

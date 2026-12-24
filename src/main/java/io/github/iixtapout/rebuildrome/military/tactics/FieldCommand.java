@@ -43,7 +43,9 @@ final class FieldCommand {
         final String team;
         final CultureDefinition culture;
         final List<Block> line = new ArrayList<>();
-        Block reserve, horse;
+        Block reserve;
+        /** Squadrons: the first on the freer wing, the second on the other. */
+        final List<Block> horse = new ArrayList<>();
         double x, y, z, yaw, half;
         Phase phase = Phase.FORM;
         long since, met, seen;
@@ -60,7 +62,8 @@ final class FieldCommand {
     /** True for a block that takes its orders from a general. */
     static boolean leads(ServerLevel level, Formation f) {
         for (Battle b : of(level)) {
-            if (b.reserve != null && b.reserve.f == f || b.horse != null && b.horse.f == f) return true;
+            if (b.reserve != null && b.reserve.f == f) return true;
+            for (Block k : b.horse) if (k.f == f) return true;
             for (Block k : b.line) if (k.f == f) return true;
         }
         return false;
@@ -70,7 +73,7 @@ final class FieldCommand {
 
     static int[] report(ServerLevel level, String team) {
         for (Battle b : of(level)) if (b.team.equals(team))
-            return new int[]{b.line.size(), b.reserve == null ? 0 : b.reserve.f.men.size(), b.shooters, b.horse == null ? 0 : b.horse.f.men.size()};
+            return new int[]{b.line.size(), b.reserve == null ? 0 : b.reserve.f.men.size(), b.shooters, b.horse.stream().mapToInt(k -> k.f.men.size()).sum()};
         return null;
     }
 
@@ -139,7 +142,13 @@ final class FieldCommand {
         List<Mob> horse = army.stream().filter(m -> "cavalry".equals(UnitOutfitter.type(m)) && m.getVehicle() instanceof net.minecraft.world.entity.animal.horse.AbstractHorse).toList();
         if (horse.size() >= Tactic.WEDGE.minMen && culture.tactics().contains(Tactic.WEDGE)) {
             horse.forEach(io.github.iixtapout.rebuildrome.military.cavalry.RiderService::off);
-            b.horse = new Block(form(level, b, Tactic.WEDGE, horse, b.side * (b.half + 8), -3, true), b.side * (b.half + 8));
+            horse = new ArrayList<>(horse);
+            horse.sort(Comparator.comparingDouble(m -> -b.side * FormationService.local(eye, m.getX(), m.getZ())[0]));      // from the main wing over
+            int n = FieldPlan.squadrons(horse.size());
+            for (int i = 0; i < n; i++) {
+                double at = (i % 2 == 0 ? b.side : -b.side) * (b.half + 8 + i / 2 * 7);
+                b.horse.add(new Block(form(level, b, Tactic.WEDGE, horse.subList(horse.size() * i / n, horse.size() * (i + 1) / n), at, -3, true), at));
+            }
         }
         List<Mob> inLine = light;
         List<Mob> bows = army.stream().filter(m -> !m.isPassenger() && !inLine.contains(m) && ("archer".equals(UnitOutfitter.type(m)) || "skirmisher".equals(UnitOutfitter.type(m)))).toList();
@@ -149,7 +158,7 @@ final class FieldCommand {
         }
         b.shooters = bows.size();
         of(level).add(b);
-        RebuildRome.LOGGER.info("[Tactics] the general of {} draws up {} men: {} blocks ({}), {} in reserve, {} archers, {} riders", team, army.size(), sizes.length, how[0].id(), reserve.size(), bows.size(), b.horse == null ? 0 : horse.size());
+        RebuildRome.LOGGER.info("[Tactics] the general of {} draws up {} men: {} blocks ({}), {} in reserve, {} archers, {} riders", team, army.size(), sizes.length, how[0].id(), reserve.size(), bows.size(), b.horse.isEmpty() ? 0 : horse.size());
     }
 
     private static Tactic tactic(CultureDefinition culture, List<Mob> men) {
@@ -195,7 +204,7 @@ final class FieldCommand {
         var alive = st.all();
         b.line.removeIf(k -> !alive.contains(k.f));
         if (b.reserve != null && !alive.contains(b.reserve.f)) b.reserve = null;
-        if (b.horse != null && !alive.contains(b.horse.f)) b.horse = null;
+        b.horse.removeIf(k -> !alive.contains(k.f));
         if (b.line.isEmpty()) return false;
         Mob scout = scout(level, b);
         if (scout == null) return false;
@@ -230,8 +239,8 @@ final class FieldCommand {
         long fought = now - b.met;
         if (fought > 60) for (Block k : b.line) skirmishers(level, k.f, foes);
         for (Block k : List.copyOf(b.line)) fight(level, st, k.f, foes, now);
-        if (b.horse != null && b.horse.f.mode != Formation.Mode.ATTACK && FieldPlan.ride(fought, (int) foes.stream().filter(FieldCommand::shoots).count(), foes.size())) {
-            FormationMind.engage(b.horse.f, now, e.x, e.y, e.z, false);
+        if (b.horse.stream().anyMatch(k -> k.f.mode != Formation.Mode.ATTACK) && FieldPlan.ride(fought, (int) foes.stream().filter(FieldCommand::shoots).count(), foes.size())) {
+            for (Block k : b.horse) if (k.f.mode != Formation.Mode.ATTACK) FormationMind.engage(k.f, now, e.x, e.y, e.z, false);
             RebuildRome.LOGGER.info("[Tactics] the riders of {} go for the flank", b.team);
         }
         if (b.reserve != null) {
@@ -267,7 +276,7 @@ final class FieldCommand {
         }
         for (Block k : b.line) station(b, k, 0);
         if (b.reserve != null) station(b, b.reserve, -FieldPlan.BEHIND);
-        if (b.horse != null) station(b, b.horse, -3);
+        for (Block k : b.horse) station(b, k, -3);
     }
 
     private static void station(Battle b, Block k, double forward) {
