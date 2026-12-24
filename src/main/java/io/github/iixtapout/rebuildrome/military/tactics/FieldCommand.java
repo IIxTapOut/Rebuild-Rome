@@ -210,7 +210,7 @@ final class FieldCommand {
         double near = Double.MAX_VALUE;
         for (Block k : b.line) near = Math.min(near, nearest(foes, k.f.x, k.f.z));
         close(level, st, b);
-        for (Block k : b.line) if (!k.f.support.isEmpty()) TacticsOrders.placeSupport(level, k.f);
+        for (Block k : b.line) if (!k.f.support.isEmpty() && k.f.mode != Formation.Mode.ATTACK) TacticsOrders.placeSupport(level, k.f);      // archers do not run after a wedge into the fray
 
         if (b.phase == Phase.FORM) {
             double in = b.line.stream().mapToDouble(k -> k.f.cohesion()).average().orElse(1);

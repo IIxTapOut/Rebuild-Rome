@@ -183,7 +183,7 @@
         ]
       ],
       "attributes": {
-        "minecraft:generic.max_health": 18.3
+        "minecraft:generic.max_health": 23.4
       },
       "cost": {
         "denarii": 24,
@@ -345,7 +345,7 @@
       ],
       "horse": "magistuarmory:barding@purple;border/yellow;magistuarmory:eagle/yellow",
       "attributes": {
-        "minecraft:generic.max_health": 14.2,
+        "minecraft:generic.max_health": 19.5,
         "minecraft:generic.knockback_resistance": 0.15
       },
       "cost": {

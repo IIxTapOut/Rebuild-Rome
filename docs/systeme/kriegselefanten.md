@@ -14,8 +14,8 @@ kämpft der Mann zu Fuß.
 ## Werte
 | | |
 |---|---|
-| Leben / Rüstung | 260 / 12 |
-| Rüssel / wer danebensteht | 24 / 13, gegen Spieler 55 % davon |
+| Leben / Rüstung | 225 / 12 |
+| Rüssel / wer danebensteht | 18 / 9, gegen Spieler 55 % davon |
 | Niedertrampeln | 3 + 34 × Tempo (im Anlauf 13) |
 | Tempo | Schritt 3, Trab 4, Angriff 5,8 Blöcke/s |
 | Turm | hält 45 % der Pfeile von der Besatzung ab |

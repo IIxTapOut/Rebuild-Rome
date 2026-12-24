@@ -63,7 +63,8 @@ public final class FormationRosterTests {
                     h.assertTrue(f != null && f.tactic == t, t + " refused, " + n[0] + " men");
                     h.assertTrue(f.cohesion() >= 0.97, t + " not closed: " + f.cohesion());
                 })
-                .thenIdle(120).thenExecute(() -> {
+                .thenIdle(90).thenExecute(() -> wounded(level, player, men).forEach(m -> m.setHealth(m.getMaxHealth() * 0.4f)))
+                .thenIdle(30).thenExecute(() -> {
                     Formation f = FormationState.get(level).ownedBy(player.getUUID());
                     Map<String, int[]> where = new TreeMap<>();
                     double depth = 0, half = 0;
@@ -97,10 +98,18 @@ public final class FormationRosterTests {
                 }).thenSucceed();
     }
 
+    /** Four men of the rear ranks who are badly hurt: the centurion has to steady them. */
+    private static List<Mob> wounded(ServerLevel level, net.minecraft.world.entity.player.Player player, List<Mob> men) {
+        Formation f = FormationState.get(level).ownedBy(player.getUUID());
+        return men.stream().filter(m -> f.place(m.getUUID()) != null && f.place(m.getUUID()).rank() > 0 && !m.getPersistentData().getCompound(UnitOutfitter.UNIT_KEY).getBoolean("officer")).limit(4).toList();
+    }
+
     private static void bonuses(GameTestHelper h, ServerLevel level, Formation f, List<Mob> men, Tactic t) {
         Mob man = men.stream().filter(m -> f.place(m.getUUID()) != null && f.place(m.getUUID()).rank() == 0 && !"centurio".equals(m.getPersistentData().getCompound(UnitOutfitter.UNIT_KEY).getString("id"))).findFirst().orElseThrow();
         List<Mob> line = men.stream().filter(m -> f.place(m.getUUID()) != null && !m.getPersistentData().getCompound(UnitOutfitter.UNIT_KEY).getBoolean("officer")).toList();
-        boolean rally = line.stream().allMatch(m -> m.hasEffect(MobEffects.DAMAGE_RESISTANCE)), eagle = line.stream().allMatch(m -> m.hasEffect(MobEffects.DAMAGE_BOOST));
+        // the centurion steadies those who are hurt, and only them; the eagle lifts the fourteen nearest
+        boolean rally = line.stream().allMatch(m -> m.hasEffect(MobEffects.DAMAGE_RESISTANCE) == m.getHealth() < m.getMaxHealth() * 0.6f) && line.stream().anyMatch(m -> m.hasEffect(MobEffects.DAMAGE_RESISTANCE));
+        boolean eagle = line.stream().filter(m -> m.hasEffect(MobEffects.DAMAGE_BOOST)).count() >= Math.min(12, line.size() - 1);
         Mob foe = EntityType.ZOMBIE.create(level);
         double[] in = new double[3], arrows = new double[3], out = new double[3], loose = new double[2];
         double[] angles = {0, 90, 180};
