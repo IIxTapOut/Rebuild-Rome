@@ -11,7 +11,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -24,6 +26,65 @@ public final class SettlementGameTests {
     @GameTest(template = "village", timeoutTicks = 12000)
     public static void greek_village_on_hills(GameTestHelper helper) {
         village(helper, "greek", 3, 1234L, 8);       // of nine: own buildings are larger than those of the old pack, and every kind keeps to its share
+    }
+
+    /** A village in a dense dark forest: its roofs are to be seen from above, some trees stay between the houses, the forest around goes on. */
+    @GameTest(template = "empty_small", timeoutTicks = 12000)
+    public static void a_village_in_the_forest_cuts_a_clearing(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos mid = CityGameTests.middle(helper, 58000);
+        SettlementBuilder.Built[] built = new SettlementBuilder.Built[1];
+        int[] rows = {-1}, before = {0};
+        var trees = level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.CONFIGURED_FEATURE);
+        CityGameTests.land(helper, mid, 100, (x, z) -> 2 + 1.5 * Math.sin(x / 19.0), -99, 0, () -> rows[0] = 0);
+        helper.onEachTick(() -> {
+            if (rows[0] < 0 || built[0] != null) return;
+            for (int n = 0; n < 2 && rows[0] < 30; n++, rows[0]++)                          // a tree every six blocks
+                for (int k = 0; k < 30; k++) {
+                    int x = mid.getX() - 87 + 6 * k + rows[0] % 2 * 3, z = mid.getZ() - 87 + 6 * rows[0];
+                    var tree = trees.getOrThrow(k % 7 == 3 ? net.minecraft.data.worldgen.features.TreeFeatures.HUGE_RED_MUSHROOM : k % 3 == 1 ? net.minecraft.data.worldgen.features.TreeFeatures.OAK : net.minecraft.data.worldgen.features.TreeFeatures.DARK_OAK);
+                    tree.place(level, level.getChunkSource().getGenerator(), level.random, new BlockPos(x, level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, x, z), z));
+                }
+            if (rows[0] < 30) return;
+            before[0] = covered(level, mid, 0, 40);
+            built[0] = SettlementBuilder.build(level, mid.above(2), "germanic", 4, 77L, GridPlanner.Params.DEFAULT, 5, null).orElseThrow(() -> new IllegalStateException("no room"));
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(built[0] != null && built[0].ticket().isDone(), "still under construction");
+            int roofs = 0, hidden = 0;
+            for (var plot : built[0].placed()) {
+                if (plot.plot().spec().role().equals("decor") || plot.plot().spec().role().equals("temple")) continue;       // groves have trees of their own
+                var r = plot.plot().footprint();
+                for (int z = r.minZ(); z <= r.maxZ(); z++) for (int x = r.minX(); x <= r.maxX(); x++) {
+                    roofs++;
+                    if (leaves(level, built[0].origin().getX() + x, built[0].origin().getZ() + z)) hidden++;
+                }
+            }
+            int now = covered(level, mid, 0, 40), around = covered(level, mid, 76, 85);
+            RebuildRome.LOGGER.info("[GameTest] clearing: crowns over {} % of the village before, {} % now, {} % of the forest around; {} of {} columns of its houses under leaves", before[0], now, around, hidden, roofs);
+            if (!(before[0] > 60)) throw new IllegalStateException("that was no forest: " + before[0] + " %");
+            if (!(now >= 3 && now <= 25)) throw new IllegalStateException("crowns over " + now + " % of the village");
+            if (!(around > 50)) throw new IllegalStateException("the forest around is gone: " + around + " %");
+            if (!(hidden * 100 < roofs * 18)) throw new IllegalStateException("houses under trees (their gardens have some): " + hidden + " of " + roofs);
+            if (!(built[0].placed().stream().anyMatch(q -> q.plot().spec().role().equals("townhall")))) throw new IllegalStateException("no hall");
+        });
+    }
+
+    private static boolean leaves(ServerLevel level, int x, int z) {
+        BlockState s = level.getBlockState(new BlockPos(x, level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, x, z) - 1, z));
+        return s.is(net.minecraft.tags.BlockTags.LEAVES) || io.github.iixtapout.rebuildrome.city.TreeFeller.mushroom(s);
+    }
+
+    /** Percent of the ring around {@code mid} that lies under crowns. */
+    private static int covered(ServerLevel level, BlockPos mid, int from, int to) {
+        int n = 0, under = 0;
+        for (int z = -to; z <= to; z++) for (int x = -to; x <= to; x++) {
+            double r = Math.hypot(x, z);
+            if (r < from || r > to) continue;
+            n++;
+            if (leaves(level, mid.getX() + x, mid.getZ() + z)) under++;
+        }
+        return 100 * under / n;
     }
 
     /** Gallic hill fort (organic layout + palisade). */

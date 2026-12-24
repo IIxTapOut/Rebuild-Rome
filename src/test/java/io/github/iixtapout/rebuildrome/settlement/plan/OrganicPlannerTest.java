@@ -72,4 +72,28 @@ class OrganicPlannerTest {
     static boolean overlap(Rect a, Rect b) {
         return a.minX() <= b.maxX() && b.minX() <= a.maxX() && a.minZ() <= b.maxZ() && b.minZ() <= a.maxZ();
     }
+
+    /** On a steep hill the chief still gets his hall, in scattered villages and in grid towns, on the least steep place. */
+    @Test
+    void theHallFindsRoomOnASteepHill() {
+        int hall = 0, steep = 0;
+        for (int seed = 0; seed < 30; seed++) {
+            int s = seed;
+            HeightGrid hills = HeightGrid.of(149, 149, (x, z) -> (int) (90 + 9 * Math.sin(x / 11.0 + s) + 9 * Math.cos(z / 12.0 + 2 * s)));
+            PlotSpec big = new PlotSpec("hall", "townhall", 1, 1, 27, 23, 2);
+            for (SettlementPlan p : List.of(
+                    OrganicPlanner.plan(hills, 74, 74, List.of(big), HOUSES, DECOR, OrganicPlanner.Params.GALLIC, seed, null),
+                    GridPlanner.plan(hills, 74, 74, List.of(big), HOUSES, DECOR, GridPlanner.Params.DEFAULT, seed))) {
+                var h = p.plots().stream().filter(q -> q.spec() == big).findFirst();
+                if (h.isEmpty()) continue;
+                hall++;
+                int span = OrganicPlanner.span(hills, h.get().footprint());
+                if (span > 10) steep++;
+                assertTrue(span <= OrganicPlanner.HALL_SPAN, "hall on a cliff: " + span);
+            }
+        }
+        System.out.println("[OrganicPlannerTest] halls on steep hills: " + hall + " of 60, on a podium " + steep);
+        assertTrue(hall >= 50, "only " + hall + " of 60 villages have a hall");
+        assertTrue(steep > 0, "these hills are not steep enough to test anything");
+    }
 }

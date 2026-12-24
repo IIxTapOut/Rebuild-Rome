@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Format: `## JJJJ-MM-TT – Kurztitel` + Stichpunkte.
 
+## 2026-12-25 – Dörfer im Wald
+- **Dörfer schlagen sich eine Lichtung:** Ganze Bäume und Riesenpilze zwischen den Häusern verschwinden, einzelne bleiben stehen, hier und da ein Stumpf. Wächst das Dorf, wächst die Lichtung mit. Gärten und
+  heilige Haine behalten ihre Bäume. Gilt für neue Dörfer und beim nächsten Wachstum alter Dörfer. `docs/systeme/siedlungen.md`.
+- **Kein Dorf ohne Anführer:** Die Halle bekommt auch am Steilhang einen Platz, notfalls auf einem Podest. Geht es gar nicht, entsteht das Dorf an einer anderen Stelle.
+
 ## 2026-12-24 (spätabends) – Prätorianer früher, Griechen ganz aus eigenen Bauten
 - **Alle römischen Truppen eine Stadtstufe früher, Prätorianer schon ab Municipium** statt erst als Caput Imperii (Kaserne Stufe 2). Hastati, Auxiliare und Bogenschützen gibt es gleich im Vicus,
   Principes, Reiter und Centurionen im Oppidum. Auch die beiden Leibwächter kommen eine Stufe früher: Schildwächter ab Oppidum, Schwertwächter ab Municipium. `docs/systeme/balance.md`.

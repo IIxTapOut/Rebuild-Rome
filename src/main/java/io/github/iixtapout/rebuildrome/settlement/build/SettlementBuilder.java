@@ -97,8 +97,9 @@ public final class SettlementBuilder {
                 ? orient(raw, entries, pool, tier, cache, params) : raw;
         long buildingCount = plan.plotsForTier(tier).stream().filter(p -> !p.spec().role().equals("decor")).count();
         RebuildRome.LOGGER.info("Settlement plan ({}): {} plots, {} buildings at tier {}", cultureId, plan.plots().size(), buildingCount, tier);
-        if (buildingCount < minBuildings || water[half * size + half]) {
-            RebuildRome.LOGGER.info("Site rejected (buildings {} < {} or centre in water)", buildingCount, minBuildings);
+        boolean ruled = minBuildings <= 0 || landmarks.stream().noneMatch(s -> s.role().equals("townhall")) || plan.plots().stream().anyMatch(q -> q.spec().role().equals("townhall"));
+        if (buildingCount < minBuildings || !ruled || water[half * size + half]) {
+            RebuildRome.LOGGER.info("Site rejected (buildings {} < {}, {} or centre in water)", buildingCount, minBuildings, ruled ? "with a hall" : "no room for the hall");
             return Optional.empty();
         }
 
@@ -108,6 +109,9 @@ public final class SettlementBuilder {
         // Finished footprints (grid coords): later earthworks must never dig under or fill into them.
         List<Rect> protectedRects = Collections.synchronizedList(new ArrayList<>());
 
+        jobs.add(new Clearing(base, plan, plan.plotsForTier(tier), List.of(),
+                Clearing.reach(plan, plan.plotsForTier(tier), layout == io.github.iixtapout.rebuildrome.culture.CultureDefinition.Layout.HILL_FORT),
+                layout == io.github.iixtapout.rebuildrome.culture.CultureDefinition.Layout.SCATTERED ? 12 : 15, minY));
         java.util.concurrent.atomic.AtomicInteger plazaFloor = new java.util.concurrent.atomic.AtomicInteger(-1);
         jobs.add(PlacementQueue.lazy("plaza", () -> {
             PlacementQueue.Job j = plazaJob(level, base, plan.plaza(), pool, minY, origin.getY(), cache, plazaFloor, wall);
@@ -201,6 +205,16 @@ public final class SettlementBuilder {
         List<PlacementQueue.Job> jobs = new ArrayList<>();
         List<Placed> placed = Collections.synchronizedList(new ArrayList<>());
         List<Integer> indices = new ArrayList<>();
+        if (!todo.isEmpty()) {                                                   // the clearing grows with the village
+            var layout = io.github.iixtapout.rebuildrome.culture.CultureRegistry.INSTANCE.get(ResourceLocation.fromNamespaceAndPath(RebuildRome.MOD_ID, state.culture()))
+                    .map(io.github.iixtapout.rebuildrome.culture.CultureDefinition::layout).orElse(io.github.iixtapout.rebuildrome.culture.CultureDefinition.Layout.GRID);
+            List<SettlementPlan.Plot> then = new ArrayList<>(all.stream().filter(q -> state.plots().get(q.index()).builtLevel() > 0).toList());
+            List<Rect> gardens = then.stream().map(SettlementPlan.Plot::footprint).toList();
+            then.addAll(todo);
+            SettlementPlan now = new SettlementPlan(2 * half + 1, 2 * half + 1, half, half, plaza, state.roads() != null ? state.roadMask() : new boolean[(2 * half + 1) * (2 * half + 1)], all);
+            jobs.add(new Clearing(base, now, then, gardens, Clearing.reach(now, then, layout == io.github.iixtapout.rebuildrome.culture.CultureDefinition.Layout.HILL_FORT),
+                    layout == io.github.iixtapout.rebuildrome.culture.CultureDefinition.Layout.SCATTERED ? 12 : 15, minY));
+        }
         for (SettlementPlan.Plot plot : todo) {
             BlueprintPool.Entry entry = entries.get(plot.spec().id());
             int[] lvl = new int[1];

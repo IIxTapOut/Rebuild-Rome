@@ -53,6 +53,7 @@ public final class OrganicPlanner {
             SettlementPlan.Plot plot = place(grid, blocked, w, d, cx, cz, spec, p, plots.size(), true, rnd,
                     p.greenRadius() + 2, (int) (p.radius() * 0.6));
             if (plot == null) plot = anywhere(grid, blocked, w, d, cx, cz, spec, p, plots.size());   // the great monuments
+            if (plot == null && spec.role().equals("townhall")) plot = leastSteep(grid, blocked, w, d, cx, cz, spec, p, plots.size());
             if (plot != null) add(plots, plot, blocked, w, d, p);
         }
         // buildings: rings outwards, weighted random type per attempt. Every type but the commonest home keeps to its
@@ -120,6 +121,26 @@ public final class OrganicPlanner {
         return null;
     }
 
+    /** Steepest ground the hall of the chief is put on, on a podium: a village without him has no head, and no visitor finds him. */
+    static final int HALL_SPAN = 14;
+
+    /** For the hall, where nothing is even enough for it: the least steep place there is, or null. */
+    private static SettlementPlan.Plot leastSteep(HeightGrid grid, boolean[] blocked, int w, int d, int cx, int cz, PlotSpec hall, Params p, int index) {
+        Params steep = new Params(p.radius(), p.greenRadius(), p.margin(), HALL_SPAN - 3);
+        SettlementPlan.Plot best = null;
+        double least = Double.MAX_VALUE;
+        for (int[] s : spots(p)) {
+            if ((s[0] & 1) != 0 || (s[1] & 1) != 0) continue;
+            SettlementPlan.Plot plot = at(grid, blocked, w, d, cx, cz, hall, steep, index, true, cx + s[0], cz + s[1], 0);
+            if (plot == null) continue;
+            double cost = span(grid, plot.footprint()) + Math.hypot(s[0], s[1]) / 12;
+            if (cost < least) { least = cost; best = plot; }
+        }
+        return best;
+    }
+
+    static int span(HeightGrid grid, Rect r) { return TerrainFitter.heightSpan(grid, new Footprint(r.minX(), r.minZ(), r.maxX(), r.maxZ())); }
+
     private static int fillWithHomes(HeightGrid grid, boolean[] blocked, int w, int d, int cx, int cz, PlotSpec home, Params p,
                                      List<SettlementPlan.Plot> plots) {
         int n = 0;
@@ -184,8 +205,7 @@ public final class OrganicPlanner {
         for (int z = m.minZ(); z <= m.maxZ(); z++)
             for (int x = m.minX(); x <= m.maxX(); x++)
                 if (blocked[z * w + x]) return false;
-        int span = TerrainFitter.heightSpan(grid, new Footprint(rect.minX(), rect.minZ(), rect.maxX(), rect.maxZ()));
-        return span <= p.maxSiteSpan() + (landmark ? 3 : 0);
+        return span(grid, rect) <= p.maxSiteSpan() + (landmark ? 3 : 0);
     }
 
     private static void footpath(boolean[] road, boolean[] blocked, List<SettlementPlan.Plot> plots, int w, int d, int cx, int cz,

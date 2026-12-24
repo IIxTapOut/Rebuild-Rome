@@ -78,6 +78,7 @@ public final class GridPlanner {
         List<int[]> nearPlaza = candidates(w, d, road, plaza, cx, cz, p, true);
         for (PlotSpec spec : landmarks) {
             SettlementPlan.Plot plot = tryPlace(grid, blocked, w, d, cx, cz, road, plaza, spec, nearPlaza, p, plots.size(), true, false, rnd);
+            if (plot == null && spec.role().equals("townhall")) plot = leastSteep(grid, blocked, w, d, cx, cz, road, plaza, spec, p, plots.size(), rnd);
             if (plot != null) {
                 plots.add(plot);
                 mark(blocked, w, d, plot.footprint().expand(p.plotMargin()));
@@ -193,6 +194,20 @@ public final class GridPlanner {
             }
         out.sort(Comparator.comparingDouble(c -> dist(c[0], c[1], cx, cz)));
         return out;
+    }
+
+    /** For the town hall, where nothing at the plaza is even enough for it: the least steep place at any street, or null. */
+    private static SettlementPlan.Plot leastSteep(HeightGrid grid, boolean[] blocked, int w, int d, int cx, int cz, boolean[] road, Rect plaza, PlotSpec hall, Params p, int index, Random rnd) {
+        Params steep = new Params(p.radius(), p.plazaSize(), p.blockSize(), p.mainRoadWidth(), p.sideRoadWidth(), OrganicPlanner.HALL_SPAN - 3, p.plotMargin());
+        SettlementPlan.Plot best = null;
+        double least = Double.MAX_VALUE;
+        for (int[] c : candidates(w, d, road, plaza, cx, cz, p, false)) {
+            SettlementPlan.Plot plot = tryPlace(grid, blocked, w, d, cx, cz, road, plaza, hall, List.<int[]>of(c), steep, index, true, true, rnd);
+            if (plot == null) continue;
+            double cost = OrganicPlanner.span(grid, plot.footprint()) + dist(plot.footprint().centerX(), plot.footprint().centerZ(), cx, cz) / 12;
+            if (cost < least) { least = cost; best = plot; }
+        }
+        return best;
     }
 
     private static SettlementPlan.Plot tryPlace(HeightGrid grid, boolean[] blocked, int w, int d, int cx, int cz,

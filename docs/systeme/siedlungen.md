@@ -39,6 +39,11 @@ Kulturtypische Dörfer und Städte, die (a) natürlich ins Gelände passen, (b) 
 - **Platz:** `SiteScout` (rein, Unit-Test) vergleicht je Zelle 14 Plätze nur anhand der Zahlen des Weltgenerators, ohne Gelände zu laden. Wasser in der Mitte oder auf mehr als
   einem Drittel schließt einen Platz aus, sonst gewinnt der ebenste. `SettlementSpawner` versucht die besten drei. Vorher wurde ein einziger Platz ausgelost: In vier
   Testwelten lagen 63 bis 86 % davon im Wasser. Messen: `RR_ARGS=-PvillageSeeds=4 tools/gametests.sh WorldgenPreviewTests` (Zeilen `[Villages]`).
+- **Halle des Anführers** (25.12.): Findet sie keinen ebenen Platz, nimmt der Planer den am wenigsten steilen, bis 14 Blöcke Höhenunterschied (`leastSteep` in `OrganicPlanner`/`GridPlanner`), darunter
+  steht ein Podest. Ohne Platz für die Halle wird der Dorfplatz verworfen, der nächste kommt dran. Unit-Test: 54 von 60 Dörfern auf sehr steilen Hügeln, vorher ein Drittel weniger.
+- **Lichtung** (25.12., `settlement/build/Clearing`): läuft vor allen Bauten und bei jedem Wachstum. Bäume fallen als Ganzes (`TreeFeller`), wenn sie näher als 6 Blöcke an einem Haus oder 4 an einer Straße
+  stehen; sonst bleibt alle 15 Blöcke einer stehen (Germanen 12). Die Lichtung reicht 10 Blöcke über das letzte Haus, bei Ringmauern 7 über die Mauer, mit unregelmäßigem Rand. Gärten fertiger Häuser
+  bleiben unberührt. GameTest `a_village_in_the_forest_cuts_a_clearing`: Kronen über dem Dorf vorher 95 %, nachher 6 bis 8 %, der Wald ringsum bleibt.
 - **Volk:** `Realms` wählt nach Land und Nähe zur Hauptstadt, siehe `hauptstaedte.md` (Reiche).
 - **Zeitpunkt:** ab `REACH` = 380 Blöcken Entfernung. Das Land wird vorausgeladen (immer nur ein Platz zur Zeit) und bleibt geladen, bis das Dorf steht.
 - **Rechenzeit:** `core/Surveyor` hat eigene Arbeitsfäden mit niedriger Priorität, `thread()` für die Suche nach Hauptstädten und `scout()` für Dorfplätze. Den gemeinsamen

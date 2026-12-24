@@ -28,20 +28,17 @@ public final class TreeFeller {
     /** Something that is felled as a whole: the trunk of a tree or a giant mushroom. */
     public static boolean trunk(BlockState s) { return s.is(BlockTags.LOGS) || mushroom(s); }
 
-    /** @param keep columns (packed position) whose logs belong to somebody's house; returns how many blocks were removed (none if it is no tree) */
-    public static int fell(ServerLevel level, BlockPos start, LongPredicate keep) {
+    /** The trunk with its branches that {@code start} is a part of, or the whole giant mushroom. */
+    public static LongOpenHashSet logs(ServerLevel level, BlockPos start, LongPredicate keep) {
         LongOpenHashSet trunk = new LongOpenHashSet();
         LongArrayFIFOQueue q = new LongArrayFIFOQueue();
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
         q.enqueue(start.asLong());
         trunk.add(start.asLong());
         boolean cap = mushroom(level.getBlockState(start));
-        int x0 = start.getX(), y0 = start.getY(), z0 = start.getZ(), x1 = x0, y1 = y0, z1 = z0;
         while (!q.isEmpty() && trunk.size() < LOGS) {
             long at = q.dequeueLong();
             int x = BlockPos.getX(at), y = BlockPos.getY(at), z = BlockPos.getZ(at);
-            x0 = Math.min(x0, x); y0 = Math.min(y0, y); z0 = Math.min(z0, z);
-            x1 = Math.max(x1, x); y1 = Math.max(y1, y); z1 = Math.max(z1, z);
             for (int dy = -1; dy <= 1; dy++) for (int dz = -1; dz <= 1; dz++) for (int dx = -1; dx <= 1; dx++) {
                 int nx = x + dx, ny = y + dy, nz = z + dz;
                 if (Math.abs(nx - start.getX()) > SPREAD || Math.abs(nz - start.getZ()) > SPREAD) continue;
@@ -50,6 +47,20 @@ public final class TreeFeller {
                 trunk.add(n);
                 q.enqueue(n);
             }
+        }
+        return trunk;
+    }
+
+    /** @param keep columns (packed position) whose logs belong to somebody's house; returns how many blocks were removed (none if it is no tree) */
+    public static int fell(ServerLevel level, BlockPos start, LongPredicate keep) {
+        boolean cap = mushroom(level.getBlockState(start));
+        LongOpenHashSet trunk = logs(level, start, keep);
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+        int x0 = start.getX(), y0 = start.getY(), z0 = start.getZ(), x1 = x0, y1 = y0, z1 = z0;
+        for (long l : trunk) {
+            int x = BlockPos.getX(l), y = BlockPos.getY(l), z = BlockPos.getZ(l);
+            x0 = Math.min(x0, x); y0 = Math.min(y0, y); z0 = Math.min(z0, z);
+            x1 = Math.max(x1, x); y1 = Math.max(y1, y); z1 = Math.max(z1, z);
         }
         if (cap) {
             for (long l : trunk) level.setBlock(p.set(l), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);

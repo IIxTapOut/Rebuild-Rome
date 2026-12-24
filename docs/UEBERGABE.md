@@ -3,10 +3,9 @@
 **Stand:** 2026-12-24 (nachts) · zuletzt bearbeitet von: Claude (Opus 5.6) · Version 0.6.0+
 
 ## Nächste Aufgaben
-1. **Finns Antwort auf die Übersicht abwarten.** Er hat am 24.12. abends ein Dokument bekommen („Rebuild Rome: Was drin ist, was fehlt“) mit neun Vorschlägen zum Überarbeiten und soll Nummern nennen:
-   1 Häfen am Meer (✅ am selben Abend behoben), 2 Dörfer im Wald und am Steilhang, 3 mehr Werkstätten für Karthager, Illyrer,
+1. **Finn, 24.12. 23:52: „Überarbeite das gerne alles nacheinander“** – alle neun Punkte aus der Übersicht („Rebuild Rome: Was drin ist, was fehlt“) der Reihe nach, auch Belagerungen. Nach jedem Punkt testen, pushen, Bild:
+   1 Häfen am Meer (✅ am selben Abend behoben), 2 Dörfer im Wald und am Steilhang (✅ 25.12.), 3 mehr Werkstätten für Karthager, Illyrer,
    Ägypter, 4 eigene römische Hütten, 5 Tagessold, 6 volle Legendenausrüstung, 7 Phalanx der KI, 8 Schützen auf „Halten“, 9 Belagerungen.
-   Ohne Antwort mit Punkt 2 anfangen: Auf den Bildern vom 24.12. verdeckten Bäume ein germanisches Dorf fast ganz.
 2. Danach: Finns Probespiel und was er daraus wünscht.
 
 ## Zuletzt erledigt
@@ -82,7 +81,7 @@ Neues, das Zeit oder Geld kostet, immer daran messen. Balance der Soldaten bleib
 9. ✅ **Feldherren-KI** (Linie, Reserve, Flanke) und **große Schlachten**: 200 Mann kosten 7–15 ms je Tick, es musste nichts beschleunigt werden (`taktiken.md`)
 10. **Damit ist Finns Liste abgearbeitet.** Als Nächstes sein Probespiel und was er daraus wünscht. Reiche von Anfang an grob auf der Karte: ✅ (24.12.).
 
-**Nicht bauen:** Belagerungen (zurückgestellt), berühmte Gegner (nur Idee) und was Finn in `IDEEN.md` nicht gewählt hat.
+**Nicht bauen:** berühmte Gegner (nur Idee) und was Finn in `IDEEN.md` nicht gewählt hat.
 
 **Offene Punkte:**
 - Finns Probespiel steht aus: Stundenangaben und Preise sind gerechnet, nicht erspielt.
