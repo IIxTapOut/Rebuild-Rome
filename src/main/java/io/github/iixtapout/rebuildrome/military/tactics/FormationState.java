@@ -54,6 +54,14 @@ public final class FormationState extends SavedData {
         setDirty();
     }
 
+    /** A man joins a formation that is already in the field. */
+    void addMan(Formation f, UUID man) {
+        if (!f.men.contains(man)) f.men.add(man);
+        byMan.put(man, f);
+        f.dirtyLayout = true;
+        setDirty();
+    }
+
     void removeMan(Formation f, UUID man) {
         f.men.remove(man);
         f.support.remove(man);

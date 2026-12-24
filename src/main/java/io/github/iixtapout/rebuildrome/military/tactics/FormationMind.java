@@ -46,7 +46,7 @@ final class FormationMind {
         }
         BattleMind.View v = view(f, men, foes, now);
         boolean cutOff = f.act == Act.RETREAT;
-        Act next = BattleMind.next(f.act, v, (int) (now - f.actSince), now < f.steadyUntil);
+        Act next = BattleMind.next(f.act, v, (int) (now - f.actSince), now < f.steadyUntil || f.owner == null && (f.retreats > 0 || FieldCommand.leads(level, f)));
         if (next != f.act) begin(level, f, men, foes, next, now);
         switch (f.act) {
             case CLOSE -> { if (now % 10 == 0) aim(level, f, foes); }

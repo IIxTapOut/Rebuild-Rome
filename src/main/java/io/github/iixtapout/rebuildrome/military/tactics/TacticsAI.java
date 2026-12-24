@@ -39,11 +39,16 @@ public final class TacticsAI {
 
     private TacticsAI() {}
 
+    /** Drawn-up army of a side: blocks in the line, men in reserve, archers, riders; null without a general. */
+    public static int[] army(ServerLevel level, String team) { return FieldCommand.report(level, team); }
+
     static void tick(ServerLevel level) {
         long now = level.getGameTime();
         if (now % CHECK != 7 || !enabled) return;
         FormationState st = FormationState.get(level);
-        for (Formation f : st.all()) if (f.owner == null) command(level, st, f, now);
+        FieldCommand.tick(level, st, now);
+        for (Formation f : st.all()) if (f.owner == null && !FieldCommand.leads(level, f)) command(level, st, f, now);
+        armies(level, st, now);
 
         Map<String, List<Mob>> byTeam = new HashMap<>();
         for (Mob m : level.getEntities(EntityTypeTest.forClass(Mob.class), m -> m.isAlive()
@@ -55,15 +60,31 @@ public final class TacticsAI {
             byTeam.computeIfAbsent(m.getTeam().getName(), k -> new ArrayList<>()).add(m);
         }
         squadrons(level, st, now);
-        for (List<Mob> team : byTeam.values()) {
-            while (team.size() >= Tactic.SHIELDWALL.minMen) {
+        for (var side : byTeam.entrySet()) {
+            List<Mob> team = side.getValue();
+            // in a great battle handfuls do not form up on their own: they fight on beside the line
+            int least = FieldCommand.fights(level, side.getKey()) ? 9 : Tactic.SHIELDWALL.minMen;
+            while (team.size() >= least) {
                 Mob seed = team.get(0);
                 List<Mob> troop = new ArrayList<>();
                 for (Mob m : team) if (m.distanceToSqr(seed) < GATHER * GATHER && Math.abs(m.getY() - seed.getY()) < 6) troop.add(m);
                 team.removeAll(troop);
-                if (troop.size() >= Tactic.SHIELDWALL.minMen) muster(level, troop);
+                if (troop.size() >= least) muster(level, troop);
             }
         }
+    }
+
+    /** Sides with enough free men on the field get a general ({@link FieldCommand}). */
+    private static void armies(ServerLevel level, FormationState st, long now) {
+        Map<String, List<Mob>> byTeam = new HashMap<>();
+        for (Mob m : level.getEntities(EntityTypeTest.forClass(Mob.class), m -> m.isAlive() && commanded(m)
+                && m.getPersistentData().contains(UnitOutfitter.UNIT_KEY) && st.of(m.getUUID()) == null
+                && !io.github.iixtapout.rebuildrome.integration.Integrations.units().owned(m)
+                && m.getPersistentData().getLong(FREE_UNTIL) < now)) {
+            var busy = io.github.iixtapout.rebuildrome.military.ai.GoalSwap.active(m);
+            if (busy == null || busy instanceof io.github.iixtapout.rebuildrome.military.cavalry.RiderGoal) byTeam.computeIfAbsent(m.getTeam().getName(), k -> new ArrayList<>()).add(m);
+        }
+        byTeam.forEach((team, men) -> FieldCommand.consider(level, st, team, men, now));
     }
 
     /** Riders of one side who see the enemy from afar close up to a wedge, if their people knows how. */
@@ -202,7 +223,7 @@ public final class TacticsAI {
         return id.isEmpty() ? null : CultureRegistry.INSTANCE.get(ResourceLocation.parse(id)).orElse(null);
     }
 
-    private static Vec3 centre(List<Mob> men) {
+    static Vec3 centre(List<Mob> men) {
         double x = 0, y = 0, z = 0;
         for (Mob m : men) { x += m.getX(); y += m.getY(); z += m.getZ(); }
         return new Vec3(x / men.size(), y / men.size(), z / men.size());

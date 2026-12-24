@@ -228,7 +228,7 @@ def kings_hall():
         light(m, x, ty - 1, zm, 1); m.set(x, ty, zm, BEAM + "[axis=z]")
     for s, z in ((-1, z0 + 5), (1, z1 - 5)):
         for x in range(x0 + 6, x1 - 5):
-            if s > 0 and abs(x - c) < 3:
+            if abs(x - c) < (3 if s > 0 else 6):
                 continue
             put(m, x, 1, z - s if s < 0 else z - s, None)
             if (x - x0) % 4 != 0:
@@ -693,6 +693,17 @@ def thunder_oak():
         x, z = int(c + r * math.cos(a)), int(c + r * math.sin(a))
         if 0 <= x < N and 0 <= z < N and m.get(x, y0, z) == AIR and abs(x - c) > 2:
             m.set(x, y0, z, MC + ("fern", "short_grass", "moss_carpet", "fern", "red_mushroom", "brown_mushroom")[i % 6])
+    for dx, dz in ((-4, 3), (4, 3), (-4, -3), (5, -1)):                   # lamps on stumps
+        if math.hypot(dx, dz) < 5.4 and m.get(c + dx, y0, c + dz) == AIR and m.get(c + dx, y0 + 1, c + dz) == AIR:
+            m.set(c + dx, y0, c + dz, BARE); m.set(c + dx, y0 + 1, c + dz, d.lantern(False))
+    for i in range(6):                                                    # and on the inner bark up the stair
+        a = i * math.pi / 3
+        for y in (y0 + 4, y0 + 7):
+            x, z = int(round(c + 5 * math.cos(a))), int(round(c + 5 * math.sin(a)))
+            f = ("west" if x > c else "east") if abs(x - c) > abs(z - c) else ("north" if z > c else "south")
+            ox, oz = d.STEP[d.OPP[f]]
+            if m.get(x, y, z) == AIR and m.get(x + ox, y, z + oz).startswith((MC + "oak_wood", MC + "stripped_oak_wood")):
+                m.set(x, y, z, f"{SU}sconce_wall[facing={f},lit=true]")
     # acorns of gold in the hall, seats, the stone of the oath
     m.set(c + 3, y0, c - 3, chest()); m.set(c + 2, y0, c - 4, GOLD); m.set(c, y0, c - 4, DO + "_planks"); m.set(c, y0 + 1, c - 4, MC + "candle[candles=4,lit=true,waterlogged=false]")
     return m, (c, G, N - 1)

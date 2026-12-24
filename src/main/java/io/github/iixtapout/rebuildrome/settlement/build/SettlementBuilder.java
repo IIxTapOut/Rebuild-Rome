@@ -375,7 +375,7 @@ public final class SettlementBuilder {
             for (int z = 0; z < sz; z += 24) for (int x = 0; x < sx; x += 24) jobs.add(fell(base, g, Rect.ofSize(x, z, Math.min(24, sx - x), Math.min(24, sz - z)), top));
             jobs.add(PlacementQueue.terrain(base, plan, wall));
             if (cover != null) for (int z = 0; z < sz; z += 24) for (int x = 0; x < sx; x += 24) jobs.add(cover(base, plan, Rect.ofSize(x, z, Math.min(24, sx - x), Math.min(24, sz - z)), r.sizeX(), r.sizeZ(), cover));
-            for (int z = -20; z < sz + 20; z += 48) for (int x = -20; x < sx + 20; x += 48) jobs.add(floatingLeavesCleanup(base.offset(x, 0, z), 64, minY, top));
+            for (int z = -14; z < sz + 14; z += 48) for (int x = -14; x < sx + 14; x += 48) jobs.add(floatingLeavesCleanup(base.offset(x, 0, z), 64, minY, top));
             return PlacementQueue.sequence(jobs);
         })));
     }
@@ -416,8 +416,11 @@ public final class SettlementBuilder {
                     for (int y = Math.min(top, lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, wx, wz)); y > g.get(x, z); y--) {
                         BlockState s = lvl.getBlockState(p.set(wx, y, wz));
                         if (io.github.iixtapout.rebuildrome.city.TreeFeller.mushroom(s)) io.github.iixtapout.rebuildrome.city.TreeFeller.fell(lvl, p.immutable(), l -> false);
+                        else if (s.getFluidState().is(net.minecraft.tags.FluidTags.LAVA)) lvl.setBlock(p, Blocks.STONE.defaultBlockState(), Block.UPDATE_CLIENTS);
                         else if (s.is(BlockTags.LEAVES) || s.is(BlockTags.LOGS) || s.is(Blocks.CACTUS) || s.is(Blocks.VINE)) lvl.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
                     }
+                    for (int y = g.get(x, z); y > g.get(x, z) - 10; y--)     // a lava pool cut open would run over the field
+                        if (lvl.getFluidState(p.set(wx, y, wz)).is(net.minecraft.tags.FluidTags.LAVA)) lvl.setBlock(p, Blocks.STONE.defaultBlockState(), Block.UPDATE_CLIENTS);
                 }
         });
     }
@@ -821,6 +824,7 @@ public final class SettlementBuilder {
                 for (int dy = -1; dy <= 1; dy++) for (int dz = -1; dz <= 1; dz++) for (int dx = -1; dx <= 1; dx++) {
                     if (dx == 0 && dy == 0 && dz == 0) continue;
                     long n = BlockPos.asLong(x + dx, y + dy, z + dz);
+                    if ((x + dx >> 4 != x >> 4 || z + dz >> 4 != z >> 4) && !io.github.iixtapout.rebuildrome.core.Chunks.readyAt(lvl, x + dx, z + dz)) { held = true; continue; }
                     if (logs.remove(n)) group.add(n);
                     else if (!held && Math.abs(dx) + Math.abs(dy) + Math.abs(dz) == 1) {
                         BlockState s = lvl.getBlockState(p.set(x + dx, y + dy, z + dz));
@@ -856,6 +860,7 @@ public final class SettlementBuilder {
                 for (; column < until; column++) {
                     if (System.nanoTime() > end) return false;
                     int wx = base.getX() + column % size, wz = base.getZ() + column / size;
+                    if (!io.github.iixtapout.rebuildrome.core.Chunks.readyAt(lvl, wx, wz)) continue;          // land nobody has loaded: asking for it would stop the game until it is made
                     int high = Math.min(top, lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, wx, wz));
                     for (int y = minY; y <= high; y++) {
                         BlockState s = lvl.getBlockState(p.set(wx, y, wz));
@@ -887,6 +892,10 @@ public final class SettlementBuilder {
             }
 
             private boolean supported(ServerLevel lvl, BlockPos.MutableBlockPos q, int wx, int y, int wz) {
+                for (int k = 0; k < 4; k++) {                             // a trunk may stand in land that is not loaded: the leaf stays
+                    int nx = wx + (k % 2 == 0 ? -5 : 5), nz = wz + (k < 2 ? -5 : 5);
+                    if ((nx >> 4 != wx >> 4 || nz >> 4 != wz >> 4) && !io.github.iixtapout.rebuildrome.core.Chunks.readyAt(lvl, nx, nz)) return true;
+                }
                 for (int dy : new int[]{0, -1, 1, -2, 2, -3, 3, -4, 4, -5, 5})                  // most trunks are close by: from the middle outwards
                     for (int dz = -5; dz <= 5; dz++)
                         for (int dx = -5; dx <= 5; dx++) if (lvl.getBlockState(q.set(wx + dx, y + dy, wz + dz)).is(BlockTags.LOGS)) return true;
