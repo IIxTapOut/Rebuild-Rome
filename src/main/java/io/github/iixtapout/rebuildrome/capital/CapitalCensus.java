@@ -5,7 +5,7 @@ import io.github.iixtapout.rebuildrome.city.CityService;
 import io.github.iixtapout.rebuildrome.road.RoadService;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.LevelHeightAccessor;
-import net.minecraft.world.level.biome.BiomeSource;
+import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.RandomState;
 
 import java.util.ArrayList;
@@ -15,9 +15,14 @@ import java.util.List;
 public final class CapitalCensus {
     private CapitalCensus() {}
 
+    private static CapitalSites.World world(ChunkGenerator gen, RandomState rs) {
+        var heights = LevelHeightAccessor.create(-64, 384);
+        return new CapitalSites.World(gen.getBiomeSource(), rs.sampler(), RoadService.land(rs, 63, heights), 63, new BlockPos(0, 70, 0), CapitalSites.World.floor(gen, rs, heights));
+    }
+
     /** @param harbours only the capitals by the sea; returns how many harbours have none */
-    public static int report(BiomeSource source, RandomState rs, long seed, boolean harbours) {
-        var world = new CapitalSites.World(source, rs.sampler(), RoadService.land(rs, 63, LevelHeightAccessor.create(-64, 384)), 63, new BlockPos(0, 70, 0));
+    public static int report(ChunkGenerator gen, RandomState rs, long seed, boolean harbours) {
+        var world = world(gen, rs);
         List<CapitalSites.Avoid> avoid = new ArrayList<>();
         int dry = 0;
         for (CapitalDefinition d : CapitalDefinition.Registry.INSTANCE.all()) {
@@ -36,8 +41,8 @@ public final class CapitalCensus {
     }
 
     /** The seats of all capitals of a world. */
-    public static List<io.github.iixtapout.rebuildrome.settlement.gen.Realms.Seat> seats(BiomeSource source, RandomState rs, long seed) {
-        var world = new CapitalSites.World(source, rs.sampler(), RoadService.land(rs, 63, LevelHeightAccessor.create(-64, 384)), 63, new BlockPos(0, 70, 0));
+    public static List<io.github.iixtapout.rebuildrome.settlement.gen.Realms.Seat> seats(ChunkGenerator gen, RandomState rs, long seed) {
+        var world = world(gen, rs);
         List<CapitalSites.Avoid> avoid = new ArrayList<>();
         List<io.github.iixtapout.rebuildrome.settlement.gen.Realms.Seat> out = new ArrayList<>();
         for (CapitalDefinition d : CapitalDefinition.Registry.INSTANCE.all()) {

@@ -114,7 +114,7 @@ final class VillageScenes {
     }
 
     private static void village(ServerLevel level, ServerPlayer player, String culture, int tier, int ox, int oz) {
-        if (start == null) start = player.blockPosition();
+        if (start == null || ox == 0 && oz == 0) start = player.blockPosition();                  // 0 0 = here
         // try a few spots: the site must be dry and buildable
         for (int t = 0; t < 40; t++) {
             int x = start.getX() + ox + (t % 7 - 3) * 24 * (t > 0 ? 1 : 0), z = start.getZ() + oz + (t / 7) * 32;

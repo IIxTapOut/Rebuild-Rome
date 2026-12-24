@@ -145,6 +145,11 @@ public final class SettlementSpawner {
 
     private static io.github.iixtapout.rebuildrome.settlement.build.PlacementQueue.Ticket found(ServerLevel level, Site s) {
         long key = SettlementCells.key(s.cx, s.cz), seed = level.getSeed();
+        // while this one was looked for, a village may have been founded by command: two on one place eat each other's roofs
+        if (SettlementManager.get(level).all().stream().anyMatch(o -> Math.hypot(o.center().getX() - s.x, o.center().getZ() - s.z) < 2 * AREA_RADIUS)) {
+            RebuildRome.LOGGER.info("Cell {},{}: taken", s.cx, s.cz);
+            return null;
+        }
         int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, s.x, s.z);
         BlockPos center = new BlockPos(s.x, y, s.z);
         Holder<Biome> biome = level.getBiome(center);

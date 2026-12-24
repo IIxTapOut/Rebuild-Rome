@@ -71,24 +71,35 @@ und in Jütland (Feddersen Wierde, Hodde, Vorbasse). Vorher nutzten die Germanen
 - `lowered()` legt eine Ebene unter den Boden (Grubenhäuser, Teiche): Bodenebene ist dann y = 1, `primary_offset.y` = 2.
 - Alte Dörfer behalten ihren Stil (`germanic_old.json`), GameTest `old_villages_keep_their_style`.
 
-## Bauten der Griechen: Entwurf (24.12., noch nicht im Spiel)
-`python3 tools/roma/peoples_graecia.py [name]` → `blueprints/rebuildrome/greece/`. Acht Beispiele, die Finn mit dem alten Baupaket `ancientathens` vergleicht. **Bis er entscheidet,
-bleiben `blueprint_pools/greek.json` und `city_plan/greek.json` unverändert**; die Dateien liegen nur bereit.
+## Bauten der Griechen (24.12.)
+Finn hat die eigenen Entwürfe dem fremden Baupaket `ancientathens` vorgezogen; Dörfer und Rhodos stehen seither ganz aus eigenen Bauten in `blueprints/rebuildrome/greece/`.
+Drei Generatoren mit denselben Helfern: `peoples_graecia.py` (die acht ersten), `peoples_graecia_homes.py` (übrige Stufen), `peoples_graecia_town.py` (Werkstätten, öffentliche Bauten, Gärten, Stände).
 
 | Bauplan | Grundfläche | Was es ausmacht |
 |---|---|---|
-| `house1` | 19 × 19 | Bauernhaus: Wohnraum mit Herd, Kammer, Küche im Flügel, Vorhalle, Hof mit Ölbaum und Brunnen |
-| `house3` | 19 × 19 | nach Olynth: zwei Geschosse, Balkon, Webraum, Männersaal mit Kieselmosaik und Liegen, Hof mit Altar und Steintreppe |
-| `villa3` | 23 × 28 | Säulenhof mit Becken, Halle, Männersaal, Bibliothek, Küche, Bad, offene Galerie, Turm |
+| `house1–5` | 19 × 19 | Bauernhaus → Vorhalle (Pastas) → zwei Geschosse mit Balkon und Männersaal → Obergeschoss auch über dem Flügel → Kaufmannshaus von Delos mit Becken und blauem Fries |
+| `hut1–3` | 13 × 13 | Hütte mit Weinlaube → Anbau mit Dachterrasse → Oberzimmer mit Steintreppe |
+| `townhall1–5` | 33 × 30 | kleines Ratshaus mit Hof → zwei Pavillons (Gästetisch, Archiv) → große Ratshalle mit Flügeln → Laternengeschoss und Giebel → Sonnenwagen, Säulen, bunter Marmorboden |
+| `villa` | 23 × 28 | Säulenhof mit Becken, Halle, Männersaal, Bibliothek, Küche, Bad, offene Galerie, Turm |
 | `temple` | 25 × 36 | Zeustempel, sechs mal acht Säulen, bemalter Fries und Giebel, elf Blöcke hohes Sitzbild, Altar davor |
-| `smithy3` | 19 × 18 | offene Halle mit Esse, Schmelzofen mit Gießgrube und Kran, Laden, Wohnung darüber |
-| `bakery3` | 17 × 18 | zwei Kuppelöfen, Laden mit Markise, Dachterrasse unter Wein, Eselsmühle |
-| `library3` | 23 × 29 | Säulenvorhalle, Lesesaal mit Galerie und Laternendach, Athena in der Nische |
-| `townhall3` | 33 × 30 | Ratssaal mit ansteigenden Sitzreihen, Flügel mit Herd der Hestia und Archiv, Vorhof mit den Helden der Stämme |
+| `smithy`, `bakery` | 19 × 18, 17 × 18 | Esse, Schmelzofen mit Gießgrube und Kran; zwei Kuppelöfen, Laden, Dachterrasse, Eselsmühle |
+| `pottery`, `mason`, `oil_press` | 17 × 17, 19 × 18, 19 × 16 | Brennofen, Drehscheiben, Tongrube; Bildhauerhof mit halbfertigem Koloss und Kran; Ölmühle mit Pressbalken und Vorratsgefäßen |
+| `tavern` | 19 × 20 | Schankraum mit gemauerter Theke, Gästezimmer hinter einem Balkon, Hof unter Wein |
+| `tower`, `barracks` | 11 × 12, 27 × 26 | Wachturm mit Signalfeuer; Kaserne mit Torturm, Exerzierhof, Rüstkammer, Schlafsälen |
+| `library`, `school`, `bath` | 23 × 29, 23 × 24, 23 × 22 | Lesesaal mit Athena; Palästra mit Sandhof und Klassenraum; zwei Rundräume mit Sitzwannen unter Kuppeln, Kaltbecken |
+| `asklepieion`, `cemetery` | 25 × 25, 21 × 22 | Heiligtum mit Tempel, Schlafhalle, Quelle und Kräutern; Gräberstraße nach dem Kerameikos |
+| `vineyard`, `olive_garden`, `well_yard`, `herb_garden` | 15 × 15, 13 × 13, 7 × 7, 7 × 7 | Füller; dazu `capital/exedra`, `krene`, `olive`, `herm` |
+| `agora_fountain`, `stall_fish/cloth/pots/food` | 9 × 9, 7 × 5 | Platzmitte und Marktstände |
 
-Kennzeichen: Kalkputz auf Bruchstein, warme Ziegel (`kaolin_bricks`, `weather()`), sichtbare Sparren, blaugrüne Läden, Hofmauern mit Ziegelkappe. `o.tiles(…, flush=True)` legt den First bündig.
-`check_holes.py` meldet `smithy3` (offener Ladentisch) und `villa3` (offene Galerie und Turmstube): gewollt.
-Beim Umstellen prüfen: Der Tempel ist länger, das Rathaus tiefer als bisher, beide sind Landmarken am Platz (`GridPlanner`).
+Kennzeichen: Kalkputz auf Bruchstein, warme Ziegel (`kaolin_bricks`, `weather()`), sichtbare Sparren, blaugrüne Läden, Hofmauern mit Ziegelkappe. `o.tiles(…, flush=True)` legt den First bündig,
+`cross_roof()` verschneidet zwei Satteldächer. `check_holes.py` meldet `smithy` (offener Ladentisch), `tower` (offenes Deck) und `asklepieion` (offene Schlafhalle): gewollt.
+Alte Dörfer behalten ihren Stil (`greek_old.json`), GameTest `old_villages_keep_their_style`.
+
+## Verteilung der Gebäude in Rasterstädten (24.12.)
+`GridPlanner` füllte jede Lücke mit dem kleinsten Bau: drei Wachtürme je Dorf, dafür nie eine Schule. Jetzt gilt wie bei den verstreuten Dörfern `OrganicPlanner.share` (jede Art nur nach ihrem Gewicht,
+höchstens das Doppelte, die häufigste Hütte unbegrenzt). Die ersten drei Häuser sind Arten ohne Mindeststufe, danach bekommen zwei späte Bauten (Schule, Kaserne …) ihren Platz, bevor Wohnhäuser ihn nehmen.
+Gemessen über 200 Hügellandschaften (Dorfkern mit weniger als vier Häusern = Platz verworfen): Ägypter 4 → 1, Karthager 13 → 0, Griechen mit den neuen, größeren Bauten 0 (ohne die Regeln 51).
+Bei Füllern gleicher Größe wechselt die Art. Schon gegründete Dörfer behalten ihren Plan.
 
 ## Terrassenmauern (22.12.)
 Wo Platz, Straßen oder Häuser in den Hang schneiden, blieb nackter Fels stehen. Kulturen mit `foundation_block.terrace` (bisher

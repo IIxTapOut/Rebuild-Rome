@@ -17,14 +17,21 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.biome.Climate;
+import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.RandomState;
 
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.IntBinaryOperator;
 
 /**
  * Looks for the place of a capital and of its wonder in land nobody has seen yet, with the numbers of the world generator:
@@ -42,11 +49,24 @@ final class CapitalSites {
     }
 
     /** What the search knows of a world: biomes and heights as its generator will make them. */
-    record World(BiomeSource source, Climate.Sampler sampler, RoadRules.Terrain land, int sea, BlockPos spawn) {
+    record World(BiomeSource source, Climate.Sampler sampler, RoadRules.Terrain land, int sea, BlockPos spawn, IntBinaryOperator floor) {
         static World of(ServerLevel level) {
             var src = level.getChunkSource();
-            return new World(src.getGenerator().getBiomeSource(), src.randomState().sampler(), RoadService.land(level), level.getSeaLevel(), level.getSharedSpawnPos());
+            return new World(src.getGenerator().getBiomeSource(), src.randomState().sampler(), RoadService.land(level), level.getSeaLevel(), level.getSharedSpawnPos(),
+                    floor(src.getGenerator(), src.randomState(), LevelHeightAccessor.create(level.getMinBuildHeight(), level.getHeight())));
         }
+
+        /**
+         * Topmost solid block of a column exactly as it will be generated, under water too. Two hundred times the cost of the estimate in {@link #ground}:
+         * only for the last word on a harbour.
+         */
+        static IntBinaryOperator floor(ChunkGenerator gen, RandomState rs, LevelHeightAccessor heights) {
+            Map<Long, Integer> known = new ConcurrentHashMap<>();
+            return (x, z) -> known.computeIfAbsent((long) x << 32 ^ z & 0xFFFFFFFFL, k -> gen.getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, heights, rs) - 1);
+        }
+
+        /** Water of at least this depth in the finished world? */
+        boolean deep(int x, int z, int depth) { return floor.applyAsInt(x + 4 & ~7, z + 4 & ~7) < sea - depth; }
 
         /** Height every sixteen blocks: with large terrain mods one costs a millisecond, and a coast is looked at from many sides. */
         int ground(int x, int z) { return land.roughGround(x + 8 & ~15, z + 8 & ~15); }
@@ -180,7 +200,7 @@ final class CapitalSites {
         int looked = found.size();
         RebuildRome.LOGGER.debug("[Capital] {}: {} places by their biome in {} ms, {} by their ground after {} ms", d.name(), hopes.size(), byBiome, looked, (System.nanoTime() - t) / 1_000_000);
         found.sort(Comparator.comparingDouble(q -> -q.score));
-        Place best = null;
+        List<Place> fit = new ArrayList<>();
         List<Place> tried = new ArrayList<>();
         for (int i = 0; i < Math.min(shore ? 14 : 6, found.size()) && tried.size() < 10; i++) {
             Place at = found.get(i);
@@ -204,14 +224,17 @@ final class CapitalSites {
             for (Place q : here) {
                 if (trials >= 3 || q.score < CapitalRules.WORST) break;
                 if (tried.stream().anyMatch(o -> Math.hypot(o.x - q.x, o.z - q.z) < 45)) continue;
-                if (shore && wonder(level, d, new BlockPos(q.x, 0, q.z), d.radius() + CityService.AROUND, avoid) == null) { trials++; continue; }
+                if (shore && wonder(level, d, new BlockPos(q.x, 0, q.z), d.radius() + CityService.AROUND, avoid, false) == null) { trials++; continue; }
                 tried.add(q);
                 trials++;
                 double fits = trial(land, d, q.x, q.z);
                 RebuildRome.LOGGER.debug("[Capital] {} at {} {}: score {}, trial {}", d.name(), q.x, q.z, q.score, fits);
-                if (best == null || q.score + fits > best.score) best = new Place(q.x, q.z, q.score + fits);
+                fit.add(new Place(q.x, q.z, q.score + fits));
             }
         }
+        fit.sort(Comparator.comparingDouble(q -> -q.score));
+        Place best = null;                                                      // the best one, harbours only with the sea proved
+        for (Place q : fit) if (!shore || wonder(level, d, new BlockPos(q.x, 0, q.z), d.radius() + CityService.AROUND, avoid) != null) { best = q; break; }
         BlockPos out = best == null || best.score < CapitalRules.WORST ? null : new BlockPos(best.x, land.roughGround(best.x, best.z), best.z);
         RebuildRome.LOGGER.info("[Capital] {}: {} places looked at, {} ({} ms)", d.name(), looked,
                 out == null ? "no land for it" : "best at " + out.toShortString() + ", score " + Math.round(best.score) + ", rough " + Math.round(survey(land, best.x, best.z, d.radius(), 7)[0]), (System.nanoTime() - t) / 1_000_000);
@@ -273,12 +296,15 @@ final class CapitalSites {
     }
 
     /** Open land for the wonder: beyond the fields before the gates, as flat as there is, never in the water. Harbours: a coast, or null. */
-    static Spot wonder(World world, CapitalDefinition d, BlockPos city, int cityReach, List<Avoid> avoid) {
+    static Spot wonder(World world, CapitalDefinition d, BlockPos city, int cityReach, List<Avoid> avoid) { return wonder(world, d, city, cityReach, avoid, true); }
+
+    /** @param prove harbours: ask the finished land for the way to the sea, not only the estimate */
+    private static Spot wonder(World world, CapitalDefinition d, BlockPos city, int cityReach, List<Avoid> avoid, boolean prove) {
         var tags = tags(d);
         boolean shore = d.wonder().shore();
         int reach = d.wonder().reach();
-        Spot best = null;
-        double least = Double.MAX_VALUE;
+        record Offer(Spot spot, double cost) {}
+        List<Offer> offers = new ArrayList<>();
         for (int r = cityReach + reach + 12; r <= cityReach + reach + (shore ? 332 : 172); r += shore ? 24 : 32)
             for (int k = 0; k < (shore ? 36 : 28); k++) {
                 double a = k * 2 * Math.PI / (shore ? 36 : 28);
@@ -305,9 +331,34 @@ final class CapitalSites {
                     if (wet > n * 45 / 100 || sum / n > world.sea + 9 || high > world.sea + 26) continue;
                     cost = rough * 2 + Math.max(0, high - world.sea) * 0.8 + wet * 1.2 + (r - cityReach - reach) * 0.03 + sea[1] * 0.4 + (sea[1] == 0 ? 6 : 0);
                 }
-                if (cost < least) { least = cost; best = new Spot(new BlockPos(x, shore ? world.sea : (int) Math.round(sum / n), z), sea[0], sea[1]); }
+                offers.add(new Offer(new Spot(new BlockPos(x, shore ? world.sea : (int) Math.round(sum / n), z), sea[0], sea[1]), cost));
             }
-        return best;
+        offers.sort(Comparator.comparingDouble(Offer::cost));
+        if (!shore || !prove) return offers.isEmpty() ? null : offers.getFirst().spot;
+        for (Offer o : offers.subList(0, Math.min(PROOFS, offers.size()))) {    // so far the water was an estimate: now the finished land is asked
+            int channel = channel(world, d, o.spot.at.getX(), o.spot.at.getZ(), FRONT[o.spot.turns]);
+            if (channel >= 0) return new Spot(o.spot.at, o.spot.turns, channel);
+        }
+        return null;
+    }
+
+    /** So many places for a harbour are measured in the finished land before the city is looked for elsewhere. */
+    private static final int PROOFS = 12;
+
+    /** Blocks from the edge of the basin to deep, wide water in the finished land; −1 = no ship gets out of here. */
+    private static int channel(World w, CapitalDefinition d, int x, int z, int[] f) {
+        for (int s = 0; s <= CHANNEL; s += 8) {
+            int m = d.wonder().mouth() + s;
+            if (!w.deep(x + f[0] * m, z + f[1] * m, 3) || !w.deep(x + f[0] * (m + 8), z + f[1] * (m + 8), 3)) continue;
+            int dry = 0;
+            for (int far = 16; far <= 112 && dry <= 3; far += 16)
+                for (int side = -1; side <= 1; side++) {
+                    int q = m + far, off = side * (8 + far / 2);
+                    if (!w.deep(x + f[0] * q - f[1] * off, z + f[1] * q + f[0] * off, side == 0 ? 2 : 1)) dry++;
+                }
+            return dry <= 3 ? s : -1;
+        }
+        return -1;
     }
 
     /** Longest channel dug from the basin of a harbour to the open water. */
@@ -317,7 +368,13 @@ final class CapitalSites {
     private static int[] sea(World w, CapitalDefinition d, int x, int z) {
         int[] best = null;
         for (int turns = 0; turns < 4; turns++) {
-            int fx = FRONT[turns][0], fz = FRONT[turns][1];
+            int fx = FRONT[turns][0], fz = FRONT[turns][1], blue = 0;
+            for (int far = 32; far <= 112; far += 16) {                          // the sea, not a river or a low meadow: the biome knows, and is cheap to ask
+                int q = d.wonder().mouth() + CHANNEL / 2 + far;
+                Holder<Biome> b = biome(w, x + fx * q, z + fz * q);
+                if (b.is(BiomeTags.IS_OCEAN) || b.is(BiomeTags.IS_DEEP_OCEAN)) blue++;
+            }
+            if (blue < 4) continue;
             for (int s = 0; s <= CHANNEL; s += 8) {
                 int m = d.wonder().mouth() + s;
                 if (!w.wet(x + fx * m, z + fz * m)) continue;

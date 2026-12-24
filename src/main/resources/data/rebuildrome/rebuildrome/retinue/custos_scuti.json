@@ -2,7 +2,7 @@
   "order": 0,
   "icon": "antiquelegacy:gilded_gallea",
   "names": ["Marcus Valerius", "Titus Cassius", "Lucius Varro", "Gaius Aquila"],
-  "city_tier": 2,
+  "city_tier": 1,
   "cost": { "denarii": 200, "items": { "minecraft:gold_ingot": 16, "minecraft:diamond": 4, "minecraft:iron_ingot": 24 } },
   "health": 80, "health_per_level": 4,
   "recovery_minutes": 8,

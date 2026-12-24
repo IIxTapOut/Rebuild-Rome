@@ -12,7 +12,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * City planner in the test console: {@code city plan <x> <z> <radius> [variant]}, {@code city wait}, {@code city build <tier> [wall]},
+ * City planner in the test console: {@code city plan <x> <z> <radius> [variant]}, {@code city wait}, {@code city pick <x> <z>}, {@code city build <tier> [wall]},
  * {@code city fill <tier> <level>} (sets all buildings at once), {@code city menu|select <lot>|groma}, {@code citycam <x y z  tx ty tz>} relative to the crossing (y above its ground).
  */
 final class CityScenes {
@@ -41,6 +41,11 @@ final class CityScenes {
                 });
             }
             case "wait" -> { return !drafting; }
+            case "pick" -> {                                                 // city pick <x> <z>: the nearest city of a world opened again
+                BlockPos at = new BlockPos(Integer.parseInt(a[2]), 0, Integer.parseInt(a[3]));
+                city = CityState.get(level).cities().stream().min(java.util.Comparator.comparingDouble(c -> Math.hypot(c.groma.getX() - at.getX(), c.groma.getZ() - at.getZ()))).orElse(null);
+                RebuildRome.LOGGER.info("[City] picked {}", city == null ? "nothing" : city.groma + ", " + city.plan.lots.size() + " lots");
+            }
             case "capital" -> {                                              // city capital <people> <x> <z> [city]: founds it there (0 0 = where it lies by nature); repeated until it stands
                 var st = io.github.iixtapout.rebuildrome.capital.CapitalState.get(level);
                 int x = Integer.parseInt(a[3]), z = Integer.parseInt(a[4]);

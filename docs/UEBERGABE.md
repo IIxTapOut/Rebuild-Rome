@@ -1,18 +1,20 @@
 # Übergabe
 
-**Stand:** 2026-12-24 (abends) · zuletzt bearbeitet von: Claude (Opus 5.6) · Version 0.6.0+
+**Stand:** 2026-12-24 (nachts) · zuletzt bearbeitet von: Claude (Opus 5.6) · Version 0.6.0+
 
 ## Nächste Aufgaben
-1. **Griechische Bauten: auf Finns Entscheidung warten.** Er hat am 24.12. abends acht Bilder bekommen (je Gebäude alt und neu nebeneinander, dazu zwei Blicke nach innen oder in den Hof) → Feedback _offen_.
-   Bis dahin bleiben `blueprint_pools/greek.json` und `city_plan/greek.json` unverändert.
-   - **Wenn er zustimmt** (auch nur zu einzelnen Gebäuden): die übrigen Stufen (gleicher Grundriss und Anker je Gebäude) und die übrigen Bauten in `tools/roma/peoples_graecia.py`, dann Dörfer und Rhodos
-     umstellen. Alte Dörfer behalten ihren Stil (`greek_old.json`, wie bei Galliern und Germanen, GameTest `old_villages_keep_their_style`). Was noch fehlt: Steinmetz, Kaserne, Schule, Badehaus, Taverne,
-     Gasthaus, Krankenhaus, Friedhof, Landgut, Füller, Brunnen und Marktstände (`blueprint_pools/greek.json`).
-   - Dabei prüfen, ob Tempel (25 × 36) und Rathaus (33 × 30) am Platz jedes Dorfs unterkommen (`GridPlannerTest`), sonst kürzen.
-   - Übersicht und Eigenheiten: `docs/systeme/siedlungen.md`, „Bauten der Griechen“.
+1. **Finns Antwort auf die Übersicht abwarten.** Er hat am 24.12. abends ein Dokument bekommen („Rebuild Rome: Was drin ist, was fehlt“) mit neun Vorschlägen zum Überarbeiten und soll Nummern nennen:
+   1 Häfen am Meer (✅ am selben Abend behoben), 2 Dörfer im Wald und am Steilhang, 3 mehr Werkstätten für Karthager, Illyrer,
+   Ägypter, 4 eigene römische Hütten, 5 Tagessold, 6 volle Legendenausrüstung, 7 Phalanx der KI, 8 Schützen auf „Halten“, 9 Belagerungen.
+   Ohne Antwort mit Punkt 2 anfangen: Auf den Bildern vom 24.12. verdeckten Bäume ein germanisches Dorf fast ganz.
 2. Danach: Finns Probespiel und was er daraus wünscht.
 
 ## Zuletzt erledigt
+- **24.12. nachts – Finn 21:57 „Prätorianer nicht erst ganz am Ende“:** Alle römischen Truppen und beide Leibwächter eine Stadtstufe früher, Prätorianer ab Municipium (`balance.md`). Dazu Häfen am Meer
+  und die Höhenschätzung berichtigt (`hauptstaedte.md`, `strassen.md`), kein zweites Dorf mehr auf demselben Platz, wenn eines per Befehl gegründet wurde (`SettlementSpawner.found`).
+- **24.12. spätabends – Finn 17:45, 17:57, 21:14:** Ihm gefallen die neuen griechischen Bauten besser, deshalb Dörfer und Rhodos ganz umgestellt (`peoples_graecia_homes.py`, `peoples_graecia_town.py`,
+  `siedlungen.md` „Bauten der Griechen“), Gebäude in Rasterstädten gleichmäßiger verteilt (`GridPlanner`). Bilder an Finn: je Volk `<Volk>_Hauptstadt.jpg` und `<Volk>_Dorf.jpg`, dazu
+  `Rom_Hauptstadt.jpg` → Feedback _offen_. Übersicht aller Inhalte als Dokument → Feedback _offen_.
 - **24.12. abends – Finn 15:53:** Reiche von Anfang an grob auf der Karte (`RealmMap`, `JourneyMapRealms`, `hauptstaedte.md`), Bild an Finn: `Reiche_auf_der_Karte.jpg` → Feedback _offen_.
   Acht griechische Beispielbauten (`peoples_graecia.py`), im Client von außen und innen angesehen. Bilder an Finn: `Wohnhaus_Stufe_1.jpg`, `Wohnhaus_Stufe_3.jpg`, `Villa.jpg`, `Tempel.jpg`,
   `Schmiede.jpg`, `Baeckerei.jpg`, `Bibliothek.jpg`, `Rathaus.jpg`.
@@ -84,7 +86,7 @@ Neues, das Zeit oder Geld kostet, immer daran messen. Balance der Soldaten bleib
 
 **Offene Punkte:**
 - Finns Probespiel steht aus: Stundenangaben und Preise sind gerechnet, nicht erspielt.
-- Griechen: Dörfer und die gewöhnlichen Häuser von Rhodos kommen noch aus einem fremden Baupaket (`ancientathens`), die großen Bauten von Rhodos sind eigene. Eigene Entwürfe liegen bereit, siehe „Nächste Aufgaben“.
+- Wenig Abwechslung bei den Werkstätten: Illyrer nur Fischer, Karthager nur Färber, Ägypter ohne Schmiede.
 - Werkstatt: ein vollständiger Bau vom ersten Stein bis zum Dach nur mit ihr ist noch nicht zu Ende beobachtet.
 - Ein Baumeister hat nach dem Stadtplan eine Hütte fertig gebaut (Client, Material im Test gestellt); eine ganze Stadt hat noch niemand erspielt.
 - Eigene römische Hütten (statt der byzantinischen) nach und nach bauen, dann über `city_plan/*.json` eintragen.
@@ -99,6 +101,8 @@ Neues, das Zeit oder Geld kostet, immer daran messen. Balance der Soldaten bleib
   Bauplan-Koordinaten), `city fill 5 5` nach `busy`. Bauarbeiten laufen nur, wenn der Spieler in der Nähe ist: vorher `cmd tp @s x y z`.
 - Bauten fotografieren: Konsole `gallery greece/house3` (auch `minecolonies/ancientathens/fundamentals/residence3`), dann `bcam 0 x y z tx ty tz` (Kamera in Bauplan-Koordinaten des ersten Gebäudes),
   `fov 50`, `clouds off`, `ready 8`, `shot name`. Geänderte Baupläne vorher nach `build/resources/main/blueprints/rebuildrome/…` kopieren, dann ohne Neustart erneut `gallery`. Große Karte: `bigmap 3`.
+- Bestehende Testwelt wieder öffnen: `-Pworld=<Ordner in run/saves>` (Warnung wird von selbst bestätigt), Speicher `-Pheap=4200m`. Konsole `save` vor dem Beenden, `city pick <x> <z>` wählt eine schon
+  gebaute Hauptstadt für `citycam`, `village <volk> <stufe> 0 0` baut unter dem Spieler. Sichtweite `far` höchstens 15, nach ein bis zwei Hauptstädten neu starten: Sonst geht der Speicher aus.
 - Protokoll `Building took N ms in one tick` zeigt Bauschritte, die das Spiel anhalten.
 - Langer Client-Lauf in Bergen mit vielen neuen Gegenden: nach etwa 25 Minuten ging der Speicher aus. Lieber zwei kurze Läufe.
 - Mehrere Messungen hintereinander: nie zwei Testserver zugleich, der Speicher reicht nicht. Gradle im Arbeitsordner dann mit `--no-daemon`.

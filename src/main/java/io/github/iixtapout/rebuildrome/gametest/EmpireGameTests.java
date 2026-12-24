@@ -5,6 +5,7 @@ import io.github.iixtapout.rebuildrome.core.RRRegistries;
 import io.github.iixtapout.rebuildrome.empire.CityTierService;
 import io.github.iixtapout.rebuildrome.empire.EmpireState;
 import io.github.iixtapout.rebuildrome.integration.Integrations;
+import io.github.iixtapout.rebuildrome.military.recruit.RecruitmentRules;
 import io.github.iixtapout.rebuildrome.military.recruit.RecruitmentService;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -50,11 +51,16 @@ public final class EmpireGameTests {
             BlockPos board = center.offset(0, 0, -4);
             level.setBlockAndUpdate(board, RRRegistries.RECRUITMENT_BOARD.get().defaultBlockState());
             CompoundTag offer = RecruitmentService.offer(player, board).orElseThrow();
-            String velites = status(offer, "velites"), hastati = status(offer, "hastati");
-            RebuildRome.LOGGER.info("[GameTest] offer in vicus: velites={} hastati={} army {}/{} denarii {}", velites, hastati,
+            String velites = status(offer, "velites"), principes = status(offer, "principes"), praetorians = status(offer, "praetoriani");
+            RebuildRome.LOGGER.info("[GameTest] offer in vicus: velites={} principes={} praetoriani={} army {}/{} denarii {}", velites, principes, praetorians,
                     offer.getInt("army"), offer.getInt("armyLimit"), offer.getInt("denarii"));
             helper.assertTrue(velites.equals("OK"), "velites should be recruitable, got " + velites);
-            helper.assertTrue(hastati.equals("CITY_TIER"), "hastati need an oppidum, got " + hastati);
+            helper.assertTrue(principes.equals("CITY_TIER"), "principes need an oppidum, got " + principes);
+            helper.assertTrue(praetorians.equals("CITY_TIER"), "praetorians need a municipium, got " + praetorians);
+            for (var e : java.util.Map.of("hastati", 0, "principes", 1, "praetoriani", 2, "equites_singulares", 3).entrySet()) {      // Finn 24.12.: praetorians early, not only for an emperor
+                int needs = RecruitmentRules.requiredTierOrder(TacticsGameTests.culture("roman").unitRoles().stream().filter(r -> r.id().equals(e.getKey())).findFirst().orElseThrow().minTier());
+                helper.assertTrue(needs == e.getValue(), e.getKey() + " need city tier " + needs);
+            }
 
             var soldier = RecruitmentService.recruit(player, board, "velites").orElseThrow();
             helper.assertTrue(BuiltInRegistries.ITEM.getKey(soldier.getItemBySlot(EquipmentSlot.HEAD).getItem()).getNamespace().equals("antiquelegacy"),

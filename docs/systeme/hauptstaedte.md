@@ -59,6 +59,9 @@ Wer erst seine Dörfer nimmt, hat es an der Hauptstadt leichter.
 - **Häfen liegen immer am Meer** (Finn, 23.12. 21:22). `wonder.mouth` macht das Weltwunder zum Hafen (Rhodos, Karthago). Schon die Stadt wird nur dort gegründet, wo ihr Hafen eine Küste
   findet: offenes Wasser auf mindestens 110 Blöcke Tiefe, höchstens 56 Blöcke vor dem Becken. Fehlt im Heimatland eine Küste, zählt jedes Land an der Küste. Gibt es gar keine, entsteht
   die Stadt ohne Hafen, nie ein Hafen im Binnenland. Der Hafen dreht sich zum Wasser, liegt genau auf Meereshöhe, und `HarbourChannel` gräbt die Ausfahrt zwischen zwei Molen.
+  **Seit 24.12. mit den echten Höhen geprüft:** In der Testwelt lagen Rhodos und Karthago an einer Wiese (`finds no open water`), weil die schnelle Höhenschätzung flache Wiesen für Wasser hielt (siehe
+  `strassen.md`, Planung). Die Schätzung stimmt jetzt. Zusätzlich muss die Biomkarte dort Meer zeigen, und für den besten Platz werden bis zu zwölf Häfen mit den genauen Höhen des Weltgenerators nachgemessen
+  (`CapitalSites.World.floor`, `channel`), bevor die Stadt gegründet wird. Gemessen über sechs Welten: alle zwölf Häfen am Meer, Ausfahrt 0 bis 56 Blöcke.
   Messen über viele Welten: `RR_ARGS=-PcapitalSeeds=6 tools/gametests.sh WorldgenPreviewTests` (`[Census]`).
 - **Auf der Karte:** Der Platz steht fest, bleibt aber verborgen, bis ein Spieler in ein Dorf des Volks kommt (110 Blöcke). Dann ist die Hauptstadt markiert, auch in unerforschtem Land.
 - **Reiche auf der Karte** (Finn, 24.12. 15:53): Sobald alle Plätze feststehen (`CapitalService.seats`, gut eine Minute nach dem Start einer neuen Welt), zeigt die große Karte jedes Reich

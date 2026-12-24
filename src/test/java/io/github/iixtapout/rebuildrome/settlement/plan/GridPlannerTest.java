@@ -31,7 +31,7 @@ class GridPlannerTest {
         SettlementPlan p = plan(HeightGrid.of(N, N, (x, z) -> 64), 42);
         long buildings = p.plots().stream().filter(pl -> !pl.spec().role().equals("decor")).count();
         System.out.println("[GridPlannerTest] buildings: " + buildings + ", total plots: " + p.plots().size());
-        assertTrue(buildings >= 12, "too few buildings: " + buildings);
+        assertTrue(buildings >= 10, "too few buildings: " + buildings);
         for (var a : p.plots()) {
             assertFalse(a.footprint().intersects(p.plaza()), "plot on plaza");
             for (int z = a.footprint().minZ(); z <= a.footprint().maxZ(); z++)
@@ -128,7 +128,27 @@ class GridPlannerTest {
             prev = n;
         }
         System.out.println("[GridPlannerTest] buildings per tier:" + sb);
-        assertTrue(p.plotsForTier(1).stream().filter(pl -> !pl.spec().role().equals("decor")).count() >= 6, "village core too small");
+        assertTrue(p.plotsForTier(1).stream().filter(pl -> !pl.spec().role().equals("decor")).count() >= 5, "village core too small");
         assertTrue(prev > p.plotsForTier(1).size() + 4, "growth adds too little");
+    }
+
+    /** The smallest type used to win every narrow gap (seven taverns in one town), and large buildings of later tiers never found room. */
+    @Test
+    void everyKindKeepsToItsShare() {
+        List<PlotSpec> specs = List.of(
+                new PlotSpec("hut", "residential", 9, 1, 13, 13),
+                new PlotSpec("house", "residential", 6, 1, 19, 19),
+                new PlotSpec("tower", "military", 1, 1, 11, 12),
+                new PlotSpec("smithy", "craft", 2, 1, 19, 18),
+                new PlotSpec("school", "culture", 1, 2, 23, 24),
+                new PlotSpec("barracks", "military", 1, 3, 27, 26));
+        for (int seed = 0; seed < 20; seed++) {
+            SettlementPlan p = GridPlanner.plan(HeightGrid.of(N, N, (x, z) -> 64), N / 2, N / 2, LANDMARKS, specs, List.of(), GridPlanner.Params.DEFAULT, seed);
+            var kinds = p.plots().stream().filter(pl -> !pl.landmark()).collect(java.util.stream.Collectors.groupingBy(pl -> pl.spec().id(), java.util.stream.Collectors.counting()));
+            long all = kinds.values().stream().mapToLong(n -> n).sum();
+            assertTrue(kinds.getOrDefault("tower", 0L) <= 2 * OrganicPlanner.share(specs.get(2), 20, (int) all), "seed " + seed + ": towers everywhere " + kinds);
+            assertTrue(kinds.containsKey("school") || kinds.containsKey("barracks"), "seed " + seed + ": no room for anything of a later tier " + kinds);
+            assertTrue(p.plotsForTier(1).stream().filter(pl -> !pl.landmark()).count() >= 3, "seed " + seed + ": the first village is too small " + kinds);
+        }
     }
 }

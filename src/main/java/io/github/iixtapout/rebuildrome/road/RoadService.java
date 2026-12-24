@@ -480,6 +480,12 @@ public final class RoadService {
             return new int[]{g, g < seaLevel - 1 ? seaLevel - 1 : Integer.MIN_VALUE};
         }
 
+        /**
+         * The generator lowers this density by so much below that of the finished land, so as never to guess too high. With 0 instead the land
+         * seemed 6 to 8 blocks lower than it is, and low meadows a sea (measured over three worlds, 24.12.).
+         */
+        private static final double SURFACE = -0.703125;
+
         final Map<Long, Integer> rough = new java.util.concurrent.ConcurrentHashMap<>();
 
         /**
@@ -495,11 +501,11 @@ public final class RoadService {
                 var f = io.github.iixtapout.rebuildrome.core.ColumnNoise.surface(rs);
                 int top = heights.getMaxBuildHeight() - 8, bottom = heights.getMinBuildHeight() + 8;
                 int y = top;
-                while (y > bottom && f.compute(new net.minecraft.world.level.levelgen.DensityFunction.SinglePointContext(x, y, z)) <= 0) y -= 16;
+                while (y > bottom && f.compute(new net.minecraft.world.level.levelgen.DensityFunction.SinglePointContext(x, y, z)) <= SURFACE) y -= 16;
                 int lo = y, hi = Math.min(top, y + 16);   // solid at lo, air at hi
                 while (hi - lo > 1) {
                     int mid = (lo + hi) >>> 1;
-                    if (f.compute(new net.minecraft.world.level.levelgen.DensityFunction.SinglePointContext(x, mid, z)) > 0) lo = mid; else hi = mid;
+                    if (f.compute(new net.minecraft.world.level.levelgen.DensityFunction.SinglePointContext(x, mid, z)) > SURFACE) lo = mid; else hi = mid;
                 }
                 return lo;
             });

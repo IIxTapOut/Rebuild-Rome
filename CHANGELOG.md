@@ -2,11 +2,22 @@
 
 Neueste Einträge oben. Format: `## JJJJ-MM-TT – Kurztitel` + Stichpunkte.
 
+## 2026-12-24 (spätabends) – Prätorianer früher, Griechen ganz aus eigenen Bauten
+- **Alle römischen Truppen eine Stadtstufe früher, Prätorianer schon ab Municipium** statt erst als Caput Imperii (Kaserne Stufe 2). Hastati, Auxiliare und Bogenschützen gibt es gleich im Vicus,
+  Principes, Reiter und Centurionen im Oppidum. Auch die beiden Leibwächter kommen eine Stufe früher: Schildwächter ab Oppidum, Schwertwächter ab Municipium. `docs/systeme/balance.md`.
+- **Häfen wirklich am Meer:** Rhodos und Karthago konnten an einer flachen Wiese landen, die das Spiel für Wasser hielt. Jetzt wird das Meer vor der Gründung nachgemessen. In sechs Testwelten lagen
+  alle zwölf Häfen am Wasser. Gilt für neue Welten. `docs/systeme/hauptstaedte.md`.
+- **Genauere Höhen:** Die schnelle Schätzung des Geländes lag 6 bis 8 Blöcke zu tief. Dorfplätze, Straßen und Hauptstädte planen jetzt mit den richtigen Höhen. `docs/systeme/strassen.md`.
+- **Griechische Dörfer und Rhodos** bestehen jetzt nur noch aus eigenen Gebäuden: Wohnhaus und Rathaus in fünf Stufen, Hütte in drei, dazu Töpferei, Steinmetz, Ölpresse, Taverne, Wachturm, Kaserne,
+  Schule, Bad, Heiligtum des Asklepios, Gräberstraße, Weinberg, Gärten, Brunnen und Marktstände. Schon gegründete griechische Dörfer behalten ihren alten Stil. `docs/systeme/siedlungen.md`.
+- **Abwechslung in griechischen, karthagischen und ägyptischen Dörfern:** Bisher füllte der kleinste Bau jede Lücke, oft standen drei Wachtürme in einem Dorf. Jetzt kommt jede Art nur so oft vor, wie sie soll,
+  und größere Bauten wie Schule oder Elefantenstall bekommen einen Platz. Karthago und Ägypten finden dadurch auch öfter einen Dorfplatz. Gilt für neue Dörfer.
+
 ## 2026-12-24 (abends) – Reiche auf der Karte, griechische Beispielbauten
 - **Reiche von Anfang an auf der Karte:** Gut eine Minute nach dem Start einer neuen Welt zeigt die große Karte alle acht Reiche mit Namen und ungefährer Gegend, auch in unerforschtem Land.
   Eine Meldung im Chat sagt Bescheid. Wo die Hauptstadt liegt, verrät die Karte nicht: Der Name steht 300 bis 650 Blöcke daneben. Das erfährt man weiter im ersten Dorf des Volks.
   Alte Welten bekommen die Reiche beim nächsten Laden. `docs/systeme/hauptstaedte.md`.
-- **Acht griechische Gebäude als Entwurf** (noch nicht im Spiel, Finn vergleicht erst): Wohnhaus Stufe 1 und 3, Villa, Tempel, Schmiede, Bäckerei, Bibliothek, Rathaus.
+- **Acht griechische Gebäude als Entwurf** (inzwischen im Spiel, siehe oben): Wohnhaus Stufe 1 und 3, Villa, Tempel, Schmiede, Bäckerei, Bibliothek, Rathaus.
   `tools/roma/peoples_graecia.py`, `docs/systeme/siedlungen.md`.
 
 ## 2026-12-24 (nachmittags) – Reiche, Werkstatt, Gesichter der Legenden

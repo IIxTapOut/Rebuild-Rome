@@ -76,7 +76,7 @@ final class AutotestConsole {
                     int[] here = darkSpots(mc.level, at), there = server.submit(() -> darkSpots(server.overworld(), at)).join();
                     RebuildRome.LOGGER.info("[Console] dark spots beside daylight: client {} of {}, server {} of {}", here[0], here[1], there[0], there[1]);
                 }
-                case "far" -> mc.options.renderDistance().set(Integer.parseInt(arg));
+                case "far" -> { mc.options.renderDistance().set(Integer.parseInt(arg)); mc.options.broadcastOptions(); }       // else the server goes on sending the old distance
                 case "fov" -> mc.options.fov().set(Integer.parseInt(arg));
                 case "clouds" -> mc.options.cloudStatus().set(arg.equals("on") ? net.minecraft.client.CloudStatus.FANCY : net.minecraft.client.CloudStatus.OFF);
                 case "bigmap" -> { if (!openMap(mc, arg)) { line--; wait = 20; } }
@@ -198,6 +198,7 @@ final class AutotestConsole {
                 case "poses" -> StancePoses.loadOverrides(mc.gameDirectory.toPath().resolve("stances.properties"));
                 case "gui" -> mc.options.hideGui = !arg.equals("on");
                 case "close" -> mc.setScreen(null);
+                case "save" -> server.submit(() -> server.saveEverything(false, true, true)).join();
                 case "inventory" -> mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player));
                 case "quit" -> { return true; }
                 default -> RebuildRome.LOGGER.warn("[Console] unknown command {}", s);

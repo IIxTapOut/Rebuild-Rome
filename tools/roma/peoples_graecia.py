@@ -571,7 +571,7 @@ def spiral(m, x0, z0, y, mat=NS + "travertine_brick", solid=QUOIN):
         m.set(x0 + 3, q, z0 + 1, None)
 
 
-def villa3():
+def villa():
     """Country house of a rich family: behind a porch with a painted gable a court of columns round a pool, the men's room and the
     library at the street, kitchen and bath, weaving room and guest room at the sides; in the north the great hall under an open
     gallery, beside it a tower with a view over the fields."""
@@ -1038,7 +1038,7 @@ def anvil(m, x, z, f="east"):
     m.set(x, 1, z, MC + f"anvil[facing={f}]")
 
 
-def smithy3():
+def smithy():
     """The smith's yard: an open hall with the great forge and its chimney, shields on the wall; in the court a shaft furnace from which
     the bronze runs glowing into the casting pit, a crane over it; beside it the shop with the smith's rooms above."""
     WX, WZ = 19, 18
@@ -1175,7 +1175,7 @@ def loaves(m, cells, y):
         put(m, x, y, z, MC + f"{('oak', 'jungle', 'acacia')[i % 3]}_button[face=floor,facing={('north', 'east')[i % 2]},powered=false]")
 
 
-def bakery3():
+def bakery():
     """Bakery: two great domed ovens in a vaulted hall, kneading troughs, sacks up to the ceiling; at the street the shop under a
     striped awning, on its flat roof a terrace with vines; in the court the mill that the donkey turns."""
     W_, D_ = 17, 18
@@ -1323,7 +1323,7 @@ def shelves(m, cells, y0, y1, every=0):
                 m.set(x, y, z, BOOKS)
 
 
-def library3():
+def library():
     """Library after Pergamon: a porch of six columns with a painted gable, a great hall lit from a raised roof; book cases on two
     storeys round a gallery, Athena in her niche, reading tables under hanging lamps; at the side a bench for the philosophers."""
     WX, WZ = 23, 29
@@ -1748,7 +1748,7 @@ def townhall3():
 
 STONE_ = MC + "stone_bricks"
 BRONZE_BLOCK = MC + "waxed_copper_block"
-PIECES = {"house1": house1, "house3": house3, "villa3": villa3, "temple": temple, "smithy3": smithy3, "bakery3": bakery3, "library3": library3, "townhall3": townhall3}
+PIECES = {"house1": house1, "house3": house3, "villa": villa, "temple": temple, "smithy": smithy, "bakery": bakery, "library": library, "townhall3": townhall3}
 
 
 def main():

@@ -93,12 +93,21 @@ public final class ClientAutotest {
     }
 
     private static void onScreenInit(ScreenEvent.Init.Post event) {
+        if (state == State.LOADING && event.getScreen() instanceof net.minecraft.client.gui.screens.BackupConfirmScreen) {     // an old world: "I know what I am doing"
+            var buttons = event.getListenersList().stream().filter(net.minecraft.client.gui.components.Button.class::isInstance).map(net.minecraft.client.gui.components.Button.class::cast).toList();
+            if (buttons.size() > 1) Minecraft.getInstance().tell(() -> buttons.get(1).onPress());
+        }
         if (state != State.WAIT_TITLE || !(event.getScreen() instanceof TitleScreen)) return;
         state = State.LOADING;
         Minecraft mc = Minecraft.getInstance();
         mc.options.hideGui = true;
         mc.getTutorial().setStep(net.minecraft.client.tutorial.TutorialSteps.NONE);
         mc.options.renderDistance().set(10);
+        String old = System.getProperty("rebuildrome.autotest.world", "");
+        if (!old.isEmpty()) {                                                // -Pworld=<folder in run/saves>: go on in a world of an earlier run
+            mc.createWorldOpenFlows().openWorld(old, () -> mc.setScreen(event.getScreen()));
+            return;
+        }
         LevelSettings settings = new LevelSettings("autotest-" + System.currentTimeMillis(), GameType.CREATIVE, false,
                 Difficulty.PEACEFUL, true, new GameRules(), WorldDataConfiguration.DEFAULT);
         long seed = Long.getLong("rebuildrome.autotest.seed", 20261220L);

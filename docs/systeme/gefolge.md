@@ -48,8 +48,8 @@ Rüsselschlag (je +3), Wucht (je +2 beim Trampeln), Schrecken (je 1 s gelähmt),
 ## Anwerben
 | | Stadtstufe | Preis |
 |---|---|---|
-| Schildwächter (`custos_scuti`) | Municipium | 200 Denare, 16 Gold, 4 Diamanten, 24 Eisen |
-| Schwertwächter (`custos_gladii`) | Colonia | 400 Denare, 32 Gold, 8 Diamanten, 32 Eisen |
+| Schildwächter (`custos_scuti`) | Oppidum | 200 Denare, 16 Gold, 4 Diamanten, 24 Eisen |
+| Schwertwächter (`custos_gladii`) | Municipium | 400 Denare, 32 Gold, 8 Diamanten, 32 Eisen |
 | Pferd (`equus`) | – | ein gezähmtes Pferd oder eins aus dem Stall |
 | Elefant (`elephas`) | Colonia (Kauf) | 900 Denare oder einer aus der Schlacht |
 

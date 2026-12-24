@@ -112,7 +112,7 @@ public final class WorldgenPreviewTests {
         for (int i = 0; i < wanted; i++) {
             long seed = 20261223L * 31 + i * 7919L;
             Generator g = overworld(helper, seed);
-            io.github.iixtapout.rebuildrome.capital.CapitalCensus.report(g.source(), g.rs(), seed, !Boolean.getBoolean("rebuildrome.capitalAll"));
+            io.github.iixtapout.rebuildrome.capital.CapitalCensus.report(g.gen(), g.rs(), seed, !Boolean.getBoolean("rebuildrome.capitalAll"));
         }
         helper.succeed();
     }
@@ -192,7 +192,7 @@ public final class WorldgenPreviewTests {
             long seed = 20261223L * 31 + i * 7919L;
             Generator g = overworld(helper, seed);
             var land = io.github.iixtapout.rebuildrome.road.RoadService.land(g.rs(), 63, net.minecraft.world.level.LevelHeightAccessor.create(-64, 384));
-            var seats = io.github.iixtapout.rebuildrome.capital.CapitalCensus.seats(g.source(), g.rs(), seed);
+            var seats = io.github.iixtapout.rebuildrome.capital.CapitalCensus.seats(g.gen(), g.rs(), seed);
             record Village(int x, int z, String before, String now, String land) {}
             java.util.List<Village> villages = new java.util.ArrayList<>();
             for (int cx = -8; cx < 8; cx++) for (int cz = -8; cz < 8; cz++) {

@@ -259,7 +259,7 @@ SCENES = {
 }
 # holy ground and monuments: trees and flowers, nobody chops wood there
 QUIET = ("nemeton", "sanctuary", "assembly_oak", "grove", "bog", "thing_place", "andesite_sun", "kurgan", "sword_altar", "stone_warriors", "shrine",
-         "royal_tombs", "temple", "tophet", "tanit", "pylon", "chapel", "pyramid", "obelisk", "cistern", "garden", "orchard", "vineyard", "flax_field", "fire")
+         "royal_tombs", "temple", "tophet", "tanit", "pylon", "chapel", "pyramid", "obelisk", "cistern", "garden", "orchard", "vineyard", "flax_field", "fire", "cemetery", "asklepieion")
 CLOTH = {"carthage": ("purple", "white"), "egypt": ("white", "light_blue"), "thracia": ("white", "red"), "gallia": ("green", "white"), "scythia": ("brown", "orange")}
 WOOD = {"carthage": "acacia", "egypt": "acacia", "illyria": "oak", "thracia": "dark_oak"}
 

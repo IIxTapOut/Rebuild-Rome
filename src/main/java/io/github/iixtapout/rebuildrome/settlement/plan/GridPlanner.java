@@ -6,7 +6,9 @@ import io.github.iixtapout.rebuildrome.terrain.TerrainFitter;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 
 /**
@@ -20,6 +22,11 @@ public final class GridPlanner {
                          int maxSiteSpan, int plotMargin) {
         public static final Params DEFAULT = new Params(60, 25, 38, 3, 2, 7, 1);
     }
+
+    /** So many buildings next to the plaza are of kinds without a minimum tier: the core of the village. */
+    private static final int FIRST = 3;
+    /** So many kinds with a minimum tier get a site before the homes fill the rest. */
+    private static final int LATER = 2;
 
     private GridPlanner() {}
 
@@ -77,19 +84,44 @@ public final class GridPlanner {
             }
         }
 
-        // Normal buildings: along streets, from the centre outwards.
+        // Normal buildings: along streets, from the centre outwards. As in the scattered villages every type but the commonest home keeps
+        // to its share (otherwise the smallest type fills the town); the first ones are of the kinds a town has from the start.
         List<int[]> cands = candidates(w, d, road, plaza, cx, cz, p, false);
-        int failures = 0;
+        List<PlotSpec> early = buildings.stream().filter(b -> b.minTier() <= 1).toList();
+        PlotSpec home = buildings.stream().filter(b -> b.role().equals("residential")).max(Comparator.comparingInt(PlotSpec::weight)).orElse(null);
+        int total = buildings.stream().mapToInt(b -> Math.max(1, b.weight())).sum(), built = 0, failures = 0;
+        Map<PlotSpec, Integer> counts = new HashMap<>();
+        boolean reserved = false;
         for (int[] c : cands) {
+            if (built >= FIRST && !reserved) {                            // sites for what comes later (school, barracks …), before the homes take them
+                reserved = true;
+                int sites = 0;
+                for (PlotSpec spec : weightedOrder(buildings.stream().filter(b -> b.minTier() > 1).toList(), rnd)) {
+                    SettlementPlan.Plot plot = sites == LATER ? null : tryPlace(grid, blocked, w, d, cx, cz, road, plaza, spec, cands, p, plots.size(), false, true, rnd);
+                    if (plot == null) continue;
+                    plots.add(plot);
+                    counts.merge(spec, 1, Integer::sum);
+                    built++;
+                    sites++;
+                    mark(blocked, w, d, plot.footprint().expand(p.plotMargin()));
+                }
+            }
             if (blocked[c[1] * w + c[0]]) continue;
             SettlementPlan.Plot plot = null;
-            // try every building type, in weighted random order, until one fits this spot
-            for (PlotSpec spec : weightedOrder(buildings, rnd)) {
-                plot = tryPlace(grid, blocked, w, d, cx, cz, road, plaza, spec, List.<int[]>of(c), p, plots.size(), false, true, rnd);
-                if (plot != null) break;
-            }
+            // try every building type, in weighted random order, until one fits this spot; what the town has enough of only as a second
+            // choice, and never more than twice its share
+            List<PlotSpec> order = weightedOrder(built < FIRST ? early : buildings, rnd);
+            for (int round = 1; round <= 2 && plot == null; round++)
+                for (PlotSpec spec : order) {
+                    int has = spec == home || home == null ? 0 : counts.getOrDefault(spec, 0), share = OrganicPlanner.share(spec, total, built);
+                    if (round == 1 ? has >= share : has < share || has >= 2 * share) continue;
+                    plot = tryPlace(grid, blocked, w, d, cx, cz, road, plaza, spec, List.<int[]>of(c), p, plots.size(), false, true, rnd);
+                    if (plot != null) break;
+                }
             if (plot != null) {
                 plots.add(plot);
+                counts.merge(plot.spec(), 1, Integer::sum);
+                built++;
                 mark(blocked, w, d, plot.footprint().expand(p.plotMargin()));
             } else if (++failures > 20000) {
                 break;
@@ -99,7 +131,6 @@ public final class GridPlanner {
         // Fillers: gardens, wells, trees in the remaining gaps (largest first).
         if (!fillers.isEmpty()) {
             List<PlotSpec> bySize = new ArrayList<>(fillers);
-            bySize.sort(Comparator.comparingInt((PlotSpec s) -> s.sizeX() * s.sizeZ()).reversed());
             List<int[]> free = new ArrayList<>();
             for (int z = 0; z < d; z += 2)
                 for (int x = 0; x < w; x += 2)
@@ -107,6 +138,8 @@ public final class GridPlanner {
             free.sort(Comparator.comparingDouble(c -> dist(c[0], c[1], cx, cz)));
             for (int[] c : free) {
                 if (blocked[c[1] * w + c[0]]) continue;
+                java.util.Collections.shuffle(bySize, rnd);                                 // of several of the same size a different one each time
+                bySize.sort(Comparator.comparingInt((PlotSpec s) -> s.sizeX() * s.sizeZ()).reversed());
                 for (PlotSpec spec : bySize) {
                     SettlementPlan.Plot plot = tryPlaceFiller(grid, blocked, w, d, cx, cz, spec, c, p, plots.size(), rnd);
                     if (plot != null) {

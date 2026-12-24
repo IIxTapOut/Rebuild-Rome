@@ -1,152 +1,210 @@
 {
-  "style": "minecolonies/ancientathens",
+  "style": "rebuildrome/greece",
   "landmarks": [
     {
-      "path": "fundamentals/townhall",
-      "role": "townhall"
+      "path": "townhall",
+      "role": "townhall",
+      "weight": 1,
+      "min_tier": 1,
+      "leveled": true
     },
     {
-      "path": "decorations/structures/temple_of_zeus",
+      "path": "temple",
       "role": "temple",
+      "weight": 1,
+      "min_tier": 2,
       "leveled": false
     }
   ],
   "buildings": [
     {
-      "path": "fundamentals/residence",
+      "path": "house",
       "role": "residential",
-      "weight": 6
+      "weight": 6,
+      "min_tier": 1,
+      "leveled": true
     },
     {
-      "path": "fundamentals/villa",
+      "path": "hut",
       "role": "residential",
-      "weight": 2
+      "weight": 9,
+      "min_tier": 1,
+      "leveled": true
     },
     {
-      "path": "fundamentals/rural_residence",
+      "path": "villa",
       "role": "residential",
-      "weight": 1
+      "weight": 2,
+      "min_tier": 3,
+      "leveled": false
     },
     {
-      "path": "fundamentals/restaurant",
+      "path": "smithy",
       "role": "craft",
-      "weight": 1
+      "weight": 2,
+      "min_tier": 1,
+      "leveled": false
     },
     {
-      "path": "craftsmanship/metallurgy/blacksmith",
+      "path": "bakery",
       "role": "craft",
-      "weight": 1
+      "weight": 2,
+      "min_tier": 1,
+      "leveled": false
     },
     {
-      "path": "craftsmanship/luxury/bakery",
+      "path": "pottery",
       "role": "craft",
-      "weight": 1
+      "weight": 2,
+      "min_tier": 1,
+      "leveled": false
     },
     {
-      "path": "craftsmanship/masonry/stonemason",
+      "path": "oil_press",
+      "role": "craft",
+      "weight": 2,
+      "min_tier": 1,
+      "leveled": false
+    },
+    {
+      "path": "mason",
       "role": "craft",
       "weight": 1,
-      "min_tier": 2
+      "min_tier": 2,
+      "leveled": false
     },
     {
-      "path": "military/barracks",
+      "path": "tavern",
+      "role": "craft",
+      "weight": 1,
+      "min_tier": 2,
+      "leveled": false
+    },
+    {
+      "path": "tower",
       "role": "military",
       "weight": 1,
-      "min_tier": 2
+      "min_tier": 2,
+      "leveled": false
     },
     {
-      "path": "education/library",
-      "role": "culture",
+      "path": "barracks",
+      "role": "military",
       "weight": 1,
-      "min_tier": 3
+      "min_tier": 3,
+      "leveled": false
     },
     {
-      "path": "decorations/structures/bathhouse",
+      "path": "school",
       "role": "culture",
       "weight": 1,
       "min_tier": 3,
       "leveled": false
     },
     {
-      "path": "fundamentals/tavern",
-      "role": "craft",
-      "weight": 1,
-      "min_tier": 2
-    },
-    {
-      "path": "fundamentals/estate",
-      "role": "residential",
-      "weight": 2,
-      "min_tier": 3
-    },
-    {
-      "path": "education/school",
+      "path": "bath",
       "role": "culture",
       "weight": 1,
-      "min_tier": 3
+      "min_tier": 3,
+      "leveled": false
     },
     {
-      "path": "fundamentals/hospital",
+      "path": "library",
       "role": "culture",
       "weight": 1,
-      "min_tier": 4
+      "min_tier": 4,
+      "leveled": false
     },
     {
-      "path": "mystic/graveyard",
+      "path": "asklepieion",
       "role": "culture",
       "weight": 1,
-      "min_tier": 4
+      "min_tier": 4,
+      "leveled": false
     },
     {
-      "path": "education/university",
+      "path": "cemetery",
       "role": "culture",
       "weight": 1,
-      "min_tier": 5
+      "min_tier": 4,
+      "leveled": false
     }
   ],
   "fillers": [
     {
-      "path": "decorations/parks/small_park1",
+      "path": "vineyard",
       "role": "decor",
+      "weight": 1,
+      "min_tier": 1,
       "leveled": false
     },
     {
-      "path": "decorations/parks/small_park2",
+      "path": "olive_garden",
       "role": "decor",
+      "weight": 1,
+      "min_tier": 1,
       "leveled": false
     },
     {
-      "path": "decorations/parks/seating_area_urban",
+      "path": "capital/exedra",
       "role": "decor",
+      "weight": 1,
+      "min_tier": 1,
       "leveled": false
     },
     {
-      "path": "decorations/parks/well",
+      "path": "capital/krene",
       "role": "decor",
+      "weight": 1,
+      "min_tier": 1,
       "leveled": false
     },
     {
-      "path": "decorations/parks/trees",
+      "path": "capital/olive",
       "role": "decor",
+      "weight": 1,
+      "min_tier": 1,
+      "leveled": false
+    },
+    {
+      "path": "well_yard",
+      "role": "decor",
+      "weight": 1,
+      "min_tier": 1,
+      "leveled": false
+    },
+    {
+      "path": "herb_garden",
+      "role": "decor",
+      "weight": 1,
+      "min_tier": 1,
+      "leveled": false
+    },
+    {
+      "path": "capital/herm",
+      "role": "decor",
+      "weight": 1,
+      "min_tier": 1,
       "leveled": false
     }
   ],
-  "plaza_center": "decorations/parks/fountain",
+  "plaza_center": "agora_fountain",
   "plaza_decor": [
-    "decorations/agora/stall_food",
-    "decorations/agora/stall_cloth",
-    "decorations/agora/stall_pottery_one",
-    "decorations/agora/stall_general"
+    "stall_fish",
+    "stall_cloth",
+    "stall_pots",
+    "stall_food"
   ],
   "road_blocks": [
     "minecraft:gravel",
+    "natures_spirit:cobbled_travertine",
     "minecraft:gravel",
-    "minecraft:cobblestone",
     "minecraft:coarse_dirt"
   ],
   "plaza_blocks": [
-    "minecraft:smooth_sandstone",
-    "minecraft:sandstone",
-    "minecraft:cut_sandstone"
+    "natures_spirit:travertine_tiles",
+    "natures_spirit:polished_travertine",
+    "natures_spirit:travertine_tiles",
+    "natures_spirit:travertine"
   ]
 }

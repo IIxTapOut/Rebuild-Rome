@@ -2,7 +2,7 @@
   "order": 1,
   "icon": "antiquelegacy:iron_spatha",
   "names": ["Quintus Drusus", "Publius Corvus", "Aulus Lupus", "Sextus Ferox"],
-  "city_tier": 3,
+  "city_tier": 2,
   "cost": { "denarii": 400, "items": { "minecraft:gold_ingot": 32, "minecraft:diamond": 8, "minecraft:iron_ingot": 32 } },
   "health": 70, "health_per_level": 3.5,
   "recovery_minutes": 8,

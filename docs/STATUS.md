@@ -1,6 +1,6 @@
 # Entwicklungsstand
 
-**Letzte Aktualisierung:** 2026-12-24 (abends) · **Meilenstein:** M10 Schritte 1–14 ✅, Schritt 15 (Features) läuft · **Mod-Version:** 0.6.0+ · 149 GameTests, 295 Unit-Tests
+**Letzte Aktualisierung:** 2026-12-24 (nachts) · **Meilenstein:** M10 Schritte 1–14 ✅, Schritt 15 (Features) läuft · **Mod-Version:** 0.6.0+ · 149 GameTests, 296 Unit-Tests
 
 ## Kurzfassung
 Alle drei riskanten Integrationspunkte sind **im echten Spiel (kopfloser Testserver) bewiesen**:
@@ -69,7 +69,7 @@ KI-gegen-KI-Kriege als Hintergrundsimulation (ADR-0005).
 | Prachtbauten-Vorteile | `monument/`, `data/rebuildrome/rebuildrome/monuments/` | ✅ 20 Definitionen, Erkennung über Bauaufträge + Blockzählung | Unit `MonumentRulesTest`, GameTest `monument_gives_bonus_and_is_lost_when_destroyed` |
 | Karte (JourneyMap) | `map/`, `client/MapMarkers`, `integration/journeymap/` | ✅ Siedlungen + entdeckte Räuberlager als Wegpunkte mit Status-Farbe | Autotest `-Pscene=map` |
 | **Reiche auf der Karte** (Name und ungefähre Gegend von Anfang an) | `settlement/gen/RealmMap`, `integration/journeymap/JourneyMapRealms` | ✅ `docs/systeme/hauptstaedte.md` | Unit `RealmMapTest`; GameTest `the_realms_are_on_the_map_from_the_beginning`; Bild im Client |
-| **Eigene griechische Bauten** (acht Beispiele) | `tools/roma/peoples_graecia.py`, `blueprints/rebuildrome/greece/` | 🟡 Entwurf, nicht im Spiel verwendet; Finn entscheidet | GameTest `own_blueprints_use_only_existing_blocks`, `check_ways.py`, `check_holes.py`; Bilder im Client |
+| **Eigene griechische Bauten** | `tools/roma/peoples_graecia*.py`, `blueprints/rebuildrome/greece/`, `blueprint_pools/greek.json`, `city_plan/greek.json` | ✅ seit 24.12. abends in Dörfern und Rhodos; alte Dörfer behalten ihren Stil (`greek_old.json`) | GameTests `own_blueprints_use_only_existing_blocks`, `old_villages_keep_their_style`, `greek_village_on_hills`; `check_ways.py`, `check_holes.py`; Client (Dorf und Rhodos) |
 | Chronik-Buch | `chronicle/` | ✅ Item, Buchansicht mit Städten, Reichen, Einträgen | Autotest `-Pscene=chronicle` |
 | Ämter/Titel | `empire/OfficeService`, `city_tiers/*.json` | ✅ 6 Ämter mit Vorteilen, Titel vor dem Namen | GameTest `office_title_in_front_of_name` |
 | Räuberlager | `bandits/`, `blueprints/rebuildrome/bandits/` | ✅ Generierung, Latrones, Beute, Ausheben, Karte | GameTest `bandit_camp_is_manned_and_can_be_cleared`, Autotest `-Pscene=bandits` |
@@ -110,8 +110,8 @@ KI-gegen-KI-Kriege als Hintergrundsimulation (ADR-0005).
 Legende: ✅ fertig · 🟡 begonnen · ⬜ offen · 🔴 kaputt
 
 ## Bekannte Probleme / Einschränkungen
-- Stilpfade der Kulturen eingetragen und geprüft: Römer `byzantine/Byzantine_for_1.20`, Griechen `minecolonies/ancientathens`,
-  Gallier und Germanen seit 22.12. eigene Bauten (alte Dörfer: `gallic_old.json` = Caledonia, `germanic_old.json` = Nordic).
+- Stilpfade der Kulturen eingetragen und geprüft: Römer `byzantine/Byzantine_for_1.20`, Gallier und Germanen seit 22.12.,
+  Griechen seit 24.12. eigene Bauten (alte Dörfer: `gallic_old.json` = Caledonia, `germanic_old.json` = Nordic, `greek_old.json` = Ancient Athens).
 - Terrain-Pass an Gebäudegrenzen: Mauern/Zäune passen ihre Form an das neue Gelände an (gewollt).
 - Stadtrand der Dörfer wirkt noch locker; ggf. Felder/Weiden als Füller am Rand.
 - Siedlungen entstehen zur Laufzeit, seit 24.12. aus 380 Blöcken (`SettlementSpawner.REACH`, Land wird vorausgeladen). Wer sehr schnell fliegt, kann noch eine Baustelle sehen.
@@ -133,5 +133,5 @@ Legende: ✅ fertig · 🟡 begonnen · ⬜ offen · 🔴 kaputt
 - Fremd-Mods sind im `neoforge.mods.toml` noch `optional`.
 
 ## Letzter Testlauf
-2026-12-24 17:10: voller Lauf mit allen 149 GameTests, einer fiel durch: `ai_greeks_form_a_phalanx_that_keeps_its_ranks` (siehe Bekannte Probleme). Alle Unit-Tests grün. Client am Abend:
-Reiche auf der großen Karte einer neuen Welt, alle acht griechischen Entwürfe von außen und innen. Client am Nachmittag: Baumeister baut mit Material aus der Werkstatt, Legenden an Rüstungsständern.
+2026-12-24 23:28: voller Lauf, alle 149 GameTests und alle 296 Unit-Tests grün. Client am Abend: Rom, alle acht fremden Hauptstädte mit Weltwunder und je ein Dorf angesehen, Griechen ganz in den neuen Bauten.
+Häfen über sechs Welten gemessen (`-PcapitalSeeds=6`): alle zwölf am Meer.

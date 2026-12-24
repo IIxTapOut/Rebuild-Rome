@@ -105,8 +105,8 @@ kostet keine 5 Stunden. Annahme für eine Stunde gewöhnliches Spiel (**geschät
 | alles im Baum und ein Weg (181 Punkte) | 7.030 | 17,5 |
 | Waffen-Meisterschaft Rang 10 | 1.650 Übung, etwa 180 Gegner | 5 |
 | Leibwächter und Pferd Rang 12 | 2.640 Erfahrung | 10 |
-| Schildwächter (200 Denare, ab Municipium) | – | etwa 1 |
-| Schwertwächter (400 Denare, ab Colonia) | – | 1–1,5 |
+| Schildwächter (200 Denare, ab Oppidum) | – | etwa 1 |
+| Schwertwächter (400 Denare, ab Municipium) | – | 1–1,5 |
 
 | Ruhm je Gegner (gemessen, `[Worth]`, ohne Rüstung) | |
 |---|---|
@@ -115,6 +115,9 @@ kostet keine 5 Stunden. Annahme für eine Stunde gewöhnliches Spiel (**geschät
 
 - **Stadtstufen** brauchen weniger (Bürger / Gebäude / Ansehen): Municipium 15/10/–, Colonia 25/16/8, Urbs 40/24/25, Caput Imperii 60/34/50
   (vorher 18/12, 32/20/10, 55/30/30, 90/45/60).
+- **Truppen früher (Finn, 24.12. 21:57):** Alle römischen Einheiten und beide Leibwächter kommen eine Stadtstufe früher, die Prätorianer drei: Finn will sie „relativ früh“ als Leibgarde, nicht erst als Imperator.
+  Vicus: Veles, Hastatus, Auxiliar, Sagittarius. Oppidum: Princeps, Eques, Centurio, Schildwächter. Municipium: Triarius, Aquilifer, **Prätorianer** (Kaserne Stufe 2), Schwertwächter. Colonia: Eques Singularis.
+  Gebremst werden sie nur noch vom Preis (45 Denare, 10 Eisen, 4 Gold) und vom Platz (14 Mann im Municipium). Preise und Werte sind unverändert.
 - **Aufträge** zahlen ein Drittel mehr (Lieferung 2 × Warenwert + 4), Geleit 15 statt 10.
 - **Taten** brauchen 25–60 % weniger, Eroberungen, Triumphe und Bündnisse haben zwei statt drei Ränge.
 - Alles hat einen Faktor im Einstellungsmenü (`Pace`, `RRConfig`).

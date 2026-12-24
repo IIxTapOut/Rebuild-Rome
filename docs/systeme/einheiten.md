@@ -13,14 +13,14 @@ Bogenschützen stehen deshalb bei 0, sind aber im Trupp hinter Schilden gefährl
 | Einheit | Rolle | ab Stufe | Leben | Rüstung / Härte | Schaden | Besonderheit | Spieler gewinnt in Eisen / Diamant / Diamant IV–V | Stärke |
 |---|---|---|---|---|---|---|---|---|
 | Veles | Plänkler | 1 | 30 (22–36) | 13 / 3 | 11 | 3 Wurfspeere | 1 von 6 / 5 von 6 / 6 von 6 | **2,2** |
-| Hastatus | Infanterie | 2 | 36 (28–44) | 15 / 4 | 11 | 1 Pilum | 1 von 6 / 5 von 6 / 6 von 6 | **2,6** |
-| Princeps | Infanterie | 3 | 37 (26–48) | 19 / 8 | 11 | 1 Pilum | 0 von 6 / 0 von 6 / 6 von 6 | **4,2** |
-| Triarius | Schwere Infanterie | 4 | 36 (26–44) | 19 / 8 | 12 |  | 0 von 6 / 0 von 6 / 6 von 6 | **6,6** |
-| Sagittarius | Fernkampf | 2 | 31 (23–36) | 16 / 5 | Pfeile |  | 6 von 6 / 6 von 6 / 6 von 6 | **0,0** |
-| Eques | Reiterei | 3 | 34 (25–42) | 19 / 10 | 14 |  | 0 von 6 / 3 von 6 / 6 von 6 | **4,7** |
-| Centurio | Infanterie | 3 | 48 (35–62) | 19 / 10 | 11 | Soldaten in 12 Blöcken: −20 % Schaden | 0 von 6 / 0 von 6 / 5 von 6 | **6,2** |
-| Aquilifer (Adlerträger) | Infanterie | 4 | 43 (33–54) | 17 / 7 | 13 | Soldaten in 16 Blöcken: +3 Schaden; fällt er, verlieren sie den Mut | 1 von 6 / 6 von 6 / 6 von 6 | **2,2** |
-| Prätorianer (Elite) | Schwere Infanterie | 6 | 62 (45–79) | 19 / 10 | 12 | 4 Pilum | 0 von 6 / 0 von 6 / 4 von 6 | **8,0** |
+| Hastatus | Infanterie | 1 | 36 (28–44) | 15 / 4 | 11 | 1 Pilum | 1 von 6 / 5 von 6 / 6 von 6 | **2,6** |
+| Princeps | Infanterie | 2 | 37 (26–48) | 19 / 8 | 11 | 1 Pilum | 0 von 6 / 0 von 6 / 6 von 6 | **4,2** |
+| Triarius | Schwere Infanterie | 3 | 36 (26–44) | 19 / 8 | 12 |  | 0 von 6 / 0 von 6 / 6 von 6 | **6,6** |
+| Sagittarius | Fernkampf | 1 | 31 (23–36) | 16 / 5 | Pfeile |  | 6 von 6 / 6 von 6 / 6 von 6 | **0,0** |
+| Eques | Reiterei | 2 | 34 (25–42) | 19 / 10 | 14 |  | 0 von 6 / 3 von 6 / 6 von 6 | **4,7** |
+| Centurio | Infanterie | 2 | 48 (35–62) | 19 / 10 | 11 | Soldaten in 12 Blöcken: −20 % Schaden | 0 von 6 / 0 von 6 / 5 von 6 | **6,2** |
+| Aquilifer (Adlerträger) | Infanterie | 3 | 43 (33–54) | 17 / 7 | 13 | Soldaten in 16 Blöcken: +3 Schaden; fällt er, verlieren sie den Mut | 1 von 6 / 6 von 6 / 6 von 6 | **2,2** |
+| Prätorianer (Elite) | Schwere Infanterie | 3 | 62 (45–79) | 19 / 10 | 12 | 4 Pilum | 0 von 6 / 0 von 6 / 4 von 6 | **8,0** |
 
 ## Griechen
 

@@ -21,6 +21,10 @@ Spieler – deshalb ein eigenes Netz.
 - Gemieden: andere Siedlungen (+8), Kolonien (r 48), Räuberlager (r 30).
 
 ## Planung (Hintergrund-Thread)
+**Schätzhöhe (24.12. berichtigt):** `roughGround` lag überall 6 bis 8 Blöcke zu tief, flache Wiesen galten als Wasser. Grund: Der Generator zieht von dieser Dichte 0,703125 ab, die Oberfläche liegt deshalb bei
+−0,703125 und nicht bei 0. Seitdem trifft die Schätzung im Mittel auf 1 bis 2 Blöcke (gemessen an 4.500 Säulen in drei Welten), bei 0,02 ms statt 4 ms für eine ganze Säule. Straßen, Dorfplätze, Stadtplaner und
+Hauptstädte nutzen dieselbe Schätzung.
+
 1. A* auf einem 16er-Raster (8 Nachbarn + 8 „Springer“-Züge, damit die Route Höhenlinien folgen kann) mit **Schätzhöhen** aus der Noise-Router-Dichte (`initialDensityWithoutJaggedness`,
    ~3 ms je Probe statt ~10 ms für eine ganze Noise-Säule mit Tectonic). Kosten: Länge, Steigung, Wasser (Brücken teuer),
    leicht gierige Heuristik (×1,4). Etwa 4–5 s für 650 Blöcke.

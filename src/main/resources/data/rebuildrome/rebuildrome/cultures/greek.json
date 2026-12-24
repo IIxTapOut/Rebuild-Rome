@@ -11,15 +11,15 @@
   "coastal_bias": 0.8,
   "hill_bias": 0.5,
   "layout": "grid",
-  "blueprint_style": "minecolonies/ancientathens",
+  "blueprint_style": "rebuildrome/greece",
   "foundation_block": {
-    "block": "minecraft:smooth_sandstone",
+    "block": "natures_spirit:travertine_bricks",
     "terrace": {
       "courses": [
-        "minecraft:smooth_sandstone",
-        "minecraft:cut_sandstone"
+        "natures_spirit:travertine_bricks",
+        "natures_spirit:cobbled_travertine"
       ],
-      "coping": "minecraft:smooth_sandstone"
+      "coping": "natures_spirit:polished_travertine"
     }
   },
   "unit_roles": [

@@ -23,7 +23,7 @@ public final class SettlementGameTests {
 
     @GameTest(template = "village", timeoutTicks = 12000)
     public static void greek_village_on_hills(GameTestHelper helper) {
-        village(helper, "greek", 3, 1234L, 10);
+        village(helper, "greek", 3, 1234L, 8);       // of nine: own buildings are larger than those of the old pack, and every kind keeps to its share
     }
 
     /** Gallic hill fort (organic layout + palisade). */
@@ -40,7 +40,9 @@ public final class SettlementGameTests {
         helper.assertTrue(pools.get("gallic", java.util.List.of("fundamentals/residence", "fundamentals/townhall")).orElseThrow().style().equals("minecolonies/caledonia"), "old village");
         helper.assertTrue(pools.get("germanic", java.util.List.of("house", "hut", "mead_hall")).orElseThrow().style().equals("rebuildrome/germania"), "new Germanic village");
         helper.assertTrue(pools.get("germanic", java.util.List.of("fundamentals/residencealt", "fundamentals/townhall")).orElseThrow().style().equals("minecolonies/nordic"), "old Germanic village");
-        helper.assertTrue(pools.get("greek", java.util.List.of("no/such/building")).isPresent(), "culture without a retired pool");
+        helper.assertTrue(pools.get("greek", java.util.List.of("house", "hut", "townhall")).orElseThrow().style().equals("rebuildrome/greece"), "new Greek village");
+        helper.assertTrue(pools.get("greek", java.util.List.of("fundamentals/residence", "fundamentals/townhall")).orElseThrow().style().equals("minecolonies/ancientathens"), "old Greek village");
+        helper.assertTrue(pools.get("thracian", java.util.List.of("no/such/building")).isPresent(), "culture without a retired pool");
         helper.succeed();
     }
 

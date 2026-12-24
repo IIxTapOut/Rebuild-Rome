@@ -52,7 +52,7 @@
       "id": "auxiliarii",
       "attributes": {"minecraft:generic.max_health": 23.1},
       "role": "infantry",
-      "min_tier": 2,
+      "min_tier": 1,
       "entity": "recruits:recruit_shieldman",
       "loadout": [
         "antiquelegacy:bronze_montefortino_helmet",
@@ -85,7 +85,7 @@
       "id": "hastati",
       "promotes_to": "principes",
       "role": "infantry",
-      "min_tier": 2,
+      "min_tier": 1,
       "entity": "recruits:recruit_shieldman",
       "attributes": {"minecraft:generic.max_health": 23.6}, "loadout": [
         "antiquelegacy:bronze_coolus+antiquelegacy:triple_feather_decoration#1E1A18",
@@ -123,7 +123,7 @@
       "id": "principes",
       "promotes_to": "triarii",
       "role": "infantry",
-      "min_tier": 3,
+      "min_tier": 2,
       "entity": "recruits:recruit_shieldman",
       "attributes": {"minecraft:generic.max_health": 21.2},
       "loadout": [
@@ -161,7 +161,7 @@
     {
       "id": "triarii",
       "role": "heavy_infantry",
-      "min_tier": 4,
+      "min_tier": 3,
       "entity": "recruits:recruit_shieldman",
       "loadout": [
         "antiquelegacy:iron_ridge_helmet+antiquelegacy:roman_crest_decoration#B01818",
@@ -196,7 +196,7 @@
     {
       "id": "sagittarii",
       "role": "archer",
-      "min_tier": 2,
+      "min_tier": 1,
       "entity": "recruits:bowman",
       "loadout": [
         "antiquelegacy:iron_pilos",
@@ -228,7 +228,7 @@
     {
       "id": "equites",
       "role": "cavalry",
-      "min_tier": 3,
+      "min_tier": 2,
       "entity": "recruits:horseman",
       "attributes": {"minecraft:generic.max_health": 19.8},
       "loadout": [
@@ -263,7 +263,7 @@
     {
       "id": "centurio",
       "role": "infantry",
-      "min_tier": 3,
+      "min_tier": 2,
       "entity": "recruits:recruit_shieldman",
       "officer": 8,
       "loadout": [
@@ -299,7 +299,7 @@
     {
       "id": "aquilifer",
       "role": "infantry",
-      "min_tier": 4,
+      "min_tier": 3,
       "entity": "recruits:recruit",
       "officer": 24,
       "loadout": [
@@ -324,7 +324,7 @@
     {
       "id": "equites_singulares",
       "role": "cavalry",
-      "min_tier": 5,
+      "min_tier": 4,
       "entity": "recruits:horseman",
       "elite": true,
       "loadout": [
@@ -362,7 +362,7 @@
     {
       "id": "praetoriani",
       "role": "heavy_infantry",
-      "min_tier": 6,
+      "min_tier": 3,
       "entity": "recruits:recruit_shieldman",
       "elite": true,
       "loadout": [

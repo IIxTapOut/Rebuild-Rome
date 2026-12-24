@@ -42,7 +42,7 @@
   roter Umhang + hoher Busch). Gallier: Krieger, Schleuderer, Adlige Reiter, **Soldurii** (Elite). Germanen:
   Speerkämpfer, Speerwerfer, **Reiter** (neu), **Berserker** (Elite). Garnisonen/Überfälle mischen Offiziere und
   jede 5. Stelle Elite ein (`Garrison.pick`). Räuber: jedes Teil zufällig aus Beute-Pools, Hauptmann mit Rhomphaia.
-- **Neu seit 23.12.:** **Auxiliar** (Stufe 2, Speer und ovaler Schild: billige Antwort auf Reiterei) und **Eques Singularis** (Stufe 5, Elite-Reiter
+- **Neu seit 23.12.:** **Auxiliar** (Stufe 1, Speer und ovaler Schild: billige Antwort auf Reiterei) und **Eques Singularis** (Stufe 4, Elite-Reiter
   mit Sturmangriff). Leben des Reiters auf 40 gesenkt (`max_health` 21), sonst hätte er Prätorianer 7,8 : 0,8 geschlagen; jetzt 4,0 : 1,3.
 - **Erholung** (`military/recruit/Recovery`): Wer acht Sekunden weder schlägt noch getroffen wird und kein Ziel hat, wird alle zwei Sekunden etwas
   gesünder und ist nach `army.recoverySeconds` (60) ganz geheilt. Gilt für die eigene Armee, Leibwächter und die Pferde unter ihnen, nicht für KI-Garnisonen
