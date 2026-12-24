@@ -504,7 +504,7 @@ def house3():
         m.set(x, 0, z, GRASS); m.set(x, 1, z, sl(NS + "cobbled_travertine"))
     olive(m, 4, 14, h=3)
     yard_wall(m, [(1, 9, 1, 17), (1, 17, 10, 17)])
-    court_gate(m, C, 17, h=3, eaves=(2, 1))
+    court_gate(m, C, 17, h=3, eaves=(2, 0))
     m.set(xw, 3, 17, mix(CHALK, xw, 3, 17)); m.set(xw, 4, 17, RED)
     m.set(6, 1, 11, MC + "chiseled_quartz_block"); m.set(6, 2, 11, campfire()); m.set(6, 0, 11, MARBLE)
     jars(m, [(2, 16), (3, 16), (2, 15)], kinds=[pot(), URN, pot()]); m.set(10, 1, 16, pot()); m.set(10, 1, 12, URN); m.set(10, 1, 11, pot())
