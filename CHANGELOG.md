@@ -2,6 +2,18 @@
 
 Neueste Einträge oben. Format: `## JJJJ-MM-TT – Kurztitel` + Stichpunkte.
 
+## 2026-12-24 (nachmittags) – Reiche, Werkstatt, Gesichter der Legenden
+- **Echte Reiche:** Rund um eine Hauptstadt gründet ihr eigenes Volk die Dörfer, und die Hauptstadt sucht sich dafür Land, in dem es leben kann. Vorher gehörten in der ersten Testwelt nur 4 von 43
+  Dörfern im Umkreis dazu, jetzt sind es über fünf Welten zwei von drei. Ägypter siedeln weiter nur in trockenem, heißem Land. `docs/systeme/hauptstaedte.md`.
+- **Werkstatt im Staatsspeicher:** Treppen, Stufen, Dachziegel, Fässer, Lampen, Deko und Werkzeug für die Baumeister entstehen dort von selbst aus der Ware deiner Betriebe. Du musst für die Stadt
+  nichts mehr von Hand herstellen. `docs/systeme/rohstoffe.md`.
+- **Mehr Rohstoffe, wo es klemmte:** Kupfer 256 statt 64 am Tag, polierter Andesit und Steinfliesen 320 statt 192, geschnittener Sandstein 384 statt 256.
+- **Alle zwölf Legenden haben ein eigenes Aussehen,** im Inventar, in der Hand und am Körper: Löwenkopf auf dem Rücken, Flügel an den Sandalen, achtförmiger Schild, eigener Bogen.
+- **Rom klar vorn:** Römische Soldaten haben 7 % mehr Leben, Germanen, Karthager, Gallier, Daker und Ägypter 3 bis 8 % weniger, ihre Elite bis 13 %. Messwerte in `docs/systeme/balance.md`.
+- **Legenden gezügelt:** Fünf Legenden machten auch ohne Fähigkeiten fast unverwundbar. Der Gladius des Romulus heilt 3 statt 5 Leben je Gefallenem, das Ancile stößt höchstens alle 1,5 Sekunden zurück.
+- **Schneller:** Der Blick auf ungeladenes Land ist etwa 15-mal schneller (`core/ColumnNoise`). Hauptstädte sind in gut einer statt über zehn Minuten gefunden, Dorfplätze und Straßen profitieren mit.
+- **Behoben:** Passt an einem Ort das Rathaus nicht in den Stadtplan, sagt das Spiel es jetzt. Vorher hieß es, man habe vielleicht schon eine Kolonie.
+
 ## 2026-12-24 – Feldherren, Höfe, Dörfer ohne Baustelle
 - **Feldherr für Heere ohne Spieler:** Ab 20 Mann stellt er eine Schlachtreihe auf, mit Schützen dahinter, Reserve und Reitern auf dem Flügel. Die Linien rücken geschlossen vor,
   die Reiter gehen in die Flanke, die Reserve dorthin, wo es bricht. Vorher zerfielen große Schlachten in viele kleine Trupps, die ständig zurückwichen. `docs/systeme/taktiken.md`.

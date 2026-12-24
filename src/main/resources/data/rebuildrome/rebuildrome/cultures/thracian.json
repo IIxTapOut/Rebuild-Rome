@@ -20,7 +20,7 @@
       "role": "skirmisher",
       "min_tier": 1,
       "entity": "recruits:recruit",
-      "attributes": {"minecraft:generic.max_health": 27.6}, "loadout": [
+      "attributes": {"minecraft:generic.max_health": 26.8}, "loadout": [
         "antiquelegacy:phrygian_cap",
         "antiquelegacy:linothorax",
         "antiquelegacy:red_celtic_pants",
@@ -50,7 +50,7 @@
       "role": "infantry",
       "min_tier": 1,
       "entity": "recruits:recruit_shieldman",
-      "attributes": {"minecraft:generic.max_health": 31.8}, "loadout": [
+      "attributes": {"minecraft:generic.max_health": 30.8}, "loadout": [
         "antiquelegacy:bronze_phrygian_helmet",
         "antiquelegacy:scale_thorax",
         "antiquelegacy:red_celtic_pants",
@@ -78,7 +78,7 @@
       "role": "archer",
       "min_tier": 2,
       "entity": "recruits:bowman",
-      "attributes": {"minecraft:generic.max_health": 24.4},
+      "attributes": {"minecraft:generic.max_health": 23.7},
       "loadout": [
         "antiquelegacy:short_phrygian_cap",
         "antiquelegacy:celtic_tunic",
@@ -100,7 +100,7 @@
       "role": "cavalry",
       "min_tier": 2,
       "entity": "recruits:horseman",
-      "attributes": {"minecraft:generic.max_health": 25.4},
+      "attributes": {"minecraft:generic.max_health": 24.6},
       "loadout": [
         "antiquelegacy:thracian_helmet",
         "antiquelegacy:scale_thorax+antique_cloak_decoration#6E2C5E",
@@ -140,7 +140,7 @@
         ]
       ],
       "attributes": {
-        "minecraft:generic.max_health": 36.0
+        "minecraft:generic.max_health": 34.9
       },
       "ability": "sunder"
     },
@@ -166,7 +166,7 @@
         ]
       ],
       "attributes": {
-        "minecraft:generic.max_health": 76.7,
+        "minecraft:generic.max_health": 74.4,
         "minecraft:generic.knockback_resistance": 0.35
       },
       "ability": "sunder"

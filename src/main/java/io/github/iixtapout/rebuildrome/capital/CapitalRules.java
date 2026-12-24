@@ -17,7 +17,7 @@ public final class CapitalRules {
     /** A place where fewer buildings than this find room is given up for a better one. */
     public static final int LOTS = 30;
     /** Score below which a place is worse than none (see {@link #score}). */
-    public static final double WORST = -45;
+    public static final double WORST = -5;
     /** Days until help comes again. */
     public static final int HELP_AGAIN = 3;
 
@@ -30,6 +30,11 @@ public final class CapitalRules {
 
     public static int help(int loyal) { return Math.min(HELP_MOST, HELP_PER_TOWN * Math.max(0, loyal)); }
 
+    /** What it is worth to a capital if its people can live in all the country around: there its villages will be. */
+    public static final double COUNTRY = 90;
+    /** Capitals keep so far from each other that each has a realm of its own. */
+    public static final int APART = 1900;
+
     /**
      * How well a place suits a capital; the best of the candidates is taken.
      *
@@ -37,7 +42,8 @@ public final class CapitalRules {
      * @param wet     share of water inside the city, {@code water} = there is water around it
      */
     public static double score(double fitting, int span, double wet, boolean water, boolean wantsWater) {
-        double s = 40 * fitting - 0.9 * Math.max(0, span - 6) - (wet > 0.12 ? 160 * (wet - 0.12) : 0);
+        // up to twenty blocks are terraces and stairs, beyond that it is a mountain, and no fair country around makes up for that
+        double s = 40 * fitting - 0.9 * Math.max(0, span - 6) - 1.6 * Math.max(0, span - 20) - (wet > 0.12 ? 160 * (wet - 0.12) : 0);
         return wantsWater && water && wet < 0.3 ? s + 12 : s;
     }
 

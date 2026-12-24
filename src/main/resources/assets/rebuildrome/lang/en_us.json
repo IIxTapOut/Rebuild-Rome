@@ -1,4 +1,8 @@
 {
+  "item.rebuildrome.galea_plutonis": "Helm of Pluto",
+  "item.rebuildrome.cassis_ateae": "Golden Helmet of Ateas",
+  "item.rebuildrome.leonis_pellis": "Lion's Hide of Hercules",
+  "item.rebuildrome.talaria": "Sandals of Mercury",
   "rebuildrome.culture.roman": "Romans",
   "rebuildrome.culture.greek": "Greeks",
   "rebuildrome.culture.gallic": "Barbarians (Gauls)",
@@ -1167,6 +1171,7 @@
   "rebuildrome.city.wall_begun": "Work on the city wall begins.",
   "rebuildrome.city.next_ring": "Your city grows: ring %s is being laid out.",
   "rebuildrome.city.no_room": "There is no room for a forum here. Put the groma on flatter land.",
+  "rebuildrome.city.no_hall": "There is no room for the town hall here, the ground is too uneven or too wet. Put the groma a bit further off and have it surveyed again.",
   "rebuildrome.city.no_colony": "No colony could be founded here. Perhaps you have one already, or another one is too close.",
   "rebuildrome.city.not_yours": "This colony is not yours.",
   "rebuildrome.city.has_plan": "Your colony has a city plan already.",

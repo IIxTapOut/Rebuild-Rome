@@ -12,6 +12,10 @@ public final class ClientSetup {
         container.registerExtensionPoint(net.neoforged.neoforge.client.gui.IConfigScreenFactory.class, (mod, before) -> new SettingsScreen(before));
         modBus.addListener(ClientSetup::renderers);
         modBus.addListener(ClientSetup::layers);
+        modBus.addListener(io.github.iixtapout.rebuildrome.client.legend.LegendArmorModel::layers);
+        modBus.addListener(io.github.iixtapout.rebuildrome.client.legend.LegendArmorModel::extensions);
+        modBus.addListener(io.github.iixtapout.rebuildrome.client.legend.LegendModels::register);
+        modBus.addListener(io.github.iixtapout.rebuildrome.client.legend.LegendModels::baked);
         modBus.addListener((EntityRenderersEvent.AddLayers e) -> io.github.iixtapout.rebuildrome.client.elephant.HowdahLayer.attach(e));
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(CityOutlines::render);
         io.github.iixtapout.rebuildrome.client.tactics.TacticsClient.register(modBus);

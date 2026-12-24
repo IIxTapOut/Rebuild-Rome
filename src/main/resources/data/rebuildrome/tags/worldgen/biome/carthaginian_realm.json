@@ -1,0 +1,32 @@
+{
+  "values": [
+    "minecraft:savanna",
+    "minecraft:savanna_plateau",
+    "minecraft:windswept_savanna",
+    "minecraft:desert",
+    "minecraft:jungle",
+    "minecraft:sparse_jungle",
+    "minecraft:bamboo_jungle",
+    "minecraft:beach",
+    "minecraft:stony_peaks",
+    {"id": "natures_spirit:shrubland", "required": false},
+    {"id": "natures_spirit:flowering_shrubland", "required": false},
+    {"id": "natures_spirit:sparse_tropical_woods", "required": false},
+    {"id": "natures_spirit:tropical_woods", "required": false},
+    {"id": "natures_spirit:tropical_basin", "required": false},
+    {"id": "natures_spirit:tropical_shores", "required": false},
+    {"id": "natures_spirit:xeric_plains", "required": false},
+    {"id": "natures_spirit:chaparral", "required": false},
+    {"id": "natures_spirit:oak_savanna", "required": false},
+    {"id": "natures_spirit:arid_savanna", "required": false},
+    {"id": "natures_spirit:drylands", "required": false},
+    {"id": "natures_spirit:wooded_drylands", "required": false},
+    {"id": "natures_spirit:cedar_thicket", "required": false},
+    {"id": "natures_spirit:lukewarm_beach", "required": false},
+    {"id": "natures_spirit:red_beach", "required": false},
+    {"id": "natures_spirit:bamboo_wetlands", "required": false},
+    {"id": "natures_spirit:cypress_fields", "required": false},
+    {"id": "natures_spirit:lavender_fields", "required": false},
+    {"id": "natures_spirit:carnation_fields", "required": false}
+  ]
+}

@@ -492,7 +492,7 @@ public final class RoadService {
             if (r != null) return r[0];
             if (live != null && Chunks.readyAt(live, x, z)) return column(x, z)[0];
             return rough.computeIfAbsent(k, q -> {
-                var f = rs.router().initialDensityWithoutJaggedness();
+                var f = io.github.iixtapout.rebuildrome.core.ColumnNoise.surface(rs);
                 int top = heights.getMaxBuildHeight() - 8, bottom = heights.getMinBuildHeight() + 8;
                 int y = top;
                 while (y > bottom && f.compute(new net.minecraft.world.level.levelgen.DensityFunction.SinglePointContext(x, y, z)) <= 0) y -= 16;

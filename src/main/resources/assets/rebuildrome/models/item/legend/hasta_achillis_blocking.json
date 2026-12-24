@@ -1,0 +1,6 @@
+{
+ "parent": "antiquelegacy:item/iron_doru_blocking",
+ "textures": {
+  "layer0": "rebuildrome:item/legend/hasta_achillis"
+ }
+}

@@ -4,7 +4,7 @@
   "icon": "minecraft:iron_ingot",
   "products": {
     "minecraft:iron_ingot": 48,
-    "minecraft:copper_ingot": 64,
+    "minecraft:copper_ingot": 256,
     "minecraft:coal": 96,
     "minecraft:gold_ingot": 6
   }

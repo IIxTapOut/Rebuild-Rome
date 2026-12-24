@@ -55,6 +55,7 @@ public final class PlayerBalanceTests {
     private static List<String> set(String m) { return List.of("minecraft:" + m + "_helmet", "minecraft:" + m + "_chestplate", "minecraft:" + m + "_leggings", "minecraft:" + m + "_boots", "minecraft:" + m + "_sword"); }
 
     private static final List<String> LEGIONARY = List.of("antiquelegacy:gallea", "antiquelegacy:segmentata", "antiquelegacy:iron_roman_greaves", "antiquelegacy:sandals", "antiquelegacy:iron_gladius");
+    private static final List<String> LEGENDS = List.of("legend:galea_plutonis", "legend:leonis_pellis", "minecraft:diamond_leggings", "legend:talaria", "legend:gladius_romuli", "legend:ancile");
     private static final List<Kit> KITS = List.of(
             new Kit("iron", set("iron"), 0, 0, false),
             new Kit("iron+shield", set("iron"), 0, 0, true),
@@ -62,9 +63,15 @@ public final class PlayerBalanceTests {
             new Kit("legionary", LEGIONARY, 0, 0, false),
             new Kit("diamond IV/V", set("diamond"), 4, 5, false),
             new Kit("netherite IV/V", set("netherite"), 4, 5, false),
+            // what the old tombs hold: weapon, shield, helmet, cuirass and shoes of legend
+            new Kit("legends", LEGENDS, 0, 0, false),
+            new Kit("legends, no shield", LEGENDS.subList(0, 5), 0, 0, false),
+            new Kit("netherite IV/V+shield", set("netherite"), 4, 5, true),
             // a player after a dozen battles, and one who has seen it all (20 and 60 points for fighting on foot)
             new Kit("diamond, 20 points", set("diamond"), 0, 0, false, "constitutio 5", "armatura 4", "ars_gladii 5", "celeritas 3", "sanguis 3"),
             new Kit("netherite, 60 points", set("netherite"), 4, 5, false, "constitutio 5", "recreatio 3", "robur 4", "medicus 2", "spiritus_ultimus 1", "armatura 5", "duritia 4",
+                    "stabilitas 4", "sub_scuto 3", "murus 1", "ars_gladii 5", "celeritas 4", "ictus_gravis 4", "sanguis 4", "carnifex 3", "furor 2", "pes_velox 5", "declinatio 1"),
+            new Kit("legends, 60 points", LEGENDS, 0, 0, false, "constitutio 5", "recreatio 3", "robur 4", "medicus 2", "spiritus_ultimus 1", "armatura 5", "duritia 4",
                     "stabilitas 4", "sub_scuto 3", "murus 1", "ars_gladii 5", "celeritas 4", "ictus_gravis 4", "sanguis 4", "carnifex 3", "furor 2", "pes_velox 5", "declinatio 1"),
             new Kit("netherite, gladiator with 90 points", set("netherite"), 4, 5, false, "constitutio 5", "recreatio 3", "robur 4", "medicus 2", "spiritus_ultimus 1", "armatura 5", "duritia 4",
                     "stabilitas 4", "sub_scuto 3", "ictus_scuti 3", "murus 1", "ars_gladii 5", "celeritas 4", "ictus_gravis 4", "sanguis 4", "carnifex 3", "furor 2", "incursus 3", "fomentum 3",
@@ -109,14 +116,14 @@ public final class PlayerBalanceTests {
             String culture = c.getKey().getPath();
             for (var r : c.getValue().unitRoles()) {
                 String name = culture + "/" + r.id();
-                if (!FILTER.equals("true") && !name.contains(FILTER)) continue;
+                if (!wanted(name)) continue;
                 for (Kit k : KITS) plan.add(new Fight(name, r, culture, k, 1));
             }
         }
         for (var g : new java.util.TreeMap<>(io.github.iixtapout.rebuildrome.arena.Gladiator.Registry.INSTANCE.all()).values())
-            if (FILTER.equals("true") || ("gladiator/" + g.id()).contains(FILTER)) for (Kit k : KITS) plan.add(new Fight("gladiator/" + g.id(), g.unit(), "gladiator", k, 1));
+            if (wanted("gladiator/" + g.id())) for (Kit k : KITS) plan.add(new Fight("gladiator/" + g.id(), g.unit(), "gladiator", k, 1));
         for (String u : List.of("roman/hastati", "gallic/warrior", "greek/hoplite", "roman/praetoriani", "scythian/horse_archer", "roman/equites", "scythian/archer")) {
-            if (!FILTER.equals("true") && !u.contains(FILTER)) continue;
+            if (!wanted(u)) continue;
             String culture = u.split("/")[0];
             var role = CultureRegistry.INSTANCE.all().entrySet().stream().filter(e -> e.getKey().getPath().equals(culture)).findFirst().orElseThrow().getValue()
                     .unitRoles().stream().filter(r -> r.id().equals(u.split("/")[1])).findFirst().orElseThrow();
@@ -127,6 +134,9 @@ public final class PlayerBalanceTests {
         RebuildRome.LOGGER.info("[Duel] difficulty {}, {} pairings", level.getDifficulty(), plan.size());
         TacticsGameTests.loop(() -> tick(h, level));
     }
+
+    /** {@code -PplayerBalance=hastati,gallic/}: only units with one of these in their name. */
+    private static boolean wanted(String unit) { return FILTER.equals("true") || java.util.Arrays.stream(FILTER.split(",")).anyMatch(unit::contains); }
 
     private static boolean tick(GameTestHelper h, ServerLevel level) {
         if (at >= plan.size()) {
@@ -181,9 +191,11 @@ public final class PlayerBalanceTests {
         player.moveTo(p.x, p.y, p.z, 0, 0);
         var ench = level.registryAccess().registryOrThrow(Registries.ENCHANTMENT);
         for (String id : f.kit.gear) {
-            ItemStack s = UnitOutfitter.stack(id);
+            boolean legend = id.startsWith("legend:");
+            ItemStack s = legend ? io.github.iixtapout.rebuildrome.tomb.Legend.Registry.INSTANCE.all().get(id.substring(7)).stack(level.registryAccess()) : UnitOutfitter.stack(id);
             if (s.isEmpty()) { RebuildRome.LOGGER.warn("[Duel] missing {}", id); continue; }
             EquipmentSlot slot = player.getEquipmentSlotForItem(s);
+            if (legend) { player.setItemSlot(slot, s); continue; }
             enchant(s, ench, slot.isArmor() ? Enchantments.PROTECTION : Enchantments.SHARPNESS, slot.isArmor() ? f.kit.protection : f.kit.sharpness);
             player.setItemSlot(slot, s);
         }

@@ -1,0 +1,14 @@
+{
+ "parent": "antiquelegacy:item/iron_doru",
+ "textures": {
+  "layer0": "rebuildrome:item/legend/hasta_achillis"
+ },
+ "overrides": [
+  {
+   "predicate": {
+    "blocking": 1
+   },
+   "model": "rebuildrome:item/legend/hasta_achillis_blocking"
+  }
+ ]
+}

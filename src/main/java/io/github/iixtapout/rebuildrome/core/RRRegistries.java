@@ -69,6 +69,23 @@ public final class RRRegistries {
             () -> new net.minecraft.world.item.SwordItem(net.minecraft.world.item.Tiers.DIAMOND, new Item.Properties().stacksTo(1)
                     .attributes(net.minecraft.world.item.SwordItem.createAttributes(net.minecraft.world.item.Tiers.DIAMOND, 8, -3.0f))));
 
+    public static final DeferredRegister<net.minecraft.world.item.ArmorMaterial> ARMOR_MATERIALS = DeferredRegister.create(Registries.ARMOR_MATERIAL, RebuildRome.MOD_ID);
+    /** What the armour of the old heroes is made of; what makes it a legend is added by {@code legends/*.json}. */
+    private static final DeferredHolder<net.minecraft.world.item.ArmorMaterial, net.minecraft.world.item.ArmorMaterial> HEROIC = ARMOR_MATERIALS.register("heroic",
+            () -> new net.minecraft.world.item.ArmorMaterial(java.util.Map.of(net.minecraft.world.item.ArmorItem.Type.HELMET, 2, net.minecraft.world.item.ArmorItem.Type.CHESTPLATE, 5,
+                    net.minecraft.world.item.ArmorItem.Type.LEGGINGS, 6, net.minecraft.world.item.ArmorItem.Type.BOOTS, 1, net.minecraft.world.item.ArmorItem.Type.BODY, 7), 15,
+                    net.minecraft.sounds.SoundEvents.ARMOR_EQUIP_GOLD, () -> net.minecraft.world.item.crafting.Ingredient.EMPTY,
+                    java.util.List.of(new net.minecraft.world.item.ArmorMaterial.Layer(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(RebuildRome.MOD_ID, "heroic"))), 1, 0));
+
+    /** Helm of Pluto, helmet of Ateas, lion's hide of Hercules, sandals of Mercury, by the name of the legend. */
+    public static final java.util.Map<String, DeferredItem<io.github.iixtapout.rebuildrome.tomb.LegendArmorItem>> LEGEND_ARMOR = java.util.Map.of(
+            "galea_plutonis", legendArmor("galea_plutonis", net.minecraft.world.item.ArmorItem.Type.HELMET), "cassis_ateae", legendArmor("cassis_ateae", net.minecraft.world.item.ArmorItem.Type.HELMET),
+            "leonis_pellis", legendArmor("leonis_pellis", net.minecraft.world.item.ArmorItem.Type.CHESTPLATE), "talaria", legendArmor("talaria", net.minecraft.world.item.ArmorItem.Type.BOOTS));
+
+    private static DeferredItem<io.github.iixtapout.rebuildrome.tomb.LegendArmorItem> legendArmor(String id, net.minecraft.world.item.ArmorItem.Type type) {
+        return ITEMS.register(id, () -> new io.github.iixtapout.rebuildrome.tomb.LegendArmorItem(id, HEROIC, type, new Item.Properties().stacksTo(1).rarity(Rarity.EPIC)));
+    }
+
     /** Shows the way to a tomb nobody has found. */
     public static final DeferredItem<io.github.iixtapout.rebuildrome.tomb.OldMapItem> OLD_MAP = ITEMS.register("old_map",
             () -> new io.github.iixtapout.rebuildrome.tomb.OldMapItem(new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON)));
@@ -160,6 +177,7 @@ public final class RRRegistries {
 
     public static void register(IEventBus modBus) {
         BLOCKS.register(modBus);
+        ARMOR_MATERIALS.register(modBus);
         ITEMS.register(modBus);
         ENTITIES.register(modBus);
         TABS.register(modBus);

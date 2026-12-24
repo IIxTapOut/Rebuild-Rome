@@ -1,0 +1,6 @@
+{
+ "parent": "antiquelegacy:item/iron_celtic_sword",
+ "textures": {
+  "layer0": "rebuildrome:item/legend/spatha_brenni"
+ }
+}

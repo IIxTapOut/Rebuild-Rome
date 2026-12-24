@@ -38,6 +38,58 @@ public final class IndustryGameTests {
         helper.succeed();
     }
 
+    /**
+     * Nobody shall have to craft parts by hand for a town: of all blocks of the Roman buildings and of the huts of the Byzantine pack nearly
+     * every one comes out of the works or the workshop. What does not is listed in the log ({@code [Workshop]}).
+     */
+    @GameTest(template = "empty", timeoutTicks = 400)
+    public static void the_workshop_makes_what_the_town_is_built_of(GameTestHelper helper) throws java.io.IOException {
+        var level = helper.getLevel();
+        for (String pack : new String[]{"rebuildrome/roma", "byzantine"}) {
+            java.util.Map<String, Integer> missing = new java.util.HashMap<>();
+            java.util.Map<String, Double> goods = new java.util.TreeMap<>();
+            long all = 0, made = 0;
+            for (var info : net.neoforged.fml.ModList.get().getModFiles()) {
+                java.nio.file.Path root = info.getFile().findResource(("blueprints/" + pack).split("/"));
+                if (!java.nio.file.Files.exists(root)) continue;
+                java.util.List<java.nio.file.Path> files;
+                try (var w = java.nio.file.Files.walk(root)) { files = w.filter(f -> f.toString().endsWith(".blueprint")).toList(); }
+                for (var f : files) {
+                    io.github.iixtapout.rebuildrome.settlement.build.Blueprint b;
+                    try (var in = java.nio.file.Files.newInputStream(f)) { b = io.github.iixtapout.rebuildrome.settlement.build.Blueprint.read(f.toString(), in); }
+                    int[] n = new int[b.palette().size()];
+                    for (int y = 0; y < b.sizeY(); y++) for (int z = 0; z < b.sizeZ(); z++) for (int x = 0; x < b.sizeX(); x++) n[b.paletteIndex(x, y, z)]++;
+                    for (int i = 0; i < n.length; i++) {
+                        String id = b.palette().get(i).getString("Name");
+                        var block = BuiltInRegistries.BLOCK.getOptional(ResourceLocation.parse(id)).orElse(null);
+                        if (n[i] == 0 || block == null || id.startsWith("structurize:") || id.startsWith("domum_ornamentum:") || id.startsWith("minecolonies:") || block.asItem() == Items.AIR) continue;
+                        if (id.equals("minecraft:grass_block") || id.equals("minecraft:dirt") || id.equals("minecraft:dirt_path")) continue;
+                        all += n[i];
+                        var cost = io.github.iixtapout.rebuildrome.industry.Workshop.cost(level, new net.minecraft.world.item.ItemStack(block));
+                        if (cost == null) missing.merge(id, n[i], Integer::sum);
+                        else {
+                            made += n[i];
+                            int k = n[i];
+                            cost.forEach((g, c) -> goods.merge(g, c * k, Double::sum));
+                        }
+                    }
+                }
+            }
+            io.github.iixtapout.rebuildrome.RebuildRome.LOGGER.info("[Workshop] {}: {} of {} blocks; not made: {}", pack, made, all,
+                    missing.entrySet().stream().sorted((x, y) -> y.getValue() - x.getValue()).limit(60).map(e -> e.getKey() + " " + e.getValue()).toList());
+            helper.assertTrue(all > 0 && made > all * (pack.startsWith("rebuildrome") ? 0.995 : 0.98), pack + ": the workshop makes only " + made + " of " + all);
+        }
+        // stairs cost about their own stone, treasures cannot be made, and never more than the store is good for
+        var stairs = io.github.iixtapout.rebuildrome.industry.Workshop.cost(level, new net.minecraft.world.item.ItemStack(Items.STONE_BRICK_STAIRS));
+        helper.assertTrue(stairs != null && stairs.size() == 1 && stairs.values().iterator().next() <= 1.5, "stairs: " + stairs);
+        helper.assertTrue(io.github.iixtapout.rebuildrome.industry.Workshop.cost(level, new net.minecraft.world.item.ItemStack(Items.DIAMOND_BLOCK)) == null, "diamonds from nothing");
+        IndustryState.Store store = new IndustryState.Store();
+        store.goods.put(stairs.keySet().iterator().next(), 15.0);
+        int got = io.github.iixtapout.rebuildrome.industry.Workshop.make(level, store, new net.minecraft.world.item.ItemStack(Items.STONE_BRICK_STAIRS), 64);
+        helper.assertTrue(got > 0 && got <= 15 && store.goods.values().iterator().next() >= 0, "made " + got + ", left " + store.goods);
+        helper.succeed();
+    }
+
     /** One day of quarry: the goods lie in the store, the warehouse is filled by itself, the player takes some out, a horreum makes room. */
     @GameTest(template = "empty", timeoutTicks = 200)
     public static void the_quarry_fills_store_and_warehouse(GameTestHelper helper) {

@@ -79,11 +79,18 @@ public final class SettlementSpawner {
         long key = SettlementCells.key(cx, cz);
         if (manager.isCellProcessed(key) || SITES.containsKey(key)) return;
         long seed = level.getSeed();
-        if (SettlementCells.roll(cx, cz, seed, 1) > RRConfig.SETTLEMENT_CHANCE.get()) { manager.markCellProcessed(key); return; }
+        // where the capitals lie decides who lives here: they are found in the first minutes of a world
+        List<Realms.Seat> seats = io.github.iixtapout.rebuildrome.capital.CapitalService.seats(level);
+        if (seats == null) return;
+        int half = spacing / 2;
+        if (SettlementCells.roll(cx, cz, seed, 1) > RRConfig.SETTLEMENT_CHANCE.get() && Realms.ruler(cx * spacing + half, cz * spacing + half, seats) == null) { manager.markCellProcessed(key); return; }
         var scouted = SCOUTED.get(key);
         if (scouted == null) {
             var land = io.github.iixtapout.rebuildrome.road.RoadService.land(level);
-            SCOUTED.put(key, java.util.concurrent.CompletableFuture.supplyAsync(() -> SiteScout.places(cx, cz, spacing, seed, land), io.github.iixtapout.rebuildrome.core.Surveyor.scout()));
+            var noise = level.getChunkSource().getGenerator().getBiomeSource();
+            var climate = level.getChunkSource().randomState().sampler();
+            SCOUTED.put(key, java.util.concurrent.CompletableFuture.supplyAsync(() -> Realms.prefer(SiteScout.places(cx, cz, spacing, seed, land), c -> noise.getNoiseBiome(c[0] >> 2, land.roughGround(c[0], c[1]) >> 2, c[1] >> 2, climate),
+                    c -> SiteScout.score(land, c[0], c[1]), seats), io.github.iixtapout.rebuildrome.core.Surveyor.scout()));
             return;
         }
         if (!scouted.isDone()) return;
@@ -145,7 +152,8 @@ public final class SettlementSpawner {
             RebuildRome.LOGGER.info("Cell {},{}: water", s.cx, s.cz);
             return null;
         }
-        String culture = chooseCulture(level.registryAccess().registryOrThrow(Registries.BIOME), biome, SettlementCells.roll(s.cx, s.cz, seed, 2));
+        var seats = io.github.iixtapout.rebuildrome.capital.CapitalService.seats(level);
+        String culture = Realms.choose(level.registryAccess().registryOrThrow(Registries.BIOME), biome, SettlementCells.roll(s.cx, s.cz, seed, 2), s.x, s.z, seats == null ? List.of() : seats);
         if (culture == null) return null;
         var founded = SettlementService.found(level, center, culture, 1, seed ^ key, 4); // village core (35 % of the plan) needs 4+ buildings
         RebuildRome.LOGGER.info("Cell {},{}: {} {}", s.cx, s.cz, culture, founded.isPresent() ? "founded" : "site unsuitable");

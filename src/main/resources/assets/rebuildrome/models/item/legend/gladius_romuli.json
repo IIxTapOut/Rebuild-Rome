@@ -1,0 +1,6 @@
+{
+ "parent": "antiquelegacy:item/iron_gladius",
+ "textures": {
+  "layer0": "rebuildrome:item/legend/gladius_romuli"
+ }
+}

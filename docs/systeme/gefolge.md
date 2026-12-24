@@ -74,6 +74,20 @@ Leibwächtern wird der Zufall entfernt. Kämpfe allein gegen mehrere Prätoriane
 | 1 | gewonnen, 80/80 | gewonnen, 70/70 | | 3 | gewonnen, 154/154 | gewonnen, 66/108 |
 | 2 | gewonnen, 27/80 | gewonnen, 44/70 | | 5 | gewonnen, 86/154 | gewonnen, 36/108 |
 
+**Nachgemessen am 24.12.** gegen die besten Männer aller Völker (`RR_ARGS="-PguardBalance=2 [-PguardFilter=scuti_12_]" tools/gametests.sh RetinueGameTests`, Zeilen `[Guard]`, je zwei Kämpfe,
+der Wächter allein): So viele schafft er noch sicher.
+
+| Gegner | Schildwächter Rang 1 | Schwertwächter Rang 1 | Schildwächter Rang 12 | Schwertwächter Rang 12 |
+|---|---|---|---|---|
+| Hastati | 4 | 4 | 8 und mehr | 8 und mehr |
+| gallische Krieger | 4 | 4 | 8 und mehr | 6 |
+| Prätorianer | 2 | 2 | 4 | 4 |
+| Spartiaten, Soldurii, Heilige Schar, Pharaonengarde | 1–2 | 1–2 | 1–3 | 4 |
+| Berserker | 3 | 3 | 6 | 5 |
+| Rhomphaiai, Ardiaioi, Panzerreiter | 1–2 | 2 | 2–6 | 4–8 |
+
+Der Schildwächter schlägt langsam: Gegen fünf Prätorianer war nach zwei Minuten noch nichts entschieden, er hatte da noch 70 bis 107 von 154 Leben. An der Leibwache wurde deshalb nichts geändert.
+
 ## Ränge und Eigenschaften
 - Erfahrung = Ruhm-Wert des Gegners (`SkillService.worth`): voll für eigene Siege, halb für Siege anderer im Umkreis von 32 Blöcken (Spieler
   oder der andere Wächter), beim Pferd voll für Siege aus dem Sattel. Rang n→n+1 kostet 40·n, höchster Rang 12 bei 2.640.

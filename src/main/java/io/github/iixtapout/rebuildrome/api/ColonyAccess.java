@@ -117,6 +117,9 @@ public interface ColonyAccess {
     /** All citizens are in a better mood for some days (great games). */
     default void cheer(ServerLevel level, int colonyId, int days) {}
 
+    /** Dev/test helper: what the workers wait for, with who is to bring it. */
+    default java.util.List<String> wantsForTest(ServerLevel level, int colonyId) { return java.util.List.of(); }
+
     /** Dev/test helper: hands every worker what he has asked for; returns what that was. */
     default java.util.List<String> supplyForTest(ServerLevel level, int colonyId) { return java.util.List.of(); }
 
@@ -125,6 +128,20 @@ public interface ColonyAccess {
 
     /** Dev/test helper: gives every builder's hut somebody to work there, and its first level if {@code finished}. */
     default void staffBuildersForTest(ServerLevel level, int colonyId, boolean finished) {}
+
+    /** Makes things: returns how many of {@code count} pieces were made. */
+    interface Maker {
+        int make(net.minecraft.world.item.ItemStack thing, int count);
+
+        /** Could one piece be made right now? */
+        boolean can(net.minecraft.world.item.ItemStack thing);
+    }
+
+    /**
+     * Every thing a builder waits for and nobody in the colony brings is offered to {@code maker}. What he makes goes to the
+     * warehouse, or to the builder himself if there is none. Returns how many pieces that were.
+     */
+    default int serveBuilders(ServerLevel level, int colonyId, boolean warehouse, Maker maker) { return 0; }
 
     /** Puts items into the colony's first warehouse; returns how many fit. */
     default int putInStorage(ServerLevel level, int colonyId, net.minecraft.world.item.ItemStack stack) { return 0; }

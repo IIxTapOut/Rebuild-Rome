@@ -151,6 +151,16 @@ satt, Schwierigkeit Normal. Je 3 Kämpfe. Ein geübter Spieler schneidet besser 
 | Hastati | 1–2 | 4 | 4–6 | 3 | 12 und mehr |
 | Prätorianer | 0 | 1 | 1–2 | 0 | 8 |
 
+**Nachgemessen am 24.12.** mit den neuen Werten der Völker (`-PplayerBalance=hastati,praetoriani,…`): Am Spieler hat sich nichts verschoben.
+
+| So viele auf einmal schafft er (24.12.) | Diamant IV/V | Netherit IV/V | Netherit IV/V + 60 Punkte | fünf Legenden | fünf Legenden + 60 Punkte |
+|---|---|---|---|---|---|
+| Hastati | 4 | 4 | 12 und mehr | 12 und mehr | 12 und mehr |
+| Gallische Krieger | 3 | 4 | 12 und mehr | 12 und mehr | 12 und mehr |
+| Hopliten | 1 | 2 | 12 und mehr | 12 und mehr | 12 und mehr |
+| Equites | 2 | 2 | 10–12 | 12 und mehr | 12 und mehr |
+| Prätorianer | 1 | 1 | 6–8 | 6 | 12 und mehr |
+
 - Schwere römische Rüstung liegt wie gewünscht auf Diamant-Niveau, unverzaubert.
 - Die Fähigkeiten waren zuerst viel zu stark: Mit 60 Punkten blieb der Spieler gegen 12 Prätorianer unverletzt. Grund: Rüstung und
   die halbe Sekunde Unverwundbarkeit nach jedem Treffer lassen nur etwa 2 Lebenspunkte je Sekunde durch, Lebensraub gab mehr

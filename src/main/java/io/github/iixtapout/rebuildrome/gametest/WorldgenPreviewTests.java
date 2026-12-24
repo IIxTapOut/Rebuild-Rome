@@ -151,6 +151,97 @@ public final class WorldgenPreviewTests {
         helper.succeed();
     }
 
+    /** The quick look at a column of the generator gives exactly the generator's own numbers, and is a good deal quicker. */
+    @GameTest(template = "empty_small", timeoutTicks = 2400)
+    public static void a_quick_look_at_the_ground_is_exact(GameTestHelper helper) {
+        RandomState rs = overworld(helper, 4711).rs();
+        var plain = rs.router().initialDensityWithoutJaggedness();
+        var quick = io.github.iixtapout.rebuildrome.core.ColumnNoise.surface(rs);
+        java.util.Random rnd = new java.util.Random(5);
+        long a = 0, b = 0;
+        for (int i = 0; i < 300; i++) {
+            int x = rnd.nextInt(20000) - 10000, z = rnd.nextInt(20000) - 10000;
+            double[] one = new double[20], two = new double[20];
+            long t = System.nanoTime();
+            for (int k = 0; k < 20; k++) one[k] = plain.compute(new net.minecraft.world.level.levelgen.DensityFunction.SinglePointContext(x, 300 - 16 * k, z));
+            a += System.nanoTime() - t;
+            t = System.nanoTime();
+            for (int k = 0; k < 20; k++) two[k] = quick.compute(new net.minecraft.world.level.levelgen.DensityFunction.SinglePointContext(x, 300 - 16 * k, z));
+            b += System.nanoTime() - t;
+            for (int k = 0; k < 20; k++) helper.assertTrue(one[k] == two[k], "column " + x + " " + z + " at " + (300 - 16 * k) + ": " + one[k] + " and " + two[k]);
+        }
+        RebuildRome.LOGGER.info("[GameTest] a column of noise: {} µs, quick {} µs", a / 300000, b / 300000);
+        helper.succeed();
+    }
+
+    /**
+     * Do the villages around a capital belong to its people? {@code -PrealmSeeds=<count>}, log {@code [Realms]}: of the villages within
+     * 1600 blocks of every capital those of its own people, and how far the nearest of them is; first by land alone, then with realms.
+     */
+    @GameTest(template = "empty_small", timeoutTicks = 240000, required = false)
+    public static void realm_seeds(GameTestHelper helper) {
+        var biomes = helper.getLevel().registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.BIOME);
+        if (Boolean.getBoolean("rebuildrome.realmBiomes")) {
+            Generator g = overworld(helper, 1);
+            for (Holder<Biome> b : g.source().possibleBiomes()) RebuildRome.LOGGER.info("[Biome] {} | {} | {} | {}", b.unwrapKey().map(k -> k.location().toString()).orElse("?"),
+                    String.format(java.util.Locale.ROOT, "%.2f %.2f", b.value().getBaseTemperature(), b.value().getModifiedClimateSettings().downfall()),
+                    io.github.iixtapout.rebuildrome.settlement.gen.SettlementSpawner.chooseCulture(biomes, b, 0.5), b.tags().map(t -> t.location().toString()).filter(t -> t.startsWith("c:is_") || t.startsWith("minecraft:is_") || t.startsWith("natures_spirit:is_")).sorted().toList());
+        }
+        java.util.Map<String, int[]> sum = new java.util.TreeMap<>();                // people → {own, all, own with realms, villages, villages with realms, worlds without an own village near, with realms}
+        for (int i = 0; i < Integer.getInteger("rebuildrome.realmSeeds", 0); i++) {
+            long seed = 20261223L * 31 + i * 7919L;
+            Generator g = overworld(helper, seed);
+            var land = io.github.iixtapout.rebuildrome.road.RoadService.land(g.rs(), 63, net.minecraft.world.level.LevelHeightAccessor.create(-64, 384));
+            var seats = io.github.iixtapout.rebuildrome.capital.CapitalCensus.seats(g.source(), g.rs(), seed);
+            record Village(int x, int z, String before, String now, String land) {}
+            java.util.List<Village> villages = new java.util.ArrayList<>();
+            for (int cx = -8; cx < 8; cx++) for (int cz = -8; cz < 8; cz++) {
+                boolean chance = io.github.iixtapout.rebuildrome.settlement.gen.SettlementCells.roll(cx, cz, seed, 1) <= io.github.iixtapout.rebuildrome.core.RRConfig.SETTLEMENT_CHANCE.get();
+                var places = io.github.iixtapout.rebuildrome.settlement.gen.SiteScout.places(cx, cz, 800, seed, land);
+                java.util.function.Function<int[], Holder<Biome>> at = p -> g.source().getNoiseBiome(p[0] >> 2, land.roughGround(p[0], p[1]) >> 2, p[1] >> 2, g.rs().sampler());
+                double roll = io.github.iixtapout.rebuildrome.settlement.gen.SettlementCells.roll(cx, cz, seed, 2);
+                if (chance) for (int[] p : places) {                                       // by land alone, as it was until 24.12.
+                    if (seats.stream().anyMatch(s -> Math.hypot(s.x() - p[0], s.z() - p[1]) < 330)) continue;
+                    if (!at.apply(p).is(net.minecraft.tags.BiomeTags.IS_OCEAN) && !at.apply(p).is(net.minecraft.tags.BiomeTags.IS_RIVER))
+                        villages.add(new Village(p[0], p[1], io.github.iixtapout.rebuildrome.settlement.gen.SettlementSpawner.chooseCulture(biomes, at.apply(p), roll), "-", ""));
+                    break;
+                }
+                if (chance || io.github.iixtapout.rebuildrome.settlement.gen.Realms.ruler(cx * 800 + 400, cz * 800 + 400, seats) != null)
+                    for (int[] p : io.github.iixtapout.rebuildrome.settlement.gen.Realms.prefer(places, at, q -> io.github.iixtapout.rebuildrome.settlement.gen.SiteScout.score(land, q[0], q[1]), seats)) {
+                        if (seats.stream().anyMatch(s -> Math.hypot(s.x() - p[0], s.z() - p[1]) < 330)) continue;
+                        if (!at.apply(p).is(net.minecraft.tags.BiomeTags.IS_OCEAN) && !at.apply(p).is(net.minecraft.tags.BiomeTags.IS_RIVER))
+                            villages.add(new Village(p[0], p[1], "-", io.github.iixtapout.rebuildrome.settlement.gen.Realms.choose(biomes, at.apply(p), roll, p[0], p[1], seats), at.apply(p).unwrapKey().map(k -> k.location().getPath()).orElse("?")));
+                        break;
+                    }
+            }
+            for (var s : seats) {
+                int[] n = sum.computeIfAbsent(s.culture(), k -> new int[8]);
+                int own = 0, all = 0, ownNow = 0, allNow = 0;
+                StringBuilder others = new StringBuilder();
+                double near = 99999, nearNow = 99999;
+                for (Village v : villages) {
+                    double d = Math.hypot(v.x - s.x(), v.z - s.z());
+                    if (java.util.Objects.equals(s.culture(), v.before)) near = Math.min(near, d);
+                    if (s.culture().equals(v.now)) nearNow = Math.min(nearNow, d);
+                    if (d > 1600) continue;
+                    if ("-".equals(v.before)) allNow++; else all++;
+                    if (!"-".equals(v.before)) ; else if (!s.culture().equals(v.now)) others.append(' ').append(v.land).append(':').append(v.now);
+                    if (java.util.Objects.equals(s.culture(), v.before)) own++;
+                    if (s.culture().equals(v.now)) ownNow++;
+                }
+                n[0] += own; n[1] += all; n[2] += ownNow; n[7] += allNow;
+                n[3] += (int) villages.stream().filter(v -> java.util.Objects.equals(s.culture(), v.before)).count();
+                n[4] += (int) villages.stream().filter(v -> s.culture().equals(v.now)).count();
+                if (own == 0) n[5]++;
+                if (ownNow == 0) n[6]++;
+                RebuildRome.LOGGER.info(String.format(java.util.Locale.ROOT, "[Realms] world %d, %-12s at %6d %6d: own %d of %d (nearest %.0f), with realms %d of %d (nearest %.0f), others:%s",
+                        i, s.culture(), s.x(), s.z(), own, all, near, ownNow, allNow, nearNow, others));
+            }
+        }
+        sum.forEach((k, n) -> RebuildRome.LOGGER.info("[Realms] {}: own villages near the capital {} of {}, with realms {} of {}; in the whole country {}, with realms {}; worlds without one near {}, with realms {}", k, n[0], n[1], n[2], n[7], n[3], n[4], n[5], n[6]));
+        helper.succeed();
+    }
+
     @GameTest(template = "empty_small", timeoutTicks = 2400, required = false)
     public static void worldgen_preview(GameTestHelper helper) throws Exception {
         if (!Boolean.getBoolean("rebuildrome.worldgenPreview")) { // slow (~1 min): only on demand

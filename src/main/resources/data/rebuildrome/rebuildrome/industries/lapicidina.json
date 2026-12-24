@@ -6,7 +6,7 @@
     "minecraft:cobblestone": 512,
     "minecraft:stone_bricks": 768,
     "minecraft:smooth_stone": 256,
-    "minecraft:polished_andesite": 192,
-    "supplementaries:stone_tile": 192
+    "minecraft:polished_andesite": 320,
+    "supplementaries:stone_tile": 320
   }
 }

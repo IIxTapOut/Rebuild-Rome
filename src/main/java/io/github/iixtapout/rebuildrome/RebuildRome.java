@@ -183,6 +183,7 @@ public final class RebuildRome {
         event.addListener(io.github.iixtapout.rebuildrome.retinue.RetinueRegistry.INSTANCE);
         event.addListener(io.github.iixtapout.rebuildrome.retinue.MountBreed.Registry.INSTANCE);
         event.addListener(io.github.iixtapout.rebuildrome.industry.Industry.Registry.INSTANCE);
+        event.addListener(io.github.iixtapout.rebuildrome.industry.Workshop.Equivalents.INSTANCE);
         event.addListener(io.github.iixtapout.rebuildrome.trade.market.MarketGroup.Registry.INSTANCE);
         event.addListener(io.github.iixtapout.rebuildrome.city.CityCatalog.INSTANCE);
         event.addListener(io.github.iixtapout.rebuildrome.capital.CapitalDefinition.Registry.INSTANCE);

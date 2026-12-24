@@ -38,6 +38,30 @@ final class TombScenes {
             case "wait" -> { return PlacementQueue.pending() == 0; }
             case "list" -> TombState.get(level).tombs().forEach(t -> RebuildRome.LOGGER.info("[Tomb] {} at {} seen {} cleared {}", t.type, t.center, t.discovered, t.cleared));
             case "legends" -> Legend.Registry.INSTANCE.all().values().forEach(l -> p.getInventory().add(l.stack(level.registryAccess())));
+            case "stands" -> {                                               // the legends as they are worn and held: a row of stands south of the player, turned by the given steps of 45°
+                String[][] sets = {{"galea_plutonis", "leonis_pellis", "talaria", "gladius_romuli", "ancile"}, {"cassis_ateae", "leonis_pellis", "talaria", "hasta_achillis", ""}, {"galea_plutonis", "", "", "spatha_brenni", "arcus_ulixis"},
+                        {"cassis_ateae", "", "talaria", "rhomphaia_zalmoxis", ""}, {"", "leonis_pellis", "", "harpe_persei", "clava_herculis"}};
+                level.getEntitiesOfClass(net.minecraft.world.entity.decoration.ArmorStand.class, p.getBoundingBox().inflate(40)).forEach(net.minecraft.world.entity.Entity::discard);
+                for (int i = 0; i < sets.length; i++) {
+                    var stand = new net.minecraft.world.entity.decoration.ArmorStand(level, p.getX() + (i - 2) * 2.2, p.getY(), p.getZ() + 5);
+                    stand.moveTo(stand.getX(), stand.getY(), stand.getZ(), 180 + 45f * Integer.parseInt(a[2]), 0);
+                    stand.setShowArms(true);
+                    stand.setNoBasePlate(true);
+                    stand.setRightArmPose(new net.minecraft.core.Rotations(-25, 0, 8));
+                    stand.setLeftArmPose(new net.minecraft.core.Rotations(-25, 10, -8));
+                    var slots = new net.minecraft.world.entity.EquipmentSlot[]{net.minecraft.world.entity.EquipmentSlot.HEAD, net.minecraft.world.entity.EquipmentSlot.CHEST, net.minecraft.world.entity.EquipmentSlot.FEET,
+                            net.minecraft.world.entity.EquipmentSlot.MAINHAND, net.minecraft.world.entity.EquipmentSlot.OFFHAND};
+                    for (int k = 0; k < 5; k++) if (!sets[i][k].isEmpty()) stand.setItemSlot(slots[k], Legend.Registry.INSTANCE.all().get(sets[i][k]).stack(level.registryAccess()));
+                    level.addFreshEntity(stand);
+                }
+            }
+            case "wear" -> {                                                 // tomb wear <head> <chest> <feet> <hand> <offhand>: "-" = nothing
+                for (int k = 0; k < 5; k++) {
+                    var slot = new net.minecraft.world.entity.EquipmentSlot[]{net.minecraft.world.entity.EquipmentSlot.HEAD, net.minecraft.world.entity.EquipmentSlot.CHEST, net.minecraft.world.entity.EquipmentSlot.FEET,
+                            net.minecraft.world.entity.EquipmentSlot.MAINHAND, net.minecraft.world.entity.EquipmentSlot.OFFHAND}[k];
+                    p.setItemSlot(slot, a[2 + k].equals("-") ? net.minecraft.world.item.ItemStack.EMPTY : Legend.Registry.INSTANCE.all().get(a[2 + k]).stack(level.registryAccess()));
+                }
+            }
             case "map" -> RebuildRome.LOGGER.info("[Tomb] map shows {}", TombService.reveal(p).orElse(null));
             default -> RebuildRome.LOGGER.warn("[Tomb] unknown: {}", a[1]);
         }

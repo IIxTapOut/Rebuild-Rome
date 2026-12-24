@@ -35,6 +35,8 @@ public final class LegendPowers {
     /** Player and power → game time from which it works again. */
     private static final Map<UUID, Map<String, Long>> READY = new HashMap<>();
     private static boolean quaking;
+    /** Without a pause nobody could come near a man behind the Ancile: eight Praetorians did not scratch him (measured 24.12.2026). */
+    static final int ANCILE_PAUSE = 30;
 
     private static boolean ready(LivingEntity e, String power, int cooldown) {
         long now = e.level().getGameTime();
@@ -100,8 +102,8 @@ public final class LegendPowers {
         if (!(attacker(event.getSource()) instanceof ServerPlayer p)) return;
         switch (Legend.power(p, EquipmentSlot.MAINHAND)) {
             case "founder" -> {
-                p.heal(5);
-                p.getFoodData().eat(2, 0.6f);
+                p.heal(3);
+                p.getFoodData().eat(1, 0.3f);
                 p.serverLevel().sendParticles(ParticleTypes.HEART, p.getX(), p.getY() + 1.8, p.getZ(), 4, 0.3, 0.2, 0.3, 0);
             }
             case "vae_victis" -> {
@@ -125,7 +127,8 @@ public final class LegendPowers {
             return;
         }
         if (holder.level() instanceof ServerLevel level && by != null && by != holder && Legend.of(holder.getUseItem()) != null
-                && Legend.power(holder, holder.getUsedItemHand() == net.minecraft.world.InteractionHand.OFF_HAND ? EquipmentSlot.OFFHAND : EquipmentSlot.MAINHAND).equals("ancile")) {
+                && Legend.power(holder, holder.getUsedItemHand() == net.minecraft.world.InteractionHand.OFF_HAND ? EquipmentSlot.OFFHAND : EquipmentSlot.MAINHAND).equals("ancile")
+                && ready(holder, "ancile", ANCILE_PAUSE)) {
             by.hurt(level.damageSources().thorns(holder), 3 + event.getBlockedDamage() * 0.5f);
             by.knockback(0.9, holder.getX() - by.getX(), holder.getZ() - by.getZ());
             level.playSound(null, holder.blockPosition(), SoundEvents.ANVIL_PLACE, SoundSource.PLAYERS, 0.5f, 1.8f);

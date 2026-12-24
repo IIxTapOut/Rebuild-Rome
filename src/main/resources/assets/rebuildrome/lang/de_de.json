@@ -1,4 +1,8 @@
 {
+  "item.rebuildrome.galea_plutonis": "Helm des Pluto",
+  "item.rebuildrome.cassis_ateae": "Goldhelm des Ateas",
+  "item.rebuildrome.leonis_pellis": "Löwenfell des Herkules",
+  "item.rebuildrome.talaria": "Sandalen des Merkur",
   "rebuildrome.culture.roman": "Römer",
   "rebuildrome.culture.greek": "Griechen",
   "rebuildrome.culture.gallic": "Barbaren (Gallier)",
@@ -1167,6 +1171,7 @@
   "rebuildrome.city.wall_begun": "Der Bau der Stadtmauer beginnt.",
   "rebuildrome.city.next_ring": "Deine Stadt wächst: Ring %s wird angelegt.",
   "rebuildrome.city.no_room": "Hier ist kein Platz für ein Forum. Stell die Groma auf flacheres Land.",
+  "rebuildrome.city.no_hall": "Hier ist kein Platz für das Rathaus, das Gelände ist zu uneben oder zu nass. Stelle die Groma ein Stück weiter auf und lass neu vermessen.",
   "rebuildrome.city.no_colony": "Hier konnte keine Kolonie gegründet werden. Vielleicht hast du schon eine, oder eine andere liegt zu nah.",
   "rebuildrome.city.not_yours": "Diese Kolonie gehört dir nicht.",
   "rebuildrome.city.has_plan": "Deine Kolonie hat schon einen Stadtplan.",

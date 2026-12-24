@@ -44,6 +44,7 @@ public final class IndustryService {
             for (var c : Integrations.colonies().colonies(level)) {
                 produce(level, c.id());
                 refill(level, c);
+                Workshop.serve(level, c);
             }
     }
 

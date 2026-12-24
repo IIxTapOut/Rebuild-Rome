@@ -1,0 +1,6 @@
+{
+ "parent": "antiquelegacy:item/iron_rhomphaia",
+ "textures": {
+  "layer0": "rebuildrome:item/legend/rhomphaia_zalmoxis"
+ }
+}

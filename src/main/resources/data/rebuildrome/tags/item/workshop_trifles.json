@@ -1,0 +1,14 @@
+{
+  "values": [
+    { "id": "#c:dyes", "required": false }, { "id": "#c:strings", "required": false }, { "id": "#c:seeds", "required": false }, { "id": "#c:crops", "required": false },
+    { "id": "#c:mushrooms", "required": false }, { "id": "#c:rods/wooden", "required": false }, { "id": "#c:slime_balls", "required": false },
+    "#minecraft:leaves", "#minecraft:flowers", "#minecraft:saplings", "#minecraft:wool", "#minecraft:candles",
+    "minecraft:stick", "minecraft:string", "minecraft:paper", "minecraft:book", "minecraft:leather", "minecraft:feather", "minecraft:flint", "minecraft:bone_meal", "minecraft:honeycomb",
+    "minecraft:wheat", "minecraft:hay_block", "minecraft:sugar_cane", "minecraft:bamboo", "minecraft:vine", "minecraft:glow_lichen", "minecraft:fern", "minecraft:large_fern",
+    "minecraft:short_grass", "minecraft:tall_grass", "minecraft:lily_pad", "minecraft:moss_block", "minecraft:moss_carpet", "minecraft:cactus", "minecraft:sweet_berries",
+    "minecraft:dead_bush", "minecraft:hanging_roots", "minecraft:pumpkin", "minecraft:carved_pumpkin", "minecraft:melon", "minecraft:carrot", "minecraft:potato", "minecraft:beetroot",
+    "minecraft:dirt", "minecraft:coarse_dirt", "minecraft:rooted_dirt", "minecraft:mud", "minecraft:grass_block", "minecraft:podzol", "minecraft:gravel", "minecraft:snowball",
+    "minecraft:water_bucket", "minecraft:bucket", "minecraft:bowl",
+    { "id": "supplementaries:flax", "required": false }, { "id": "supplementaries:flax_seeds", "required": false }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "values": [
+    "minecraft:desert",
+    "minecraft:badlands",
+    "minecraft:eroded_badlands",
+    "minecraft:wooded_badlands",
+    "minecraft:savanna",
+    "minecraft:savanna_plateau",
+    "minecraft:windswept_savanna",
+    {"id": "natures_spirit:blooming_dunes", "required": false},
+    {"id": "natures_spirit:lively_dunes", "required": false},
+    {"id": "natures_spirit:scorched_dunes", "required": false},
+    {"id": "natures_spirit:stratified_desert", "required": false},
+    {"id": "natures_spirit:dusty_slopes", "required": false},
+    {"id": "natures_spirit:red_beach", "required": false},
+    {"id": "natures_spirit:drylands", "required": false},
+    {"id": "natures_spirit:wooded_drylands", "required": false},
+    {"id": "natures_spirit:arid_savanna", "required": false},
+    {"id": "natures_spirit:xeric_plains", "required": false},
+    {"id": "natures_spirit:shrubland", "required": false},
+    {"id": "natures_spirit:flowering_shrubland", "required": false},
+    {"id": "natures_spirit:arid_highlands", "required": false},
+    {"id": "natures_spirit:shrubby_highlands", "required": false},
+    {"id": "natures_spirit:tropical_shores", "required": false}
+  ]
+}

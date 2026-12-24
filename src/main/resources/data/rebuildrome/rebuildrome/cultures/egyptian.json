@@ -25,7 +25,7 @@
       "min_tier": 1,
       "entity": "recruits:recruit_shieldman",
       "attributes": {
-        "minecraft:generic.max_health": 26.3
+        "minecraft:generic.max_health": 25.5
       },
       "loadout": [
         "antiquelegacy:linothorax+antiquelegacy:chiton_decoration#F2EDE0",
@@ -54,7 +54,7 @@
       "min_tier": 1,
       "entity": "recruits:bowman",
       "attributes": {
-        "minecraft:generic.max_health": 26.3
+        "minecraft:generic.max_health": 25.5
       },
       "loadout": [
         "antiquelegacy:celtic_tunic+antiquelegacy:antique_cloak_decoration#C8902A",
@@ -79,7 +79,7 @@
       "min_tier": 2,
       "entity": "recruits:recruit",
       "attributes": {
-        "minecraft:generic.max_health": 25.1
+        "minecraft:generic.max_health": 24.3
       },
       "loadout": [
         "antiquelegacy:bronze_scythian_scale_helmet",
@@ -108,7 +108,7 @@
       "min_tier": 2,
       "entity": "recruits:recruit",
       "attributes": {
-        "minecraft:generic.max_health": 25.6
+        "minecraft:generic.max_health": 24.8
       },
       "loadout": [
         "antiquelegacy:linothorax+antiquelegacy:chiton_decoration#3A5FA0",
@@ -136,7 +136,7 @@
       "min_tier": 3,
       "entity": "recruits:horseman",
       "attributes": {
-        "minecraft:generic.max_health": 24.0
+        "minecraft:generic.max_health": 23.3
       },
       "loadout": [
         "antiquelegacy:bronze_scythian_scale_helmet+antiquelegacy:hair_plume_decoration#2F8F9A",
@@ -163,7 +163,7 @@
       "entity": "recruits:recruit_shieldman",
       "elite": true,
       "attributes": {
-        "minecraft:generic.max_health": 53.0,
+        "minecraft:generic.max_health": 51.4,
         "minecraft:generic.knockback_resistance": 0.4
       },
       "loadout": [

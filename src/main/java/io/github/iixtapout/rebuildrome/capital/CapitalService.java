@@ -110,13 +110,29 @@ public final class CapitalService {
         st.put(c);
     }
 
+    /** How long villages wait for the capitals to be found, in ticks since the server started. */
+    private static final int PATIENCE = 20 * 300;
+
+    /** Where the kings sit, or null while that is still being looked up. */
+    public static List<io.github.iixtapout.rebuildrome.settlement.gen.Realms.Seat> seats(ServerLevel level) {
+        if (!RRConfig.CAPITALS.get()) return List.of();
+        CapitalState st = CapitalState.get(level);
+        List<io.github.iixtapout.rebuildrome.settlement.gen.Realms.Seat> out = new ArrayList<>();
+        for (CapitalDefinition d : CapitalDefinition.Registry.INSTANCE.all()) {
+            Capital c = st.of(d.culture());
+            if (c == null) { if (level.getServer().getTickCount() < PATIENCE) return null; }
+            else if (c.phase != Phase.NOWHERE) out.add(new io.github.iixtapout.rebuildrome.settlement.gen.Realms.Seat(c.culture, c.site.getX(), c.site.getZ()));
+        }
+        return out;
+    }
+
     /** Towns, colonies and the other capitals keep their distance. */
     static List<CapitalSites.Avoid> avoid(ServerLevel level, CapitalState st, Capital but) {
         List<CapitalSites.Avoid> out = new ArrayList<>();
         for (SettlementState s : SettlementManager.get(level).all()) if (but == null || !s.id().equals(but.settlement)) out.add(new CapitalSites.Avoid(s.center().getX(), s.center().getZ(), 190));
         for (BlockPos p : Integrations.colonies().colonyCenters(level)) out.add(new CapitalSites.Avoid(p.getX(), p.getZ(), 420));
         for (var t : io.github.iixtapout.rebuildrome.tomb.TombState.get(level).tombs()) out.add(new CapitalSites.Avoid(t.center.getX(), t.center.getZ(), 60));
-        for (Capital c : st.all()) if (c != but && c.phase != Phase.NOWHERE) out.add(new CapitalSites.Avoid(c.site.getX(), c.site.getZ(), 1100));
+        for (Capital c : st.all()) if (c != but && c.phase != Phase.NOWHERE) out.add(new CapitalSites.Avoid(c.site.getX(), c.site.getZ(), CapitalRules.APART));
         return out;
     }
 

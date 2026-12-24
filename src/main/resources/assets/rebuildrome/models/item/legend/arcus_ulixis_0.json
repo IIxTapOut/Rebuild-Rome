@@ -1,0 +1,6 @@
+{
+ "parent": "minecraft:item/bow",
+ "textures": {
+  "layer0": "rebuildrome:item/legend/arcus_ulixis_0"
+ }
+}

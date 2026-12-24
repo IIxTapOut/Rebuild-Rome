@@ -59,9 +59,16 @@ final class CityScenes {
                 var p = level.getServer().getPlayerList().getPlayers().get(0);
                 io.github.iixtapout.rebuildrome.city.CityMenu.open(p, city.groma);
             }
+            case "wants" -> io.github.iixtapout.rebuildrome.RebuildRome.LOGGER.info("[City] builders wait for {}", io.github.iixtapout.rebuildrome.integration.Integrations.colonies().wantsForTest(level, city.colony));
+            case "workshop" -> {                                             // full storehouse; from now on the city supplies its builders itself (instead of "accept" handing out)
+                supplied = true;
+                var goods = io.github.iixtapout.rebuildrome.industry.IndustryState.get(level).of(city.colony).goods;
+                io.github.iixtapout.rebuildrome.industry.Industry.Registry.INSTANCE.all().forEach(i -> i.products().keySet().forEach(g -> goods.put(g, 16000.0)));
+                io.github.iixtapout.rebuildrome.monument.MonumentState.get(level).addBuilt(city.colony, new io.github.iixtapout.rebuildrome.monument.MonumentState.Site(io.github.iixtapout.rebuildrome.industry.IndustryService.STOREHOUSE, city.groma));
+            }
             case "accept" -> {                                               // as the button does; builders get their material for nothing
                 var p = level.getServer().getPlayerList().getPlayers().get(0);
-                if (!supplied) net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.tick.ServerTickEvent.Post e) -> {
+                if (!supplied && !(a.length > 2 && a[2].equals("alone"))) net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.tick.ServerTickEvent.Post e) -> {
                     if (e.getServer().getTickCount() % 20 != 7 || city == null || city.colony < 0) return;
                     var given = io.github.iixtapout.rebuildrome.integration.Integrations.colonies().supplyForTest(e.getServer().overworld(), city.colony);
                     if (!given.isEmpty()) io.github.iixtapout.rebuildrome.RebuildRome.LOGGER.info("[City] handed out {}", given);

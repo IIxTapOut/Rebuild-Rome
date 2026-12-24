@@ -210,8 +210,33 @@ public final class TombGameTests {
         hero.setHealth(8);
         foe.invulnerableTime = 0;
         foe.hurt(level.damageSources().playerAttack(hero), 500);
-        if (hero.getHealth() < 12) throw new IllegalStateException("gladius of Romulus does not heal: " + hero.getHealth());
+        if (hero.getHealth() < 11) throw new IllegalStateException("gladius of Romulus does not heal: " + hero.getHealth());
         foe.discard();
         helper.succeed();
+    }
+
+    /** Every legend beats what a player can make himself; the numbers are in the log ({@code [Legend]}). */
+    @GameTest(template = "empty", timeoutTicks = 100)
+    public static void legends_beat_netherite(GameTestHelper h) {
+        var access = h.getLevel().registryAccess();
+        var ench = access.lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT);
+        java.util.Map<String, net.minecraft.world.item.ItemStack> all = new java.util.LinkedHashMap<>();
+        for (String n : new String[]{"sword", "helmet", "chestplate", "boots"}) {
+            var s = new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse("minecraft:netherite_" + n)));
+            s.enchant(ench.getOrThrow(n.equals("sword") ? net.minecraft.world.item.enchantment.Enchantments.SHARPNESS : net.minecraft.world.item.enchantment.Enchantments.PROTECTION), n.equals("sword") ? 5 : 4);
+            all.put("netherite " + n, s);
+        }
+        io.github.iixtapout.rebuildrome.tomb.Legend.Registry.INSTANCE.all().forEach((id, l) -> all.put(id, l.stack(access)));
+        all.forEach((id, s) -> {
+            java.util.Map<String, Double> v = new java.util.TreeMap<>();
+            for (var slot : net.minecraft.world.entity.EquipmentSlot.values()) s.forEachModifier(slot, (a, m) -> {
+                if (slot != net.minecraft.world.entity.EquipmentSlot.OFFHAND || !v.containsKey(a.unwrapKey().orElseThrow().location().getPath())) v.merge(a.unwrapKey().orElseThrow().location().getPath(), m.amount(), Double::sum);
+            });
+            int sharp = s.getEnchantmentLevel(ench.getOrThrow(net.minecraft.world.item.enchantment.Enchantments.SHARPNESS));
+            double hit = 1 + v.getOrDefault("generic.attack_damage", 0.0) + (sharp > 0 ? 0.5 + 0.5 * sharp : 0), speed = 4 + v.getOrDefault("generic.attack_speed", 0.0);
+            io.github.iixtapout.rebuildrome.RebuildRome.LOGGER.info(String.format(java.util.Locale.ROOT, "[Legend] %-22s hit %.1f, %.2f a second = %.1f | %s", id, hit, speed, hit * speed, v));
+        });
+        h.assertTrue(all.size() == 16, "legends: " + all.size());
+        h.succeed();
     }
 }

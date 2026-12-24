@@ -254,4 +254,70 @@ public final class RetinueGameTests {
             }
         });
     }
+
+    private static final int RUNS = Integer.getInteger("rebuildrome.guardBalance", 0);
+
+    /**
+     * Not a test but a measurement ({@code -PguardBalance=<runs>}, log {@code [Guard]}): each bodyguard, fresh and at the highest rank with all
+     * his points, alone against one to eight of the best men of every people. Once a number is too many, larger ones need no fight.
+     */
+    @GameTest(template = "empty", timeoutTicks = 4000000, batch = "guard_balance")
+    public static void bodyguards_against_the_best(GameTestHelper h) {
+        if (RUNS <= 0) { h.succeed(); return; }
+        TacticsGameTests.floor(h);
+        ServerLevel level = h.getLevel();
+        record Bout(String guard, int rank, String culture, String unit, int foes) {}
+        java.util.List<Bout> plan = new java.util.ArrayList<>();
+        for (String g : new String[]{"custos_scuti", "custos_gladii"}) for (int rank : new int[]{1, 12})
+            for (String u : new String[]{"roman/praetoriani", "roman/hastati", "greek/spartiates", "gallic/warrior", "gallic/soldurii", "germanic/berserker", "thracian/rhomphaiai", "scythian/cataphract", "illyrian/ardiaioi",
+                    "carthaginian/sacred_band", "egyptian/pharaoh_guard"})
+                for (int n : new int[]{1, 2, 3, 4, 5, 6, 8}) if ((g + "_" + rank + "_" + u + "_").contains(System.getProperty("rebuildrome.guardFilter", ""))) plan.add(new Bout(g, rank, u.split("/")[0], u.split("/")[1], n));
+        int[] at = {0, 0, 0, 0};                                         // bout, run, tick, victories
+        double[] left = {0};
+        Object[] now = new Object[3];                                    // companion, guard, foes
+        TacticsGameTests.loop(() -> {
+            if (at[0] >= plan.size()) { h.succeed(); return true; }
+            Bout b = plan.get(at[0]);
+            if (at[2]++ == 0) {
+                Master p = new Master(h, 22, 14);
+                var c = RetinueService.hire(p, b.guard).orElseThrow(() -> new GameTestAssertException("not hired"));
+                if (b.rank > 1) {
+                    RetinueService.gain(level.getServer(), c, RetinueRules.experience(b.rank));
+                    for (var t : c.def().traits()) while (RetinueRules.free(c.level(), c.ranks) > 0 && RetinueService.learn(level.getServer(), c, t.id()) == RetinueRules.Answer.OK) { }
+                }
+                Mob g = (Mob) live(level, c);
+                g.moveTo(p.getX(), p.getY(), p.getZ());
+                g.setHealth(g.getMaxHealth());
+                String foes = Integrations.factions().createAiFaction("Guard " + b.culture, b.culture).orElse(null);
+                java.util.List<Mob> men = new java.util.ArrayList<>(TacticsGameTests.troop(h, b.culture, foes, 18, 28, b.unit, b.foes));
+                for (Mob m : men) if (TacticsGameTests.rider(m) && !m.isPassenger()) TacticsGameTests.horse(h, m);
+                now[0] = c; now[1] = g; now[2] = men;
+                return false;
+            }
+            var c = (RetinueState.Companion) now[0];
+            Mob g = (Mob) now[1];
+            @SuppressWarnings("unchecked") java.util.List<Mob> men = (java.util.List<Mob>) now[2];
+            boolean lost = c.wounded() || g.isRemoved(), won = men.stream().noneMatch(Mob::isAlive);
+            if (!lost && !won && at[2] < 2400) {
+                io.github.iixtapout.rebuildrome.retinue.RetinueCombat.strike(g, level.getGameTime());
+                if (at[2] % 20 == 0) {
+                    men.stream().filter(Mob::isAlive).min(java.util.Comparator.comparingDouble(g::distanceToSqr)).ifPresent(g::setTarget);
+                    for (Mob m : men) if (m.isAlive()) m.setTarget(g);
+                }
+                return false;
+            }
+            if (!won) RebuildRome.LOGGER.info("[Guard] lost: wounded {}, gone {}, {} ticks, {} of {} health, foes {}", c.wounded(), g.isRemoved(), at[2], g.getHealth(), g.getMaxHealth(), men.stream().filter(Mob::isAlive).map(m -> Math.round(m.getHealth()) + "@" + Math.round(m.distanceTo(g))).toList());
+            if (won && !lost) { at[3]++; left[0] += g.getHealth() / g.getMaxHealth(); }
+            for (Mob m : men) { if (m.getVehicle() != null) m.getVehicle().discard(); m.discard(); }
+            if (!g.isRemoved()) g.discard();
+            level.getEntitiesOfClass(net.minecraft.world.entity.projectile.Projectile.class, g.getBoundingBox().inflate(40)).forEach(net.minecraft.world.entity.Entity::discard);
+            at[2] = 0;
+            if (++at[1] < RUNS) return false;
+            RebuildRome.LOGGER.info("[Guard] {} rank {} against {} {}/{}: won {} of {}, {} % health left", b.guard, b.rank, b.foes, b.culture, b.unit, at[3], RUNS, at[3] == 0 ? 0 : Math.round(left[0] / at[3] * 100));
+            boolean enough = at[3] * 2 < RUNS;
+            at[0]++; at[1] = 0; at[3] = 0; left[0] = 0;
+            while (enough && at[0] < plan.size() && plan.get(at[0]).foes > b.foes) at[0]++;
+            return false;
+        });
+    }
 }

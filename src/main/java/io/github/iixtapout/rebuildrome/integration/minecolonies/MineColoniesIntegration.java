@@ -332,6 +332,80 @@ public final class MineColoniesIntegration implements ColonyAccess {
                     new com.minecolonies.api.entity.citizen.happiness.StaticHappinessSupplier(2.0), days));
     }
 
+    /** Kinds of things handed over per builder and round. */
+    private static final int KINDS = 12;
+
+    @Override
+    public int serveBuilders(ServerLevel level, int colonyId, boolean warehouse, Maker maker) {
+        IColony c = IColonyManager.getInstance().getColonyByWorld(colonyId, level);
+        if (c == null) return 0;
+        int made = 0;
+        for (var b : c.getServerBuildingManager().getBuildings().values()) {
+            if (b.getBuildingType() != com.minecolonies.api.colony.buildings.ModBuildings.builder.get()) continue;
+            for (var citizen : b.getAllAssignedCitizen()) {
+                int kinds = 0;
+                for (var r : java.util.List.copyOf(b.getOpenRequests(citizen.getId()))) {
+                    if (kinds >= KINDS) break;
+                    if (!nobodyBrings(c, r.getId())) continue;
+                    net.minecraft.world.item.ItemStack thing;
+                    int count, least;
+                    if (r.getRequest() instanceof com.minecolonies.api.colony.requestsystem.requestable.Stack want) {
+                        thing = want.getStack().copyWithCount(1);
+                        count = Math.max(1, want.getCount());
+                        least = Math.max(1, want.getMinimumCount());
+                    } else if (r.getRequest() instanceof com.minecolonies.api.colony.requestsystem.requestable.Tool) {
+                        // any that will do: MineColonies names all of them, from wood upwards; the best the workshop can make
+                        thing = r.getDisplayStacks().reversed().stream().filter(t -> !t.isEmpty() && maker.can(t)).findFirst().map(t -> t.copyWithCount(1)).orElse(null);
+                        if (thing == null) continue;
+                        count = least = 1;
+                    } else continue;
+                    if (!warehouse) {
+                        // as a player does it in the hut: the goods go to the man, then the request counts as met
+                        var probe = net.neoforged.neoforge.items.ItemHandlerHelper.insertItem(citizen.getInventory(), thing.copyWithCount(count), true);
+                        int fits = count - probe.getCount(), n = fits <= 0 || fits < least ? 0 : maker.make(thing, fits);
+                        if (n <= 0) continue;
+                        net.neoforged.neoforge.items.ItemHandlerHelper.insertItem(citizen.getInventory(), thing.copyWithCount(n), false);
+                        if (n >= count) b.overruleNextOpenRequestOfCitizenWithStack(citizen, thing.copyWithCount(n));
+                        made += n;
+                    } else {
+                        int have = countMatching(level, colonyId, s -> net.minecraft.world.item.ItemStack.isSameItemSameComponents(s, thing));
+                        for (int left = maker.make(thing, count - have); left > 0; ) {
+                            int in = putInStorage(level, colonyId, thing.copyWithCount(Math.min(left, thing.getMaxStackSize())));
+                            made += in;
+                            left -= in;
+                            if (in == 0) break;                                        // full
+                        }
+                    }
+                    kinds++;
+                }
+            }
+        }
+        return made;
+    }
+
+    /** True if the request waits for the player: no stock, no courier and no craftsman has taken it. */
+    private static boolean nobodyBrings(IColony c, com.minecolonies.api.colony.requestsystem.token.IToken<?> request) {
+        try {
+            var by = c.getRequestManager().getResolverForRequest(request);
+            return by instanceof com.minecolonies.api.colony.requestsystem.resolver.player.IPlayerRequestResolver
+                    || by instanceof com.minecolonies.api.colony.requestsystem.resolver.retrying.IRetryingRequestResolver;
+        } catch (IllegalArgumentException e) {
+            return false;                                                              // not assigned to anybody yet
+        }
+    }
+
+    @Override
+    public java.util.List<String> wantsForTest(ServerLevel level, int colonyId) {
+        java.util.List<String> out = new java.util.ArrayList<>();
+        IColony c = IColonyManager.getInstance().getColonyByWorld(colonyId, level);
+        if (c != null) for (var b : c.getServerBuildingManager().getBuildings().values()) for (var citizen : b.getAllAssignedCitizen()) for (var r : b.getOpenRequests(citizen.getId())) {
+            String by;
+            try { by = c.getRequestManager().getResolverForRequest(r.getId()).getClass().getSimpleName(); } catch (IllegalArgumentException e) { by = "nobody"; }
+            out.add(r.getRequest().getClass().getSimpleName() + " " + r.getShortDisplayString().getString() + " by " + by);
+        }
+        return out;
+    }
+
     @Override
     public java.util.List<String> supplyForTest(ServerLevel level, int colonyId) {
         java.util.List<String> out = new java.util.ArrayList<>();

@@ -49,4 +49,4 @@ def main():
     print(f"| alle sechs | {round(total)} |")
 
 
-main()
+if __name__ == "__main__": main()

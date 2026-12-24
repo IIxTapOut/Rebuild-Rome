@@ -190,6 +190,7 @@ final class AutotestConsole {
                 case "poses" -> StancePoses.loadOverrides(mc.gameDirectory.toPath().resolve("stances.properties"));
                 case "gui" -> mc.options.hideGui = !arg.equals("on");
                 case "close" -> mc.setScreen(null);
+                case "inventory" -> mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player));
                 case "quit" -> { return true; }
                 default -> RebuildRome.LOGGER.warn("[Console] unknown command {}", s);
             }

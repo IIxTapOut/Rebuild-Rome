@@ -104,6 +104,7 @@ public final class CityMenu {
         int id = colonies.colonyAt(level, c.groma).map(ColonyAccess.ColonyInfo::id).orElse(-1);
         if (id >= 0 && !colonies.isMember(level, id, p)) { p.sendSystemMessage(Component.translatable("rebuildrome.city.not_yours").withStyle(ChatFormatting.RED)); return; }
         if (CityState.get(level).of(id) != null) { p.sendSystemMessage(Component.translatable("rebuildrome.city.has_plan").withStyle(ChatFormatting.RED)); return; }
+        if (id < 0 && hall(c) < 0) { p.sendSystemMessage(Component.translatable("rebuildrome.city.no_hall").withStyle(ChatFormatting.RED)); return; }
         if (id < 0) id = found(p, c);
         if (id < 0) { p.sendSystemMessage(Component.translatable("rebuildrome.city.no_colony").withStyle(ChatFormatting.RED)); return; }
         c.colony = id;
@@ -122,6 +123,16 @@ public final class CityMenu {
         }
         for (var t : p.wall.towers()) far = Math.max(far, Math.max(Math.abs(t.x() - p.cx), Math.abs(t.z() - p.cz)) + 8);
         return far;
+    }
+
+    /** The lot of the town hall, −1 if the ground left no room for one: then no colony can be founded here. */
+    static int hall(CityState.City c) {
+        var all = CityCatalog.INSTANCE.buildings().join();
+        for (int i = 0; i < c.plan.lots.size(); i++) {
+            var b = all.get(c.plan.lots.get(i).wish().id());
+            if (b != null && "minecolonies:blockhuttownhall".equals(b.shape().hut())) return i;
+        }
+        return -1;
     }
 
     /** No colony yet: the town hall of the plan founds it. */

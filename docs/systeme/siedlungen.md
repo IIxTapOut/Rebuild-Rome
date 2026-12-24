@@ -39,6 +39,7 @@ Kulturtypische Dörfer und Städte, die (a) natürlich ins Gelände passen, (b) 
 - **Platz:** `SiteScout` (rein, Unit-Test) vergleicht je Zelle 14 Plätze nur anhand der Zahlen des Weltgenerators, ohne Gelände zu laden. Wasser in der Mitte oder auf mehr als
   einem Drittel schließt einen Platz aus, sonst gewinnt der ebenste. `SettlementSpawner` versucht die besten drei. Vorher wurde ein einziger Platz ausgelost: In vier
   Testwelten lagen 63 bis 86 % davon im Wasser. Messen: `RR_ARGS=-PvillageSeeds=4 tools/gametests.sh WorldgenPreviewTests` (Zeilen `[Villages]`).
+- **Volk:** `Realms` wählt nach Land und Nähe zur Hauptstadt, siehe `hauptstaedte.md` (Reiche).
 - **Zeitpunkt:** ab `REACH` = 380 Blöcken Entfernung. Das Land wird vorausgeladen (immer nur ein Platz zur Zeit) und bleibt geladen, bis das Dorf steht.
 - **Rechenzeit:** `core/Surveyor` hat eigene Arbeitsfäden mit niedriger Priorität, `thread()` für die Suche nach Hauptstädten und `scout()` für Dorfplätze. Den gemeinsamen
   Arbeitsfaden von Minecraft darf so etwas nie belegen: Auf Rechnern mit wenigen Kernen steht sonst das Erzeugen der Welt still.

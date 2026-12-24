@@ -145,7 +145,8 @@ public final class BattleLoadTests {
         h.succeedWhen(() -> h.assertTrue(done[0], "they still fight"));
     }
 
-    private static final int TIER = Integer.getInteger("rebuildrome.greatBalance", 0), GREAT = Integer.getInteger("rebuildrome.greatMen", 36), RUNS = Integer.getInteger("rebuildrome.balanceRuns", 4), LIMIT = 3600;
+    private static final int TIER = Integer.getInteger("rebuildrome.greatBalance", 0), GREAT = Integer.getInteger("rebuildrome.greatMen", 36),
+            FOE_MEN = Integer.getInteger("rebuildrome.greatFoeMen", GREAT), RUNS = Integer.getInteger("rebuildrome.balanceRuns", 4), LIMIT = 3600;
     private static final List<String> FOES = List.of(System.getProperty("rebuildrome.greatFoes", "greek,gallic,germanic,thracian,scythian,illyrian,carthaginian,egyptian").split(","));
 
     /**
@@ -186,8 +187,8 @@ public final class BattleLoadTests {
                 io.github.iixtapout.rebuildrome.military.tactics.TacticsAI.enabled = !who.equals("none");
                 String rome = fa.createAiFaction("Gross Rom", "roman").orElseThrow(), other = fa.createAiFaction("Gross Gegner", foe).orElseThrow();
                 int side = run % 2 == 0 ? -1 : 1;
-                men.add(army(h, "roman", rome, mid.offset(0, 0, side * 22), side));
-                men.add(army(h, foe, other, mid.offset(0, 0, -side * 22), -side));
+                men.add(army(h, "roman", rome, GREAT, mid.offset(0, 0, side * 22), side));
+                men.add(army(h, foe, other, FOE_MEN, mid.offset(0, 0, -side * 22), -side));
                 io.github.iixtapout.rebuildrome.military.tactics.TacticsAI.onlyTeam = who.equals("rome") ? men.get(0).get(0).getTeam().getName() : who.equals("foe") ? men.get(1).get(0).getTeam().getName() : null;
                 fa.setRelation(rome, other, FactionAccess.Relation.ENEMY);
                 men.forEach(l -> l.forEach(m -> work.computeIfAbsent(unit(m), k -> new double[3])[2]++));
@@ -203,7 +204,7 @@ public final class BattleLoadTests {
             at[0]++;
             at[1] = 0;
             if (run == RUNS - 1) {
-                RebuildRome.LOGGER.info(String.format(Locale.ROOT, "[Great] tier %d, %d men: Rome against %-13s left %.1f : %.1f, won %.0f of %d, %.0f ticks", TIER, GREAT, foe, sum[0] / RUNS, sum[1] / RUNS, sum[3], RUNS, sum[2] / RUNS));
+                RebuildRome.LOGGER.info(String.format(Locale.ROOT, "[Great] tier %d, %d men against %d: Rome against %-13s left %.1f : %.1f, won %.0f of %d, %.0f ticks", TIER, GREAT, FOE_MEN, foe, sum[0] / RUNS, sum[1] / RUNS, sum[3], RUNS, sum[2] / RUNS));
                 java.util.Arrays.fill(sum, 0);
                 StringBuilder t = new StringBuilder();
                 work.forEach((k, v) -> t.append(String.format(Locale.ROOT, "%n    %-28s %3.0f men, each deals %5.1f and takes %5.1f", k, v[2] / RUNS, v[0] / v[2], v[1] / v[2])));
@@ -224,10 +225,10 @@ public final class BattleLoadTests {
         return c.substring(c.indexOf(':') + 1) + " " + (t.contains("id") ? t.getString("id") : t.getString("type"));
     }
 
-    private static List<Mob> army(GameTestHelper h, String culture, String faction, BlockPos at, int dir) {
+    private static List<Mob> army(GameTestHelper h, String culture, String faction, int men, BlockPos at, int dir) {
         var roles = TacticsGameTests.culture(culture).unitRoles().stream().filter(r -> r.minTier() <= TIER).toList();
         List<Mob> out = new ArrayList<>();
-        for (int i = 0; i < GREAT; i++) {
+        for (int i = 0; i < men; i++) {
             var role = Garrison.pick(roles, i);
             Mob m = Garrison.spawnUnit(h.getLevel(), role, at.offset((i % 12 - 6) * 2, 0, dir * (i / 12) * 2), faction);
             h.assertTrue(m != null, "no " + role.id());

@@ -76,6 +76,8 @@ auf Bestand, höchstens ein Block Stufe.
 | `CityService` | Vermessung → Plan → Bau, Neustart mitten im Bau, nächster Ring |
 | `CityMenu`, `client/CityPlanScreen`, `client/CityOutlines` | Karte, Knöpfe, Umrisse in der Welt |
 
+- **Kein Platz fürs Rathaus** (sehr uneben, viel Wasser): Ohne Rathaus gibt es keine Kolonie. `CityMenu.hall` prüft das beim Annehmen und rät, die Groma ein Stück weiter aufzustellen
+  (bis 24.12. hieß es dann irreführend, man habe vielleicht schon eine Kolonie).
 - **Natürlich oder gebaut?** `RoadBuilder.natural` mit den Tags `natural_ground` und `natural_growth`. Pflanzen und Erze neuer Weltmods dort eintragen, sonst
   hält der Planer eine Wiese für ein Haus (so geschehen mit Moosteppich und Seepocken). Das Protokoll nennt nach jeder Vermessung, was als gebaut galt.
 - **Überlandstraßen** beginnen am Ende der Hauptstraße vor dem günstigsten Tor (`CityWalls.exits`). Alte Straßen, die in der Kolonie endeten, werden beim

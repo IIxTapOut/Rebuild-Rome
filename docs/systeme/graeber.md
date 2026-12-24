@@ -41,6 +41,20 @@ zwei Netheritbarren.
 | Goldhelm des Ateas | das Pferd läuft schneller und hält mehr aus |
 | Rhomphaia des Zalmoxis | kein Schild hält sie auf |
 
+**Aussehen (24.12.):** Jedes Stück hat ein eigenes Bild, gezeichnet von `tools/legends.py`. Bis dahin sahen elf der zwölf wie eingefärbte Stücke aus Antique Legacy aus, der Bogen wie der
+von Minecraft.
+- **Waffen, Bogen, Schild** bleiben darunter die Waffen der anderen Mods und kämpfen deshalb wie sie. `client/legend/LegendModels` zeigt statt ihrer `models/item/legend/<id>.json`, sobald
+  das Stück als Legende gekennzeichnet ist. Der Schild ist ein eigenes 3D-Modell (Achterform), der Bogen hat eigene Bilder beim Spannen.
+- **Helm des Pluto, Goldhelm des Ateas, Löwenfell, Sandalen des Merkur** sind eigene Rüstungen (`LegendArmorItem`) mit eigener Form am Körper (`LegendArmorModel`): Kamm aus Rauch und
+  leuchtende Augen, Haarschweif und Hirsch, Löwenkopf auf dem Rücken mit gekreuzten Pranken vor der Brust, Flügel an den Fersen. Stücke aus alten Welten behalten ihre Form am Körper und
+  bekommen das neue Bild im Inventar.
+
+**Stärke (24.12. gemessen):** Schaden je Sekunde mit Verzauberung: Harpe 24, Gladius 22, Schwert des Brennus 21, Rhomphaia 21, Speer 15 (dazu 4 durch jede Rüstung und 2,8 Blöcke mehr
+Reichweite), Keule 14,5 (trifft alle ringsum), Netheritschwert mit Schärfe V 17,6 (GameTest `legends_beat_netherite`, Zeilen `[Legend]`). Rüstung: Helme 4/3, Löwenfell 9/4, Sandalen 3/1
+(Netherit 3/3, 8/3, 3/3), alle mit Schutz IV.
+Mit fünf Legenden, ohne einen einzigen Fähigkeitspunkt, schafft der Testspieler 12 Hastati oder 6 Prätorianer auf einmal, etwa so viel wie mit Netherit und 60 Punkten. Zuerst waren es
+auch 8 Prätorianer ohne einen Kratzer. Deshalb heilt der Gladius je Gefallenem 3 statt 5 Leben und sättigt weniger, und das Ancile wirft höchstens alle 1,5 Sekunden einen Angreifer zurück.
+
 ## Technik
 - Baupläne: `python3 tools/roma/tombs.py` → `blueprints/rebuildrome/tombs/`. Räume werden gegraben, Wände, Böden und Decken schließen sich von selbst darum.
   Markierungen im Bauplan stehen oben in der Datei (Wächter, Sarkophag, Fallen).

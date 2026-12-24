@@ -15,7 +15,7 @@
       "role": "infantry",
       "min_tier": 1,
       "entity": "recruits:recruit_shieldman",
-      "attributes": {"minecraft:generic.max_health": 28.3},
+      "attributes": {"minecraft:generic.max_health": 26.9},
       "loadout": [
         "antiquelegacy:celtic_tunic",
         "antiquelegacy:black_celtic_pants",
@@ -43,7 +43,7 @@
       "role": "skirmisher",
       "min_tier": 1,
       "entity": "recruits:recruit",
-      "attributes": {"minecraft:generic.max_health": 26.2},
+      "attributes": {"minecraft:generic.max_health": 24.9},
       "loadout": [
         "antiquelegacy:celtic_tunic",
         "antiquelegacy:green_celtic_pants",
@@ -66,7 +66,7 @@
       "role": "cavalry",
       "min_tier": 3,
       "entity": "recruits:horseman",
-      "attributes": {"minecraft:generic.max_health": 27.7},
+      "attributes": {"minecraft:generic.max_health": 26.3},
       "loadout": [
         "antiquelegacy:kuban_helmet",
         "antiquelegacy:hamata+antiquelegacy:fur_cloak_decoration#5A4A3A",
@@ -99,7 +99,7 @@
         ]
       ],
       "attributes": {
-        "minecraft:generic.max_health": 61.6,
+        "minecraft:generic.max_health": 58.5,
         "minecraft:generic.knockback_resistance": 0.5,
         "minecraft:generic.movement_speed": 0.32
       },

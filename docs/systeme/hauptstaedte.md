@@ -26,6 +26,22 @@ Jedes fremde Volk hat eine einzige große Stadt, den Sitz seines Herrschers, und
   drei Königinnenpyramiden, Mastabas und Prozessionsstraße auf einem Wüstenplateau. Eine Straße führt vom nächsten Stadttor hin.
 - **Schätze:** Truhen in Palast und Pyramide sind gefüllt. Wer sie im Frieden öffnet, verliert Ruf beim Herrscher: 12 im Palast, 8 je Grab.
 
+## Reiche: Dörfer rund um ihre Hauptstadt (24.12.)
+Finn (24.12. 11:53): Die Hauptstadt muss in dem Gebiet liegen, in dem auch die Dörfer ihres Volks sind, Ägypter also in Wüstengegenden.
+
+- **Vorher** richteten sich Dörfer und Hauptstädte nur nach der Landschaft an ihrem eigenen Platz und wussten nichts voneinander. In der ersten Testwelt gehörten 4 von 43 Dörfern im
+  Umkreis von 1.600 Blöcken zum Volk der Hauptstadt.
+- **Hauptstadt:** Bei der Platzsuche zählt jetzt auch das Land ringsum bis 1.400 Blöcke, ob ihr Volk dort leben kann (`CapitalSites.country`, `CapitalRules.COUNTRY`). Hauptstädte halten
+  1.900 Blöcke Abstand (vorher 1.100). Findet sich kein gutes Land, geht die Suche bis 7.150 Blöcke hinaus.
+- **Dörfer** (`Realms`): Erst entscheidet das Land, dann die Hauptstadt. Bis 2.600 Blöcke um ihren Sitz siedelt ein Volk bevorzugt, am Rand immer weniger. Bis 1.700 Blöcke bekommt jede
+  Zelle ein Dorf, und es sucht sich einen Platz, an dem das Volk leben kann. Wo es wirklich nicht hinpasst, siedelt weiter ein anderes.
+- **Wo ein Volk leben kann:** Tags `<volk>_realm` (weit gefasst, gilt nur nahe der Hauptstadt), `preferred_biome_tags` der Kultur (überall), der erste Tag der Hauptstadt (Heimat).
+- **Ergebnis** über fünf Welten: 199 von 291 Dörfern im Umkreis gehören zum eigenen Volk, jede Hauptstadt hat mindestens eins, bis auf zwei von vierzig. Messen:
+  `RR_ARGS=-PrealmSeeds=5 tools/gametests.sh WorldgenPreviewTests` (`[Realms]`), Landschaften mit Klima und Volk: `-PrealmBiomes` (`[Biome]`).
+- **Tempo:** `core/ColumnNoise` merkt sich je Säule, was nur von x und z abhängt. Ein Blick auf den Boden kostet statt 1,4 ms noch 0,09 ms (gemessen, gleiche Werte,
+  GameTest `a_quick_look_at_the_ground_is_exact`). Alle acht Hauptstädte sind damit in gut einer Minute gefunden. So lange warten neue Dörfer (`CapitalService.seats`).
+- **Alte Welten:** Hauptstädte bleiben, wo sie sind; neue Dörfer richten sich nach ihnen.
+
 ## Stärke (`CapitalRules`)
 | | Wert |
 |---|---|
@@ -38,7 +54,7 @@ Jedes fremde Volk hat eine einzige große Stadt, den Sitz seines Herrschers, und
 Wer erst seine Dörfer nimmt, hat es an der Hauptstadt leichter.
 
 ## Technik
-- `capital/<volk>.json`: Name, Titel, Herrschernamen, Radius, Biome (der erste Tag ist die Heimat, die weiteren zählen nur zu einem Drittel), Entfernung, Palast, Thron, Weltwunder mit
+- `capital/<volk>.json`: Name, Titel, Herrschernamen, Radius, Biome (der erste Tag ist die Heimat, die weiteren zählen nur zu einem Drittel; dazu das Umland, siehe Reiche), Entfernung, Palast, Thron, Weltwunder mit
   Bauteilen und Bodenbelag. Dazu `city_plan/<volk>.json` mit `people` und die Baupläne (`tools/roma/capital_<land>.py`, Weltwunder unter `wonder/`).
 - **Häfen liegen immer am Meer** (Finn, 23.12. 21:22). `wonder.mouth` macht das Weltwunder zum Hafen (Rhodos, Karthago). Schon die Stadt wird nur dort gegründet, wo ihr Hafen eine Küste
   findet: offenes Wasser auf mindestens 110 Blöcke Tiefe, höchstens 56 Blöcke vor dem Becken. Fehlt im Heimatland eine Küste, zählt jedes Land an der Küste. Gibt es gar keine, entsteht

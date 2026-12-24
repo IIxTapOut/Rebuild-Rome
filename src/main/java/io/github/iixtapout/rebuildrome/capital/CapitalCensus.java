@@ -24,7 +24,7 @@ public final class CapitalCensus {
             if (harbours && !d.wonder().shore()) continue;
             BlockPos city = CapitalSites.city(world, d, avoid, seed);
             if (city == null) { RebuildRome.LOGGER.info("[Census] {} {}: nowhere", seed, d.name()); if (d.wonder().shore()) dry++; continue; }
-            avoid.add(new CapitalSites.Avoid(city.getX(), city.getZ(), 1100));
+            avoid.add(new CapitalSites.Avoid(city.getX(), city.getZ(), CapitalRules.APART));
             var around = new ArrayList<>(avoid);
             around.removeLast();
             var spot = CapitalSites.wonder(world, d, city, d.radius() + CityService.AROUND, around);
@@ -33,5 +33,19 @@ public final class CapitalCensus {
                     spot == null ? "NONE" : (int) Math.hypot(spot.at().getX() - city.getX(), spot.at().getZ() - city.getZ()) + " blocks off, ground " + spot.at().getY() + (d.wonder().shore() ? ", sea after " + spot.channel() : ""));
         }
         return dry;
+    }
+
+    /** The seats of all capitals of a world. */
+    public static List<io.github.iixtapout.rebuildrome.settlement.gen.Realms.Seat> seats(BiomeSource source, RandomState rs, long seed) {
+        var world = new CapitalSites.World(source, rs.sampler(), RoadService.land(rs, 63, LevelHeightAccessor.create(-64, 384)), 63, new BlockPos(0, 70, 0));
+        List<CapitalSites.Avoid> avoid = new ArrayList<>();
+        List<io.github.iixtapout.rebuildrome.settlement.gen.Realms.Seat> out = new ArrayList<>();
+        for (CapitalDefinition d : CapitalDefinition.Registry.INSTANCE.all()) {
+            BlockPos city = CapitalSites.city(world, d, avoid, seed);
+            if (city == null) continue;
+            avoid.add(new CapitalSites.Avoid(city.getX(), city.getZ(), CapitalRules.APART));
+            out.add(new io.github.iixtapout.rebuildrome.settlement.gen.Realms.Seat(d.culture(), city.getX(), city.getZ()));
+        }
+        return out;
     }
 }

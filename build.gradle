@@ -76,13 +76,20 @@ neoForge {
             systemProperty 'rebuildrome.arenaBalance', (project.findProperty('arenaBalance') ?: '0').toString()
             // -PbigBattle=<men a side> → what a great battle costs (log: [Load])
             systemProperty 'rebuildrome.bigBattle', (project.findProperty('bigBattle') ?: '0').toString()
+            // -PguardBalance=<runs> → each bodyguard alone against the best men of every people (log: [Guard])
+            if (project.hasProperty('guardFilter')) systemProperty 'rebuildrome.guardFilter', project.property('guardFilter').toString()   // e.g. "scuti 12"
+            systemProperty 'rebuildrome.guardBalance', (project.findProperty('guardBalance') ?: '0').toString()
             // -PgreatBalance=<tier> → Rome against every people, 36 men a side with generals (log: [Great])
             systemProperty 'rebuildrome.greatBalance', (project.findProperty('greatBalance') ?: '0').toString()
             if (project.hasProperty('greatMen')) systemProperty 'rebuildrome.greatMen', project.property('greatMen').toString()
+            if (project.hasProperty('greatFoeMen')) systemProperty 'rebuildrome.greatFoeMen', project.property('greatFoeMen').toString()   // more of them than of ours
             if (project.hasProperty('greatFoes')) systemProperty 'rebuildrome.greatFoes', project.property('greatFoes').toString()
             if (project.hasProperty('greatTactics')) systemProperty 'rebuildrome.greatTactics', project.property('greatTactics').toString()
             // -PvillageSeeds=<count> → how many villages so many worlds get, and on what ground (log: [Villages])
             systemProperty 'rebuildrome.villageSeeds', (project.findProperty('villageSeeds') ?: '0').toString()
+            // -PrealmSeeds=<count> → do the villages around a capital belong to its people (log: [Realms])
+            systemProperty 'rebuildrome.realmBiomes', project.hasProperty('realmBiomes').toString()   // -PrealmBiomes: lists all biomes with climate and people
+            systemProperty 'rebuildrome.realmSeeds', (project.findProperty('realmSeeds') ?: '0').toString()
             // -PcapitalSeeds=<count> → where the capitals would lie in so many worlds (log: [Census])
             systemProperty 'rebuildrome.capitalSeeds', (project.findProperty('capitalSeeds') ?: '0').toString()
             systemProperty 'rebuildrome.cityTerrains', (project.findProperty('cityTerrains') ?: '0').toString()

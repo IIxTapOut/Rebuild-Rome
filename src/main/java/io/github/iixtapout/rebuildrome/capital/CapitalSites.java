@@ -88,6 +88,27 @@ final class CapitalSites {
         return ok / (double) n;
     }
 
+    /** Rings of the country around a capital, {blocks, points}: there its villages will lie. */
+    private static final int[][] COUNTRY = {{450, 8}, {900, 12}, {1400, 16}};
+
+    /** Share of the country around where the people could live; the sea does not count for a people of the coast. */
+    static double country(World w, CapitalDefinition d, int x, int z) {
+        double ok = 0;
+        int n = 0;
+        for (int[] ring : COUNTRY)
+            for (int k = 0; k < ring[1]; k++) {
+                double a = (k + (ring[1] % 3) * 0.33) * 2 * Math.PI / ring[1];
+                Holder<Biome> h = biome(w, x + (int) (Math.cos(a) * ring[0]), z + (int) (Math.sin(a) * ring[0]));
+                if (h.is(BiomeTags.IS_RIVER) || d.wonder().shore() && (h.is(BiomeTags.IS_OCEAN) || h.is(BiomeTags.IS_DEEP_OCEAN))) continue;
+                n++;
+                ok += io.github.iixtapout.rebuildrome.settlement.gen.Realms.lives(h, d.culture());
+            }
+        return ok / Math.max(12, n);
+    }
+
+    /** One place the biomes speak for: {@code fit} for the city itself, {@code country} for the land around. */
+    private record Hope(int x, int z, double fit, double worth) {}
+
     /** One place that was looked at. */
     private record Place(int x, int z, double score) {}
 
@@ -114,6 +135,16 @@ final class CapitalSites {
         return wet >= 6;
     }
 
+    /** By the biomes alone: is any sea to be seen from here? Spares most places the look at the heights. */
+    private static boolean nearSea(World w, CapitalDefinition d, int x, int z) {
+        int r = d.radius() + 260, wet = 0;
+        for (int k = 0; k < 16; k++) {
+            Holder<Biome> h = biome(w, x + (int) (Math.cos(k * Math.PI / 8) * r), z + (int) (Math.sin(k * Math.PI / 8) * r));
+            if (h.is(BiomeTags.IS_OCEAN) || h.is(BiomeTags.IS_DEEP_OCEAN) || h.is(BiomeTags.IS_BEACH)) wet++;
+        }
+        return wet >= 2;
+    }
+
     /** @param shore only where its harbour finds the sea; {@code anywhere} = on any land, not only where the people comes from */
     private static BlockPos city(World level, CapitalDefinition d, List<Avoid> avoid, long seed, boolean shore, boolean anywhere) {
         long t = System.nanoTime();
@@ -122,9 +153,10 @@ final class CapitalSites {
         BlockPos spawn = level.spawn;
         RoadRules.Terrain land = level.land;
         List<Place> found = new ArrayList<>();
-        int first = -1;
-        for (int r = d.from(); r <= (first < 0 ? d.to() * 8 / 5 : d.to()); r += 150) {
-            if (found.size() >= 48 || first >= 0 && r > first + 3000 && found.size() >= 12) break;
+        // biomes are cheap to look up, heights are not: all rings by biome first, then the ground of the best of them
+        List<Hope> hopes = new ArrayList<>();
+        double widest = 0;                                                      // no country for its people within the usual distance: look farther out
+        for (int r = d.from(); r <= (hopes.size() < 12 ? d.to() * 8 / 5 : widest < 0.55 ? d.to() * 13 / 10 : d.to()); r += 150) {
             int n = Math.max(16, (int) (2 * Math.PI * r / 190));
             double turn = rnd.nextDouble() * Math.PI * 2;
             for (int k = 0; k < n; k++) {
@@ -132,18 +164,27 @@ final class CapitalSites {
                 int x = spawn.getX() + (int) (Math.cos(a) * r), z = spawn.getZ() + (int) (Math.sin(a) * r);
                 if (near(avoid, x, z, d.radius()) || (anywhere ? level.wet(x, z) : fits(biome(level, x, z), tags) == 0)) continue;
                 double f = fitting(level, tags, x, z, d.radius());
-                if (f < 0.3 && !anywhere || shore && !coast(level, d, x, z)) continue;
-                if (first < 0) first = r;
-                found.add(new Place(x, z, score(land, d, spawn, x, z, f, 4)));
+                if (f < 0.3 && !anywhere) continue;
+                double wide = country(level, d, x, z);
+                widest = Math.max(widest, wide);
+                hopes.add(new Hope(x, z, f, 40 * f + CapitalRules.COUNTRY * wide - r / 400.0));
             }
         }
+        hopes.sort(Comparator.comparingDouble(q -> -q.worth));
+        long byBiome = (System.nanoTime() - t) / 1_000_000;
+        for (Hope q : hopes) {
+            if (found.size() >= 48) break;
+            if (shore && (!nearSea(level, d, q.x, q.z) || !coast(level, d, q.x, q.z))) continue;
+            found.add(new Place(q.x, q.z, score(level, d, q.x, q.z, q.fit, 4)));
+        }
         int looked = found.size();
+        RebuildRome.LOGGER.debug("[Capital] {}: {} places by their biome in {} ms, {} by their ground after {} ms", d.name(), hopes.size(), byBiome, looked, (System.nanoTime() - t) / 1_000_000);
         found.sort(Comparator.comparingDouble(q -> -q.score));
         Place best = null;
         List<Place> tried = new ArrayList<>();
         for (int i = 0; i < Math.min(shore ? 14 : 6, found.size()) && tried.size() < 10; i++) {
             Place at = found.get(i);
-            at = new Place(at.x, at.z, score(land, d, spawn, at.x, at.z, fitting(level, tags, at.x, at.z, d.radius()), 7));
+            at = new Place(at.x, at.z, score(level, d, at.x, at.z, fitting(level, tags, at.x, at.z, d.radius()), 7));
             List<Place> here = new ArrayList<>(List.of(at));
             for (int step = 112; step >= 28; step /= 2)
                 for (boolean moved = true; moved; ) {
@@ -151,7 +192,7 @@ final class CapitalSites {
                     for (int k = 0; k < 8; k++) {
                         int x = at.x + (int) Math.round(Math.cos(k * Math.PI / 4) * step), z = at.z + (int) Math.round(Math.sin(k * Math.PI / 4) * step);
                         if (near(avoid, x, z, d.radius()) || !anywhere && fits(biome(level, x, z), tags) == 0) continue;
-                        double f = fitting(level, tags, x, z, d.radius()), s = f < 0.3 && !anywhere ? Double.NEGATIVE_INFINITY : score(land, d, spawn, x, z, f, 7);
+                        double f = fitting(level, tags, x, z, d.radius()), s = f < 0.3 && !anywhere ? Double.NEGATIVE_INFINITY : score(level, d, x, z, f, 7);
                         looked++;
                         here.add(new Place(x, z, s));
                         if (s > at.score + 0.5) { at = here.getLast(); moved = true; }
@@ -202,10 +243,11 @@ final class CapitalSites {
         return CapitalRules.trial(palace, (int) p.lots.stream().filter(l -> l.wish().site() == io.github.iixtapout.rebuildrome.city.plan.CityWish.Site.AT_FORUM).count(), p.lots.size(), p.wall.gates().size());
     }
 
-    private static double score(RoadRules.Terrain land, CapitalDefinition d, BlockPos spawn, int x, int z, double fitting, int steps) {
-        double[] s = survey(land, x, z, d.radius(), steps);
+    private static double score(World w, CapitalDefinition d, int x, int z, double fitting, int steps) {
+        BlockPos spawn = w.spawn;
+        double[] s = survey(w.land, x, z, d.radius(), steps);
         if (s[3] > 0) return Double.NEGATIVE_INFINITY;                          // the crossing itself in the water
-        return CapitalRules.score(fitting, (int) s[0], s[1], s[2] > 0, d.river()) - Math.hypot(x - spawn.getX(), z - spawn.getZ()) / 400
+        return CapitalRules.score(fitting, (int) s[0], s[1], s[2] > 0, d.river()) + CapitalRules.COUNTRY * country(w, d, x, z) - Math.hypot(x - spawn.getX(), z - spawn.getZ()) / 400
                 - (d.wonder().shore() ? 0.3 : 0.12) * Math.max(0, s[4] - 90);     // a king does not live up in the mountains, a seafaring one still less
     }
 

@@ -1,0 +1,6 @@
+{
+ "parent": "antiquelegacy:item/iron_sica",
+ "textures": {
+  "layer0": "rebuildrome:item/legend/harpe_persei"
+ }
+}

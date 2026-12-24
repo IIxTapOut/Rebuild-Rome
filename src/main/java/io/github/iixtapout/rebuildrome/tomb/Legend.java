@@ -71,7 +71,7 @@ public record Legend(String id, String item, List<String> tombs, String power, M
         s.set(DataComponents.LORE, new ItemLore(lore));
         s.set(DataComponents.RARITY, Rarity.EPIC);
         s.set(DataComponents.UNBREAKABLE, new Unbreakable(false));
-        s.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
+        s.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, false);                  // the violet shimmer would drown their own colours
         s.set(DataComponents.FIRE_RESISTANT, net.minecraft.util.Unit.INSTANCE);
         CompoundTag t = new CompoundTag();
         t.putString(KEY, id);

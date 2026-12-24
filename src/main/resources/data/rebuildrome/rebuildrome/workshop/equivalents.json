@@ -1,0 +1,1544 @@
+{
+ "recipes": [
+  {
+   "makes": "minecraft:dark_oak_planks",
+   "from": [
+    "minecraft:spruce_planks"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:dark_oak_log",
+   "from": [
+    "minecraft:spruce_log"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:stripped_dark_oak_log",
+   "from": [
+    "minecraft:spruce_log"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:stripped_dark_oak_wood",
+   "from": [
+    "minecraft:spruce_log"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:birch_planks",
+   "from": [
+    "minecraft:spruce_planks"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:birch_log",
+   "from": [
+    "minecraft:spruce_log"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:stripped_birch_log",
+   "from": [
+    "minecraft:spruce_log"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:stripped_birch_wood",
+   "from": [
+    "minecraft:spruce_log"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:acacia_planks",
+   "from": [
+    "minecraft:spruce_planks"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:acacia_log",
+   "from": [
+    "minecraft:spruce_log"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:stripped_acacia_log",
+   "from": [
+    "minecraft:spruce_log"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:stripped_acacia_wood",
+   "from": [
+    "minecraft:spruce_log"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:jungle_planks",
+   "from": [
+    "minecraft:spruce_planks"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:jungle_log",
+   "from": [
+    "minecraft:spruce_log"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:stripped_jungle_log",
+   "from": [
+    "minecraft:spruce_log"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:stripped_jungle_wood",
+   "from": [
+    "minecraft:spruce_log"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:cherry_planks",
+   "from": [
+    "minecraft:spruce_planks"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:cherry_log",
+   "from": [
+    "minecraft:spruce_log"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:stripped_cherry_log",
+   "from": [
+    "minecraft:spruce_log"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:stripped_cherry_wood",
+   "from": [
+    "minecraft:spruce_log"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:mangrove_planks",
+   "from": [
+    "minecraft:spruce_planks"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:mangrove_log",
+   "from": [
+    "minecraft:spruce_log"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:stripped_mangrove_log",
+   "from": [
+    "minecraft:spruce_log"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:stripped_mangrove_wood",
+   "from": [
+    "minecraft:spruce_log"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:stripped_oak_log",
+   "from": [
+    "minecraft:oak_log"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:stripped_oak_wood",
+   "from": [
+    "minecraft:oak_log"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:stripped_spruce_log",
+   "from": [
+    "minecraft:spruce_log"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:stripped_spruce_wood",
+   "from": [
+    "minecraft:spruce_log"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:andesite",
+   "from": [
+    "minecraft:cobblestone"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:diorite",
+   "from": [
+    "minecraft:cobblestone"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:granite",
+   "from": [
+    "minecraft:cobblestone"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:tuff",
+   "from": [
+    "minecraft:cobblestone"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:calcite",
+   "from": [
+    "minecraft:cobblestone"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:blackstone",
+   "from": [
+    "minecraft:cobblestone"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:deepslate",
+   "from": [
+    "minecraft:cobblestone"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:cobbled_deepslate",
+   "from": [
+    "minecraft:cobblestone"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:basalt",
+   "from": [
+    "minecraft:cobblestone"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:smooth_basalt",
+   "from": [
+    "minecraft:cobblestone"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:stone",
+   "from": [
+    "minecraft:cobblestone"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:polished_diorite",
+   "from": [
+    "minecraft:polished_andesite"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:polished_granite",
+   "from": [
+    "minecraft:polished_andesite"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "natures_spirit:wisteria_log",
+   "from": [
+    "minecraft:spruce_log"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "natures_spirit:wisteria_planks",
+   "from": [
+    "minecraft:spruce_planks"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "natures_spirit:stripped_wisteria_log",
+   "from": [
+    "minecraft:spruce_log"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "natures_spirit:olive_log",
+   "from": [
+    "minecraft:spruce_log"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "natures_spirit:olive_planks",
+   "from": [
+    "minecraft:spruce_planks"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "natures_spirit:stripped_olive_log",
+   "from": [
+    "minecraft:spruce_log"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "natures_spirit:cypress_log",
+   "from": [
+    "minecraft:spruce_log"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "natures_spirit:cypress_planks",
+   "from": [
+    "minecraft:spruce_planks"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "natures_spirit:stripped_cypress_log",
+   "from": [
+    "minecraft:spruce_log"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "natures_spirit:redwood_log",
+   "from": [
+    "minecraft:spruce_log"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "natures_spirit:redwood_planks",
+   "from": [
+    "minecraft:spruce_planks"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "natures_spirit:stripped_redwood_log",
+   "from": [
+    "minecraft:spruce_log"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "natures_spirit:fir_log",
+   "from": [
+    "minecraft:spruce_log"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "natures_spirit:fir_planks",
+   "from": [
+    "minecraft:spruce_planks"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "natures_spirit:stripped_fir_log",
+   "from": [
+    "minecraft:spruce_log"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "natures_spirit:maple_log",
+   "from": [
+    "minecraft:spruce_log"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "natures_spirit:maple_planks",
+   "from": [
+    "minecraft:spruce_planks"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "natures_spirit:stripped_maple_log",
+   "from": [
+    "minecraft:spruce_log"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "natures_spirit:cedar_log",
+   "from": [
+    "minecraft:spruce_log"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "natures_spirit:cedar_planks",
+   "from": [
+    "minecraft:spruce_planks"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "natures_spirit:stripped_cedar_log",
+   "from": [
+    "minecraft:spruce_log"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "natures_spirit:travertine",
+   "from": [
+    "minecraft:smooth_sandstone"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "natures_spirit:polished_travertine",
+   "from": [
+    "minecraft:smooth_sandstone"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "natures_spirit:travertine_bricks",
+   "from": [
+    "minecraft:smooth_sandstone"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "natures_spirit:travertine_tiles",
+   "from": [
+    "minecraft:smooth_sandstone"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "natures_spirit:chiseled_travertine",
+   "from": [
+    "minecraft:smooth_sandstone"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:copper_block",
+   "from": [
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:exposed_cut_copper",
+   "from": [
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot"
+   ],
+   "count": 4
+  },
+  {
+   "makes": "minecraft:waxed_exposed_cut_copper",
+   "from": [
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot"
+   ],
+   "count": 4
+  },
+  {
+   "makes": "minecraft:exposed_copper",
+   "from": [
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:waxed_exposed_copper",
+   "from": [
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:weathered_cut_copper",
+   "from": [
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot"
+   ],
+   "count": 4
+  },
+  {
+   "makes": "minecraft:waxed_weathered_cut_copper",
+   "from": [
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot"
+   ],
+   "count": 4
+  },
+  {
+   "makes": "minecraft:weathered_copper",
+   "from": [
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:waxed_weathered_copper",
+   "from": [
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:oxidized_cut_copper",
+   "from": [
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot"
+   ],
+   "count": 4
+  },
+  {
+   "makes": "minecraft:waxed_oxidized_cut_copper",
+   "from": [
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot"
+   ],
+   "count": 4
+  },
+  {
+   "makes": "minecraft:oxidized_copper",
+   "from": [
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:waxed_oxidized_copper",
+   "from": [
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:waxed_copper_bulb",
+   "from": [
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:copper_ore",
+   "from": [
+    "minecraft:cobblestone",
+    "minecraft:copper_ingot"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:iron_ore",
+   "from": [
+    "minecraft:cobblestone",
+    "minecraft:iron_ingot"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:raw_iron_block",
+   "from": [
+    "minecraft:iron_ingot",
+    "minecraft:iron_ingot",
+    "minecraft:iron_ingot",
+    "minecraft:iron_ingot",
+    "minecraft:iron_ingot",
+    "minecraft:iron_ingot",
+    "minecraft:iron_ingot",
+    "minecraft:iron_ingot",
+    "minecraft:iron_ingot"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:raw_copper_block",
+   "from": [
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:sandstone",
+   "from": [
+    "minecraft:sand"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:red_sandstone",
+   "from": [
+    "minecraft:sand"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:red_sand",
+   "from": [
+    "minecraft:sand"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "supplementaries:urn",
+   "from": [
+    "minecraft:clay_ball",
+    "minecraft:clay_ball"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "supplementaries:book_pile",
+   "from": [
+    "minecraft:paper"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:bell",
+   "from": [
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:gold_ingot"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:glowstone",
+   "from": [
+    "minecraft:glass",
+    "minecraft:coal"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:cracked_stone_bricks",
+   "from": [
+    "minecraft:stone_bricks"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:mossy_cobblestone",
+   "from": [
+    "minecraft:cobblestone"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:mossy_stone_bricks",
+   "from": [
+    "minecraft:stone_bricks"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:cobweb",
+   "from": [
+    "minecraft:string"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:magma_block",
+   "from": [
+    "minecraft:cobblestone",
+    "minecraft:coal"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:quartz_block",
+   "from": [
+    "minecraft:white_concrete"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:smooth_quartz",
+   "from": [
+    "minecraft:white_concrete"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:quartz_pillar",
+   "from": [
+    "minecraft:white_concrete"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:quartz_bricks",
+   "from": [
+    "minecraft:white_concrete"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:chiseled_quartz_block",
+   "from": [
+    "minecraft:white_concrete"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:crimson_planks",
+   "from": [
+    "minecraft:spruce_planks"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:crimson_stem",
+   "from": [
+    "minecraft:spruce_log"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:stripped_crimson_stem",
+   "from": [
+    "minecraft:spruce_log"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:crimson_hyphae",
+   "from": [
+    "minecraft:spruce_log"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:stripped_crimson_hyphae",
+   "from": [
+    "minecraft:spruce_log"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:crimson_nylium",
+   "from": [
+    "minecraft:dirt"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:crimson_fungus",
+   "from": [
+    "minecraft:string"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:crimson_roots",
+   "from": [
+    "minecraft:string"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:warped_planks",
+   "from": [
+    "minecraft:spruce_planks"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:warped_stem",
+   "from": [
+    "minecraft:spruce_log"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:stripped_warped_stem",
+   "from": [
+    "minecraft:spruce_log"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:warped_hyphae",
+   "from": [
+    "minecraft:spruce_log"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:stripped_warped_hyphae",
+   "from": [
+    "minecraft:spruce_log"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:warped_nylium",
+   "from": [
+    "minecraft:dirt"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:warped_fungus",
+   "from": [
+    "minecraft:string"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:warped_roots",
+   "from": [
+    "minecraft:string"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:stripped_bamboo_block",
+   "from": [
+    "minecraft:spruce_log"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:bamboo_block",
+   "from": [
+    "minecraft:spruce_log"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:bamboo_planks",
+   "from": [
+    "minecraft:spruce_planks"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:nether_bricks",
+   "from": [
+    "minecraft:bricks"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:red_nether_bricks",
+   "from": [
+    "minecraft:bricks"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:cracked_nether_bricks",
+   "from": [
+    "minecraft:bricks"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:chiseled_nether_bricks",
+   "from": [
+    "minecraft:bricks"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:prismarine",
+   "from": [
+    "minecraft:polished_andesite"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:prismarine_bricks",
+   "from": [
+    "minecraft:polished_andesite"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:dark_prismarine",
+   "from": [
+    "minecraft:polished_andesite"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:sea_lantern",
+   "from": [
+    "minecraft:glass",
+    "minecraft:coal"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:shroomlight",
+   "from": [
+    "minecraft:glass",
+    "minecraft:coal"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:redstone_lamp",
+   "from": [
+    "minecraft:glass",
+    "minecraft:coal"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:ochre_froglight",
+   "from": [
+    "minecraft:glass",
+    "minecraft:coal"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:pearlescent_froglight",
+   "from": [
+    "minecraft:glass",
+    "minecraft:coal"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:verdant_froglight",
+   "from": [
+    "minecraft:glass",
+    "minecraft:coal"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:end_stone",
+   "from": [
+    "minecraft:smooth_sandstone"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:end_stone_bricks",
+   "from": [
+    "minecraft:smooth_sandstone"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:purpur_block",
+   "from": [
+    "minecraft:smooth_sandstone"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:purpur_pillar",
+   "from": [
+    "minecraft:smooth_sandstone"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:light_blue_concrete",
+   "from": [
+    "minecraft:white_concrete"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:light_blue_concrete_powder",
+   "from": [
+    "minecraft:sand"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:black_concrete",
+   "from": [
+    "minecraft:white_concrete"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:black_concrete_powder",
+   "from": [
+    "minecraft:sand"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:red_concrete",
+   "from": [
+    "minecraft:white_concrete"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:red_concrete_powder",
+   "from": [
+    "minecraft:sand"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:purple_concrete",
+   "from": [
+    "minecraft:white_concrete"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:purple_concrete_powder",
+   "from": [
+    "minecraft:sand"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:yellow_concrete",
+   "from": [
+    "minecraft:white_concrete"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:yellow_concrete_powder",
+   "from": [
+    "minecraft:sand"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:orange_concrete",
+   "from": [
+    "minecraft:white_concrete"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:orange_concrete_powder",
+   "from": [
+    "minecraft:sand"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:magenta_concrete",
+   "from": [
+    "minecraft:white_concrete"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:magenta_concrete_powder",
+   "from": [
+    "minecraft:sand"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:lime_concrete",
+   "from": [
+    "minecraft:white_concrete"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:lime_concrete_powder",
+   "from": [
+    "minecraft:sand"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:pink_concrete",
+   "from": [
+    "minecraft:white_concrete"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:pink_concrete_powder",
+   "from": [
+    "minecraft:sand"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:gray_concrete",
+   "from": [
+    "minecraft:white_concrete"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:gray_concrete_powder",
+   "from": [
+    "minecraft:sand"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:light_gray_concrete",
+   "from": [
+    "minecraft:white_concrete"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:light_gray_concrete_powder",
+   "from": [
+    "minecraft:sand"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:cyan_concrete",
+   "from": [
+    "minecraft:white_concrete"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:cyan_concrete_powder",
+   "from": [
+    "minecraft:sand"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:blue_concrete",
+   "from": [
+    "minecraft:white_concrete"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:blue_concrete_powder",
+   "from": [
+    "minecraft:sand"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:brown_concrete",
+   "from": [
+    "minecraft:white_concrete"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:brown_concrete_powder",
+   "from": [
+    "minecraft:sand"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:green_concrete",
+   "from": [
+    "minecraft:white_concrete"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:green_concrete_powder",
+   "from": [
+    "minecraft:sand"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:dripstone_block",
+   "from": [
+    "minecraft:cobblestone"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:pointed_dripstone",
+   "from": [
+    "minecraft:cobblestone"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:netherrack",
+   "from": [
+    "minecraft:cobblestone"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:soul_sand",
+   "from": [
+    "minecraft:cobblestone"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:soul_soil",
+   "from": [
+    "minecraft:cobblestone"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:obsidian",
+   "from": [
+    "minecraft:cobblestone"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:crying_obsidian",
+   "from": [
+    "minecraft:cobblestone"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:gilded_blackstone",
+   "from": [
+    "minecraft:cobblestone"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:sculk",
+   "from": [
+    "minecraft:cobblestone"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:bone_block",
+   "from": [
+    "minecraft:cobblestone"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:mud_bricks",
+   "from": [
+    "minecraft:cobblestone"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:packed_mud",
+   "from": [
+    "minecraft:cobblestone"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:amethyst_block",
+   "from": [
+    "minecraft:glass"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:amethyst_cluster",
+   "from": [
+    "minecraft:glass"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:redstone",
+   "from": [
+    "minecraft:coal"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:redstone_wire",
+   "from": [
+    "minecraft:coal"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:soul_lantern",
+   "from": [
+    "minecraft:iron_ingot",
+    "minecraft:coal"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:soul_torch",
+   "from": [
+    "minecraft:coal"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:dried_kelp_block",
+   "from": [
+    "minecraft:string"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:kelp",
+   "from": [
+    "minecraft:string"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:sea_pickle",
+   "from": [
+    "minecraft:string"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:cave_vines",
+   "from": [
+    "minecraft:string"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:glow_berries",
+   "from": [
+    "minecraft:string"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:brown_mushroom_block",
+   "from": [
+    "minecraft:spruce_planks"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:red_mushroom_block",
+   "from": [
+    "minecraft:spruce_planks"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:mushroom_stem",
+   "from": [
+    "minecraft:spruce_planks"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:farmland",
+   "from": [
+    "minecraft:dirt"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:target",
+   "from": [
+    "minecraft:hay_block"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:cake",
+   "from": [
+    "minecraft:wheat"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "supplementaries:globe",
+   "from": [
+    "minecraft:spruce_planks",
+    "minecraft:copper_ingot"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:raw_gold_block",
+   "from": [
+    "minecraft:gold_ingot",
+    "minecraft:gold_ingot",
+    "minecraft:gold_ingot",
+    "minecraft:gold_ingot"
+   ],
+   "count": 1
+  },
+  {
+   "makes": "minecraft:book",
+   "from": [
+    "minecraft:paper"
+   ],
+   "count": 1
+  }
+ ]
+}
