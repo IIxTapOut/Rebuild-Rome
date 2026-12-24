@@ -112,10 +112,16 @@ public final class WedgeGameTests {
     }
 
     @GameTest(template = "empty", timeoutTicks = 3000, batch = "wedge_ring")
-    public static void a_surrounded_wedge_cuts_its_way_out(GameTestHelper h) {
+    public static void a_surrounded_wedge_cuts_its_way_out(GameTestHelper h) { ring(h, "b", false); }
+
+    /** The only gap in the ring leads against a wall: they must not stand in front of it until everybody has caught up. */
+    @GameTest(template = "empty", timeoutTicks = 3000, batch = "wedge_wall")
+    public static void a_wall_does_not_hold_up_the_way_out(GameTestHelper h) { ring(h, "w", true); }
+
+    private static void ring(GameTestHelper h, String name, boolean wall) {
         String[] verdict = {null};
         var there = new PlayerBalanceTests.Duelist(h.getLevel());          // a commander who is really in the world: they come back to him
-        Field f = field(h, "b", 5, there);
+        Field f = field(h, name, 5, there);
         h.getLevel().addNewPlayer(there);
         List<Mob> men = own(h, f, 18, 16, "principes", 8);
         h.startSequence().thenIdle(10).thenExecute(() -> {
@@ -124,12 +130,14 @@ public final class WedgeGameTests {
         }).thenIdle(60).thenExecute(() -> {
             List<Mob> foes = new ArrayList<>(TacticsGameTests.troop(h, "gallic", f.gauls, 12, 33, "warrior", 16));
             for (int i = 0; i < foes.size(); i++) {
-                double a = Math.PI * 2 * i / foes.size();
+                double a = wall ? Math.PI * (0.7 + 1.6 * i / (foes.size() - 1)) : Math.PI * 2 * i / foes.size();       // with a wall: open to the south
                 Vec3 p = h.absoluteVec(new Vec3(22 + Math.cos(a) * 8, 1, 23 + Math.sin(a) * 8));
                 foes.get(i).moveTo(p.x, p.y, p.z);
             }
+            if (wall) for (int x = 0; x < 45; x++) for (int y = 1; y < 5; y++) h.setBlock(new net.minecraft.core.BlockPos(x, y, 35), net.minecraft.world.level.block.Blocks.STONE_BRICKS);
             battle(h, verdict, f, men, foes, false, 560, seen -> {
                 RebuildRome.LOGGER.info("[Wedge] {} survivors, they came within {} blocks of the commander", alive(men), (int) back);
+                if (wall) for (int x = 0; x < 45; x++) for (int y = 1; y < 5; y++) h.setBlock(new net.minecraft.core.BlockPos(x, y, 35), net.minecraft.world.level.block.Blocks.AIR);
                 clear(h, men, foes);
                 h.getLevel().removePlayerImmediately(there, net.minecraft.world.entity.Entity.RemovalReason.DISCARDED);
                 h.assertTrue(seen.contains(BattleMind.Act.RETREAT), "it stayed in the ring: " + seen);
@@ -152,15 +160,26 @@ public final class WedgeGameTests {
             h.assertTrue(x != null && x.cohesion() > 0.7, "squadron not formed: " + (x == null ? "none" : x.cohesion()));
             List<Vec3> stood = bows.stream().map(Mob::position).toList();
             List<Mob> foes = TacticsGameTests.troop(h, "gallic", f.gauls, 16, 34, "slinger", 9);
+            // Hold means: do not go after the enemy. Once a foe is upon an archer he may step back from him, that is not disobedience.
+            double[] strayed = {0};
+            Set<Mob> pressed = new java.util.HashSet<>();
+            TacticsGameTests.loop(() -> {
+                for (int i = 0; i < bows.size(); i++) {
+                    Mob bow = bows.get(i);
+                    if (!bow.isAlive() || pressed.contains(bow)) continue;
+                    if (foes.stream().anyMatch(e -> e.isAlive() && e.distanceTo(bow) < 9)) pressed.add(bow);
+                    else strayed[0] = Math.max(strayed[0], bow.position().distanceTo(stood.get(i)));
+                }
+                return verdict[0] != null;
+            });
             battle(h, verdict, f, riders, foes, true, 1200, seen -> {
-                double moved = 0;
-                for (int i = 0; i < bows.size(); i++) if (bows.get(i).isAlive()) moved = Math.max(moved, bows.get(i).position().distanceTo(stood.get(i)));
+                double moved = strayed[0];
                 long left = alive(foes), own = alive(riders);
                 clear(h, men, foes);
-                RebuildRome.LOGGER.info("[Wedge] archers on hold moved {} blocks", String.format(java.util.Locale.ROOT, "%.1f", moved));
+                RebuildRome.LOGGER.info("[Wedge] archers on hold moved {} blocks before anybody came near", String.format(java.util.Locale.ROOT, "%.1f", moved));
                 h.assertTrue(seen.contains(BattleMind.Act.THROUGH), "no charge: " + seen);
                 h.assertTrue(left <= 2 && own >= 4, "riders " + own + " slingers " + left);
-                h.assertTrue(moved < 12, "the archers were told to hold but went " + moved);
+                h.assertTrue(moved < 6, "the archers were told to hold but went " + moved);
             });
         }).thenWaitUntil(() -> h.assertTrue(verdict[0] != null, "the fight goes on")).thenExecute(() -> h.assertTrue(verdict[0].isEmpty(), verdict[0])).thenSucceed();
     }

@@ -164,25 +164,26 @@ Aufgebote wie aus einer Stadt dieser Stufe, **bis zur Entscheidung**. In Klammer
 
 | Rom gegen | Dorfkampf 12 : 12, Stufe 3 (8 Kämpfe) | Schlacht 36 : 36, Stufe 3 (4) | Dorfkampf 12 : 12, Stufe 5 mit Elite (8) | Schlacht 36 : 36, Stufe 5 mit Elite und Elefanten (4) |
 |---|---|---|---|---|
-| Griechen | 5,1 : 2,6 (6) | 16,5 : 1,8 (4) | 3,8 : 3,8 (4) | 22,8 : 1,5 (4) |
+| Griechen | 4,1 : 2,9 (6) | 12,0 : 1,5 (4) | 3,9 : 3,1 (3) | 11,8 : 5,3 (3) |
 | Gallier | 5,5 : 2,4 (6) | 15,8 : 2,0 (4) | 6,9 : 1,9 (8) | 5,0 : 4,0 (2) |
 | Germanen | 3,9 : 3,8 (5) | 7,8 : 3,8 (3) | 5,0 : 2,3 (7) | 6,5 : 9,5 (1) |
 | Thraker/Daker | 4,5 : 2,0 (7) | 5,5 : 7,0 (2) | 8,0 : 2,1 (7) | 7,3 : 3,5 (2) |
 | Skythen | 3,9 : 3,3 (6) | 16,0 : 2,0 (4) | 3,5 : 3,5 (3) | 18,0 : 2,0 (4) |
 | Illyrer | 4,5 : 2,5 (7) | 11,3 : 1,8 (4) | 9,9 : 5,8 (5) | 17,8 : 2,0 (4) |
-| Karthager | 3,8 : 3,1 (6) | 14,3 : 2,0 (4) | 6,3 : 2,3 (7) | 8,8 : 2,5 (3) |
+| Karthager | 3,8 : 3,1 (6) | 14,3 : 3,3 (3) | 5,3 : 3,5 (5) | 4,0 : 7,0 (1) |
 | Ägypter | 4,0 : 2,5 (6) | 6,8 : 2,3 (3) | 7,1 : 2,3 (6) | 17,5 : 2,0 (4) |
-| **Rom gewinnt** | **77 %** | **88 %** | **73 %** | **75 %** |
+| **Rom gewinnt** | **77 %** | **84 %** | **69 %** | **66 %** |
 
 - Vergleichsmaß: Rom gegen Rom, 36 : 36. Dem Sieger bleiben 4–14 Mann, im Schnitt 9. Ein Vorsprung von 15 Mann heißt also nicht „doppelt so stark“, kleine Vorteile schaukeln sich auf.
-- Schwachstelle: Die Griechen halten in großen Schlachten schlecht mit, die Germanen sind auf Stufe 5 dort eher stärker als Rom. Bei vier Kämpfen je Paar ist das nur eine Tendenz.
+- Auf Stufe 5 sind Germanen und Karthager (mit Elefanten) in großen Schlachten eher stärker als Rom. Bei vier Kämpfen je Paar ist das nur eine Tendenz. Griechen und Karthager
+  wurden nach der letzten Anpassung (Phalanx, Elefant) noch einmal gemessen, die übrigen Zeilen stammen von kurz davor.
 - Die ältere Messung (`-PtacticsBalance=army3|army5`, jedes Volk gegen jedes, Abbruch nach 75 s) taugt für den Vergleich der Völker untereinander: Am 24.12. lagen sie auf Stufe 3
   zwischen −2,5 (Ägypter, danach gestärkt) und +1,9 Mann (Germanen, danach etwas geschwächt). Für Rom ist sie irreführend, weil viele Kämpfe beim Abbruch noch offen sind.
 - **Zenturio:** stützt nur noch Angeschlagene (unter 60 % Leben), höchstens sieben. Vorher galten die 20 % für jeden in 12 Blöcken, in großen Schlachten also für das ganze Heer.
-  **Adler:** die 14 nächsten Männer. **Elefant:** 225 Leben (vorher 260), Rüssel 18 (vorher 24): drei Tiere entschieden sonst jede Schlacht allein.
+  **Adler:** die 14 nächsten Männer. **Elefant:** Rüssel 21 (vorher 24), daneben 10 (vorher 13), Leben wie bisher 260: drei Tiere entschieden sonst jede Schlacht allein.
 
 - Eingestellt wird über `minecraft:generic.max_health` je Einheit in `cultures/<volk>.json`. 3 % mehr Leben verschieben die Siegquote in kleinen Kämpfen grob um 10 Punkte.
-- **Phalanx:** Von vorn hält sie 32 % Nahkampfschaden ab (vorher 25 %), dafür haben Hopliten etwas weniger Leben. Sonst verlor sie frontal jeden zweiten Kampf gegen zehn Krieger.
+- **Phalanx:** Von vorn hält sie 38 % Nahkampfschaden ab (bis 23.12.: 25 %, danach 32 %), dafür haben Hopliten etwas weniger Leben. Sonst verlor sie frontal jeden zweiten Kampf gegen zehn Krieger.
 - **Kampfrausch** (Gallier, Germanen) greift bei Kriegern erst unter 35 % Leben, bei der Elite unter 50 %.
 
 ## Offen

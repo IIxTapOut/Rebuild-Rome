@@ -75,6 +75,9 @@ public final class BattleMind {
         return best;
     }
 
+    /** What a direction that is blocked after {@code free} of {@code far} blocks weighs against the enemies in the other ones. */
+    public static double obstacle(double free, double far) { return free >= far ? 0 : 8 * (1 - free / far); }
+
     /** Sector of a direction given as Minecraft yaw. */
     public static int sector(double yaw) { return (int) Math.floorMod(Math.round(yaw / 45), 8L); }
 

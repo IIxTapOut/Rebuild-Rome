@@ -35,7 +35,7 @@ public final class TacticRules {
         double f = switch (t) {
             case TESTUDO -> a <= REAR ? 0.8 : 1.2;
             case SHIELDWALL -> a <= FRONT ? 0.7 : a >= REAR ? 1.15 : 1.0;
-            case PHALANX -> a <= FRONT ? 0.68 : a >= REAR ? 1.3 : 1.15;
+            case PHALANX -> a <= FRONT ? 0.62 : a >= REAR ? 1.3 : 1.15;
             case WEDGE -> a <= FRONT ? 0.85 : a >= REAR ? 1.3 : 1.15;
             case LOOSE -> 1.0;
         };

@@ -117,6 +117,40 @@ public final class WorldgenPreviewTests {
         helper.succeed();
     }
 
+    /** How many cells of a world get a village, and on how even ground: {@code -PvillageSeeds=<count>}, log {@code [Villages]}. */
+    @GameTest(template = "empty_small", timeoutTicks = 240000, required = false)
+    public static void village_seeds(GameTestHelper helper) {
+        var biomes = helper.getLevel().registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.BIOME);
+        for (int i = 0; i < Integer.getInteger("rebuildrome.villageSeeds", 0); i++) {
+            long seed = i == 0 ? 20261220L : 20261223L * 31 + i * 7919L, t = System.nanoTime();
+            Generator g = overworld(helper, seed);
+            var land = io.github.iixtapout.rebuildrome.road.RoadService.land(g.rs(), 63, net.minecraft.world.level.LevelHeightAccessor.create(-64, 384));
+            int cells = 0, none = 0, lotWet = 0, nobody = 0;
+            java.util.List<Double> lots = new java.util.ArrayList<>(), best = new java.util.ArrayList<>();
+            java.util.Map<String, Integer> who = new java.util.TreeMap<>();
+            for (int cx = -4; cx < 4; cx++) for (int cz = -4; cz < 4; cz++) {
+                cells++;
+                int[] lot = io.github.iixtapout.rebuildrome.settlement.gen.SettlementCells.candidate(cx, cz, 800, seed);
+                double a = io.github.iixtapout.rebuildrome.settlement.gen.SiteScout.score(land, lot[0], lot[1]);
+                if (a >= 1000) lotWet++; else lots.add(a);
+                var places = io.github.iixtapout.rebuildrome.settlement.gen.SiteScout.places(cx, cz, 800, seed, land);
+                if (places.isEmpty()) { none++; continue; }
+                int[] p = places.get(0);
+                best.add(io.github.iixtapout.rebuildrome.settlement.gen.SiteScout.score(land, p[0], p[1]));
+                var biome = g.source().getNoiseBiome(p[0] >> 2, land.roughGround(p[0], p[1]) >> 2, p[1] >> 2, g.rs().sampler());
+                String c = biome.is(net.minecraft.tags.BiomeTags.IS_OCEAN) || biome.is(net.minecraft.tags.BiomeTags.IS_RIVER) ? null
+                        : io.github.iixtapout.rebuildrome.settlement.gen.SettlementSpawner.chooseCulture(biomes, biome, io.github.iixtapout.rebuildrome.settlement.gen.SettlementCells.roll(cx, cz, seed, 2));
+                if (c == null) { nobody++; RebuildRome.LOGGER.info("[Villages] nobody lives in {}", biome.unwrapKey().map(k -> k.location().toString()).orElse("?")); }
+                else who.merge(c, 1, Integer::sum);
+            }
+            lots.sort(null);
+            best.sort(null);
+            RebuildRome.LOGGER.info(String.format(java.util.Locale.ROOT, "[Villages] seed %d: %d cells, lot in the water %d, rise at the lot %.1f (middle) %.1f (3 of 4), no dry place at all %d, rise at the best place %.1f / %.1f, no people %d, %s, %.0f ms a cell",
+                    seed, cells, lotWet, lots.get(lots.size() / 2), lots.get(lots.size() * 3 / 4), none, best.get(best.size() / 2), best.get(best.size() * 3 / 4), nobody, who, (System.nanoTime() - t) / 1e6 / cells));
+        }
+        helper.succeed();
+    }
+
     @GameTest(template = "empty_small", timeoutTicks = 2400, required = false)
     public static void worldgen_preview(GameTestHelper helper) throws Exception {
         if (!Boolean.getBoolean("rebuildrome.worldgenPreview")) { // slow (~1 min): only on demand

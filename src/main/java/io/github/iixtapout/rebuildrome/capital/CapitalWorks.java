@@ -12,7 +12,6 @@ import io.github.iixtapout.rebuildrome.road.RoadService;
 import io.github.iixtapout.rebuildrome.settlement.build.BlueprintLocator;
 import io.github.iixtapout.rebuildrome.settlement.build.PlacementQueue;
 import io.github.iixtapout.rebuildrome.settlement.build.SettlementBuilder;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -104,7 +103,7 @@ final class CapitalWorks {
                 if (search == null) {
                     var avoid = CapitalService.avoid(level, CapitalState.get(level), c);
                     int reach = d.radius() + CityService.AROUND;
-                    search = CompletableFuture.supplyAsync(() -> CapitalSites.wonder(CapitalSites.World.of(level), d, c.site, reach, avoid), Util.backgroundExecutor());
+                    search = CompletableFuture.supplyAsync(() -> CapitalSites.wonder(CapitalSites.World.of(level), d, c.site, reach, avoid), io.github.iixtapout.rebuildrome.core.Surveyor.thread());
                     return;
                 }
                 if (!search.isDone()) return;

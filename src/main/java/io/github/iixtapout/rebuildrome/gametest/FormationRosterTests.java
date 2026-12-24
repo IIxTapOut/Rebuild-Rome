@@ -139,7 +139,7 @@ public final class FormationRosterTests {
         horse.discard();
         RebuildRome.LOGGER.info(String.format(java.util.Locale.ROOT, "[Roster] %s: damage taken front %.2f flank %.2f rear %.2f | arrows stopped front %.0f%% flank %.0f%% rear %.0f%% | damage dealt %.2f, against riders %.2f | centurion %s, eagle %s",
                 t.id(), in[0] / out[0], in[1] / out[1], in[2] / out[2], arrows[0] * 100, arrows[1] * 100, arrows[2] * 100, dealt / loose[0], dealtRider / loose[1], rally, eagle));
-        double flank = t == Tactic.TESTUDO ? 0.8 : t == Tactic.SHIELDWALL ? 1 : 1.15, front = t == Tactic.TESTUDO ? 0.8 : t == Tactic.SHIELDWALL ? 0.7 : 0.68, rear = t == Tactic.TESTUDO ? 1.2 : t == Tactic.SHIELDWALL ? 1.15 : 1.3;
+        double flank = t == Tactic.TESTUDO ? 0.8 : t == Tactic.SHIELDWALL ? 1 : 1.15, front = t == Tactic.TESTUDO ? 0.8 : t == Tactic.SHIELDWALL ? 0.7 : 0.62, rear = t == Tactic.TESTUDO ? 1.2 : t == Tactic.SHIELDWALL ? 1.15 : 1.3;
         h.assertTrue(Math.abs(in[0] / out[0] - front) < 0.06, t.id() + " front " + in[0] / out[0]);
         h.assertTrue(Math.abs(in[1] / out[1] - flank) < 0.06, t.id() + " flank " + in[1] / out[1]);
         h.assertTrue(Math.abs(in[2] / out[2] - rear) < 0.08, t.id() + " rear " + in[2] / out[2]);

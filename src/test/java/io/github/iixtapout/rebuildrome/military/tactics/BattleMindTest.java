@@ -45,6 +45,10 @@ class BattleMindTest {
         double[] ring = {2, 2, 2, 0, 0, 0, 2, 2};
         assertEquals(4, BattleMind.wayOut(ring, 0));
         assertEquals(5, BattleMind.wayOut(new double[8], 5), "nobody there: straight home");
+        double[] wall = ring.clone();                                  // the gap in the ring leads against a wall: rather through the men
+        wall[4] += BattleMind.obstacle(3, 15);
+        assertNotEquals(4, BattleMind.wayOut(wall, 0));
+        assertEquals(0, BattleMind.obstacle(15, 15), 1e-9);
         assertEquals(6, BattleMind.sector(-90));
         assertEquals(0, BattleMind.sector(359));
     }

@@ -35,6 +35,16 @@ Kulturtypische Dörfer und Städte, die (a) natürlich ins Gelände passen, (b) 
 - Meldung an Spieler im Umkreis von 600 Blöcken; Befehl `/rebuildrome settlement grow` (nächste Siedlung, sofort).
 - Noch offen: bestehende Gebäude auf höhere Ausbaustufen umbauen; Simulation mit Nahrung/Krieg (M6).
 
+## Wo und wann ein Dorf entsteht (24.12.)
+- **Platz:** `SiteScout` (rein, Unit-Test) vergleicht je Zelle 14 Plätze nur anhand der Zahlen des Weltgenerators, ohne Gelände zu laden. Wasser in der Mitte oder auf mehr als
+  einem Drittel schließt einen Platz aus, sonst gewinnt der ebenste. `SettlementSpawner` versucht die besten drei. Vorher wurde ein einziger Platz ausgelost: In vier
+  Testwelten lagen 63 bis 86 % davon im Wasser. Messen: `RR_ARGS=-PvillageSeeds=4 tools/gametests.sh WorldgenPreviewTests` (Zeilen `[Villages]`).
+- **Zeitpunkt:** ab `REACH` = 380 Blöcken Entfernung. Das Land wird vorausgeladen (immer nur ein Platz zur Zeit) und bleibt geladen, bis das Dorf steht.
+- **Rechenzeit:** `core/Surveyor` hat eigene Arbeitsfäden mit niedriger Priorität, `thread()` für die Suche nach Hauptstädten und `scout()` für Dorfplätze. Den gemeinsamen
+  Arbeitsfaden von Minecraft darf so etwas nie belegen: Auf Rechnern mit wenigen Kernen steht sonst das Erzeugen der Welt still.
+- **Licht:** Nach dem Bauen kannte der Client an manchen Stellen noch das alte Licht (schwarze Flecken am Boden, auf dem Server war alles hell). `LightCare` schickt zehn Minuten
+  lang jedem, der einen Chunk des Dorfs bekommt, dessen Licht nach drei Sekunden noch einmal. Prüfen: Konsole der Entwicklerszene, `lightcheck`.
+
 ## Simulation (pro Ingame-Tag, abstrakt)
 `SettlementState`: Bevölkerung, Nahrung, Baumaterial, Wohlstand, Militärstärke, Bedrohung, Ruf ggü. Spieler.
 - Wachstum = f(Nahrung, Wohlstand, Frieden); Krieg/Belagerung bremst.

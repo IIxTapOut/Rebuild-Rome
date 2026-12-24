@@ -3,6 +3,7 @@ package io.github.iixtapout.rebuildrome.client.dev;
 import io.github.iixtapout.rebuildrome.RebuildRome;
 import io.github.iixtapout.rebuildrome.client.tactics.StancePoses;
 import io.github.iixtapout.rebuildrome.military.tactics.TacticsNetwork;
+import net.minecraft.core.BlockPos;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.server.MinecraftServer;
@@ -68,6 +69,11 @@ final class AutotestConsole {
                 case "village", "link", "walk", "gate", "centre", "grow", "roadpoint", "gallery", "building", "army", "column" -> server.submit(() -> VillageScenes.run(server.overworld(), server.getPlayerList().getPlayers().get(0), s)).join();
                 case "city" -> { if (!server.submit(() -> CityScenes.run(server.overworld(), s.split("\\s+"))).join()) { line--; wait = 20; } }
                 case "people" -> server.submit(() -> PeopleScenes.run(server.overworld(), server.getPlayerList().getPlayers().get(0), s.split("\\s+"))).join();
+                case "lightcheck" -> {                                     // dark spots right beside daylight, as the client and as the server see them
+                    BlockPos at = mc.player.blockPosition();
+                    int[] here = darkSpots(mc.level, at), there = server.submit(() -> darkSpots(server.overworld(), at)).join();
+                    RebuildRome.LOGGER.info("[Console] dark spots beside daylight: client {} of {}, server {} of {}", here[0], here[1], there[0], there[1]);
+                }
                 case "far" -> mc.options.renderDistance().set(Integer.parseInt(arg));
                 case "citycam" -> { CityScenes.camera(mc, arg.split("\\s+")); wait = 25; }
                 case "incam" -> { CityScenes.inside(mc, arg.split("\\s+")); wait = 25; }
@@ -192,5 +198,20 @@ final class AutotestConsole {
             }
         }
         return false;
+    }
+
+    private static int[] darkSpots(net.minecraft.world.level.Level level, BlockPos at) {
+        int dark = 0, all = 0;
+        var p = new BlockPos.MutableBlockPos();
+        for (int x = -60; x <= 60; x++) for (int z = -60; z <= 60; z++) for (int y = -30; y < 30; y++) {
+            if (!level.getBlockState(p.set(at.getX() + x, at.getY() + y, at.getZ() + z)).isAir() || !level.getBlockState(p.below()).isFaceSturdy(level, p.below(), net.minecraft.core.Direction.UP)) continue;
+            all++;
+            int own = level.getBrightness(net.minecraft.world.level.LightLayer.SKY, p);
+            for (var d : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+                BlockPos q = p.relative(d);
+                if (level.getBlockState(q).isAir() && level.getBrightness(net.minecraft.world.level.LightLayer.SKY, q) - own > 3) { dark++; break; }
+            }
+        }
+        return new int[]{dark, all};
     }
 }

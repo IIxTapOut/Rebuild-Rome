@@ -4,7 +4,7 @@ package io.github.iixtapout.rebuildrome.military.elephant;
 public final class ElephantRules {
     private ElephantRules() {}
 
-    public static final double HEALTH = 225, ARMOR = 12;
+    public static final double HEALTH = 260, ARMOR = 12;
     /** Pace in blocks per tick: at ease, coming closer, charging. */
     public static final double WALK = 0.15, TROT = 0.2, CHARGE = 0.29;
     /** Distance between the middle of the animal and the man at which the trunk reaches him. */
@@ -12,7 +12,7 @@ public final class ElephantRules {
     /** A charge needs this much room; ticks between two blows with trunk and tusks; the same man is trampled again after this long. */
     public static final double RUN_UP = 7;
     public static final int BLOW = 30, TRAMPLE_AGAIN = 24;
-    public static final double TRUNK = 18, SWEEP = 9;
+    public static final double TRUNK = 21, SWEEP = 10;
     /** Below this share of health he bolts once; how long he runs, and how long after fire or the death of the mahout. */
     public static final double PANIC_BELOW = 0.35;
     public static final int PANIC = 160, PANIC_FIRE = 200, PANIC_ALONE = 260;

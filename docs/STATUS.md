@@ -1,6 +1,6 @@
 # Entwicklungsstand
 
-**Letzte Aktualisierung:** 2026-12-23 · **Meilenstein:** M10 Schritte 1–14 ✅, Schritt 15 (Features) läuft · **Mod-Version:** 0.6.0+ · 137 GameTests, 279 Unit-Tests
+**Letzte Aktualisierung:** 2026-12-23 · **Meilenstein:** M10 Schritte 1–14 ✅, Schritt 15 (Features) läuft · **Mod-Version:** 0.6.0+ · 141 GameTests, 279 Unit-Tests
 
 ## Kurzfassung
 Alle drei riskanten Integrationspunkte sind **im echten Spiel (kopfloser Testserver) bewiesen**:
@@ -114,6 +114,10 @@ Legende: ✅ fertig · 🟡 begonnen · ⬜ offen · 🔴 kaputt
 - Terrain-Pass an Gebäudegrenzen: Mauern/Zäune passen ihre Form an das neue Gelände an (gewollt).
 - Stadtrand der Dörfer wirkt noch locker; ggf. Felder/Weiden als Füller am Rand.
 - Siedlungen entstehen zur Laufzeit, seit 24.12. aus 380 Blöcken (`SettlementSpawner.REACH`, Land wird vorausgeladen). Wer sehr schnell fliegt, kann noch eine Baustelle sehen.
+- Schützen auf „Halten“ weichen einem Gegner aus, der auf wenige Blöcke heran ist (Verhalten von Villager Recruits), und kehren erst auf ihren Platz zurück, wenn sie kein Ziel
+  mehr haben. Gemessen: bis 16 Blöcke. Solange niemand heran ist, bleiben sie auf etwa 4 Blöcke genau stehen.
+- Das Hängen beim Verlassen der Welt (ADR-0012) kam nur einmal in rund zehn Läufen vor. Die Ursache ist im Stapelabbild gesehen und begrenzt, aber nicht gezielt nachgestellt.
+- Dass ein Dorf ganz von selbst entsteht, ist im Client bisher einmal beobachtet (gallisch), die Platzwahl dagegen über vier Welten gemessen.
 - Phalanx gegen reine Reiterei ist schwächer als dieselben Männer in lockerer Ordnung (KI löst sie nach Umgehung auf).
 - KI-Kriege sind reine Zahlen (Plünderung = Wohlstand weg); KI-Eroberungen und Überfälle auf die Spieler-Kolonie sind inzwischen da (siehe oben).
 - Rekrutierungstafel: Stadtstufe zählt aktuell Bürger, Rathaus-Stufe, Gebäudezahl, Kaserne – Provinzen/Forschung noch nicht.
@@ -124,5 +128,5 @@ Legende: ✅ fertig · 🟡 begonnen · ⬜ offen · 🔴 kaputt
 - Fremd-Mods sind im `neoforge.mods.toml` noch `optional`.
 
 ## Letzter Testlauf
-2026-12-23 00:10: alle GameTests, zwei schlugen fehl (Beute im Überfall-Test war noch der alte Wert, Markt in neuer Kolonie ohne Stadtstufe). Beide behoben
-und einzeln wiederholt: bestanden (00:13, 00:15). Unit-Tests 00:30: BUILD SUCCESSFUL. Client: Marktplatz, Marktseiten, Rohstoffseite, Rohstoffgebäude angesehen.
+2026-12-24 11:32: alle 143 GameTests und alle Unit-Tests bestanden (Endstand des Vormittags). `WedgeGameTests` davor achtmal hintereinander ohne Fehler. Client am selben Morgen: Marobudum,
+Bibracte, Höfe aller sieben Völker, eine Schlacht 40 gegen 40, ein germanisches Dorf angesehen.

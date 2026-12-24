@@ -17,7 +17,6 @@ import io.github.iixtapout.rebuildrome.settlement.plan.Rect;
 import io.github.iixtapout.rebuildrome.settlement.sim.SettlementManager;
 import io.github.iixtapout.rebuildrome.settlement.sim.SettlementState;
 import net.minecraft.ChatFormatting;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -93,7 +92,7 @@ public final class CapitalService {
             if (!SEARCHES.isEmpty()) return;                                    // one after the other, so that they keep their distance
             var avoid = avoid(level, st, null);
             for (BlockPos p : TRIED.getOrDefault(d.culture(), List.of())) avoid.add(new CapitalSites.Avoid(p.getX(), p.getZ(), 90));
-            SEARCHES.put(d.culture(), CompletableFuture.supplyAsync(() -> CapitalSites.city(CapitalSites.World.of(level), d, avoid, level.getSeed()), Util.backgroundExecutor()));
+            SEARCHES.put(d.culture(), CompletableFuture.supplyAsync(() -> CapitalSites.city(CapitalSites.World.of(level), d, avoid, level.getSeed()), io.github.iixtapout.rebuildrome.core.Surveyor.thread()));
             return;
         }
         if (!f.isDone()) return;

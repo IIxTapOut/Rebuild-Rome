@@ -40,9 +40,15 @@ final class FormationMind {
 
         List<Foe> foes = scan(level, f, men, SIGHT);
         if (f.owner != null) foes.removeIf(x -> Math.hypot(x.e.getX() - f.homeX, x.e.getZ() - f.homeZ) > LEASH);
-        if (f.act == Act.RETREAT && !f.homeward && Math.hypot(f.targetX - f.x, f.targetZ - f.z) < 1.5) {       // out of the ring: now to the commander
+        // a wall, a river bank or a cliff in the way: never stand in front of it until everybody has caught up
+        boolean stuck = f.act == Act.RETREAT && now - f.actSince > 60 && now - f.movedAt > 15;
+        if (f.act == Act.RETREAT && !f.homeward && (stuck || Math.hypot(f.targetX - f.x, f.targetZ - f.z) < 1.5)) {       // out of the ring: now to the commander
             f.homeward = true;
             if (Math.hypot(f.rallyX - f.x, f.rallyZ - f.z) > 9) { go(level, f, f.rallyX, f.rallyZ); f.pathAt = 0; f.straight = false; }
+            else if (stuck) { f.targetX = f.x; f.targetZ = f.z; }      // nowhere to go to: turn round and stand
+        } else if (stuck && f.straight) {
+            f.straight = false;                                        // straight home does not work: look for a way round
+            f.pathAt = 0;
         }
         BattleMind.View v = view(f, men, foes, now);
         boolean cutOff = f.act == Act.RETREAT;
@@ -211,7 +217,9 @@ final class FormationMind {
         double home = Math.toDegrees(Math.atan2(-(hx - f.x), hz - f.z));
         // home lies behind the enemy or right here: any way that leads off
         if (Math.hypot(hx - f.x, hz - f.z) < 10 && n > 0) home = Math.toDegrees(Math.atan2(-(f.x - ex / n), f.z - ez / n));
-        double out = BattleMind.wayOut(weight, BattleMind.sector(home)) * 45, r = Math.toRadians(out), far = f.mounted ? 26 : 15;
+        double far = f.mounted ? 26 : 15;
+        for (int i = 0; i < 8; i++) weight[i] += BattleMind.obstacle(free(level, f, i * 45, far), far);
+        double out = BattleMind.wayOut(weight, BattleMind.sector(home)) * 45, r = Math.toRadians(out);
         double tx = f.x - Math.sin(r) * far, tz = f.z + Math.cos(r) * far;
         if (Math.abs(TacticRules.wrap(out - home)) < 50 && Math.hypot(hx - f.x, hz - f.z) > 10) { tx = hx; tz = hz; }
         go(level, f, tx, tz);
@@ -224,6 +232,17 @@ final class FormationMind {
         level.playSound(null, f.x, f.y, f.z, SoundEvents.RAID_HORN.value(), SoundSource.HOSTILE, 1.6f, 0.65f);
         tell(level, f, "retreat");
         RebuildRome.LOGGER.info("[Tactics] a {} of {} men cuts its way out ({} enemies near)", f.tactic.id(), f.men.size(), n);
+    }
+
+    /** How many blocks (up to {@code far}) a man can walk from the middle of the formation in this direction (Minecraft yaw). */
+    private static double free(ServerLevel level, Formation f, double yaw, double far) {
+        double r = Math.toRadians(yaw), y = f.y;
+        for (int d = 1; d <= far; d++) {
+            double g = FormationService.ground(level, f.x - Math.sin(r) * d, f.z + Math.cos(r) * d, y);
+            if (Double.isNaN(g)) return d - 1;
+            y = g;
+        }
+        return far;
     }
 
     private static void tell(ServerLevel level, Formation f, String what) {

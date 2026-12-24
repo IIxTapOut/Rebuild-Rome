@@ -16,7 +16,7 @@ Stand 23.12.2026. Paket `military/tactics/`, Darstellung `client/tactics/` + zwe
 | Schildwall | 4 Schildträger | 70 % abgewehrt (vorn) | −30 % Schaden | hinten +15 % | 2,3 Blöcke/s |
 | Testudo | 6 Scuta | **97 %** (hinten 90 %) | −20 %, teilt nur 70 % aus | hinten +20 % | 1,5 Blöcke/s |
 | Keil | 5 Mann, beritten 5 Reiter mit Schwert oder Lanze | 30 % (vorn) | −15 %, teilt 20 % mehr aus | Flanke +15 %, hinten +30 % | 3,4 Blöcke/s, beritten 6–9 |
-| Phalanx | 6 Speere/Sarissen | 35 % (vorn) | −32 %, hält Gegner auf Abstand | Flanke +15 %, hinten +30 % | 1,9 Blöcke/s |
+| Phalanx | 6 Speere/Sarissen | 35 % (vorn) | −38 %, hält Gegner auf Abstand | Flanke +15 %, hinten +30 % | 1,9 Blöcke/s |
 
 Alles skaliert mit der **Ordnung** (Anteil der Männer am Platz: unter 40 % kein Schutz, ab 80 % voller Schutz).
 Ein Pilum, das im Schild steckt, nimmt dem Mann 5 s die Deckung; Rhomphaia/Falx umgehen den Schild zur Hälfte.
@@ -37,6 +37,8 @@ suchen → anrücken (um eine feindliche Front herum) → durchbrechen → **fre
 - **Rückzug** (`mustWithdraw`): umzingelt (5 von 8 Richtungen über 2 s, genug Gegner dicht dran), Hälfte gefallen bei etwa gleich starkem Gegner, unter 40 % Leben oder
   2,5-fache Übermacht. Nie, wenn der Gegner fast geschlagen ist. Weg durch die Lücke, dann zum Feldherrn (KI: zum Ausgangspunkt). Danach decken sie sich im
   Schildwall, bis sie wieder bei Atem sind; frühestens nach 15 s erneut.
+  **Hindernisse (24.12.):** Mauern, Steilhänge und Ufer zählen beim Aussuchen der Lücke mit (`BattleMind.obstacle`). Geht es trotzdem nicht weiter, wartet der Keil nicht
+  davor, sondern schwenkt sofort zum Feldherrn um. Vorher blieb er bis zu zehn Sekunden vor dem Hindernis stehen und wurde eingeholt. GameTest `a_wall_does_not_hold_up_the_way_out`.
 - **Vorrücken** weckt den Angriff ab 11 Blöcken (Reiter 18), danach geht der Marsch weiter. **Halten** startet nie einen Angriff.
 - **Dach:** Fünf Geschosse in 3 s und kein Nahkämpfer in 10 Blöcken: Schildwall → Testudo, und zurück.
 - KI: Völker mit `wedge` in `tactics` nutzen ihn auch, Reiter ab 5 Mann. Umgangene Blöcke hauen sich einmal heraus, bevor sie sich auflösen.

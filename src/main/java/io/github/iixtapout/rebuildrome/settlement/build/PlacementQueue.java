@@ -103,26 +103,34 @@ public final class PlacementQueue {
     // ---------------------------------------------------------------- standard jobs
 
     /**
-     * Sends the light of the area to everybody who sees it, two seconds from now. Clients work out the light of changed
-     * blocks themselves and leave ground that was cut below the old surface pitch black until the chunk is sent again.
+     * Sends the light of the area to everybody who sees it, as soon as the server itself has worked it out (two seconds
+     * from now or later). Clients work out the light of changed blocks themselves and leave ground that was cut below the old surface pitch
+     * black; and who arrives while the server is still at it gets half-finished light and never hears of the rest.
      */
     public static Job light(BlockPos center, int radius) {
         return new Job() {
+            private final int x0 = (center.getX() - radius) >> 4, z0 = (center.getZ() - radius) >> 4;
+            private final int w = ((center.getX() + radius) >> 4) - x0 + 1, d = ((center.getZ() + radius) >> 4) - z0 + 1;
             private long due = -1;
+            private java.util.concurrent.CompletableFuture<?> worked;
+            private int next;
 
             @Override
             public boolean step(ServerLevel level, int budget) {
-                if (due < 0) due = level.getGameTime() + 40;
-                if (level.getGameTime() < due) return false;
-                for (int x = (center.getX() - radius) >> 4; x <= (center.getX() + radius) >> 4; x++)
-                    for (int z = (center.getZ() - radius) >> 4; z <= (center.getZ() + radius) >> 4; z++) {
-                        var pos = new net.minecraft.world.level.ChunkPos(x, z);
-                        var viewers = level.getChunkSource().chunkMap.getPlayers(pos, false);
-                        if (viewers.isEmpty()) continue;
-                        var packet = new net.minecraft.network.protocol.game.ClientboundLightUpdatePacket(pos, level.getLightEngine(), null, null);
-                        viewers.forEach(p -> p.connection.send(packet));
-                    }
-                return true;
+                long now = level.getGameTime();
+                if (due < 0) due = now + 40;
+                if (now < due) return false;
+                if (worked == null) {
+                    var all = new java.util.concurrent.CompletableFuture<?>[w * d];
+                    for (int i = 0; i < all.length; i++) all[i] = level.getChunkSource().getLightEngine().waitForPendingTasks(x0 + i % w, z0 + i / w);
+                    worked = java.util.concurrent.CompletableFuture.allOf(all);
+                }
+                if (!worked.isDone() && now < due + 1200) return false;
+                for (int k = 0; k < 24 && next < w * d; k++, next++) {
+                    if (next == 0) LightCare.built(level, x0, z0, x0 + w - 1, z0 + d - 1);
+                    LightCare.send(level, new net.minecraft.world.level.ChunkPos(x0 + next % w, z0 + next / w), level.players());
+                }
+                return next >= w * d;
             }
 
             @Override

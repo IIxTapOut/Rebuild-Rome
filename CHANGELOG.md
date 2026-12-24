@@ -7,11 +7,18 @@ Neueste Einträge oben. Format: `## JJJJ-MM-TT – Kurztitel` + Stichpunkte.
   die Reiter gehen in die Flanke, die Reserve dorthin, wo es bricht. Vorher zerfielen große Schlachten in viele kleine Trupps, die ständig zurückwichen. `docs/systeme/taktiken.md`.
 - **Dörfer stehen schon, wenn du ankommst:** Sie entstehen jetzt aus 380 statt 150 Blöcken Entfernung, ihr Land wird vorher geladen. Man sieht sie nicht mehr aus dem Boden wachsen,
   und sie stehen früher auf der Karte.
+- **Mehr Dörfer an besseren Plätzen:** Bisher loste das Spiel je Gebiet einen einzigen Platz aus. In vier Testwelten lagen davon 63 bis 86 % im Wasser, viele andere am Steilhang.
+  Jetzt vergleicht es 14 Plätze und nimmt den ebensten. Rund doppelt bis dreimal so viele Gebiete bekommen damit einen brauchbaren Platz, und er ist im Schnitt halb so steil.
 - **Höfe aller Völker belebt:** Backofen, Holzstapel, Bienenkörbe, Webgestell, Kessel, Teppiche mit Krug, Heuschober, Obstbäume, Beete, Blumen und Gras, je nach Volk und Haus
   verschieden (`tools/roma/yards.py`). Leere Obergeschosse und Turmdecks haben Vorräte und Waffen.
 - **Deine eigene Stadt grünt auch:** Um fertige Häuser wachsen von selbst Gras und Blumen, ohne Kosten.
 - **Behoben:** Offene Werkstätten, Kornspeicher und Hallen standen in Dörfern oft mit dem Rücken zur Straße. Jetzt schaut jede Vorderseite zum Weg.
 - **Behoben:** Standbilder von bis zu fünf Sekunden, wenn eine Stadt im dichten Wald entstand (das Aufräumen loser Blätter lud Gelände nach).
+- **Behoben:** Ein umzingelter Keil brach manchmal gegen eine Mauer, einen Steilhang oder ein Ufer aus und blieb davor stehen, bis er eingeholt war. Jetzt meidet er solche Wege
+  und schwenkt sofort zu dir um.
+- **Behoben:** Schwarze Schattenflecken am Boden neuer Dörfer und Städte.
+- **Behoben:** Das Spiel konnte beim Verlassen der Welt bei „Welt wird gespeichert“ hängen bleiben, solange noch Land erzeugt wurde (ADR-0012).
+- **Behoben:** Die Suche nach den Plätzen der Hauptstädte bremste auf Rechnern mit wenigen Kernen das Erzeugen der Welt. Sie hat jetzt einen eigenen, ruhigen Arbeitsfaden.
 - **Behoben:** Lava im Baugrund lief über den Platz der Donnereiche. Kriege zwischen anderen Reichen vergessen nach einem Neustart nicht mehr, wie lange sie dauern.
 
 ## 2026-12-23 – Hauptstädte und Weltwunder aller Völker

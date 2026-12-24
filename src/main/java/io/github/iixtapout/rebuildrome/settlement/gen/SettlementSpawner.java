@@ -38,17 +38,27 @@ public final class SettlementSpawner {
 
     /** A site whose land is being loaded or built on. */
     private static final class Site {
-        final int cx, cz, x, z;
-        final long since;
+        final int cx, cz;
+        /** Places that could do, the best first. */
+        final List<int[]> places;
+        int x, z, tried;
+        long since;
         io.github.iixtapout.rebuildrome.settlement.build.PlacementQueue.Ticket works;
-        Site(int cx, int cz, int[] at, long now) { this.cx = cx; this.cz = cz; x = at[0]; z = at[1]; since = now; }
+        Site(int cx, int cz, List<int[]> places, long now) { this.cx = cx; this.cz = cz; this.places = places; go(now); }
+        void go(long now) { x = places.get(tried)[0]; z = places.get(tried)[1]; since = now; }
     }
 
+    private static final int TRIES = 3;
     private static final Map<Long, Site> SITES = new java.util.LinkedHashMap<>();
+    /** What the scout has to say about the cells around the players. */
+    private static final Map<Long, java.util.concurrent.CompletableFuture<List<int[]>>> SCOUTED = new java.util.HashMap<>();
 
     private SettlementSpawner() {}
 
-    public static void onServerStopped(net.neoforged.neoforge.event.server.ServerStoppedEvent event) { SITES.clear(); }
+    public static void onServerStopped(net.neoforged.neoforge.event.server.ServerStoppedEvent event) {
+        SITES.clear();
+        SCOUTED.clear();
+    }
 
     public static void onServerTick(ServerTickEvent.Post event) {
         if (!RRConfig.SETTLEMENTS_ENABLED.get()) return;
@@ -68,28 +78,40 @@ public final class SettlementSpawner {
     private static void tryCell(ServerLevel level, SettlementManager manager, ServerPlayer player, int cx, int cz, int spacing) {
         long key = SettlementCells.key(cx, cz);
         if (manager.isCellProcessed(key) || SITES.containsKey(key)) return;
-        int[] c = SettlementCells.candidate(cx, cz, spacing, level.getSeed());
+        long seed = level.getSeed();
+        if (SettlementCells.roll(cx, cz, seed, 1) > RRConfig.SETTLEMENT_CHANCE.get()) { manager.markCellProcessed(key); return; }
+        var scouted = SCOUTED.get(key);
+        if (scouted == null) {
+            var land = io.github.iixtapout.rebuildrome.road.RoadService.land(level);
+            SCOUTED.put(key, java.util.concurrent.CompletableFuture.supplyAsync(() -> SiteScout.places(cx, cz, spacing, seed, land), io.github.iixtapout.rebuildrome.core.Surveyor.scout()));
+            return;
+        }
+        if (!scouted.isDone()) return;
+        List<int[]> places;
+        try {
+            places = scouted.join().stream().filter(c -> wanted(level, c)).limit(TRIES).toList();
+        } catch (RuntimeException e) {
+            RebuildRome.LOGGER.error("Cell {},{} could not be scouted", cx, cz, e);
+            places = List.of();
+        }
+        if (places.isEmpty()) {
+            RebuildRome.LOGGER.info("Cell {},{}: no place for a settlement", cx, cz);
+            manager.markCellProcessed(key);
+            SCOUTED.remove(key);
+            return;
+        }
+        int[] c = places.get(0);
         double dist = Math.hypot(player.getX() - c[0], player.getZ() - c[1]);
         // one site after the other: loading land is work, too – unless the player is almost there
         if (dist > REACH || dist > 150 && SITES.values().stream().anyMatch(s -> s.works == null)) return;
-        if (!wanted(level, cx, cz, c)) { manager.markCellProcessed(key); return; }
-        SITES.put(key, new Site(cx, cz, c, level.getGameTime()));
+        SITES.put(key, new Site(cx, cz, places, level.getGameTime()));
     }
 
-    /** What can be said about a site without looking at it: lots, distance from the spawn point, capitals and colonies. */
-    private static boolean wanted(ServerLevel level, int cx, int cz, int[] c) {
+    /** Far enough from the spawn point, from capitals and colonies? */
+    private static boolean wanted(ServerLevel level, int[] c) {
         BlockPos spawn = level.getSharedSpawnPos();
-        if (Math.hypot(c[0] - spawn.getX(), c[1] - spawn.getZ()) < RRConfig.SETTLEMENT_MIN_SPAWN_DISTANCE.get()) return false;
-        if (SettlementCells.roll(cx, cz, level.getSeed(), 1) > RRConfig.SETTLEMENT_CHANCE.get()) return false;
-        if (io.github.iixtapout.rebuildrome.capital.CapitalService.reserved(level, c[0], c[1], 90)) {
-            RebuildRome.LOGGER.info("Cell {},{}: skipped, land of a capital", cx, cz);
-            return false;
-        }
-        if (tooCloseToColony(level, c[0], c[1])) {
-            RebuildRome.LOGGER.info("Cell {},{}: skipped, a player colony is too close", cx, cz);
-            return false;
-        }
-        return true;
+        return Math.hypot(c[0] - spawn.getX(), c[1] - spawn.getZ()) >= RRConfig.SETTLEMENT_MIN_SPAWN_DISTANCE.get()
+                && !io.github.iixtapout.rebuildrome.capital.CapitalService.reserved(level, c[0], c[1], 90) && !tooCloseToColony(level, c[0], c[1]);
     }
 
     /** Once a second: keeps the land loaded, founds the settlement as soon as all of it is there. @return false when done with it */
@@ -100,12 +122,17 @@ public final class SettlementSpawner {
         io.github.iixtapout.rebuildrome.city.CityService.keepLoaded(level, s.x - r, s.z - r, 2 * r + 1, 2 * r + 1);
         if (s.works != null) return true;
         if (level.players().stream().noneMatch(p -> Math.hypot(p.getX() - s.x, p.getZ() - s.z) < LOST)) return false;      // he went elsewhere; next time
-        if (r < AREA_RADIUS || !Chunks.ready(level, s.x - r, s.z - r, s.x + r, s.z + r)) return true;
-        SettlementManager.get(level).markCellProcessed(SettlementCells.key(s.cx, s.cz));
+        if (r < AREA_RADIUS || !Chunks.ready(level, s.x - r, s.z - r, s.x + r, s.z + r)) {
+            if ((now - s.since) / 20 % 30 == 29) RebuildRome.LOGGER.debug("Cell {},{}: still waiting for its land after {} s", s.cx, s.cz, (now - s.since) / 20);
+            return true;
+        }
         long t = System.nanoTime();
         s.works = found(level, s);
         long ms = (System.nanoTime() - t) / 1_000_000;
         if (ms > 60) RebuildRome.LOGGER.debug("Founding a settlement took {} ms in one tick", ms);
+        if (s.works == null && ++s.tried < s.places.size()) { s.go(now); return true; }       // the second best place, then
+        SettlementManager.get(level).markCellProcessed(SettlementCells.key(s.cx, s.cz));
+        SCOUTED.remove(SettlementCells.key(s.cx, s.cz));
         return s.works != null;
     }
 
@@ -114,7 +141,10 @@ public final class SettlementSpawner {
         int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, s.x, s.z);
         BlockPos center = new BlockPos(s.x, y, s.z);
         Holder<Biome> biome = level.getBiome(center);
-        if (biome.is(BiomeTags.IS_OCEAN) || biome.is(BiomeTags.IS_RIVER) || biome.is(BiomeTags.IS_DEEP_OCEAN)) return null;
+        if (biome.is(BiomeTags.IS_OCEAN) || biome.is(BiomeTags.IS_RIVER) || biome.is(BiomeTags.IS_DEEP_OCEAN)) {
+            RebuildRome.LOGGER.info("Cell {},{}: water", s.cx, s.cz);
+            return null;
+        }
         String culture = chooseCulture(level.registryAccess().registryOrThrow(Registries.BIOME), biome, SettlementCells.roll(s.cx, s.cz, seed, 2));
         if (culture == null) return null;
         var founded = SettlementService.found(level, center, culture, 1, seed ^ key, 4); // village core (35 % of the plan) needs 4+ buildings

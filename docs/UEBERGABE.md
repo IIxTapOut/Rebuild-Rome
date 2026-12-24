@@ -1,8 +1,11 @@
 # Übergabe
 
-**Stand:** 2026-12-24 (morgens) · zuletzt bearbeitet von: Claude (Opus 5.6) · Version 0.6.0+
+**Stand:** 2026-12-24 (vormittags) · zuletzt bearbeitet von: Claude (Opus 5.6) · Version 0.6.0+
 
 ## Zuletzt erledigt
+- **24.12. vormittags:** Dorfplätze werden verglichen statt ausgelost (`SiteScout`), schwarze Flecken weg (`LightCare`), eigene Arbeitsfäden für die Platzsuche (`core/Surveyor`),
+  Hängen beim Beenden begrenzt (`ChunkMapMixin`, ADR-0012, der einzige eigene Mixin), Ausbruch des Keils meidet Hindernisse (`FormationMind.retreat`). Phalanx von vorn 38 %
+  Schutz, Elefant 260 Leben/Rüssel 21, danach Griechen und Karthager neu gemessen (`balance.md`). Schwach bleibt Rom auf Stufe 5 in großen Schlachten gegen Germanen und Karthager.
 - **24.12. nachts – Finn 01:03 „Features optimieren, alle Gebäude nochmal verbessern, danach Balance“:**
   **Feldherr für KI-Heere** (`taktiken.md`, `FieldCommand`/`FieldPlan`, Punkt 9 der Liste), **Dörfer entstehen außer Sicht** (`SettlementSpawner.REACH`), Vorderseiten der
   Bauten schauen zum Weg (`Blueprint.FRONT_SOUTH`), **Höfe und Obergeschosse** aller Völkerbauten (`tools/roma/yards.py`, läuft beim Erzeugen der Baupläne von selbst mit),
