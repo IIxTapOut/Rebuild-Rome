@@ -58,6 +58,38 @@ public final class CapitalGameTests {
         });
     }
 
+    /** Before anybody has been anywhere every realm is on the map by name and rough region, and no capital is. */
+    @GameTest(template = "empty_small", timeoutTicks = 200)
+    public static void the_realms_are_on_the_map_from_the_beginning(GameTestHelper helper) {
+        var level = helper.getLevel();
+        CapitalState st = CapitalState.get(level);
+        java.util.List<String> added = new java.util.ArrayList<>();
+        var all = CapitalDefinition.Registry.INSTANCE.all();
+        for (int i = 0; i < all.size(); i++) {                                  // as after the search in a new world; all within one tick
+            if (st.of(all.get(i).culture()) != null) continue;
+            var c = new CapitalState.Capital(all.get(i).culture());
+            c.site = new BlockPos(200000 + i % 3 * 2600, 70, 200000 + i / 3 * 2600);
+            st.put(c);
+            added.add(c.culture);
+        }
+        try {
+            var realms = io.github.iixtapout.rebuildrome.map.MapService.realms(level);
+            require(realms.size() == st.all().stream().filter(c -> c.phase != CapitalState.Phase.NOWHERE).count(), "realms on the map: " + realms.size());
+            java.util.Set<Integer> colours = new java.util.HashSet<>();
+            for (int i = 0; i < realms.size(); i++) {
+                var t = realms.getCompound(i);
+                BlockPos site = st.of(t.getString("culture")).site;
+                require(colours.add(t.getInt("color")), "two realms in one colour");
+                double off = Math.hypot(t.getInt("x") - site.getX(), t.getInt("z") - site.getZ());
+                require(off > 250 && off < 700, t.getString("culture") + ": the name stands " + (int) off + " blocks from the capital");
+                require(t.getIntArray("xs").length > 20 && t.getIntArray("xs").length == t.getIntArray("zs").length, "no outline");
+            }
+        } finally {
+            added.forEach(st::remove);
+        }
+        helper.succeed();
+    }
+
     /** A capital on dunes: planned, built and settled; one can walk through it, the king sits on his throne and can be talked to. */
     @GameTest(template = "empty_small", timeoutTicks = 60000, batch = "capital")
     public static void capital_rises_with_its_king(GameTestHelper helper) { rises(helper, "egyptian", 27000); }

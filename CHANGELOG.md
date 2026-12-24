@@ -2,6 +2,13 @@
 
 Neueste Einträge oben. Format: `## JJJJ-MM-TT – Kurztitel` + Stichpunkte.
 
+## 2026-12-24 (abends) – Reiche auf der Karte, griechische Beispielbauten
+- **Reiche von Anfang an auf der Karte:** Gut eine Minute nach dem Start einer neuen Welt zeigt die große Karte alle acht Reiche mit Namen und ungefährer Gegend, auch in unerforschtem Land.
+  Eine Meldung im Chat sagt Bescheid. Wo die Hauptstadt liegt, verrät die Karte nicht: Der Name steht 300 bis 650 Blöcke daneben. Das erfährt man weiter im ersten Dorf des Volks.
+  Alte Welten bekommen die Reiche beim nächsten Laden. `docs/systeme/hauptstaedte.md`.
+- **Acht griechische Gebäude als Entwurf** (noch nicht im Spiel, Finn vergleicht erst): Wohnhaus Stufe 1 und 3, Villa, Tempel, Schmiede, Bäckerei, Bibliothek, Rathaus.
+  `tools/roma/peoples_graecia.py`, `docs/systeme/siedlungen.md`.
+
 ## 2026-12-24 (nachmittags) – Reiche, Werkstatt, Gesichter der Legenden
 - **Echte Reiche:** Rund um eine Hauptstadt gründet ihr eigenes Volk die Dörfer, und die Hauptstadt sucht sich dafür Land, in dem es leben kann. Vorher gehörten in der ersten Testwelt nur 4 von 43
   Dörfern im Umkreis dazu, jetzt sind es über fünf Welten zwei von drei. Ägypter siedeln weiter nur in trockenem, heißem Land. `docs/systeme/hauptstaedte.md`.

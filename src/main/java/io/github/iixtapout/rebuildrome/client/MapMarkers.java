@@ -5,6 +5,7 @@ import net.minecraft.nbt.Tag;
 import net.neoforged.fml.ModList;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.function.Consumer;
 
@@ -29,7 +30,11 @@ public final class MapMarkers {
         }
     }
 
+    /** The rough region of a people: middle and outline. */
+    public record Realm(String culture, int color, int x, int z, List<Integer> xs, List<Integer> zs, String dim) {}
+
     private static List<Marker> markers = List.of();
+    private static List<Realm> realms = List.of();
     private static final List<Consumer<List<Marker>>> LISTENERS = new ArrayList<>();
     private static boolean jmChecked;
 
@@ -37,6 +42,10 @@ public final class MapMarkers {
 
     public static List<Marker> all() {
         return markers;
+    }
+
+    public static List<Realm> realms() {
+        return realms;
     }
 
     public static void listen(Consumer<List<Marker>> l) {
@@ -52,6 +61,13 @@ public final class MapMarkers {
                     t.getInt("x"), t.getInt("y"), t.getInt("z"), t.getString("dim"), t.getString("status")));
         }
         markers = List.copyOf(out);
+        List<Realm> lands = new ArrayList<>();
+        for (Tag e : data.getList("realms", Tag.TAG_COMPOUND)) {
+            CompoundTag t = (CompoundTag) e;
+            lands.add(new Realm(t.getString("culture"), t.getInt("color"), t.getInt("x"), t.getInt("z"), Arrays.stream(t.getIntArray("xs")).boxed().toList(),
+                    Arrays.stream(t.getIntArray("zs")).boxed().toList(), t.getString("dim")));
+        }
+        realms = List.copyOf(lands);
         if (!jmChecked) {
             jmChecked = true;
             if (ModList.get().isLoaded("journeymap")) io.github.iixtapout.rebuildrome.integration.journeymap.JourneyMapWaypoints.hook();

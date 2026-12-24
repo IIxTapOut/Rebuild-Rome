@@ -1,6 +1,6 @@
 # Entwicklungsstand
 
-**Letzte Aktualisierung:** 2026-12-23 · **Meilenstein:** M10 Schritte 1–14 ✅, Schritt 15 (Features) läuft · **Mod-Version:** 0.6.0+ · 141 GameTests, 279 Unit-Tests
+**Letzte Aktualisierung:** 2026-12-24 (abends) · **Meilenstein:** M10 Schritte 1–14 ✅, Schritt 15 (Features) läuft · **Mod-Version:** 0.6.0+ · 149 GameTests, 295 Unit-Tests
 
 ## Kurzfassung
 Alle drei riskanten Integrationspunkte sind **im echten Spiel (kopfloser Testserver) bewiesen**:
@@ -68,6 +68,8 @@ KI-gegen-KI-Kriege als Hintergrundsimulation (ADR-0005).
 | Retaining walls / Landmarken auf Agora-Höhe / Laub-Aufräumen | `SettlementBuilder` | ✅ (gefunden durch Client-Screenshots) | Autotest-Screenshots |
 | Prachtbauten-Vorteile | `monument/`, `data/rebuildrome/rebuildrome/monuments/` | ✅ 20 Definitionen, Erkennung über Bauaufträge + Blockzählung | Unit `MonumentRulesTest`, GameTest `monument_gives_bonus_and_is_lost_when_destroyed` |
 | Karte (JourneyMap) | `map/`, `client/MapMarkers`, `integration/journeymap/` | ✅ Siedlungen + entdeckte Räuberlager als Wegpunkte mit Status-Farbe | Autotest `-Pscene=map` |
+| **Reiche auf der Karte** (Name und ungefähre Gegend von Anfang an) | `settlement/gen/RealmMap`, `integration/journeymap/JourneyMapRealms` | ✅ `docs/systeme/hauptstaedte.md` | Unit `RealmMapTest`; GameTest `the_realms_are_on_the_map_from_the_beginning`; Bild im Client |
+| **Eigene griechische Bauten** (acht Beispiele) | `tools/roma/peoples_graecia.py`, `blueprints/rebuildrome/greece/` | 🟡 Entwurf, nicht im Spiel verwendet; Finn entscheidet | GameTest `own_blueprints_use_only_existing_blocks`, `check_ways.py`, `check_holes.py`; Bilder im Client |
 | Chronik-Buch | `chronicle/` | ✅ Item, Buchansicht mit Städten, Reichen, Einträgen | Autotest `-Pscene=chronicle` |
 | Ämter/Titel | `empire/OfficeService`, `city_tiers/*.json` | ✅ 6 Ämter mit Vorteilen, Titel vor dem Namen | GameTest `office_title_in_front_of_name` |
 | Räuberlager | `bandits/`, `blueprints/rebuildrome/bandits/` | ✅ Generierung, Latrones, Beute, Ausheben, Karte | GameTest `bandit_camp_is_manned_and_can_be_cleared`, Autotest `-Pscene=bandits` |
@@ -118,6 +120,8 @@ Legende: ✅ fertig · 🟡 begonnen · ⬜ offen · 🔴 kaputt
 - Das Hängen beim Verlassen der Welt (ADR-0012) kam nur einmal in rund zehn Läufen vor. Die Ursache ist im Stapelabbild gesehen und begrenzt, aber nicht gezielt nachgestellt.
 - Dass ein Dorf ganz von selbst entsteht, ist im Client bisher zweimal beobachtet (gallisch, griechisch), die Platzwahl dagegen über vier Welten gemessen.
 - Wer seine Stadt genau auf den Platz einer Hauptstadt setzt, die gerade gebaut wird (nur mit Teleport denkbar), verliert seine Bauhütte an sie. Der Stadtplaner prüft das nicht.
+- Der GameTest `ai_greeks_form_a_phalanx_that_keeps_its_ranks` hängt vom Glück ab: 12 Griechen gegen 10 Gallier, am 24.12. verloren sie 2 von 3 Läufen, mit dem Stand davor 1 von 5. Einzeln
+  wiederholen (`tools/gametests.sh TacticsGameTests`); bei Gelegenheit über mehrere Kämpfe werten.
 - Volle Legendenausrüstung zusammen mit 60 Fähigkeitspunkten ist kaum zu besiegen (12 Prätorianer ohne Verlust). Gewollt als Ziel am Ende, im Probespiel beobachten.
 - Phalanx gegen reine Reiterei ist schwächer als dieselben Männer in lockerer Ordnung (KI löst sie nach Umgehung auf).
 - KI-Kriege sind reine Zahlen (Plünderung = Wohlstand weg); KI-Eroberungen und Überfälle auf die Spieler-Kolonie sind inzwischen da (siehe oben).
@@ -129,6 +133,5 @@ Legende: ✅ fertig · 🟡 begonnen · ⬜ offen · 🔴 kaputt
 - Fremd-Mods sind im `neoforge.mods.toml` noch `optional`.
 
 ## Letzter Testlauf
-2026-12-24 15:21: voller Lauf mit allen GameTests, einer fiel durch (erwartete noch die alte Heilung des Gladius), angepasst, `TombGameTests` 15:33 grün. Alle Unit-Tests grün. Client am
-Nachmittag: Baumeister baut mit Material aus der Werkstatt (Hütte halb fertig gesehen), Legenden an Rüstungsständern. Client am selben Morgen: Marobudum,
-Bibracte, Höfe aller sieben Völker, eine Schlacht 40 gegen 40, ein germanisches Dorf angesehen.
+2026-12-24 17:10: voller Lauf mit allen 149 GameTests, einer fiel durch: `ai_greeks_form_a_phalanx_that_keeps_its_ranks` (siehe Bekannte Probleme). Alle Unit-Tests grün. Client am Abend:
+Reiche auf der großen Karte einer neuen Welt, alle acht griechischen Entwürfe von außen und innen. Client am Nachmittag: Baumeister baut mit Material aus der Werkstatt, Legenden an Rüstungsständern.

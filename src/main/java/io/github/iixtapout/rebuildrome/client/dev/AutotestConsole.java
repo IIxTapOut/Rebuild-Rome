@@ -22,7 +22,9 @@ import java.util.List;
  * cmd &lt;command&gt;    Minecraft command, e.g. cmd tp @s 0 100 0 facing 5 98 5
  * cam &lt;x y z tx ty tz&gt; camera relative to the scene's origin
  * village &lt;culture&gt; &lt;tier&gt; &lt;dx&gt; &lt;dz&gt;, link, walk, gate &lt;settlement&gt; &lt;n&gt;   (see VillageScenes); vcam &lt;out right up  out right up&gt;
- * gallery &lt;path,path,…&gt; (e.g. thracia/house1; re-reads the files), building &lt;n&gt; then vcam
+ * gallery &lt;path,path,…&gt; (e.g. thracia/house1 or minecolonies/ancientathens/…; re-reads the files), building &lt;n&gt; then vcam,
+ * bcam &lt;n&gt; x y z  tx ty tz: camera in the coordinates of building n, fov &lt;degrees&gt;, clouds on|off
+ * bigmap [steps out [x z]]: JourneyMap's big map, as soon as the realms are known
  * army &lt;share of the way&gt; (village 0 against village 1), column (look at the army, then vcam)
  * ready [radius]: waits until the chunks around the camera are drawn; busy: waits until nothing is under construction
  * city … and citycam …: the city planner, see CityScenes
@@ -75,12 +77,18 @@ final class AutotestConsole {
                     RebuildRome.LOGGER.info("[Console] dark spots beside daylight: client {} of {}, server {} of {}", here[0], here[1], there[0], there[1]);
                 }
                 case "far" -> mc.options.renderDistance().set(Integer.parseInt(arg));
+                case "fov" -> mc.options.fov().set(Integer.parseInt(arg));
+                case "clouds" -> mc.options.cloudStatus().set(arg.equals("on") ? net.minecraft.client.CloudStatus.FANCY : net.minecraft.client.CloudStatus.OFF);
+                case "bigmap" -> { if (!openMap(mc, arg)) { line--; wait = 20; } }
                 case "citycam" -> { CityScenes.camera(mc, arg.split("\\s+")); wait = 25; }
                 case "incam" -> { CityScenes.inside(mc, arg.split("\\s+")); wait = 25; }
-                case "vcam" -> {
+                case "vcam", "bcam" -> {
                     String[] c = arg.split("\\s+");
-                    var a = VillageScenes.at(Double.parseDouble(c[0]), Double.parseDouble(c[1]), Double.parseDouble(c[2]));
-                    var b = VillageScenes.at(Double.parseDouble(c[3]), Double.parseDouble(c[4]), Double.parseDouble(c[5]));
+                    int n = p[0].equals("bcam") ? Integer.parseInt(c[0]) : -1;
+                    if (n >= 0) c = java.util.Arrays.copyOfRange(c, 1, c.length);
+                    double[] v = java.util.Arrays.stream(c).mapToDouble(Double::parseDouble).toArray();
+                    var a = n < 0 ? VillageScenes.at(v[0], v[1], v[2]) : VillageScenes.inBuilding(n, v[0], v[1], v[2]);
+                    var b = n < 0 ? VillageScenes.at(v[3], v[4], v[5]) : VillageScenes.inBuilding(n, v[3], v[4], v[5]);
                     double dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z;
                     mc.player.connection.sendCommand(String.format(java.util.Locale.ROOT, "tp @s %.2f %.2f %.2f %.1f %.1f", a.x, a.y - mc.player.getEyeHeight(), a.z,
                             Math.toDegrees(Math.atan2(-dx, dz)), -Math.toDegrees(Math.atan2(dy, Math.hypot(dx, dz)))));
@@ -214,5 +222,20 @@ final class AutotestConsole {
             }
         }
         return new int[]{dark, all};
+    }
+
+    /** JourneyMap's big map (reflection: the mod stays optional), zoomed out so many steps and moved to a place. False while no realm is known yet. */
+    private static boolean openMap(Minecraft mc, String arg) {
+        if (io.github.iixtapout.rebuildrome.client.MapMarkers.realms().isEmpty()) return false;
+        String[] a = arg.isBlank() ? new String[0] : arg.split("\\s+");
+        try {
+            Class<?> ui = Class.forName("journeymap.client.ui.UIManager");
+            Object map = ui.getMethod("getOrOpenFullscreenMap").invoke(ui.getField("INSTANCE").get(null));
+            for (int i = 0; a.length > 0 && i < Math.abs(Integer.parseInt(a[0])); i++) map.getClass().getMethod(a[0].startsWith("-") ? "zoomIn" : "zoomOut").invoke(map);
+            if (a.length > 2) map.getClass().getMethod("centerOn", double.class, double.class).invoke(map, Double.parseDouble(a[1]), Double.parseDouble(a[2]));
+        } catch (ReflectiveOperationException e) {
+            RebuildRome.LOGGER.warn("[Console] cannot open JourneyMap: {}", e.toString());
+        }
+        return true;
     }
 }

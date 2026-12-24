@@ -30,6 +30,12 @@ final class VillageScenes {
         return origin.add(dx * out - dz * right, up, dz * out + dx * right);
     }
 
+    /** A point in the coordinates of building {@code n} of the gallery (as in its generator). */
+    static Vec3 inBuilding(int n, double x, double y, double z) {
+        int[] g = GALLERY.get(n);
+        return new Vec3(g[0] + x + 0.5, g[1] + y, g[2] + z + 0.5);
+    }
+
     static void run(ServerLevel level, ServerPlayer player, String line) {
         String[] a = line.split("\\s+");
         switch (a[0]) {
@@ -92,16 +98,16 @@ final class VillageScenes {
         level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(x, y, z, x, y, z).inflate(120)).forEach(net.minecraft.world.entity.Entity::discard);
         GALLERY.clear();
         for (String p : paths) {
-            var bp = io.github.iixtapout.rebuildrome.settlement.build.BlueprintLocator.load("rebuildrome/" + p + ".blueprint");
+            var bp = io.github.iixtapout.rebuildrome.settlement.build.BlueprintLocator.load((p.startsWith("minecolonies/") || p.startsWith("byzantine/") ? "" : "rebuildrome/") + p + ".blueprint");
             if (bp.isEmpty()) { RebuildRome.LOGGER.error("[Console] no blueprint {}", p); GALLERY.add(new int[]{x, y, z, 5, 5, 5}); continue; }
             var b = bp.get();
-            int z0 = z - b.sizeZ();
+            int z0 = z - b.sizeZ(), low = y - b.groundLevel();               // layers below the ground go into it
             for (int dx = -6; dx < b.sizeX() + 6; dx++) for (int dz = -6; dz < b.sizeZ() + 14; dz++) {
-                level.setBlock(new BlockPos(x + dx, y - 1, z0 + dz), net.minecraft.world.level.block.Blocks.DIRT.defaultBlockState(), 2);
+                for (int dy = -4; dy < 0; dy++) level.setBlock(new BlockPos(x + dx, y + dy, z0 + dz), net.minecraft.world.level.block.Blocks.DIRT.defaultBlockState(), 2);
                 level.setBlock(new BlockPos(x + dx, y, z0 + dz), net.minecraft.world.level.block.Blocks.GRASS_BLOCK.defaultBlockState(), 2);
             }
             io.github.iixtapout.rebuildrome.settlement.build.BlueprintPlacer.place(level, b, new BlockPos(x, y, z0), net.minecraft.world.level.block.Rotation.NONE);
-            GALLERY.add(new int[]{x, y, z0, b.sizeX(), b.sizeZ(), b.sizeY()});
+            GALLERY.add(new int[]{x, low, z0, b.sizeX(), b.sizeZ(), b.sizeY()});
             x += b.sizeX() + 8;
         }
         RebuildRome.LOGGER.info("[Console] gallery: {} buildings", GALLERY.size());

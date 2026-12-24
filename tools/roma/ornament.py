@@ -59,9 +59,10 @@ INNER = {("north", "west"): ("north", "inner_left"), ("north", "east"): ("north"
          ("south", "west"): ("south", "inner_right"), ("south", "east"): ("south", "inner_left")}      # two higher sides
 
 
-def tiles(m, cells, base_y, clay=TILE, rake=None, only_free=False, ghosts=None):
+def tiles(m, cells, base_y, clay=TILE, rake=None, only_free=False, ghosts=None, flush=False):
     """Lays a roof over `cells` = {(x, z): distance from the eaves}. `rake(x, z)` true = marble edge instead of tiles;
-    `ghosts` = further cells that count as neighbours but are not laid (roof runs on into a wall or another roof).
+    `ghosts` = further cells that count as neighbours but are not laid (roof runs on into a wall or another roof);
+    `flush` = the ridge lies level with the last tiles instead of standing half a block above them.
     Returns the highest y."""
     near = {**(ghosts or {}), **cells}
     top = base_y
@@ -90,7 +91,7 @@ def tiles(m, cells, base_y, clay=TILE, rake=None, only_free=False, ghosts=None):
             m.set(x, y, z, shingle(d.OPP[lower[0]], "bottom", "straight", clay, kind=kind))
         else:                                                          # ridge, ridge end or apex
             run = "north" if "west" in lower and "east" in lower else "east"
-            if low:
+            if low or flush:
                 m.set(x, y, z, ridge(run, "four_way" if len(lower) == 4 else "two_way", clay))
             else:
                 m.set(x, y, z, clay); m.set(x, y + 1, z, ridge(run, "four_way" if len(lower) == 4 else "two_way", clay)); top = max(top, y + 1)

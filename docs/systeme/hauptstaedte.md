@@ -61,6 +61,10 @@ Wer erst seine Dörfer nimmt, hat es an der Hauptstadt leichter.
   die Stadt ohne Hafen, nie ein Hafen im Binnenland. Der Hafen dreht sich zum Wasser, liegt genau auf Meereshöhe, und `HarbourChannel` gräbt die Ausfahrt zwischen zwei Molen.
   Messen über viele Welten: `RR_ARGS=-PcapitalSeeds=6 tools/gametests.sh WorldgenPreviewTests` (`[Census]`).
 - **Auf der Karte:** Der Platz steht fest, bleibt aber verborgen, bis ein Spieler in ein Dorf des Volks kommt (110 Blöcke). Dann ist die Hauptstadt markiert, auch in unerforschtem Land.
+- **Reiche auf der Karte** (Finn, 24.12. 15:53): Sobald alle Plätze feststehen (`CapitalService.seats`, gut eine Minute nach dem Start einer neuen Welt), zeigt die große Karte jedes Reich
+  mit Name und ungefährer Gegend. `settlement/gen/RealmMap` (rein, Unit-Test) legt die Mitte 300 bis 650 Blöcke neben die Hauptstadt, in jeder Welt in eine andere Richtung, und zieht darum einen
+  unregelmäßigen Umriss von rund 1.550 Blöcken; zwischen Nachbarn liegt die Grenze auf halbem Weg. Die Hauptstadt liegt immer im eigenen Gebiet, nie in der Mitte. Gezeichnet wird in
+  `integration/journeymap/JourneyMapRealms`: drei Farbschichten, zum Rand hin blasser, nur auf der großen Karte. Farbe: `map_color` in `capital/<volk>.json`, Name: `rebuildrome.realm.<volk>`.
 - **Stadtstil** (`city/CityStyle`, `road/RoadStyle`): Straßen, Stufen, Laternenpfosten, Mauersatz `<land>/walls` je Volk.
 - **Holzmauern** der Germanen und Skythen: `TreeFeller` erkennt Gebautes (entrindete Stämme, Kontakt zu Handwerk) und fällt es nicht als Baum.
 - Die Sonne der Daker ist eine schlichte Scheibe mit geraden Strahlen am Rand, kein Rad. Bei den Germanen gibt es weder Runen noch eine Irminsul.
@@ -74,4 +78,5 @@ Wer erst seine Dörfer nimmt, hat es an der Hauptstadt leichter.
 ## Prüfen
 - Unit `CapitalRulesTest`, `CityPlannerTest.palacesStandBesideTheForum` (31 Gelände).
 - GameTests `CapitalGameTests`: Daten vollständig; jede der acht Städte auf Hügeln gebaut, durch die Stadt bis vor den Thron gelaufen (Holztüren gelten als offen), Besatzung, Händler, Schatz, Krieg und Frieden des ganzen Volks. `the_harbour_opens_to_the_sea`: Ein Boot kommt aus dem Kothon ins offene Meer.
+- Unit `RealmMapTest` (Hauptstadt im Gebiet, nicht in der Mitte, keine Überschneidung), GameTest `the_realms_are_on_the_map_from_the_beginning`. Client: `bigmap 3` (große Karte, drei Stufen herausgezoomt).
 - Client: `city capital egyptian 0 0 city`, danach `citycam …`, `citycam … w` (am Weltwunder), `incam great_palace x y z tx ty tz`, `city audience`.

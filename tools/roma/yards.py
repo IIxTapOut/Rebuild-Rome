@@ -33,6 +33,7 @@ PLANTS = {
     "illyria": (["short_grass", NS + "sedge_grass", NS + "oat_grass"], [NS + "blue_iris", "allium", "oxeye_daisy", "cornflower"], ["lilac", "tall_grass"], [NS + "olive_leaves", "azalea_leaves"]),
     "carthage": (["short_grass", NS + "beach_grass", NS + "sedge_grass"], [NS + "hibiscus", "orange_tulip", NS + "marigold"], ["tall_grass"], ["flowering_azalea_leaves", "azalea_leaves"]),
     "egypt": ([NS + "sedge_grass", "short_grass", NS + "beach_grass"], ["blue_orchid", NS + "marigold", "white_tulip"], ["tall_grass"], ["azalea_leaves", "jungle_leaves"]),
+    "greece": (["short_grass", NS + "sedge_grass", NS + "melic_grass"], ["poppy", "allium", "oxeye_daisy", NS + "blue_iris", "cornflower"], ["rose_bush", "tall_grass"], ["azalea_leaves", NS + "olive_leaves"]),
 }
 
 
@@ -254,6 +255,7 @@ SCENES = {
     "illyria": (["olive", "cypress"], ["herbs_s", "oven", "nets", "fire", "cart"], ["jars", "bench", "woodpile", "stones", "skeps", "trough"]),
     "carthage": (["palm", "pomegranate"], ["rug", "oven", "herbs_e", "cart", "hides"], ["jars", "bench", "quern", "trough"]),
     "egypt": (["palm", "pomegranate"], ["pool", "bricks", "oven", "rug", "herbs_e"], ["jars", "quern", "bench", "trough"]),
+    "greece": (["olive", "cypress"], ["herbs_s", "cart", "herbs_t"], ["jars", "bench", "skeps", "quern", "woodpile"]),
 }
 # holy ground and monuments: trees and flowers, nobody chops wood there
 QUIET = ("nemeton", "sanctuary", "assembly_oak", "grove", "bog", "thing_place", "andesite_sun", "kurgan", "sword_altar", "stone_warriors", "shrine",

@@ -16,7 +16,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 /**
  * Sends every player the settlements of the world with their status as seen by the player (war, hostile, neutral,
  * trade, alliance, own province) – on login, dimension change and every 30 s. The client shows them as map waypoints
- * (JourneyMap if installed). Players without the client part (vanilla) are skipped by the optional payload.
+ * (JourneyMap if installed). Along with them go the realms of the peoples as rough regions. Players without the client part (vanilla) are skipped by the optional payload.
  */
 public final class MapService {
     private static final int INTERVAL = 600;
@@ -114,7 +114,27 @@ public final class MapService {
         }
         CompoundTag root = new CompoundTag();
         root.put("settlements", list);
+        root.put("realms", realms(level));
         return root;
+    }
+
+    /** The realms, known by name and rough region from the beginning; empty while the capitals are still being looked for. */
+    public static ListTag realms(ServerLevel level) {
+        ListTag out = new ListTag();
+        var seats = io.github.iixtapout.rebuildrome.capital.CapitalService.seats(level);
+        if (seats == null) return out;
+        for (var r : io.github.iixtapout.rebuildrome.settlement.gen.RealmMap.of(seats, level.getSeed())) {
+            CompoundTag t = new CompoundTag();
+            t.putString("culture", r.culture());
+            t.putInt("color", io.github.iixtapout.rebuildrome.capital.CapitalDefinition.Registry.INSTANCE.of(r.culture()).mapColor());
+            t.putInt("x", r.x());
+            t.putInt("z", r.z());
+            t.putIntArray("xs", r.xs());
+            t.putIntArray("zs", r.zs());
+            t.putString("dim", level.dimension().location().toString());
+            out.add(t);
+        }
+        return out;
     }
 
     private static CompoundTag tomb(ServerLevel level, java.util.UUID id, String name, int x, int y, int z) {

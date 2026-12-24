@@ -1,6 +1,7 @@
 {
   "name": "Memphis",
   "title": "rebuildrome.ruler.pharaoh",
+  "map_color": "#E8BE3C",
   "rulers": [
     "Psammetich",
     "Nektanebos",

@@ -13,7 +13,7 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 public final class MapNetwork {
     private MapNetwork() {}
 
-    /** {"settlements": [{id, name, culture, tier, x, y, z, dim, status}]} */
+    /** {"settlements": [{id, name, culture, tier, x, y, z, dim, status}], "realms": [{culture, color, x, z, xs, zs, dim}]} */
     public record Settlements(CompoundTag data) implements CustomPacketPayload {
         public static final Type<Settlements> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(RebuildRome.MOD_ID, "map_settlements"));
         public static final StreamCodec<ByteBuf, Settlements> CODEC = ByteBufCodecs.COMPOUND_TAG.map(Settlements::new, Settlements::data);

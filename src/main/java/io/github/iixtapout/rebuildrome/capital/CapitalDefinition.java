@@ -27,9 +27,10 @@ import java.util.Map;
  * @param palace  id of the building in the city plan where the ruler sits
  * @param throne  his seat in the palace: column and height from its anchor before rotation, and which way he looks
  * @param wonder  pieces of the wonder, laid out around one middle
+ * @param mapColor colour of the realm on the map, {@code "map_color": "#RRGGBB"}
  */
 public record CapitalDefinition(String culture, String name, String title, List<String> rulers, int radius, List<String> biomes, int from, int to, boolean river,
-                                String palace, int[] throne, Wonder wonder) {
+                                String palace, int[] throne, Wonder wonder, int mapColor) {
 
     /**
      * @param name   translation key; {@code reach} = half the side of the open land it needs
@@ -62,6 +63,9 @@ public record CapitalDefinition(String culture, String name, String title, List<
 
     private static final Codec<int[]> TRIPLE = Codec.INT.listOf(4, 4).xmap(l -> l.stream().mapToInt(Integer::intValue).toArray(), a -> java.util.Arrays.stream(a).boxed().toList());
 
+    private static final Codec<Integer> COLOR = Codec.STRING.comapFlatMap(t -> t.matches("#[0-9a-fA-F]{6}") ? com.mojang.serialization.DataResult.success(Integer.parseInt(t.substring(1), 16))
+            : com.mojang.serialization.DataResult.error(() -> "not a colour: " + t), c -> String.format("#%06X", c));
+
     static Codec<CapitalDefinition> codec(String culture) {
         return RecordCodecBuilder.create(i -> i.group(
                 Codec.STRING.fieldOf("name").forGetter(CapitalDefinition::name),
@@ -74,9 +78,10 @@ public record CapitalDefinition(String culture, String name, String title, List<
                 Codec.BOOL.optionalFieldOf("river", false).forGetter(CapitalDefinition::river),
                 Codec.STRING.fieldOf("palace").forGetter(CapitalDefinition::palace),
                 TRIPLE.fieldOf("throne").forGetter(CapitalDefinition::throne),
-                Wonder.CODEC.fieldOf("wonder").forGetter(CapitalDefinition::wonder)
-        ).apply(i, (name, title, rulers, radius, biomes, from, to, river, palace, throne, wonder) ->
-                new CapitalDefinition(culture, name, title, rulers, radius, biomes, from, to, river, palace, throne, wonder)));
+                Wonder.CODEC.fieldOf("wonder").forGetter(CapitalDefinition::wonder),
+                COLOR.optionalFieldOf("map_color", 0xB0B0B0).forGetter(CapitalDefinition::mapColor)
+        ).apply(i, (name, title, rulers, radius, biomes, from, to, river, palace, throne, wonder, color) ->
+                new CapitalDefinition(culture, name, title, rulers, radius, biomes, from, to, river, palace, throne, wonder, color)));
     }
 
     public static final class Registry extends SimpleJsonResourceReloadListener {

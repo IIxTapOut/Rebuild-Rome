@@ -71,6 +71,25 @@ und in Jütland (Feddersen Wierde, Hodde, Vorbasse). Vorher nutzten die Germanen
 - `lowered()` legt eine Ebene unter den Boden (Grubenhäuser, Teiche): Bodenebene ist dann y = 1, `primary_offset.y` = 2.
 - Alte Dörfer behalten ihren Stil (`germanic_old.json`), GameTest `old_villages_keep_their_style`.
 
+## Bauten der Griechen: Entwurf (24.12., noch nicht im Spiel)
+`python3 tools/roma/peoples_graecia.py [name]` → `blueprints/rebuildrome/greece/`. Acht Beispiele, die Finn mit dem alten Baupaket `ancientathens` vergleicht. **Bis er entscheidet,
+bleiben `blueprint_pools/greek.json` und `city_plan/greek.json` unverändert**; die Dateien liegen nur bereit.
+
+| Bauplan | Grundfläche | Was es ausmacht |
+|---|---|---|
+| `house1` | 19 × 19 | Bauernhaus: Wohnraum mit Herd, Kammer, Küche im Flügel, Vorhalle, Hof mit Ölbaum und Brunnen |
+| `house3` | 19 × 19 | nach Olynth: zwei Geschosse, Balkon, Webraum, Männersaal mit Kieselmosaik und Liegen, Hof mit Altar und Steintreppe |
+| `villa3` | 23 × 28 | Säulenhof mit Becken, Halle, Männersaal, Bibliothek, Küche, Bad, offene Galerie, Turm |
+| `temple` | 25 × 36 | Zeustempel, sechs mal acht Säulen, bemalter Fries und Giebel, elf Blöcke hohes Sitzbild, Altar davor |
+| `smithy3` | 19 × 18 | offene Halle mit Esse, Schmelzofen mit Gießgrube und Kran, Laden, Wohnung darüber |
+| `bakery3` | 17 × 18 | zwei Kuppelöfen, Laden mit Markise, Dachterrasse unter Wein, Eselsmühle |
+| `library3` | 23 × 29 | Säulenvorhalle, Lesesaal mit Galerie und Laternendach, Athena in der Nische |
+| `townhall3` | 33 × 30 | Ratssaal mit ansteigenden Sitzreihen, Flügel mit Herd der Hestia und Archiv, Vorhof mit den Helden der Stämme |
+
+Kennzeichen: Kalkputz auf Bruchstein, warme Ziegel (`kaolin_bricks`, `weather()`), sichtbare Sparren, blaugrüne Läden, Hofmauern mit Ziegelkappe. `o.tiles(…, flush=True)` legt den First bündig.
+`check_holes.py` meldet `smithy3` (offener Ladentisch) und `villa3` (offene Galerie und Turmstube): gewollt.
+Beim Umstellen prüfen: Der Tempel ist länger, das Rathaus tiefer als bisher, beide sind Landmarken am Platz (`GridPlanner`).
+
 ## Terrassenmauern (22.12.)
 Wo Platz, Straßen oder Häuser in den Hang schneiden, blieb nackter Fels stehen. Kulturen mit `foundation_block.terrace` (bisher
 Griechen) verkleiden am Ende des Baus jede Stufe ab 2 Blöcken im Umkreis von 4 Blöcken mit Mauerwerk samt Abdeckstein, bis 14

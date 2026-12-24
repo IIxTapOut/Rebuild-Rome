@@ -65,6 +65,18 @@ public final class CapitalService {
             }
         }
         rumours(level, st);
+        if (!st.realmsTold()) realms(level, st);
+    }
+
+    /** As soon as it is known where the kings sit, their realms are drawn on everybody's map, roughly. */
+    private static void realms(ServerLevel level, CapitalState st) {
+        var seats = seats(level);
+        if (seats == null || seats.isEmpty()) return;
+        st.tellRealms();
+        for (ServerPlayer p : level.getServer().getPlayerList().getPlayers()) {
+            io.github.iixtapout.rebuildrome.map.MapService.send(p);
+            p.sendSystemMessage(Component.translatable("rebuildrome.map.realms_known", seats.size()).withStyle(ChatFormatting.GOLD));
+        }
     }
 
     public static void onServerStopped(ServerStoppedEvent event) {

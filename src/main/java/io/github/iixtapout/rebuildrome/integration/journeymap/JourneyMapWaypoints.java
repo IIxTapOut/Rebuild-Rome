@@ -22,6 +22,7 @@ public final class JourneyMapWaypoints {
         if (hooked || RRJourneyMapPlugin.api == null) return;
         hooked = true;
         MapMarkers.listen(JourneyMapWaypoints::redraw);
+        MapMarkers.listen(m -> JourneyMapRealms.redraw(MapMarkers.realms()));
     }
 
     private static void redraw(List<MapMarkers.Marker> markers) {

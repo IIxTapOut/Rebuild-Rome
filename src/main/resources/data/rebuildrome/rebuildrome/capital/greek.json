@@ -1,6 +1,7 @@
 {
   "name": "Rhodos",
   "title": "rebuildrome.ruler.basileus",
+  "map_color": "#3F82E0",
   "rulers": [
     "Alexandros",
     "Kleomenes",

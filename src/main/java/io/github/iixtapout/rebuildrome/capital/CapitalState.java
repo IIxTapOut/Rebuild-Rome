@@ -50,6 +50,15 @@ public final class CapitalState extends SavedData {
     }
 
     private final Map<String, Capital> all = new LinkedHashMap<>();
+    /** The players have been told that the realms stand on their map. */
+    private boolean realmsTold;
+
+    public boolean realmsTold() { return realmsTold; }
+
+    public void tellRealms() {
+        realmsTold = true;
+        setDirty();
+    }
 
     public static CapitalState get(ServerLevel level) {
         return level.getServer().overworld().getDataStorage().computeIfAbsent(new SavedData.Factory<>(CapitalState::new, CapitalState::load, null), NAME);
@@ -89,11 +98,13 @@ public final class CapitalState extends SavedData {
             l.add(t);
         }
         tag.put("capitals", l);
+        tag.putBoolean("realmsTold", realmsTold);
         return tag;
     }
 
     private static CapitalState load(CompoundTag tag, HolderLookup.Provider registries) {
         CapitalState s = new CapitalState();
+        s.realmsTold = tag.getBoolean("realmsTold");
         for (Tag e : tag.getList("capitals", Tag.TAG_COMPOUND)) {
             CompoundTag t = (CompoundTag) e;
             Capital c = new Capital(t.getString("culture"));
