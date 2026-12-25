@@ -153,6 +153,9 @@ final class AutotestConsole {
                     String[] a = arg.split(" ");
                     if (a[0].equals("start")) server.submit(() -> io.github.iixtapout.rebuildrome.rome.life.RomeDays.start(server.overworld(), io.github.iixtapout.rebuildrome.rome.life.Calendar.Event.valueOf(a[1]))).join();
                     else if (a[0].equals("begin")) server.submit(() -> io.github.iixtapout.rebuildrome.rome.affairs.AffairService.begin(server.getPlayerList().getPlayers().get(0), io.github.iixtapout.rebuildrome.rome.affairs.Affair.valueOf(a[1]))).join();
+                    else if (a[0].equals("office")) server.submit(() -> io.github.iixtapout.rebuildrome.senate.SenateService.member(server.getPlayerList().getPlayers().get(0)).office = Integer.parseInt(a[1])).join();     // rome office <0–4>
+                    else if (a[0].equals("like")) server.submit(() -> { for (var f : io.github.iixtapout.rebuildrome.rome.figures.Figure.values()) io.github.iixtapout.rebuildrome.rome.figures.FigureService.like(server.getPlayerList().getPlayers().get(0), f, Integer.parseInt(a[1])); }).join();     // rome like <by>
+                    else if (a[0].equals("senators")) io.github.iixtapout.rebuildrome.client.ProvinceScreen.devChoose();
                     else if (a[0].equals("men")) server.submit(() -> {                       // rome men <n> [victory …]: soldiers and victories for a triumph
                         var sp = server.getPlayerList().getPlayers().get(0);
                         io.github.iixtapout.rebuildrome.senate.SenateService.lend(sp, io.github.iixtapout.rebuildrome.senate.SenateService.member(sp), Integer.parseInt(a[1]));

@@ -34,6 +34,9 @@ public final class ProvinceScreen extends Screen {
     private int left, top, first;
     private UUID pick;
     /** The senators are shown instead of the works. */
+    /** The list of senators (test console). */
+    public static void devChoose() { if (net.minecraft.client.Minecraft.getInstance().screen instanceof ProvinceScreen q) q.choosing = true; }
+
     private boolean choosing;
     private final Portrait portrait = new Portrait();
     private record Spot(int x, int y, int w, int h, String command, Runnable own, boolean on) {}

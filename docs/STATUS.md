@@ -1,6 +1,6 @@
 # Entwicklungsstand
 
-**Letzte Aktualisierung:** 2026-12-25 (abends) · **Meilenstein:** M10 Schritte 1–14 ✅, Schritt 15 (Features) läuft · **Mod-Version:** 0.6.0+ · 165 GameTests, 335 Unit-Tests
+**Letzte Aktualisierung:** 2026-12-25 (abends) · **Meilenstein:** M10 Schritte 1–14 ✅, Schritt 15 (Features) läuft · **Mod-Version:** 0.6.0+ · 170 GameTests, 341 Unit-Tests
 
 ## Kurzfassung
 Alle drei riskanten Integrationspunkte sind **im echten Spiel (kopfloser Testserver) bewiesen**:
@@ -143,6 +143,7 @@ Legende: ✅ fertig · 🟡 begonnen · ⬜ offen · 🔴 kaputt
 - Fremd-Mods sind im `neoforge.mods.toml` noch `optional`.
 
 ## Letzter Testlauf
+2026-12-25 18:27: voller Lauf, 169 von 170 GameTests grün, der letzte (`people_and_affairs_of_rome`, Test kannte das neue Versprechen nicht) danach auch; alle 341 Unit-Tests grün. Provinzen und ein nachträglich fertig gebautes Dorf im Client angesehen.
 2026-12-25 17:32: voller Lauf, alle 165 GameTests und alle 335 Unit-Tests grün. Schenke, Thermen, Tempel, Bibliothek und Fachleute im Client angesehen.
 
 2026-12-25 16:27: voller Lauf, 161 von 163 GameTests grün. Die zwei übrigen (`recruitment_board_recruits_and_pays`, `the_wagon_goes_to_rome_and_back`) danach berichtigt und einzeln grün, alle 325 Unit-Tests grün.
