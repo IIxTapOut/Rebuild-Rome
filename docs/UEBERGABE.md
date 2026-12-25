@@ -4,7 +4,10 @@
 
 ## Nächste Aufgaben
 1. **Belagerungen sind zurückgestellt** (Finn, 25.12. 03:00): halb fertig auf dem Branch `projekt/belagerungen`, nicht auf `main`. Stand und offene Fehler: `projekte/belagerungen.md`.
-2. Finns Probespiel und was er daraus wünscht. Ideen für Rom, nicht zugesagt: Triumphzug in Rom, Kämpfe im Kolosseum, römische Dörfer im Umland.
+2. **Rom mit Leben füllen** (Finn, 25.12. 09:25): Tagesabläufe, Senatssitzungen, sichtbare Spiele im Kolosseum und im Circus, Triumphzug durch Rom, sparsam gerechnet. Es soll Gründe geben, nach Rom zu kommen.
+   Läuft, Plan: `konzept/rom-lebt.md`.
+3. Danach der Bürgerkrieg, Ideen: `konzept/buergerkrieg.md` (Finn wollte sie erst einmal nur notiert haben).
+4. Finns Probespiel und was er daraus wünscht.
 
 ## Zuletzt erledigt
 - **25.12. vormittags – Haus auf dem Palatin und Einstellungsseite** (`systeme/haus-in-rom.md`, `SettingsScreen` Seite 2). Im Client gebaut, vergoldet, umgebaut und innen wie außen angesehen. Bild an Finn:
