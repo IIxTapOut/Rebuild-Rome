@@ -7,7 +7,7 @@ import glob, os, sys
 from collections import defaultdict, deque
 from check_holes import BASE, read
 
-SOFT = ("air", "carpet", "torch", "lantern", "banner", "button", "pressure_plate", "sconce", "rope", "flower", "fern", "tulip", "poppy", "dandelion",
+SOFT = ("air", ":light", "carpet", "torch", "lantern", "banner", "button", "pressure_plate", "sconce", "rope", "flower", "fern", "tulip", "poppy", "dandelion",
         "allium", "bluet", "bush", "rose", "wheat", "carrots", "potatoes", "beetroots", "vine", "sign", "awning", "_door", "fence_gate", "rail",
         "tripwire", "lever", "shelf", "sapling", "short_grass", "tall_grass", "string", "chain", "candle", "blocksubstitution", "azure", "lily", "peony", "orchid", "daisy", "sheaf",
         "_grass", "marigold", "hibiscus", "heather", "_iris", "lilac", "anemone", "bluebell", "lavender", ":stick", "cobweb")
