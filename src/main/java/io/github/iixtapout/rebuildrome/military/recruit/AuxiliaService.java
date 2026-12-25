@@ -64,7 +64,7 @@ public final class AuxiliaService {
         return (int) EmpireState.get(level).army(colony).stream().filter(st::auxiliary).count();
     }
 
-    private static Optional<CultureDefinition> culture(String id) { return CultureRegistry.INSTANCE.get(ResourceLocation.fromNamespaceAndPath(RebuildRome.MOD_ID, id)); }
+    static Optional<CultureDefinition> culture(String id) { return CultureRegistry.INSTANCE.get(ResourceLocation.fromNamespaceAndPath(RebuildRome.MOD_ID, id)); }
 
     private static String path(String culture) { return culture.substring(culture.indexOf(':') + 1); }
 

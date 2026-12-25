@@ -70,6 +70,8 @@ neoForge {
             systemProperty 'rebuildrome.worldBalance', project.hasProperty('worldBalance') ? project.property('worldBalance').toString() : '0'
             // -PplayerBalance[=roman] → a player in iron/diamond/netherite against every soldier (log: [Duel])
             systemProperty 'rebuildrome.playerBalance', project.hasProperty('playerBalance') ? (project.property('playerBalance') ?: 'true').toString() : 'false'
+            // -PplayerKits=legends → only the equipment with this in its name
+            systemProperty 'rebuildrome.playerKits', (project.findProperty('playerKits') ?: '').toString()
             systemProperty 'rebuildrome.balanceRuns', (project.findProperty('balanceRuns') ?: '4').toString()   // -PbalanceRuns=8: battles per pair
             systemProperty 'rebuildrome.tacticsBalance', project.hasProperty('tacticsBalance') ? (project.property('tacticsBalance') ?: 'true').toString() : 'false'
             // -PcityTerrains=<count> → height maps of real places for the city planner's test bench

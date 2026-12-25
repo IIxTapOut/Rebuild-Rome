@@ -48,7 +48,9 @@ import java.util.UUID;
 public final class PlayerBalanceTests {
     private static final String FILTER = System.getProperty("rebuildrome.playerBalance", "false");
     private static final int RUNS = 3, LIMIT = 1600;
-    private static final int[] CROWDS = {2, 3, 4, 6, 8, 10, 12};
+    private static final int[] CROWDS = {2, 3, 4, 6, 8, 10, 12, 16, 20};
+    /** {@code -PplayerKits=legends}: only equipment with this in its name. */
+    private static final String KIT = System.getProperty("rebuildrome.playerKits", "");
 
     private record Kit(String name, List<String> gear, int protection, int sharpness, boolean shield, String... skills) {}
 
@@ -117,17 +119,17 @@ public final class PlayerBalanceTests {
             for (var r : c.getValue().unitRoles()) {
                 String name = culture + "/" + r.id();
                 if (!wanted(name)) continue;
-                for (Kit k : KITS) plan.add(new Fight(name, r, culture, k, 1));
+                for (Kit k : KITS) if (k.name.contains(KIT)) plan.add(new Fight(name, r, culture, k, 1));
             }
         }
         for (var g : new java.util.TreeMap<>(io.github.iixtapout.rebuildrome.arena.Gladiator.Registry.INSTANCE.all()).values())
-            if (wanted("gladiator/" + g.id())) for (Kit k : KITS) plan.add(new Fight("gladiator/" + g.id(), g.unit(), "gladiator", k, 1));
+            if (wanted("gladiator/" + g.id())) for (Kit k : KITS) if (k.name.contains(KIT)) plan.add(new Fight("gladiator/" + g.id(), g.unit(), "gladiator", k, 1));
         for (String u : List.of("roman/hastati", "gallic/warrior", "greek/hoplite", "roman/praetoriani", "scythian/horse_archer", "roman/equites", "scythian/archer")) {
             if (!wanted(u)) continue;
             String culture = u.split("/")[0];
             var role = CultureRegistry.INSTANCE.all().entrySet().stream().filter(e -> e.getKey().getPath().equals(culture)).findFirst().orElseThrow().getValue()
                     .unitRoles().stream().filter(r -> r.id().equals(u.split("/")[1])).findFirst().orElseThrow();
-            for (Kit k : KITS) for (int n : CROWDS) plan.add(new Fight(u, role, culture, k, n));
+            for (Kit k : KITS) if (k.name.contains(KIT)) for (int n : CROWDS) plan.add(new Fight(u, role, culture, k, n));
         }
         at = run = wins = 0;
         rows.clear();
@@ -246,7 +248,7 @@ public final class PlayerBalanceTests {
 
     private static void stats(Fight f) {
         Mob one = foes.getFirst();
-        if (f.kit == KITS.getFirst() && f.foes == 1 && run == 0) RebuildRome.LOGGER.info(String.format(Locale.ROOT, "[Stats] %-24s health %.0f armour %.0f toughness %.1f damage %.1f speed %.2f weapon %s %s",
+        if (f.foes == 1 && run == 0) RebuildRome.LOGGER.info(String.format(Locale.ROOT, "[Stats] %-24s health %.0f armour %.0f toughness %.1f damage %.1f speed %.2f weapon %s %s",
                 f.unit, one.getMaxHealth(), one.getAttributeValue(Attributes.ARMOR), one.getAttributeValue(Attributes.ARMOR_TOUGHNESS),
                 one.getAttributeValue(Attributes.ATTACK_DAMAGE), one.getAttributeValue(Attributes.MOVEMENT_SPEED), one.getMainHandItem().getItem(), one.getPersistentData().getCompound(UnitOutfitter.UNIT_KEY).getString("ability")));
     }

@@ -598,6 +598,11 @@ public final class RecruitmentScreen extends Screen {
         Component army = Component.translatable("rebuildrome.recruit.army", data.getInt("army"), data.getInt("armyLimit"));
         Component food = Component.translatable("rebuildrome.legion.warehouse_food", data.getInt("warehouseFood"));
         g.drawString(font, army, left + 8, iy + 2, INK, false);
+        if (data.getInt("pay") > 0) {                                                       // in the middle: what they get a day
+            Component pay = Component.translatable("rebuildrome.legion.pay", data.getInt("pay"));
+            int a = left + 8 + font.width(army), b = left + W - 8 - font.width(food);
+            g.drawString(font, pay, (a + b - font.width(pay)) / 2, iy + 2, data.getInt("unpaid") > 0 ? RED : INK, false);
+        }
         g.drawString(font, food, left + W - 8 - font.width(food), iy + 2, data.getInt("warehouseFood") > 0 ? INK : RED, false);
         g.drawString(font, Component.translatable("rebuildrome.drill.title"), left + 10, iy + 66, data.getBoolean("campus") ? INK : MUTED, false);
         if (legion().isEmpty()) {

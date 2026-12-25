@@ -20,6 +20,8 @@ public final class EmpireState extends SavedData {
 
     private final Map<Integer, Integer> tierOrder = new HashMap<>();
     private final Map<Integer, Set<UUID>> army = new HashMap<>();
+    private final Map<Integer, Integer> unpaid = new HashMap<>();
+    private long lastPayDay = -1;
 
     public static EmpireState get(ServerLevel level) {
         return level.getDataStorage().computeIfAbsent(new SavedData.Factory<>(EmpireState::new, EmpireState::load, null), NAME);
@@ -47,6 +49,24 @@ public final class EmpireState extends SavedData {
         if (s != null && s.remove(soldier)) setDirty();
     }
 
+    /** Days in a row the men of the colony have not been paid, see Stipendium. */
+    public int unpaidDays(int colonyId) { return unpaid.getOrDefault(colonyId, 0); }
+
+    public void setUnpaidDays(int colonyId, int days) {
+        if (days == unpaidDays(colonyId)) return;
+        if (days == 0) unpaid.remove(colonyId); else unpaid.put(colonyId, days);
+        setDirty();
+    }
+
+    /** −1 before the first morning. */
+    public long lastPayDay() { return lastPayDay; }
+
+    public void setLastPayDay(long day) {
+        if (lastPayDay == day) return;
+        lastPayDay = day;
+        setDirty();
+    }
+
     public Set<Integer> colonyIds() {
         Set<Integer> ids = new java.util.HashSet<>(tierOrder.keySet());
         ids.addAll(army.keySet());
@@ -57,6 +77,7 @@ public final class EmpireState extends SavedData {
     public void forgetColony(int colonyId) {
         boolean changed = tierOrder.remove(colonyId) != null;
         changed |= army.remove(colonyId) != null;
+        changed |= unpaid.remove(colonyId) != null;
         if (changed) setDirty();
     }
 
@@ -72,14 +93,17 @@ public final class EmpireState extends SavedData {
             ListTag soldiers = new ListTag();
             for (UUID u : army.getOrDefault(id, Set.of())) soldiers.add(NbtUtils.createUUID(u));
             c.put("army", soldiers);
+            if (unpaidDays(id) > 0) c.putInt("unpaid", unpaidDays(id));
             list.add(c);
         }
         tag.put("colonies", list);
+        tag.putLong("payDay", lastPayDay);
         return tag;
     }
 
     public static EmpireState load(CompoundTag tag, HolderLookup.Provider registries) {
         EmpireState s = new EmpireState();
+        if (tag.contains("payDay")) s.lastPayDay = tag.getLong("payDay");
         ListTag list = tag.getList("colonies", Tag.TAG_COMPOUND);
         for (int i = 0; i < list.size(); i++) {
             CompoundTag c = list.getCompound(i);
@@ -88,6 +112,7 @@ public final class EmpireState extends SavedData {
             Set<UUID> soldiers = new LinkedHashSet<>();
             for (Tag t : c.getList("army", Tag.TAG_INT_ARRAY)) soldiers.add(NbtUtils.loadUUID(t));
             if (!soldiers.isEmpty()) s.army.put(id, soldiers);
+            if (c.getInt("unpaid") > 0) s.unpaid.put(id, c.getInt("unpaid"));
         }
         return s;
     }

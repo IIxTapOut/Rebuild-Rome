@@ -163,6 +163,10 @@ public final class RecruitmentService {
         t.put("legion", legion);
         t.putBoolean("campus", io.github.iixtapout.rebuildrome.military.training.TrainingService.campus(c.level(), c.colony().id()).isPresent());
         t.put("tactics", io.github.iixtapout.rebuildrome.military.tactics.TacticsOrders.menu(player).getList("tactics", net.minecraft.nbt.Tag.TAG_COMPOUND));
+        if (io.github.iixtapout.rebuildrome.core.RRConfig.ARMY_PAY.get()) {
+            t.putInt("pay", Stipendium.due(c.level(), c.colony().id()));
+            t.putInt("unpaid", EmpireState.get(c.level()).unpaidDays(c.colony().id()));
+        }
         t.putInt("warehouseFood", Integrations.colonies().countMatching(c.level(), c.colony().id(),
                 st -> st.has(net.minecraft.core.component.DataComponents.FOOD)));
         t.merge(io.github.iixtapout.rebuildrome.diplomacy.DiplomacyService.realmsTag(player));
@@ -217,7 +221,7 @@ public final class RecruitmentService {
         }
     }
 
-    private static int takeFromPlayer(ServerPlayer player, Item item, int count) {
+    static int takeFromPlayer(ServerPlayer player, Item item, int count) {
         int taken = 0;
         var inv = player.getInventory();
         for (int s = 0; s < inv.getContainerSize() && taken < count; s++) {

@@ -252,6 +252,12 @@ public final class MineColoniesIntegration implements ColonyAccess {
         return c != null && c.getPermissions().isColonyMember(player);
     }
 
+    @Override
+    public boolean isOwner(net.minecraft.server.level.ServerLevel level, int colonyId, net.minecraft.world.entity.player.Player player) {
+        IColony c = IColonyManager.getInstance().getColonyByWorld(colonyId, level);
+        return c != null && player.getUUID().equals(c.getPermissions().getOwner());
+    }
+
     private static java.util.List<net.neoforged.neoforge.items.IItemHandler> storages(net.minecraft.server.level.ServerLevel level, int colonyId) {
         IColony c = IColonyManager.getInstance().getColonyByWorld(colonyId, level);
         if (c == null) return java.util.List.of();

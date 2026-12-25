@@ -34,6 +34,9 @@ public interface ColonyAccess {
     /** True if the player belongs to the colony (owner, officer, friend). */
     boolean isMember(ServerLevel level, int colonyId, net.minecraft.world.entity.player.Player player);
 
+    /** True if the player founded the colony or has taken it over: his purse stands in for it. */
+    default boolean isOwner(ServerLevel level, int colonyId, net.minecraft.world.entity.player.Player player) { return false; }
+
     /** Items of this kind in the colony's warehouses. */
     int countInStorage(ServerLevel level, int colonyId, net.minecraft.world.item.Item item);
 

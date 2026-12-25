@@ -43,6 +43,9 @@ public final class RRConfig {
     public static final ModConfigSpec.IntValue ARMY_RATION_MINUTES = BUILDER
             .comment("Every this many minutes recruited soldiers with little food get rations from the colony warehouse (Annona).")
             .defineInRange("army.rationIntervalMinutes", 5, 1, 120);
+    public static final ModConfigSpec.BooleanValue ARMY_PAY = BUILDER
+            .comment("Your soldiers get a small pay every morning, from the warehouse or from your purse. Unpaid men stay, but fight a little worse.")
+            .define("army.dailyPay", true);
     public static final ModConfigSpec.IntValue ARMY_RECOVERY_SECONDS = BUILDER
             .comment("The player's soldiers recover by themselves out of battle: seconds from almost dead to unhurt.")
             .defineInRange("army.recoverySeconds", 60, 5, 3600);

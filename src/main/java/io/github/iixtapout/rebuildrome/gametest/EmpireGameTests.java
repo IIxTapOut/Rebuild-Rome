@@ -7,6 +7,7 @@ import io.github.iixtapout.rebuildrome.empire.EmpireState;
 import io.github.iixtapout.rebuildrome.integration.Integrations;
 import io.github.iixtapout.rebuildrome.military.recruit.RecruitmentRules;
 import io.github.iixtapout.rebuildrome.military.recruit.RecruitmentService;
+import io.github.iixtapout.rebuildrome.military.recruit.Stipendium;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
@@ -88,6 +89,24 @@ public final class EmpireGameTests {
                 helper.assertTrue(fed == 1 && Integrations.units().foodCount(second) > foodBefore, "soldier got no rations");
                 helper.assertTrue(colonies.countInStorage(level, id, Items.BREAD) < bread, "rations not taken from the warehouse");
             }
+
+            // Stipendium: the first morning without money is forgiven, from the second on he hits less hard until he is paid
+            player.getInventory().clearOrCountMatchingItems(x -> x.is(RRRegistries.DENARIUS.get()), 999, player.inventoryMenu.getCraftSlots());
+            var hits = second.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE);
+            double full = hits.getValue();
+            int due = Stipendium.due(level, id);
+            helper.assertTrue(due == 1, "one veles gets " + due + " denarii a day");
+            var there = java.util.List.of(player);
+            helper.assertTrue(Stipendium.pay(level, id, there) == -1, "paid out of nothing");
+            Stipendium.mood(level, id);
+            helper.assertTrue(Math.abs(hits.getValue() - full) < 0.001, "he grumbles on the first day already");
+            helper.assertTrue(Stipendium.pay(level, id, there) == -1, "paid out of nothing");
+            Stipendium.mood(level, id);
+            helper.assertTrue(Math.abs(hits.getValue() - 0.9 * full) < 0.001, "unpaid for two days he hits with " + hits.getValue() + " of " + full);
+            player.getInventory().add(new ItemStack(RRRegistries.DENARIUS.get(), 3));
+            helper.assertTrue(Stipendium.pay(level, id, there) == due && player.getInventory().countItem(RRRegistries.DENARIUS.get()) == 3 - due, "not paid from the purse");
+            Stipendium.mood(level, id);
+            helper.assertTrue(Math.abs(hits.getValue() - full) < 0.001 && EmpireState.get(level).unpaidDays(id) == 0, "paid, but still sour");
 
             // legion order: form up in front of the board (board faces north → rows north of it)
             int ordered = RecruitmentService.armyCommand(player, board, "rally");

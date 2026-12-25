@@ -23,7 +23,7 @@ import java.util.Map;
 public final class SettingsScreen extends Screen {
     private static final double[] STEPS = {0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 3, 4, 5};
     private static final int BORDER = 0xFF3B2414, GOLD = 0xFFC9A43A, PARCHMENT = 0xFFEFE2C0, DARK = 0xFFE2D1A6, CRIMSON = 0xFF7A1712, INK = 0x3B2414, MUTED = 0x7A6446;
-    private static final int ROW = 19, W = 420, H = 259;
+    private static final int ROW = 16, W = 420, H = 259;
 
     private record Factor(String key, ModConfigSpec.DoubleValue value) {}
     private record Switch(String key, ModConfigSpec.BooleanValue value) {}
@@ -32,8 +32,8 @@ public final class SettingsScreen extends Screen {
             new Factor("deeds", RRConfig.DEED_SPEED), new Factor("retinue", RRConfig.RETINUE_XP), new Factor("prices", RRConfig.PRICE_FACTOR),
             new Factor("rewards", RRConfig.REWARD_FACTOR), new Factor("industry", RRConfig.INDUSTRY_FACTOR), new Factor("recovery", RRConfig.RETINUE_RECOVERY), new Factor("growth", RRConfig.SETTLEMENT_GROWTH_SPEED),
             new Factor("people", RRConfig.LIFE_FACTOR));
-    private static final List<Switch> SWITCHES = List.of(new Switch("spawn", RRConfig.SPAWN_PROTECTION), new Switch("repairs", RRConfig.VILLAGE_REPAIRS), new Switch("bandits", RRConfig.BANDITS_ENABLED), new Switch("tombs", RRConfig.TOMBS_ENABLED));
-    /** Ready-made mixtures, in the order of {@link #FACTORS}. */
+    private static final List<Switch> SWITCHES = List.of(new Switch("spawn", RRConfig.SPAWN_PROTECTION), new Switch("repairs", RRConfig.VILLAGE_REPAIRS), new Switch("bandits", RRConfig.BANDITS_ENABLED), new Switch("tombs", RRConfig.TOMBS_ENABLED), new Switch("pay", RRConfig.ARMY_PAY));
+    /** Ready-made mixtures, in the order of {@link #FACTORS}; what comes after them there stays as it is. */
     private static final Map<String, double[]> MIXTURES = new java.util.LinkedHashMap<>();
     static {
         MIXTURES.put("easy", new double[]{2, 1.5, 2, 2, 0.5, 1.5, 2, 0.5, 1});
@@ -70,7 +70,7 @@ public final class SettingsScreen extends Screen {
         private final Factor f;
 
         Slider(Factor f, int x, int y, int w) {
-            super(x, y, w, 17, Component.empty(), step(f.value.get()) / (double) (STEPS.length - 1));
+            super(x, y, w, ROW - 1, Component.empty(), step(f.value.get()) / (double) (STEPS.length - 1));
             this.f = f;
             updateMessage();
             setTooltip(Tooltip.create(Component.translatable("rebuildrome.settings." + f.key + ".hint")));
@@ -93,7 +93,7 @@ public final class SettingsScreen extends Screen {
         int bw = (W - 24) / 3, i = 0;
         for (var m : MIXTURES.entrySet()) {
             Button b = Button.builder(Component.translatable("rebuildrome.settings.mix." + m.getKey()), x -> {
-                for (int k = 0; k < FACTORS.size(); k++) FACTORS.get(k).value.set(m.getValue()[k]);
+                for (int k = 0; k < m.getValue().length; k++) FACTORS.get(k).value.set(m.getValue()[k]);
                 rebuildWidgets();
             }).bounds(left + 8 + i++ * (bw + 4), top + 24, bw, 18).build();
             b.setTooltip(Tooltip.create(Component.translatable("rebuildrome.settings.mix." + m.getKey() + ".hint")));
@@ -110,7 +110,7 @@ public final class SettingsScreen extends Screen {
             Button b = Button.builder(label(s), x -> {
                 s.value.set(!s.value.get());
                 x.setMessage(label(s));
-            }).bounds(left + 8 + k * (bw + 4), top + 50 + FACTORS.size() * ROW, bw, 18).build();
+            }).bounds(left + 8 + k % 3 * (bw + 4), top + 49 + FACTORS.size() * ROW + k / 3 * 18, bw, 17).build();
             b.setTooltip(Tooltip.create(Component.translatable("rebuildrome.settings." + s.key + ".hint")));
             b.active = mine;
             addRenderableWidget(b);

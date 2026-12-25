@@ -149,6 +149,7 @@ final class AutotestConsole {
                     t.put("legion", men);
                     t.putInt("army", 7);
                     t.putInt("armyLimit", 14);
+                    t.putInt("pay", 6);
                     t.putInt("warehouseFood", 120);
                     io.github.iixtapout.rebuildrome.client.RecruitmentScreen.show(t);
                     io.github.iixtapout.rebuildrome.client.RecruitmentScreen.selectTab(1);

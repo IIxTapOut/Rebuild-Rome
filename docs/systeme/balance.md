@@ -204,6 +204,22 @@ Gegnern. Wer schlecht führt oder zu wenig Männer mitbringt, verliert weiterhin
 - **Phalanx:** Von vorn hält sie 38 % Nahkampfschaden ab (bis 23.12.: 25 %, danach 32 %), dafür haben Hopliten etwas weniger Leben. Sonst verlor sie frontal jeden zweiten Kampf gegen zehn Krieger.
 - **Kampfrausch** (Gallier, Germanen) greift bei Kriegern erst unter 35 % Leben, bei der Elite unter 50 %.
 
+## Tagessold (Stipendium, 25.12.)
+Jeden Morgen bekommt jeder Soldat ein Zwanzigstel dessen, was seine Anwerbung kostet (`StipendRules.SHARE`), nach der Münzschmiede und mit dem Preisregler.
+
+| Volle Legion | Mann | Sold am Tag | Anteil an den Einnahmen (geschätzt) |
+|---|---|---|---|
+| Oppidum | 8 | 2 | 3 % |
+| Municipium | 14 | 8 | 8 % |
+| Colonia | 24 | 17 | 9 % |
+| Urbs | 34 | 26 | 10 % |
+| Caput Imperii | 57 | 46 | 12 % |
+
+- **Woher:** erst aus dem Lagerhaus, der Rest aus der Tasche des Stadtgründers. Ganz oder gar nicht: Reicht es nicht, bleibt alles liegen.
+- **Kein Geld:** Der erste Tag ist verziehen. Ab dem zweiten schlagen die Soldaten 10 % schwächer zu, bis wieder gezahlt wird. Niemand läuft davon, Schulden gibt es nicht.
+- **Wer zählt:** Soldaten in geladenem Land, solange jemand aus der Stadt online ist. Leibwächter bekommen keinen Sold.
+- **Abschalten:** Einstellungen → „Tagessold“ (`army.dailyPay`). Anzeige: Rekrutierungstafel → Legion. Code: `military/recruit/Stipendium`, Tests `StipendRulesTest`,
+  `recruitment_board_recruits_and_pays`.
+
 ## Offen
-- Es gibt keinen laufenden Sold. Spät im Spiel fehlt damit eine dauerhafte Ausgabe; möglich wäre ein kleiner Tagessold.
 - Die Spielerseite ist gerechnet, nicht über viele Tage gespielt.

@@ -6,6 +6,9 @@ Neueste Einträge oben. Format: `## JJJJ-MM-TT – Kurztitel` + Stichpunkte.
 - **Eigene römische Werkstätten und Wohnhäuser** statt der byzantinischen: Schmiede, Bäckerei mit Eselsmühle, Steinmetz mit Kran, Zimmerei mit Sägegrube, Baumeister, Garküche, Taverne mit Gästebetten
   und zwei Wohnhäuser. 43 Baupläne: erst Holz und Bruchstein, dann Putz und Ziegeldach, dann ein Obergeschoss, zuletzt Marmor und Kolonnade. Jedes Handwerk hat eigene Farben. Gilt für neue Städte und
   neue Bauplätze, byzantinische Häuser bleiben stehen und lassen sich weiter ausbauen. `docs/systeme/stadtplaner.md`.
+- **Tagessold:** Deine Soldaten bekommen jeden Morgen ein paar Denare aus dem Lager oder deiner Tasche, 2 am Tag im Oppidum, 46 mit voller Legion in der Hauptstadt der Welt. Fehlt das Geld zwei Tage
+  lang, schlagen sie 10 % schwächer zu, bis du wieder zahlst. Abschaltbar in den Einstellungen. `docs/systeme/balance.md`.
+- **Behoben:** Der Knopf „Gräber“ lag außerhalb des Einstellungsfensters, und die fertigen Mischungen („Gemütlich“ …) brachten das Spiel zum Absturz.
 - **Behoben:** Lag ein Viertel abseits, zog sich die Stadtmauer nur um dieses eine Viertel. Eine alte Ruine blieb manchmal zur Hälfte stehen.
 - **Neun neue Werkstätten** in Dörfern und Hauptstädten: Karthager bekommen Töpfer, Glasbläser und Schiffbauer (mit einer Galeere auf der Helling), Ägypter Kupferschmied, Papyrusmacher und Leinenweber,
   Illyrer Helmschmied, Hirtenhof mit Käserei und die Brauerei für ihr Gerstenbier Sabaia. `tools/roma/peoples_workshops.py`.
