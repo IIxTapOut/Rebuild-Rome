@@ -370,6 +370,7 @@ public final class FormationService {
         } else if (f.mode != Formation.Mode.MARCH) return;
         boolean push = f.mode == Formation.Mode.ATTACK && (f.act == BattleMind.Act.THROUGH || f.act == BattleMind.Act.RETREAT);
         if (f.contact && !push) return;                                // shields against shields: no step further
+        if (f.act == BattleMind.Act.THROUGH && pointsAhead(level, f)) return;       // nobody walks into a wall of levelled spears
         double left = Math.hypot(f.targetX - f.x, f.targetZ - f.z);
         if (left < stop) {
             if (f.mode == Formation.Mode.MARCH) FormationMind.arrived(level, f, men, now);
@@ -409,6 +410,23 @@ public final class FormationService {
         f.x = nx;
         f.z = nz;
         f.y = g;
+    }
+
+    /** An enemy phalanx in good order shows this formation its front, a few steps ahead: what else breaks lines ends at its points. */
+    private static boolean pointsAhead(ServerLevel level, Formation f) {
+        for (Formation o : FormationState.get(level).all()) {
+            if (o == f || o.tactic != Tactic.PHALANX || o.loosed || o.cohesion() < TacticRules.SOLID || Math.abs(o.y - f.y) > 3) continue;
+            double[] l = local(o, f.x, f.z);
+            if (l[1] < 0 || l[1] > 4.5 || Math.abs(l[0]) > o.half() + 1) continue;
+            Mob mine = first(level, f), theirs = first(level, o);
+            if (mine != null && theirs != null && hostile(mine, theirs)) return true;
+        }
+        return false;
+    }
+
+    private static Mob first(ServerLevel level, Formation f) {
+        for (UUID u : f.men) if (level.getEntity(u) instanceof Mob m && m.isAlive()) return m;
+        return null;
     }
 
     /** Pace of a squadron in blocks per tick: on the way, and in the charge. */

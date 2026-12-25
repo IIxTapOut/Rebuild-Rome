@@ -10,6 +10,9 @@ Neueste Einträge oben. Format: `## JJJJ-MM-TT – Kurztitel` + Stichpunkte.
   lang, schlagen sie 10 % schwächer zu, bis du wieder zahlst. Abschaltbar in den Einstellungen. `docs/systeme/balance.md`.
 - **Volle Legendenausrüstung gezügelt:** Mit fünf Legenden und 60 Fähigkeitspunkten blieb man gegen 20 Prätorianer unverletzt. Der Gladius des Romulus heilt jetzt höchstens alle 5 Sekunden und schlägt
   mit +2 statt +3 zu. 12 auf einmal gehen weiter gut, 16 werden knapp, 20 sind zu viele. `docs/systeme/balance.md`.
+- **Phalanx hält stand:** Der Keil der Gallier und Germanen schob sich bisher einfach durch die Speere, die Phalanx verlor sogar öfter als dieselben Männer ohne Ordnung. Jetzt bleibt er an den Speerspitzen
+  stehen. 12 Griechen gegen 12 Gallier: vorher 2 : 5 Überlebende, jetzt 10 : 0. Wer eine Phalanx schlagen will, muss an ihre Seite oder schießen. `docs/systeme/taktiken.md`.
+- **Bogenschützen auf „Halten“** weichen höchstens 5 Blöcke aus und schießen weiter, statt bis zu 16 Blöcke davonzulaufen.
 - **Behoben:** Der Knopf „Gräber“ lag außerhalb des Einstellungsfensters, und die fertigen Mischungen („Gemütlich“ …) brachten das Spiel zum Absturz.
 - **Behoben:** Lag ein Viertel abseits, zog sich die Stadtmauer nur um dieses eine Viertel. Eine alte Ruine blieb manchmal zur Hälfte stehen.
 - **Neun neue Werkstätten** in Dörfern und Hauptstädten: Karthager bekommen Töpfer, Glasbläser und Schiffbauer (mit einer Galeere auf der Helling), Ägypter Kupferschmied, Papyrusmacher und Leinenweber,

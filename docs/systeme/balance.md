@@ -203,6 +203,10 @@ Gemessen am 24.12. mittags mit `RR_ARGS="-PgreatBalance=<Stufe> -PbalanceRuns=<K
 **Gegen eine Übermacht** (Stufe 3, Gallier und Griechen): 30 gegen 33 gewinnt Rom 9 von 10 Kämpfen, 30 gegen 38 verliert Rom alle acht Kämpfe. Der Vorsprung liegt also grob zwischen einem Zehntel und einem Viertel mehr
 Gegnern. Wer schlecht führt oder zu wenig Männer mitbringt, verliert weiterhin.
 
+**Seit die Truppen eine Stufe früher kommen** (24.12. abends, Finns Wunsch), stehen auf Stufe 3 auch Triarier und Prätorianer in Roms Aufgebot. Nachgemessen am 25.12., je 3 Kämpfe 36 : 36: Rom gewinnt alle,
+gegen sieben Völker bleiben ihm 23 bis 25 Mann (vorher 11 bis 20). Das ist mehr als „ein gutes Stück stärker“. Wer es knapper will, dreht am Leben der Römer (`cultures/roman.json`). In der Stadt bremst weiter der Preis:
+Ein Aufgebot mit so vielen Prätorianern muss man sich erst leisten.
+
 - Eingestellt am 24.12.: Rom +7 % Leben, Germanen −5 %, Karthager −8 % (Heilige Schar −13 %), Gallier −5 % (Soldurii −9 %), Daker und Ägypter −3 %. Bis dahin gewann Rom bei gleicher Zahl 84 %
   (Stufe 3) und 66 % (Stufe 5).
 - Vergleichsmaß: Rom gegen Rom, 36 : 36. Dem Sieger bleiben 4–14 Mann, im Schnitt 9. Kleine Vorteile schaukeln sich auf: Ein Vorsprung von 15 Mann heißt nicht „doppelt so stark“.

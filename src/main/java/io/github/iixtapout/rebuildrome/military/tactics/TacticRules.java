@@ -53,6 +53,9 @@ public final class TacticRules {
         };
     }
 
+    /** From this cohesion on a phalanx stops a wedge at the points of its spears. */
+    public static final double SOLID = 0.6;
+
     /** Men who have just broken a line fight with the swing of it for a while. */
     public static final double SWING = 1.15;
     public static final int SWING_TICKS = 200;

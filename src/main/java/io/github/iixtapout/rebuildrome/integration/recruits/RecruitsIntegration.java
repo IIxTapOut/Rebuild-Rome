@@ -160,6 +160,12 @@ public final class RecruitsIntegration implements FactionAccess, io.github.iixta
         }
     }
 
+    @Override
+    public void stand(net.minecraft.world.entity.Mob soldier) {
+        if (soldier instanceof com.talhanation.recruits.entities.AbstractRecruitEntity r && r.getFleeing()) r.setFleeing(false);
+        soldier.getNavigation().stop();
+    }
+
     /** Recruits aggro state 1 = aggressive: monsters, enemy teams and non-allied players/recruits; no villagers. */
     @Override
     public void setAggressive(net.minecraft.world.entity.Mob soldier) {

@@ -80,6 +80,9 @@ public interface UnitAccess {
     /** Bodyguards: never hungry, never disheartened. */
     default void tend(Mob soldier) {}
 
+    /** Ends his flight from an enemy: he stands where he is. */
+    default void stand(Mob soldier) { soldier.getNavigation().stop(); }
+
     /** Knocks his shield aside for a while. */
     default void disableShield(Mob soldier) { soldier.stopUsingItem(); }
 

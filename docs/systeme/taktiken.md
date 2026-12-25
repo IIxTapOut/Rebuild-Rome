@@ -41,6 +41,8 @@ suchen → anrücken (um eine feindliche Front herum) → durchbrechen → **fre
   davor, sondern schwenkt sofort zum Feldherrn um. Vorher blieb er bis zu zehn Sekunden vor dem Hindernis stehen und wurde eingeholt. GameTest `a_wall_does_not_hold_up_the_way_out`.
 - **Vorrücken** weckt den Angriff ab 11 Blöcken (Reiter 18), danach geht der Marsch weiter. **Halten** startet nie einen Angriff.
 - **Dach:** Fünf Geschosse in 3 s und kein Nahkämpfer in 10 Blöcken: Schildwall → Testudo, und zurück.
+- **Phalanx gegen Keil (25.12.):** Eine geordnete Phalanx (ab 60 % am Platz) hält den Keil an ihren Speerspitzen auf (`FormationService.pointsAhead`). Vorher schob er sich durch sie hindurch, und die
+  Männer kämpften mitten zwischen den Reihen. Umgangen bricht die KI-Phalanx die Reihen sofort auf, statt sich langsam mit dem Rücken zum Feind herauszuhauen.
 - KI: Völker mit `wedge` in `tactics` nutzen ihn auch, Reiter ab 5 Mann. Umgangene Blöcke hauen sich einmal heraus, bevor sie sich auflösen.
 
 | Messung `[wedge]`, nur eine Seite mit Keil | mit | ohne |
@@ -86,6 +88,19 @@ Minecraft und Epic Knights). Rom rot/gelb mit Strahlen, Hopliten je „Stadt“ 
 - `tools/autotest.sh -Pscene=console` – ferngesteuerter Client: Zeilen an `run/autotest.cmd` anhängen
   (`scene testudo|shieldwall|phalanx|spartans|germans|arrows|battle|charge|legion`, `cam`, `wait`, `shot`, `order`, `quit`);
   Haltungen live nachstellen über `run/stances.properties` + `poses`.
+
+Messung 25.12. (12 gegen 12, je 10 Kämpfe, Überlebende im Schnitt, `-PtacticsBalance=phalanx -PbalanceRuns=10`):
+
+| Phalanx gegen | vorher | jetzt | dieselben Männer ohne Taktik |
+|---|---|---|---|
+| gallische Krieger (Keil) | 2,2 : 5,4 | 10,0 : 0 | 5–7 : 0,6 |
+| Legionäre | 1,5 : 6,9 | 7,1 : 0 | 2 : 2–4 |
+| gallische Reiter | 10,5 : 2,4 | 10,2 : 0,8 | 11,7 : 0 |
+
+In großen Schlachten mit Feldherrn (36 gegen 36) gewinnt Rom gegen Griechen weiterhin (`balance.md`).
+
+**Schützen auf „Halten“ (25.12.):** Eigene Bogenschützen und Plänkler weichen einem Gegner höchstens 5 Blöcke von ihrem Platz aus (`military/ArcherPost`), dann stehen sie und schießen. Vorher liefen sie
+8 bis 16 Blöcke weit. Am Ausgang ändert das nichts: Sechs Schützen ohne Fußvolk verlieren gegen fünf Krieger in beiden Fällen. Test `archers_on_hold_stay_by_their_post`.
 
 Messung 22.12. (12 gegen 12, Überlebende): Phalanx–Gallier 12:0, Phalanx–Legion 0:8 (ohne Taktik 1:7),
 Phalanx–Reiter 8:1 (ohne 12:0), Legion–Bogenschützen 12:0, Germanen–Legion 0:12. **Rom ist insgesamt klar stärker** –

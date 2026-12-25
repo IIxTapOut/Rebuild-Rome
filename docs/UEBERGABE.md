@@ -5,7 +5,8 @@
 ## Nächste Aufgaben
 1. **Finn, 24.12. 23:52: „Überarbeite das gerne alles nacheinander“** – alle neun Punkte aus der Übersicht („Rebuild Rome: Was drin ist, was fehlt“) der Reihe nach, auch Belagerungen. Nach jedem Punkt testen, pushen, Bild:
    1 Häfen am Meer (✅ am selben Abend behoben), 2 Dörfer im Wald und am Steilhang (✅ 25.12.), 3 mehr Werkstätten für Karthager, Illyrer,
-   Ägypter (✅ 25.12.), 4 eigene römische Hütten, 5 Tagessold, 6 volle Legendenausrüstung, 7 Phalanx der KI, 8 Schützen auf „Halten“, 9 Belagerungen.
+   Ägypter (✅ 25.12.), 4 eigene römische Hütten (✅ 25.12.), 5 Tagessold (✅ 25.12.), 6 volle Legendenausrüstung (✅ 25.12.), 7 Phalanx der KI (✅ 25.12.),
+   8 Schützen auf „Halten“ (✅ 25.12.), 9 Belagerungen.
 2. Danach: Finns Probespiel und was er daraus wünscht.
 
 ## Zuletzt erledigt

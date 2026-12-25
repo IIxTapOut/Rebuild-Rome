@@ -146,7 +146,8 @@ public final class TacticsAI {
             return;
         }
         if (f.flanked >= 45) {                                         // surrounded: out of here once, after that every man for himself
-            if (f.retreats == 0 && f.cohesion() > 0.4) { FormationMind.cutOut(level, f, men, now); return; }
+            // a phalanx cannot cut its way out: too slow, and its spears point the wrong way. Spears down, swords out
+            if (f.retreats == 0 && f.cohesion() > 0.4 && f.tactic != Tactic.PHALANX) { FormationMind.cutOut(level, f, men, now); return; }
             RebuildRome.LOGGER.info("[Tactics] {} are outflanked and break ranks", men.get(0).getTeam().getName());
             free(level, f, men, now, 260);
             return;

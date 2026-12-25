@@ -76,4 +76,59 @@ public final class ArcherSupportTests {
                     h.assertTrue(n[2] <= n[0] / 20, t.id() + ": " + n[2] + " arrows in the backs of their own men");
                 }).thenSucceed();
     }
+
+    /** Archers told to hold step back from a man at their throat, but stay by their post: they do not run across the whole field. */
+    @GameTest(template = "empty", timeoutTicks = 20000, batch = "archers_hold")
+    public static void archers_on_hold_stay_by_their_post(GameTestHelper h) {
+        TacticsGameTests.floor(h);
+        var level = h.getLevel();
+        FactionAccess fa = Integrations.factions();
+        String gauls = fa.createAiFaction("Haltprobe G", "gallic").orElseThrow(), rome = fa.createAiFaction("Haltprobe R", "roman").orElseThrow();
+        fa.setRelation(rome, gauls, FactionAccess.Relation.ENEMY);
+        int[] arrows = {0};
+        java.util.Set<Mob> all = new java.util.HashSet<>();
+        Consumer<EntityJoinLevelEvent> shot = e -> { if (e.getEntity() instanceof AbstractArrow a && a.getOwner() instanceof Mob m && all.contains(m)) arrows[0]++; };
+        NeoForge.EVENT_BUS.addListener(EntityJoinLevelEvent.class, shot);
+        final int rounds = Integer.getInteger("rebuildrome.balanceRuns", 4) > 4 ? 12 : 2;
+        double[] far = {0}, sum = new double[4];
+        int[] round = {0}, began = {0};
+        List<Mob>[] now = new List[]{List.of(), List.of()};
+        List<Vec3> post = new java.util.ArrayList<>();
+        double[] worst = {0};
+        TacticsGameTests.loop(() -> {
+            if (round[0] >= rounds) return true;
+            if (now[0].isEmpty()) {
+                List<Mob> men = TacticsGameTests.troop(h, "roman", rome, 18, 18, "sagittarii", 6);
+                var chief = FakePlayerFactory.get(level, new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "Haltprobe" + round[0]));     // a player may only hire so many
+                for (Mob m : men) { h.assertTrue(Integrations.units().hire(m, chief), "not hired"); fa.assignToFaction(m, rome); Integrations.units().holdPosition(m, m.blockPosition()); }
+                all.addAll(men);
+                post.clear();
+                men.forEach(m -> post.add(m.position()));
+                now[0] = men;
+                now[1] = TacticsGameTests.troop(h, "gallic", gauls, 18, 38, "warrior", 5);
+                began[0] = (int) h.getTick();
+                far[0] = 0;
+                arrows[0] = 0;
+                return false;
+            }
+            for (int i = 0; i < now[0].size(); i++) if (now[0].get(i).isAlive()) far[0] = Math.max(far[0], now[0].get(i).position().multiply(1, 0, 1).distanceTo(post.get(i).multiply(1, 0, 1)));
+            long men = now[0].stream().filter(Mob::isAlive).count(), foes = now[1].stream().filter(Mob::isAlive).count();
+            int took = (int) h.getTick() - began[0];
+            if (men > 0 && foes > 0 && took < 1500) return false;
+            RebuildRome.LOGGER.info("[Archers] on hold: {} of 6 archers, {} of 5 warriors left after {} ticks, {} arrows, strayed {}", men, foes, took, arrows[0], String.format(java.util.Locale.ROOT, "%.1f", far[0]));
+            sum[0] += men; sum[1] += foes; sum[2] += arrows[0]; sum[3] += far[0];
+            worst[0] = Math.max(worst[0], far[0]);
+            now[0].forEach(Mob::discard);
+            now[1].forEach(Mob::discard);
+            now[0] = List.of();
+            round[0]++;
+            return false;
+        });
+        h.succeedWhen(() -> {
+            h.assertTrue(round[0] >= rounds, "still fighting");
+            NeoForge.EVENT_BUS.unregister(shot);
+            RebuildRome.LOGGER.info(String.format(java.util.Locale.ROOT, "[Archers] on hold, %d fights: %.1f archers and %.1f warriors left, %.0f arrows, strayed %.1f on average, %.1f at most", rounds, sum[0] / rounds, sum[1] / rounds, sum[2] / rounds, sum[3] / rounds, worst[0]));
+            h.assertTrue(worst[0] < 8, "an archer on hold went " + worst[0] + " blocks away");
+        });
+    }
 }
