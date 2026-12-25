@@ -2,6 +2,18 @@
 
 Neueste Einträge oben. Format: `## JJJJ-MM-TT – Kurztitel` + Stichpunkte.
 
+## 2026-12-25 (nachts) – Gladiatorenschule und eigene Spuren
+- **Eigene Gladiatorenschule:** Kauf Brocchus den Ludus Magnus ab, nimm Männer auf (auch Gefangene aus deinen Städten), bilde sie aus und schick sie ins Kolosseum. Du siehst jeden Kampf, kannst wetten, oder **du kämpfst selbst neben
+  deinem Mann**, zwei gegen zwei. Wer sich bewährt, bekommt das Holzschwert und wird Leibwächter, Lehrer, Soldat oder ein freier Mann. Im Hof üben sie den ganzen Tag. `/rom ludus`, `docs/systeme/gladiatorenschule.md`.
+- **Eigene Spuren:** Statue (mit deinem Gesicht), Brunnen, Siegessäule und Reiterstandbild an den großen Straßen Roms, mit lateinischer Inschrift. Nach einem Triumph steht dein Name auf einem Bogen, und die Waffen besiegter Völker
+  stehen auf dem Kapitol. `/rom denkmal`, `docs/systeme/spuren.md`.
+- **Neues Ereignis:** Das Volk will deinen besten Gladiator frei sehen.
+- **Bürgerkrieg:** Deine Gladiatoren kämpfen im Kampf um Rom an deiner Seite.
+- **Behoben, Wetten in der Arena:** Von zwei gleich starken Schildträgern gewann in vier von fünf Kämpfen der zweite. Jetzt ist es ausgeglichen, alle Quoten sind neu gemessen. Das krumme Schwert des Thraex greift um Schilde herum.
+- **Behoben:** Sandboden über Höhlen fiel manchmal hinein und ließ Löcher (Ludus Magnus). Gilt für neu gebaute Städte.
+- **Behoben:** Manche Soldaten standen auf dem Übungsplatz knapp neben ihrem Platz und übten nie.
+- Lange Namen passen jetzt in die Titel vor einem Kampf.
+
 ## 2026-12-25 (nachts) – Bürgerkrieg und Kaiserzeit
 - **Fünf Feldherren** führen die Legionen Roms. Mit Briefen, Geschenken, Versprechen und Siegen ziehst du sie auf deine Seite, bevor du gegen Rom ziehst. `/rom feldherren`, `docs/systeme/buergerkrieg.md`.
 - **Ein richtiger Krieg:** Rom schickt Heere gegen deine Stadt und stellt sich dir im Feld. Dann wird um Rom gekämpft: Tor, Straße, Forum. Verbündete Feldherren kommen mit ihren Männern dazu. Die Soldaten des Senats tragen Blau.

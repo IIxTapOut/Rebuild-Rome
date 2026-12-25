@@ -1,5 +1,5 @@
 {
-  "rating": 1.1,
+  "rating": 1.19,
   "unit": {
     "id": "secutor",
     "role": "heavy_infantry",
@@ -22,6 +22,6 @@
     }
   },
   "against": {
-    "thraex": 0.32
+    "thraex": 0.6
   }
 }

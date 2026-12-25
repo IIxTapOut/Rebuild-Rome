@@ -88,6 +88,11 @@ public final class LifeService {
             var e = news.get(news.size() - 1 - rnd.nextInt(Math.min(4, news.size())));
             return Component.translatable("rebuildrome.life.news." + rnd.nextInt(3), ChronicleText.line(e.key(), e.args()));
         }
+        if (rnd.nextInt(5) == 0 && io.github.iixtapout.rebuildrome.senate.SenateService.inRome(p)) {
+            Component c = io.github.iixtapout.rebuildrome.rome.traces.TraceService.gossip(level, p);
+            if (c == null) c = io.github.iixtapout.rebuildrome.rome.ludus.LudusService.gossip(level, p);
+            if (c != null) return c;
+        }
         String topic = switch (t.role) {
             case WATER -> "water";
             case TRAVELLER -> "traveller";

@@ -164,14 +164,20 @@ final class Favours {
                 return Component.translatable(f.key("crate.said"));
             }, day, p));
             }
-            case BROCCHUS -> out.add(new Choice("arena", Component.translatable(f.key("arena")), Component.translatable(f.key("arena.hint")), true, () -> { ArenaService.open(p, ArenaService.ROME); return null; }));
+            case BROCCHUS -> {
+                out.add(new Choice("arena", Component.translatable(f.key("arena")), Component.translatable(f.key("arena.hint")), true, () -> { ArenaService.open(p, ArenaService.ROME); return null; }));
+                if (io.github.iixtapout.rebuildrome.rome.ludus.LudusService.on(p.server.overworld())) out.add(new Choice("ludus", Component.translatable(f.key("ludus")), Component.translatable(f.key("ludus.hint")), true, () -> { io.github.iixtapout.rebuildrome.rome.ludus.LudusService.open(p); return null; }));
+            }
             case CORNELIA -> out.add(favour("bless", f, t, 0, next, FigureService.price(p, 8), coins, free, () -> {
                 p.addEffect(new MobEffectInstance(MobEffects.LUCK, 20 * 1200, 0));
                 p.addEffect(new MobEffectInstance(MobEffects.HEALTH_BOOST, 20 * 1200, t.regard >= FigureRules.FRIEND ? 1 : 0));
                 p.heal(8);
                 return Component.translatable(f.key("bless.said"));
             }, day, p));
-            case APOLLONIOS -> out.add(new Choice("house", Component.translatable(f.key("house")), Component.translatable(f.key(t.regard < 15 ? "house.none" : t.regard < FigureRules.FRIEND ? "house.some" : "house.most")), false, () -> null));
+            case APOLLONIOS -> {
+                if (io.github.iixtapout.rebuildrome.rome.traces.TraceService.on(p.server.overworld())) out.add(new Choice("traces", Component.translatable(f.key("traces")), Component.translatable(f.key("traces.hint")), true, () -> { io.github.iixtapout.rebuildrome.rome.traces.TraceService.act(p, new String[]{"trace"}); return null; }));
+                out.add(new Choice("house", Component.translatable(f.key("house")), Component.translatable(f.key(t.regard < 15 ? "house.none" : t.regard < FigureRules.FRIEND ? "house.some" : "house.most")), false, () -> null));
+            }
             case SYRUS -> {
                 if (io.github.iixtapout.rebuildrome.rome.places.PlaceService.on(p.server.overworld())) out.add(new Choice("tavern", Component.translatable(f.key("tavern")), Component.translatable(f.key("tavern.hint")), true, () -> { io.github.iixtapout.rebuildrome.rome.places.PlaceService.open(p, io.github.iixtapout.rebuildrome.rome.places.Haunt.TAVERN); return null; }));
                 out.add(favour("rumour", f, t, -20, next, FigureService.price(p, 18), coins, free, () -> TombService.reveal(p)

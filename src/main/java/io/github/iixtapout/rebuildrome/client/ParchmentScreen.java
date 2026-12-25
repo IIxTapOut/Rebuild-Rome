@@ -93,6 +93,9 @@ abstract class ParchmentScreen extends Screen {
         return over;
     }
 
+    /** Something small on a picture that can be clicked. */
+    void spot(int x, int y, int w, int h, Runnable own) { spots.add(new Spot(x, y, w, h, null, own, true)); }
+
     /** @param chosen it is what is set now */
     void button(GuiGraphics g, Component label, int x, int y, int w, int h, boolean on, boolean chosen, int mx, int my, String command, Runnable own, Component tip) {
         field(g, x, y, w, h, on, mx, my, command, own, tip);

@@ -64,6 +64,7 @@ public final class RebuildRome {
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.arena.ArenaService::onJoin);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.arena.ArenaService::onStopping);
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGHEST, io.github.iixtapout.rebuildrome.arena.ArenaService::onIncoming);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGHEST, io.github.iixtapout.rebuildrome.arena.ArenaService::onBlock);
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST, io.github.iixtapout.rebuildrome.arena.ArenaService::onDamage);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.city.CityService::onServerStopped);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.life.LifeService::onServerTick);
@@ -75,6 +76,12 @@ public final class RebuildRome {
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.rome.places.PlaceService::onServerTick);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.rome.places.PlaceService::onServerStopped);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.rome.experts.ExpertService::onServerTick);
+        NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.rome.traces.TraceService::onServerTick);
+        NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.rome.traces.TraceService::onServerStopped);
+        NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.rome.ludus.LudusService::onServerTick);
+        NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.rome.ludus.LudusService::onServerStopped);
+        NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.rome.ludus.LudusYard::onInteract);
+        NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.rome.ludus.LudusYard::onJoin);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.rome.travel.CarriageService::onServerStopped);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.music.MusicService::onServerTick);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.music.MusicService::onLogin);

@@ -140,8 +140,12 @@ public final class BlueprintPlacer {
                         placed++;
                     }
                     case NORMAL -> {
-                        level.setBlock(pos, states.get(idx), Block.UPDATE_CLIENTS);
+                        BlockState s = states.get(idx);
+                        level.setBlock(pos, s, Block.UPDATE_CLIENTS);
                         placed++;
+                        // sand over a cave or cellar would drop into it one day and leave a hole in the floor
+                        if (s.getBlock() instanceof net.minecraft.world.level.block.FallingBlock && net.minecraft.world.level.block.FallingBlock.isFree(level.getBlockState(pos.move(0, -1, 0))))
+                            level.setBlock(pos, (s.is(net.minecraft.tags.BlockTags.SAND) ? Blocks.SANDSTONE : Blocks.COBBLESTONE).defaultBlockState(), Block.UPDATE_CLIENTS);
                     }
                 }
             }

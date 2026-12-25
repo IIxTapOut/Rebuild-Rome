@@ -18,7 +18,7 @@ class ArenaRulesTest {
     @Test
     void theStrongerOnePaysLess() {
         assertTrue(ArenaRules.odds(0.7) < ArenaRules.odds(0.3));
-        assertEquals(0.7, ArenaRules.chance(4, 3), 0.01);
+        assertEquals(0.7, ArenaRules.chance(1.2, 1), 0.02);
     }
 
     @Test

@@ -22,7 +22,9 @@ public final class Option {
         // for the province the affair is about
         UNREST, LOYALTY, MILD, RECALL,
         // for him who marches on Rome, and for an emperor
-        CROSS, LISTS, DAGGERS
+        CROSS, LISTS, DAGGERS,
+        // for the best man of his school of gladiators
+        FREED, SOLD
     }
 
     /** @param what party, figure, item, deed or affair, depending on the kind; {@code by} the number, {@code more} days */
@@ -81,6 +83,8 @@ public final class Option {
     Option lists() { return add(Kind.LISTS, "", 0, 0); }
     /** Murderers come at night. */
     Option daggers(int men) { return add(Kind.DAGGERS, "", men, 0); }
+    /** The best known gladiator of his school is set free, or goes to somebody else. */
+    Option star(boolean free) { return add(free ? Kind.FREED : Kind.SOLD, "", 0, 0); }
     Option follow(String affair, int days) { return add(Kind.FOLLOW, affair, 0, days); }
 
     /** He promises a deed ({@link io.github.iixtapout.rebuildrome.skill.Deeds}) within some days; what follows belongs to success until {@link #orElse}. */

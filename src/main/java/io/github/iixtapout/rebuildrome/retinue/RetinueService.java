@@ -247,7 +247,7 @@ public final class RetinueService {
     /** His face, the same for as long as the player has him: shield bearers and swordsmen differ, and so do the guards of two players. */
     public static String look(Companion c) {
         var d = c.def();
-        return "guard#" + (Math.floorMod(c.owner.hashCode(), 4) + 4 * Math.floorMod(d == null ? 0 : d.order(), 2));
+        return (d != null && d.freed() ? "gladiator#" : "guard#") + (Math.floorMod(c.owner.hashCode(), 4) + 4 * Math.floorMod(d == null ? 0 : d.order(), 2));
     }
 
     /** Puts on the gear of his rank in the player's colour. */
@@ -301,12 +301,35 @@ public final class RetinueService {
     /** Recruits a bodyguard; pays from the pockets first, then from the town's warehouse. */
     public static Optional<Companion> hire(ServerPlayer p, String id) {
         RetinueDefinition d = RetinueRegistry.INSTANCE.byId(id);
-        if (d == null || d.horse()) return Optional.empty();
+        if (d == null || d.horse() || d.freed()) return Optional.empty();
         Status s = status(p, d);
         if (s != Status.OK) {
             tell(p, ChatFormatting.RED, "status." + s.name().toLowerCase(java.util.Locale.ROOT));
             return Optional.empty();
         }
+        return join(p, d, "");
+    }
+
+    private static Optional<RetinueDefinition> freedman() { return RetinueRegistry.INSTANCE.all().stream().filter(RetinueDefinition::freed).findFirst(); }
+
+    /** A gladiator set free walks beside this player already. */
+    public static boolean hasFreed(ServerPlayer p) { return freedman().map(d -> RetinueState.get(p.getServer()).of(p.getUUID(), d.id()) != null).orElse(true); }
+
+    /** A gladiator from the player's school becomes the third man at his side; he brings what he has learned. */
+    public static boolean freed(ServerPlayer p, String name, double glory) {
+        if (hasFreed(p)) { tell(p, ChatFormatting.RED, "status.owned"); return false; }
+        var c = join(p, freedman().orElseThrow(), name);
+        c.ifPresent(x -> {
+            x.xp = Math.max(x.xp, glory);
+            LivingEntity e = live(p.getServer(), x);
+            if (e instanceof Mob m) { equip(x, m); dress(x, m); m.setHealth(m.getMaxHealth()); snapshot(x, m); }
+        });
+        return c.isPresent();
+    }
+
+    /** @param called his name, empty = one of those there are for his place; then he is paid for as well */
+    private static Optional<Companion> join(ServerPlayer p, RetinueDefinition d, String called) {
+        String id = d.id();
         ServerLevel level = p.serverLevel();
         Vec3 at = placeNear(level, p, 3, 6, d.entity()).orElse(p.position());
         Entity e = BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.parse(d.entity())).spawn(level, BlockPos.containing(at), net.minecraft.world.entity.MobSpawnType.MOB_SUMMONED);
@@ -316,7 +339,7 @@ public final class RetinueService {
             tell(p, ChatFormatting.RED, "status.limit");
             return Optional.empty();
         }
-        if (!p.isCreative()) {
+        if (!p.isCreative() && called.isEmpty()) {
             int colony = colonyHere(p);
             for (var c : price(d.cost()).entrySet()) {
                 int left = c.getValue() - take(p, c.getKey(), c.getValue());
@@ -327,7 +350,7 @@ public final class RetinueService {
         Companion c = st.add(p.getUUID(), id);
         var taken = st.of(p.getUUID()).stream().map(o -> o.name).toList();
         var names = d.names().stream().filter(n -> !taken.contains(n)).toList();
-        c.name = names.get(level.getRandom().nextInt(names.size()));
+        c.name = called.isEmpty() ? names.get(level.getRandom().nextInt(names.size())) : called;
         st.of(p.getUUID()).stream().filter(o -> o != c).findFirst().ifPresent(o -> c.color = o.color);
         body(c, m);
         mark(c, m);

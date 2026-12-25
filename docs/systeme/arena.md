@@ -32,6 +32,8 @@ den letzten. Ein Kampf dauert 5 bis 15 Sekunden, ein echter Spieler braucht eher
 ## Zuschauen und wetten
 - Immer ein **nächstes Paar** mit Namen und Quote. Einsatz 5, 20 oder 50 Denare, oder nur zuschauen.
 - Jeder hat gute und schlechte Tage (Leben und Kraft ± 20 %), deshalb gewinnt auch der Außenseiter.
+- **Schilde:** Zwischen Gladiatoren entscheidet das Glück, ob ein Schild im Weg ist (50 %, gegen das krumme Schwert des Thraex 28 %, Feld `hook`). Vorher schlugen und deckten sie sich im Gleichtakt, und wer in jedem Tick zuerst
+  dran war, verlor vier von fünf Kämpfen.
 - Die Quoten kommen aus 60 gemessenen Kämpfen je Paar (`against` in den Gladiatoren-JSONs), 6 % behält der Lanista. Wetten macht Spaß, aber nicht reich.
 
 ## Gefangene
@@ -48,7 +50,7 @@ Eintrag in der Chronik.
 - Kämpfer und Publikum leben nur für den Kampf und werden nie gespeichert. Schaden von außen und nach außen zählt nicht.
 - **Neue Gladiatoren:** JSON in `data/rebuildrome/rebuildrome/gladiators/` (Ausrüstung wie jede Einheit, `rating`, `net`, `against`) und Texte
   `rebuildrome.unit.<id>`, `rebuildrome.arena.kind.<id>`. Laufbahn: `arena/career.json`.
-- **Nachmessen:** `RR_ARGS=-ParenaBalance=60 tools/gametests.sh ArenaGameTests` (Log `[Arena]`, zwei Minuten).
+- **Nachmessen:** `RR_ARGS=-ParenaBalance=60 tools/gametests.sh ArenaGameTests` (Log `[Arena]`, zwei Minuten). Mit `-ParenaBalance=-60` misst es, was mehr Kraft und mehr Leben bei gleichen Gegnern wert sind (`LudusRules.WORTH`).
 
 **Tests:** Unit `ArenaRulesTest`; `ArenaGameTests`: Amphitheater in zwei Drehungen, Wette, begnadigter Verlierer und die ganze Laufbahn mit einem Testspieler.
 Bilder: Konsole `arena build|menu|do …` (`ArenaScenes`).

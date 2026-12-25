@@ -1,5 +1,5 @@
 {
-  "rating": 0.8,
+  "rating": 1.28,
   "unit": {
     "id": "murmillo",
     "role": "heavy_infantry",
@@ -22,9 +22,6 @@
     }
   },
   "against": {
-    "provocator": 0.12,
-    "retiarius": 0.6,
-    "secutor": 0.17,
-    "thraex": 0.35
+    "secutor": 0.7
   }
 }

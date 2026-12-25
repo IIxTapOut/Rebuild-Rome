@@ -185,6 +185,18 @@ public final class CaptiveService {
         return done;
     }
 
+    /** He leaves the camp of his city for good, to go where the player sends him; null if there is no such man. */
+    public static CaptiveState.Captive release(ServerPlayer p, int colony, String id) {
+        if (!Integrations.colonies().isMember(p.server.overworld(), colony, p)) return null;
+        CaptiveState st = CaptiveState.get(p.serverLevel());
+        var c = st.find(colony, id);
+        if (c != null) st.remove(colony, c);
+        return c;
+    }
+
+    /** How strong somebody is in the arena, as {@link CaptiveRules#rating}. */
+    public static double rating(CaptiveState.Captive c) { return role(c.culture(), c.unit()).map(r -> CaptiveRules.rating(r.minTier(), r.elite())).orElse(1.0); }
+
     private static void thank(ServerPlayer p, CaptiveState.Captive c, int reputation) {
         var own = DiplomacyService.playerFaction(p);
         if (own.isEmpty() || own.get().equals(c.faction()) || !Integrations.factions().factionExists(c.faction())) return;

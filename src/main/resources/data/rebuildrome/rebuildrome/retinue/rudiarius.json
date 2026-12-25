@@ -1,0 +1,34 @@
+{
+  "order": 2,
+  "icon": "antiquelegacy:iron_gladiator_sword",
+  "names": ["Flamma", "Priscus", "Verus", "Spiculus"],
+  "health": 74, "health_per_level": 4,
+  "recovery_minutes": 7,
+  "attributes": { "minecraft:generic.knockback_resistance": 0.5, "minecraft:generic.follow_range": 40, "minecraft:generic.movement_speed": 0.34, "minecraft:generic.attack_damage": 5 },
+  "guard": {
+    "freed": true,
+    "entity": "recruits:recruit_shieldman", "type": "heavy_infantry",
+    "mount": { "coat": 2, "armor": "magistuarmory:barding@brown;border/yellow" },
+    "dealt": 0.32, "taken": 0.12,
+    "gear": [
+      { "level": 1, "loadout": [
+        "antiquelegacy:provocator_helmet+antiquelegacy:roman_two_feathers_decoration",
+        "antiquelegacy:bronze_muscle_cuirass+antiquelegacy:iron_right_hand_manika_decoration+antiquelegacy:right_gladiator_shoulder_pad_decoration+antiquelegacy:antique_cloak_decoration#{hex}",
+        "antiquelegacy:bronze_roman_greaves", "antiquelegacy:sandals", "antiquelegacy:iron_gladiator_sword", "antiquelegacy:bronze_imperial_scutum" ] },
+      { "level": 6, "loadout": [
+        "antiquelegacy:murmillo_helmet+antiquelegacy:two_hair_plumes_decoration#{hex}",
+        "antiquelegacy:musculata+antiquelegacy:iron_right_hand_manika_decoration+antiquelegacy:right_gladiator_shoulder_pad_decoration+antiquelegacy:antique_cloak_decoration#{hex}",
+        "antiquelegacy:bronze_roman_greaves", "antiquelegacy:sandals", "antiquelegacy:iron_gladiator_sword", "antiquelegacy:bronze_imperial_scutum" ] }
+    ]
+  },
+  "traits": [
+    { "id": "acies", "icon": "minecraft:iron_sword", "ranks": 3, "amount": 0.08, "unit": "percent" },
+    { "id": "robur", "icon": "minecraft:golden_apple", "ranks": 3, "amount": 10 },
+    { "id": "celeritas", "icon": "minecraft:feather", "ranks": 2, "amount": 0.06, "unit": "percent" },
+    { "id": "mors", "icon": "minecraft:redstone", "ranks": 3, "amount": 0.08, "unit": "percent" },
+    { "id": "provocatio", "icon": "minecraft:goat_horn", "amount": 9, "unit": "blocks", "level": 3 },
+    { "id": "exitium", "icon": "minecraft:wither_skeleton_skull", "ranks": 2, "amount": 0.15, "unit": "percent", "level": 4 },
+    { "id": "ultimum", "icon": "minecraft:totem_of_undying", "amount": 5, "unit": "seconds", "level": 6 },
+    { "id": "medicina", "icon": "minecraft:honey_bottle", "ranks": 2, "amount": 0.25, "unit": "percent" }
+  ]
+}

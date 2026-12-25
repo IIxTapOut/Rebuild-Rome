@@ -123,7 +123,7 @@ public final class ArenaGameTests {
     @GameTest(template = "empty_small", timeoutTicks = 4000000, batch = "arena_balance", required = false)
     public static void arena_balance(GameTestHelper helper) {
         int fights = Integer.getInteger("rebuildrome.arenaBalance", 0);
-        if (fights <= 0) { helper.succeed(); return; }
+        if (fights == 0) { helper.succeed(); return; }
         ServerLevel level = helper.getLevel();
         BlockPos at = new BlockPos(30000, helper.absolutePos(BlockPos.ZERO).getY() + 20, 30000);
         for (int cz = (at.getZ() - 20) >> 4; cz <= (at.getZ() + 60) >> 4; cz++) for (int cx = (at.getX() - 20) >> 4; cx <= (at.getX() + 180) >> 4; cx++) level.setChunkForced(cx, cz, true);

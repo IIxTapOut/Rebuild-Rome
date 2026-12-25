@@ -167,7 +167,7 @@ public final class RetinueNetwork {
     }
 
     /** Only what is needed to draw him. */
-    private static CompoundTag slim(CompoundTag body, String look) {
+    public static CompoundTag slim(CompoundTag body, String look) {
         CompoundTag t = body.copy();
         for (String k : java.util.List.of("Items", "Inventory", "NeoForgeData", "neoforge:attachments", "Brain", "active_effects", "UUID", "Pos", "Motion", "Passengers", "leash", "attributes")) t.remove(k);
         if (!look.isEmpty()) {                                               // his face
@@ -183,6 +183,7 @@ public final class RetinueNetwork {
         long now = server.overworld().getGameTime();
         ListTag list = new ListTag();
         for (RetinueDefinition d : RetinueRegistry.INSTANCE.all()) {
+            if (d.freed() && RetinueState.get(server).of(p.getUUID(), d.id()) == null) continue;
             CompoundTag t = new CompoundTag();
             t.putString("id", d.id());
             t.putBoolean("horse", d.horse());

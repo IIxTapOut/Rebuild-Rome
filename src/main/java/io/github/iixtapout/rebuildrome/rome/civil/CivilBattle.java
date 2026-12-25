@@ -15,6 +15,7 @@ import io.github.iixtapout.rebuildrome.military.campaign.ArmyCamp;
 import io.github.iixtapout.rebuildrome.road.RoadService;
 import io.github.iixtapout.rebuildrome.rome.civil.CivilState.Army;
 import io.github.iixtapout.rebuildrome.rome.civil.CivilState.War;
+import io.github.iixtapout.rebuildrome.rome.ludus.LudusService;
 import io.github.iixtapout.rebuildrome.settlement.sim.SettlementManager;
 import io.github.iixtapout.rebuildrome.settlement.sim.SettlementState;
 import net.minecraft.ChatFormatting;
@@ -354,6 +355,25 @@ public final class CivilBattle {
         return Math.max(1, men.size());
     }
 
+    /** The men of his own school come out of the Ludus Magnus when it is about the city itself. */
+    private static int gladiators(ServerLevel level, War w, ServerPlayer p, CityState.City city) {
+        String own = DiplomacyService.playerFaction(p).orElse(null);
+        var men = own == null ? List.<io.github.iixtapout.rebuildrome.rome.ludus.LudusState.Man>of() : LudusService.companions(p);
+        int came = 0;
+        for (var man : men) {
+            Mob m = LudusService.appear(level, man, ground(level, p.getX() + level.random.nextInt(5) - 2, p.getZ() + level.random.nextInt(5) - 2, p.getBlockY()), own);
+            if (m == null) continue;
+            paved(m, city);
+            tag(m, w, "ally");
+            m.getPersistentData().putInt(LudusService.MAN, man.id);
+            Integrations.units().setAggressive(m);
+            w.allies.add(m.getUUID());
+            came++;
+        }
+        if (came > 0) p.sendSystemMessage(Component.translatable("rebuildrome.ludus.stand", came).withStyle(ChatFormatting.GREEN));
+        return came;
+    }
+
     /** They do not wait for the enemy. */
     private static void press(ServerLevel level, War w, BlockPos enemy) {
         alive(level, w.allies).filter(m -> !fighting(m)).forEach(m -> {
@@ -401,7 +421,10 @@ public final class CivilBattle {
             if (far(p, spot) < 105 && level.isPositionEntityTicking(spot)) post(level, w, p, city, rome, spot);
             return;
         }
-        if (far(p, spot) < 60 && w.came == 0) w.came = allies(level, w, p, spot, city);
+        if (far(p, spot) < 60 && w.came == 0) {
+            int came = Math.max(0, allies(level, w, p, spot, city)) + gladiators(level, w, p, city);
+            w.came = came == 0 ? -1 : came;
+        }
         press(level, w, spot);
         w.fight = DiplomacyService.day(level);
         int of = CivilRules.city(RRConfig.CIVIL_STRENGTH.get(), CivilService.friends(p))[w.section];
@@ -618,7 +641,9 @@ public final class CivilBattle {
         if (!t.hasUUID("war")) return;
         War w = CivilState.get(level).of(t.getUUID("war"));
         UUID u = event.getEntity().getUUID();
-        w.allies.remove(u);
+        ServerPlayer his = CivilService.observer != null && CivilService.observer.getUUID().equals(w.player) ? CivilService.observer : level.getServer().getPlayerList().getPlayer(w.player);
+        if (w.allies.remove(u) && his != null && event.getEntity().getPersistentData().contains(LudusService.MAN))
+            LudusService.fallen(his, event.getEntity().getPersistentData().getInt(LudusService.MAN));
         w.murderers.remove(u);
         if (w.army != null) w.army.soldiers.remove(u);
         w.guards.values().forEach(s -> s.remove(u));

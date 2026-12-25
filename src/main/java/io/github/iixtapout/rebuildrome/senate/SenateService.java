@@ -554,6 +554,7 @@ public final class SenateService {
         io.github.iixtapout.rebuildrome.rome.civil.CivilService.onNewDay(level, day);
         io.github.iixtapout.rebuildrome.rome.trade.TradeService.onNewDay(level, day);
         io.github.iixtapout.rebuildrome.rome.experts.ExpertService.onNewDay(level, day);
+        io.github.iixtapout.rebuildrome.rome.ludus.LudusService.onNewDay(level, day);
         if (!on(level)) return;
         SenateState st = SenateState.get(level);
         for (Member m : st.all()) {

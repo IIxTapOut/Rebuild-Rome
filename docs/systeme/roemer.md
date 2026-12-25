@@ -16,9 +16,9 @@ Der Name steht über dem Kopf. Rechtsklick öffnet ihre Seite, `/rom leute` (ode
 | Publius Tullius Naso, Anwalt | Popularen, 8 | Rede: 10 bis 14 Stimmen für die nächste Abstimmung |
 | Livia Livilla, Gastgeberin | Optimaten, 8 | Gastmahl: alle Senatoren +4 |
 | Decima Aurelia, Händlerin | – | billige Kiste vom Schiff, öffnet das Handelshaus (`handelshaus.md`) |
-| Sextus Brocchus, Lanista | – | öffnet die Laufbahn als Gladiator |
+| Sextus Brocchus, Lanista | – | öffnet die Laufbahn als Gladiator, verkauft die Gladiatorenschule (`gladiatorenschule.md`) |
 | Cornelia Maxima, Vestalin | – | Segen für einen Tag |
-| Apollonios von Tralleis, Baumeister | – | Haus auf dem Palatin 10 oder 20 % billiger |
+| Apollonios von Tralleis, Baumeister | – | Haus auf dem Palatin 10 oder 20 % billiger, setzt Denkmäler (`spuren.md`) |
 | Syrus, Wirt | – | zeigt für Geld ein ungeöffnetes Grab, öffnet die Schenke (`orte.md`) |
 
 - **Verhältnis** von −100 bis 100 (`FigureRules`): Freund ab 40, Feind ab −35. Plaudern +2 am Tag, Geldgeschenk alle zwei Tage, das Lieblingsgeschenk zählt mehr (was jemand mag, erfährt man beim Plaudern),

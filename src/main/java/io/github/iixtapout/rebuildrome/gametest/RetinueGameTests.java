@@ -58,7 +58,7 @@ public final class RetinueGameTests {
     @GameTest(template = "empty")
     public static void retinue_is_complete(GameTestHelper h) {
         var all = RetinueRegistry.INSTANCE.all();
-        h.assertTrue(all.size() == 4 && RetinueRegistry.INSTANCE.horse() != null, "places: " + all.size());
+        h.assertTrue(all.size() == 5 && RetinueRegistry.INSTANCE.horse() != null, "places: " + all.size());
         for (String lang : new String[]{"de_de", "en_us"}) {
             com.google.gson.JsonObject t;
             try (var in = new java.io.InputStreamReader(RetinueGameTests.class.getResourceAsStream("/assets/rebuildrome/lang/" + lang + ".json"), java.nio.charset.StandardCharsets.UTF_8)) {
@@ -268,7 +268,7 @@ public final class RetinueGameTests {
         ServerLevel level = h.getLevel();
         record Bout(String guard, int rank, String culture, String unit, int foes) {}
         java.util.List<Bout> plan = new java.util.ArrayList<>();
-        for (String g : new String[]{"custos_scuti", "custos_gladii"}) for (int rank : new int[]{1, 12})
+        for (String g : new String[]{"custos_scuti", "custos_gladii", "rudiarius"}) for (int rank : new int[]{1, 12})
             for (String u : new String[]{"roman/praetoriani", "roman/hastati", "greek/spartiates", "gallic/warrior", "gallic/soldurii", "germanic/berserker", "thracian/rhomphaiai", "scythian/cataphract", "illyrian/ardiaioi",
                     "carthaginian/sacred_band", "egyptian/pharaoh_guard"})
                 for (int n : new int[]{1, 2, 3, 4, 5, 6, 8}) if ((g + "_" + rank + "_" + u + "_").contains(System.getProperty("rebuildrome.guardFilter", ""))) plan.add(new Bout(g, rank, u.split("/")[0], u.split("/")[1], n));
@@ -280,7 +280,8 @@ public final class RetinueGameTests {
             Bout b = plan.get(at[0]);
             if (at[2]++ == 0) {
                 Master p = new Master(h, 22, 14);
-                var c = RetinueService.hire(p, b.guard).orElseThrow(() -> new GameTestAssertException("not hired"));
+                if (b.guard.equals("rudiarius")) RetinueService.freed(p, "Spiculus", 0);                 // nobody can hire him
+                var c = b.guard.equals("rudiarius") ? RetinueState.get(level.getServer()).of(p.getUUID(), b.guard) : RetinueService.hire(p, b.guard).orElseThrow(() -> new GameTestAssertException("not hired"));
                 if (b.rank > 1) {
                     RetinueService.gain(level.getServer(), c, RetinueRules.experience(b.rank));
                     for (var t : c.def().traits()) while (RetinueRules.free(c.level(), c.ranks) > 0 && RetinueService.learn(level.getServer(), c, t.id()) == RetinueRules.Answer.OK) { }

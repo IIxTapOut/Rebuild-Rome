@@ -12,14 +12,19 @@ public final class ArenaRules {
     /** Good and bad days of the gladiators in show fights: spread of health and strength. */
     static final double FORM = 0.2;
     /** Gladiators among themselves hit harder, otherwise two men with large shields would fight for minutes. */
+    /** How often a gladiator catches the blow of another one with his shield. */
+    private static final double BLOCKS = 0.5, HOOKED = 0.28;
+
+    static double blocks(boolean hook) { return hook ? HOOKED : BLOCKS; }
+
     static final float SHOW_BLOWS = 2.1f, NET_BLOWS = 1.3f;
     /** How surely the stronger one wins (measured, see ArenaGameTests.arena_balance). */
-    static final double SURE = 3;
+    static final double SURE = 5;
     /** Favour lost per day. */
     static final double FADE = 4;
     static final int GAMES_PRICE = 100, GAMES_REST = 3;
 
-    /** Chance of the first side to win: a third stronger wins seven times out of ten. */
+    /** Chance of the first side to win: a fifth stronger wins seven times out of ten. */
     public static double chance(double a, double b) {
         double x = Math.pow(a, SURE), y = Math.pow(b, SURE);
         return x + y <= 0 ? 0.5 : x / (x + y);

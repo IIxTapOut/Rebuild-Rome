@@ -1,5 +1,5 @@
 {
-  "rating": 1.0,
+  "rating": 1.18,
   "unit": {
     "id": "retiarius",
     "role": "skirmisher",
@@ -19,9 +19,5 @@
       "minecraft:generic.max_health": 23
     }
   },
-  "net": true,
-  "against": {
-    "secutor": 0.5,
-    "thraex": 0.77
-  }
+  "net": true
 }

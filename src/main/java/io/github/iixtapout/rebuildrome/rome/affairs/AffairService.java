@@ -110,6 +110,7 @@ public final class AffairService {
             case TRUCE -> rival && !g.steps && g.tie(g.rival).regard > FigureRules.ENEMY && m.office < 4;
             case ENVOY -> realm(p, d, false, rnd);
             case BORDER -> !colonies(p).isEmpty() && realm(p, d, true, rnd);
+            case STAR -> io.github.iixtapout.rebuildrome.rome.ludus.LudusService.star(p) != null;
             default -> true;
         };
     }
@@ -171,7 +172,14 @@ public final class AffairService {
     }
 
     /** Texts get the rival (1) and the other people (2). */
-    private static MutableComponent words(ServerPlayer p, Affair a, String what) { return Component.translatable(a.key(what), rival(p), desk(p).realmName); }
+    private static MutableComponent words(ServerPlayer p, Affair a, String what) { return Component.translatable(a.key(what), rival(p), a == Affair.STAR ? star(p) : desk(p).realmName); }
+
+    /** Name of the gladiator everybody talks about; it stays the same after he has gone. */
+    private static String star(ServerPlayer p) {
+        var m = io.github.iixtapout.rebuildrome.rome.ludus.LudusService.school(p).star();
+        if (m != null && desk(p).now == Affair.STAR) desk(p).realmName = m.name;
+        return desk(p).realmName;
+    }
 
     private static MutableComponent title(ServerPlayer p, Affair a) { return words(p, a, "title"); }
 
@@ -274,11 +282,11 @@ public final class AffairService {
             case RELATION -> Component.literal(d.realmName + " " + signed(q.by())).withColor(good);
             case MEN, LENT, ESCAPED -> Component.translatable(key, q.by()).withColor(q.kind() == Kind.ESCAPED ? COSTS : ok ? GOOD : LACKS);
             case STEPS, RAID -> Component.translatable(key).withColor(q.kind() == Kind.RAID ? BAD : GOOD);
-            case CHEER, MILD, RECALL -> Component.translatable(key).withColor(GOOD);
+            case CHEER, MILD, RECALL, FREED -> Component.translatable(key).withColor(GOOD);
             case UNREST -> Component.translatable(key, signed(q.by())).withColor(q.by() < 0 ? GOOD : BAD);
             case LOYALTY -> Component.translatable(key, signed(q.by())).withColor(good);
             case DEED -> Component.translatable(key + "." + q.what(), q.more()).withColor(COSTS);
-            case CROSS, LISTS -> Component.translatable(key).withColor(BAD);
+            case CROSS, LISTS, SOLD -> Component.translatable(key).withColor(BAD);
             case FOLLOW, DAGGERS -> null;
         };
     }
@@ -338,6 +346,7 @@ public final class AffairService {
             case UNREST, LOYALTY, MILD, RECALL -> io.github.iixtapout.rebuildrome.diplomacy.province.ProvinceService.change(level, d.realm, q.kind().name().toLowerCase(java.util.Locale.ROOT), q.by());
             case CROSS -> io.github.iixtapout.rebuildrome.senate.Rubicon.refuse(p);
             case LISTS -> io.github.iixtapout.rebuildrome.rome.civil.CivilService.lists(p);
+            case FREED, SOLD -> io.github.iixtapout.rebuildrome.rome.ludus.LudusService.star(p, q.kind() == Kind.FREED);
             case DAGGERS -> io.github.iixtapout.rebuildrome.rome.civil.CivilService.daggers(p, q.by());
             case FOLLOW -> d.later.add(new Later(Affair.valueOf(q.what()), day + q.more()));
         }

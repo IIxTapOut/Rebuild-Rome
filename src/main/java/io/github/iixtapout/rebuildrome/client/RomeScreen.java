@@ -39,6 +39,8 @@ public final class RomeScreen extends Screen {
         if (kind.equals("trade")) { TradeScreen.show(data); return; }
         if (kind.equals("desk")) { DeskScreen.show(data); return; }
         if (kind.equals("place") || kind.equals("places")) { PlaceScreen.show(data); return; }
+        if (kind.equals("traces")) { TraceScreen.show(data); return; }
+        if (kind.equals("ludus")) { LudusScreen.show(data); return; }
         if (kind.equals("civil")) { CivilScreen.show(data); return; }
         if (kind.equals("provinces")) { ProvinceScreen.show(data); return; }
         if (kind.equals("experts")) { ExpertScreen.show(data); return; }

@@ -21,5 +21,6 @@
       "minecraft:generic.max_health": 22
     },
     "ability": "sunder"
-  }
+  },
+  "hook": true
 }

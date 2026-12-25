@@ -26,17 +26,30 @@ public final class Avenue {
     /** One of them: middle column of the plan and quarter turns; its front looks at the road. */
     public record Item(String piece, int x, int z, int turns, int level) {}
 
+    /** A statue, fountain or fire that can make way for another monument; {@code room}: 1 = three blocks each way, 2 = five, 3 = eleven along the road. */
+    public record Place(Item item, int room) {}
+
     private record Kind(String piece, int along, int across) {}
 
     private static final Kind PINE1 = new Kind("pinus1", 1, 1), PINE2 = new Kind("pinus2", 1, 1), CYPRESS1 = new Kind("cupressus1", 1, 1), CYPRESS2 = new Kind("cupressus2", 1, 1), SLIM = new Kind("cupressus_parva", 1, 1),
             FIRE = new Kind("candelabrum", 1, 1), BENCH = new Kind("sedes", 2, 1), FOUNTAIN = new Kind("fons", 2, 2),
             STATUE1 = new Kind("statua1", 1, 1), STATUE2 = new Kind("statua2", 1, 1), STATUE3 = new Kind("statua3", 1, 1), STATUE4 = new Kind("statua4", 1, 1);
+    private static final Kind RIDER = new Kind("", 5, 2);
     /** Order in which they follow each other, for a wide and for a narrow promenade. */
     private static final Kind[] WIDE = {PINE1, STATUE2, CYPRESS1, BENCH, PINE2, FIRE, CYPRESS1, FOUNTAIN, PINE1, STATUE4, CYPRESS1, BENCH, PINE2, FIRE, CYPRESS1, STATUE1},
             NARROW = {CYPRESS2, FIRE, SLIM, BENCH, CYPRESS2, STATUE3, SLIM, BENCH};
     private static final int EVERY = 7;
 
-    public static List<Item> items(CityPlan p) {
+    public static List<Item> items(CityPlan p) { return items(p, null); }
+
+    /** Where statues, fountains and fires stand. */
+    public static List<Place> places(CityPlan p) {
+        List<Place> out = new ArrayList<>();
+        items(p, out);
+        return out;
+    }
+
+    private static List<Item> items(CityPlan p, List<Place> places) {
         List<Item> out = new ArrayList<>();
         for (Promenade r : p.promenades) {
             int width = (r.alongX() ? r.rect().sizeZ() : r.rect().sizeX()) / 2 - r.road();
@@ -50,7 +63,11 @@ public final class Avenue {
                 Kind kind = row[Math.floorMod(Math.abs(k), row.length)];
                 for (int side = -1; side <= 1; side += 2) {
                     int a = axis + side * (r.road() + 1 + (width - 1) / 2), x = r.alongX() ? t : a, z = r.alongX() ? a : t;
-                    if (free(p, r, kind, t, side, axis, width, from, to)) out.add(new Item(kind.piece, x, z, r.alongX() ? side < 0 ? 0 : 2 : side < 0 ? 3 : 1, p.level[z * p.w + x]));
+                    if (!free(p, r, kind, t, side, axis, width, from, to)) continue;
+                    Item i = new Item(kind.piece, x, z, r.alongX() ? side < 0 ? 0 : 2 : side < 0 ? 3 : 1, p.level[z * p.w + x]);
+                    out.add(i);
+                    if (places != null && (kind.piece.startsWith("statua") || kind == FOUNTAIN || kind == FIRE))
+                        places.add(new Place(i, !free(p, r, FOUNTAIN, t, side, axis, width, from, to) ? 1 : free(p, r, RIDER, t, side, axis, width, from, to) ? 3 : 2));
                 }
             }
         }
@@ -86,8 +103,24 @@ public final class Avenue {
         return PlacementQueue.sequence(jobs);
     }
 
+    /** Takes away what of a piece stands above the ground. */
+    public static PlacementQueue.Job clear(ServerLevel level, String name, BlockPos ground, int turns) {
+        Blueprint b = BlueprintLocator.load(FOLDER + name + ".blueprint").orElse(null);
+        if (b == null) return PlacementQueue.noop();
+        Rotation rot = Rotation.values()[turns & 3];
+        int[] a = BlueprintPlacer.rotate(b.anchor()[0], b.anchor()[2], b, rot);
+        return PlacementQueue.once("clear " + name, l -> {
+            for (int y = b.sizeY() - 1; y > b.groundLevel(); y--) for (int z = 0; z < b.sizeZ(); z++) for (int x = 0; x < b.sizeX(); x++) {
+                String id = b.palette().get(b.paletteIndex(x, y, z)).getString("Name");
+                if (id.endsWith(":air") || id.startsWith("structurize:")) continue;
+                int[] q = BlueprintPlacer.rotate(x, z, b, rot);
+                l.setBlock(ground.offset(q[0] - a[0], y - b.groundLevel(), q[1] - a[1]), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
+            }
+        });
+    }
+
     /** A piece with its middle over a block of the ground. */
-    static PlacementQueue.Job piece(ServerLevel level, String name, BlockPos ground, int turns) {
+    public static PlacementQueue.Job piece(ServerLevel level, String name, BlockPos ground, int turns) {
         Blueprint b = BlueprintLocator.load(FOLDER + name + ".blueprint").orElse(null);
         if (b == null) return null;
         Rotation rot = Rotation.values()[turns & 3];

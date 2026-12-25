@@ -23,7 +23,7 @@ final class RomeWar {
     private final SettlementState rome;
     private final ServerPlayer p;
     private final double[] feet;
-    private int act, since;
+    private int act, since, friends;
 
     RomeWar(ServerLevel level, CityState.City city, SettlementState rome) {
         this.level = level;
@@ -44,6 +44,8 @@ final class RomeWar {
             var m = SenateService.member(p);
             m.met = true;
             m.office = Office.CONSUL.ordinal();
+            io.github.iixtapout.rebuildrome.rome.ludus.LudusConsole.run(p, "stage 1".split(" "));              // men of his own school stand by him
+            io.github.iixtapout.rebuildrome.rome.ludus.LudusConsole.run(p, "men 3".split(" "));
             SenateService.act(p, "rubicon");
             require(w.on && w.army != null, "no war");
             CivilService.observer = p;
@@ -86,6 +88,7 @@ final class RomeWar {
         require(Garrison.men(level, rome.center(), rome.id()).isEmpty(), "the old guards are still there");
         require(CivilService.fighting(level), "people walk about between the fighting men");
         int now = w.section;
+        friends = Math.max(friends, w.allies.size());
         for (UUID u : java.util.List.copyOf(men)) if (level.getEntity(u) instanceof Mob q) q.kill();
         CivilConsole.tick(level, p);
         since = 0;
@@ -95,6 +98,7 @@ final class RomeWar {
             p.moveTo(rome.center().getX() + (x / n - rome.center().getX()) * (now == 0 ? 0.6 : 0.3), rome.center().getY() + 1, rome.center().getZ() + (z / n - rome.center().getZ()) * (now == 0 ? 0.6 : 0.3));
             return false;
         }
+        require(friends >= 3, "only " + friends + " gladiators came to help");
         String own = DiplomacyService.playerFaction(p).orElse("");
         require(own.equals(rome.factionId()) && SenateService.member(p).emperor && !w.on, "Rome has not fallen");
         act = 5;
@@ -108,6 +112,8 @@ final class RomeWar {
         var m = SenateService.member(p);
         m.emperor = m.crossed = false;
         m.office = 0;
+        io.github.iixtapout.rebuildrome.rome.ludus.LudusConsole.school(p).men.clear();
+        io.github.iixtapout.rebuildrome.rome.ludus.LudusConsole.school(p).stage = 0;
         p.getInventory().clearContent();
     }
 }

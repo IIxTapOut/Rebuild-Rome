@@ -7,6 +7,7 @@ import io.github.iixtapout.rebuildrome.arena.ArenaService.Fighter;
 import io.github.iixtapout.rebuildrome.arena.Gladiator;
 import io.github.iixtapout.rebuildrome.core.RRSounds;
 import io.github.iixtapout.rebuildrome.rome.life.Calendar.Event;
+import io.github.iixtapout.rebuildrome.rome.ludus.LudusService;
 import io.github.iixtapout.rebuildrome.rome.stage.Audience;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -32,6 +33,8 @@ final class ColosseumShow extends Show {
     private boolean prepared;
     private ArenaMatch match;
     private List<Fighter> pair = List.of();
+    /** Somebody from a player's school is one of the pair. */
+    private LudusService.Entry entry;
     private boolean closing;
 
     ColosseumShow(ServerLevel level, Venue v) {
@@ -102,11 +105,14 @@ final class ColosseumShow extends Show {
     private void prepare() {
         Act a = Act.values()[act];
         pair = List.of();
+        entry = null;
         if (a != Act.PAIR && a != Act.SECOND) return;
-        pair = ArenaService.equals((int) (seed() % 100000));
+        entry = LudusService.entry(guests(), seed());
+        pair = entry != null ? List.of(entry.own(), entry.foe()) : ArenaService.equals((int) (seed() % 100000));
         if (pair.size() < 2) return;
         wait = BETS;
-        double c = Gladiator.chance(pair.get(0).kind(), pair.get(1).kind());
+        if (entry != null) entry.player().sendSystemMessage(Component.translatable("rebuildrome.ludus.next", name(entry.own()), name(entry.foe())).withStyle(ChatFormatting.GOLD));
+        double c = entry != null ? entry.chance() : Gladiator.chance(pair.get(0).kind(), pair.get(1).kind());
         Bets.open(this, Component.translatable("rebuildrome.rome.bet.games"), List.of(new Bets.Runner(name(pair.get(0)), odds(c), 0xC23A2C), new Bets.Runner(name(pair.get(1)), odds(1 - c), 0x3E6FB4)), BETS);
     }
 
@@ -135,10 +141,15 @@ final class ColosseumShow extends Show {
         }
         if (a.isEmpty() || b.isEmpty()) { act++; wait = 40; prepared = false; return; }
         boolean bets = !pair.isEmpty();
-        match = ArenaService.exhibit(level, arena, p, a, b, first -> { if (bets) Bets.settle(this, first ? 0 : 1); });
+        LudusService.Entry own = entry;
+        ArenaMatch[] m = new ArenaMatch[1];
+        match = m[0] = ArenaService.exhibit(level, arena, p, a, b, first -> {
+            if (bets) Bets.settle(this, first ? 0 : 1);
+            if (own != null) LudusService.fought(own, first, m[0] == null ? 0.5 : m[0].left(0, 0), great);
+        });
         match.audience = audience;
         Component versus = Component.translatable("rebuildrome.arena.versus", match.names(true), match.names(false));
-        for (var q : guests()) if (q != p) ArenaMatch.show(q, versus, Component.empty(), 60);
+        for (var q : guests()) if (q != p) ArenaMatch.show(q, versus, match.kinds(), 60);
     }
 
     private void finish() {

@@ -388,7 +388,12 @@ public final class RetinueScreen extends Screen {
         g.pose().pushPose();
         g.pose().translate(0, 0, 300);
         Component tier = Component.translatable("rebuildrome.retinue.from_tier", Component.translatable(p.getString("needTier")));
-        g.drawCenteredString(font, tier, x + card / 2, y + 90, p.getString("status").equals("TIER") ? 0xFFFFB0A0 : 0xFFFFFFFF);
+        float f = Math.min(1, (card - 6f) / Math.max(1, font.width(tier)));
+        g.pose().pushPose();
+        g.pose().translate(x + card / 2f, y + 90 + (1 - f) * 4, 0);
+        g.pose().scale(f, f, 1);
+        g.drawCenteredString(font, tier, 0, 0, p.getString("status").equals("TIER") ? 0xFFFFB0A0 : 0xFFFFFFFF);
+        g.pose().popPose();
         g.pose().popPose();
     }
 

@@ -68,6 +68,7 @@ public final class ConquestService {
         DiplomacyState.get(level).addChronicle(day, "rebuildrome.chronicle.conquest", by.getGameProfile().getName(), s.name());
         io.github.iixtapout.rebuildrome.military.field.TriumphService.earn(level, by, s.name());
         io.github.iixtapout.rebuildrome.skill.Deeds.count(by, "conquests");
+        if (!io.github.iixtapout.rebuildrome.senate.SenateService.isRome(s)) io.github.iixtapout.rebuildrome.rome.traces.TraceService.conquered(by, s.culture());
         RebuildRome.LOGGER.info("{} conquered {} (was {})", by.getGameProfile().getName(), s.name(), old);
         by.connection.send(new ClientboundSetTitlesAnimationPacket(10, 80, 20));
         by.connection.send(new ClientboundSetTitleTextPacket(Component.translatable("rebuildrome.conquest.title").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD)));

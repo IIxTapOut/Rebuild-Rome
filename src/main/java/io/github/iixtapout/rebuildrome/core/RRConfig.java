@@ -81,6 +81,12 @@ public final class RRConfig {
     public static final ModConfigSpec.BooleanValue ROME_EXPERTS = BUILDER
             .comment("Centurion, physician, master builder, steward and spy can be hired in Rome (docs/systeme/fachleute.md).")
             .define("rome.experts", true);
+    public static final ModConfigSpec.BooleanValue ROME_LUDUS = BUILDER
+            .comment("The great school of gladiators in Rome can be bought: men to take on, to train, to send into the Colosseum and to set free (docs/systeme/gladiatorenschule.md).")
+            .define("rome.ludus", true);
+    public static final ModConfigSpec.BooleanValue ROME_TRACES = BUILDER
+            .comment("Statues, fountains and columns of yours in the streets of Rome, your name on an arch, spoils on the Capitol (docs/systeme/spuren.md).")
+            .define("rome.traces", true);
     public static final ModConfigSpec.DoubleValue ROME_TRADE = BUILDER
             .comment("What the trading house in Rome pays: 1 = as intended, 0 = it stays closed (docs/systeme/handelshaus.md).")
             .defineInRange("rome.trade", 1.0, 0.0, 3.0);

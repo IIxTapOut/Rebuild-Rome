@@ -14,3 +14,6 @@ Männern. Der Mann kniet nieder, wird abgeführt und steht dann auf der Rekrutie
 
 **Technik:** `captive/`: `CaptiveRules`, `CaptiveState`, `CaptiveService`. Für Garnison, Heer und Beute zählt der Mann als gefallen; der Kniende ist ein Doppelgänger
 für vier Sekunden. **Tests:** Unit `CaptiveRulesTest`, GameTest `HuntGameTests.captives_and_scouts`.
+
+## In die Gladiatorenschule
+Wer die Schule in Rom besitzt (`gladiatorenschule.md`), kann Gefangene dort aufnehmen statt sie zu verkaufen oder freizulassen. Das kostet nichts, und wer genug Kämpfe gewinnt, wird frei.

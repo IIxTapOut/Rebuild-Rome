@@ -19,18 +19,19 @@ import java.util.TreeMap;
 
 /**
  * A kind of gladiator, from {@code data/<ns>/rebuildrome/gladiators/*.json}: his gear like that of any unit, his
- * strength in single combat ({@code rating}, a Thraex = 1), whether he throws a net, and how he does against certain
+ * strength in single combat ({@code rating}, a Thraex = 1), whether he throws a net, whether his curved blade reaches round a shield ({@code hook}), and how he does against certain
  * others ({@code against}: measured chance to win, where it is not what the ratings say). Animals ({@code beast}) fight the
  * player and captives, nobody bets on them; kinds whose entity does not exist are left out.
  */
-public record Gladiator(CultureDefinition.UnitRole unit, double rating, boolean net, Map<String, Double> against, boolean beast, String nbt) {
+public record Gladiator(CultureDefinition.UnitRole unit, double rating, boolean net, Map<String, Double> against, boolean beast, String nbt, boolean hook) {
     static final Codec<Gladiator> CODEC = RecordCodecBuilder.create(i -> i.group(
             CultureDefinition.UnitRole.CODEC.fieldOf("unit").forGetter(Gladiator::unit),
             Codec.DOUBLE.fieldOf("rating").forGetter(Gladiator::rating),
             Codec.BOOL.optionalFieldOf("net", false).forGetter(Gladiator::net),
             Codec.unboundedMap(Codec.STRING, Codec.doubleRange(0.02, 0.98)).optionalFieldOf("against", Map.of()).forGetter(Gladiator::against),
             Codec.BOOL.optionalFieldOf("beast", false).forGetter(Gladiator::beast),
-            Codec.STRING.optionalFieldOf("nbt", "").forGetter(Gladiator::nbt)
+            Codec.STRING.optionalFieldOf("nbt", "").forGetter(Gladiator::nbt),
+            Codec.BOOL.optionalFieldOf("hook", false).forGetter(Gladiator::hook)
     ).apply(i, Gladiator::new));
 
     public String id() { return unit.id(); }

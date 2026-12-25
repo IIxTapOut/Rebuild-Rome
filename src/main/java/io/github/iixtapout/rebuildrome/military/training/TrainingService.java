@@ -219,7 +219,8 @@ public final class TrainingService {
                 Station s = places.get(i % places.size());
                 Vec3 at = i < places.size() ? s.at : s.at.add((i / places.size()) * 1.2, 0, 0.6);      // more men than places: they stand beside it
                 double off = Math.hypot(m.getX() - at.x, m.getZ() - at.z);
-                there = off < 2.4;                                                              // Recruits stop up to two blocks before their post
+                Vec3 post = Vec3.atBottomCenterOf(BlockPos.containing(at));                     // Recruits stop up to two blocks before the middle of their post's block
+                there = off < 2.4 || Math.hypot(m.getX() - post.x, m.getZ() - post.z) < 2.4;
                 if (there && off > 0.35) m.getMoveControl().setWantedPosition(at.x, at.y, at.z, 0.7);
                 if (t.getInt("place") != i + 1 || !there && now % 100 < EVERY) {
                     Integrations.units().holdPosition(m, BlockPos.containing(at));

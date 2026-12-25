@@ -43,7 +43,7 @@ public final class RomeDays {
     /** Stands in for a player in GameTests. */
     public static ServerPlayer observer;
 
-    static List<ServerPlayer> players(ServerLevel level) { return observer != null && observer.level() == level ? List.of(observer) : level.players(); }
+    public static List<ServerPlayer> players(ServerLevel level) { return observer != null && observer.level() == level ? List.of(observer) : level.players(); }
 
     static ServerPlayer player(ServerLevel level, UUID id) { return observer != null && observer.getUUID().equals(id) ? observer : level.getServer().getPlayerList().getPlayer(id); }
 
@@ -295,7 +295,10 @@ public final class RomeDays {
     }
 
     /** What the triumph brings. */
-    static void crowned(ServerPlayer p, int victories) { SenateService.triumph(p, victories); }
+    static void crowned(ServerPlayer p, int victories) {
+        SenateService.triumph(p, victories);
+        io.github.iixtapout.rebuildrome.rome.traces.TraceService.triumph(p);
+    }
 
     static Component seat(String where) { return Bets.button("rebuildrome.rome.seat", "/rom platz " + where); }
 

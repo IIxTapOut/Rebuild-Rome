@@ -38,8 +38,11 @@ public final class ArenaMatch {
     public static final String TAG = "rebuildrome_gladiator";
     static final String CROWD = "rebuildrome_crowd";
     private static final int ENTRY = 90, AFTER = 110, LONGEST = 20 * 180;
+    /** Nobody starts at the same moment: in step with each other, the man who moves first in every tick would lose most fights. */
+    private static final int STAGGER = 14;
 
-    enum Kind { CAREER, CHALLENGE, BET, GAMES, SHOW }
+    /** SIDE = the player and a gladiator of his school together. */
+    enum Kind { CAREER, CHALLENGE, BET, GAMES, SHOW, SIDE }
 
     final ServerLevel level;
     final Arena arena;
@@ -56,6 +59,9 @@ public final class ArenaMatch {
     private final Map<UUID, Integer> openings = new HashMap<>();
     /** Gladiators caught in a net, and until when. */
     private final Map<UUID, Integer> netted = new HashMap<>();
+    /** Who hits harder or weaker than others of his kind. */
+    private final Map<UUID, Double> force = new HashMap<>();
+    private final Map<UUID, String> called = new HashMap<>();
     private final Set<UUID> beaten = new HashSet<>();
     private final List<Mob> crowd = new ArrayList<>();
     private final Random rnd = new Random();
@@ -89,13 +95,16 @@ public final class ArenaMatch {
     /** Told whether side 0 has won. */
     java.util.function.Consumer<Boolean> after;
 
-    boolean playerFights() { return kind == Kind.CAREER || kind == Kind.CHALLENGE; }
+    boolean playerFights() { return kind == Kind.CAREER || kind == Kind.CHALLENGE || kind == Kind.SIDE; }
 
     /** (A test player is on no list.) */
     ServerPlayer player() { return first instanceof net.neoforged.neoforge.common.util.FakePlayer ? first : level.getServer().getPlayerList().getPlayer(player); }
 
     /** Brings a gladiator to his gate. */
-    void enter(int side, Gladiator g, String name) {
+    void enter(int side, Gladiator g, String name) { enter(side, g, name, 1, 1); }
+
+    /** @param blows how hard he hits, {@code body} how much he can take, compared to others of his kind */
+    void enter(int side, Gladiator g, String name, double blows, double body) {
         Vec3 at = arena.gate(side, sides.get(side).size());
         Mob m = Garrison.spawnUnit(level, g.unit(), BlockPos.containing(at), null);
         if (m == null) return;
@@ -111,7 +120,11 @@ public final class ArenaMatch {
         for (var s : net.minecraft.world.entity.EquipmentSlot.values()) m.setDropChance(s, 0);
         m.setCustomName(name.isEmpty() ? Component.translatable("rebuildrome.unit." + g.id()) : Component.translatable("rebuildrome.arena.fighter", name, Component.translatable("rebuildrome.unit." + g.id())));
         m.setCustomNameVisible(true);
-        if (playerFights()) Integrations.units().setAggressive(m);                    // otherwise he would not lift his sword against a player
+        called.put(m.getUUID(), name);
+        if (blows != 1) force.put(m.getUUID(), blows);
+        times(m, net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH, body);
+        m.setHealth(m.getMaxHealth());
+        if (playerFights()) { if (side == 1) Integrations.units().setAggressive(m); }          // otherwise he would not lift his sword against a player
         else form(m);
         sides.get(side).add(m);
         kinds.put(m.getUUID(), g);
@@ -121,8 +134,12 @@ public final class ArenaMatch {
     private void form(Mob m) {
         double f = Math.exp(Math.clamp(rnd.nextGaussian(), -2, 2) * ArenaRules.FORM);
         for (var a : List.of(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH, net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE))
-            if (m.getAttribute(a) != null) m.getAttribute(a).setBaseValue(m.getAttribute(a).getBaseValue() * f);
+            times(m, a, f);
         m.setHealth(m.getMaxHealth());
+    }
+
+    private static void times(Mob m, net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> a, double by) {
+        if (by != 1 && m.getAttribute(a) != null) m.getAttribute(a).setBaseValue(m.getAttribute(a).getBaseValue() * by);
     }
 
     /** Fills the seats with people in tunics; they only live as long as the bout. */
@@ -158,8 +175,8 @@ public final class ArenaMatch {
         if (age == 1) begin(p);
         if (age < ENTRY && age % 20 == 10) level.playSound(null, arena.centre(), SoundEvents.NOTE_BLOCK_BASEDRUM.value(), SoundSource.PLAYERS, 3, 0.8f);
         if (age < ENTRY && playerFights() && arena.reach(p.getX(), p.getZ()) < 0.55) toGate(p);
+        if (age >= ENTRY && age < ENTRY + STAGGER) for (List<Mob> l : sides) for (Mob m : l) if (age == ENTRY + Math.floorMod(m.getUUID().getLeastSignificantBits(), STAGGER)) m.setNoAi(false);
         if (age == ENTRY) {
-            sides.forEach(l -> l.forEach(m -> m.setNoAi(false)));
             show(p, Component.translatable("rebuildrome.arena.fight"), Component.empty(), 20);
             level.playSound(null, arena.centre(), SoundEvents.RAID_HORN.value(), SoundSource.PLAYERS, 6, 1.3f);
         }
@@ -181,8 +198,16 @@ public final class ArenaMatch {
         level.playSound(null, arena.centre(), arena.great() ? io.github.iixtapout.rebuildrome.core.RRSounds.FANFARE.get() : SoundEvents.RAID_HORN.value(), SoundSource.PLAYERS, arena.great() ? 1 : 6, 1);
         mood(io.github.iixtapout.rebuildrome.rome.stage.Audience.Mood.CHEER, 70);
         if (playerFights()) toGate(p);
+        int most = Math.max(sides.get(0).size() + (kind == Kind.SIDE ? 1 : 0), sides.get(1).size());
+        if (most > 1) {                                                              // four names are too much for the large letters
+            Component own = kind == Kind.SIDE ? Component.translatable("rebuildrome.arena.with", names(0)) : playerFights() ? p.getDisplayName() : most > 2 ? Component.translatable("rebuildrome.arena.versus", sides.get(0).size(), sides.get(1).size()) : names(0);
+            Component against = Component.translatable("rebuildrome.arena.versus", most > 2 && !playerFights() ? names(0) : "", names(1));
+            show(p, own, against, 70);
+            return;
+        }
         Component versus = Component.translatable("rebuildrome.arena.versus", playerFights() ? p.getDisplayName() : names(0), names(1));
-        show(p, versus, Component.translatable(playerFights() ? "rebuildrome.arena.ready" : "rebuildrome.arena.watch"), 60);
+        boolean seated = p.isPassenger() && !playerFights();
+        show(p, versus, seated ? kinds() : Component.translatable(playerFights() ? "rebuildrome.arena.ready" : "rebuildrome.arena.watch"), 60);
     }
 
     private void toGate(ServerPlayer p) {
@@ -191,9 +216,23 @@ public final class ArenaMatch {
         p.teleportTo(level, g.x, g.y, g.z, arena.yaw(0), 0);
     }
 
+    /** What they fight as: for whoever has a seat already. */
+    public Component kinds() {
+        var c = Component.empty();
+        for (int s = 0; s < 2; s++) {
+            if (s > 0) c.append(Component.translatable("rebuildrome.arena.versus", "", ""));
+            for (int i = 0; i < sides.get(s).size(); i++) c.append(i > 0 ? " & " : "").append(Component.translatable("rebuildrome.unit." + kinds.get(sides.get(s).get(i).getUUID()).id()));
+        }
+        return c;
+    }
+
+    /** Names alone, for large letters: "Ferox", or the kind of an animal. */
     private Component names(int side) {
         var c = Component.empty();
-        for (int i = 0; i < sides.get(side).size(); i++) c.append(i > 0 ? Component.literal(" & ") : Component.empty()).append(sides.get(side).get(i).getCustomName());
+        for (int i = 0; i < sides.get(side).size(); i++) {
+            Mob m = sides.get(side).get(i);
+            c.append(i > 0 ? " & " : "").append(called.getOrDefault(m.getUUID(), "").isEmpty() ? m.getCustomName() : Component.literal(called.get(m.getUUID())));
+        }
         return c;
     }
 
@@ -232,13 +271,13 @@ public final class ArenaMatch {
                 }
                 if (kinds.get(m.getUUID()).net()) cast(m);
                 // behind a large shield he would stand for minutes: every few seconds he opens up, that is the moment to strike
-                if (playerFights() && age >= openings.getOrDefault(m.getUUID(), ENTRY + 60) && m.distanceToSqr(p) < 16) {
+                if (playerFights() && s == 1 && age >= openings.getOrDefault(m.getUUID(), ENTRY + 60) && m.distanceToSqr(p) < 16) {
                     Integrations.units().disableShield(m);
                     openings.put(m.getUUID(), age + 130 + rnd.nextInt(60));
                 }
             }
         }
-        boolean a = playerFights() ? !playerDown : sides.get(0).stream().anyMatch(this::standing), b = sides.get(1).stream().anyMatch(this::standing);
+        boolean a = playerFights() && !playerDown || sides.get(0).stream().anyMatch(this::standing), b = sides.get(1).stream().anyMatch(this::standing);
         if (a && b && age > LONGEST) { if (health(0) >= health(1) && !playerFights()) b = false; else a = false; }      // the sun goes down: the healthier side wins
         if (a && b) return;
         winner = a ? 0 : 1;
@@ -251,6 +290,15 @@ public final class ArenaMatch {
         ArenaService.over(this);
     }
 
+    /** Share of his health the n-th man of a side has left, 0 = he is down. */
+    public double left(int side, int man) {
+        if (man >= sides.get(side).size()) return 0;
+        Mob m = sides.get(side).get(man);
+        return standing(m) ? m.getHealth() / m.getMaxHealth() : 0;
+    }
+
+    public boolean playerDown() { return playerDown; }
+
     double health(int side) { return sides.get(side).stream().filter(this::standing).mapToDouble(m -> m.getHealth() / m.getMaxHealth()).sum(); }
 
     boolean standing(LivingEntity m) { return m.isAlive() && !beaten.contains(m.getUUID()); }
@@ -258,13 +306,18 @@ public final class ArenaMatch {
     /** Fights with the retiarius or an animal are short enough as they are. */
     boolean net(LivingEntity e) { Gladiator g = kinds.get(e.getUUID()); return g != null && (g.net() || g.beast()); }
 
+    double force(LivingEntity e) { return force.getOrDefault(e.getUUID(), 1.0); }
+
+    /** His curved sword reaches round a shield. */
+    boolean hook(LivingEntity e) { Gladiator g = kinds.get(e.getUUID()); return g != null && g.hook(); }
+
     boolean has(LivingEntity e) { return kinds.containsKey(e.getUUID()); }
 
     int sideOf(LivingEntity e) { return playerFights() && e.getUUID().equals(player) ? 0 : sides.get(0).contains(e) ? 0 : sides.get(1).contains(e) ? 1 : -1; }
 
     private LivingEntity nearest(Mob m, int side, ServerPlayer p) {
-        if (side == 0 && playerFights()) return playerDown ? null : p;
-        return sides.get(side).stream().filter(this::standing).min(java.util.Comparator.comparingDouble(m::distanceToSqr)).orElse(null);
+        LivingEntity man = sides.get(side).stream().filter(this::standing).min(java.util.Comparator.comparingDouble(m::distanceToSqr)).orElse(null);
+        return side == 0 && playerFights() && !playerDown && (man == null || m.distanceToSqr(p) < m.distanceToSqr(man)) ? p : man;
     }
 
     private void back(Mob m) {
@@ -306,7 +359,7 @@ public final class ArenaMatch {
 
     /** Whoever wants a gift for the crowd's favour: how much health the winner has left. */
     double left() {
-        if (!playerFights()) return sides.get(winner).stream().filter(this::standing).mapToDouble(m -> m.getHealth() / m.getMaxHealth()).max().orElse(0.5);
+        if (!playerFights() || kind == Kind.SIDE) return sides.get(winner).stream().filter(this::standing).mapToDouble(m -> m.getHealth() / m.getMaxHealth()).max().orElse(0.5);
         ServerPlayer p = player();
         return p == null ? 1 : p.getHealth() / p.getMaxHealth();
     }

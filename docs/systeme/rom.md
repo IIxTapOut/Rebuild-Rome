@@ -24,6 +24,9 @@ Gemessen auf 2 Kernen: 12 bis 45 s, in allen 8 Testwelten Platz für alle 21 gro
 - **Bauzeit:** etwa 2 Minuten, dazu das Erzeugen des Geländes. Ein Balken zeigt den Fortschritt (`rome/RomeService`).
 - **Keine Gründung** näher als 220 Blöcke an den Mauern.
 
+## Was dem Spieler dort gehören kann
+Haus auf dem Palatin (`haus-in-rom.md`), Handelshaus (`handelshaus.md`), Gladiatorenschule (`gladiatorenschule.md`), Denkmäler, Name auf einem Bogen und Trophäen (`spuren.md`).
+
 ## Einstellungen
 `rome.enabled`, `rome.startAtTheGates` (`core/RRConfig`).
 

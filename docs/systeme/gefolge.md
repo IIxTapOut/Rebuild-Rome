@@ -88,6 +88,19 @@ der Wächter allein): So viele schafft er noch sicher.
 
 Der Schildwächter schlägt langsam: Gegen fünf Prätorianer war nach zwei Minuten noch nichts entschieden, er hatte da noch 70 bis 107 von 154 Leben. An der Leibwache wurde deshalb nichts geändert.
 
+**Der Freigelassene** (`rudiarius`, 25.12., gleiche Messung mit `-PguardFilter=rudiarius_`, je zwei Kämpfe): So viele schafft er sicher.
+
+| Gegner | Rang 1 | Rang 12 |
+|---|---|---|
+| Hastati | 4 | 8 und mehr |
+| gallische Krieger | 5 | 8 und mehr |
+| Prätorianer | 2 | 5 |
+| Spartiaten, Soldurii, Heilige Schar / Pharaonengarde | 2 | 4 / 3 |
+| Berserker | 2 | 5 |
+| Rhomphaiai / Ardiaioi / Panzerreiter | 2 | 5 / 6 / 8 und mehr |
+
+Im Nahkampf ist er damit der Stärkste der drei. Dafür hat er keine Pila, fängt keine Schläge für den Spieler ab, und man muss ihn erst selbst ausbilden.
+
 ## Ränge und Eigenschaften
 - Erfahrung = Ruhm-Wert des Gegners (`SkillService.worth`): voll für eigene Siege, halb für Siege anderer im Umkreis von 32 Blöcken (Spieler
   oder der andere Wächter), beim Pferd voll für Siege aus dem Sattel. Rang n→n+1 kostet 40·n, höchster Rang 12 bei 2.640.
@@ -108,6 +121,9 @@ Der Schildwächter schlägt langsam: Gegen fünf Prätorianer war nach zwei Minu
 | Vor den Kaiser! (Rang 6) | unter 30 % Leben: springt vor dich, 5 s −40 % für beide, alle 2 min | Gnadenstoß ×2 (Rang 4) | je +15 % unter 35 % Leben | Schlachtross ×3 (Rang 4) | je +5 % Schaden im Sattel |
 | Gutes Heilfleisch ×2 | je −25 % Erholungszeit | Rache (Rang 6) | unter 40 % Leben: 8 s schneller und härter, jede Minute | Gutes Heilfleisch ×2 | je −25 % |
 | | | Gutes Heilfleisch ×2 | je −25 % | | |
+
+**Freigelassener** (dritte Karte, erst wenn man einen hat; `gladiatorenschule.md`): Scharfe Klinge ×3, Zäh ×3, Leichtfüßig ×2, Tödlicher Stoß ×3, Herausforderung (Rang 3), Gnadenstoß ×2 (Rang 4), Vor den Kaiser! (Rang 6), Gutes Heilfleisch ×2.
+Er beginnt je nach Können mit Rang 1 bis 6.
 
 ## Verwundung
 Ein tödlicher Treffer lässt 1 Leben übrig; danach verschwindet der Begleiter vom Feld und erholt sich im nächsten eigenen Feldlager oder in der Stadt:

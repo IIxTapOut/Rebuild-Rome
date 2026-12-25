@@ -165,6 +165,7 @@ public final class CapitalGameTests {
             if (c[0] != null && c[0].phase == CapitalState.Phase.BUILDING && helper.getTick() % 40 == 0) CapitalService.push(level, c[0]);
         });
         RomeLife[] days = new RomeLife[1];
+        RomeSchool[] school = new RomeSchool[1];
         RomeWar[] war = new RomeWar[1];
         String[] broken = {null};
         helper.succeedWhen(() -> {
@@ -177,7 +178,8 @@ public final class CapitalGameTests {
                 boolean over = true;
                 try {
                     if (war[0] == null) {
-                        if (days[0].step()) { days[0].end(); war[0] = new RomeWar(level, city, s); }
+                        if (school[0] == null) { if (days[0].step()) { days[0].end(); school[0] = new RomeSchool(level, city); } }
+                        else if (school[0].step()) { school[0].end(); war[0] = new RomeWar(level, city, s); }
                         over = false;
                     } else over = war[0].step();
                 } catch (RuntimeException e) {
@@ -186,7 +188,7 @@ public final class CapitalGameTests {
                     throw e;
                 } finally {
                     if (over) {
-                        if (war[0] == null) days[0].end(); else war[0].end();
+                        if (war[0] != null) war[0].end(); else if (school[0] != null) school[0].end(); else days[0].end();
                         clear(level, city, people, s, mid, half);
                     }
                 }

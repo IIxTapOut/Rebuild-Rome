@@ -1,5 +1,5 @@
 {
-  "rating": 0.95,
+  "rating": 1.21,
   "unit": {
     "id": "provocator",
     "role": "heavy_infantry",
@@ -20,10 +20,5 @@
     "attributes": {
       "minecraft:generic.max_health": 46
     }
-  },
-  "against": {
-    "retiarius": 0.54,
-    "secutor": 0.18,
-    "thraex": 0.4
   }
 }

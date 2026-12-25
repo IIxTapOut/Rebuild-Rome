@@ -127,7 +127,13 @@ public enum Affair {
             of("guards").cost(60).favour(MILITARES, 4).favour(OPTIMATES, -3),
             of("talk").needs(NASO, 15).favour(OPTIMATES, 10).regard(NASO, 4),
             of("arrest").favour(OPTIMATES, -14).favour(POPULARES, -4).favour(MILITARES, 3),
-            of("nothing").daggers(4));
+            of("nothing").daggers(4)),
+    /** The people want to see a gladiator of the player's free. */
+    STAR(BROCCHUS,
+            of("free").star(true).standing(4).regard(BROCCHUS, 4),
+            of("sell").money(150).star(false).favour(POPULARES, -9).regard(CORVUS, 8),
+            of("feast").cost(45).favour(POPULARES, 5),
+            of("nothing").favour(POPULARES, -6));
 
     /** Who brings the news; null = it comes from the rival. */
     public final Figure from;

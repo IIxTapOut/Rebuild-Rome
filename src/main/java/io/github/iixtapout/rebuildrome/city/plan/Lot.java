@@ -42,5 +42,5 @@ public record Lot(CityWish wish, Rect site, Rect rect, int turns, int side, int 
 
     static Lot restore(CityWish w, Rect site, int side, int level, int tier) { return new Lot(w, site, site, 0, side, 0, 0, level, tier).with(w); }
 
-    static final int[] DX = {0, 1, 0, -1}, DZ = {-1, 0, 1, 0};
+    public static final int[] DX = {0, 1, 0, -1}, DZ = {-1, 0, 1, 0};
 }

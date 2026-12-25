@@ -25,6 +25,7 @@ Fünf Männer führen die Legionen (`General`). Zwei trifft man in Rom, den ande
 4. **Der Kampf um Rom:** Tor (18 Mann), Straße (16), Forum (22 mit dem Feldherrn). Sie stehen an dem Tor, zu dem man geht. Ein Abschnitt fällt, wenn drei Viertel gefallen sind, die Hälfte der übrigen sammelt sich beim nächsten. Mögen einen die
    Popularen (Gunst ab 25), öffnet jemand das Tor, und dort steht nur die Hälfte. Wer zwei Tage nicht kommt, verliert einen Abschnitt wieder.
 - **Verbündete Feldherren** kommen mit bis zu 26 Mann in jede dieser Schlachten und kämpfen selbstständig. Was sie verlieren, fehlt ihnen danach.
+- **Gladiatoren** der eigenen Schule (`gladiatorenschule.md`) kommen im Kampf um die Stadt dazu, bis zu vier.
 - **Farben:** Die Männer des Senats tragen Blau, die eines Usurpators Grün, die eigenen Rot.
 - **Sieg und Niederlage** verschieben die Neigung aller. Eine Schlacht ist verloren, wenn der Spieler darin fällt. Um Gnade bitten kann man immer (150 D, zurück zum Quästor), nach drei Niederlagen zum halben Preis.
 - Im Krieg gibt es keine Spiele und Sitzungen in Rom, und während der Kämpfe sind die Bürger in ihren Häusern.

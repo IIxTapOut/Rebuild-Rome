@@ -1,6 +1,6 @@
 # Entwicklungsstand
 
-**Letzte Aktualisierung:** 2026-12-25 (abends) · **Meilenstein:** M10 Schritte 1–14 ✅, Schritt 15 (Features) läuft · **Mod-Version:** 0.6.0+ · 173 GameTests, 348 Unit-Tests
+**Letzte Aktualisierung:** 2026-12-25 (nachts) · **Meilenstein:** M10 Schritte 1–14 ✅, Schritt 15 (Features) läuft · **Mod-Version:** 0.6.0+ · 175 GameTests, 354 Unit-Tests
 
 ## Kurzfassung
 Alle drei riskanten Integrationspunkte sind **im echten Spiel (kopfloser Testserver) bewiesen**:
@@ -64,6 +64,8 @@ KI-gegen-KI-Kriege als Hintergrundsimulation (ADR-0005).
 | **Orte in Rom** (Schenke, Thermen, Tempel, Bibliothek) | `rome/places/`, `client/PlaceScreen`, `tools/places.py` | ✅ `docs/systeme/orte.md` | Unit `PlaceRulesTest`, GameTest `PlaceGameTests`; Menüs im Client |
 | **Fachleute** (Centurio, Feldarzt, Baumeister, Verwalter, Spion) | `rome/experts/`, `client/ExpertScreen` | ✅ `docs/systeme/fachleute.md`; Löhne nach dem Probespiel prüfen | Unit `ExpertRulesTest`, GameTests `PlaceGameTests`, `LifeGameTests` |
 | **Provinzen** (Steuern, Besatzung, Statthalter, Bauten, Aufstände, Bürgerrecht) | `diplomacy/province/`, `client/ProvinceScreen` | ✅ `docs/systeme/provinzen.md`; Zahlen nach dem Probespiel prüfen | Unit `ProvinceRulesTest`, GameTests `ProvinceGameTests`; Menü und Tempel im Client |
+| **Gladiatorenschule** (Ludus Magnus kaufen, ausbilden, Kolosseum, Holzschwert) | `rome/ludus/`, `client/LudusScreen` | ✅ `docs/systeme/gladiatorenschule.md`; Preise und Lerntempo nur gerechnet, nicht über viele Tage gespielt |
+| **Eigene Spuren in Rom** (Denkmäler, Name auf dem Bogen, Trophäen) | `rome/traces/`, `client/TraceScreen` | ✅ `docs/systeme/spuren.md` |
 | **Bürgerkrieg und Kaiserzeit** (Feldherren, Heer im Feld, Kampf um Rom, Regieren, Usurpatoren, Verschwörer) | `rome/civil/`, `client/CivilScreen`, `client/ParchmentScreen` | ✅ `docs/systeme/buergerkrieg.md`; Stärke der Heere nur gerechnet | Unit `CivilRulesTest`, GameTests `CivilGameTests`, `RomeWar`; im Client angesehen |
 | **Unterbrochener Bau geht weiter** (auch in alten Welten) | `SettlementState.Works`, `SettlementBuilder.resume` | ✅ `docs/systeme/siedlungen.md` | GameTests `SettlementLifecycleTests`; im Client an einem halben Dorf |
 | **Reisewagen** | `rome/travel/`, `client/TravelScreen`, `client/stage/CarriageRenderer` | ✅ `docs/systeme/reisewagen.md` | GameTest `TravelGameTests`; Fahrt mit Pferd im Client |

@@ -109,6 +109,77 @@ def statua(kind):
     return m, (c, 1, c)
 
 
+# ------------------------------------------------------------------ what a player leaves behind (docs/systeme/spuren.md)
+
+def base(m, x0, z0, x1, z1, h=2, mat=PORPHYRY, kerb=0):
+    """Block pedestal with smooth sides: the inscription stands on its front (+z), written by the game."""
+    for x in range(x0 - kerb, x1 + kerb + 1):
+        for z in range(z0 - kerb, z1 + kerb + 1):
+            m.set(x, 0, z, GRANITE)
+    m.fill(x0, 1, z0, x1, h, z1, mat)
+    m.fill(x0, h + 1, z0, x1, h + 1, z1, QUARTZ)
+    return h + 2
+
+
+def tua_statua():
+    """Pedestal alone: the man on it, with the player's own face, is put there by the game (TraceService.figure)."""
+    m = new(5, 6, 5)
+    base(m, 1, 1, 3, 3)
+    return m, (2, 1, 2)
+
+
+def tua_columna():
+    """Victory column: gilded bands on the shaft, a small gilded figure on top."""
+    m = new(5, 24, 5)
+    y = base(m, 1, 1, 3, 3)
+    m.set(2, y, 2, GOLD)
+    for x, z, f in ((1, 2, "east"), (3, 2, "west"), (2, 1, "south"), (2, 3, "north")):
+        m.set(x, y, z, stairs("smooth_quartz", f))
+    o.shaft(m, 2, 2, y + 1, y + 10, GIALLO, GOLD, "blockpillar")
+    for k in (3, 6):
+        m.set(2, y + 1 + k, 2, GOLD)
+    m.fill(1, y + 11, 1, 3, y + 11, 3, slab("smooth_quartz", "top")); m.set(2, y + 11, 2, QUARTZ)
+    for f, (dx, dz) in d.STEP.items():
+        put(m, 2 + dx, y + 10, 2 + dz, o.panel("roundel", f, mat=GOLD))
+    m.set(2, y + 12, 2, GOLD)
+    m.set(2, y + 13, 2, GOLD); m.set(2, y + 14, 2, MC + "gold_block")
+    m.set(1, y + 13, 2, o.post("east", "pinched", GOLD)); m.set(3, y + 13, 2, o.post("west", "pinched", GOLD))
+    m.set(2, y + 15, 2, MC + "lightning_rod[facing=up,powered=false,waterlogged=false]")
+    return m, (2, 1, 2)
+
+
+def tuus_fons():
+    """A fountain with two bowls and gilded spouts; light in the water at night."""
+    m = new(5, 9, 5)
+    for x in range(5):
+        for z in range(5):
+            m.set(x, 0, z, GRANITE)
+    basin(m, 2, 2, 2)
+    for x, z in ((1, 1), (1, 3), (3, 1), (3, 3)):
+        m.set(x, 0, z, MC + "sea_lantern")
+    m.set(2, 1, 2, PORPHYRY); m.set(2, 2, 2, PORPHYRY); m.set(2, 3, 2, GOLD)
+    for a, b, f in ((1, 0, "west"), (-1, 0, "east"), (0, 1, "north"), (0, -1, "south")):
+        m.set(2 + a, 3, 2 + b, stairs("smooth_quartz", f, "top"))
+        m.set(2 + a, 2, 2 + b, MC + "light_blue_stained_glass_pane[east=false,north=false,south=false,waterlogged=false,west=false]")
+        m.set(2 + a, 4, 2 + b, MC + "light_blue_stained_glass_pane[east=false,north=false,south=false,waterlogged=false,west=false]")
+    m.set(2, 4, 2, QUARTZ); m.set(2, 5, 2, QUARTZ)
+    for a, b, f in ((1, 0, "west"), (-1, 0, "east"), (0, 1, "north"), (0, -1, "south")):
+        m.set(2 + a, 5, 2 + b, o.panel("roundel", {"west": "east", "east": "west", "north": "south", "south": "north"}[f], mat=GOLD))
+    m.set(2, 6, 2, GOLD); m.set(2, 7, 2, MC + "lightning_rod[facing=up,powered=false,waterlogged=false]")
+    return m, (2, 1, 2)
+
+
+def tuus_equus():
+    """The player on horseback, all gilt, on a long pedestal; he rides along the road."""
+    from aeterna import horse
+    from walls import rotate_model
+    t = new(5, 20, 11)
+    y = base(t, 1, 1, 3, 9, kerb=1)
+    horse(t, 2, y, 5, 1, GOLD, GOLD, MC + "raw_gold_block")
+    m = rotate_model(t, 3)                                                # looks east; its long side is the front
+    return m, (5, 1, 2)
+
+
 def fons():
     """A round basin, water falling from a bowl; people fetch water here."""
     m = new(5, 7, 5)
@@ -168,6 +239,7 @@ PIECES = {
     "via/pinus1": lambda: pinus(9, 3.5, 0, 0), "via/pinus2": lambda: pinus(10, 3.8, 0, 3), "via/pinus3": lambda: pinus(8, 3.3, 1, 7),
     "via/cupressus1": lambda: cupressus(11), "via/cupressus2": lambda: cupressus(9), "via/cupressus_parva": cupressus_parva,
     "via/statua1": lambda: statua(0), "via/statua2": lambda: statua(2), "via/statua3": lambda: statua(1), "via/statua4": lambda: statua(3),
+    "via/tua_statua": tua_statua, "via/tua_columna": tua_columna, "via/tuus_fons": tuus_fons, "via/tuus_equus": tuus_equus,
     "via/fons": fons, "via/candelabrum": candelabrum, "via/sedes": sedes, "via/pulvinus": pulvinus,
 }
 
@@ -182,4 +254,4 @@ if __name__ == "__main__":
         path = os.path.join(out, rel + ".blueprint")
         os.makedirs(os.path.dirname(path), exist_ok=True)
         m.save(path, rel + ".blueprint", off)
-        print("wrote", rel, f"{m.sx}x{m.sy}x{m.sz}, {len(m.blocks)} blocks, {len(m.spots)} spots")
+        print("wrote", rel, f"{m.sx}x{m.sy}x{m.sz}, {len(m.blocks)} blocks, {len(getattr(m, 'spots', []))} spots")

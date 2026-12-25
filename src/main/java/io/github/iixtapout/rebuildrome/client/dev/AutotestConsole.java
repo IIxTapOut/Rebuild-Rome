@@ -104,6 +104,18 @@ final class AutotestConsole {
                 case "retinue" -> PacketDistributor.sendToServer(new io.github.iixtapout.rebuildrome.retinue.RetinueNetwork.Order(arg));
                 case "retinuehover" -> io.github.iixtapout.rebuildrome.client.RetinueScreen.devHover = arg;
                 case "senate" -> { if (arg.isEmpty()) PacketDistributor.sendToServer(new io.github.iixtapout.rebuildrome.senate.SenateNetwork.Act("")); else if (arg.startsWith("tab ")) io.github.iixtapout.rebuildrome.client.SenateScreen.devTab(Integer.parseInt(arg.substring(4))); else PacketDistributor.sendToServer(new io.github.iixtapout.rebuildrome.senate.SenateNetwork.Act(arg)); }
+                case "trace" -> {                                                       // trace: the page; trace pick <n> <work>; trace here <work> [office]: in front of the nearest free place, at once; trace arch; trace trophy <people>; trace see <n>
+                    String[] w = arg.split(" ");
+                    if (arg.startsWith("pick ")) RebuildRome.LOGGER.info("[Console] place {}", io.github.iixtapout.rebuildrome.client.TraceScreen.devPick(Integer.parseInt(w[1]), w[2]));
+                    else if (arg.isEmpty() || arg.startsWith("set ") || arg.startsWith("remove ")) PacketDistributor.sendToServer(new io.github.iixtapout.rebuildrome.rome.life.RomeNetwork.Act("trace" + (arg.isEmpty() ? "" : " " + arg)));
+                    else RebuildRome.LOGGER.info("[Console] trace {}: {}", arg, server.submit(() -> io.github.iixtapout.rebuildrome.rome.traces.TraceConsole.run(server.getPlayerList().getPlayers().get(0), w)).join());
+                }
+                case "ludus" -> {                                                       // ludus: the page; ludus page <tab> <man> <offer> [free]; the rest see LudusConsole.run
+                    String[] w = arg.split(" ");
+                    if (arg.startsWith("page ")) io.github.iixtapout.rebuildrome.client.LudusScreen.devPage(Integer.parseInt(w[1]), Integer.parseInt(w[2]), Integer.parseInt(w[3]), w.length > 4);
+                    else if (arg.isEmpty()) PacketDistributor.sendToServer(new io.github.iixtapout.rebuildrome.rome.life.RomeNetwork.Act("ludus"));
+                    else RebuildRome.LOGGER.info("[Console] ludus {}: {}", arg, server.submit(() -> io.github.iixtapout.rebuildrome.rome.ludus.LudusConsole.run(server.getPlayerList().getPlayers().get(0), w)).join());
+                }
                 case "civil" -> {                                                       // civil: the page; civil pick <general>; the rest see CivilConsole.run
                     if (arg.startsWith("pick ")) io.github.iixtapout.rebuildrome.client.CivilScreen.devPick(arg.substring(5));
                     else if (arg.isEmpty() || !server.submit(() -> io.github.iixtapout.rebuildrome.rome.civil.CivilConsole.run(server.getPlayerList().getPlayers().get(0), arg.split(" "))).join())

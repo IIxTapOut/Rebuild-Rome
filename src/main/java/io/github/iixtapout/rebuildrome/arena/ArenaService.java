@@ -139,11 +139,30 @@ public final class ArenaService {
             if (by != null && by.getTags().contains(ArenaMatch.TAG)) event.setCanceled(true);       // and they hurt nobody outside
             return;
         }
-        if (m.age < 90 || m.winner >= 0) { event.setCanceled(true); return; }
+        if (m.age < 90 || m.winner >= 0 || m.playerDown && (event.getEntity().getUUID().equals(m.player) || by != null && by.getUUID().equals(m.player))) { event.setCanceled(true); return; }
         if (!(by instanceof net.minecraft.world.entity.LivingEntity l)) { if (m.has(event.getEntity())) event.setCanceled(true); return; }
         int own = m.sideOf(event.getEntity()), other = m.sideOf(l);
         if (other < 0 || other == own) event.setCanceled(true);
-        else if (!m.playerFights()) event.setAmount(event.getAmount() * (m.net(event.getEntity()) || m.net(l) ? ArenaRules.NET_BLOWS : m.kind == ArenaMatch.Kind.GAMES || m.kind == ArenaMatch.Kind.SHOW ? ArenaRules.SHOW_BLOWS * 1.3f : ArenaRules.SHOW_BLOWS));
+        else {
+            boolean men = !m.playerFights() || m.kind == ArenaMatch.Kind.SIDE && !(l instanceof ServerPlayer) && !(event.getEntity() instanceof ServerPlayer);
+            double times = !men ? 1 : m.net(event.getEntity()) || m.net(l) ? ArenaRules.NET_BLOWS : m.kind != ArenaMatch.Kind.BET ? ArenaRules.SHOW_BLOWS * 1.3 : ArenaRules.SHOW_BLOWS;
+            event.setAmount((float) (event.getAmount() * times * m.force(l)));
+            // the shields of Epic Knights strike a second, small blow of their own when more comes than they hold, and that one swallows the great one
+            if (men && event.getEntity().isUsingItem()) event.getEntity().stopUsingItem();
+        }
+    }
+
+    /**
+     * Among gladiators luck decides whether a shield is in the way: they strike and cover themselves in step with each other, so whoever moved first
+     * in every tick would hit the raised shield again and again and lose nearly always.
+     */
+    public static void onBlock(net.neoforged.neoforge.event.entity.living.LivingShieldBlockEvent event) {
+        if (MATCHES.isEmpty() || event.getEntity() instanceof ServerPlayer || event.getDamageSource().getEntity() instanceof ServerPlayer) return;
+        ArenaMatch m = of(event.getEntity());
+        if (m == null) return;
+        boolean shield = event.getEntity().getOffhandItem().getItem() instanceof net.minecraft.world.item.ShieldItem && event.getEntity().getRandom().nextDouble() < ArenaRules.blocks(event.getDamageSource().getEntity() instanceof net.minecraft.world.entity.LivingEntity l && m.hook(l));
+        event.setBlocked(shield);
+        if (shield) event.getEntity().startUsingItem(net.minecraft.world.InteractionHand.OFF_HAND);
     }
 
     /** The last blow does not kill. */
@@ -260,14 +279,25 @@ public final class ArenaService {
         return true;
     }
 
-    /** One man of a show. */
-    public record Fighter(Gladiator kind, String name) {}
+    /** One man of a show; how hard he hits and how much he can take, compared to others of his kind. */
+    public record Fighter(Gladiator kind, String name, double blows, double body) {
+        public Fighter(Gladiator kind, String name) { this(kind, name, 1, 1); }
+    }
 
     /** A fight on the days of the games in Rome, nobody's own; {@code after} is told whether the first side has won. */
     public static ArenaMatch exhibit(ServerLevel level, Arena arena, ServerPlayer p, List<Fighter> a, List<Fighter> b, java.util.function.Consumer<Boolean> after) {
         ArenaMatch m = new ArenaMatch(level, arena, ROME, p, ArenaMatch.Kind.SHOW, 0);
-        a.forEach(f -> m.enter(0, f.kind(), f.name()));
-        b.forEach(f -> m.enter(1, f.kind(), f.name()));
+        return begin(m, a, b, after);
+    }
+
+    /** The player himself with a man of his school at his side. */
+    public static ArenaMatch together(ServerLevel level, Arena arena, ServerPlayer p, List<Fighter> a, List<Fighter> b, java.util.function.Consumer<Boolean> after) {
+        return begin(new ArenaMatch(level, arena, ROME, p, ArenaMatch.Kind.SIDE, 0), a, b, after);
+    }
+
+    private static ArenaMatch begin(ArenaMatch m, List<Fighter> a, List<Fighter> b, java.util.function.Consumer<Boolean> after) {
+        a.forEach(f -> m.enter(0, f.kind(), f.name(), f.blows(), f.body()));
+        b.forEach(f -> m.enter(1, f.kind(), f.name(), f.blows(), f.body()));
         m.after = after;
         MATCHES.add(m);
         return m;
@@ -299,7 +329,7 @@ public final class ArenaService {
         var foe = known.stream().filter(g -> g.beast() == beast).min(java.util.Comparator.comparingDouble(g -> Math.abs(g.rating() - rating) + level.random.nextDouble() * 0.5)).orElse(null);
         if (foe == null) return false;
         ArenaMatch m = new ArenaMatch(level, arena, colony, p, ArenaMatch.Kind.BET, 0);
-        m.enter(0, new Gladiator(unit, rating, false, java.util.Map.of(), false, ""), name);
+        m.enter(0, new Gladiator(unit, rating, false, java.util.Map.of(), false, "", false), name);
         m.enter(1, foe, foe.beast() ? "" : NAMES[level.random.nextInt(NAMES.length)]);
         m.after = after;
         m.seat(60);
@@ -391,7 +421,7 @@ public final class ArenaService {
                     ArenaMatch.show(p, Component.translatable("rebuildrome.arena.wins", winner), Component.translatable("rebuildrome.arena.bet.won", gain).withStyle(ChatFormatting.GOLD), 60);
                 } else ArenaMatch.show(p, Component.translatable("rebuildrome.arena.wins", winner), Component.translatable("rebuildrome.arena.bet.lost", m.stake).withStyle(ChatFormatting.RED), 60);
             }
-            case SHOW -> { }
+            case SHOW, SIDE -> { }
             case GAMES -> {
                 if (m.step < 2) { ArenaMatch.show(p, Component.translatable("rebuildrome.arena.games.next"), Component.empty(), 40); break; }
                 r.cheer(25, day);

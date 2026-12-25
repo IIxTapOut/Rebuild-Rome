@@ -26,6 +26,7 @@ kostet und bewirkt. Man hat drei Tage Zeit, danach gilt der letzte Ausweg („ab
 | Klage gegen den Statthalter | nur bei Corvus | abberufen, Schaden bezahlen, Anteil nehmen, heraushalten |
 | Gesandte aus der Provinz | sie ist treu und ruhig | mehr Rechte, Geschenke, ihre Söhne als Soldaten, warten lassen |
 | Ultimatum | Konsul mit mindestens 20 Soldaten | nachgeben, Zeit gewinnen (Ansehen 60), Krieg mit Rom, den Saal verlassen |
+| Sie rufen nach … | ein Gladiator der eigenen Schule ab 55 Ruhm | freilassen, an Corvus abgeben, Wein für alle, Tür zu |
 | Rom gehört dir | nach dem Sieg im Bürgerkrieg | verzeihen, Listen aushängen, Fest, weitermachen |
 | Zettel von Livilla | Verschwörer (nur Kaiser) | Wachen, Naso, verhaften, verbrennen (Mörder in der Nacht) |
 
