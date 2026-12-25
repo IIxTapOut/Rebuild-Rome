@@ -44,6 +44,7 @@ public final class CityTierService {
                 promoted++;
                 announce(level, c, tier);
                 OfficeService.onPromotion(level, c.id(), tier);
+                io.github.iixtapout.rebuildrome.senate.SenateService.onStage(level, c.id(), tier.order());
                 io.github.iixtapout.rebuildrome.monument.HouseService.offer(level, c.id());
             }
         }

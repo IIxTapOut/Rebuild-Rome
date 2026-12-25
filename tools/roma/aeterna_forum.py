@@ -8,9 +8,9 @@ from aeterna import *
 def forum_romanum():
     """The open square: speakers' platform with ships' beaks in the west, the temple of the divine Caesar in the east, the bronze rider in
     the middle, a row of honorary columns towards the Via Sacra. The street runs along the south side; all sides are open."""
-    W, D = 79, 46
+    W, D = 79, 49
     m = new(W, 30, D)
-    cx, cz = 39, 22
+    cx, cz = 39, 24
     for x in range(W):
         for z in range(D):
             e = min(x, W - 1 - x, z, D - 1 - z)
@@ -18,7 +18,7 @@ def forum_romanum():
             m.set(x, 0, z, GRANITE if e == 0 else TRAVERTINE if e < 3 else GRANITE if u == 0 or v == 0 else
                   (MARBLE if ((x - cx) // 8 + (z - cz) // 8) % 2 else VELLUM) if (u + v) % 7 else TRAVERTINE)
     # ---- rostra, looking east over the square
-    r0, r1, a, b = 5, 13, 13, 31
+    r0, r1, a, b = 5, 13, 15, 33
     m.fill(r0, 1, a, r1, 3, b, QUARTZ); m.fill(r0, 3, a, r1, 3, b, MARBLE); m.walls(r0, 1, a, r1, 1, b, MARBLE)
     for z in range(a, b + 1):
         m.set(r1, 2, z, PORPHYRY if z % 3 else GOLD)
@@ -60,7 +60,7 @@ def forum_romanum():
     for (x, y, z), s in t.blocks.items():
         m.set(bx + 6 - z if False else bx - 6 + z, y + 7, cz - 6 + x, s)
     # ---- temple of the divine Caesar in the east, looking west along the square
-    tx0, tz0, tz1 = 63, 13, 31
+    tx0, tz0, tz1 = 63, 15, 33
     m.fill(tx0, 1, tz0, 77, 3, tz1, QUARTZ); m.walls(tx0, 1, tz0, 77, 1, tz1, MARBLE); m.walls(tx0, 3, tz0, 77, 3, tz1, MARBLE)
     for x in range(tx0 + 1, 77):
         for z in range(tz0 + 1, tz1):
@@ -101,7 +101,7 @@ def forum_romanum():
         d.brazier(m, 74, 4, cz + 3 * s); m.set(72, 9, cz + 5 * s, d.lantern()); m.set(72, 10, cz + 5 * s, MC + "chain[axis=y,waterlogged=false]")
     # ---- row of columns towards the street
     for i, x in enumerate(range(19, 62, 7)):
-        honorary(m, x, 40, 10 + (i % 2) * 2, [PORPHYRY, GRANITE, QUARTZ][i % 3], facing="south")
+        honorary(m, x, 43, 10 + (i % 2) * 2, [PORPHYRY, GRANITE, QUARTZ][i % 3], facing="south")
     # ---- fountains, trees, benches, braziers, altars
     for x in (22, 56):
         disc(m, x, cz, 3, 0, MARBLE)
@@ -123,14 +123,14 @@ def forum_romanum():
         if x + 4 < 60:
             bench(m, [(x + 3, 4), (x + 4, 4), (x + 5, 4)], "south")
     for x in (17, 31, 47, 61):
-        for z in (10, 35):
+        for z in (12, 37):
             lamp(m, x, 1, z, 4)
-    for x, z in ((28, 34), (50, 34), (28, 10), (50, 10)):
+    for x, z in ((28, 37), (50, 37), (28, 11), (50, 11)):
         m.set(x, 1, z, CHISEL); m.set(x, 2, z, STATUE.format("south" if z < cz else "north"))
     for x in (33, 45):                                                   # ground where the three trees of the people grew
-        spot(m, TALK, x, 1, 32, "east" if x < 39 else "west"); spot(m, TALK, x + 1, 1, 33, "west" if x < 39 else "east")
+        spot(m, TALK, x, 1, 34, "east" if x < 39 else "west"); spot(m, TALK, x + 1, 1, 35, "west" if x < 39 else "east")
     for x in (26, 40, 54):
-        spot(m, SELL, x, 1, 36, "south"); spot(m, BUY, x, 1, 38, "north")
+        spot(m, SELL, x, 1, 38, "south"); spot(m, BUY, x, 1, 40, "north")
     return m, (cx, 1, D - 1)
 
 

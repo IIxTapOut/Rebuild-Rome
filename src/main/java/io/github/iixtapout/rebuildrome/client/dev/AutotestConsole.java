@@ -103,6 +103,7 @@ final class AutotestConsole {
                 case "skillpage" -> io.github.iixtapout.rebuildrome.client.SkillScreen.devPage(Integer.parseInt(arg));
                 case "retinue" -> PacketDistributor.sendToServer(new io.github.iixtapout.rebuildrome.retinue.RetinueNetwork.Order(arg));
                 case "retinuehover" -> io.github.iixtapout.rebuildrome.client.RetinueScreen.devHover = arg;
+                case "senate" -> { if (arg.isEmpty()) PacketDistributor.sendToServer(new io.github.iixtapout.rebuildrome.senate.SenateNetwork.Act("")); else if (arg.startsWith("tab ")) io.github.iixtapout.rebuildrome.client.SenateScreen.devTab(Integer.parseInt(arg.substring(4))); else PacketDistributor.sendToServer(new io.github.iixtapout.rebuildrome.senate.SenateNetwork.Act(arg)); }
                 case "settings" -> mc.setScreen(new io.github.iixtapout.rebuildrome.client.SettingsScreen(null));
                 case "mountcard" -> io.github.iixtapout.rebuildrome.client.RetinueScreen.devMount(Integer.parseInt(arg));
                 case "stabletab" -> io.github.iixtapout.rebuildrome.client.StableScreen.devTab(Integer.parseInt(arg));

@@ -37,7 +37,9 @@ public final class CityBench {
             if (a.length > 2 && !e.getKey().matches(a[2])) continue;
             long t = System.nanoTime();
             int mid = e.getValue().w / 2, radius = e.getKey().startsWith("game_") ? mid - 62 : 150;
-            CityPlan p = CityPlanner.plan(e.getValue(), mid, mid, Program.full(), CityPlanner.Params.size(radius));
+            boolean rome = Boolean.getBoolean("rome");
+            CityPlan p = rome ? CityPlanner.plan(e.getValue(), mid, mid, Program.rome(), new CityPlanner.Params(195, true, true, 0, Program.romeCore()))
+                    : CityPlanner.plan(e.getValue(), mid, mid, Program.full(), CityPlanner.Params.size(radius));
             all++;
             if (p == null) { System.out.printf("%-28s no room for a forum%n", e.getKey()); continue; }
             PlanCheck c = new PlanCheck(e.getValue(), p);

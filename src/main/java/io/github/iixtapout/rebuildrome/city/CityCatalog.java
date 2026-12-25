@@ -6,6 +6,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.JsonOps;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.github.iixtapout.rebuildrome.RebuildRome;
+import io.github.iixtapout.rebuildrome.city.plan.CityCore;
 import io.github.iixtapout.rebuildrome.city.plan.CityWish;
 import io.github.iixtapout.rebuildrome.settlement.build.Blueprint;
 import io.github.iixtapout.rebuildrome.settlement.build.BlueprintLocator;
@@ -41,10 +42,11 @@ public final class CityCatalog extends SimpleJsonResourceReloadListener {
      * @param order    which comes first within a tier (small numbers first); {@code name} = translation key if the hut has none
      * @param laid     the city lays it out by itself with the streets (fountains, gardens): no order, no costs
      * @param room     smallest radius of a city that has room for it
+     * @param spread   how much farther out every further copy is wanted
      * @param entrance "south" if it is known to be there; otherwise it is found by walking out of the building
      */
     public record Entry(String pack, String path, String site, List<Integer> tiers, int near, boolean leveled, Optional<String> entrance, int order, Optional<String> name,
-                        boolean laid, int room) {
+                        boolean laid, int room, int spread) {
         static final Codec<Entry> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.STRING.fieldOf("pack").forGetter(Entry::pack),
                 Codec.STRING.fieldOf("path").forGetter(Entry::path),
@@ -56,7 +58,8 @@ public final class CityCatalog extends SimpleJsonResourceReloadListener {
                 Codec.INT.optionalFieldOf("order", 50).forGetter(Entry::order),
                 Codec.STRING.optionalFieldOf("name").forGetter(Entry::name),
                 Codec.BOOL.optionalFieldOf("laid", false).forGetter(Entry::laid),
-                Codec.INT.optionalFieldOf("room", 0).forGetter(Entry::room)
+                Codec.INT.optionalFieldOf("room", 0).forGetter(Entry::room),
+                Codec.INT.optionalFieldOf("spread", -1).forGetter(Entry::spread)
         ).apply(i, Entry::new));
 
         public String id() { return pack + ":" + path; }
@@ -78,11 +81,43 @@ public final class CityCatalog extends SimpleJsonResourceReloadListener {
     }
 
     /** {@code people}: whose city it is; the player builds the Roman one, the others are the capitals of foreign kings. */
-    private record File(String people, Map<String, Pack> packs, List<Entry> buildings) {
+    private record File(String people, Map<String, Pack> packs, List<Entry> buildings, Optional<CityCore> core) {
         static final Codec<File> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.STRING.optionalFieldOf("people", ROMAN).forGetter(File::people),
                 Codec.unboundedMap(Codec.STRING, Pack.CODEC).optionalFieldOf("packs", Map.of()).forGetter(File::packs),
-                Entry.CODEC.listOf().fieldOf("buildings").forGetter(File::buildings)).apply(i, File::new));
+                Entry.CODEC.listOf().fieldOf("buildings").forGetter(File::buildings),
+                CORE.optionalFieldOf("core").forGetter(File::core)).apply(i, File::new));
+    }
+
+    private static final List<String> SIDES = List.of("north", "east", "south", "west");
+    private static final Codec<Integer> SIDE = Codec.STRING.comapFlatMap(t -> SIDES.contains(t) ? com.mojang.serialization.DataResult.success(SIDES.indexOf(t))
+            : com.mojang.serialization.DataResult.error(() -> "not a side: " + t), SIDES::get);
+    /** Middle of a city that is laid down beforehand, see {@link CityCore}. */
+    private static final Codec<CityCore> CORE = coreCodec();
+
+    private static Codec<CityCore> coreCodec() {
+        Codec<CityCore.Site> site = RecordCodecBuilder.create(i -> i.group(Codec.STRING.fieldOf("id").forGetter(CityCore.Site::id), SIDE.fieldOf("side").forGetter(CityCore.Site::side),
+                Codec.INT.optionalFieldOf("at", -1).forGetter(CityCore.Site::at)).apply(i, CityCore.Site::new));
+        Codec<CityCore.Block> block = RecordCodecBuilder.create(i -> i.group(Codec.INT.fieldOf("length").forGetter(CityCore.Block::length),
+                site.listOf().fieldOf("lots").forGetter(CityCore.Block::lots)).apply(i, CityCore.Block::new));
+        Codec<CityCore.Strip> strip = RecordCodecBuilder.create(i -> i.group(Codec.INT.fieldOf("depth").forGetter(CityCore.Strip::depth),
+                block.listOf().fieldOf("blocks").forGetter(CityCore.Strip::blocks)).apply(i, CityCore.Strip::new));
+        Codec<CityCore.Arch> arch = RecordCodecBuilder.create(i -> i.group(Codec.STRING.fieldOf("id").forGetter(CityCore.Arch::id), SIDE.fieldOf("leg").forGetter(CityCore.Arch::leg),
+                Codec.INT.fieldOf("at").forGetter(CityCore.Arch::at)).apply(i, CityCore.Arch::new));
+        return RecordCodecBuilder.create(i -> i.group(Codec.INT.fieldOf("radius").forGetter(CityCore::radius), strip.listOf().listOf(4, 4).fieldOf("quarters").forGetter(CityCore::quarters),
+                arch.listOf().optionalFieldOf("arches", List.of()).forGetter(CityCore::arches)).apply(i, CityCore::new));
+    }
+
+    private Map<String, CityCore> cores = Map.of();
+
+    /** The middle laid down beforehand for the city of this people, or null. */
+    public CityCore core(String people) { return cores.get(people); }
+
+    /** Folder and name of an arch or another piece of the pack, as {@code pack:path}. */
+    public String path(String id) {
+        int k = id.indexOf(':');
+        Pack p = packs.get(id.substring(0, k));
+        return p == null ? null : p.path() + id.substring(k).replace(':', '/');
     }
 
     /** A building of the catalogue with its measures. */
@@ -117,15 +152,18 @@ public final class CityCatalog extends SimpleJsonResourceReloadListener {
         Map<String, Pack> p = new LinkedHashMap<>();
         List<Entry> e = new ArrayList<>();
         List<String> whose = new ArrayList<>(), names = new ArrayList<>();
+        Map<String, CityCore> middle = new LinkedHashMap<>();
         files.forEach((id, json) -> File.CODEC.parse(JsonOps.INSTANCE, json)
                 .resultOrPartial(err -> RebuildRome.LOGGER.error("Invalid city plan {}: {}", id, err))
                 .ifPresent(f -> {
                     p.putAll(f.packs());
+                    f.core().ifPresent(c -> middle.put(f.people(), c));
                     e.addAll(f.buildings());
                     for (int i = 0; i < f.buildings().size(); i++) whose.add(f.people());
                     if (f.people().equals(ROMAN)) f.packs().values().forEach(x -> names.add(x.name()));
                 }));
         packs = Map.copyOf(p);
+        cores = Map.copyOf(middle);
         entries = List.copyOf(e);
         peoples = List.copyOf(whose);
         roman = List.copyOf(names);
@@ -184,7 +222,7 @@ public final class CityCatalog extends SimpleJsonResourceReloadListener {
                 String key = s.hut() != null ? s.hut() : b.entry().path();
                 if (left.getOrDefault(key, 0) > 0) { left.merge(key, -1, Integer::sum); continue; }
                 if (t > tier) continue;
-                out.add(new CityWish(b.entry().id(), b.entry().where(), s.sizeX(), s.sizeZ(), s.side(), s.door(), t, b.entry().near() + (b.entry().laid() ? 45 : 6) * n++));
+                out.add(new CityWish(b.entry().id(), b.entry().where(), s.sizeX(), s.sizeZ(), s.side(), s.door(), t, b.entry().near() + (b.entry().spread() >= 0 ? b.entry().spread() : b.entry().laid() ? 45 : 6) * n++));
             }
         }
         out.sort(java.util.Comparator.comparingInt(CityWish::tier));

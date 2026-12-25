@@ -29,6 +29,7 @@ public final class WarSimulation {
     /** One simulated day in one level; returns the number of events (declarations, battles, peace treaties). */
     public static int simulate(ServerLevel level, long day, Random rnd) {
         List<SettlementState> all = new ArrayList<>(SettlementManager.get(level).all());
+        all.removeIf(io.github.iixtapout.rebuildrome.senate.SenateService::isRome);                 // its wars are made in the senate
         DiplomacyState ds = DiplomacyState.get(level);
         int events = declareOnPlayers(level, day, rnd, all, ds);
         for (int i = 0; i < all.size(); i++)

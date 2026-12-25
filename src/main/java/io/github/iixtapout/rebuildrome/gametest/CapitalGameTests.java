@@ -43,8 +43,8 @@ public final class CapitalGameTests {
             helper.assertTrue(!capitals.isEmpty(), "no capitals");
             for (CapitalDefinition d : capitals) {
                 var palace = all.join().get(d.palace());
-                helper.assertTrue(palace != null && palace.people().equals(d.culture()), d.name() + ": no palace " + d.palace());
-                helper.assertTrue(RulerService.kings().contains(d.culture()), d.name() + ": no face for the ruler");
+                helper.assertTrue(palace != null && palace.people().equals(d.people()), d.name() + ": no palace " + d.palace());
+                helper.assertTrue(d.home() || RulerService.kings().contains(d.culture()), d.name() + ": no face for the ruler");
                 var bp = BlueprintLocator.load(palace.pack().path() + "/" + palace.entry().path() + ".blueprint").orElseThrow();
                 BlockPos seat = new BlockPos(bp.anchor()[0], bp.anchor()[1], bp.anchor()[2]).offset(d.throne()[0], d.throne()[1], d.throne()[2]);
                 String s = bp.blockId(seat.getX(), seat.getY(), seat.getZ());
@@ -53,7 +53,7 @@ public final class CapitalGameTests {
                     helper.assertTrue(BlueprintLocator.exists(p.path() + ".blueprint"), "missing " + p.path());
                     helper.assertTrue(Math.max(Math.abs(p.dx()), Math.abs(p.dz())) <= d.wonder().reach(), p.path() + " lies outside the land of the wonder");
                 }
-                helper.assertTrue(all.join().values().stream().filter(b -> b.people().equals(d.culture())).count() >= 12, d.name() + ": too few kinds of buildings");
+                helper.assertTrue(all.join().values().stream().filter(b -> b.people().equals(d.people())).count() >= 12, d.name() + ": too few kinds of buildings");
             }
         });
     }
@@ -154,7 +154,7 @@ public final class CapitalGameTests {
         });
     }
 
-    private static void rises(GameTestHelper helper, String people, int away) {
+    static void rises(GameTestHelper helper, String people, int away) {
         ServerLevel level = helper.getLevel();
         BlockPos mid = CityGameTests.middle(helper, away);
         CapitalDefinition d = CapitalDefinition.Registry.INSTANCE.of(people);
@@ -177,12 +177,22 @@ public final class CapitalGameTests {
                 var king = RulerService.enthrone(level, c[0]).orElseThrow(() -> new IllegalStateException("no king"));
                 require(king.isPassenger(), "the king does not sit");
                 require(near(level, city, feet, palace.rect(), king.blockPosition()), "nobody can walk up to the throne at " + king.blockPosition().toShortString());
+                if (d.home()) {
+                    var core = CityCatalog.INSTANCE.core(d.people());
+                    long great = city.plan.lots.stream().filter(l -> core.holds(l.wish().id())).count();
+                    require(great == core.size(), "only " + great + " of " + core.size() + " great buildings");
+                    require(city.plan.arches.size() == 3, "arches: " + city.plan.arches.size());
+                    for (var a : city.plan.arches) require(!level.getBlockState(new BlockPos(city.x0 + a.x(), a.level() + 9, city.z0 + a.z())).isAir(), "no arch at " + a.x() + " " + a.z());
+                    long fathers = level.getEntitiesOfClass(net.minecraft.world.entity.npc.WanderingTrader.class, new AABB(king.blockPosition()).inflate(40), e -> e.getPersistentData().contains(RulerService.COURT)).size();
+                    require(fathers >= 12, "only " + fathers + " senators");
+                }
                 int[] men = Garrison.count(level, s.center(), s.id()), full = Garrison.strength(level, s);
                 RebuildRome.LOGGER.info("[GameTest] capital: {} foot and {} riders of {} and {}, {} lots", men[0], men[1], full[0], full[1], city.plan.lots.size());
-                require(full[0] == CapitalRules.FOOT && men[0] >= CapitalRules.FOOT - 2 && men[1] >= CapitalRules.RIDERS - 2, "garrison " + men[0] + "+" + men[1]);
+                require(full[0] == (d.home() ? CapitalRules.ROME_FOOT : CapitalRules.FOOT) && men[0] >= full[0] - 2 && men[1] >= full[1] - 2, "garrison " + men[0] + "+" + men[1]);
                 require(s.capital() && s.rank() == CapitalRules.RANK, "not a capital");
                 var merchants = level.getEntitiesOfClass(net.minecraft.world.entity.npc.WanderingTrader.class, new AABB(s.center()).inflate(90, 40, 90), e -> e != king);
                 require(merchants.size() >= 2, "merchants are missing: " + merchants.size());
+                if (d.home()) return;
                 BlockPos chest = BlockPos.betweenClosedStream(new AABB(king.blockPosition()).inflate(26, 8, 26)).map(BlockPos::immutable)
                         .filter(b -> level.getBlockEntity(b) instanceof net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity e && e.getLootTable() != null).findFirst().orElse(null);
                 require(chest != null, "the treasury is empty");

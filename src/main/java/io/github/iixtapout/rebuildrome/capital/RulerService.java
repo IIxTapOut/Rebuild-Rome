@@ -39,7 +39,7 @@ public final class RulerService {
     private static final int[] DX = {0, 1, 0, -1}, DZ = {-1, 0, 1, 0};
 
     /** {x, y, z, side he looks to} of the throne, or null. */
-    static double[] throne(ServerLevel level, Capital c) {
+    public static double[] throne(ServerLevel level, Capital c) {
         CityState.City city = c.settlement == null ? null : CityState.get(level).of(c.settlement);
         CapitalDefinition d = c.definition();
         if (city == null || d == null) return null;
@@ -61,12 +61,29 @@ public final class RulerService {
         if (t == null) return Optional.empty();
         AABB box = new AABB(t[0] - 3, t[1] - 3, t[2] - 3, t[0] + 3, t[1] + 4, t[2] + 3);
         var there = level.getEntitiesOfClass(WanderingTrader.class, box, e -> e.isAlive() && e.getPersistentData().contains(KEY));
-        if (!there.isEmpty()) return Optional.of(there.getFirst());
+        if (!there.isEmpty()) {
+            if (c.definition().home()) io.github.iixtapout.rebuildrome.rome.Curia.assemble(level, c);
+            return Optional.of(there.getFirst());
+        }
         level.getEntitiesOfClass(ArmorStand.class, box, e -> e.getPersistentData().contains(KEY)).forEach(net.minecraft.world.entity.Entity::discard);
-        WanderingTrader king = EntityType.WANDERING_TRADER.spawn(level, BlockPos.containing(t[0], t[1], t[2]), MobSpawnType.STRUCTURE);
+        boolean rome = c.definition().home();
+        WanderingTrader king = seat(level, t[0], t[1], t[2], yaw((int) t[3]), rome ? "senator#0" : "king#" + kings().indexOf(c.culture),
+                Component.translatable("rebuildrome.ruler.name", Component.translatable(c.definition().title()), c.ruler).withStyle(ChatFormatting.GOLD), KEY, c.settlement);
+        if (king != null && rome) io.github.iixtapout.rebuildrome.rome.Curia.assemble(level, c);
+        return Optional.ofNullable(king);
+    }
+
+    /** On those who sit round a ruler: id of the capital. */
+    public static final String COURT = "rebuildrome_court";
+
+    /** Side (0 north, clockwise) → yaw of somebody who looks there. */
+    public static float yaw(int side) { return (float) Math.toDegrees(Math.atan2(-DX[side & 3], DZ[side & 3])); }
+
+    /** Somebody who sits there and stays. */
+    public static WanderingTrader seat(ServerLevel level, double x, double y, double z, float yaw, String look, Component name, String key, UUID settlement) {
+        WanderingTrader king = EntityType.WANDERING_TRADER.spawn(level, BlockPos.containing(x, y, z), MobSpawnType.STRUCTURE);
         ArmorStand seat = EntityType.ARMOR_STAND.create(level);
-        if (king == null || seat == null) return Optional.empty();
-        float yaw = (float) Math.toDegrees(Math.atan2(-DX[(int) t[3]], DZ[(int) t[3]]));
+        if (king == null || seat == null) return null;
         CompoundTag st = new CompoundTag();
         seat.addAdditionalSaveData(st);
         st.putBoolean("Invisible", true);
@@ -76,34 +93,39 @@ public final class RulerService {
         seat.readAdditionalSaveData(st);
         seat.setInvulnerable(true);
         seat.setNoGravity(true);
-        seat.moveTo(t[0], t[1] - 0.05, t[2], yaw, 0);
-        seat.getPersistentData().putUUID(KEY, c.settlement);
+        seat.moveTo(x, y - 0.05, z, yaw, 0);
+        seat.getPersistentData().putUUID(key, settlement);
         level.addFreshEntity(seat);
         king.setNoAi(true);
         king.setInvulnerable(true);
         king.setDespawnDelay(0);
         king.setPersistenceRequired();
         king.setSilent(true);
-        king.setCustomName(Component.translatable("rebuildrome.ruler.name", Component.translatable(c.definition().title()), c.ruler).withStyle(ChatFormatting.GOLD));
-        king.setCustomNameVisible(true);
-        king.getPersistentData().putUUID(KEY, c.settlement);
+        king.setCustomName(name);
+        king.setCustomNameVisible(key.equals(KEY));
+        king.getPersistentData().putUUID(key, settlement);
         king.getOffers().clear();
-        king.moveTo(t[0], t[1], t[2], yaw, 0);
+        king.moveTo(x, y, z, yaw, 0);
         king.setYHeadRot(yaw);
         king.setYBodyRot(yaw);
         king.startRiding(seat, true);
-        People.set(king, "king#" + kings().indexOf(c.culture));
-        return Optional.of(king);
+        People.set(king, look);
+        return king;
     }
 
     /** Whose king looks like what: position = variant of the look "king" ({@code tools/peoples.py}). */
     public static java.util.List<String> kings() { return java.util.List.of("egyptian", "carthaginian", "greek", "gallic", "germanic", "thracian", "scythian", "illyrian"); }
 
     public static void onInteract(PlayerInteractEvent.EntityInteract event) {
-        if (!(event.getTarget() instanceof WanderingTrader t) || !(event.getEntity() instanceof ServerPlayer p) || !t.getPersistentData().hasUUID(KEY)) return;
+        if (!(event.getTarget() instanceof WanderingTrader t) || !(event.getEntity() instanceof ServerPlayer p)) return;
+        boolean court = t.getPersistentData().hasUUID(COURT);
+        if (!court && !t.getPersistentData().hasUUID(KEY)) return;
         event.setCanceled(true);
         event.setCancellationResult(InteractionResult.SUCCESS);
-        audience(p, t.getPersistentData().getUUID(KEY));
+        UUID id = t.getPersistentData().getUUID(court ? COURT : KEY);
+        Capital c = CapitalState.get(p.serverLevel()).of(id);
+        if (c != null && c.definition() != null && c.definition().home() && io.github.iixtapout.rebuildrome.senate.SenateService.on(p.serverLevel())) io.github.iixtapout.rebuildrome.senate.SenateService.open(p);
+        else audience(p, id);
     }
 
     /** Opens (or refreshes) the audience. */
@@ -131,7 +153,7 @@ public final class RulerService {
         t.putString("ruler", c.ruler);
         t.putString("title", c.definition().title());
         t.putString("wonder", c.definition().wonder().name());
-        t.putString("look", "king#" + kings().indexOf(c.culture));
+        t.putString("look", c.definition().home() ? "senator#0" : "king#" + kings().indexOf(c.culture));
         t.putInt("rep", r.reputation());
         t.putString("status", own ? "PROVINCE" : r.status().name());
         int[] men = Garrison.count(level, s.center(), s.id());

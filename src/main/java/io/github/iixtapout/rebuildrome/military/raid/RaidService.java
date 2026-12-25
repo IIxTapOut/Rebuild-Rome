@@ -64,7 +64,7 @@ public final class RaidService {
                 if (pf == null) continue;
                 SettlementState best = null;
                 for (SettlementState s : SettlementManager.get(level).all()) {
-                    if (s.factionId() == null || s.factionId().equals(pf)) continue;
+                    if (s.factionId() == null || s.factionId().equals(pf) || io.github.iixtapout.rebuildrome.senate.SenateService.isRome(s)) continue;
                     Relation rel = ds.relation(pf, s.factionId());
                     double dist = Math.sqrt(s.center().distSqr(colony.center()));
                     double chance = RaidRules.dailyChance(rel.war(), rel.status() == Relation.Status.HOSTILE && barbarian(s), aggression(s), dist);

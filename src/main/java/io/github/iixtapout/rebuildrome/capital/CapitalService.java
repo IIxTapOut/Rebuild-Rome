@@ -123,6 +123,29 @@ public final class CapitalService {
         st.put(c);
     }
 
+    /** Finds the place of Rome round the start of a new world and puts it down; returns where one arrives, {x, y, z, side one looks to}, or null. */
+    public static int[] home(ServerLevel level, BlockPos start) {
+        CapitalState st = CapitalState.get(level);
+        for (CapitalDefinition d : CapitalDefinition.Registry.INSTANCE.all()) {
+            if (!d.home() || st.of(d.culture()) != null) continue;
+            var h = CapitalSites.home(CapitalSites.World.of(level, start), d, List.of(), true);
+            if (h == null) return null;
+            Capital c = new Capital(d.culture());
+            c.site = h.site();
+            c.ruler = d.rulers().get(Math.floorMod(level.getSeed() ^ d.culture().hashCode(), d.rulers().size()));
+            st.put(c);
+            return h.arrival();
+        }
+        return null;
+    }
+
+    /** Rome, if there is one in this world and it is not switched off. */
+    public static Capital rome(ServerLevel level) {
+        if (!RRConfig.CAPITALS.get() || !RRConfig.ROME.get()) return null;
+        for (Capital c : CapitalState.get(level).all()) if (c.phase != Phase.NOWHERE && c.definition() != null && c.definition().home()) return c;
+        return null;
+    }
+
     /** How long villages wait for the capitals to be found, in ticks since the server started. */
     private static final int PATIENCE = 20 * 300;
 
@@ -228,7 +251,7 @@ public final class CapitalService {
         CultureDefinition culture = CultureRegistry.INSTANCE.get(ResourceLocation.fromNamespaceAndPath(RebuildRome.MOD_ID, c.culture)).orElse(null);
         GuardPlan guards = guards(level, s);
         if (culture != null && guards != null) {
-            var men = Garrison.deploy(level, s.planOrigin(), guards, culture, CapitalRules.RANK, faction, level.getSeed() ^ c.culture.hashCode(), s.id(), 0, 0);
+            var men = Garrison.deploy(level, s.planOrigin(), guards, culture, CapitalRules.RANK, faction, level.getSeed() ^ c.culture.hashCode(), s.id(), 0, 0, Integer.MAX_VALUE, Garrison.strength(level, s));
             RebuildRome.LOGGER.info("[Capital] {} stands: {} soldiers, {} gates", d.name(), men.size(), guards.gates().size());
         }
         for (int[] q : List.of(new int[]{forum.minX() + 3, forum.maxZ() - 3}, new int[]{forum.maxX() - 3, forum.minZ() + 3}))      // two merchants for a great city

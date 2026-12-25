@@ -2,6 +2,16 @@
 
 Neueste Einträge oben. Format: `## JJJJ-MM-TT – Kurztitel` + Stichpunkte.
 
+## 2026-12-25 (morgens) – Rom als eigene Stadt, der Senat
+- **Rom liegt jetzt selbst in der Welt**, größer und prunkvoller als alle anderen Städte und angeordnet wie das echte Rom: Forum, Kapitol, Curia, Kolosseum, Circus Maximus, Pantheon, Thermen, Traiansforum,
+  drei Triumphbögen und die Mietshäuser der Subura. Das Spiel sucht beim Erstellen der Welt gutes Land dafür, und du startest vor einem der Tore. In alten Welten kommt Rom in die Nähe des Startpunkts.
+  `docs/systeme/rom.md`.
+- **Der Senat:** Du beginnst als Tribun und bekommst in der Curia den Auftrag, eine Stadt zu gründen, dazu Werkzeug, Vorräte und vier Soldaten. Ansehen, Aufträge per Brief, Wahlen zum Quästor, Ädil, Prätor
+  und Konsul, Abstimmungen über Geld, Spiele, geliehene Legionen, Krieg, Frieden und Bündnisse. Am Ende: Vater des Vaterlandes oder über den Rubikon und Kaiser. Fast alles ist abschaltbar oder einfacher
+  einstellbar. `docs/systeme/senat.md`.
+- **Schluchten unter einer Stadt werden aufgefüllt**, bisher endete die Stadt dort.
+- **Behoben:** Beim Laden einer Welt konnte das Spiel abstürzen, wenn gerade viele Bewohner erschienen (`People`).
+
 ## 2026-12-25 – Römische Werkstätten statt byzantinischer, neun neue Werkstätten der Völker, Dörfer im Wald
 - **Eigene römische Werkstätten und Wohnhäuser** statt der byzantinischen: Schmiede, Bäckerei mit Eselsmühle, Steinmetz mit Kran, Zimmerei mit Sägegrube, Baumeister, Garküche, Taverne mit Gästebetten
   und zwei Wohnhäuser. 43 Baupläne: erst Holz und Bruchstein, dann Putz und Ziegeldach, dann ein Obergeschoss, zuletzt Marmor und Kolonnade. Jedes Handwerk hat eigene Farben. Gilt für neue Städte und

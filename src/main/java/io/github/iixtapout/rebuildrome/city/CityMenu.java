@@ -69,6 +69,7 @@ public final class CityMenu {
             switch (a[0]) {
                 case "propose" -> {
                     if (c != null && c.opened >= 0) return;
+                    if (io.github.iixtapout.rebuildrome.rome.RomeService.tooNear(level, groma)) { io.github.iixtapout.rebuildrome.rome.RomeService.refuse(p); return; }
                     int size = SIZES[Math.clamp(Integer.parseInt(a[1]), 0, 2)];
                     int colony = Integrations.colonies().colonyAt(level, groma).map(ColonyAccess.ColonyInfo::id).orElse(-1);
                     CityService.propose(level, groma, size, Math.max(0, Integer.parseInt(a[2])), colony, (d, made) -> {

@@ -212,7 +212,7 @@ public final class CityWorks implements PlacementQueue.Job {
 
     /** Nothing to do for the ground itself. */
     private boolean untouched(int i) {
-        return use[i] == CityPlan.NATURAL && ground[i] == now.g(i % plan.w, i / plan.w) && !aboveCut(i) && !(survey.lava[i] && plan.inside[i]);
+        return use[i] == CityPlan.NATURAL && ground[i] == now.g(i % plan.w, i / plan.w) && !aboveCut(i) && !(survey.pit[i] && plan.inside[i]);
     }
 
     /** Columns of old ruins that go now: those in the quarters built by this tier, and what hangs together with a part that goes – no half a ruin is left. */
@@ -257,9 +257,9 @@ public final class CityWorks implements PlacementQueue.Job {
             else if (given || !s.is(BlockTags.LEAVES) && (t != g || y <= t || now.pond(i))) level.setBlock(p, Blocks.AIR.defaultBlockState(), FLAGS);
         }
         BlockState surface = surface(level, p.set(x, g, z));
-        if (now.pond(i) || survey.lava[i]) {                             // a swamp, a puddle or a lava pool: filled from its bed
+        if (now.pond(i) || survey.pit[i]) {                             // a swamp, a puddle, a lava pool or a ravine: filled from its bed
             int bed = g;
-            while (bed > g - 12 && !level.getBlockState(p.set(x, bed, z)).blocksMotion()) bed--;
+            while (bed > g - (survey.pit[i] ? 60 : 12) && !level.getBlockState(p.set(x, bed, z)).blocksMotion()) bed--;
             for (int y = bed + 1; y <= t; y++) level.setBlock(p.set(x, y, z), y == t ? surface : t - y <= 3 ? subsoil(surface) : Blocks.STONE.defaultBlockState(), FLAGS);
             for (int y = g; y > t; y--) level.setBlock(p.set(x, y, z), Blocks.AIR.defaultBlockState(), FLAGS);
             if (bed >= t) level.setBlock(p.set(x, t, z), surface, FLAGS);

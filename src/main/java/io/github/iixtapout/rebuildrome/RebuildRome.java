@@ -35,6 +35,7 @@ public final class RebuildRome {
         modBus.addListener(io.github.iixtapout.rebuildrome.retinue.RetinueNetwork::register);
         modBus.addListener(io.github.iixtapout.rebuildrome.trade.market.MarketNetwork::register);
         modBus.addListener(io.github.iixtapout.rebuildrome.capital.CapitalNetwork::register);
+        modBus.addListener(io.github.iixtapout.rebuildrome.senate.SenateNetwork::register);
         modBus.addListener(io.github.iixtapout.rebuildrome.arena.ArenaNetwork::register);
         modBus.addListener(io.github.iixtapout.rebuildrome.city.CityNetwork::register);
 
@@ -71,6 +72,12 @@ public final class RebuildRome {
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.settlement.build.LightCare::onServerTick);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.settlement.build.LightCare::onServerStopped);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.capital.CapitalService::onServerTick);
+        NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.rome.RomeStart::onCreateSpawn);
+        NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.rome.RomeService::onServerTick);
+        NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.rome.RomeService::onServerStopped);
+        NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.rome.RomeService::onPlace);
+        NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.senate.SenateService::onDeath);
+        NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.senate.RomeWelcome::onLogin);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.capital.CapitalService::onServerStopped);
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGH, io.github.iixtapout.rebuildrome.capital.RulerService::onInteract);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.capital.CapitalLoot::onOpen);

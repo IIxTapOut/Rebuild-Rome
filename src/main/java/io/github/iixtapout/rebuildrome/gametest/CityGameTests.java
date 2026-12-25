@@ -74,7 +74,7 @@ public final class CityGameTests {
                 var s = b.shape();
                 helper.assertTrue(s.lift() >= 1 && s.lift() <= 11, id + " anchor lift " + s.lift());
                 if (b.people().equals(CityCatalog.ROMAN)) helper.assertTrue((b.entry().pack().equals("roma") && !b.entry().path().startsWith("officina/")) == (s.hut() == null), id + " hut " + s.hut());
-                helper.assertTrue(Math.max(s.sizeX(), s.sizeZ()) <= 110, id + " size " + s);
+                helper.assertTrue(Math.max(s.sizeX(), s.sizeZ()) <= (b.people().equals("rome") ? 190 : 110), id + " size " + s);
             });
         });
     }

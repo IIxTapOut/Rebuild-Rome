@@ -25,7 +25,7 @@ public final class People {
     private People() {}
 
     /** Looks there are textures for ({@code tools/peoples.py}); each in this many variants. */
-    public static final List<String> LOOKS = List.of("roman", "greek", "gallic", "germanic", "thracian", "scythian", "illyrian", "carthaginian", "egyptian", "bandit", "gladiator", "guard", "king");
+    public static final List<String> LOOKS = List.of("roman", "greek", "gallic", "germanic", "thracian", "scythian", "illyrian", "carthaginian", "egyptian", "bandit", "gladiator", "guard", "king", "senator");
     public static final int VARIANTS = 8;
 
     /** Persistent mark for pictures of somebody who is not in the world (the menu of the retinue). */
@@ -87,10 +87,11 @@ public final class People {
 
     public static void onServerTick(ServerTickEvent.Post event) {
         if (NEW.isEmpty()) return;
-        for (Mob m : NEW) if (!m.isRemoved() && m.level() instanceof ServerLevel level) {
+        var now = List.copyOf(NEW);                                             // a look at somebody can load a chunk, and with it the next ones come
+        NEW.clear();
+        for (Mob m : now) if (!m.isRemoved() && m.level() instanceof ServerLevel level) {
             String look = guess(level, m);
             if (!look.isEmpty()) set(m, look);
         }
-        NEW.clear();
     }
 }

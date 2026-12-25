@@ -8,6 +8,8 @@ public final class CapitalRules {
     public static final int RANK = 6;
     /** Foot soldiers (one in five of the guard) and riders. */
     public static final int FOOT = 28, RIDERS = 8;
+    /** Rome is the largest of all, and whoever crosses the Rubicon shall have to fight for it. */
+    public static final int ROME_FOOT = 44, ROME_RIDERS = 12;
     /** Men who replace the fallen, per day. */
     public static final int RECRUITS = 4;
     /** Men a loyal town sends when the capital is attacked, and how many come at most. */
@@ -45,6 +47,19 @@ public final class CapitalRules {
         // up to twenty blocks are terraces and stairs, beyond that it is a mountain, and no fair country around makes up for that
         double s = 40 * fitting - 0.9 * Math.max(0, span - 6) - 1.6 * Math.max(0, span - 20) - (wet > 0.12 ? 160 * (wet - 0.12) : 0);
         return wantsWater && water && wet < 0.3 ? s + 12 : s;
+    }
+
+    /**
+     * First look at a place for Rome: {@code fitting} land, {@code span} = difference of height, {@code wet} = share of water, {@code far} = what the
+     * way from the start costs, {@code river} = there is one in the west.
+     */
+    public static double home(double fitting, double span, double wet, double far, boolean river) {
+        return 30 * fitting - 1.2 * Math.max(0, span - 8) - 1.5 * Math.max(0, span - 24) - 120 * wet - far + (river ? 15 : 0);
+    }
+
+    /** What the whole plan of Rome says: every great building that finds no place is a loss, so is a lack of gates and much earth to be moved. */
+    public static double homeTrial(int great, int of, int lots, int gates, double earth, int faults) {
+        return -25 * (of - great) + 0.5 * lots + 8 * Math.min(4, gates) - earth / 160 - 30 * Math.min(4, faults);
     }
 
     /** What a trial plan says about a place: no palace or a single gate spoils it, great buildings, houses and gates are worth something. */

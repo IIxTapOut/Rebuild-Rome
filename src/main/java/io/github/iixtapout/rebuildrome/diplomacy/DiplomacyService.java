@@ -70,6 +70,11 @@ public final class DiplomacyService {
         return SettlementManager.get(level).get(id);
     }
 
+    /** With Rome one deals in the senate, and nowhere else. */
+    private static boolean rome(ServerLevel level, SettlementState s) {
+        return io.github.iixtapout.rebuildrome.senate.SenateService.isRome(s) && io.github.iixtapout.rebuildrome.senate.SenateService.on(level.getServer().overworld());
+    }
+
     /** Performs a diplomatic action of the player towards a settlement; tells the player the outcome. */
     public static boolean act(ServerPlayer player, UUID settlementId, DiplomacyRules.Action action) {
         ServerLevel level = player.serverLevel();
@@ -78,6 +83,7 @@ public final class DiplomacyService {
         if (s.isEmpty() || pf.isEmpty() || s.get().factionId() == null) return false;
         SettlementState st = s.get();
         if (pf.get().equals(st.factionId())) return false; // conquered: own province
+        if (rome(level, st)) { tell(player, Component.translatable("rebuildrome.diplomacy.blocked.rome").withStyle(ChatFormatting.RED)); return false; }
         long today = day(level);
         DiplomacyState ds = DiplomacyState.get(level);
         Relation r = ds.relation(pf.get(), st.factionId());
@@ -101,6 +107,7 @@ public final class DiplomacyService {
         String me = player.getGameProfile().getName();
         switch (action) {
             case DECLARE_WAR -> {
+                io.github.iixtapout.rebuildrome.senate.SenateService.onWarDeclared(player);
                 ds.addChronicle(today, "rebuildrome.chronicle.player_war", me, st.name());
                 // the settlement's culture remembers the aggression
                 for (SettlementState other : SettlementManager.get(level).all()) {
@@ -191,6 +198,7 @@ public final class DiplomacyService {
         io.github.iixtapout.rebuildrome.trade.caravan.CaravanService.onNewDay(level, day, new java.util.Random(level.getSeed() ^ day * 37L));
         io.github.iixtapout.rebuildrome.quest.QuestService.onNewDay(level, day, new java.util.Random(level.getSeed() ^ day * 41L));
         ConquestService.payTribute(level);
+        io.github.iixtapout.rebuildrome.senate.SenateService.onNewDay(level, day);
     }
 
     // ------------------------------------------------------------------ menu data
@@ -220,7 +228,7 @@ public final class DiplomacyService {
             r.putString("status", own ? "PROVINCE" : rel.status().name());
             CompoundTag blocked = new CompoundTag();
             for (DiplomacyRules.Action a : DiplomacyRules.Action.values()) {
-                String why = own ? "own" : DiplomacyRules.blocked(rel, a, today);
+                String why = own ? "own" : rome(level, s) ? "rome" : DiplomacyRules.blocked(rel, a, today);
                 blocked.putString(a.name(), why == null ? "" : why);
             }
             r.put("blocked", blocked);

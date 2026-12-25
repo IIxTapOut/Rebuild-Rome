@@ -50,9 +50,11 @@ final class CapitalSites {
 
     /** What the search knows of a world: biomes and heights as its generator will make them. */
     record World(BiomeSource source, Climate.Sampler sampler, RoadRules.Terrain land, int sea, BlockPos spawn, IntBinaryOperator floor) {
-        static World of(ServerLevel level) {
+        static World of(ServerLevel level) { return of(level, level.getSharedSpawnPos()); }
+
+        static World of(ServerLevel level, BlockPos start) {
             var src = level.getChunkSource();
-            return new World(src.getGenerator().getBiomeSource(), src.randomState().sampler(), RoadService.land(level), level.getSeaLevel(), level.getSharedSpawnPos(),
+            return new World(src.getGenerator().getBiomeSource(), src.randomState().sampler(), RoadService.land(level), level.getSeaLevel(), start,
                     floor(src.getGenerator(), src.randomState(), LevelHeightAccessor.create(level.getMinBuildHeight(), level.getHeight())));
         }
 
@@ -130,13 +132,19 @@ final class CapitalSites {
     private record Hope(int x, int z, double fit, double worth) {}
 
     /** One place that was looked at. */
-    private record Place(int x, int z, double score) {}
+    private record Place(int x, int z, double score, double effort) {
+        Place(int x, int z, double score) { this(x, z, score, 0); }
+    }
 
     /**
      * The best place for this capital, or null. Rings around the spawn are searched for land of the right kind; the most
      * promising places are then moved about until the ground is as even as it gets.
      */
     static BlockPos city(World level, CapitalDefinition d, List<Avoid> avoid, long seed) {
+        if (CityCatalog.INSTANCE.core(d.people()) != null) {
+            Home h = home(level, d, avoid, false);
+            return h == null ? null : h.site;
+        }
         if (d.wonder().shore()) {                                               // a harbour town lies by the sea: rather on foreign ground than inland
             BlockPos at = city(level, d, avoid, seed, true, false);
             if (at == null) at = city(level, d, avoid, seed, true, true);
@@ -144,6 +152,151 @@ final class CapitalSites {
             RebuildRome.LOGGER.warn("[Capital] no coast for {}: it is founded without its harbour", d.name());
         }
         return city(level, d, avoid, seed, false, false);
+    }
+
+    // ------------------------------------------------------------------ Rome
+
+    /** Place of Rome's crossing, and where a traveller stands before one of its gates: {x, y, z, side he looks to}. */
+    record Home(BlockPos site, int[] arrival) {}
+
+    /** How far from the start Rome is looked for in a world that is being played already; if there is no land for it, farther. */
+    private static final int[] HOME_REACH = {1500, 3000, 5000};
+    /** In a new world the start comes to Rome: there the best land wins, wherever it is. */
+    private static final int[] FREE_REACH = {5200, 9000};
+    private static final int HOME_STEP = 128;
+
+    /**
+     * The great middle of Rome cannot give way to the ground as other cities do, so the ground is chosen with care: a quick look at many places,
+     * the earth its great buildings would need at the best of them, moved about until it is least, and a whole plan at the best of those.
+     *
+     * @param free the start is put before its gates, it does not matter where that is
+     */
+    static Home home(World w, CapitalDefinition d, List<Avoid> avoid, boolean free) {
+        long t = System.nanoTime();
+        var tags = tags(d);
+        var wishes = CityCatalog.wishes(CityCatalog.INSTANCE.buildings().join(), 5, java.util.Map.of(), d.radius(), d.people());
+        var params = new CityPlanner.Params(d.radius(), true, true, 0, CityCatalog.INSTANCE.core(d.people()));
+        int half = d.radius() + CityService.AROUND, all = params.core().size(), from = 0;
+        double farther = free ? 0.004 : 0.04, most = -1e9;
+        Home best = null;
+        for (int reach : free ? FREE_REACH : HOME_REACH) {
+            int n = reach / HOME_STEP, inner = from;
+            List<Place> places = new ArrayList<>(java.util.stream.IntStream.range(0, (2 * n + 1) * (2 * n + 1)).parallel().mapToObj(i -> {
+                int a = i % (2 * n + 1) - n, b = i / (2 * n + 1) - n, x = w.spawn.getX() + a * HOME_STEP, z = w.spawn.getZ() + b * HOME_STEP;
+                double far = Math.hypot(a, b) * HOME_STEP;
+                if (far > reach || far <= inner && inner > 0 || near(avoid, x, z, d.radius())) return null;
+                double[] s = survey(w.land, x, z, d.radius(), 2);
+                if (s[3] > 0 || s[1] > 0.25 || s[0] > 40) return null;
+                double fit = fitting(w, tags, x, z, d.radius());
+                if (fit < 0.25) return null;
+                s = survey(w.land, x, z, d.radius(), 4);
+                return s[1] > 0.2 ? null : new Place(x, z, CapitalRules.home(fit, s[0], s[1], far * farther, tiber(w, x, z)));
+            }).filter(java.util.Objects::nonNull).toList());
+            from = reach;
+            long looked = (System.nanoTime() - t) / 1_000_000;
+            places.sort(Comparator.comparingDouble(q -> -q.score));
+            java.util.function.ToDoubleBiFunction<Integer, Integer> effort = (x, z) -> CityPlanner.effort(rough(w.land, x, z, half, 16), half, wishes, params);
+            List<Place> even = new ArrayList<>(places.subList(0, Math.min(48, places.size())).parallelStream().map(q -> {
+                double e = effort.applyAsDouble(q.x, q.z);
+                return new Place(q.x, q.z, q.score - e, e);
+            }).toList());
+            even.sort(Comparator.comparingDouble(q -> -q.score));
+            RebuildRome.LOGGER.debug("[Capital] {}: {} places by their look after {} ms, the earth for {} of them after {} ms", d.name(), places.size(), looked, even.size(), (System.nanoTime() - t) / 1_000_000);
+            List<Place> chosen = new ArrayList<>();
+            for (Place q : even) {                                              // different places, not the same one six times
+                if (chosen.size() >= 6) break;
+                if (chosen.stream().anyMatch(o -> Math.hypot(o.x - q.x, o.z - q.z) < 300)) continue;
+                chosen.add(q);
+            }
+            chosen = new ArrayList<>(chosen.parallelStream().map(q -> {
+                Place at = q;
+                for (int step : new int[]{64, 32, 16}) {
+                    Place better = at;
+                    for (int k = 0; k < 8; k++) {
+                        int x = at.x + new int[]{0, 1, 1, 1, 0, -1, -1, -1}[k] * step, z = at.z + new int[]{-1, -1, 0, 1, 1, 1, 0, -1}[k] * step;
+                        if (near(avoid, x, z, d.radius())) continue;
+                        double v = q.score + q.effort - effort.applyAsDouble(x, z);
+                        if (v > better.score) better = new Place(x, z, v);
+                    }
+                    at = better;
+                }
+                return at;
+            }).toList());
+            chosen.sort(Comparator.comparingDouble(q -> -q.score));
+            int[] reaches = free ? FREE_REACH : HOME_REACH;
+            if (reach != reaches[reaches.length - 1]) chosen.removeIf(q -> q.score < -160);          // not worth a trial while there is more land to look at
+            boolean good = false;
+            for (int i = 0; i < chosen.size() && !good; i += 3)                     // three at a time, the most promising first; the first good land is taken
+                for (Tried r : chosen.subList(i, Math.min(i + 3, chosen.size())).parallelStream().map(q -> trial(w, d, q, wishes, params)).toList()) {
+                    if (r.home == null || r.value <= most) continue;
+                    most = r.value;
+                    good = r.good;
+                    best = r.home;
+                }
+            RebuildRome.LOGGER.info("[Capital] {}: {} places within {} blocks, {} ({} ms)", d.name(), places.size(), reach, best == null ? "none does" : (good ? "good land at " : "best at ") + best.site.toShortString(), (System.nanoTime() - t) / 1_000_000);
+            if (good) break;
+        }
+        return best;
+    }
+
+    private record Tried(Home home, double value, boolean good) {}
+
+    /** The quick estimate, put right by the real height at every {@code step}th column: that costs three milliseconds, near the sea it matters. */
+    private static IntBinaryOperator corrected(World w, int x0, int z0, int step) {
+        Map<Long, Integer> known = new java.util.HashMap<>();
+        IntBinaryOperator off = (a, b) -> known.computeIfAbsent((long) a << 32 ^ b & 0xFFFFFFFFL, k -> {
+            int x = x0 + a * step, z = z0 + b * step;
+            return Math.max(-14, Math.min(14, w.floor.applyAsInt(x, z) - w.land.roughGround(x, z)));
+        });
+        return (x, z) -> {
+            int a = Math.floorDiv(x - x0, step), b = Math.floorDiv(z - z0, step);
+            double u = (x - x0 - a * step) / (double) step, v = (z - z0 - b * step) / (double) step;
+            return w.land.roughGround(x, z) + (int) Math.round((off.applyAsInt(a, b) * (1 - u) + off.applyAsInt(a + 1, b) * u) * (1 - v) + (off.applyAsInt(a, b + 1) * (1 - u) + off.applyAsInt(a + 1, b + 1) * u) * v);
+        };
+    }
+
+    /** The whole plan of Rome on the land as it will really be. */
+    private static Tried trial(World w, CapitalDefinition d, Place q, List<io.github.iixtapout.rebuildrome.city.plan.CityWish> wishes, CityPlanner.Params params) {
+        int half = d.radius() + CityService.AROUND, all = params.core().size();
+        IntBinaryOperator ground = corrected(w, q.x - half, q.z - half, 24);
+        CityMap map = map(ground, (x, z) -> ground.applyAsInt(x, z) < w.sea - 1 ? w.sea - 1 : Integer.MIN_VALUE, q.x, q.z, half, 6);
+        CityPlan p = CityPlanner.plan(map, half, half, wishes, params);
+        if (p == null) return new Tried(null, 0, false);
+        var check = new io.github.iixtapout.rebuildrome.city.plan.PlanCheck(map, p);
+        int great = (int) p.lots.stream().filter(l -> params.core().holds(l.wish().id())).count();
+        double v = q.score + CapitalRules.homeTrial(great, all, p.lots.size(), p.wall.gates().size(), check.perLot, check.faults.size());
+        RebuildRome.LOGGER.info(String.format(java.util.Locale.ROOT, "[Capital] %s at %d %d: %.0f before the trial, %.0f after it; %d of %d great buildings, %s", d.name(), q.x, q.z, q.score, v, great, all, check));
+        if (p.lots.stream().noneMatch(l -> l.wish().id().equals(d.palace()))) return new Tried(null, 0, false);
+        boolean good = great == all && check.faults.isEmpty() && p.wall.gates().size() > 1 && p.lots.size() > 80 && v > -240;
+        return new Tried(new Home(new BlockPos(q.x, w.floor.applyAsInt(q.x, q.z), q.z), arrival(w, p, q.x - half, q.z - half)), good ? v + 50 : v, good);
+    }
+
+    /** A river in the west, as it should be. */
+    private static boolean tiber(World w, int x, int z) {
+        int wet = 0;
+        for (int b = -3; b <= 3; b++) for (int r = 260; r <= 420; r += 40) if (w.wet(x - r, z + b * 60)) wet++;
+        return wet >= 4 && wet <= 28;
+    }
+
+    /** A few steps beside the road that leaves the gate with the gentlest land before it. */
+    private static int[] arrival(World w, CityPlan p, int x0, int z0) {
+        int[] best = null;
+        double least = Double.MAX_VALUE;
+        for (var g : p.wall.gates()) {
+            int dx = new int[]{0, 1, 0, -1}[g.side()], dz = new int[]{-1, 0, 1, 0}[g.side()], wet = 0;
+            double rough = 0;
+            for (int r = 20; r <= 130; r += 10) {
+                int x = x0 + g.x() + dx * r, z = z0 + g.z() + dz * r;
+                if (w.land.roughWater(x, z) > w.land.roughGround(x, z)) wet++;
+                rough += Math.abs(w.land.roughGround(x, z) - w.land.roughGround(x + dx * 10, z + dz * 10));
+            }
+            double cost = rough + wet * 25 + (g.side() == 2 ? 0 : g.side() == 1 ? 2 : 4);              // rather from the south, on the Appian Way
+            if (cost >= least) continue;
+            least = cost;
+            int r = 105, x = x0 + g.x() + dx * r - dz * 5, z = z0 + g.z() + dz * r + dx * 5;
+            best = new int[]{x, Math.max(w.sea, w.floor.applyAsInt(x, z)) + 1, z, (g.side() + 2) & 3};
+        }
+        return best;
     }
 
     /** Is there a sea or a great lake near enough for the harbour of a city here? A quick look before the thorough one. */
@@ -243,13 +396,25 @@ final class CapitalSites {
 
     /** Has the city planned on the rough lie of the land: what the place is worth more or less for it. */
     private static double trial(RoadRules.Terrain land, CapitalDefinition d, int x, int z) {
-        final int step = 6;
-        int half = d.radius() + CityService.AROUND, n = 2 * half / step + 2, w = 2 * half + 1;
+        int half = d.radius() + CityService.AROUND;
+        CityPlan p = CityPlanner.plan(rough(land, x, z, half, 6), half, half,
+                CityCatalog.wishes(CityCatalog.INSTANCE.buildings().join(), 5, java.util.Map.of(), d.radius(), d.people()), new CityPlanner.Params(d.radius(), true, true, 0));
+        if (p == null) return -100;
+        boolean palace = p.lots.stream().anyMatch(l -> l.wish().id().equals(d.palace()) && !l.wish().site().outside());
+        return CapitalRules.trial(palace, (int) p.lots.stream().filter(l -> l.wish().site() == io.github.iixtapout.rebuildrome.city.plan.CityWish.Site.AT_FORUM).count(), p.lots.size(), p.wall.gates().size());
+    }
+
+    /** The land around a place as a map for the planner, looked at every {@code step} blocks. */
+    private static CityMap rough(RoadRules.Terrain land, int x, int z, int half, int step) { return map(land::roughGround, land::roughWater, x, z, half, step); }
+
+    /** @param height topmost solid block of a column @param surface that of the water, if it is above it */
+    private static CityMap map(IntBinaryOperator height, IntBinaryOperator surface, int x, int z, int half, int step) {
+        int n = 2 * half / step + 2, w = 2 * half + 1;
         int[] g = new int[n * n], water = new int[n * n], ground = new int[w * w], wet = new int[w * w];
         for (int b = 0; b < n; b++)
             for (int a = 0; a < n; a++) {
-                g[b * n + a] = land.roughGround(x - half + a * step, z - half + b * step);
-                water[b * n + a] = land.roughWater(x - half + a * step, z - half + b * step);
+                g[b * n + a] = height.applyAsInt(x - half + a * step, z - half + b * step);
+                water[b * n + a] = surface.applyAsInt(x - half + a * step, z - half + b * step);
             }
         for (int b = 0; b < w; b++)
             for (int a = 0; a < w; a++) {
@@ -259,11 +424,7 @@ final class CapitalSites {
                 int q = (b % step < step / 2 ? 0 : n) + (a % step < step / 2 ? 0 : 1) + i;
                 wet[b * w + a] = water[q] > ground[b * w + a] ? water[q] : CityMap.DRY;
             }
-        CityPlan p = CityPlanner.plan(new CityMap(new HeightGrid(w, w, ground), wet, null), half, half,
-                CityCatalog.wishes(CityCatalog.INSTANCE.buildings().join(), 5, java.util.Map.of(), d.radius(), d.culture()), new CityPlanner.Params(d.radius(), true, true, 0));
-        if (p == null) return -100;
-        boolean palace = p.lots.stream().anyMatch(l -> l.wish().id().equals(d.palace()) && !l.wish().site().outside());
-        return CapitalRules.trial(palace, (int) p.lots.stream().filter(l -> l.wish().site() == io.github.iixtapout.rebuildrome.city.plan.CityWish.Site.AT_FORUM).count(), p.lots.size(), p.wall.gates().size());
+        return new CityMap(new HeightGrid(w, w, ground), wet, null);
     }
 
     private static double score(World w, CapitalDefinition d, int x, int z, double fitting, int steps) {

@@ -268,6 +268,19 @@ public final class RecruitmentService {
         return enlist(ctx.get(), player, board, role);
     }
 
+    /** A soldier of somebody else who obeys the player for a while: he belongs to no colony, costs nothing and counts for no army. */
+    public static Optional<Mob> lend(ServerPlayer player, CultureDefinition.UnitRole role, BlockPos at) {
+        ServerLevel level = player.serverLevel();
+        var type = BuiltInRegistries.ENTITY_TYPE.getOptional(role.entity());
+        if (type.isEmpty() || !(type.get().spawn(level, at, MobSpawnType.MOB_SUMMONED) instanceof Mob mob)) return Optional.empty();
+        if (!Integrations.units().hire(mob, player)) { mob.discard(); return Optional.empty(); }
+        io.github.iixtapout.rebuildrome.military.gear.UnitOutfitter.outfit(mob, role, level.getRandom().nextLong());
+        mob.setPersistenceRequired();
+        mob.setCustomName(Component.translatable("rebuildrome.unit." + role.id()));
+        Garrison.provide(level, mob, role, new java.util.Random());
+        return Optional.of(mob);
+    }
+
     /** A new soldier of the role steps up in front of the board, equipped and in the colony's army; not paid for yet. */
     static Optional<Mob> enlist(Context c, ServerPlayer player, BlockPos board, CultureDefinition.UnitRole role) {
         var type = BuiltInRegistries.ENTITY_TYPE.getOptional(role.entity());

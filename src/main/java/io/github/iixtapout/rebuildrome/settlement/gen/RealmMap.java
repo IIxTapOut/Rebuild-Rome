@@ -17,6 +17,8 @@ public final class RealmMap {
     static final int LEAST_OFF = 300, MOST_OFF = 650;
     /** Reach of a region where no other realm is in the way: about as far as a people's villages stand close together. */
     static final int RADIUS = 1550;
+    /** Rome is a city and its fields; what lies around belongs to others. */
+    static final int ROME = 900;
     /** Half the no man's land between two realms. */
     static final int GAP = 40;
     private static final int RAYS = 72;
@@ -47,7 +49,7 @@ public final class RealmMap {
             int[] xs = new int[RAYS], zs = new int[RAYS];
             for (int i = 0; i < RAYS; i++) {
                 double a = -Math.PI * 2 * i / RAYS, dx = Math.cos(a), dz = Math.sin(a);
-                double reach = RADIUS * (1 + 0.10 * Math.sin(2 * a + p2) + 0.07 * Math.sin(3 * a + p3) + 0.04 * Math.sin(5 * a + p5));
+                double reach = (s.culture().equals("roman") ? ROME : RADIUS) * (1 + 0.10 * Math.sin(2 * a + p2) + 0.07 * Math.sin(3 * a + p3) + 0.04 * Math.sin(5 * a + p5));
                 for (double[] o : middles) {                                  // half way to the neighbour is the border
                     double ox = o[0] - m[0], oz = o[1] - m[1], towards = ox * dx + oz * dz;
                     if (o != m && towards > 0) reach = Math.min(reach, (ox * ox + oz * oz) / (2 * towards) - GAP);

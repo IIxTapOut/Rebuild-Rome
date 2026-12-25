@@ -94,6 +94,7 @@ neoForge {
             systemProperty 'rebuildrome.realmBiomes', project.hasProperty('realmBiomes').toString()   // -PrealmBiomes: lists all biomes with climate and people
             systemProperty 'rebuildrome.realmSeeds', (project.findProperty('realmSeeds') ?: '0').toString()
             // -PcapitalSeeds=<count> → where the capitals would lie in so many worlds (log: [Census])
+            systemProperty 'rebuildrome.romeSeeds', (project.findProperty('romeSeeds') ?: '0').toString()
             systemProperty 'rebuildrome.capitalSeeds', (project.findProperty('capitalSeeds') ?: '0').toString()
             systemProperty 'rebuildrome.cityTerrains', (project.findProperty('cityTerrains') ?: '0').toString()
             systemProperty 'rebuildrome.worldgenPreview', project.hasProperty('worldgenPreview').toString()

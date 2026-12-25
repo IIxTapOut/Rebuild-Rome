@@ -1,0 +1,30 @@
+{
+  "name": "Roma",
+  "title": "rebuildrome.ruler.consul",
+  "map_color": "#B3202A",
+  "people": "rome",
+  "home": true,
+  "rulers": [
+    "Lucius Cornelius Balbus",
+    "Gaius Fabricius Luscinus",
+    "Marcus Claudius Marcellus",
+    "Quintus Fabius Maximus",
+    "Titus Quinctius Flamininus",
+    "Publius Valerius Publicola"
+  ],
+  "radius": 195,
+  "biomes": [
+    "#rebuildrome:roman_heart",
+    "#rebuildrome:roman_lands"
+  ],
+  "from": 0,
+  "to": 1500,
+  "river": false,
+  "palace": "rome:forum/curia",
+  "throne": [
+    3,
+    1,
+    -34,
+    2
+  ]
+}

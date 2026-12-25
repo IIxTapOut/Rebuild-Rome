@@ -29,8 +29,11 @@ public final class CityPlanner {
     /**
      * @param radius  how far from the crossing the city may reach; {@code outside} = place farms, circus … before the walls
      * @param variant 0 = the best plan, other numbers give other good ones
+     * @param core    middle laid down beforehand, or null
      */
-    public record Params(int radius, boolean wall, boolean outside, int variant) {
+    public record Params(int radius, boolean wall, boolean outside, int variant, CityCore core) {
+        public Params(int radius, boolean wall, boolean outside, int variant) { this(radius, wall, outside, variant, null); }
+
         public static Params size(int radius) { return new Params(radius, true, true, 0); }
     }
 
@@ -39,7 +42,8 @@ public final class CityPlanner {
         final Frame f;
         final int index, v0, depth;
         int u, end, limit;
-        boolean done;
+        /** Its neighbours are given, no strip opens behind it. */
+        boolean laid;
         final List<BlockPacker.Block> blocks = new ArrayList<>();
         Strip(Frame f, int index, int v0, int depth) { this.f = f; this.index = index; this.v0 = v0; this.depth = depth; }
     }
@@ -92,7 +96,7 @@ public final class CityPlanner {
         Map<Integer, Integer> cap = new HashMap<>();
         for (int attempt = 0; ; attempt++) {
             CityPlanner c = new CityPlanner(map, cx, cz, wishes, p, cap);
-            if (!c.crossing()) return null;
+            if (!(p.core() == null ? c.crossing() : c.crossingOfCore())) return null;
             c.settle();
             if (c.lots.isEmpty() || c.lots.getFirst().wish().site() != CityWish.Site.FORUM) return null;      // too steep even for the square
             Outline o = c.outline();
@@ -100,6 +104,12 @@ public final class CityPlanner {
             if (attempt < 6 && c.shorten(o)) continue;
             return c.finish(o);
         }
+    }
+
+    /** Earth the middle laid down beforehand would need here at the best crossing near the given one; 1000 = there is no room for it. */
+    public static double effort(CityMap map, int mid, List<CityWish> wishes, Params p) {
+        CityPlanner c = new CityPlanner(map, mid, mid, wishes, p, new HashMap<>());
+        return c.crossingOfCore() ? c.coreCost() : 1000;
     }
 
     private static int key(int quarter, int strip) { return quarter * 100 + strip; }
@@ -167,6 +177,111 @@ public final class CityPlanner {
     }
 
     private static final double STREET_CUT = 5;
+
+    // ------------------------------------------------------------------ a middle laid down beforehand
+
+    /** Deepest cut and highest fill under one of its buildings: they carry the hills they stand on with them. */
+    private static final int CORE_EARTH = 13;
+
+    private void coreFrames() { for (int q = 0; q < 4; q++) frames[q] = new Frame(cx + qx(q) * (HALF + 1), cz + qz(q) * (HALF + 1), qx(q), qz(q), false); }
+
+    private int wish(String id) {
+        for (int i = 0; i < wishes.size(); i++) if (wishes.get(i).id().equals(id)) return i;
+        return -1;
+    }
+
+    /** Moves the crossing until the great buildings need the least earth and none of them stands in the water. */
+    private boolean crossingOfCore() {
+        int bx = cx, bz = cz;
+        double best = Double.MAX_VALUE;
+        for (int step : new int[]{16, 8, 4}) {
+            int ox = best == Double.MAX_VALUE ? bx : cx, oz = best == Double.MAX_VALUE ? bz : cz, reach = step == 16 ? 2 : 1;
+            for (int b = -reach; b <= reach; b++)
+                for (int a = -reach; a <= reach; a++) {
+                    cx = ox + a * step;
+                    cz = oz + b * step;
+                    double cost = coreCost() + Math.hypot(cx - bx, cz - bz) * 0.02;
+                    if (cost < best) { best = cost; forumQuarter = CityCore.FORUM_QUARTER; bestX = cx; bestZ = cz; }
+                }
+            cx = bestX;
+            cz = bestZ;
+        }
+        if (best == Double.MAX_VALUE) return false;
+        coreFrames();
+        CityCore.Strip s = p.core().quarters().get(forumQuarter).getFirst();
+        CityCore.Block b = s.blocks().getFirst();
+        int w = wish(b.lots().getFirst().id());
+        if (w < 0) return false;
+        forum = CityCore.place(frames[forumQuarter], 0, s.depth(), 0, b.length(), wishes.get(w), b.lots().getFirst());
+        return map.in(forum.expand(4)) && map.blocked(forum) == 0;
+    }
+
+    private int bestX, bestZ;
+
+    private double coreCost() {
+        coreFrames();
+        double sum = blockedStreets(cx, cz) * 4;
+        for (int q = 0; q < 4; q++) {
+            int v0 = 0;
+            for (CityCore.Strip s : p.core().quarters().get(q)) {
+                int u0 = 0;
+                for (CityCore.Block b : s.blocks()) {
+                    for (CityCore.Site site : b.lots()) {
+                        int w = wish(site.id());
+                        if (w < 0) continue;
+                        Rect r = CityCore.place(frames[q], v0, s.depth(), u0, b.length(), wishes.get(w), site);
+                        if (!map.in(r.expand(4))) return Double.MAX_VALUE;
+                        double[] e = map.earthwork(r, map.mean(r));
+                        double size = r.sizeX() * r.sizeZ() / 2500.0;
+                        sum += size * (e[0] * 3 + Math.max(0, Math.max(e[1], e[2]) - 5) * 1.5) + map.blocked(r.expand(1)) * 0.03;
+                    }
+                    u0 += b.length() + SIDE;
+                }
+                v0 += s.depth() + SIDE;
+            }
+        }
+        return sum;
+    }
+
+    /** Puts the strips of the core down; behind them, and beside them where they end early, the city goes on by itself. */
+    private void core(PriorityQueue<Strip> frontier) {
+        for (int q = 0; q < 4; q++) {
+            Strip before = null;
+            for (CityCore.Strip c : p.core().quarters().get(q)) {
+                int v0 = before == null ? 0 : before.v0 + before.depth + SIDE;
+                Strip s = new Strip(frames[q], before == null ? 0 : before.index + 1, v0, c.depth());
+                strips.add(s);
+                s.laid = true;
+                s.limit = Math.min(p.radius(), Math.min(before == null ? 999 : streetReach(s.f, v0 - SIDE), streetReach(s.f, v0 + s.depth)));
+                for (CityCore.Block b : c.blocks()) {
+                    List<Lot> here = new ArrayList<>();
+                    List<Integer> used = new ArrayList<>();
+                    for (CityCore.Site site : b.lots()) {
+                        int i = wish(site.id());
+                        if (i < 0) continue;
+                        Rect r = CityCore.place(s.f, v0, s.depth, s.u, b.length(), wishes.get(i), site);
+                        double[] e = map.in(r.expand(2)) ? map.earthwork(r, map.mean(r)) : new double[]{99, 99, 99};
+                        if (map.blocked(r.expand(1)) > 0 || Math.max(e[1], e[2]) > CORE_EARTH) continue;
+                        here.add(Lot.of(wishes.get(i), r, site.side(), wishes.get(i).tier()));
+                        used.add(i);
+                    }
+                    if (!here.isEmpty()) {
+                        BlockPacker.Block made = new BlockPacker.Block(s.u, b.length(), here, used, 1);
+                        s.blocks.add(made);
+                        lots.addAll(here);
+                        addBlock(s, made);
+                        open.removeAll(used);
+                        s.end = s.u + b.length();
+                    }
+                    s.u += b.length() + SIDE;
+                }
+                if (s.depth <= STRIP + 14 && distance(s) < p.radius()) frontier.add(s);
+                before = s;
+            }
+            Strip n = strip(frames[q], before, q);
+            if (n != null) frontier.add(n);
+        }
+    }
 
     // ------------------------------------------------------------------ palaces
 
@@ -243,17 +358,19 @@ public final class CityPlanner {
         packer = new BlockPacker(map, forum, wishes, p.variant());
         for (int i = 0; i < wishes.size(); i++) if (!wishes.get(i).site().outside() && wishes.get(i).site() != CityWish.Site.FORUM) open.add(i);
         CityWish market = wishes.stream().filter(w -> w.site() == CityWish.Site.FORUM).findFirst().orElseThrow();
-        for (int q = 0; q < 4; q++) frames[q] = frame(q);
-        giants();
+        if (p.core() == null) for (int q = 0; q < 4; q++) frames[q] = frame(q);
+        else coreFrames();
+        if (p.core() == null) giants();
         PriorityQueue<Strip> frontier = new PriorityQueue<>(Comparator.comparingDouble(s -> s.u == 0 && s.index == 0 && s.f == frames[forumQuarter] ? -1 : distance(s) + 0.01 * (List.of(frames).indexOf(s.f) ^ forumQuarter)));       // the square before everything else
-        for (int q = 0; q < 4; q++) {
+        if (p.core() != null) core(frontier);
+        else for (int q = 0; q < 4; q++) {
             Strip s = strip(frames[q], null, q);
             if (s != null) frontier.add(s);
         }
         while (!frontier.isEmpty() && open.stream().anyMatch(i -> wishes.get(i).site() != CityWish.Site.FILLER)) {
             Strip s = frontier.poll();
             int q = List.of(frames).indexOf(s.f);
-            if (s.u == 0) {                                          // the next strip of the quarter opens behind this one
+            if (s.u == 0 && !s.laid) {                               // the next strip of the quarter opens behind this one
                 Strip n = strip(s.f, s, q);
                 if (n != null) frontier.add(n);
             }
@@ -477,7 +594,10 @@ public final class CityPlanner {
         List<CityWish> all = new ArrayList<>(wishes);
         for (CityWish w : wishes)                                       // a palace that finds no room beside the forum (the town stands already) becomes a villa before the gates
             if (giant(w) && lots.stream().noneMatch(l -> l.wish() == w)) all.add(new CityWish(w.id(), CityWish.Site.OUTSIDE, w.sizeX(), w.sizeZ(), w.side(), w.door(), w.tier(), 30));
-        return CityPlan.assemble(map, cx, cz, streets, lots, blocks, blockOf, sides, gates(outline, gate), outline, all, p);
+        List<CityPlan.Arch> arches = new ArrayList<>();
+        if (p.core() != null) for (CityCore.Arch a : p.core().arches())
+            if (a.at() < edge(outline, a.leg()) - 24) arches.add(new CityPlan.Arch(a.id(), cx + Lot.DX[a.leg()] * a.at(), cz + Lot.DZ[a.leg()] * a.at(), a.leg(), 0));
+        return CityPlan.assemble(map, cx, cz, streets, lots, blocks, blockOf, sides, gates(outline, gate), outline, all, p, arches);
     }
 
     /** No main street gets out on gentle ground: the least steep one becomes the gate road, whatever steps it takes. */

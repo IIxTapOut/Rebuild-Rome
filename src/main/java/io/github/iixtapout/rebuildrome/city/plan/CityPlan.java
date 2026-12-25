@@ -12,6 +12,12 @@ import java.util.function.IntConsumer;
  * and when its turn comes. All coordinates are map columns, heights are world y of the top ground block. Can be saved.
  */
 public final class CityPlan {
+    /** An arch over a main street: middle of its passage, the way the street leads on from the crossing, the street's height there. */
+    public record Arch(String id, int x, int z, int side, int level) {}
+
+    /** Gates of honour over the main streets (Rome). */
+    public List<Arch> arches = List.of();
+
     /** An insula and the tier it opens with. */
     public record Insula(Rect rect, int tier) {}
 
@@ -95,7 +101,7 @@ public final class CityPlan {
     private static final double[] RINGS = {0.22, 0.38, 0.55, 0.72, 0.88, 1};
 
     static CityPlan assemble(CityMap map, int cx, int cz, List<Street> streets, List<Lot> town, List<Rect> blocks, List<Integer> blockOf,
-                             List<Outline.Side> sides, List<WallPlan.Gate> gates, Outline outline, List<CityWish> wishes, CityPlanner.Params p) {
+                             List<Outline.Side> sides, List<WallPlan.Gate> gates, Outline outline, List<CityWish> wishes, CityPlanner.Params p, List<Arch> arches) {
         int w = map.w, d = map.d;
         // rings: every building opens with the city tier it is meant for and brings its whole insula along; what holds
         // nothing urgent follows by distance
@@ -115,6 +121,7 @@ public final class CityPlan {
         // before the walls
         List<Rect> squares = new ArrayList<>(), roads = new ArrayList<>();
         for (WallPlan.Gate g : gates) squares.add(passage(g));
+        for (Arch a : arches) squares.add(new Rect(a.x() - 3, a.z() - 3, a.x() + 3, a.z() + 3));
         for (Street s : streets) if (s.kind() == Street.Kind.OUTSIDE) roads.add(s.rect());
         Outskirts out = null;
         if (p.outside() && !roads.isEmpty()) {
@@ -189,6 +196,7 @@ public final class CityPlan {
         plan.graded = use;
         plan.net = net;
         plan.sectionLevel = levels.street;
+        plan.arches = arches.stream().map(a -> new Arch(a.id(), a.x(), a.z(), a.side(), level[a.z() * w + a.x()])).toList();
         return plan;
     }
 
@@ -208,7 +216,7 @@ public final class CityPlan {
 
     // ------------------------------------------------------------------ saving
 
-    private static final int FORMAT = 2;
+    private static final int FORMAT = 3;
 
     public void write(java.io.DataOutput o) throws java.io.IOException {
         o.writeInt(FORMAT);
@@ -240,10 +248,13 @@ public final class CityPlan {
         o.write(stage);
         o.write(streetKind);
         for (boolean b : inside) o.writeBoolean(b);
+        o.writeInt(arches.size());
+        for (Arch a : arches) { o.writeUTF(a.id()); for (int v : new int[]{a.x(), a.z(), a.side(), a.level()}) o.writeInt(v); }
     }
 
     public static CityPlan read(java.io.DataInput in) throws java.io.IOException {
-        if (in.readInt() != FORMAT) throw new java.io.IOException("unknown city plan format");
+        int format = in.readInt();
+        if (format != FORMAT && format != 2) throw new java.io.IOException("unknown city plan format");
         boolean drained = in.readBoolean();
         int w = in.readInt(), d = in.readInt(), cx = in.readInt(), cz = in.readInt();
         List<Lot> lots = new ArrayList<>();
@@ -271,6 +282,11 @@ public final class CityPlan {
         for (int i = 0; i < inside.length; i++) inside[i] = in.readBoolean();
         CityPlan p = new CityPlan(w, d, cx, cz, List.copyOf(lots), insulae, new WallPlan(towers, gates, curtains), level, use, stage, kind, inside);
         p.drained = drained;
+        if (format >= 3) {
+            List<Arch> arches = new ArrayList<>();
+            for (int n = in.readInt(); n > 0; n--) { String id = in.readUTF(); int[] v = ints(in, 4); arches.add(new Arch(id, v[0], v[1], v[2], v[3])); }
+            p.arches = arches;
+        }
         return p;
     }
 

@@ -51,7 +51,7 @@ public final class CityService {
             this.colony = colony;
             this.done = done;
             int half = radius + AROUND;
-            survey = new LandSurvey(level, groma.getX() - half, groma.getZ() - half, 2 * half + 1, 2 * half + 1, sites(level, colony));
+            survey = new LandSurvey(level, groma.getX() - half, groma.getZ() - half, 2 * half + 1, 2 * half + 1, sites(level, colony)).royal(!people.equals(CityCatalog.ROMAN));
         }
 
         /** 0–1 while the land is surveyed, then 1 until the plan is there. */
@@ -140,12 +140,12 @@ public final class CityService {
         if (d.plan == null) {
             // the land is loaded in a widening square, so that the game does not stall
             if (d.age++ % 40 == 0) keepLoaded(d.level, d.survey, Math.min(d.age / 8 + 2, 40));
-            if (!d.survey.loaded()) return d.age > 20 * 60 * 5;
+            if (!d.survey.loaded()) return d.age > 20 * 60 * (d.survey.w > 420 ? 15 : 5);
             var buildings = CityCatalog.INSTANCE.buildings();
             if (!d.survey.step(COLUMNS_PER_TICK) || !buildings.isDone()) return false;
             List<CityWish> wishes = CityCatalog.wishes(buildings.join(), 5, standing(d.level, d.colony), d.radius, d.people);
             int half = d.radius + AROUND;
-            d.plan = CompletableFuture.supplyAsync(() -> CityPlanner.plan(d.survey.map(), half, half, wishes, new CityPlanner.Params(d.radius, true, true, d.variant)));
+            d.plan = CompletableFuture.supplyAsync(() -> CityPlanner.plan(d.survey.map(), half, half, wishes, new CityPlanner.Params(d.radius, true, true, d.variant, CityCatalog.INSTANCE.core(d.people))));
             return false;
         }
         if (!d.plan.isDone()) return false;

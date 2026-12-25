@@ -3,7 +3,7 @@
     python3 tools/roma/capital_roma.py [part of a name ...]
 """
 import os, sys, time
-import aeterna_forum as f, aeterna_ludi as l, aeterna_campus as c
+import aeterna_forum as f, aeterna_ludi as l, aeterna_campus as c, aeterna_palatin as p
 
 PIECES = {
     "forum/forum_romanum": f.forum_romanum, "forum/capitolium": f.capitolium, "forum/curia": f.curia, "forum/basilica_julia": f.basilica_julia,
@@ -11,6 +11,7 @@ PIECES = {
     "ludi/colosseum": l.colosseum, "ludi/circus_maximus": l.circus_maximus, "ludi/ludus_magnus": l.ludus_magnus,
     "campus/forum_traiani": c.forum_traiani, "campus/pantheum": c.pantheum, "campus/thermae_maximae": c.thermae_maximae, "campus/basilica_nova": c.basilica_nova,
     "campus/aedes_veneris_et_romae": c.aedes_veneris_et_romae, "campus/forum_boarium": c.forum_boarium, "campus/mausoleum_augusti": c.mausoleum_augusti,
+    "palatin/area_domus": p.area_domus, "palatin/horti_maecenatis": p.horti_maecenatis,
     "arcus/arcus_titi": c.arcus_titi, "arcus/arcus_severi": c.arcus_severi, "arcus/arcus_constantini": c.arcus_constantini,
 }
 

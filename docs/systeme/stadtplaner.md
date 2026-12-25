@@ -123,3 +123,8 @@ auf Bestand, höchstens ein Block Stufe.
   zu Fuß abgelaufen.
 - **Im Client:** `tools/autotest.sh -Pscene=console`, Befehle `city plan <x> <z> <radius> [variante]`, `city wait`, `city build <ring> [wall]`,
   `city fill <ring> <stufe>` (setzt alle Gebäude sofort), `city menu`, `citycam x y z tx ty tz` (relativ zur Kreuzung), `busy`.
+
+## Fester Kern (Rom, 25.12.2026)
+Ein Stadtplan kann mit `core` große Bauten an feste Plätze setzen: vier Viertel um die Kreuzung, darin Streifen (`depth`) mit Blöcken (`length`) und Bauplätzen, dazu Bögen über den Hauptstraßen (`arches`). Der Planer sucht nur noch
+die beste Kreuzung und Höhe (`CityPlanner.crossingOfCore`), alles andere wächst wie sonst. Format: `CityCatalog`, Erzeuger: `tools/roma/rome_plan.py`. `spread` bei einem Gebäude sagt, wie viel weiter draußen jedes weitere davon stehen will.
+Schluchten bis 14 Blöcke Breite zählen für jede Stadt als ebenes Land und werden gefüllt (`LandSurvey.ravines`).

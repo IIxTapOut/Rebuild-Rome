@@ -26,8 +26,8 @@ public final class LandSurvey {
     public final int x0, z0, w, d;
     private final int[] ground, water;
     private final boolean[] fixed, road;
-    /** Lava pools: ground that has to be filled up, whatever is planned there. */
-    final boolean[] lava;
+    /** Lava pools and ravines: ground that has to be filled up, whatever is planned there. */
+    final boolean[] pit;
     /** Top of an old ruin that has to go ({@link Ruins#NONE} elsewhere); such columns are open ground. */
     final int[] ruin;
     private int[] ruins;
@@ -51,7 +51,7 @@ public final class LandSurvey {
         water = new int[w * d];
         fixed = new boolean[w * d];
         road = new boolean[w * d];
-        lava = new boolean[w * d];
+        pit = new boolean[w * d];
         ruin = new int[w * d];
         Arrays.fill(ruin, Ruins.NONE);
         Arrays.fill(water, CityMap.DRY);
@@ -79,6 +79,19 @@ public final class LandSurvey {
         return this;
     }
 
+    /** The land of a king nobody has lived on yet: what stands there has grown by itself (ant hills, the rubble round a portal) and goes like a ruin. */
+    private boolean royal;
+
+    LandSurvey royal(boolean yes) {
+        royal = yes;
+        return this;
+    }
+
+    /** Ticks somebody must have been near a piece of land before what stands there may be his work. */
+    private static final long LIVED = 20 * 60 * 6;
+
+    private boolean untouched(int x, int z) { return royal && level.getChunk(x >> 4, z >> 4).getInhabitedTime() < LIVED; }
+
     /** Has the city laid out this column before? */
     boolean own(int i) { return own != null && laid[i] != CityState.City.NONE; }
 
@@ -97,6 +110,7 @@ public final class LandSurvey {
             int x = x0 + next % w, z = z0 + next / w, y = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z) - 1;
             boolean built = false;
             net.minecraft.world.level.block.Block first = null;
+            int top = 0;
             if (own(next) && !own.walled && own.plan.use[next] == io.github.iixtapout.rebuildrome.city.plan.CityPlan.WALL) {
                 ground[next] = laid[next];                           // a wall under construction is simply built once more
                 continue;
@@ -112,9 +126,9 @@ public final class LandSurvey {
                 }
                 if (!wild && water[next] != CityMap.DRY) wild = true;                 // a wreck on the sea bed is nobody's house
                 if (!wild && s.is(net.minecraft.world.level.block.Blocks.MOSSY_COBBLESTONE) && level.getBiome(p).is(net.minecraft.tags.BiomeTags.IS_TAIGA)) continue;   // boulders
-                if (!wild && first == null) first = s.getBlock();
+                if (!wild && first == null) { first = s.getBlock(); top = y; }
                 if (!s.getFluidState().isEmpty() && (s.getBlock() instanceof LiquidBlock || wild && !s.blocksMotion())) {
-                    if (s.getFluidState().is(net.minecraft.tags.FluidTags.LAVA)) { lava[next] = true; break; }
+                    if (s.getFluidState().is(net.minecraft.tags.FluidTags.LAVA)) { pit[next] = true; break; }
                     if (water[next] == CityMap.DRY) water[next] = y;
                     continue;
                 }
@@ -125,6 +139,7 @@ public final class LandSurvey {
             }
             ground[next] = y;
             if (built && ruins[next] != Ruins.NONE && !fixed[next] && !own(next)) ruin[next] = Math.max(ruins[next], y);
+            else if (built && !road[next] && !fixed[next] && first != null && untouched(x, z)) ruin[next] = Math.max(top, y);
             else if (built && !road[next]) {
                 fixed[next] = true;
                 if (first != null) foreign.merge(first, 1, Integer::sum);
@@ -178,6 +193,44 @@ public final class LandSurvey {
         return b.toByteArray();
     }
 
+    /** Half the width up to which a cut in the land is closed, and how deep it must be to count as one. */
+    private static final int NARROW = 7, DEEP = 5;
+
+    /**
+     * Ravines go right across the land, and a city would have to end at them. They are too narrow to matter: the planner sees the ground as if
+     * they were closed, and the works fill them wherever the city comes to lie. Brooks and rivers stay, their water reaches up to the banks.
+     *
+     * @param g heights, changed where there is one; returns the water without that at the bottom of a ravine
+     */
+    private int[] ravines(int[] g) {
+        int[] closed = spread(spread(g, 1), -1), wet = water.clone();
+        for (int i = 0; i < g.length; i++) {
+            if (fixed[i] || own(i) || closed[i] - Math.max(g[i], water[i]) < DEEP) continue;
+            g[i] = closed[i];
+            wet[i] = CityMap.DRY;
+            pit[i] = true;
+        }
+        return wet;
+    }
+
+    /** Highest ({@code sign} 1) or lowest (−1) ground within {@link #NARROW} blocks, first along x, then along z. */
+    private int[] spread(int[] of, int sign) {
+        int[] a = new int[of.length], b = new int[of.length];
+        for (int z = 0; z < d; z++)
+            for (int x = 0; x < w; x++) {
+                int m = of[z * w + x] * sign;
+                for (int k = Math.max(0, x - NARROW); k <= Math.min(w - 1, x + NARROW); k++) m = Math.max(m, of[z * w + k] * sign);
+                a[z * w + x] = m;
+            }
+        for (int z = 0; z < d; z++)
+            for (int x = 0; x < w; x++) {
+                int m = a[z * w + x];
+                for (int k = Math.max(0, z - NARROW); k <= Math.min(d - 1, z + NARROW); k++) m = Math.max(m, a[k * w + x]);
+                b[z * w + x] = m * sign;
+            }
+        return b;
+    }
+
     /** The land as the planner sees it. Under a house the ground of the surroundings is assumed, not its roof. */
     public CityMap map() {
         int[] g = ground.clone();
@@ -197,6 +250,6 @@ public final class LandSurvey {
                 q.add(nz * w + nx);
             }
         }
-        return new CityMap(new HeightGrid(w, d, g), water, fixed);
+        return new CityMap(new HeightGrid(w, d, g), ravines(g), fixed);
     }
 }

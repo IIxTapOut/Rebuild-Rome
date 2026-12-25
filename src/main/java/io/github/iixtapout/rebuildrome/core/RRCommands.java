@@ -31,6 +31,8 @@ public final class RRCommands {
                 .then(Commands.literal("travel").then(Commands.argument("index", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0))
                         .executes(c -> io.github.iixtapout.rebuildrome.military.field.CastraService.travel(c.getSource().getPlayerOrException(),
                                 com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c, "index")) ? 1 : 0))));
+        // the senate's menu, also for every player (button in the chat)
+        event.getDispatcher().register(Commands.literal("senat").executes(c -> io.github.iixtapout.rebuildrome.senate.SenateService.open(c.getSource().getPlayerOrException()) ? 1 : 0));
         // town houses, also for every player (button in the chat)
         event.getDispatcher().register(Commands.literal("domus")
                 .executes(c -> io.github.iixtapout.rebuildrome.monument.HouseService.list(c.getSource().getPlayerOrException()))

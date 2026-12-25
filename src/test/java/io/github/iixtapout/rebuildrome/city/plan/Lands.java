@@ -12,7 +12,7 @@ import java.util.zip.GZIPInputStream;
 
 /** Ground for the city planner's test bench: made-up shapes and height maps of real places from the world generator. */
 final class Lands {
-    static final int SIZE = 385, MID = SIZE / 2, SEA = 62;
+    static final int SIZE = Integer.getInteger("lands.size", 385), MID = SIZE / 2, SEA = 62;
 
     private Lands() {}
 

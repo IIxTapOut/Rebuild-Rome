@@ -1,8 +1,10 @@
-# Konzept: Rom, der Senat und deine Kolonie (Entwurf, noch nicht gebaut)
+# Konzept: Rom, der Senat und deine Kolonie (von Finn angenommen, wird gebaut)
 
 Stand 25.12.2026. Grundlage: Finn, 25.12. 03:00: Rom soll es als eigene, größere und prunkvollere Stadt in der Nähe des Startpunkts geben. Er ist nicht von
 Anfang an Kaiser, sondern Heerführer mit dem Auftrag, eine Siedlung zu gründen und groß zu machen. Ein Senat entscheidet mit, man steigt politisch auf und hat
-Gründe, nach Rom zurückzukommen (Belohnungen, Aufgaben). **Finns Antwort auf den Entwurf steht aus.**
+Gründe, nach Rom zurückzukommen (Belohnungen, Aufgaben). **Finns Antwort (25.12. 03:06): „Mach das gerne so.“** Start vor den Toren: ja. Kaiser
+am Ende: ja. Die Systeme dürfen tief sein, müssen aber abschaltbar oder vereinfachbar sein. Rom soll sich am echten Rom orientieren, gut ins Gelände passen und sehr prunkvoll sein. Neu dazu: ein eigenes Haus in
+Rom, modular mit Menü wie in Skyrim, am Ende ein logisches Gebäude mit passenden Türen, innen schön und ganz nutzbar. Gebaut ist: `systeme/rom.md`, `systeme/senat.md`.
 
 ## Warum es passt
 - Heute kommen die Ämter (`empire/OfficeService`) allein aus der Stadtstufe, niemand verleiht sie. Nach der letzten Stufe fehlt ein Ziel.
@@ -52,7 +54,3 @@ Gründe, nach Rom zurückzukommen (Belohnungen, Aufgaben). **Finns Antwort auf d
 
 ## Reihenfolge, jeder Schritt für sich spielbar
 1. Rom als Stadt (erst Bilder der neuen Bauten), 2. Start und Gründungsauftrag, 3. Senat mit Ansehen und Aufträgen, 4. Ämter und Wahlen, 5. Abstimmungen, 6. Rubikon.
-
-## Offene Fragen an Finn
-- Start direkt vor den Toren Roms? (Vorschlag: ja)
-- Am Ende Kaiser durch Bürgerkrieg möglich? (Vorschlag: ja, freiwillig)

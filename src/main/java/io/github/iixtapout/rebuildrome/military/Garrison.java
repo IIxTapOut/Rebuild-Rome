@@ -42,6 +42,7 @@ public final class Garrison {
     /** Full strength of a town now: {foot soldiers, riders}. A capital is weaker for every town its king has lost. */
     public static int[] strength(ServerLevel level, io.github.iixtapout.rebuildrome.settlement.sim.SettlementState s) {
         if (!s.capital()) return new int[]{footSoldiers(s.tier()), riders(s.tier())};
+        if (io.github.iixtapout.rebuildrome.senate.SenateService.isRome(s)) return new int[]{CapitalRules.ROME_FOOT, CapitalRules.ROME_RIDERS};
         int lost = io.github.iixtapout.rebuildrome.capital.CapitalService.lost(level, s);
         return new int[]{CapitalRules.foot(lost), CapitalRules.riders(lost)};
     }
@@ -64,7 +65,7 @@ public final class Garrison {
     public static int[] count(ServerLevel level, BlockPos center, java.util.UUID settlement) {
         int[] n = new int[2];
         var town = io.github.iixtapout.rebuildrome.settlement.sim.SettlementManager.get(level).get(settlement);
-        double far = town.isPresent() && town.get().capital() ? 170 : 100;
+        double far = town.isPresent() && town.get().capital() ? io.github.iixtapout.rebuildrome.senate.SenateService.isRome(town.get()) ? 230 : 170 : 100;
         var box = new net.minecraft.world.phys.AABB(center).inflate(far, 64, far);
         for (Mob m : level.getEntitiesOfClass(Mob.class, box, m -> m.isAlive() && m.getPersistentData().contains(GARRISON_KEY))) {
             var t = m.getPersistentData().getCompound(GARRISON_KEY);

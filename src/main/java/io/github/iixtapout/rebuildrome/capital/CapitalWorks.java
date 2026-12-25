@@ -47,14 +47,21 @@ final class CapitalWorks {
 
     double progress() {
         return switch (step) {
-            case PLAN -> 0.05;
-            case CITY -> city != null && CityService.works(city) != null ? 0.1 + 0.5 * CityService.works(city).progress() : 0.1;
-            case HOUSES -> 0.6;
-            case PEOPLE -> 0.8;
+            case PLAN -> 0.3 * land();
+            case CITY -> city != null && CityService.works(city) != null ? 0.3 + 0.4 * CityService.works(city).progress() : 0.3;
+            case HOUSES -> 0.7 + 0.28 * city.lots.values().stream().filter(l -> l == CityState.Lot.BUILT).count() / Math.max(1, city.plan.lots.size());
+            case PEOPLE -> 0.98;
             case SEARCH, LAND -> 0.82;
             case WONDER -> 0.85;
             case DONE -> 1;
         };
+    }
+
+    /** Share of the land that is there: in a world nobody has seen yet that takes longest. */
+    private double land() {
+        int r = c.definition().radius() + CityService.AROUND, n = 0, all = 0;
+        for (int z = c.site.getZ() - r; z <= c.site.getZ() + r; z += 32) for (int x = c.site.getX() - r; x <= c.site.getX() + r; x += 32) { all++; if (Chunks.readyAt(level, x, z)) n++; }
+        return n / (double) all;
     }
 
     void tick() {
@@ -70,11 +77,11 @@ final class CapitalWorks {
         if (d == null) return;
         switch (step) {
             case PLAN -> {
-                if (city == null) city = CityState.get(level).cities().stream().filter(x -> x.people.equals(c.culture) && x.groma.equals(c.site)).findFirst().orElse(null);
+                if (city == null) city = CityState.get(level).cities().stream().filter(x -> x.people.equals(d.people()) && x.groma.equals(c.site)).findFirst().orElse(null);
                 if (city != null) { step = Step.CITY; return; }
                 if (asked && CityService.draft(c.site) != null) return;             // a draft nobody answered is given up after some minutes: once more then
                 asked = true;
-                CityService.propose(level, c.site, d.radius(), 0, -1, c.culture, (draft, plan) -> {
+                CityService.propose(level, c.site, d.radius(), 0, -1, d.people(), (draft, plan) -> {
                     boolean palace = plan != null && plan.plan.lots.stream().anyMatch(l -> l.wish().id().equals(d.palace()) && !l.wish().site().outside());
                     if (!palace || plan.plan.wall.gates().size() < 2 || plan.plan.lots.size() < CapitalRules.LOTS) {
                         RebuildRome.LOGGER.info("[Capital] {} does not fit at {}: {} buildings, palace {}", d.name(), c.site.toShortString(), plan == null ? 0 : plan.plan.lots.size(), palace);
@@ -101,6 +108,7 @@ final class CapitalWorks {
                 step = Step.SEARCH;
             }
             case SEARCH -> {
+                if (d.wonder().pieces().isEmpty()) { c.wonderBuilt = true; CapitalState.get(level).setDirty(); step = Step.DONE; return; }
                 if (c.wonder != null) { step = Step.LAND; return; }
                 if (search == null) {
                     var avoid = CapitalService.avoid(level, CapitalState.get(level), c);
@@ -152,10 +160,11 @@ final class CapitalWorks {
         var order = new java.util.ArrayList<Integer>();
         for (int i = 0; i < city.plan.lots.size(); i++) if (city.lot(i) != CityState.Lot.BUILT) order.add(i);
         order.sort(java.util.Comparator.comparingDouble(this::far));
+        for (var a : city.plan.arches) jobs.add(PlacementQueue.lazy("arch " + a.id(), () -> arch(a)));
         for (int i : order) {
             CityCatalog.Building b = all.get(city.plan.lots.get(i).wish().id());
             if (b == null) continue;
-            int lv = Math.max(2, 5 - (far(i) > city.radius * 0.45 ? 1 : 0) - (far(i) > city.radius * 0.75 ? 1 : 0) - (i % 3 == 0 ? 1 : 0));
+            int lv = Math.max(c.definition().home() ? 3 : 2, 5 - (far(i) > city.radius * 0.45 ? 1 : 0) - (far(i) > city.radius * 0.75 ? 1 : 0) - (i % 3 == 0 ? 1 : 0));
             jobs.add(PlacementQueue.lazy("capital " + b.entry().path(), () -> {
                 var job = CityService.building(level, city, i, b, lv);
                 return job == null ? PlacementQueue.noop() : job;
@@ -168,6 +177,17 @@ final class CapitalWorks {
         jobs.add(PlacementQueue.snow(c.site, city.radius + 40));
         jobs.add(PlacementQueue.once("light", l -> PlacementQueue.submit(l, PlacementQueue.light(c.site, city.radius + 40))));
         return PlacementQueue.sequence(jobs);
+    }
+
+    /** A gate of honour across a main street, standing on its paving. */
+    private PlacementQueue.Job arch(io.github.iixtapout.rebuildrome.city.plan.CityPlan.Arch a) {
+        var bp = BlueprintLocator.load(CityCatalog.INSTANCE.path(a.id()) + ".blueprint");
+        if (bp.isEmpty()) return PlacementQueue.noop();
+        var b = bp.get();
+        var rot = net.minecraft.world.level.block.Rotation.values()[a.side() - 2 & 3];
+        int sx = io.github.iixtapout.rebuildrome.settlement.build.BlueprintPlacer.rotatedSizeX(b, rot), sz = io.github.iixtapout.rebuildrome.settlement.build.BlueprintPlacer.rotatedSizeZ(b, rot);
+        BlockPos corner = new BlockPos(city.x0 + a.x() - sx / 2, a.level(), city.z0 + a.z() - sz / 2);
+        return PlacementQueue.blueprint(io.github.iixtapout.rebuildrome.settlement.build.BlueprintPlacer.prepare(level, b, corner, rot));
     }
 
     private double far(int i) {

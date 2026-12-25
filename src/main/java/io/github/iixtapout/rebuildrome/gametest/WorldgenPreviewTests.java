@@ -117,6 +117,19 @@ public final class WorldgenPreviewTests {
         helper.succeed();
     }
 
+    /** Where Rome would lie in many worlds, with the land there for the test bench: {@code -PromeSeeds=<count>}. */
+    @GameTest(template = "empty_small", timeoutTicks = 240000, required = false)
+    public static void rome_seeds(GameTestHelper helper) throws Exception {
+        Path out = FMLPaths.GAMEDIR.get().resolve("rr_exports/rome");
+        Files.createDirectories(out);
+        for (int i = 0; i < Integer.getInteger("rebuildrome.romeSeeds", 0); i++) {
+            long seed = 20261223L * 31 + i * 7919L;
+            Generator g = overworld(helper, seed);
+            io.github.iixtapout.rebuildrome.capital.CapitalCensus.rome(g.gen(), g.rs(), seed, out);
+        }
+        helper.succeed();
+    }
+
     /** How many cells of a world get a village, and on how even ground: {@code -PvillageSeeds=<count>}, log {@code [Villages]}. */
     @GameTest(template = "empty_small", timeoutTicks = 240000, required = false)
     public static void village_seeds(GameTestHelper helper) {

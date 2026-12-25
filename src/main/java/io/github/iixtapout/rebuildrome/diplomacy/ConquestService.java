@@ -73,6 +73,7 @@ public final class ConquestService {
         SpoilsService.plunder(level, s, by);
         level.playSound(null, by.blockPosition(), SoundEvents.RAID_HORN.value(), SoundSource.PLAYERS, 1f, 1.2f);
         SettlementGrowthService.reinforce(level, s); // the new garrison serves the player
+        if (io.github.iixtapout.rebuildrome.senate.SenateService.isRome(s)) io.github.iixtapout.rebuildrome.senate.Rubicon.taken(level, by);
     }
 
     /** Daily tribute of all provinces to their player factions. */

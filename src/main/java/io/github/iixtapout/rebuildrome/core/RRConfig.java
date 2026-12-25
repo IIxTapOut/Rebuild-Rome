@@ -34,6 +34,43 @@ public final class RRConfig {
     public static final ModConfigSpec.BooleanValue CAPITALS = BUILDER
             .comment("Every people has one great capital with the seat of its ruler and a wonder of the world near it")
             .define("settlements.capitals", true);
+
+    // --- Rome (docs/systeme/rom.md) ---
+    public static final ModConfigSpec.BooleanValue ROME = BUILDER
+            .comment("Rome itself lies in the world, near the start: the largest city of all, with the senate. Off = the world knows no Rome but the one you build.")
+            .define("rome.enabled", true);
+    public static final ModConfigSpec.BooleanValue ROME_START = BUILDER
+            .comment("New worlds begin before the gates of Rome.")
+            .define("rome.startAtTheGates", true);
+
+    // --- The senate (docs/systeme/senat.md); only where there is a Rome ---
+    public static final ModConfigSpec.BooleanValue SENATE = BUILDER
+            .comment("The senate: standing, tasks, offices and votes. Off = offices come with the stage of your city, as in a world without Rome.")
+            .define("senate.enabled", true);
+    public static final ModConfigSpec.BooleanValue SENATE_ELECTIONS = BUILDER
+            .comment("Offices are given by election. Off = you get them as soon as your city and your standing are enough.")
+            .define("senate.elections", true);
+    public static final ModConfigSpec.BooleanValue SENATE_MOTIONS = BUILDER
+            .comment("What you bring before the senate is voted on. Off = the word of your office is enough.")
+            .define("senate.votes", true);
+    public static final ModConfigSpec.BooleanValue SENATE_LETTERS = BUILDER
+            .comment("Elections and votes can be settled by letter from anywhere. Off = you have to be in Rome for them.")
+            .define("senate.byLetter", false);
+    public static final ModConfigSpec.BooleanValue SENATE_LENIENT = BUILDER
+            .comment("The senate forgives: wars of your own, tasks not done, broken promises and lost legionaries cost no standing.")
+            .define("senate.lenient", false);
+    public static final ModConfigSpec.BooleanValue SENATE_RUBICON = BUILDER
+            .comment("A consul can march on Rome and make himself emperor.")
+            .define("senate.rubicon", true);
+    public static final ModConfigSpec.BooleanValue SENATE_OUTFIT = BUILDER
+            .comment("Who is sent to found a city gets a groma, tools, food, some denarii and four soldiers for the first days.")
+            .define("senate.outfit", true);
+    public static final ModConfigSpec.DoubleValue SENATE_SPEED = BUILDER
+            .comment("How fast your standing with the senate grows.")
+            .defineInRange("senate.speed", 1.0, 0.1, 10.0);
+    public static final ModConfigSpec.IntValue SENATE_WAIT = BUILDER
+            .comment("Days between standing for an office and the election.")
+            .defineInRange("senate.daysToElection", 1, 0, 10);
     public static final ModConfigSpec.IntValue SETTLEMENT_MIN_SPAWN_DISTANCE = BUILDER
             .comment("No settlements closer than this to the world spawn (room for the player's own city).")
             .defineInRange("settlements.minSpawnDistance", 400, 0, 10000);

@@ -1,7 +1,7 @@
 # Hauptstädte und Weltwunder
 
 Jedes fremde Volk hat eine einzige große Stadt, den Sitz seines Herrschers, und in ihrer Nähe ein Weltwunder (Finn, 23.12. 14:17).
-**Fertig: alle acht Völker.**
+**Fertig: alle acht Völker.** Dazu Rom als neunte Hauptstadt mit eigener Rolle, siehe `rom.md`.
 
 | Volk | Hauptstadt | Herrscher | Weltwunder |
 |---|---|---|---|

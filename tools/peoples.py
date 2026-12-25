@@ -726,7 +726,42 @@ def king(n):
     return s.im
 
 
-PEOPLES = {"king": king, "guard": guard, "gladiator": gladiator, "roman": roman, "greek": greek, "gallic": gallic, "germanic": germanic, "thracian": thracian, "scythian": scythian, "illyrian": illyrian, "carthaginian": carthaginian, "egyptian": egyptian, "bandit": bandit}
+def senator(n):
+    """Fathers of the senate: white tunic with the broad purple stripe, white toga over the left shoulder, red shoes; 0 and 1 are the consuls, with a purple border."""
+    s = Skin(2200 + n); b = boxes()
+    skin = SKINS[[0, 1, 2, 0, 1, 3, 0, 2][n]]
+    hair = [HAIR[1], GREY[2], GREY[2], HAIR[0], GREY[0], HAIR[3], GREY[1], HAIR[1]][n]
+    person(s, b, skin, hair, eyes(n % 3), beard=1 if n in (3, 6) else 0, old=n in (1, 2, 4, 6), bald=n in (2, 6))
+    white, purple = (240, 236, 224), (118, 30, 62)
+    shoes(s, b, (136, 38, 30), 7)
+    tunic(s, b, white, trim=None, sleeve=5, knee=9, clavi=purple)
+    edge = purple if n < 2 else (222, 216, 200)
+
+    def toga(side, x, y):                                                  # over the left shoulder, down across the chest, its folds in the bend of the arm
+        if side == "bottom":
+            return None
+        k = {"front": x, "back": 7 - x}.get(side)
+        if side == "top":
+            return white if x > 2 else None
+        if side == "left":
+            return edge if y > 10 else white
+        if side == "right":
+            return None if y < 7 else edge if y in (7, 11) else white
+        line = 9 - k * 1.25                                                 # upper hem, from the right hip to the left shoulder
+        return None if y < line else edge if y < line + 1.3 or y > 10 else shade(white, 0.86 if (x + y) % 3 == 0 else 1.0)[:3]
+    s.fill(b["drape"], toga, folds=0.12)
+    s.fill(b["skirt"], lambda side, x, y: None if side == "bottom" else edge if y >= 9 else shade(white, 0.88 if (x * 2 + y) % 5 == 0 else 1)[:3], folds=0.12)
+    s.fill(b["lsleeve"], lambda side, x, y: None if side == "bottom" or y > 8 else edge if y == 8 else white, folds=0.12)
+    if n in (0, 1):                                                         # wreath of laurel
+        for side in SIDES:
+            for x in range(8):
+                s.put(b["hat"], side, x, 1 + (x % 2), shade((92, 122, 58) if x % 3 else (128, 150, 74), 1.05 if x % 2 else 0.9))
+    for x in (3, 4):
+        s.put(b["rarm"], "front", 1, 10, shade(GOLD, 1.0))                  # signet ring
+    return s.im
+
+
+PEOPLES = {"senator": senator, "king": king, "guard": guard, "gladiator": gladiator, "roman": roman, "greek": greek, "gallic": gallic, "germanic": germanic, "thracian": thracian, "scythian": scythian, "illyrian": illyrian, "carthaginian": carthaginian, "egyptian": egyptian, "bandit": bandit}
 COUNT = 8                                                                  # see People.VARIANTS
 
 

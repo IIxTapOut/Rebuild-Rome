@@ -38,6 +38,7 @@ public final class QuestService {
     public static void onNewDay(ServerLevel level, long day, Random rnd) {
         QuestState qs = QuestState.get(level);
         for (SettlementState s : SettlementManager.get(level).all()) {
+            if (io.github.iixtapout.rebuildrome.senate.SenateService.isRome(s)) continue;          // it has the senate for that
             var q = qs.of(s.id());
             if (q != null && day - q.day() < LIFETIME_DAYS && stillValid(level, q)) continue;
             if (q != null && q.type() == QuestState.Type.HUNT) HuntState.get(level).remove(q.camp());

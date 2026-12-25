@@ -72,6 +72,58 @@ final class Program {
         return w;
     }
 
+    /** Rome herself: city_plan/rome.json with the sizes measured by tools/roma/rome_plan.py. */
+    static List<CityWish> rome() {
+        java.util.Map<String, int[]> size = new java.util.HashMap<>();
+        try (var in = Program.class.getResourceAsStream("/rome_sizes.txt")) {
+            for (String l : new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8).split("\n")) {
+                String[] t = l.split(" ");
+                size.put(t[0], new int[]{Integer.parseInt(t[1]), Integer.parseInt(t[2]), Integer.parseInt(t[3])});
+            }
+        } catch (java.io.IOException e) { throw new java.io.UncheckedIOException(e); }
+        List<CityWish> w = new ArrayList<>();
+        for (var e : json().getAsJsonArray("buildings")) {
+            var o = e.getAsJsonObject();
+            String id = o.get("pack").getAsString() + ":" + o.get("path").getAsString();
+            int[] s = size.get(id);
+            CityWish.Site site = CityWish.Site.valueOf(o.get("site").getAsString().toUpperCase(java.util.Locale.ROOT));
+            int step = o.has("laid") && o.get("laid").getAsBoolean() ? 45 : 6;
+            for (int i = 0; i < o.getAsJsonArray("tiers").size(); i++) w.add(new CityWish(id, site, s[0], s[1], 2, s[2], 1, o.get("near").getAsInt() + step * i));
+        }
+        return w;
+    }
+
+    static CityCore romeCore() {
+        var o = json().getAsJsonObject("core");
+        List<String> sides = List.of("north", "east", "south", "west");
+        List<List<CityCore.Strip>> quarters = new ArrayList<>();
+        for (var q : o.getAsJsonArray("quarters")) {
+            List<CityCore.Strip> strips = new ArrayList<>();
+            for (var s : q.getAsJsonArray()) {
+                List<CityCore.Block> blocks = new ArrayList<>();
+                for (var b : s.getAsJsonObject().getAsJsonArray("blocks")) {
+                    List<CityCore.Site> lots = new ArrayList<>();
+                    for (var l : b.getAsJsonObject().getAsJsonArray("lots")) {
+                        var x = l.getAsJsonObject();
+                        lots.add(new CityCore.Site(x.get("id").getAsString(), sides.indexOf(x.get("side").getAsString()), x.has("at") ? x.get("at").getAsInt() : -1));
+                    }
+                    blocks.add(new CityCore.Block(b.getAsJsonObject().get("length").getAsInt(), lots));
+                }
+                strips.add(new CityCore.Strip(s.getAsJsonObject().get("depth").getAsInt(), blocks));
+            }
+            quarters.add(strips);
+        }
+        List<CityCore.Arch> arches = new ArrayList<>();
+        for (var a : o.getAsJsonArray("arches")) arches.add(new CityCore.Arch(a.getAsJsonObject().get("id").getAsString(), sides.indexOf(a.getAsJsonObject().get("leg").getAsString()), a.getAsJsonObject().get("at").getAsInt()));
+        return new CityCore(o.get("radius").getAsInt(), quarters, arches);
+    }
+
+    private static com.google.gson.JsonObject json() {
+        try {
+            return com.google.gson.JsonParser.parseString(java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/data/rebuildrome/rebuildrome/city_plan/rome.json"))).getAsJsonObject();
+        } catch (java.io.IOException e) { throw new java.io.UncheckedIOException(e); }
+    }
+
     /** A small town: everything up to the given tier. */
     /** The capital of the Egyptians (city_plan/egyptian.json): a palace and a temple larger than any insula. */
     static List<CityWish> memphis() {

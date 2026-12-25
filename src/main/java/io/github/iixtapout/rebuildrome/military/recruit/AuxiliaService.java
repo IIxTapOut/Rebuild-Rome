@@ -50,6 +50,7 @@ public final class AuxiliaService {
         if (own == null) return out;
         DiplomacyState ds = DiplomacyState.get(player.serverLevel());
         for (SettlementState s : SettlementManager.get(player.serverLevel()).all()) {
+            if (io.github.iixtapout.rebuildrome.senate.SenateService.isRome(s)) continue;          // its legions are lent by the senate
             boolean province = own.equals(s.factionId());
             if (province || ds.relation(own, s.factionId()).status() == Relation.Status.ALLIANCE) out.add(new Source(s, province));
         }

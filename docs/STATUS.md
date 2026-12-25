@@ -52,6 +52,8 @@ KI-gegen-KI-Kriege als Hintergrundsimulation (ADR-0005).
 | **Karthager, Ägypter** | `cultures/{carthaginian,egyptian}.json`, `blueprints/rebuildrome/{carthage,egypt}/` | ✅ `docs/systeme/siedlungen.md` | GameTests `carthaginian_town`, `egyptian_town`, Biomwahl; Bilder im Client |
 | **Kriegselefanten** | `military/elephant/`, `client/elephant/`, `tools/elephant_gear.py` | ✅ `docs/systeme/kriegselefanten.md` | Unit `ElephantRulesTest`, GameTests `ElephantGameTests`, `[elephant]` in `TacticsBalanceTests` |
 | **Hauptstädte und Weltwunder** (alle acht Völker) | `capital/`, `city_plan/<volk>.json`, `tools/roma/capital_*.py` | ✅ `docs/systeme/hauptstaedte.md` | Unit `CapitalRulesTest`, `CityPlannerTest`; GameTests `CapitalGameTests`; Bilder im Client |
+| **Rom als Stadt** | `rome/`, `capital/roman.json`, `city_plan/rome.json`, `city/plan/CityCore`, `tools/roma/aeterna_*.py` | ✅ `docs/systeme/rom.md` | GameTest `RomeGameTests`; `-PromeSeeds`; Bilder im Client |
+| **Senat** | `senate/`, `client/SenateScreen` | ✅ `docs/systeme/senat.md` | Unit `SenateRulesTest`; GameTests `SenateGameTests`; Menü im Client |
 | **Stall**: Pferderassen, Reitelefant mit Rüstung | `retinue/{MountBreed,Stable,ElephantRide}`, `client/StableScreen` | ✅ `docs/systeme/gefolge.md` | GameTests `StableGameTests`; Bilder im Client |
 | **Palatium** (Palast des Spielers, Thron, Ausruhen) | `palace/`, `tools/roma/palatium.py`, `civic/palatium` | ✅ `docs/systeme/palast.md` | GameTest `PalaceGameTests`, Unit `CityPlannerTest`; Bilder im Client |
 | **Ausbau von selbst, alte Ruinen** auf dem Baugrund | `city/{CityGrowth,GrowthRules,Ruins}` | ✅ `docs/systeme/stadtplaner.md` | Unit `GrowthRulesTest`; GameTests `city_founds_a_colony_and_orders`, `city_on_hills` |
@@ -127,5 +129,7 @@ Legende: ✅ fertig · 🟡 begonnen · ⬜ offen · 🔴 kaputt
 - Fremd-Mods sind im `neoforge.mods.toml` noch `optional`.
 
 ## Letzter Testlauf
+2026-12-25 06:47: voller Lauf, alle 156 GameTests und alle 304 Unit-Tests grün, dazu Rom und das Senatsmenü im Client.
+
 2026-12-24 23:28: voller Lauf, alle 149 GameTests und alle 296 Unit-Tests grün. Client am Abend: Rom, alle acht fremden Hauptstädte mit Weltwunder und je ein Dorf angesehen, Griechen ganz in den neuen Bauten.
 Häfen über sechs Welten gemessen (`-PcapitalSeeds=6`): alle zwölf am Meer.

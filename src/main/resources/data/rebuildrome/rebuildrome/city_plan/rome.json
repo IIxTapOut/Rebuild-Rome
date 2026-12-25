@@ -1,0 +1,1024 @@
+{
+ "people": "rome",
+ "packs": {
+  "rome": {
+   "name": "Rebuild Rome Urbs",
+   "path": "rebuildrome/rome"
+  },
+  "urbs": {
+   "name": "Roma",
+   "path": "rebuildrome/roma"
+  }
+ },
+ "buildings": [
+  {
+   "pack": "rome",
+   "path": "forum/forum_romanum",
+   "site": "forum",
+   "tiers": [
+    1
+   ],
+   "near": 0,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "rome",
+   "path": "forum/capitolium",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "rome",
+   "path": "forum/basilica_aemilia",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "rome",
+   "path": "forum/curia",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "rome",
+   "path": "campus/forum_traiani",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "rome",
+   "path": "campus/pantheum",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "rome",
+   "path": "campus/mausoleum_augusti",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "rome",
+   "path": "campus/basilica_nova",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "rome",
+   "path": "campus/aedes_veneris_et_romae",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "rome",
+   "path": "ludi/ludus_magnus",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "rome",
+   "path": "campus/thermae_maximae",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "rome",
+   "path": "palatin/horti_maecenatis",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "rome",
+   "path": "forum/atrium_vestae",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "rome",
+   "path": "forum/aedes_castoris",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "rome",
+   "path": "forum/basilica_julia",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "rome",
+   "path": "forum/aedes_saturni",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "rome",
+   "path": "campus/forum_boarium",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "rome",
+   "path": "palatin/area_domus",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "rome",
+   "path": "ludi/colosseum",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "rome",
+   "path": "ludi/circus_maximus",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "urbs",
+   "path": "civic/palatium",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "urbs",
+   "path": "civil/insula",
+   "site": "town",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 38,
+   "entrance": "south",
+   "spread": 1
+  },
+  {
+   "pack": "urbs",
+   "path": "civil/domus",
+   "site": "town",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 95,
+   "entrance": "south",
+   "spread": 5
+  },
+  {
+   "pack": "urbs",
+   "path": "officina/casa",
+   "site": "town",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 120,
+   "entrance": "south"
+  },
+  {
+   "pack": "urbs",
+   "path": "officina/casa_b",
+   "site": "town",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 125,
+   "entrance": "south"
+  },
+  {
+   "pack": "urbs",
+   "path": "officina/caupona",
+   "site": "town",
+   "tiers": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 70,
+   "entrance": "south"
+  },
+  {
+   "pack": "urbs",
+   "path": "officina/thermopolium",
+   "site": "town",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 65,
+   "entrance": "south"
+  },
+  {
+   "pack": "urbs",
+   "path": "officina/pistor",
+   "site": "town",
+   "tiers": [
+    1,
+    1,
+    1
+   ],
+   "near": 85,
+   "entrance": "south"
+  },
+  {
+   "pack": "urbs",
+   "path": "officina/faber",
+   "site": "town",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 120,
+   "entrance": "south"
+  },
+  {
+   "pack": "urbs",
+   "path": "officina/marmorarius",
+   "site": "town",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 125,
+   "entrance": "south"
+  },
+  {
+   "pack": "urbs",
+   "path": "officina/materiarius",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 130,
+   "entrance": "south"
+  },
+  {
+   "pack": "urbs",
+   "path": "officina/architectus",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 110,
+   "entrance": "south"
+  },
+  {
+   "pack": "urbs",
+   "path": "civic/macellum",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 50,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "urbs",
+   "path": "civic/mercatus",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 65,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "urbs",
+   "path": "civic/moneta",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 80,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "urbs",
+   "path": "civic/thermae",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 120,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "urbs",
+   "path": "religion/temple",
+   "site": "town",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 115,
+   "entrance": "south",
+   "leveled": false,
+   "spread": 25
+  },
+  {
+   "pack": "urbs",
+   "path": "entertainment/theatrum",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 110,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "urbs",
+   "path": "industry/horreum",
+   "site": "town",
+   "tiers": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 110,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "urbs",
+   "path": "military/campus",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 150,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "urbs",
+   "path": "horti/forum_holitorium",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 75,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true,
+   "name": "rebuildrome.square.forum_holitorium"
+  },
+  {
+   "pack": "urbs",
+   "path": "horti/area_fontis",
+   "site": "town",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 70,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true,
+   "name": "rebuildrome.square.area_fontis"
+  },
+  {
+   "pack": "urbs",
+   "path": "horti/viridarium",
+   "site": "town",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 100,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true,
+   "name": "rebuildrome.square.viridarium"
+  },
+  {
+   "pack": "urbs",
+   "path": "horti/nymphaeum",
+   "site": "town",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 75,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true,
+   "name": "rebuildrome.square.nymphaeum"
+  },
+  {
+   "pack": "urbs",
+   "path": "horti/area_obelisci",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 90,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true,
+   "name": "rebuildrome.square.area_obelisci"
+  },
+  {
+   "pack": "urbs",
+   "path": "horti/lacus",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 50,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true,
+   "name": "rebuildrome.square.lacus"
+  },
+  {
+   "pack": "urbs",
+   "path": "horti/hortulus",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 70,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true,
+   "name": "rebuildrome.square.hortulus"
+  },
+  {
+   "pack": "urbs",
+   "path": "horti/rosarium",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true,
+   "name": "rebuildrome.square.rosarium"
+  },
+  {
+   "pack": "urbs",
+   "path": "horti/exedra",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true,
+   "name": "rebuildrome.square.exedra"
+  },
+  {
+   "pack": "urbs",
+   "path": "horti/compitum",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true,
+   "name": "rebuildrome.square.compitum"
+  },
+  {
+   "pack": "urbs",
+   "path": "civil/villa_rustica",
+   "site": "outside",
+   "tiers": [
+    1,
+    1,
+    1
+   ],
+   "near": 40,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "urbs",
+   "path": "industry/silva",
+   "site": "outside",
+   "tiers": [
+    1
+   ],
+   "near": 70,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "urbs",
+   "path": "industry/figlina",
+   "site": "outside",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "urbs",
+   "path": "industry/lapicidina",
+   "site": "slope",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "urbs",
+   "path": "harbour/horrea_portus",
+   "site": "shore",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 30,
+   "entrance": "south",
+   "leveled": false
+  }
+ ],
+ "core": {
+  "radius": 195,
+  "quarters": [
+   [
+    {
+     "depth": 51,
+     "blocks": [
+      {
+       "length": 81,
+       "lots": [
+        {
+         "id": "rome:forum/forum_romanum",
+         "side": "south"
+        }
+       ]
+      },
+      {
+       "length": 64,
+       "lots": [
+        {
+         "id": "rome:forum/capitolium",
+         "side": "east"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 43,
+     "blocks": [
+      {
+       "length": 59,
+       "lots": [
+        {
+         "id": "rome:forum/basilica_aemilia",
+         "side": "south"
+        }
+       ]
+      },
+      {
+       "length": 31,
+       "lots": [
+        {
+         "id": "rome:forum/curia",
+         "side": "south"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 76,
+     "blocks": [
+      {
+       "length": 59,
+       "lots": [
+        {
+         "id": "rome:campus/forum_traiani",
+         "side": "south"
+        }
+       ]
+      },
+      {
+       "length": 51,
+       "lots": [
+        {
+         "id": "rome:campus/pantheum",
+         "side": "south"
+        }
+       ]
+      },
+      {
+       "length": 57,
+       "lots": [
+        {
+         "id": "rome:campus/mausoleum_augusti",
+         "side": "south"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    {
+     "depth": 53,
+     "blocks": [
+      {
+       "length": 73,
+       "lots": [
+        {
+         "id": "rome:campus/basilica_nova",
+         "side": "south"
+        }
+       ]
+      },
+      {
+       "length": 49,
+       "lots": [
+        {
+         "id": "rome:campus/aedes_veneris_et_romae",
+         "side": "south"
+        }
+       ]
+      },
+      {
+       "length": 47,
+       "lots": [
+        {
+         "id": "rome:ludi/ludus_magnus",
+         "side": "south"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 38,
+     "blocks": []
+    },
+    {
+     "depth": 76,
+     "blocks": [
+      {
+       "length": 97,
+       "lots": [
+        {
+         "id": "rome:campus/thermae_maximae",
+         "side": "south"
+        }
+       ]
+      },
+      {
+       "length": 75,
+       "lots": [
+        {
+         "id": "rome:palatin/horti_maecenatis",
+         "side": "south"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    {
+     "depth": 47,
+     "blocks": [
+      {
+       "length": 35,
+       "lots": [
+        {
+         "id": "rome:forum/atrium_vestae",
+         "side": "north"
+        }
+       ]
+      },
+      {
+       "length": 33,
+       "lots": [
+        {
+         "id": "rome:forum/aedes_castoris",
+         "side": "north"
+        }
+       ]
+      },
+      {
+       "length": 59,
+       "lots": [
+        {
+         "id": "rome:forum/basilica_julia",
+         "side": "north"
+        }
+       ]
+      },
+      {
+       "length": 33,
+       "lots": [
+        {
+         "id": "rome:forum/aedes_saturni",
+         "side": "north"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 43,
+     "blocks": [
+      {
+       "length": 49,
+       "lots": [
+        {
+         "id": "rome:campus/forum_boarium",
+         "side": "north"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    {
+     "depth": 99,
+     "blocks": [
+      {
+       "length": 63,
+       "lots": [
+        {
+         "id": "rome:palatin/area_domus",
+         "side": "north"
+        },
+        {
+         "id": "urbs:civic/palatium",
+         "side": "west",
+         "at": 47
+        }
+       ]
+      },
+      {
+       "length": 105,
+       "lots": [
+        {
+         "id": "rome:ludi/colosseum",
+         "side": "north"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 61,
+     "blocks": [
+      {
+       "length": 189,
+       "lots": [
+        {
+         "id": "rome:ludi/circus_maximus",
+         "side": "north"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  ],
+  "arches": [
+   {
+    "id": "rome:arcus/arcus_titi",
+    "leg": "east",
+    "at": 12
+   },
+   {
+    "id": "rome:arcus/arcus_constantini",
+    "leg": "east",
+    "at": 78
+   },
+   {
+    "id": "rome:arcus/arcus_severi",
+    "leg": "west",
+    "at": 91
+   }
+  ]
+ }
+}

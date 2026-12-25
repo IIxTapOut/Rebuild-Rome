@@ -27,22 +27,28 @@ public final class OfficeService {
         return best < 0 ? Optional.empty() : CityTierRegistry.INSTANCE.byOrder(best);
     }
 
+    /** The office the senate has given, or in a world without Rome the one that goes with the city. */
+    private static Optional<String> title(ServerPlayer p) {
+        return io.github.iixtapout.rebuildrome.senate.SenateService.title(p).or(() -> officeTier(p).map(CityTierDefinition::officeKey));
+    }
+
     public static void onNameFormat(PlayerEvent.NameFormat event) {
         Player p = event.getEntity();
         if (!(p instanceof ServerPlayer sp)) return;
-        officeTier(sp).ifPresent(t -> event.setDisplayname(Component.translatable(t.officeKey()).withStyle(ChatFormatting.GOLD)
+        title(sp).ifPresent(t -> event.setDisplayname(Component.translatable(t).withStyle(ChatFormatting.GOLD)
                 .append(Component.literal(" ")).append(event.getDisplayname())));
     }
 
     public static void onTabName(PlayerEvent.TabListNameFormat event) {
         Player p = event.getEntity();
         if (!(p instanceof ServerPlayer sp)) return;
-        officeTier(sp).ifPresent(t -> event.setDisplayName(Component.translatable(t.officeKey()).withStyle(ChatFormatting.GOLD)
+        title(sp).ifPresent(t -> event.setDisplayName(Component.translatable(t).withStyle(ChatFormatting.GOLD)
                 .append(Component.literal(" ")).append(p.getName())));
     }
 
     /** After a promotion: refresh names and announce a new office if the player's title changed. */
     public static void onPromotion(ServerLevel level, int colonyId, CityTierDefinition tier) {
+        if (io.github.iixtapout.rebuildrome.senate.SenateService.on(level)) return;                 // there offices are given in Rome
         for (ServerPlayer p : level.getServer().getPlayerList().getPlayers()) {
             if (!Integrations.colonies().isMember(level, colonyId, p)) continue;
             var office = officeTier(p);

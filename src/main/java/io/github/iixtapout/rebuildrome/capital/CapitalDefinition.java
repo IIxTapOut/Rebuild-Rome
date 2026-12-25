@@ -28,9 +28,11 @@ import java.util.Map;
  * @param throne  his seat in the palace: column and height from its anchor before rotation, and which way he looks
  * @param wonder  pieces of the wonder, laid out around one middle
  * @param mapColor colour of the realm on the map, {@code "map_color": "#RRGGBB"}
+ * @param people   whose city plan it is built by, if not that of its culture (Rome: the player's own towns have the Roman one)
+ * @param home     Rome: looked for first and near the start, laid out round a middle given beforehand; the game begins before its gates
  */
 public record CapitalDefinition(String culture, String name, String title, List<String> rulers, int radius, List<String> biomes, int from, int to, boolean river,
-                                String palace, int[] throne, Wonder wonder, int mapColor) {
+                                String palace, int[] throne, Wonder wonder, int mapColor, String people, boolean home) {
 
     /**
      * @param name   translation key; {@code reach} = half the side of the open land it needs
@@ -41,6 +43,9 @@ public record CapitalDefinition(String culture, String name, String title, List<
      */
     public record Wonder(String name, int reach, int height, String ground, int mouth, List<Piece> pieces) {
         public boolean shore() { return mouth > 0; }
+
+        /** A city that is wonder enough itself. */
+        static final Wonder NONE = new Wonder("", 0, 0, "", 0, List.of());
 
         static final Codec<Wonder> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.STRING.fieldOf("name").forGetter(Wonder::name),
@@ -71,17 +76,19 @@ public record CapitalDefinition(String culture, String name, String title, List<
                 Codec.STRING.fieldOf("name").forGetter(CapitalDefinition::name),
                 Codec.STRING.fieldOf("title").forGetter(CapitalDefinition::title),
                 Codec.STRING.listOf().fieldOf("rulers").forGetter(CapitalDefinition::rulers),
-                Codec.intRange(70, 150).optionalFieldOf("radius", 100).forGetter(CapitalDefinition::radius),
+                Codec.intRange(70, 200).optionalFieldOf("radius", 100).forGetter(CapitalDefinition::radius),
                 Codec.STRING.listOf().fieldOf("biomes").forGetter(CapitalDefinition::biomes),
                 Codec.INT.optionalFieldOf("from", 1200).forGetter(CapitalDefinition::from),
                 Codec.INT.optionalFieldOf("to", 5000).forGetter(CapitalDefinition::to),
                 Codec.BOOL.optionalFieldOf("river", false).forGetter(CapitalDefinition::river),
                 Codec.STRING.fieldOf("palace").forGetter(CapitalDefinition::palace),
                 TRIPLE.fieldOf("throne").forGetter(CapitalDefinition::throne),
-                Wonder.CODEC.fieldOf("wonder").forGetter(CapitalDefinition::wonder),
-                COLOR.optionalFieldOf("map_color", 0xB0B0B0).forGetter(CapitalDefinition::mapColor)
-        ).apply(i, (name, title, rulers, radius, biomes, from, to, river, palace, throne, wonder, color) ->
-                new CapitalDefinition(culture, name, title, rulers, radius, biomes, from, to, river, palace, throne, wonder, color)));
+                Wonder.CODEC.optionalFieldOf("wonder", Wonder.NONE).forGetter(CapitalDefinition::wonder),
+                COLOR.optionalFieldOf("map_color", 0xB0B0B0).forGetter(CapitalDefinition::mapColor),
+                Codec.STRING.optionalFieldOf("people", culture).forGetter(CapitalDefinition::people),
+                Codec.BOOL.optionalFieldOf("home", false).forGetter(CapitalDefinition::home)
+        ).apply(i, (name, title, rulers, radius, biomes, from, to, river, palace, throne, wonder, color, people, home) ->
+                new CapitalDefinition(culture, name, title, rulers, radius, biomes, from, to, river, palace, throne, wonder, color, people, home)));
     }
 
     public static final class Registry extends SimpleJsonResourceReloadListener {
@@ -95,12 +102,15 @@ public record CapitalDefinition(String culture, String name, String title, List<
             List<CapitalDefinition> loaded = new ArrayList<>();
             files.forEach((id, json) -> codec(id.getPath().substring(id.getPath().lastIndexOf('/') + 1)).parse(JsonOps.INSTANCE, json)
                     .resultOrPartial(err -> RebuildRome.LOGGER.error("Invalid capital {}: {}", id, err)).ifPresent(loaded::add));
-            loaded.sort(Comparator.comparing(CapitalDefinition::culture));
+            loaded.sort(Comparator.comparing((CapitalDefinition c) -> !c.home).thenComparing(CapitalDefinition::culture));       // Rome first, the others keep away from it
             all = List.copyOf(loaded);
             RebuildRome.LOGGER.info("Loaded {} capitals", all.size());
         }
 
-        public List<CapitalDefinition> all() { return all; }
+        /** Without Rome, if it is switched off. */
+        public List<CapitalDefinition> all() {
+            return io.github.iixtapout.rebuildrome.core.RRConfig.ROME.get() ? all : all.stream().filter(c -> !c.home).toList();
+        }
 
         public CapitalDefinition of(String culture) {
             for (CapitalDefinition c : all) if (c.culture.equals(culture)) return c;
