@@ -42,7 +42,7 @@ final class RomeLife {
         crowd = new Crowd(level, new CityPlace(level, city));
     }
 
-    private static void require(boolean ok, String what) { if (!ok) throw new IllegalStateException(what); }
+    private static void require(boolean ok, String what) { if (!ok) throw new net.minecraft.gametest.framework.GameTestAssertException(what); }
 
     private void at(String building, double x, double y, double z) {
         Venue v = Venue.of(level, building);
@@ -107,7 +107,7 @@ final class RomeLife {
                 require(stuck <= most / 12, stuck + " people do not get on");
                 RebuildRome.LOGGER.info("[GameTest] patrols: {}", crowd.patrols.report());
                 require(crowd.patrols.count() >= 5 && crowd.patrols.walked() > 1500, "the patrols: " + crowd.patrols.report());
-                for (var m : crowd.patrols.men()) {
+                for (var m : crowd.patrols.marching()) {
                     int c = crowd.column(m.getX(), m.getZ());
                     if (c >= 0 && crowd.map().open(c % crowd.map().w, c / crowd.map().w)) continue;
                     off++;
@@ -115,7 +115,7 @@ final class RomeLife {
                 }
                 require(off <= 1, off + " soldiers are off the streets");
                 wolf();
-                next2();
+                since = 0;                                               // that was act 3, this is act 4
             }
             case 4 -> {                                                  // a monster in the streets does not live long, and the patrol goes on
                 if (foe.isAlive() && since < 1200) return false;
@@ -139,6 +139,15 @@ final class RomeLife {
                 if (!r.contains("closing") && since < 16000) return false;
                 RebuildRome.LOGGER.info("[GameTest] games after {} ticks: {}", since, r);
                 require(r.contains("closing"), "the games: " + r);
+                int wet = 0;
+                var plan = city.plan;
+                for (int i = 0; i < plan.streetKind.length; i++) if (plan.streetKind[i] >= 0 && plan.inside[i]) {
+                    var at = new net.minecraft.core.BlockPos(city.x0 + i % plan.w, plan.level[i] + 1, city.z0 + i / plan.w);
+                    if (!level.getFluidState(at).isEmpty() && !level.getFluidState(at).isSource() && wet++ < 5) RebuildRome.LOGGER.info("[GameTest] streets: water at {}", at.toShortString());
+                }
+                int beasts = level.getEntitiesOfClass(net.minecraft.world.entity.animal.Animal.class, new net.minecraft.world.phys.AABB(city.x0, -64, city.z0, city.x0 + plan.w, 200, city.z0 + plan.d), b -> !b.isVehicle() && !b.isPersistenceRequired()).size();
+                RebuildRome.LOGGER.info("[GameTest] streets: {} columns under water, {} stray animals", wet, beasts);
+                require(wet == 0, wet + " columns of the streets are under water");
                 next();
                 return true;
             }
@@ -152,7 +161,7 @@ final class RomeLife {
 
     /** A husk appears before a patrol near the player. */
     private void wolf() {
-        var man = crowd.patrols.men().stream().min(java.util.Comparator.comparingDouble(m -> m.distanceToSqr(p))).orElseThrow();
+        var man = crowd.patrols.marching().stream().min(java.util.Comparator.comparingDouble(m -> m.distanceToSqr(p))).orElseThrow();
         foe = new net.minecraft.world.entity.monster.Husk(net.minecraft.world.entity.EntityType.HUSK, level);
         foe.moveTo(net.minecraft.world.phys.Vec3.atBottomCenterOf(man.blockPosition().relative(man.getDirection(), 5)));
         require(level.addFreshEntity(foe), "no monster");
@@ -171,7 +180,7 @@ final class RomeLife {
 
     /** Whoever wants to walk and does not move for twenty seconds is stuck. */
     private void watch(Townsman t) {
-        if (t.at() != null || t.isInside() || t.pose() != Townsman.Pose.STAND) { still.remove(t.getId()); return; }
+        if (t.regular() != null || t.at() != null || t.isInside() || t.pose() != Townsman.Pose.STAND) { still.remove(t.getId()); return; }
         Vec3 q = last.put(t.getId(), t.position());
         int n = q != null && q.distanceToSqr(t.position()) < 1e-6 ? still.merge(t.getId(), 1, Integer::sum) : 0;
         if (n == 0) still.remove(t.getId());

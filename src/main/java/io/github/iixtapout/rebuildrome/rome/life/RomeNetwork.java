@@ -42,6 +42,8 @@ public final class RomeNetwork {
         try {
             switch (a[0]) {
                 case "calendar" -> { return page(p, "calendar", calendar(p)); }
+                case "people" -> { return io.github.iixtapout.rebuildrome.rome.figures.FigureService.list(p); }
+                case "figure" -> { return io.github.iixtapout.rebuildrome.rome.figures.FigureService.act(p, a[1], a.length > 2 ? a[2] : ""); }
                 case "bets" -> {
                     CompoundTag t = Bets.tag(p);
                     if (t.isEmpty()) { p.displayClientMessage(net.minecraft.network.chat.Component.translatable("rebuildrome.rome.bet.none").withStyle(net.minecraft.ChatFormatting.RED), true); return false; }
@@ -79,7 +81,7 @@ public final class RomeNetwork {
         return true;
     }
 
-    static boolean page(ServerPlayer p, String kind, CompoundTag t) {
+    public static boolean page(ServerPlayer p, String kind, CompoundTag t) {
         PacketDistributor.sendToPlayer(p, new Page(kind, t));
         return true;
     }

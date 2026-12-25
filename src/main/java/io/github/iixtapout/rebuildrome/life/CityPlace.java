@@ -190,6 +190,16 @@ public final class CityPlace implements Place {
     private boolean rome() { return "rome".equals(city.people); }
     @Override public double bustle() { return rome() ? io.github.iixtapout.rebuildrome.core.RRConfig.ROME_PEOPLE.get() : 1; }
     @Override public double passing() { return rome() ? 0.65 : 0; }
+    @Override public List<Regular> regulars(ServerLevel l) { return rome() ? io.github.iixtapout.rebuildrome.rome.figures.FigureService.regulars(l) : List.of(); }
+    @Override public void addressed(net.minecraft.server.level.ServerPlayer p, String regular) {
+        var f = io.github.iixtapout.rebuildrome.rome.figures.Figure.of(regular);
+        if (f != null) io.github.iixtapout.rebuildrome.rome.figures.FigureService.open(p, f);
+    }
+    @Override public net.minecraft.network.chat.Component greets(net.minecraft.server.level.ServerPlayer p, String regular) { return io.github.iixtapout.rebuildrome.rome.figures.FigureService.greeting(p, regular); }
+    @Override public int[] square(String id) {
+        for (Lot l : city.plan.lots) if (l.wish().id().equals(id)) return new int[]{l.doorX() + DX[l.side()] * 2, l.doorZ() + DZ[l.side()] * 2};
+        return null;
+    }
     @Override public Rush rush(ServerLevel l) { return rome() ? io.github.iixtapout.rebuildrome.rome.life.RomeDays.rush(l) : null; }
     @Override public int citizens() { return rome() ? 80 : city.colony < 0 ? 0 : Integrations.colonies().citizenCount(city.colony); }
 

@@ -72,6 +72,11 @@ public final class Crowd implements Leisure, Director {
     public boolean ready() { return ready; }
     public ServerLevel level() { return level; }
     public Place place() { return place; }
+    /** Those one knows by name. */
+    private final Regulars regulars = new Regulars(this);
+    /** Where one of them is now, null if he is not about. */
+    public Townsman regular(String id) { return regulars.of(id); }
+
     /** Soldiers on their rounds. */
     public final io.github.iixtapout.rebuildrome.military.patrol.Patrols patrols = new io.github.iixtapout.rebuildrome.military.patrol.Patrols(this);
     public List<Door> doors() { return doors; }
@@ -100,6 +105,7 @@ public final class Crowd implements Leisure, Director {
             long now = level.getGameTime();
             people.removeIf(net.minecraft.world.entity.Entity::isRemoved);
             if (now % 10 == 0) populate(now);
+            if (now % 20 == 7 && !place.alarm(level) && now >= fear) regulars.tick();
             if (RRConfig.LIFE_PATROLS.get()) patrols.tick();
             if (now % 40 == 5 && place.colony() >= 0 && RRConfig.LIFE_CITIZENS.get()) Integrations.colonies().leisure(level, place.colony(), this);
             return true;
@@ -185,7 +191,7 @@ public final class Crowd implements Leisure, Director {
     }
 
     /** Where somebody goes who has nothing left to do here. */
-    private Door goal() {
+    Door goal() {
         Door home = hidden(d -> d.use() == Place.Use.HOME || d.gate());
         return home == null || rnd.nextDouble() < place.passing() ? corner(home) : home;
     }
@@ -201,7 +207,7 @@ public final class Crowd implements Leisure, Director {
         return false;
     }
 
-    private boolean within(int column) { return within(place.x0() + column % map.w + 0.5, place.z0() + column / map.w + 0.5, REACH); }
+    boolean within(int column) { return within(place.x0() + column % map.w + 0.5, place.z0() + column / map.w + 0.5, REACH); }
 
     private float foot(int x, int z, int ground) {
         double g = FormationService.ground(level, place.x0() + x + 0.5, place.z0() + z + 0.5, ground + 1);
@@ -242,13 +248,14 @@ public final class Crowd implements Leisure, Director {
         int homes = (int) doors.stream().filter(d -> d.use() == Place.Use.HOME && within(d.access())).count();
         int most = LifeRules.crowd(homes, place.tier(), place.citizens(), RRConfig.LIFE_FACTOR.get() * place.bustle(), (int) (RRConfig.LIFE_MOST.get() * Math.max(1, place.bustle())));
         int want = (int) Math.round(most * LifeRules.out(time, rain));
-        boolean first = people.isEmpty() && want > 3;
+        boolean first = people.size() <= regulars.count() && want > 3;
         // too many at nightfall: whoever has nothing to do goes home
-        if (people.size() > want + 2 && now % 40 == 0) {
+        int about = people.size() - regulars.count();
+        if (about > want + 2 && now % 40 == 0) {
             Townsman t = people.get(rnd.nextInt(people.size()));
-            if (t.role != Role.WATCH && t.leader == null && !t.hurry) home(t, false);
+            if (t.role != Role.WATCH && t.leader == null && !t.hurry && t.regular == null) home(t, false);
         }
-        for (int n = first ? want : 1; n > 0 && people.size() < want; n--) send(now, time, rain, first);
+        for (int n = first ? want : 1; n > 0 && people.size() - regulars.count() < want; n--) send(now, time, rain, first);
     }
 
     /** One more goes out, alone or in company. {@code spread}: the town is already awake, he is somewhere on his way. */
@@ -372,7 +379,7 @@ public final class Crowd implements Leisure, Director {
     }
 
     /** Would a player notice somebody appearing here? */
-    private boolean seen(double x, double y, double z, double close) {
+    boolean seen(double x, double y, double z, double close) {
         for (ServerPlayer p : players()) {
             Vec3 to = new Vec3(x, y + 1.2, z).subtract(p.getEyePosition());
             double far = to.length();
@@ -563,7 +570,12 @@ public final class Crowd implements Leisure, Director {
         t.plan.add(Step.in(best, -1));
     }
 
-    private void release(Townsman t) {
+    void enlist(Townsman t) {
+        people.add(t);
+        level.addFreshEntity(t);
+    }
+
+    void release(Townsman t) {
         for (Step s : t.plan) if (s.spot() != null) s.spot().people.remove(t);
         if (t.spot != null) t.spot.people.remove(t);
         t.spot = null;
@@ -961,7 +973,8 @@ public final class Crowd implements Leisure, Director {
             t.greeted = (int) level.getGameTime() + 2400;
             if (rnd.nextInt(3) > 0) return;
             greetings.put(p.getUUID(), level.getGameTime() + 160);
-            t.say(LifeService.greeting(level, place, p, t.wardrobe().child()), 60);
+            var words = t.regular != null ? place.greets(p, t.regular) : LifeService.greeting(level, place, p, t.wardrobe().child());
+            if (words != null) t.say(words, t.regular != null ? 80 : 60);
         }
     }
 
@@ -973,6 +986,7 @@ public final class Crowd implements Leisure, Director {
     /** The player speaks to him. */
     @Override public void addressed(Townsman t, ServerPlayer p) {
         t.turn((float) Math.toDegrees(Math.atan2(-(p.getX() - t.getX()), p.getZ() - t.getZ())));
+        if (t.regular != null) { place.addressed(p, t.regular); return; }
         t.lookTo((float) Math.toDegrees(Math.atan2(-(p.getX() - t.getX()), p.getZ() - t.getZ())));
         t.say(LifeService.answer(level, place, p, t), 110);
     }

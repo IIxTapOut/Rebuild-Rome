@@ -199,6 +199,7 @@ public final class SenateService {
         Member m = member(p);
         SenateRules.Worth w = SenateRules.worth(deed);
         if (w != null && !m.crossed) credit(p, m, w, times);
+        io.github.iixtapout.rebuildrome.rome.figures.FigureService.deed(p, deed, times);
         for (Job j : List.copyOf(m.jobs)) if (j.taken && !j.done() && j.kind.deed.equals(deed)) { j.have += times; check(p, m, j); }
         m.promises.removeIf(q -> {
             if (!q.party().wish.equals(deed) && !(q.party() == Party.POPULARES && deed.equals("hunts")) && !(q.party() == Party.MILITARES && (deed.equals("conquests") || deed.equals("triumphs")))) return false;
@@ -387,7 +388,18 @@ public final class SenateService {
     }
 
     private static int count(ServerPlayer p, Member m) {
-        return Math.min(SenateRules.SEATS, SenateRules.votes(shares(m, m.ballot), m.emperor ? 0 : m.ballot.luck) + io.github.iixtapout.rebuildrome.rome.life.RomeDays.bonus(p));
+        return Math.clamp(SenateRules.votes(shares(m, m.ballot), m.emperor ? 0 : m.ballot.luck) + io.github.iixtapout.rebuildrome.rome.life.RomeDays.bonus(p) + (m.emperor ? 0 : people(p, m)), 0, SenateRules.SEATS);
+    }
+
+    /** Friends and enemies of the player, and a rival who stands against him. */
+    private static int people(ServerPlayer p, Member m) {
+        return io.github.iixtapout.rebuildrome.rome.figures.FigureService.votes(p) - (m.ballot.motion == null ? io.github.iixtapout.rebuildrome.rome.figures.FigureService.against(p, m) : 0);
+    }
+
+    /** Votes that can be expected at the moment, without the luck of the day. */
+    public static int expected(ServerPlayer p) {
+        Member m = member(p);
+        return m.ballot == null ? 0 : Math.clamp(SenateRules.votes(shares(m, m.ballot), 0) + people(p, m), 0, SenateRules.SEATS);
     }
 
     private static Component matter(Member m) {
@@ -413,6 +425,7 @@ public final class SenateService {
             if (!RRConfig.SENATE_LENIENT.get()) m.standing(-2);
             p.playNotifySound(SoundEvents.VILLAGER_NO, SoundSource.PLAYERS, 0.8f, 0.8f);
         }
+        io.github.iixtapout.rebuildrome.rome.figures.FigureService.decided(p, b.motion == null, yes);
         SenateState.get(p.serverLevel()).setDirty();
     }
 
@@ -535,6 +548,7 @@ public final class SenateService {
     // ------------------------------------------------------------------ the days
 
     public static void onNewDay(ServerLevel level, long day) {
+        io.github.iixtapout.rebuildrome.rome.figures.FigureService.onNewDay(level, day);
         if (!on(level)) return;
         SenateState st = SenateState.get(level);
         for (Member m : st.all()) {
@@ -653,7 +667,11 @@ public final class SenateService {
             }
             b.put("parties", l);
             b.putIntArray("prices", new int[]{price(p, m, Party.OPTIMATES), price(p, m, Party.POPULARES), price(p, m, Party.MILITARES)});
-            b.putInt("sum", SenateRules.votes(s, 0));
+            b.putInt("sum", expected(p));
+            b.putInt("friends", io.github.iixtapout.rebuildrome.rome.figures.FigureService.votes(p));
+            b.putInt("against", m.ballot.motion == null ? io.github.iixtapout.rebuildrome.rome.figures.FigureService.against(p, m) : 0);
+            var foe = io.github.iixtapout.rebuildrome.rome.figures.FigureService.guest(p).rival;
+            b.putString("rival", foe == null ? "" : foe.key(""));
             b.remove("luck");
             t.put("ballot", b);
         }

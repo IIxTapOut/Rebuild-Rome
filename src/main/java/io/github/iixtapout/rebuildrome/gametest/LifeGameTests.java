@@ -97,7 +97,7 @@ public final class LifeGameTests {
             if (at == 100) watch(level, c, colony[0], owner, legion, k);
             if (at == 2390) {
                 int off = 0;
-                for (var m : k.patrols.men()) { int q = k.column(m.getX(), m.getZ()); if (q < 0 || !k.map().open(q % k.map().w, q / k.map().w)) off++; }
+                for (var m : k.patrols.marching()) { int q = k.column(m.getX(), m.getZ()); if (q < 0 || !k.map().open(q % k.map().w, q / k.map().w)) off++; }
                 RebuildRome.LOGGER.info("[Life] patrols of the player: {}, {} off the streets", k.patrols.report(), off);
                 guard[0] = k.patrols.count();
                 guard[1] = (int) k.patrols.walked();

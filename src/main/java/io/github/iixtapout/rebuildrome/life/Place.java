@@ -68,6 +68,20 @@ public interface Place {
     /** What is on at this time, or null. */
     default Rush rush(ServerLevel level) { return null; }
 
+    /** Somebody known by name: his look, and near which building he is at this hour (empty = at home). */
+    record Regular(String id, net.minecraft.network.chat.Component name, Townsman.Wardrobe wardrobe, int face, String where) {}
+
+    default List<Regular> regulars(ServerLevel level) { return List.of(); }
+
+    /** Middle of a square with this name, as column of the map {x, z}; null if there is none. */
+    default int[] square(String id) { return null; }
+
+    /** The player speaks to one of them. */
+    default void addressed(net.minecraft.server.level.ServerPlayer p, String regular) {}
+
+    /** What one of them says to a player who comes by; null for nothing. */
+    default net.minecraft.network.chat.Component greets(net.minecraft.server.level.ServerPlayer p, String regular) { return null; }
+
     /** Changes when anything above has changed. */
     int version();
 

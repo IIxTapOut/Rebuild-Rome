@@ -10,7 +10,7 @@ Rom hat eine Woche von acht Tagen wie im Altertum (`rome/Calendar`). Jeder Tag h
 |---|---|---|
 | 1 und 5 | Senatssitzung in der Curia | vormittags |
 | 2 und 6 | Spiele im Kolosseum | nachmittags |
-| 4 und 7 | Wagenrennen im Circus Maximus | nachmittags |
+| 4 und 7 | Wagenrennen im Circus Maximus | vormittags bis nachmittags, zwei Rennen |
 | 3 | Opfer und Rede auf dem Forum | vormittags |
 | 8 | Markttag (Nundinae) auf dem Forum Boarium | ganzer Tag |
 

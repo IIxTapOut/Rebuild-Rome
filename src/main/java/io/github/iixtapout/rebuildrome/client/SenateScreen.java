@@ -389,6 +389,12 @@ public final class SenateScreen extends Screen {
         int sum = b.getInt("sum");
         Component n = t("about", sum, SenateRules.SEATS - sum);
         g.drawString(font, n, cx - font.width(n) / 2, base - 12, sum > SenateRules.SEATS / 2 + 12 ? GOOD : sum < SenateRules.SEATS / 2 - 12 ? BAD : INK, false);
+        int friends = b.getInt("friends"), against = b.getInt("against");         // people he knows, and the one who stands against him
+        if (friends != 0) g.drawString(font, t("people", (friends > 0 ? "+" : "") + friends), x, y + 11, friends > 0 ? GOOD : BAD, false);
+        if (against > 0) {
+            Component foe = t("rival", Component.translatable(b.getString("rival") + ".short"), -against);
+            g.drawString(font, foe, x + w - font.width(foe), y + 11, BAD, false);
+        }
         for (int p = 0; p < 3; p++) {
             int py = top + 150 + p * 22, yes = parties.getCompound(p).getInt("yes"), of = Party.values()[p].seats;
             g.drawString(font, t("party." + Party.values()[p].name().toLowerCase(Locale.ROOT)), x, py - 4, COLOURS[p] & 0xFFFFFF, false);

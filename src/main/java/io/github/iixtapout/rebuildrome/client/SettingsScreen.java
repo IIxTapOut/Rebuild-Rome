@@ -21,11 +21,14 @@ import java.util.Map;
  * mixtures. Opened from the mod list and by the button in the skill menu; everything else is in NeoForge's own list of values.
  */
 public final class SettingsScreen extends Screen {
-    private static final double[] STEPS = {0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 3, 4, 5};
+    private static final double[] STEPS = {0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 3, 4, 5}, FROM_ZERO = {0, 0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3};
     private static final int BORDER = 0xFF3B2414, GOLD = 0xFFC9A43A, PARCHMENT = 0xFFEFE2C0, DARK = 0xFFE2D1A6, CRIMSON = 0xFF7A1712, INK = 0x3B2414, MUTED = 0x7A6446;
     private static final int ROW = 16, W = 420, H = 259;
 
-    private record Factor(String key, ModConfigSpec.DoubleValue value) {}
+    /** What can be switched off altogether begins at 0. */
+    private record Factor(String key, ModConfigSpec.DoubleValue value) {
+        double[] steps() { return List.of("people", "romepeople", "rival", "houseprice").contains(key) ? FROM_ZERO : STEPS; }
+    }
     private record Switch(String key, ModConfigSpec.BooleanValue value) {}
 
     private static final List<Factor> FACTORS = List.of(new Factor("glory", RRConfig.SKILLS_GLORY), new Factor("monsters", RRConfig.MONSTER_GLORY),
@@ -34,10 +37,10 @@ public final class SettingsScreen extends Screen {
             new Factor("people", RRConfig.LIFE_FACTOR));
     private static final List<Switch> SWITCHES = List.of(new Switch("spawn", RRConfig.SPAWN_PROTECTION), new Switch("repairs", RRConfig.VILLAGE_REPAIRS), new Switch("bandits", RRConfig.BANDITS_ENABLED), new Switch("tombs", RRConfig.TOMBS_ENABLED), new Switch("pay", RRConfig.ARMY_PAY), new Switch("patrols", RRConfig.LIFE_PATROLS));
     /** The second page: Rome and its senate. */
-    private static final List<Factor> ROME_FACTORS = List.of(new Factor("standing", RRConfig.SENATE_SPEED), new Factor("houseprice", RRConfig.DOMUS_COST), new Factor("romepeople", RRConfig.ROME_PEOPLE));
+    private static final List<Factor> ROME_FACTORS = List.of(new Factor("standing", RRConfig.SENATE_SPEED), new Factor("houseprice", RRConfig.DOMUS_COST), new Factor("romepeople", RRConfig.ROME_PEOPLE), new Factor("rival", RRConfig.ROME_RIVAL));
     private static final List<Switch> ROME_SWITCHES = List.of(new Switch("rome", RRConfig.ROME), new Switch("romestart", RRConfig.ROME_START), new Switch("senate", RRConfig.SENATE), new Switch("elections", RRConfig.SENATE_ELECTIONS),
             new Switch("votes", RRConfig.SENATE_MOTIONS), new Switch("letters", RRConfig.SENATE_LETTERS), new Switch("lenient", RRConfig.SENATE_LENIENT), new Switch("rubicon", RRConfig.SENATE_RUBICON), new Switch("outfit", RRConfig.SENATE_OUTFIT),
-            new Switch("house", RRConfig.DOMUS), new Switch("housefree", RRConfig.DOMUS_FREE), new Switch("romelife", RRConfig.ROME_LIFE));
+            new Switch("house", RRConfig.DOMUS), new Switch("housefree", RRConfig.DOMUS_FREE), new Switch("romelife", RRConfig.ROME_LIFE), new Switch("figures", RRConfig.ROME_FIGURES));
     /** Ready-made mixtures, in the order of {@link #FACTORS}; what comes after them there stays as it is. */
     private static final Map<String, double[]> MIXTURES = new java.util.LinkedHashMap<>();
     static {
@@ -68,9 +71,9 @@ public final class SettingsScreen extends Screen {
         return mc.level == null || mc.hasSingleplayerServer();
     }
 
-    private static int step(double v) {
+    private static int step(double[] steps, double v) {
         int best = 0;
-        for (int i = 1; i < STEPS.length; i++) if (Math.abs(STEPS[i] - v) < Math.abs(STEPS[best] - v)) best = i;
+        for (int i = 1; i < steps.length; i++) if (Math.abs(steps[i] - v) < Math.abs(steps[best] - v)) best = i;
         return best;
     }
 
@@ -83,7 +86,7 @@ public final class SettingsScreen extends Screen {
         private final Factor f;
 
         Slider(Factor f, int x, int y, int w) {
-            super(x, y, w, ROW - 1, Component.empty(), step(f.value.get()) / (double) (STEPS.length - 1));
+            super(x, y, w, ROW - 1, Component.empty(), step(f.steps(), f.value.get()) / (double) (f.steps().length - 1));
             this.f = f;
             updateMessage();
             setTooltip(Tooltip.create(Component.translatable("rebuildrome.settings." + f.key + ".hint")));
@@ -92,9 +95,10 @@ public final class SettingsScreen extends Screen {
         @Override protected void updateMessage() { setMessage(factor(f.value.get())); }
 
         @Override protected void applyValue() {
-            int i = (int) Math.round(value * (STEPS.length - 1));
-            value = i / (double) (STEPS.length - 1);
-            if (f.value.get() != STEPS[i]) f.value.set(STEPS[i]);
+            double[] steps = f.steps();
+            int i = (int) Math.round(value * (steps.length - 1));
+            value = i / (double) (steps.length - 1);
+            if (f.value.get() != steps[i]) f.value.set(steps[i]);
         }
     }
 

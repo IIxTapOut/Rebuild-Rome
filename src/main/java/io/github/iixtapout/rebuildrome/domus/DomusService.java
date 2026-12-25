@@ -110,6 +110,9 @@ public final class DomusService {
         return SenateService.on(level) ? SenateService.member(p).office : SenateService.tier(p);
     }
 
+    /** The same for somebody whom the master builder likes. */
+    private static int price(ServerPlayer p, Piece piece, int level) { return (int) Math.round(price(piece, level) * io.github.iixtapout.rebuildrome.rome.figures.FigureService.builder(p)); }
+
     static int price(Piece p, int level) { return (int) Math.round(p.price(level) * RRConfig.DOMUS_COST.get()); }
 
     // ------------------------------------------------------------------ building
@@ -127,7 +130,7 @@ public final class DomusService {
             Slot s = Slot.valueOf(a[1]);
             if (a[0].equals("build")) {
                 Piece piece = Piece.valueOf(a[2]);
-                int next = st.stands.get(s) == piece ? st.levels.getOrDefault(s, 1) + 1 : 1, price = price(piece, next);
+                int next = st.stands.get(s) == piece ? st.levels.getOrDefault(s, 1) + 1 : 1, price = price(p, piece, next);
                 int purse = p.getAbilities().instabuild ? Integer.MAX_VALUE : p.getInventory().countItem(RRRegistries.DENARIUS.get());
                 String why = DomusRules.blocked(office(p), st.stands, st.levels, s, piece, purse, price);
                 if (!why.isEmpty()) { say(p, "blocked." + why); return; }
@@ -348,8 +351,8 @@ public final class DomusService {
         ListTag prices = new ListTag();
         for (Piece q : Piece.values()) {
             CompoundTag c = new CompoundTag();
-            c.putInt("1", price(q, 1));
-            c.putInt("2", price(q, 2));
+            c.putInt("1", price(p, q, 1));
+            c.putInt("2", price(p, q, 2));
             prices.add(c);
         }
         t.put("prices", prices);

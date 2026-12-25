@@ -28,14 +28,16 @@ public final class Patrol {
     private static final double WATCH = 17;
     private static final int REST = 70;
 
-    enum State { MARCH, HALT, FIGHT }
+    enum State { JOIN, MARCH, HALT, FIGHT }
 
     private final Crowd town;
     private final ServerLevel level;
     final List<Mob> men;
     final boolean mounted;
     private final Random rnd = new Random();
-    private State state = State.HALT;
+    private State state = State.JOIN;
+    /** Where they come together. */
+    private BlockPos rally;
     private int since, blocked;
     private List<double[]> way = List.of();
     private double head;
@@ -65,12 +67,13 @@ public final class Patrol {
         if (town.map() == null) return true;
         since++;
         if (map != town.map()) { map = town.map(); way = List.of(); if (state == State.MARCH) set(State.HALT); }
-        if (state != State.FIGHT && (level.getGameTime() + leader().getId()) % 10 == 0) {
+        if (state != State.FIGHT && state != State.JOIN && (level.getGameTime() + leader().getId()) % 10 == 0) {
             LivingEntity foe = foe();
             if (foe != null) fight(foe);
         }
         switch (state) {
-            case FIGHT -> { if (since % 20 == 0 && !fighting()) return gather(); }
+            case JOIN -> { return join(); }
+            case FIGHT -> { if (since % 20 == 0 && !fighting()) set(State.JOIN); }
             case HALT -> { stand(); if (since > REST && !setOut()) since = REST - 40; }
             case MARCH -> march();
         }
@@ -276,17 +279,34 @@ public final class Patrol {
         return true;
     }
 
-    /** After the fight they come together before they go on. Who is lost is taken up by another patrol later. */
-    private boolean gather() {
-        Entity l = March.body(leader());
-        boolean all = true;
-        for (Mob m : men) if (m.distanceTo(l) > 6) { all = false; if (since % 100 == 0) Integrations.units().holdPosition(m, l.blockPosition()); }
-        if (!all && since < 600) return true;
-        men.removeIf(m -> m.distanceTo(l) > 12);
+    /** At the beginning and after a fight they come together, each on his own feet, in a street near their leader. Who does not get there is taken up by another patrol. */
+    private boolean join() {
+        if (since == 1) {
+            Entity l = March.body(leader());
+            int c = town.column(l.getX(), l.getZ());
+            if (c < 0) return false;
+            if (!map.open(c % map.w, c / map.w)) c = nearest(c);
+            if (c < 0) return false;
+            rally = new BlockPos(town.place().x0() + c % map.w, Mth.floor(map.feet[c] + 0.01), town.place().z0() + c / map.w);
+        }
+        if (since % 100 == 1) for (Mob m : men) { March.free(m); Integrations.units().holdPosition(m, rally); }
+        if (since % 20 != 0) return true;
+        if (since < 700 && !men.stream().allMatch(this::here)) return true;
+        List<Mob> lost = men.stream().filter(m -> !here(m)).toList();
+        men.removeAll(lost);
+        lost.forEach(Patrols::forget);
+        if (men.isEmpty()) return false;
         way = List.of();
         men.forEach(March::take);
         set(State.HALT);
         return true;
+    }
+
+    /** At the meeting place, with nothing between him and it. */
+    private boolean here(Mob m) {
+        Entity b = March.body(m);
+        double x = b.getX() - town.place().x0(), z = b.getZ() - town.place().z0(), rx = rally.getX() - town.place().x0() + 0.5, rz = rally.getZ() - town.place().z0() + 0.5;
+        return Math.hypot(x - rx, z - rz) < 6 && Math.abs(b.getY() - rally.getY()) < 2 && (Math.hypot(x - rx, z - rz) < 1 || map.straight(x, z, rx, rz));
     }
 
     /** Everybody is his own master again. */

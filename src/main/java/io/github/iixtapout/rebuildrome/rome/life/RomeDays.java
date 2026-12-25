@@ -59,6 +59,36 @@ public final class RomeDays {
         return r == null ? "there is no way" : TriumphShow.check(level, r);
     }
 
+    /** Anybody who is in this world; Rome is made for one player, others share his rival's colour. */
+    public static ServerPlayer somebody(ServerLevel level) { return players(level).stream().findFirst().orElse(null); }
+
+    /** What tomorrow brings. */
+    public static Event tomorrow(ServerLevel level) { return RomeDaysState.get(level).on(day(level) + 1); }
+
+    private static io.github.iixtapout.rebuildrome.life.Townsman regular(ServerLevel level, String id) {
+        Capital rome = CapitalService.rome(level);
+        var city = rome == null || rome.settlement == null ? null : io.github.iixtapout.rebuildrome.city.CityState.get(level).of(rome.settlement);
+        var crowd = city == null ? null : io.github.iixtapout.rebuildrome.life.LifeService.crowd(city);
+        return crowd == null ? null : crowd.regular(id);
+    }
+
+    /** Where somebody known by name is now, null if he is not in the streets near the player. */
+    public static Vec3 find(ServerLevel level, String id) {
+        var t = regular(level, id);
+        return t == null ? null : t.position();
+    }
+
+    /** Shows the player where he is: he glows for a while. */
+    public static boolean point(ServerPlayer p, String id) {
+        var t = regular(p.server.overworld(), id);
+        if (t == null) { p.displayClientMessage(Component.translatable("rebuildrome.figure.far").withStyle(ChatFormatting.RED), true); return false; }
+        t.setGlowingTag(true);
+        GLOWS.put(t, p.server.overworld().getGameTime() + 1200);
+        return true;
+    }
+
+    private static final Map<io.github.iixtapout.rebuildrome.life.Townsman, Long> GLOWS = new HashMap<>();
+
     static long day(ServerLevel level) { return Math.floorDiv(level.getDayTime(), (long) Calendar.DAY); }
 
     static Show show(Event e) { return SHOWS.stream().filter(s -> s.event == e).findFirst().orElse(null); }
@@ -74,7 +104,11 @@ public final class RomeDays {
                 RebuildRome.LOGGER.error("[Rome] {} breaks off", s.event, ex);
                 on = false;
             }
-            if (!on) { s.end(); SHOWS.remove(s); }
+            if (!on) {
+                RebuildRome.LOGGER.debug("[Rome] {} is over after {} ticks: {}", s.event, s.age, s.report());
+                s.end();
+                SHOWS.remove(s);
+            }
         }
         if (!SEATS.isEmpty() && event.getServer().getTickCount() % 10 == 4) SEATS.entrySet().removeIf(e -> {
             if (e.getValue().isVehicle()) return false;
@@ -82,6 +116,11 @@ public final class RomeDays {
             return true;
         });
         if (event.getServer().getTickCount() % 20 != 13) return;
+        GLOWS.entrySet().removeIf(e -> {
+            if (!e.getKey().isRemoved() && e.getValue() > e.getKey().level().getGameTime()) return false;
+            e.getKey().setGlowingTag(false);
+            return true;
+        });
         ServerLevel level = event.getServer().overworld();
         if (players(level).isEmpty() || !RRConfig.ROME_LIFE.get()) return;
         Capital rome = CapitalService.rome(level);

@@ -60,6 +60,12 @@ public final class RRConfig {
     public static final ModConfigSpec.DoubleValue ROME_PEOPLE = BUILDER
             .comment("People in the streets of Rome, compared to a city of yours.")
             .defineInRange("rome.people", 1.8, 0.0, 4.0);
+    public static final ModConfigSpec.BooleanValue ROME_FIGURES = BUILDER
+            .comment("Twelve people of Rome one knows by name: they remember what one does for them, and vote accordingly (docs/systeme/roemer.md).")
+            .define("rome.figures", true);
+    public static final ModConfigSpec.DoubleValue ROME_RIVAL = BUILDER
+            .comment("How strong the rival is who wants the same offices as you. 0 = there is none.")
+            .defineInRange("rome.rival", 1.0, 0.0, 3.0);
 
     // --- The senate (docs/systeme/senat.md); only where there is a Rome ---
     public static final ModConfigSpec.BooleanValue SENATE = BUILDER

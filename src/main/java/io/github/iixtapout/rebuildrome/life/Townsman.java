@@ -55,6 +55,9 @@ public final class Townsman extends Entity {
     /** Behind a door; has arrived where he stays. */
     boolean inside, there;
     double[] target;
+    /** One of those who are known by name (id), and the building he is near. */
+    String regular;
+    String haunt = "";
     int targetTicks;
 
     /**
@@ -70,6 +73,8 @@ public final class Townsman extends Entity {
         /** What he carries from here on; null leaves it as it is. */
         Step with(ItemStack hand, ItemStack load) { return new Step(what, spot, door, ticks, pose, hand, load); }
     }
+
+    public String regular() { return regular; }
 
     /** Joins a scene; without one he is gone at once. */
     public void joins(Director d) { crowd = d; }

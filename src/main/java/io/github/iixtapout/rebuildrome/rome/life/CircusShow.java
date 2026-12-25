@@ -100,9 +100,9 @@ final class CircusShow extends Show {
                 place();
                 if (since % 40 == 5 && since < 400) level.sendParticles(ParticleTypes.CHERRY_LEAVES, middle.x, middle.y + 12, middle.z, 140, 18, 2, 7, 0.01);
                 boolean gone = true;
-                for (int i = 0; i < cars.length; i++) if (cars[i] != null) { gone = false; if (since > 900) remove(i); }
+                for (int i = 0; i < cars.length; i++) if (cars[i] != null) { gone = false; if (since > 620) remove(i); }
                 if (gone && since > 160) {
-                    if (number < 2 && t < 10800 && !guests().isEmpty()) parade();
+                    if (number < 2 && t < 8400 && !guests().isEmpty()) parade();
                     else {
                         tell(Component.translatable("rebuildrome.rome.races.over").withStyle(ChatFormatting.YELLOW));
                         for (ServerPlayer p : guests()) RomeDays.attended(p, event, false);

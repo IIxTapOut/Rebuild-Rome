@@ -40,7 +40,11 @@ public final class Patrols {
 
     public void tick() {
         if (age++ % EVERY == 20) muster();
-        patrols.removeIf(p -> !p.tick());
+        patrols.removeIf(p -> {
+            if (p.tick()) return false;
+            List.copyOf(p.men).forEach(Patrols::forget);
+            return true;
+        });
     }
 
     public void sleep() {
@@ -100,6 +104,11 @@ public final class Patrols {
 
     public static boolean on(Mob m) { return OF.containsKey(m); }
 
+    static void forget(Mob m) {
+        OF.remove(m);
+        if (March.is(m)) March.free(m);
+    }
+
     /** He gets other orders. */
     public static void leave(Mob m) {
         Patrol p = OF.remove(m);
@@ -108,9 +117,14 @@ public final class Patrols {
         if (Duty.kind(m).equals(Duty.STREETS)) Duty.end(m);
     }
 
+    /** Those who are led cannot step aside: a branch or a corner does them no harm. */
+    public static void onDamage(net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent event) {
+        if (event.getSource().is(net.minecraft.world.damagesource.DamageTypes.IN_WALL) && event.getEntity() instanceof Mob m && !m.level().isClientSide && March.is(m)) event.setCanceled(true);
+    }
+
     /** Whoever is struck does not go on walking in step. */
     public static void onHurt(LivingDamageEvent.Post event) {
-        if (!(event.getEntity() instanceof Mob m) || m.level().isClientSide || !March.is(m)) return;
+        if (!(event.getEntity() instanceof Mob m) || m.level().isClientSide || !March.is(m) || event.getSource().getEntity() == null) return;
         Patrol p = OF.get(m);
         if (p != null) p.fight(event.getSource().getEntity() instanceof LivingEntity e && FormationService.hostile(m, e) ? e : event.getSource().getEntity() instanceof net.minecraft.world.entity.player.Player pl && !Integrations.units().isOwnedBy(m, pl.getUUID()) ? pl : null);
     }
@@ -123,5 +137,7 @@ public final class Patrols {
 
     public int count() { return patrols.size(); }
     public double walked() { return patrols.stream().mapToDouble(p -> p.walked).sum(); }
+    /** Those who walk in step at the moment. */
+    public List<Mob> marching() { return men().stream().filter(March::is).toList(); }
     public List<Mob> men() { return patrols.stream().flatMap(p -> p.men.stream()).toList(); }
 }
