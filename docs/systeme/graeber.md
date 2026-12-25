@@ -28,7 +28,7 @@ zwei Netheritbarren.
 
 | Stück | Wirkung |
 |---|---|
-| Gladius des Romulus | jeder Gefallene gibt Leben und Sättigung zurück |
+| Gladius des Romulus | ein Gefallener gibt Leben und Sättigung zurück, höchstens alle 5 Sekunden |
 | Ancile, Schild des Mars | wer darauf schlägt, verletzt sich selbst |
 | Schwert des Brennus | Gefallene zahlen Denare |
 | Harpe des Perseus | lässt alle 5 Sekunden einen Gegner erstarren |
@@ -54,6 +54,7 @@ Reichweite), Keule 14,5 (trifft alle ringsum), Netheritschwert mit Schärfe V 17
 (Netherit 3/3, 8/3, 3/3), alle mit Schutz IV.
 Mit fünf Legenden, ohne einen einzigen Fähigkeitspunkt, schafft der Testspieler 12 Hastati oder 6 Prätorianer auf einmal, etwa so viel wie mit Netherit und 60 Punkten. Zuerst waren es
 auch 8 Prätorianer ohne einen Kratzer. Deshalb heilt der Gladius je Gefallenem 3 statt 5 Leben und sättigt weniger, und das Ancile wirft höchstens alle 1,5 Sekunden einen Angreifer zurück.
+Seit dem 25.12. heilt der Gladius höchstens alle 5 Sekunden und schlägt mit +2 statt +3: Mit 60 Fähigkeitspunkten blieb der Testspieler sonst gegen 20 Prätorianer unverletzt (`balance.md`).
 
 ## Technik
 - Baupläne: `python3 tools/roma/tombs.py` → `blueprints/rebuildrome/tombs/`. Räume werden gegraben, Wände, Böden und Decken schließen sich von selbst darum.

@@ -6,7 +6,7 @@
   ],
   "power": "founder",
   "attributes": {
-    "minecraft:generic.attack_damage": 3
+    "minecraft:generic.attack_damage": 2
   },
   "enchantments": {
     "minecraft:sharpness": 4,

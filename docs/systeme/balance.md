@@ -164,6 +164,18 @@ satt, Schwierigkeit Normal. Je 3 Kämpfe. Ein geübter Spieler schneidet besser 
 | Equites | 2 | 2 | 10–12 | 12 und mehr | 12 und mehr |
 | Prätorianer | 1 | 1 | 6–8 | 6 | 12 und mehr |
 
+**Legenden mit vollen Fähigkeiten (25.12.):** `-PplayerBalance=praetoriani -PplayerKits=legends`, jetzt bis 20 Gegner auf einmal. Übrige Leben von 38, in Klammern Siege von 3.
+
+| Prätorianer auf einmal | 8 | 10 | 12 | 16 | 20 |
+|---|---|---|---|---|---|
+| fünf Legenden + 60 Punkte, vorher | 38 (3) | 38 (3) | 38 (3) | 38 (3) | 36 (3) |
+| fünf Legenden + 60 Punkte, jetzt | 31 (3) | 29 (3) | 30 (3) | 15 (2) | – (0) |
+| Netherit IV/V + Schild + 60 Punkte | 13 (3) | – (0) | | | |
+| Gladiator mit 90 Punkten, Netherit | 25 (3) | 12 (3) | 10 (3) | 4 (1) | |
+
+Nacheinander ausgetauscht (`-PplayerKits=part`) zeigte sich: Es lag am Gladius des Romulus. In der Menge fiel alle drei Sekunden jemand, und jeder gab 3 Leben zurück, mehr als alle zusammen
+schlagen konnten. Jetzt heilt er höchstens alle 5 Sekunden und hat 1 Schaden weniger. Ohne Fähigkeiten schafft man mit fünf Legenden weiter 12 Hastati oder 6 Prätorianer.
+
 - Schwere römische Rüstung liegt wie gewünscht auf Diamant-Niveau, unverzaubert.
 - Die Fähigkeiten waren zuerst viel zu stark: Mit 60 Punkten blieb der Spieler gegen 12 Prätorianer unverletzt. Grund: Rüstung und
   die halbe Sekunde Unverwundbarkeit nach jedem Treffer lassen nur etwa 2 Lebenspunkte je Sekunde durch, Lebensraub gab mehr

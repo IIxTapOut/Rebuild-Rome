@@ -58,6 +58,9 @@ public final class PlayerBalanceTests {
 
     private static final List<String> LEGIONARY = List.of("antiquelegacy:gallea", "antiquelegacy:segmentata", "antiquelegacy:iron_roman_greaves", "antiquelegacy:sandals", "antiquelegacy:iron_gladius");
     private static final List<String> LEGENDS = List.of("legend:galea_plutonis", "legend:leonis_pellis", "minecraft:diamond_leggings", "legend:talaria", "legend:gladius_romuli", "legend:ancile");
+    private static final String[] SIXTY = {"constitutio 5", "recreatio 3", "robur 4", "medicus 2", "spiritus_ultimus 1", "armatura 5", "duritia 4",
+                    "stabilitas 4", "sub_scuto 3", "murus 1", "ars_gladii 5", "celeritas 4", "ictus_gravis 4", "sanguis 4", "carnifex 3", "furor 2", "pes_velox 5", "declinatio 1"};
+    private static List<String> part(int i, String other) { var l = new ArrayList<>(LEGENDS); l.set(i, other); return l; }
     private static final List<Kit> KITS = List.of(
             new Kit("iron", set("iron"), 0, 0, false),
             new Kit("iron+shield", set("iron"), 0, 0, true),
@@ -71,10 +74,13 @@ public final class PlayerBalanceTests {
             new Kit("netherite IV/V+shield", set("netherite"), 4, 5, true),
             // a player after a dozen battles, and one who has seen it all (20 and 60 points for fighting on foot)
             new Kit("diamond, 20 points", set("diamond"), 0, 0, false, "constitutio 5", "armatura 4", "ars_gladii 5", "celeritas 3", "sanguis 3"),
-            new Kit("netherite, 60 points", set("netherite"), 4, 5, false, "constitutio 5", "recreatio 3", "robur 4", "medicus 2", "spiritus_ultimus 1", "armatura 5", "duritia 4",
-                    "stabilitas 4", "sub_scuto 3", "murus 1", "ars_gladii 5", "celeritas 4", "ictus_gravis 4", "sanguis 4", "carnifex 3", "furor 2", "pes_velox 5", "declinatio 1"),
-            new Kit("legends, 60 points", LEGENDS, 0, 0, false, "constitutio 5", "recreatio 3", "robur 4", "medicus 2", "spiritus_ultimus 1", "armatura 5", "duritia 4",
-                    "stabilitas 4", "sub_scuto 3", "murus 1", "ars_gladii 5", "celeritas 4", "ictus_gravis 4", "sanguis 4", "carnifex 3", "furor 2", "pes_velox 5", "declinatio 1"),
+            new Kit("netherite, 60 points", set("netherite"), 4, 5, false, SIXTY),
+            new Kit("legends, 60 points", LEGENDS, 0, 0, false, SIXTY),
+            new Kit("netherite+shield, 60 points", set("netherite"), 4, 5, true, SIXTY),
+            // [part]: which of the five makes the difference
+            new Kit("[part] no ancile", LEGENDS.subList(0, 5), 0, 0, true, SIXTY),
+            new Kit("[part] netherite sword", part(4, "minecraft:netherite_sword"), 4, 5, false, SIXTY),
+            new Kit("[part] netherite chestplate", part(1, "minecraft:netherite_chestplate"), 4, 5, false, SIXTY),
             new Kit("netherite, gladiator with 90 points", set("netherite"), 4, 5, false, "constitutio 5", "recreatio 3", "robur 4", "medicus 2", "spiritus_ultimus 1", "armatura 5", "duritia 4",
                     "stabilitas 4", "sub_scuto 3", "ictus_scuti 3", "murus 1", "ars_gladii 5", "celeritas 4", "ictus_gravis 4", "sanguis 4", "carnifex 3", "furor 2", "incursus 3", "fomentum 3",
                     "pes_velox 5", "declinatio 4", "turbo 1", "saevitia 3", "pugnator 2", "cutis_dura 3", "plausus 3"));
@@ -119,17 +125,17 @@ public final class PlayerBalanceTests {
             for (var r : c.getValue().unitRoles()) {
                 String name = culture + "/" + r.id();
                 if (!wanted(name)) continue;
-                for (Kit k : KITS) if (k.name.contains(KIT)) plan.add(new Fight(name, r, culture, k, 1));
+                for (Kit k : KITS) if (java.util.Arrays.stream(KIT.split(",")).anyMatch(k.name::contains)) plan.add(new Fight(name, r, culture, k, 1));
             }
         }
         for (var g : new java.util.TreeMap<>(io.github.iixtapout.rebuildrome.arena.Gladiator.Registry.INSTANCE.all()).values())
-            if (wanted("gladiator/" + g.id())) for (Kit k : KITS) if (k.name.contains(KIT)) plan.add(new Fight("gladiator/" + g.id(), g.unit(), "gladiator", k, 1));
+            if (wanted("gladiator/" + g.id())) for (Kit k : KITS) if (java.util.Arrays.stream(KIT.split(",")).anyMatch(k.name::contains)) plan.add(new Fight("gladiator/" + g.id(), g.unit(), "gladiator", k, 1));
         for (String u : List.of("roman/hastati", "gallic/warrior", "greek/hoplite", "roman/praetoriani", "scythian/horse_archer", "roman/equites", "scythian/archer")) {
             if (!wanted(u)) continue;
             String culture = u.split("/")[0];
             var role = CultureRegistry.INSTANCE.all().entrySet().stream().filter(e -> e.getKey().getPath().equals(culture)).findFirst().orElseThrow().getValue()
                     .unitRoles().stream().filter(r -> r.id().equals(u.split("/")[1])).findFirst().orElseThrow();
-            for (Kit k : KITS) if (k.name.contains(KIT)) for (int n : CROWDS) plan.add(new Fight(u, role, culture, k, n));
+            for (Kit k : KITS) if (java.util.Arrays.stream(KIT.split(",")).anyMatch(k.name::contains)) for (int n : CROWDS) plan.add(new Fight(u, role, culture, k, n));
         }
         at = run = wins = 0;
         rows.clear();

@@ -1069,7 +1069,7 @@
   "rebuildrome.settings.tombs.hint": "Alte Gräber und Ruinen mit Fallen und Schätzen beim Erkunden neuer Gegenden.",
   "rebuildrome.legend.gladius_romuli": "Gladius des Romulus",
   "rebuildrome.legend.gladius_romuli.story": "Mit ihm zog er die Furche um die erste Stadt.",
-  "rebuildrome.legend.gladius_romuli.power": "Jeder Gefallene gibt dir Leben und Kraft zurück.",
+  "rebuildrome.legend.gladius_romuli.power": "Ein Gefallener gibt dir Leben und Kraft zurück, höchstens alle 5 Sekunden.",
   "rebuildrome.legend.ancile": "Ancile, Schild des Mars",
   "rebuildrome.legend.ancile.story": "Er fiel vom Himmel, und Rom hütete ihn.",
   "rebuildrome.legend.ancile.power": "Wer auf ihn schlägt, verletzt sich selbst und taumelt zurück.",

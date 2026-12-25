@@ -37,6 +37,8 @@ public final class LegendPowers {
     private static boolean quaking;
     /** Without a pause nobody could come near a man behind the Ancile: eight Praetorians did not scratch him (measured 24.12.2026). */
     static final int ANCILE_PAUSE = 30;
+    /** Ticks between two gifts of the founder's sword: in a crowd it healed faster than twenty praetorians could wound. */
+    static final int FOUNDER_PAUSE = 100;
 
     private static boolean ready(LivingEntity e, String power, int cooldown) {
         long now = e.level().getGameTime();
@@ -102,6 +104,7 @@ public final class LegendPowers {
         if (!(attacker(event.getSource()) instanceof ServerPlayer p)) return;
         switch (Legend.power(p, EquipmentSlot.MAINHAND)) {
             case "founder" -> {
+                if (!ready(p, "founder", FOUNDER_PAUSE)) return;
                 p.heal(3);
                 p.getFoodData().eat(1, 0.3f);
                 p.serverLevel().sendParticles(ParticleTypes.HEART, p.getX(), p.getY() + 1.8, p.getZ(), 4, 0.3, 0.2, 0.3, 0);
