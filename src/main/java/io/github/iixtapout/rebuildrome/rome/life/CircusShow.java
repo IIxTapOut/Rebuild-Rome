@@ -102,7 +102,7 @@ final class CircusShow extends Show {
                 boolean gone = true;
                 for (int i = 0; i < cars.length; i++) if (cars[i] != null) { gone = false; if (since > 900) remove(i); }
                 if (gone && since > 160) {
-                    if (number < 2 && t < 10400 && !guests().isEmpty()) parade();
+                    if (number < 2 && t < 10800 && !guests().isEmpty()) parade();
                     else {
                         tell(Component.translatable("rebuildrome.rome.races.over").withStyle(ChatFormatting.YELLOW));
                         for (ServerPlayer p : guests()) RomeDays.attended(p, event, false);

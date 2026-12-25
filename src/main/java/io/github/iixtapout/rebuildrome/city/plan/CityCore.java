@@ -11,13 +11,15 @@ import java.util.List;
  *
  * @param radius   how far the city reaches; {@code quarters} = strips from the main street outwards, north-west, north-east, south-west, south-east
  * @param arches   gates of honour over the main streets
+ * @param along    width of the promenade on either side of the main street that runs east and west (trees, statues, fountains)
+ * @param across   the same for the one that runs north and south
  */
-public record CityCore(int radius, List<List<Strip>> quarters, List<Arch> arches) {
+public record CityCore(int radius, List<List<Strip>> quarters, List<Arch> arches, int along, int across) {
     /** Depth away from the main street that runs east and west, without the street behind it. */
     public record Strip(int depth, List<Block> blocks) {}
 
-    /** An insula: its length along the strip, without the street beside it. */
-    public record Block(int length, List<Site> lots) {}
+    /** An insula: its length along the strip, without the street beside it, which is {@code street} wide; a broad one becomes a promenade. */
+    public record Block(int length, List<Site> lots, int street) {}
 
     /** @param side world side the entrance faces (0 north … 3 west); {@code at} = blocks from the corner of the insula at the crossing, −1 = in the middle */
     public record Site(String id, int side, int at) {}

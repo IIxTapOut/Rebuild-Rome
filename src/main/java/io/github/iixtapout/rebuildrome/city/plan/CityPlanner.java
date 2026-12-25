@@ -183,7 +183,14 @@ public final class CityPlanner {
     /** Deepest cut and highest fill under one of its buildings: they carry the hills they stand on with them. */
     private static final int CORE_EARTH = 13;
 
-    private void coreFrames() { for (int q = 0; q < 4; q++) frames[q] = new Frame(cx + qx(q) * (HALF + 1), cz + qz(q) * (HALF + 1), qx(q), qz(q), false); }
+    private void coreFrames() { for (int q = 0; q < 4; q++) frames[q] = new Frame(cx + qx(q) * (HALF + 1 + across()), cz + qz(q) * (HALF + 1 + along()), qx(q), qz(q), false); }
+
+    /** Width of the promenades beside the main street that runs east and west, and beside the other one. */
+    private int along() { return p.core() == null ? 0 : p.core().along(); }
+    private int across() { return p.core() == null ? 0 : p.core().across(); }
+
+    /** Streets wider than others, behind these blocks. */
+    private final Map<BlockPacker.Block, Integer> broad = new java.util.IdentityHashMap<>();
 
     private int wish(String id) {
         for (int i = 0; i < wishes.size(); i++) if (wishes.get(i).id().equals(id)) return i;
@@ -220,7 +227,10 @@ public final class CityPlanner {
 
     private double coreCost() {
         coreFrames();
+        int[] far = new int[4];
+        for (int s = 0; s < 4; s++) far[s] = reach(new Rect(cx, cz, cx, cz), s, HALF, p.radius(), STEEP_MAIN, 0);
         double sum = blockedStreets(cx, cz) * 4;
+        for (int s = 0; s < 4; s++) sum += map.blocked(paved(s, far[s])) * 0.02;
         for (int q = 0; q < 4; q++) {
             int v0 = 0;
             for (CityCore.Strip s : p.core().quarters().get(q)) {
@@ -233,14 +243,29 @@ public final class CityPlanner {
                         if (!map.in(r.expand(4))) return Double.MAX_VALUE;
                         double[] e = map.earthwork(r, map.mean(r));
                         double size = r.sizeX() * r.sizeZ() / 2500.0;
+                        if (map.blocked(r.expand(1)) > 0 || Math.max(e[1], e[2]) > CORE_EARTH || beyond(q, v0, r, site.side(), far)) sum += MISSING * (1 + size);
                         sum += size * (e[0] * 3 + Math.max(0, Math.max(e[1], e[2]) - 5) * 1.5) + map.blocked(r.expand(1)) * 0.03;
                     }
-                    u0 += b.length() + SIDE;
+                    u0 += b.length() + b.street();
                 }
                 v0 += s.depth() + SIDE;
             }
         }
         return sum;
+    }
+
+    /** What it costs when one of the great buildings finds no place. */
+    private static final double MISSING = 8;
+
+    /** The broad main street from the crossing towards a side. */
+    private Rect paved(int s, int far) { return s % 2 == 0 ? stretch(false, s == 0 ? -far : 0, s == 0 ? 0 : far, HALF + across()) : stretch(true, s == 3 ? -far : 0, s == 3 ? 0 : far, HALF + along()); }
+
+    /** Would its entrance open onto a main street that has ended before? {@code far} = how far each of the four runs. */
+    private boolean beyond(int q, int v0, Rect r, int side, int[] far) {
+        int ew = qx(q) > 0 ? 1 : 3, ns = qz(q) > 0 ? 2 : 0;
+        if (v0 == 0 && facesMain(q, side)) return Math.abs(r.centerX() - cx) + 4 > far[ew];
+        boolean first = Math.min(Math.abs(r.minX() - cx), Math.abs(r.maxX() - cx)) <= HALF + 1 + across() + BlockPacker.SETBACK;
+        return first && side == (ew + 2) % 4 && Math.abs(r.centerZ() - cz) + 4 > far[ns];
     }
 
     /** Puts the strips of the core down; behind them, and beside them where they end early, the city goes on by itself. */
@@ -252,7 +277,8 @@ public final class CityPlanner {
                 Strip s = new Strip(frames[q], before == null ? 0 : before.index + 1, v0, c.depth());
                 strips.add(s);
                 s.laid = true;
-                s.limit = Math.min(p.radius(), Math.min(before == null ? 999 : streetReach(s.f, v0 - SIDE), streetReach(s.f, v0 + s.depth)));
+                s.limit = Math.min(p.radius(), Math.min(before == null ? reach[s.f.side(Frame.U_HIGH)] - HALF - 1 : streetReach(s.f, v0 - SIDE), streetReach(s.f, v0 + s.depth)));
+                int shore = Math.max(waterReach(s.f, v0 + s.depth), before == null ? 0 : waterReach(s.f, v0 - SIDE));       // nothing on the far side of a river
                 for (CityCore.Block b : c.blocks()) {
                     List<Lot> here = new ArrayList<>();
                     List<Integer> used = new ArrayList<>();
@@ -261,7 +287,7 @@ public final class CityPlanner {
                         if (i < 0) continue;
                         Rect r = CityCore.place(s.f, v0, s.depth, s.u, b.length(), wishes.get(i), site);
                         double[] e = map.in(r.expand(2)) ? map.earthwork(r, map.mean(r)) : new double[]{99, 99, 99};
-                        if (map.blocked(r.expand(1)) > 0 || Math.max(e[1], e[2]) > CORE_EARTH) continue;
+                        if (map.blocked(r.expand(1)) > 0 || Math.max(e[1], e[2]) > CORE_EARTH || beyond(q, v0, r, site.side(), reach) || (before != null || !facesMain(q, site.side())) && s.u > shore) continue;
                         here.add(Lot.of(wishes.get(i), r, site.side(), wishes.get(i).tier()));
                         used.add(i);
                     }
@@ -272,8 +298,9 @@ public final class CityPlanner {
                         addBlock(s, made);
                         open.removeAll(used);
                         s.end = s.u + b.length();
+                        if (b.street() > SIDE) broad.put(made, b.street());
                     }
-                    s.u += b.length() + SIDE;
+                    s.u += b.length() + b.street();
                 }
                 if (s.depth <= STRIP + 14 && distance(s) < p.radius()) frontier.add(s);
                 before = s;
@@ -392,7 +419,7 @@ public final class CityPlanner {
                 s.u = s.end + SIDE;
             } else {
                 boolean besideForum = q == forumQuarter && s.index == 0 && s.blocks.size() == 1;
-                BlockPacker.Block b = s.limit - s.u < 24 ? null : packer.pack(s.f, s.v0, s.depth, s.u, s.limit, start || besideForum, open);
+                BlockPacker.Block b = s.limit - s.u < 24 ? null : packer.pack(s.f, s.v0, s.depth, s.u, s.limit, start && (p.core() == null || s.v0 + s.depth <= reach[s.f.side(Frame.V_HIGH)] - HALF) || besideForum, open);
                 if (b == null) {                                     // nothing can stand here: a green insula, then try again behind it
                     s.u += 24 + SIDE;
                     if (s.u + 30 > s.limit || distance(s) > p.radius()) continue;
@@ -542,6 +569,11 @@ public final class CityPlanner {
         return reach(start, f.side(Frame.U_HIGH), 0, p.radius() + 30, STEEP_SIDE, SHORE);
     }
 
+    private int waterReach(Frame f, int v) { return reach(f.rect(0, v, 0, v + SIDE - 1), f.side(Frame.U_HIGH), 0, p.radius() + 30, 99, 0); }
+
+    /** Does an entrance on this side of a building in the first strip open onto the main street that runs east and west? */
+    private boolean facesMain(int q, int side) { return side == (qz(q) > 0 ? 0 : 2); }
+
     /** How far a street can run from {@code start} towards a side before water, a building or a cliff stops it. */
     private int reach(Rect start, int side, int half, int max, double steep, int shore) {
         int dx = Lot.DX[side], dz = Lot.DZ[side];
@@ -568,6 +600,11 @@ public final class CityPlanner {
         Outline outline = new Outline(map);
         strips.removeIf(s -> s.blocks.isEmpty());
         for (Strip s : strips) for (var b : s.blocks) outline.fill(s.f.rect(b.u0(), s.v0, b.u0() + b.length() - 1, s.v0 + s.depth - 1).expand(Outline.BELT));
+        if (p.core() != null) for (Strip s : strips) {                   // the broad streets between them belong to the town
+            int u1 = s.blocks.getLast().u0() + s.blocks.getLast().length() - 1;
+            if (s.index == 0) outline.fill(s.f.rect(-MAIN, -MAIN - 2 * along(), u1, -1).expand(Outline.BELT));
+            outline.fill(s.f.rect(-MAIN - 2 * across(), s.v0, -1, s.v0 + s.depth - 1).expand(Outline.BELT));
+        }
         outline.fill(new Rect(cx - HALF, cz - HALF, cx + HALF, cz + HALF).expand(Outline.BELT));
         List<Rect> standing = map.standing();
         for (int round = 0; round < 6; round++) {
@@ -597,7 +634,7 @@ public final class CityPlanner {
         List<CityPlan.Arch> arches = new ArrayList<>();
         if (p.core() != null) for (CityCore.Arch a : p.core().arches())
             if (a.at() < edge(outline, a.leg()) - 24) arches.add(new CityPlan.Arch(a.id(), cx + Lot.DX[a.leg()] * a.at(), cz + Lot.DZ[a.leg()] * a.at(), a.leg(), 0));
-        return CityPlan.assemble(map, cx, cz, streets, lots, blocks, blockOf, sides, gates(outline, gate), outline, all, p, arches);
+        return CityPlan.assemble(map, cx, cz, streets, lots, blocks, blockOf, sides, gates(outline, gate), outline, all, p, arches, List.copyOf(promenades));
     }
 
     /** No main street gets out on gentle ground: the least steep one becomes the gate road, whatever steps it takes. */
@@ -642,8 +679,11 @@ public final class CityPlanner {
             int e = edge(o, s);
             end[s] = gate[s] ? e + WallPlan.GATE_OUT : Math.min(reach[s], e - Outline.LANE_NEAR);
         }
-        out.add(new Street(new Rect(cx - HALF, cz - end[0], cx + HALF, cz + end[2]), false, Street.Kind.MAIN, 0));
-        out.add(new Street(new Rect(cx - end[3], cz - HALF, cx + end[1], cz + HALF), true, Street.Kind.MAIN, 0));
+        int[] wide = new int[4];                                         // the promenades end before the gates
+        for (int s = 0; s < 4; s++) wide[s] = Math.min(end[s], edge(o, s) - (gate[s] ? 16 : Outline.LANE_NEAR + 4));
+        if (p.core() != null) for (int s = 0; s < 4; s++) while (wide[s] > lastHouse(s) && map.blocked(across(s, wide[s])) > 0) wide[s]--;       // nor do they run on into a lake
+        arm(out, false, across(), end[0], wide[0], wide[2], end[2]);
+        arm(out, true, along(), end[3], wide[3], wide[1], end[1]);
         for (int s = 0; s < 4; s++) if (gate[s]) {
             int a = end[s] + 1, b = Math.min(reach[s], end[s] + 16);
             if (b <= a) continue;
@@ -679,15 +719,54 @@ public final class CityPlanner {
             for (var e : fe.getValue().entrySet()) {
                 int v = e.getKey(), u = e.getValue() + SIDE - 1, limit = streetReach(f, v);
                 int to = toLane(f, v, u, limit, lane);
-                out.add(new Street(f.rect(-MAIN, v, to < 0 ? u : to, v + SIDE - 1), f.alongX(), Street.Kind.SIDE, 0));
+                out.add(new Street(f.rect(-MAIN - 2 * across(), v, to < 0 ? u : to, v + SIDE - 1), f.alongX(), Street.Kind.SIDE, 0));
             }
         }
         for (Strip s : strips) for (var b : s.blocks) {
             int u = b.u0() + b.length();
-            out.add(new Street(s.f.rect(u, s.v0 - (s.index == 0 ? MAIN : SIDE), u + SIDE - 1, s.v0 + s.depth + SIDE - 1), !s.f.alongX(), Street.Kind.SIDE, 0));
+            int broadly = broad.getOrDefault(b, SIDE);
+            Rect r = s.f.rect(u, s.v0 - (s.index == 0 ? MAIN + 2 * along() : SIDE), u + broadly - 1, s.v0 + s.depth + SIDE - 1);
+            out.add(new Street(r, !s.f.alongX(), Street.Kind.SIDE, 0));
+            if (broadly > MAIN) promenades.add(new CityPlan.Promenade(s.f.rect(u, 0, u + broadly - 1, s.v0 + s.depth - 1), !s.f.alongX(), HALF));
         }
         return out;
     }
+
+    private final List<CityPlan.Promenade> promenades = new ArrayList<>();
+
+    /** One row of the broad main street, {@code at} blocks from the crossing. */
+    private Rect across(int s, int at) {
+        int half = HALF + (s % 2 == 0 ? across() : along()), x = cx + Lot.DX[s] * at, z = cz + Lot.DZ[s] * at;
+        return s % 2 == 0 ? new Rect(x - half, z, x + half, z) : new Rect(x, z - half, x, z + half);
+    }
+
+    /** How far from the crossing the last insula beside a main street ends. */
+    private int lastHouse(int side) {
+        int far = 0;
+        for (Strip s : strips) {
+            boolean alongX = side % 2 == 1;
+            if (s.blocks.isEmpty() || (alongX ? s.index != 0 : s.blocks.getFirst().u0() > 0)) continue;
+            Rect r = s.f.rect(0, s.v0, s.blocks.getLast().u0() + s.blocks.getLast().length() - 1, s.v0 + s.depth - 1);
+            far = Math.max(far, switch (side) { case 0 -> cz - r.minZ(); case 1 -> r.maxX() - cx; case 2 -> r.maxZ() - cz; default -> cx - r.minX(); });
+        }
+        return far;
+    }
+
+    /** A main street from one end to the other; between {@code a} and {@code b} it has promenades beside it. */
+    private void arm(List<Street> out, boolean alongX, int beside, int from, int a, int b, int to) {
+        a = a < 20 ? 0 : a;                                              // a short arm stays narrow
+        b = b < 20 ? 0 : b;
+        if (beside == 0 || a + b == 0) { out.add(new Street(stretch(alongX, -from, to, HALF), alongX, Street.Kind.MAIN, 0)); return; }
+        a = Math.max(a, Math.min(from, HALF));
+        b = Math.max(b, Math.min(to, HALF));
+        Rect r = stretch(alongX, -a, b, HALF + beside);
+        if (a < from) out.add(new Street(stretch(alongX, -from, -a - 1, HALF), alongX, Street.Kind.MAIN, 0));
+        out.add(new Street(r, alongX, Street.Kind.MAIN, 0));
+        if (b < to) out.add(new Street(stretch(alongX, b + 1, to, HALF), alongX, Street.Kind.MAIN, 0));
+        promenades.add(new CityPlan.Promenade(r, alongX, HALF));
+    }
+
+    private Rect stretch(boolean alongX, int from, int to, int half) { return alongX ? new Rect(cx + from, cz - half, cx + to, cz + half) : new Rect(cx - half, cz + from, cx + half, cz + to); }
 
     /** Last position of a side street that runs on from {@code u} to the lane behind the wall; −1 if it does not get there. */
     private int toLane(Frame f, int v, int u, int limit, boolean[] lane) {

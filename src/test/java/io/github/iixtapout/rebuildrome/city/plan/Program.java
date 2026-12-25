@@ -107,7 +107,7 @@ final class Program {
                         var x = l.getAsJsonObject();
                         lots.add(new CityCore.Site(x.get("id").getAsString(), sides.indexOf(x.get("side").getAsString()), x.has("at") ? x.get("at").getAsInt() : -1));
                     }
-                    blocks.add(new CityCore.Block(b.getAsJsonObject().get("length").getAsInt(), lots));
+                    blocks.add(new CityCore.Block(b.getAsJsonObject().get("length").getAsInt(), lots, b.getAsJsonObject().has("street") ? b.getAsJsonObject().get("street").getAsInt() : 3));
                 }
                 strips.add(new CityCore.Strip(s.getAsJsonObject().get("depth").getAsInt(), blocks));
             }
@@ -115,7 +115,7 @@ final class Program {
         }
         List<CityCore.Arch> arches = new ArrayList<>();
         for (var a : o.getAsJsonArray("arches")) arches.add(new CityCore.Arch(a.getAsJsonObject().get("id").getAsString(), sides.indexOf(a.getAsJsonObject().get("leg").getAsString()), a.getAsJsonObject().get("at").getAsInt()));
-        return new CityCore(o.get("radius").getAsInt(), quarters, arches);
+        return new CityCore(o.get("radius").getAsInt(), quarters, arches, o.get("along").getAsInt(), o.get("across").getAsInt());
     }
 
     private static com.google.gson.JsonObject json() {

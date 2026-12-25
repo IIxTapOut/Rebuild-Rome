@@ -23,13 +23,22 @@ import java.util.Set;
  * @param pieces   folder of the wall pieces below {@code blueprints/} (murus, turris, turris_angularis, turris_angularis_interna, porta)
  * @param soil     cover of bare rock between the houses
  * @param palms    date palms and tamarisks in the gardens instead of cypresses and olives
+ * @param rich     no wild corner is left inside the walls: pavements, lawns and clipped hedges (Rome)
  */
 public record CityStyle(RoadStyle road, Block step, Block threshold, List<Block> masonry, Block parapet, Block border, Block joint, Block[] field,
-                        String pieces, Block soil, boolean palms) {
+                        String pieces, Block soil, boolean palms, boolean rich) {
+
+    private CityStyle(RoadStyle road, Block step, Block threshold, List<Block> masonry, Block parapet, Block border, Block joint, Block[] field, String pieces, Block soil, boolean palms) {
+        this(road, step, threshold, masonry, parapet, border, joint, field, pieces, soil, palms, false);
+    }
 
     public static final CityStyle ROMAN = new CityStyle(RoadStyle.ROMAN, Blocks.POLISHED_ANDESITE_STAIRS, Blocks.POLISHED_ANDESITE,
             List.of(Blocks.STONE_BRICKS, Blocks.MOSSY_STONE_BRICKS, Blocks.CRACKED_STONE_BRICKS), Blocks.STONE_BRICK_WALL,
             Blocks.POLISHED_ANDESITE, Blocks.STONE_BRICKS, new Block[]{Blocks.SMOOTH_SANDSTONE, Blocks.CUT_SANDSTONE}, "rebuildrome/roma/walls", Blocks.GRASS_BLOCK, false);
+
+    /** Rome herself: pavements of travertine, lawns that are green in every land. */
+    public static final CityStyle ROME = new CityStyle(ROMAN.road, ROMAN.step, ROMAN.threshold, ROMAN.masonry, ROMAN.parapet, own("travertine_tiles", Blocks.SMOOTH_SANDSTONE), own("polished_travertine", Blocks.CUT_SANDSTONE),
+            new Block[]{own("polished_travertine", Blocks.SMOOTH_SANDSTONE), own("travertine_tiles", Blocks.CUT_SANDSTONE)}, ROMAN.pieces, Blocks.MOSS_BLOCK, false, true);
 
     public static final CityStyle EGYPTIAN = new CityStyle(RoadStyle.EGYPTIAN, Blocks.SMOOTH_SANDSTONE_STAIRS, Blocks.CUT_SANDSTONE,
             List.of(Blocks.SMOOTH_SANDSTONE, Blocks.CUT_SANDSTONE, Blocks.SANDSTONE), Blocks.SANDSTONE_WALL,
@@ -64,7 +73,7 @@ public record CityStyle(RoadStyle road, Block step, Block threshold, List<Block>
             own("travertine_bricks", Blocks.CUT_SANDSTONE), own("polished_travertine", Blocks.SMOOTH_SANDSTONE), new Block[]{own("travertine", Blocks.SANDSTONE), Blocks.GRAVEL}, "rebuildrome/illyria/walls", Blocks.GRASS_BLOCK, false);
 
     private static final Map<String, CityStyle> ALL = Map.of("egyptian", EGYPTIAN, "greek", GREEK, "carthaginian", PUNIC, "gallic", GALLIC, "germanic", GERMANIC,
-            "scythian", SCYTHIAN, "thracian", THRACIAN, "illyrian", ILLYRIAN);
+            "scythian", SCYTHIAN, "thracian", THRACIAN, "illyrian", ILLYRIAN, "rome", ROME);
 
     public static CityStyle of(String people) { return ALL.getOrDefault(people, ROMAN); }
 

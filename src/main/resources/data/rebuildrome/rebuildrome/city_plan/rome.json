@@ -758,7 +758,9 @@
   }
  ],
  "core": {
-  "radius": 195,
+  "radius": 200,
+  "along": 5,
+  "across": 3,
   "quarters": [
    [
     {
@@ -771,7 +773,8 @@
          "id": "rome:forum/forum_romanum",
          "side": "south"
         }
-       ]
+       ],
+       "street": 13
       },
       {
        "length": 64,

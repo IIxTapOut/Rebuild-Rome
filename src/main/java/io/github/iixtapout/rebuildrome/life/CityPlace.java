@@ -142,7 +142,19 @@ public final class CityPlace implements Place {
             if (id.contains("temple") || id.contains("pantheon")) for (int s = -1; s <= 1; s += 2)
                 out.add(new int[]{Spot.Kind.PRAY.ordinal(), city.x0 + l.doorX() + dx * 2 + dz * s, l.level() + 1, city.z0 + l.doorZ() + dz * 2 + dx * s, yaw});
         }
+        for (var i : io.github.iixtapout.rebuildrome.city.Avenue.items(city.plan)) {        // benches, fountains and statues along the broad streets
+            Spot.Kind k = switch (i.piece()) { case "sedes" -> Spot.Kind.SIT; case "fons" -> Spot.Kind.WATER; case "statua2", "statua4" -> Spot.Kind.VIEW; default -> null; };
+            if (k == null) continue;
+            int[] f = new int[][]{{0, 1}, {-1, 0}, {0, -1}, {1, 0}}[i.turns() & 3];         // where its front looks
+            beside(out, k, i, f, i.turns() * 90 % 360);
+        }
         return out;
+    }
+
+    private void beside(List<int[]> l, Spot.Kind k, io.github.iixtapout.rebuildrome.city.Avenue.Item i, int[] f, int yaw) {
+        int away = k == Spot.Kind.SIT ? 0 : k == Spot.Kind.WATER ? 3 : 2;
+        for (int s = k == Spot.Kind.SIT ? -1 : 0; s <= (k == Spot.Kind.SIT ? 1 : 0); s++)
+            l.add(new int[]{k.ordinal(), city.x0 + i.x() + f[0] * away + f[1] * s, i.level() + 1, city.z0 + i.z() + f[1] * away + f[0] * s, k == Spot.Kind.SIT ? yaw : (yaw + 180) % 360});
     }
 
     @Override

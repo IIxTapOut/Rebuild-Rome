@@ -113,6 +113,7 @@ public final class CityWorks implements PlacementQueue.Job {
             case PLAN -> {
                 if (!grading.isDone()) return false;
                 ground = grading.join();
+                if (style.rich()) cover();
                 order = order();
                 // noted before the first block is set: a restart in the middle finds its own works again
                 if (city.laid == null) { city.laid = new short[plan.w * plan.d]; Arrays.fill(city.laid, CityState.City.NONE); }
@@ -212,7 +213,7 @@ public final class CityWorks implements PlacementQueue.Job {
 
     /** Nothing to do for the ground itself. */
     private boolean untouched(int i) {
-        return use[i] == CityPlan.NATURAL && ground[i] == now.g(i % plan.w, i / plan.w) && !aboveCut(i) && !(survey.pit[i] && plan.inside[i]);
+        return !rich(i) && use[i] == CityPlan.NATURAL && ground[i] == now.g(i % plan.w, i / plan.w) && !aboveCut(i) && !(survey.pit[i] && plan.inside[i]);
     }
 
     /** Columns of old ruins that go now: those in the quarters built by this tier, and what hangs together with a part that goes – no half a ruin is left. */
@@ -241,6 +242,8 @@ public final class CityWorks implements PlacementQueue.Job {
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
         boolean given = use[i] == CityPlan.STREET || use[i] == CityPlan.SITE || use[i] == CityPlan.WALL;
         if (use[i] == CityPlan.WALL) t = Math.min(t, g);                 // the wall brings its own footing
+        boolean rich = rich(i);
+        given |= rich;
         if (survey.own(i)) {
             tidy(level, i);
             if (t == g && use[i] != CityPlan.STREET && plan.stage(i) <= city.greened) return;             // laid out before: what grows there now is a garden
@@ -276,12 +279,48 @@ public final class CityWorks implements PlacementQueue.Job {
                 level.setBlock(p, y == t - 1 ? subsoil(surface) : Blocks.STONE.defaultBlockState(), FLAGS);
             }
         }
+        if (rich) { level.setBlock(p.set(x, t, z), cover[i] == PAVED ? pavement(i) : style.soil().defaultBlockState(), FLAGS); return; }
         // bare rock between houses gets a cover of soil
         if (plan.inside[i] && use[i] != CityPlan.STREET && use[i] != CityPlan.WALL) {
             BlockState s = level.getBlockState(p.set(x, t, z));
             if (s.is(BlockTags.BASE_STONE_OVERWORLD) || s.is(Blocks.GRAVEL)) level.setBlock(p, style.soil().defaultBlockState(), FLAGS);
         }
     }
+
+    /** Ground of a rich city that is neither street nor house: narrow strips are paved, wider ones become lawns for the gardens. */
+    private static final byte PAVED = 1, LAWN = 2;
+    private byte[] cover;
+
+    private boolean rich(int i) { return style.rich() && plan.inside[i] && use[i] != CityPlan.STREET && use[i] != CityPlan.SITE && use[i] != CityPlan.WALL && !now.fixed[i]; }
+
+    private void cover() {
+        int w = plan.w, d = plan.d;
+        cover = new byte[w * d];
+        boolean[] free = new boolean[w * d];
+        for (int i = 0; i < free.length; i++) free[i] = rich(i);
+        for (int z = 2; z < d - 2; z++) for (int x = 2; x < w - 2; x++) {       // middles of free squares of five blocks
+            boolean open = true;
+            for (int b = -2; b <= 2 && open; b++) for (int a = -2; a <= 2 && open; a++) open = free[(z + b) * w + x + a];
+            if (!open) continue;
+            for (int b = -1; b <= 1; b++) for (int a = -1; a <= 1; a++) cover[(z + b) * w + x + a] = LAWN;
+        }
+        for (int i = 0; i < free.length; i++) if (free[i] && cover[i] == 0) cover[i] = PAVED;
+    }
+
+    private BlockState pavement(int i) {
+        int x = x0 + i % plan.w, z = z0 + i / plan.w;
+        return (Math.floorMod(x, 4) == 0 || Math.floorMod(z, 4) == 0 ? style.border() : style.joint()).defaultBlockState();
+    }
+
+    /** A column of a broad street beside its roadway: kerb, a border, a field with lozenges of marble. */
+    private BlockState promenade(CityPlan.Promenade r, int gx, int gz) {
+        int off = Math.abs(r.off(gx, gz)) - r.road(), half = (r.alongX() ? r.rect().sizeZ() : r.rect().sizeX()) / 2 - r.road(), t = Math.floorMod(r.alongX() ? gx - plan.cx : gz - plan.cz, 14);
+        if (off == 1 || off == half) return style.border().defaultBlockState();
+        int a = Math.abs(off - (half + 1) / 2), b = Math.min(Math.abs(t - 7), 7);
+        return a + b == 2 || a + b == 0 ? LOZENGE : a + b < 2 ? Blocks.POLISHED_GRANITE.defaultBlockState() : style.joint().defaultBlockState();
+    }
+
+    private static final BlockState LOZENGE = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getOptional(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(RebuildRome.MOD_ID, "marble_bricks")).orElse(Blocks.SMOOTH_QUARTZ).defaultBlockState();
 
     /** An old ruin goes down to the new ground, and its cellar is filled. */
     private void raze(ServerLevel level, int i, int t) {
@@ -404,6 +443,9 @@ public final class CityWorks implements PlacementQueue.Job {
             Block[] track = style.road().shoulderBlocks();
             return track[r % track.length].defaultBlockState();
         }
+        CityPlan.Promenade broad = plan.promenade(gx, gz);
+        if (broad != null && Math.abs(broad.off(gx, gz)) > broad.road()) return promenade(broad, gx, gz);
+        if (broad != null) kerb = Math.abs(broad.off(gx, gz)) == broad.road();
         Block[] of = kerb ? style.road().curbBlocks() : style.road().paveBlocks();
         return of[r % of.length].defaultBlockState();
     }
@@ -447,11 +489,15 @@ public final class CityWorks implements PlacementQueue.Job {
             boolean beside = false;
             if (main) {
                 int off = Math.min(Math.abs(gx - plan.cx), Math.abs(gz - plan.cz));
+                if (plan.promenade(gx, gz) != null) continue;             // it has its own lights
                 if (off != 3 || Math.max(Math.abs(gx - plan.cx), Math.abs(gz - plan.cz)) < 6) continue;
             } else {
                 if (use[i] == CityPlan.STREET || use[i] == CityPlan.WALL || use[i] == CityPlan.SITE) continue;
                 for (int k = 0; k < 4; k++) beside |= street(gx + DX[k], gz + DZ[k]);
                 if (!beside) continue;
+                boolean broad = false;
+                for (int k = 0; k < 4; k++) broad |= gx + DX[k] >= 0 && gz + DZ[k] >= 0 && gx + DX[k] < plan.w && gz + DZ[k] < plan.d && plan.promenade(gx + DX[k], gz + DZ[k]) != null;
+                if (broad) continue;
             }
             boolean ok = true;
             for (int[] q : posts) if (Math.abs(q[0] - gx) + Math.abs(q[1] - gz) < (main ? 13 : 17)) { ok = false; break; }

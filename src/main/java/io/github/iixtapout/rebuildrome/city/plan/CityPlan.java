@@ -18,6 +18,23 @@ public final class CityPlan {
     /** Gates of honour over the main streets (Rome). */
     public List<Arch> arches = List.of();
 
+    /** A broad street: its whole breadth, and how far the roadway reaches from its axis; trees, statues and fountains stand beside that. */
+    public record Promenade(Rect rect, boolean alongX, int road) {
+        /** Distance of a column from the axis, signed: north or west is negative. */
+        public int off(int x, int z) { return alongX ? z - rect.centerZ() : x - rect.centerX(); }
+        public boolean contains(int x, int z) { return rect.contains(x, z); }
+    }
+
+    /** Broad streets (Rome): the triumphs go along them. */
+    public List<Promenade> promenades = List.of();
+
+    /** The one this column belongs to, or null; where two meet, none. */
+    public Promenade promenade(int x, int z) {
+        Promenade r = null;
+        for (Promenade p : promenades) if (p.contains(x, z)) { if (r != null) return null; r = p; }
+        return r;
+    }
+
     /** An insula and the tier it opens with. */
     public record Insula(Rect rect, int tier) {}
 
@@ -101,7 +118,7 @@ public final class CityPlan {
     private static final double[] RINGS = {0.22, 0.38, 0.55, 0.72, 0.88, 1};
 
     static CityPlan assemble(CityMap map, int cx, int cz, List<Street> streets, List<Lot> town, List<Rect> blocks, List<Integer> blockOf,
-                             List<Outline.Side> sides, List<WallPlan.Gate> gates, Outline outline, List<CityWish> wishes, CityPlanner.Params p, List<Arch> arches) {
+                             List<Outline.Side> sides, List<WallPlan.Gate> gates, Outline outline, List<CityWish> wishes, CityPlanner.Params p, List<Arch> arches, List<Promenade> promenades) {
         int w = map.w, d = map.d;
         // rings: every building opens with the city tier it is meant for and brings its whole insula along; what holds
         // nothing urgent follows by distance
@@ -196,6 +213,7 @@ public final class CityPlan {
         plan.graded = use;
         plan.net = net;
         plan.sectionLevel = levels.street;
+        plan.promenades = promenades;
         plan.arches = arches.stream().map(a -> new Arch(a.id(), a.x(), a.z(), a.side(), level[a.z() * w + a.x()])).toList();
         return plan;
     }
@@ -216,7 +234,7 @@ public final class CityPlan {
 
     // ------------------------------------------------------------------ saving
 
-    private static final int FORMAT = 3;
+    private static final int FORMAT = 4;
 
     public void write(java.io.DataOutput o) throws java.io.IOException {
         o.writeInt(FORMAT);
@@ -250,11 +268,13 @@ public final class CityPlan {
         for (boolean b : inside) o.writeBoolean(b);
         o.writeInt(arches.size());
         for (Arch a : arches) { o.writeUTF(a.id()); for (int v : new int[]{a.x(), a.z(), a.side(), a.level()}) o.writeInt(v); }
+        o.writeInt(promenades.size());
+        for (Promenade q : promenades) { rect(o, q.rect()); o.writeBoolean(q.alongX()); o.writeInt(q.road()); }
     }
 
     public static CityPlan read(java.io.DataInput in) throws java.io.IOException {
         int format = in.readInt();
-        if (format != FORMAT && format != 2) throw new java.io.IOException("unknown city plan format");
+        if (format != FORMAT && format != 2 && format != 3) throw new java.io.IOException("unknown city plan format");
         boolean drained = in.readBoolean();
         int w = in.readInt(), d = in.readInt(), cx = in.readInt(), cz = in.readInt();
         List<Lot> lots = new ArrayList<>();
@@ -286,6 +306,11 @@ public final class CityPlan {
             List<Arch> arches = new ArrayList<>();
             for (int n = in.readInt(); n > 0; n--) { String id = in.readUTF(); int[] v = ints(in, 4); arches.add(new Arch(id, v[0], v[1], v[2], v[3])); }
             p.arches = arches;
+        }
+        if (format >= 4) {
+            List<Promenade> l = new ArrayList<>();
+            for (int n = in.readInt(); n > 0; n--) { int[] r = ints(in, 4); l.add(new Promenade(new Rect(r[0], r[1], r[2], r[3]), in.readBoolean(), in.readInt())); }
+            p.promenades = l;
         }
         return p;
     }

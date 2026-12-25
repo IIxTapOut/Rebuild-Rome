@@ -252,6 +252,9 @@ public final class CityService {
     }
 
     /** Sets a finished building onto its lot, at most of this level; null if there is no blueprint. */
+    /** Plants that are green in every land, for the whole city. */
+    public static PlacementQueue.Job evergreen(CityState.City c) { return new Evergreen(c); }
+
     public static PlacementQueue.Job building(ServerLevel level, CityState.City c, int i, CityCatalog.Building b, int buildingLevel) {
         String path = b.pack().path() + "/" + b.entry().path();
         int lv = buildingLevel;

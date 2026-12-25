@@ -17,7 +17,7 @@ public final class Calendar {
         /** A sacrifice and a speech from the Rostra. */
         FORUM(2000, 5200),
         /** Chariot races in the Circus Maximus. */
-        RACES(6600, 11400);
+        RACES(5400, 11400);
 
         public final int from, to;
 

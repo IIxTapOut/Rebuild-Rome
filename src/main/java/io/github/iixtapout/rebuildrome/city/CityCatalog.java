@@ -99,13 +99,14 @@ public final class CityCatalog extends SimpleJsonResourceReloadListener {
         Codec<CityCore.Site> site = RecordCodecBuilder.create(i -> i.group(Codec.STRING.fieldOf("id").forGetter(CityCore.Site::id), SIDE.fieldOf("side").forGetter(CityCore.Site::side),
                 Codec.INT.optionalFieldOf("at", -1).forGetter(CityCore.Site::at)).apply(i, CityCore.Site::new));
         Codec<CityCore.Block> block = RecordCodecBuilder.create(i -> i.group(Codec.INT.fieldOf("length").forGetter(CityCore.Block::length),
-                site.listOf().fieldOf("lots").forGetter(CityCore.Block::lots)).apply(i, CityCore.Block::new));
+                site.listOf().fieldOf("lots").forGetter(CityCore.Block::lots), Codec.INT.optionalFieldOf("street", 3).forGetter(CityCore.Block::street)).apply(i, CityCore.Block::new));
         Codec<CityCore.Strip> strip = RecordCodecBuilder.create(i -> i.group(Codec.INT.fieldOf("depth").forGetter(CityCore.Strip::depth),
                 block.listOf().fieldOf("blocks").forGetter(CityCore.Strip::blocks)).apply(i, CityCore.Strip::new));
         Codec<CityCore.Arch> arch = RecordCodecBuilder.create(i -> i.group(Codec.STRING.fieldOf("id").forGetter(CityCore.Arch::id), SIDE.fieldOf("leg").forGetter(CityCore.Arch::leg),
                 Codec.INT.fieldOf("at").forGetter(CityCore.Arch::at)).apply(i, CityCore.Arch::new));
         return RecordCodecBuilder.create(i -> i.group(Codec.INT.fieldOf("radius").forGetter(CityCore::radius), strip.listOf().listOf(4, 4).fieldOf("quarters").forGetter(CityCore::quarters),
-                arch.listOf().optionalFieldOf("arches", List.of()).forGetter(CityCore::arches)).apply(i, CityCore::new));
+                arch.listOf().optionalFieldOf("arches", List.of()).forGetter(CityCore::arches),
+                Codec.INT.optionalFieldOf("along", 0).forGetter(CityCore::along), Codec.INT.optionalFieldOf("across", 0).forGetter(CityCore::across)).apply(i, CityCore::new));
     }
 
     private Map<String, CityCore> cores = Map.of();

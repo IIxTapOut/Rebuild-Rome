@@ -27,15 +27,15 @@ def lot(id_, side, at=None):
     return d
 
 
-def block(length, *lots):
-    return {"length": length, "lots": list(lots)}
+def block(length, *lots, street=None):
+    return {"length": length, "lots": list(lots), **({"street": street} if street else {})}
 
 
 CORE = {
-    "radius": 195,
+    "radius": 200, "along": 5, "across": 3,                               # promenades beside the main streets, east-west and north-south
     "quarters": [
         [   # north-west: forum and Capitol, Curia, Field of Mars
-            {"depth": 51, "blocks": [block(81, lot(R + "forum/forum_romanum", "south")), block(64, lot(R + "forum/capitolium", "east"))]},
+            {"depth": 51, "blocks": [block(81, lot(R + "forum/forum_romanum", "south"), street=13), block(64, lot(R + "forum/capitolium", "east"))]},
             {"depth": 43, "blocks": [block(59, lot(R + "forum/basilica_aemilia", "south")), block(31, lot(R + "forum/curia", "south"))]},
             {"depth": 76, "blocks": [block(59, lot(R + "campus/forum_traiani", "south")), block(51, lot(R + "campus/pantheum", "south")), block(57, lot(R + "campus/mausoleum_augusti", "south"))]},
         ],
@@ -111,9 +111,9 @@ if __name__ == "__main__":
                     along = l["side"] in ("north", "south")
                     w, dp = (sx, sz) if along else (sz, sx)
                     assert w + 2 <= bl["length"] and dp + 2 <= s["depth"], (names[q], l, w, dp, bl["length"], s["depth"])
-                u += bl["length"] + 3
+                u += bl["length"] + bl.get("street", 3)
             v += s["depth"] + 3
-            print(names[q], "strip", s["depth"], "to", v - 3, "length", u - 3)
+            print(names[q], "strip", s["depth"], "to", v - 3, "length", u - bl.get("street", 3) if s["blocks"] else 0)
     out = os.path.join(ROOT, "src/main/resources/data/rebuildrome/rebuildrome/city_plan/rome.json")
     with open(out, "w") as f:
         json.dump(data, f, indent=1)

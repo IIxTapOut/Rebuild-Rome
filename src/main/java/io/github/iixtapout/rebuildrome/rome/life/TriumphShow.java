@@ -64,6 +64,8 @@ final class TriumphShow extends Show {
         final List<double[]> points = new ArrayList<>();
         /** Length up to the foot of the steps. */
         double foot;
+        /** The streets have promenades: there people stand under the trees. */
+        boolean broad;
         Vec3 temple;
         final List<List<Row>> pieces = new ArrayList<>();
 
@@ -137,6 +139,8 @@ final class TriumphShow extends Show {
         Lot cap = p.lots.stream().filter(l -> l.wish().id().equals(Venue.CAPITOL)).findFirst().orElse(null);
         if (cap == null) return null;
         int ox = cap.doorX() + DX[cap.side()] * 4, oz = cap.doorZ() + DZ[cap.side()] * 4;
+        for (CityPlan.Promenade q : p.promenades)                        // along the middle of the broad street before the steps
+            if (q.contains(ox, oz)) { if (q.alongX() == (cap.side() % 2 == 0)) { if (q.alongX()) oz = q.rect().centerZ(); else ox = q.rect().centerX(); } }
         boolean alongX = Math.abs(ox - p.cx) >= Math.abs(oz - p.cz);
         int arm = alongX ? ox < p.cx ? 1 : 3 : oz < p.cz ? 2 : 0;
         int far = 0;
@@ -161,6 +165,7 @@ final class TriumphShow extends Show {
         r.foot = r.length();
         line(r, ex, ez, tx, tz, 0.5, 0);
         int ground = cap.level() + 1;
+        r.broad = !p.promenades.isEmpty();
         r.temple = capitol.at(24.5, 16, 21);
         crowd(r, sx, sz, cx, cz, ground, 4, bend + 4);
         if (bend > 0) crowd(r, cx, cz, ex, ez, ground, bend + 3, 9);
@@ -214,9 +219,9 @@ final class TriumphShow extends Show {
         for (int k = 0; k < n; k++) {
             double a = from + (far - from - left) * k / n, b = from + (far - from - left) * (k + 1) / n;
             List<Row> piece = new ArrayList<>();
-            for (int s = -1; s <= 1; s += 2) for (double off : new double[]{3.3, 4.15}) {
+            for (int s = -1; s <= 1; s += 2) for (double off : r.broad ? new double[]{4.35, 5.15, 7.9} : new double[]{3.3, 4.15}) {
                 double ox = -dz * off * s, oz = dx * off * s;
-                piece.add(new Row(new Vec3(x0 + dx * a + ox, y, z0 + dz * a + oz), new Vec3(x0 + dx * b + ox, y, z0 + dz * b + oz), off < 4 ? 0.95 : 1.15, (float) Math.toDegrees(Math.atan2(ox, -oz))));
+                piece.add(new Row(new Vec3(x0 + dx * a + ox, y, z0 + dz * a + oz), new Vec3(x0 + dx * b + ox, y, z0 + dz * b + oz), off < 4.5 ? 0.95 : 1.15, (float) Math.toDegrees(Math.atan2(ox, -oz))));
             }
             r.pieces.add(piece);
         }

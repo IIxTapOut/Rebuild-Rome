@@ -112,12 +112,62 @@ final class Gardens {
     private void garden(Rect r) {
         int least = Math.min(r.sizeX(), r.sizeZ()), low = Integer.MAX_VALUE, high = Integer.MIN_VALUE;
         for (int z = r.minZ(); z <= r.maxZ(); z++) for (int x = r.minX(); x <= r.maxX(); x++) { low = Math.min(low, y(x, z)); high = Math.max(high, y(x, z)); }
+        if (style.rich()) { splendid(r, low, least, low == high); return; }
         if (least >= 7 && low == high && rnd.nextInt(3) > 0) hortus(r, low);
         else if (least >= 5) grove(r);
         else bed(r);
     }
 
     private int y(int x, int z) { return ground[z * plan.w + x]; }
+
+    /** In a rich city: a lawn with a clipped hedge, crossing paths, a fountain, statue or pine in the middle, cypresses in the corners and flowers in patterns. */
+    private void splendid(Rect r, int y, int least, boolean flat) {
+        int mx = r.centerX(), mz = r.centerZ();
+        boolean along = r.sizeX() >= r.sizeZ();
+        BlockState one = pick(FLOWERS), two = pick(FLOWERS), path = style.joint().defaultBlockState();
+        if (least < 7 || !flat) {                                         // a strip: slim cypresses, flowers in between
+            int n = along ? r.sizeX() : r.sizeZ();
+            for (int z = r.minZ(); z <= r.maxZ(); z++) for (int x = r.minX(); x <= r.maxX(); x++) {
+                int i = along ? x - r.minX() : z - r.minZ(), c = Math.abs(along ? z - mz : x - mx), gy = y(x, z);
+                set(x, gy, z, style.soil().defaultBlockState());
+                boolean rim = least >= 5 && (x == r.minX() || x == r.maxX() || z == r.minZ() || z == r.maxZ());
+                if (rim) set(x, gy + 1, z, hedge());
+                else if ((i + c) % 2 == 0) set(x, gy + 1, z, c % 2 == 0 ? one : two);
+            }
+            for (int i = 2; i < n - 1; i += 5) {
+                int x = along ? r.minX() + i : mx, z = along ? mz : r.minZ() + i;
+                clear(x, y(x, z) + 1, z);
+                cypress(x, y(x, z) + 1, z);
+            }
+            return;
+        }
+        int kind = least >= 11 ? rnd.nextInt(3) : 3;
+        for (int z = r.minZ(); z <= r.maxZ(); z++) for (int x = r.minX(); x <= r.maxX(); x++) {
+            boolean edge = x == r.minX() || x == r.maxX() || z == r.minZ() || z == r.maxZ(), way = Math.abs(x - mx) <= (least >= 11 ? 1 : 0) || Math.abs(z - mz) <= (least >= 11 ? 1 : 0);
+            int near = Math.max(Math.abs(x - mx), Math.abs(z - mz));
+            boolean square = near <= (least >= 11 ? 4 : 2);
+            set(x, y, z, way || square ? path : style.soil().defaultBlockState());
+            if (way || square) set(x, y + 1, z, Blocks.AIR.defaultBlockState());
+            else if (edge) set(x, y + 1, z, hedge());
+            else if (Math.min(Math.min(x - r.minX(), r.maxX() - x), Math.min(z - r.minZ(), r.maxZ() - z)) == 1) set(x, y + 1, z, (x + z) % 2 == 0 ? one : two);
+        }
+        piece(new String[]{"fons", "pinus2", "statua2", rnd.nextBoolean() ? "statua1" : "candelabrum"}[kind], mx, y, mz, rnd.nextInt(4));
+        int out = least >= 11 ? 4 : 2;
+        if (least >= 9) for (int a = -1; a <= 1; a += 2) for (int b = -1; b <= 1; b += 2) {      // in the four lawns
+            int x = (a < 0 ? r.minX() + 2 : r.maxX() - 2), z = b < 0 ? r.minZ() + 2 : r.maxZ() - 2;
+            if (Math.abs(x - mx) <= out || Math.abs(z - mz) <= out) continue;
+            clear(x, y + 1, z);
+            cypress(x, y + 1, z);
+        }
+        if (least >= 11) for (int k = 0; k < 4; k++) piece("sedes", mx + CityWorks.DX[k] * 0 + (k == 1 ? 4 : k == 3 ? -4 : 0), y, mz + (k == 2 ? 4 : k == 0 ? -4 : 0), new int[]{0, 1, 2, 3}[k]);
+    }
+
+    private void clear(int x, int y, int z) { set(x, y, z, Blocks.AIR.defaultBlockState()); }
+
+    private void piece(String name, int x, int y, int z, int turns) {
+        var job = Avenue.piece(level, name, new BlockPos(city.x0 + x, y, city.z0 + z), turns);
+        while (job != null && !job.step(level, 4096)) { }
+    }
 
     /** A garden behind a hedge: paths crossing in the middle, a fountain or a cypress, four beds of flowers. */
     private void hortus(Rect r, int y) {
@@ -197,7 +247,9 @@ final class Gardens {
 
     private BlockState pick(Block[] of) { return of[rnd.nextInt(of.length)].defaultBlockState(); }
 
-    private BlockState hedge() { return style.palms() ? leaf(of("tamarix_leaves", Blocks.ACACIA_LEAVES)) : leaf(rnd.nextInt(7) == 0 ? Blocks.FLOWERING_AZALEA_LEAVES : Blocks.OAK_LEAVES); }
+    private BlockState hedge() {
+        if (style.rich()) return leaf(rnd.nextInt(6) == 0 ? Blocks.FLOWERING_AZALEA_LEAVES : Blocks.AZALEA_LEAVES);
+        return style.palms() ? leaf(of("tamarix_leaves", Blocks.ACACIA_LEAVES)) : leaf(rnd.nextInt(7) == 0 ? Blocks.FLOWERING_AZALEA_LEAVES : Blocks.OAK_LEAVES); }
 
     private static BlockState leaf(Block b) {
         BlockState s = b.defaultBlockState();

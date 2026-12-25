@@ -174,6 +174,10 @@ final class CapitalWorks {
                 CityState.get(l).setDirty();
             }));
         }
+        if (c.definition().home()) {
+            jobs.add(PlacementQueue.lazy("avenues", () -> io.github.iixtapout.rebuildrome.city.Avenue.plant(level, city)));
+            jobs.add(PlacementQueue.lazy("green", () -> CityService.evergreen(city)));
+        }
         jobs.add(PlacementQueue.snow(c.site, city.radius + 40));
         jobs.add(PlacementQueue.once("light", l -> PlacementQueue.submit(l, PlacementQueue.light(c.site, city.radius + 40))));
         return PlacementQueue.sequence(jobs);
