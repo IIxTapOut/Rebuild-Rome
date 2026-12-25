@@ -32,6 +32,8 @@ import java.util.Random;
 public final class Crowd implements Leisure, Director {
     /** Players nearer to the town than this wake it up. */
     private static final int NEAR = 40;
+    /** Ways longer than some 250 blocks nobody goes. */
+    private static final int FARTHEST = 1700;
     /** People are about within this distance of a player, and gone when they are left farther behind. */
     private static final int REACH = 104, LEFT = 150;
     private static final int COLUMNS_PER_TICK = 1500, DOORS_PER_TICK = 2, FIELDS = 96;
@@ -73,7 +75,7 @@ public final class Crowd implements Leisure, Director {
     public WalkMap map() { return map; }
     /** Mean cost per tick in microseconds, for tests and the console. */
     public double cost() { return spentTicks == 0 ? 0 : spent / 1000.0 / spentTicks; }
-    public void resetCost() { spent = spentTicks = 0; }
+    public void resetCost() { spent = spentTicks = 0; paths = 0; }
 
     // ------------------------------------------------------------------ town
 
@@ -158,6 +160,29 @@ public final class Crowd implements Leisure, Director {
         }
         for (Townsman t : people) { t.ground = -1; if (!t.plan.isEmpty()) t.route = -1; }
         ready = !doors.isEmpty();
+        corners.clear();
+        for (int k = 0; place.passing() > 0 && k < 4000 && corners.size() < 70; k++) {
+            int c = rnd.nextInt(map.feet.length);
+            if (Float.isNaN(map.feet[c]) || corners.stream().anyMatch(d -> Math.hypot(d.access() % map.w - c % map.w, d.access() / map.w - c / map.w) < 26)) continue;
+            corners.add(Door.gate(map, c));
+        }
+    }
+
+    /** Places in the streets where people come into sight or go out of it: a great city is larger than what one sees of it. */
+    private final List<Door> corners = new ArrayList<>();
+
+    /** Somewhere in the streets where the player does not look; {@code or} if there is nothing of the kind. */
+    private Door corner(Door or) {
+        List<Door> l = new ArrayList<>(corners.stream().filter(d -> within(d.access())).toList());
+        Collections.shuffle(l, rnd);
+        for (Door d : l) if (!seen(place.x0() + d.access() % map.w + 0.5, map.feet[d.access()], place.z0() + d.access() / map.w + 0.5, 26)) return d;
+        return or;
+    }
+
+    /** Where somebody goes who has nothing left to do here. */
+    private Door goal() {
+        Door home = hidden(d -> d.use() == Place.Use.HOME || d.gate());
+        return home == null || rnd.nextDouble() < place.passing() ? corner(home) : home;
     }
 
     private final List<Door> fresh = new ArrayList<>();
@@ -182,7 +207,18 @@ public final class Crowd implements Leisure, Director {
         return (float) g;
     }
 
-    byte[] way(int goal) { return fields.computeIfAbsent(goal, map::field); }
+    byte[] way(int goal) {
+        byte[] f = fields.get(goal);
+        if (f != null) return f;
+        long t0 = System.nanoTime();
+        fields.put(goal, f = map.field(goal, FARTHEST));
+        paths += System.nanoTime() - t0;
+        return f;
+    }
+
+    /** Time spent on ways so far, and how many are known. */
+    private long paths;
+    public String ways() { return fields.size() + " ways in " + paths / 1000000 + " ms"; }
 
     int column(double x, double z) {
         int cx = Mth.floor(x) - place.x0(), cz = Mth.floor(z) - place.z0();
@@ -228,7 +264,8 @@ public final class Crowd implements Leisure, Director {
         Role role = LifeRules.choose(w, rnd);
         if (role == null) return;
         Door from = role == Role.TRAVELLER ? hidden(Door::gate) : hidden(d -> d.use() == Place.Use.HOME);
-        if (from == null) from = hidden(d -> true);
+        if (from == null || role != Role.TRAVELLER && rnd.nextDouble() < place.passing()) from = corner(from);
+        if (from == null) from = hidden(d -> d.use() != Place.Use.HALL);
         if (from == null) return;
         int heads = switch (role) {
             case COMPANY -> 2 + rnd.nextInt(2);
@@ -255,11 +292,25 @@ public final class Crowd implements Leisure, Director {
         }
     }
 
+    /** Takes in somebody who already walks about; he goes home. */
+    boolean adopt(Townsman t) {
+        Door home = ready && !broken && map != null ? goal() : null;
+        if (home == null) return false;
+        t.crowd = this;
+        t.role = Role.STROLLER;
+        t.pace = LifeRules.pace(Role.STROLLER, false, rnd.nextDouble());
+        t.lane = 0.35 + rnd.nextDouble() * 0.6;
+        t.plan.add(Step.go(home));
+        t.plan.add(Step.in(home, -1));
+        people.add(t);
+        return true;
+    }
+
     /** One of those who go to the games, to the senate, or home from there. */
     private boolean rushing(Place.Rush r, long now, boolean spread) {
         Door there = doors.stream().filter(d -> d.id().equals(r.building())).findFirst().orElse(null);
         if (there == null || !within(there.access())) return false;
-        Door home = hidden(d -> d.use() == Place.Use.HOME || d.gate());
+        Door home = goal();
         if (home == null || r.in() && map.length(way(there.access()), home.access()) < 0) return false;
         Townsman t = RRRegistries.TOWNSMAN.get().create(level);
         if (t == null) return false;
@@ -489,10 +540,12 @@ public final class Crowd implements Leisure, Director {
         t.pose(Pose.STAND);
         int c = column(t.getX(), t.getZ());
         if (t.inside) { t.discard(); return; }
+        Door on = hurry || place.passing() <= 0 ? null : goal();
+        if (on != null) { t.plan.add(Step.go(on)); t.plan.add(Step.in(on, -1)); return; }
         Door best = null;
         int least = Integer.MAX_VALUE;
         for (Door d : doors) {
-            if (hurry && d.gate()) continue;
+            if (hurry && d.gate() || d.use() == Place.Use.HALL) continue;
             double far = Math.hypot(d.access() % map.w - c % map.w, d.access() / map.w - c / map.w);
             if (far * 1.0 >= least) continue;
             if (map.length(way(d.access()), c) < 0 && c >= 0 && map.open(c % map.w, c / map.w)) continue;
@@ -519,7 +572,7 @@ public final class Crowd implements Leisure, Director {
         for (Townsman t : List.copyOf(people)) if (t.distanceToSqr(who) < 32 * 32) home(t, true);
     }
 
-    static net.minecraft.network.chat.Component line(String topic, int n) {
+    public static net.minecraft.network.chat.Component line(String topic, int n) {
         return net.minecraft.network.chat.Component.translatable("rebuildrome.life." + topic + "." + java.util.concurrent.ThreadLocalRandom.current().nextInt(n));
     }
 
@@ -777,7 +830,9 @@ public final class Crowd implements Leisure, Director {
     private boolean enter(Townsman t, Step s, double v) {
         Door d = s.door();
         if (d.gate()) {                                                  // on along the road, out of sight
-            if (s.ticks() < 0 && (!seen(t.getX(), t.getY(), t.getZ(), 26) || t.ticks++ > 400)) { release(t); t.discard(); }
+            if (s.ticks() < 0 && (!seen(t.getX(), t.getY(), t.getZ(), 26) || t.ticks++ > 400)) { release(t); t.discard(); return false; }
+            Door on = s.ticks() < 0 && t.ticks == 30 && place.passing() > 0 ? corner(null) : null;       // looked at: then round the next corner
+            if (on != null) { t.plan.clear(); t.plan.add(Step.go(on)); t.plan.add(Step.in(on, -1)); t.route = -1; t.ticks = 0; t.there = false; }
             return false;
         }
         if (t.inside) {

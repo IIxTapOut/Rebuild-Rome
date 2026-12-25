@@ -3,6 +3,7 @@ package io.github.iixtapout.rebuildrome.rome.stage;
 import io.github.iixtapout.rebuildrome.core.RRRegistries;
 import io.github.iixtapout.rebuildrome.core.RRSounds;
 import io.github.iixtapout.rebuildrome.rome.life.Venue;
+import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -24,6 +25,8 @@ public final class Audience extends Entity {
     public enum Mood { CALM, CHEER, WAVE, ROAR, GASP }
 
     private static final EntityDataAccessor<String> PATH = SynchedEntityData.defineId(Audience.class, EntityDataSerializers.STRING);
+    /** Height of the building's anchor: the thing itself hangs above the sky, see {@link #of}. */
+    private static final EntityDataAccessor<Integer> BASE = SynchedEntityData.defineId(Audience.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> TURNS = SynchedEntityData.defineId(Audience.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> FILL = SynchedEntityData.defineId(Audience.class, EntityDataSerializers.INT);
     /** Mood and a counter, so that the same mood can begin anew. */
@@ -45,11 +48,17 @@ public final class Audience extends Entity {
         blocksBuilding = false;
     }
 
-    /** @param middle where the noise comes from */
+    /**
+     * It is kept above the sky, because the client leaves out whatever stands in a part of the world it has not yet drawn – and Sodium does
+     * not draw what has never been in sight, say the cellar under the seats.
+     *
+     * @param middle where the noise comes from
+     */
     public static Audience of(ServerLevel level, Venue v, Vec3 middle, boolean colours) {
         Audience a = RRRegistries.AUDIENCE.get().create(level);
         if (a == null) return null;
-        a.setPos(v.anchor().getX() + 0.5, v.anchor().getY(), v.anchor().getZ() + 0.5);
+        a.setPos(v.anchor().getX() + 0.5, level.getMaxBuildHeight() + 8, v.anchor().getZ() + 0.5);
+        a.entityData.set(BASE, v.anchor().getY());
         a.entityData.set(PATH, v.path());
         a.entityData.set(TURNS, v.turns());
         a.entityData.set(COLOURS, colours ? 1 : 0);
@@ -59,10 +68,32 @@ public final class Audience extends Entity {
         return a;
     }
 
+    /** People standing in rows in the open. {@code yaw}: where they look. */
+    public record Row(Vec3 from, Vec3 to, double step, float yaw) {}
+
+    public static Audience of(ServerLevel level, java.util.List<Row> rows, Vec3 middle) {
+        Audience a = RRRegistries.AUDIENCE.get().create(level);
+        if (a == null || rows.isEmpty()) return null;
+        BlockPos at = BlockPos.containing(rows.getFirst().from);
+        a.setPos(at.getX() + 0.5, level.getMaxBuildHeight() + 8, at.getZ() + 0.5);
+        a.entityData.set(BASE, at.getY());
+        StringBuilder b = new StringBuilder("@");
+        for (Row r : rows) b.append(String.format(java.util.Locale.ROOT, "%.1f %.1f %.1f %.1f %.1f %.2f %.0f;", r.from.x - a.getX(), r.from.y, r.from.z - a.getZ(), r.to.x - a.getX(), r.to.z - a.getZ(), r.step, r.yaw));
+        a.entityData.set(PATH, b.toString());
+        a.middle = middle;
+        a.until = level.getGameTime() + 100;
+        level.addFreshEntity(a);
+        return a;
+    }
+
+    /** Where the noise comes from now. */
+    public void middle(Vec3 at) { middle = at; }
+
     /** Has to be called now and then, or everybody goes home. */
     public void keep() { until = level().getGameTime() + 100; }
 
     public String path() { return entityData.get(PATH); }
+    public int base() { return entityData.get(BASE); }
     public int turns() { return entityData.get(TURNS); }
     public boolean colours() { return entityData.get(COLOURS) == 1; }
     public float fill() { return entityData.get(FILL) / 100f; }
@@ -110,6 +141,7 @@ public final class Audience extends Entity {
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder b) {
         b.define(PATH, "");
+        b.define(BASE, 0);
         b.define(TURNS, 0);
         b.define(FILL, 0);
         b.define(MOOD, 0);
@@ -117,7 +149,7 @@ public final class Audience extends Entity {
     }
 
     @Override public boolean shouldRenderAtSqrDistance(double d) { return d < 260 * 260; }
-    @Override public AABB getBoundingBoxForCulling() { return getBoundingBox().inflate(120, 50, 120); }
+    @Override public AABB getBoundingBoxForCulling() { return getBoundingBox().inflate(120, 600, 120); }
     @Override public boolean isPickable() { return false; }
     @Override public boolean isPushable() { return false; }
     @Override public boolean isIgnoringBlockTriggers() { return true; }

@@ -28,6 +28,18 @@ final class PeopleScenes {
     private static final BlockPos STAGE = new BlockPos(0, 230, 0);
 
     static void run(ServerLevel level, ServerPlayer p, String[] a) {
+        if (a[1].equals("doors")) {                                       // which houses of the city have a way in
+            for (var c : io.github.iixtapout.rebuildrome.city.CityState.get(level).cities()) {
+                var crowd = io.github.iixtapout.rebuildrome.life.LifeService.crowd(c);
+                if (crowd == null) continue;
+                var with = crowd.doors().stream().collect(java.util.stream.Collectors.groupingBy(d -> d.id().isEmpty() ? "gate" : d.id(), java.util.TreeMap::new, java.util.stream.Collectors.counting()));
+                var all = new io.github.iixtapout.rebuildrome.life.CityPlace(level, c).buildings().stream().collect(java.util.stream.Collectors.groupingBy(b -> b.id(), java.util.TreeMap::new, java.util.stream.Collectors.counting()));
+                RebuildRome.LOGGER.info("[Life] {} people, {} µs per tick, {}; doors {}", crowd.people().size(), (int) crowd.cost(), crowd.ways(), with);
+                all.forEach((id, n) -> { if (with.getOrDefault(id, 0L) < n) RebuildRome.LOGGER.info("[Life] no way into {} of {} {}", n - with.getOrDefault(id, 0L), n, id); });
+                crowd.resetCost();
+            }
+            return;
+        }
         var there = level.getEntities(p, new net.minecraft.world.phys.AABB(STAGE).inflate(30));
         there.forEach(Entity::discard);
         RebuildRome.LOGGER.info("[People] {} gone, {} of them known", there.size(), SHOWN.stream().filter(Entity::isRemoved).count());

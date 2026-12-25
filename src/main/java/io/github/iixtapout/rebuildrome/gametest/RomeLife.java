@@ -1,0 +1,160 @@
+package io.github.iixtapout.rebuildrome.gametest;
+
+import io.github.iixtapout.rebuildrome.RebuildRome;
+import io.github.iixtapout.rebuildrome.city.CityState;
+import io.github.iixtapout.rebuildrome.life.CityPlace;
+import io.github.iixtapout.rebuildrome.life.Crowd;
+import io.github.iixtapout.rebuildrome.life.Townsman;
+import io.github.iixtapout.rebuildrome.military.field.TriumphState;
+import io.github.iixtapout.rebuildrome.rome.life.Calendar;
+import io.github.iixtapout.rebuildrome.rome.life.Calendar.Event;
+import io.github.iixtapout.rebuildrome.rome.life.RomeDays;
+import io.github.iixtapout.rebuildrome.rome.life.RomeDaysState;
+import io.github.iixtapout.rebuildrome.rome.life.RomeNetwork;
+import io.github.iixtapout.rebuildrome.rome.life.Venue;
+import io.github.iixtapout.rebuildrome.senate.SenateService;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.util.FakePlayerFactory;
+
+import java.util.HashMap;
+import java.util.Map;
+
+/** Lets the days of Rome go by in a city that has just been built: a meeting of the senate, a morning on the Forum, market day, a triumph, games and races, and people in the streets all the while. */
+final class RomeLife {
+    private final ServerLevel level;
+    private final CityState.City city;
+    private final ServerPlayer p;
+    private final Crowd crowd;
+    private int act, since;
+    private final Map<Integer, Vec3> last = new HashMap<>();
+    private final Map<Integer, Integer> still = new HashMap<>();
+    private int most, seated, gone, stuck;
+
+    RomeLife(ServerLevel level, CityState.City city) {
+        this.level = level;
+        this.city = city;
+        p = FakePlayerFactory.get(level, new com.mojang.authlib.GameProfile(java.util.UUID.nameUUIDFromBytes("civis".getBytes()), "Civis"));
+        RomeDays.observer = p;
+        Crowd.observer = p;
+        RomeDaysState.get(level).clear();
+        crowd = new Crowd(level, new CityPlace(level, city));
+    }
+
+    private static void require(boolean ok, String what) { if (!ok) throw new IllegalStateException(what); }
+
+    private void at(String building, double x, double y, double z) {
+        Venue v = Venue.of(level, building);
+        require(v != null, "no " + building);
+        Vec3 q = v.at(x, y, z);
+        p.moveTo(q.x, q.y, q.z, 0, 0);
+    }
+
+    private void time(Event e, int more) {
+        long day = 8;
+        while (Calendar.of(day) != e) day++;
+        level.setDayTime(day * Calendar.DAY + e.from + more);
+        require(RomeDays.start(level, e), "no " + e);
+    }
+
+    private void next() { act++; since = 0; RomeDays.stop(); }
+
+    /** One tick; true when everything has been seen. */
+    boolean step() {
+        since++;
+        crowd.tick();
+        crowd.people().forEach(this::watch);
+        most = Math.max(most, crowd.people().size());
+        switch (act) {
+            case 0 -> {                                                  // the way of the triumph
+                String bad = RomeDays.triumphWay(level);
+                require(bad.isEmpty(), "triumph:" + bad);
+                at(Venue.CURIA, 14.5, 1, 22);
+                time(Event.SENATE, 0);
+                next2();
+            }
+            case 1 -> {
+                String r = RomeDays.report(Event.SENATE);
+                seated = Math.max(seated, number(r, "seated "));
+                gone = Math.max(gone, number(r, "gone "));
+                if (r.contains("=-1")) require(RomeNetwork.act(p, "advise 1"), "he may not speak");
+                if (!r.contains("closing") && since < 6000) return false;
+                RebuildRome.LOGGER.info("[GameTest] senate after {} ticks: {}, at most {} seated and {} walking over", since, r, seated, gone);
+                require(r.contains("closing") && seated >= 34 && gone >= 30 && r.contains("=1") && !r.contains("carried null"), "the senate: " + r + ", seated " + seated + ", gone " + gone);
+                require(SenateService.member(p).standing > 0, "advice brings no standing");
+                next();
+                at(Venue.FORUM, 28, 1, 14);
+                time(Event.FORUM, 0);
+            }
+            case 2 -> {
+                String r = RomeDays.report(Event.FORUM);
+                if (!r.contains("over") && since < 4000) return false;
+                RebuildRome.LOGGER.info("[GameTest] forum after {} ticks: {}", since, r);
+                require(r.contains("over") && r.contains("beasts 3") && r.contains("speaker true"), "the forum: " + r);
+                next();
+                at(Venue.CATTLE_MARKET, 23.5, 1, 39);
+                time(Event.MARKET, 400);
+            }
+            case 3 -> {
+                if (since < 300) return false;
+                String r = RomeDays.report(Event.MARKET);
+                RebuildRome.LOGGER.info("[GameTest] market: {}", r);
+                require(r.contains("merchants 4") && number(r, "goods ") >= 40 && number(r, "beasts ") >= 6, "the market: " + r);
+                next();
+                RebuildRome.LOGGER.info("[GameTest] streets: at most {} people, {} stood still for long, {} µs per tick, {}", most, stuck, (int) crowd.cost(), crowd.ways());
+                require(most >= 40, "only " + most + " people in the streets");
+                require(stuck <= most / 12, stuck + " people do not get on");
+                at(Venue.CIRCUS, 84, 9.6, 46);
+                time(Event.RACES, 0);
+            }
+            case 4 -> {
+                String r = RomeDays.report(Event.RACES);
+                if (!r.contains("race 2") && since < 9000) return false;
+                RebuildRome.LOGGER.info("[GameTest] races after {} ticks: {}", since, r);
+                require(r.contains("race 2"), "the races: " + r);
+                next();
+                at(Venue.COLOSSEUM, 52.5, 9.65, 58.4);
+                time(Event.GAMES, 0);
+            }
+            case 5 -> {
+                String r = RomeDays.report(Event.GAMES);
+                if (!r.contains("closing") && since < 16000) return false;
+                RebuildRome.LOGGER.info("[GameTest] games after {} ticks: {}", since, r);
+                require(r.contains("closing"), "the games: " + r);
+                next();
+                return true;
+            }
+            default -> { return true; }
+        }
+        return false;
+    }
+
+    private void next2() { act++; since = 0; }
+
+    private static int number(String r, String key) {
+        int i = r.indexOf(key);
+        if (i < 0) return 0;
+        String s = r.substring(i + key.length());
+        int n = 0;
+        while (n < s.length() && Character.isDigit(s.charAt(n))) n++;
+        return n == 0 ? 0 : Integer.parseInt(s.substring(0, n));
+    }
+
+    /** Whoever wants to walk and does not move for twenty seconds is stuck. */
+    private void watch(Townsman t) {
+        if (t.at() != null || t.isInside() || t.pose() != Townsman.Pose.STAND) { still.remove(t.getId()); return; }
+        Vec3 q = last.put(t.getId(), t.position());
+        int n = q != null && q.distanceToSqr(t.position()) < 1e-6 ? still.merge(t.getId(), 1, Integer::sum) : 0;
+        if (n == 0) still.remove(t.getId());
+        if (n == 400) { stuck++; RebuildRome.LOGGER.info("[GameTest] streets: stands still: {}", t.describe()); }
+    }
+
+    void end() {
+        RomeDays.stop();
+        RomeDays.observer = null;
+        Crowd.observer = null;
+        crowd.people().forEach(net.minecraft.world.entity.Entity::discard);
+        TriumphState.get(level).celebrate(p.getUUID());
+    }
+}

@@ -23,6 +23,12 @@ public final class LifeService {
     /** Console only: colony whose citizens go about in a city that does not belong to it. */
     public static int guests = -1;
 
+    /** Somebody comes into the streets from elsewhere, say out of the Curia, and goes home. False if nobody lives here. */
+    public static boolean adopt(ServerLevel level, Townsman t) {
+        for (var e : CROWDS.entrySet()) if (e.getValue().level == level && e.getKey() instanceof CityState.City c && c.contains(t.blockPosition())) return e.getValue().adopt(t);
+        return false;
+    }
+
     public static Crowd crowd(CityState.City c) { return CROWDS.get(c); }
 
     public static void onServerTick(ServerTickEvent.Post event) {

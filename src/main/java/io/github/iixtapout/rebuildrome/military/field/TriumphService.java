@@ -68,6 +68,7 @@ public final class TriumphService {
     /** A victory worth a triumph (called on conquest). */
     public static void earn(ServerLevel level, ServerPlayer player, String victory) {
         TriumphState.get(level).earn(player.getUUID(), victory);
+        if (io.github.iixtapout.rebuildrome.rome.life.RomeDays.celebrates(player)) TriumphState.get(level).owe(player.getUUID(), victory);
         player.sendSystemMessage(Component.translatable("rebuildrome.triumph.earned", victory).withStyle(ChatFormatting.GOLD));
     }
 
@@ -164,7 +165,7 @@ public final class TriumphService {
                 p.getGameProfile().getName(), String.join(", ", pr.victories));
     }
 
-    private static void firework(ServerLevel level, double x, double y, double z, boolean gold) {
+    public static void firework(ServerLevel level, double x, double y, double z, boolean gold) {
         ItemStack rocket = new ItemStack(Items.FIREWORK_ROCKET);
         IntList colors = gold ? IntList.of(0xFFD24A, 0xFFF2B0) : IntList.of(0xB0151C, 0xFFFFFF);
         rocket.set(DataComponents.FIREWORKS, new Fireworks(1, List.of(

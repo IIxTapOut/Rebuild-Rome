@@ -45,6 +45,9 @@ public class AudienceRenderer extends EntityRenderer<Audience> {
         final int[] light;
         long lit;
         int next;
+        /** They stand about in the open; how high the ground is under them is only known once it has been loaded (NaN: not yet, or no room there). */
+        boolean open;
+        float[] near;
 
         Seats(List<float[]> l, int size) {
             n = l.size();
@@ -70,7 +73,45 @@ public class AudienceRenderer extends EntityRenderer<Audience> {
 
     @Override public ResourceLocation getTextureLocation(Audience a) { return TEXTURE; }
 
+    /** People in rows, see {@link Audience#of(net.minecraft.server.level.ServerLevel, List, Vec3)}. */
+    private static Seats rows(String path) {
+        List<float[]> out = new ArrayList<>();
+        Random r = new Random(path.hashCode());
+        for (String row : path.substring(1).split(";")) {
+            String[] w = row.split(" ");
+            float[] v = new float[7];
+            for (int i = 0; i < 7; i++) v[i] = Float.parseFloat(w[i]);
+            double far = Math.hypot(v[3] - v[0], v[4] - v[2]);
+            int n = (int) Math.max(1, Math.floor(far / v[5]));
+            for (int i = 0; i < n; i++) {
+                double t = (i + 0.5 + (r.nextDouble() - 0.5) * 0.5) / n, off = (r.nextDouble() - 0.5) * 0.45, dx = far < 0.1 ? 0 : (v[3] - v[0]) / far, dz = far < 0.1 ? 0 : (v[4] - v[2]) / far;
+                out.add(new float[]{(float) (v[0] + (v[3] - v[0]) * t - dz * off), v[1], (float) (v[2] + (v[4] - v[2]) * t + dx * off), (float) Math.toRadians(v[6] + (r.nextDouble() - 0.5) * 36), (float) (t * Mth.TWO_PI)});
+            }
+        }
+        Seats s = new Seats(out, 7);
+        s.open = true;
+        s.near = s.y.clone();
+        java.util.Arrays.fill(s.y, Float.NaN);
+        return s;
+    }
+
+    /** Ground for somebody who wants to stand there: a free place at most two blocks higher or lower than expected; the result is the seat below him. */
+    private static float ground(net.minecraft.world.level.Level level, BlockPos.MutableBlockPos at, double x, float near, double z) {
+        int bx = Mth.floor(x), bz = Mth.floor(z);
+        if (!level.hasChunk(bx >> 4, bz >> 4)) return Float.NaN;
+        for (int y = Mth.floor(near) + 1; y >= Mth.floor(near) - 3; y--) {
+            var shape = level.getBlockState(at.set(bx, y, bz)).getCollisionShape(level, at);
+            if (shape.isEmpty()) continue;
+            double top = shape.max(net.minecraft.core.Direction.Axis.Y);
+            if (y == Mth.floor(near) + 1 || top > 1) return Float.NaN;
+            for (int k = 1; k < 3; k++) if (!level.getBlockState(at.set(bx, y + k, bz)).getCollisionShape(level, at).isEmpty()) return Float.NaN;
+            return (float) (y + top - 0.5);
+        }
+        return Float.NaN;
+    }
+
     private static Seats seats(String path) {
+        if (path.startsWith("@")) return SEATS.computeIfAbsent(path, AudienceRenderer::rows);
         return SEATS.computeIfAbsent(path, p -> {
             Blueprint b = BlueprintLocator.load(p + ".blueprint").orElse(null);
             List<float[]> out = new ArrayList<>();
@@ -111,19 +152,21 @@ public class AudienceRenderer extends EntityRenderer<Audience> {
         Vec3 c = entityRenderDispatcher.camera.getPosition();
         // the camera as the blueprint sees it
         double wx = c.x - a.getX(), wz = c.z - a.getZ();
-        float cx = (float) (wx * tc + wz * ts), cz = (float) (-wx * ts + wz * tc), cy = (float) (c.y - a.getY());
+        float cx = (float) (wx * tc + wz * ts), cz = (float) (-wx * ts + wz * tc), cy = (float) (c.y - a.base());
         Vector3f v = entityRenderDispatcher.camera.getLookVector();
         float vx = v.x * tc + v.z * ts, vz = -v.x * ts + v.z * tc, vy = v.y;
         relight(a, s, ts, tc);
         pose.pushPose();
+        pose.translate(0, (s.open ? 0 : a.base()) - a.getY(), 0);
         pose.mulPose(Axis.YP.rotation(-turn));
         VertexConsumer out = buffers.getBuffer(RenderType.entityCutoutNoCull(TEXTURE));
         PoseStack.Pose p = pose.last();
         float time = a.level().getGameTime() % 100000 + partial, since = a.since + partial;
         for (int i = 0; i < s.n; i++) {
-            if (s.rank[i] > a.shown) continue;
-            float dx = s.x[i] - cx, dy = s.y[i] + 1 - cy, dz = s.z[i] - cz, d2 = dx * dx + dy * dy + dz * dz;
+            if (s.rank[i] > a.shown || Float.isNaN(s.y[i])) continue;
+            float dx = s.x[i] - cx, dy = s.y[i] + 1 - (s.open ? (float) c.y : cy), dz = s.z[i] - cz, d2 = dx * dx + dy * dy + dz * dz;
             float along = dx * vx + dy * vy + dz * vz;
+            if (s.open && d2 > 120 * 120) continue;
             if (along < 0 ? d2 > 9 : d2 > 100 && along * along < d2 * 0.12f) continue;
             person(out, p, a, s, i, d2 < 40 * 40, time, since);
         }
@@ -132,12 +175,17 @@ public class AudienceRenderer extends EntityRenderer<Audience> {
 
     /** Some of the seats per frame. */
     private void relight(Audience a, Seats s, float ts, float tc) {
+        if (s.n == 0) return;
         int n = s.lit == a.getId() ? 24 : s.n;
         s.lit = a.getId();
         BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
         for (int k = 0; k < n; k++) {
             int i = s.next = (s.next + 1) % s.n;
-            at.set(a.getX() + s.x[i] * tc - s.z[i] * ts, a.getY() + s.y[i] + 1, a.getZ() + s.x[i] * ts + s.z[i] * tc);
+            if (s.open && Float.isNaN(s.y[i])) {
+                s.y[i] = ground(a.level(), at, a.getX() + s.x[i], s.near[i], a.getZ() + s.z[i]);
+                if (Float.isNaN(s.y[i])) continue;
+            }
+            at.set(a.getX() + s.x[i] * tc - s.z[i] * ts, (s.open ? 0 : a.base()) + s.y[i] + 1, a.getZ() + s.x[i] * ts + s.z[i] * tc);
             s.light[i] = LevelRenderer.getLightColor(a.level(), at);
         }
     }
@@ -162,9 +210,9 @@ public class AudienceRenderer extends EntityRenderer<Audience> {
     private void person(VertexConsumer out, PoseStack.Pose p, Audience a, Seats s, int i, boolean near, float time, float since) {
         float seed = s.rank[i] * 13.7f % 1;
         Audience.Mood mood = a.mood();
-        float up = up(mood, s.angle[i], seed, time, since);
+        float rise = up(mood, s.angle[i], seed, time, since), up = s.open ? 1 : rise;
         boolean moved = mood != Audience.Mood.CALM && mood != Audience.Mood.GASP;
-        float hop = moved && up > 0.9f && mood != Audience.Mood.WAVE ? Math.abs(Mth.sin(time * 0.42f + seed * 9)) * 0.14f : 0;
+        float hop = moved && rise > 0.9f && mood != Audience.Mood.WAVE ? Math.abs(Mth.sin(time * 0.42f + seed * 9)) * 0.14f : 0;
         float sn = s.sin[i], cs = s.cos[i];                              // looks to (-sn, cs), his right hand is at (-cs, -sn)
         float x = s.x[i], z = s.z[i], floor = s.y[i] + 0.5f;
         float hip = floor + 0.05f + up * (12 * K - 0.05f) + hop, neck = hip + 12 * K, back = 0.04f * (1 - up);
@@ -189,7 +237,7 @@ public class AudienceRenderer extends EntityRenderer<Audience> {
             front(out, p, x, z, sn, cs, half, deep, floor + hop, hip, u0 + 28 / 256f, v0 + 8 / 256f, 8, 12, light);
             if (near) back(out, p, x, z, sn, cs, half, deep, floor + hop, hip, u0 + 28 / 256f, v0 + 8 / 256f, 8, 12, light);
         }
-        boolean arms = moved && up > 0.5f || !moved && up > 0.9f && seed > 0.5f;
+        boolean arms = moved && rise > 0.5f || !moved && rise > 0.9f && seed > 0.5f;
         if (near || arms) for (int q = -1; q <= 1; q += 2) {
             float w = 2 * K, off = (half + w) * q, y0 = arms ? neck - 3 * K : neck - 12 * K, lean = arms ? Mth.sin(time * 0.35f + seed * 11 + q) * 0.05f : 0;
             float ax = x - cs * off, az = z - sn * off;

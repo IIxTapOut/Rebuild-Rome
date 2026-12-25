@@ -102,6 +102,7 @@ public final class CityPlace implements Place {
 
     private static Use use(String id) {
         if (id.contains("/house/") || id.contains("domus") || id.contains("insula")) return Use.HOME;
+        if (id.contains("curia") || id.contains("colosseum") || id.contains("circus") || id.contains("ludus")) return Use.HALL;
         if (id.contains("tavern") || id.contains("restaurant")) return Use.INN;
         if (id.contains("thermae")) return Use.BATHS;
         if (id.contains("temple") || id.contains("pantheon") || id.contains("library") || id.contains("theatrum") || id.contains("basilica") || id.contains("/aedes_") || id.contains("capitolium") || id.contains("pantheum") || id.contains("atrium_vestae")) return Use.SIGHT;
@@ -175,6 +176,7 @@ public final class CityPlace implements Place {
     /** The great Rome of the world, not a city of the player's. */
     private boolean rome() { return "rome".equals(city.people); }
     @Override public double bustle() { return rome() ? io.github.iixtapout.rebuildrome.core.RRConfig.ROME_PEOPLE.get() : 1; }
+    @Override public double passing() { return rome() ? 0.65 : 0; }
     @Override public Rush rush(ServerLevel l) { return rome() ? io.github.iixtapout.rebuildrome.rome.life.RomeDays.rush(l) : null; }
     @Override public int citizens() { return rome() ? 80 : city.colony < 0 ? 0 : Integrations.colonies().citizenCount(city.colony); }
 

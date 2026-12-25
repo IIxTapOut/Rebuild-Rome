@@ -60,6 +60,8 @@ final class CircusShow extends Show {
         audience = Audience.of(level, v, middle, true);
     }
 
+    @Override String report() { return phase + " " + since + " race " + number; }
+
     private void phase(Phase p) { phase = p; since = 0; }
 
     @Override
@@ -198,7 +200,7 @@ final class CircusShow extends Show {
     }
 
     private void mount() {
-        ServerPlayer p = driver == null ? null : level.getServer().getPlayerList().getPlayer(driver);
+        ServerPlayer p = driver == null ? null : RomeDays.player(level, driver);
         if (p == null || cars[seat] == null || p.level() != level) { driver = null; return; }
         p.stopRiding();
         Chariot c = cars[seat];
@@ -216,7 +218,7 @@ final class CircusShow extends Show {
     // ------------------------------------------------------------------ the race
 
     private void racing() {
-        ServerPlayer p = driver == null ? null : level.getServer().getPlayerList().getPlayer(driver);
+        ServerPlayer p = driver == null ? null : RomeDays.player(level, driver);
         Race.Car mine = driver == null ? null : race.cars.get(seat);
         if (mine != null) {
             if (p == null || cars[seat] == null || p.getVehicle() != cars[seat]) { mine.reins = null; driver = null; mine = null; }           // he has got off: somebody else drives on
@@ -274,7 +276,7 @@ final class CircusShow extends Show {
         RomeDaysState.get(level).setDirty();
     }
 
-    private String player() { ServerPlayer p = driver == null ? null : level.getServer().getPlayerList().getPlayer(driver); return p == null ? "?" : p.getGameProfile().getName(); }
+    private String player() { ServerPlayer p = driver == null ? null : RomeDays.player(level, driver); return p == null ? "?" : p.getGameProfile().getName(); }
 
     /** What a player gets who has driven himself. */
     private void finish(ServerPlayer p, Race.Car c) {
@@ -314,7 +316,7 @@ final class CircusShow extends Show {
             bar.setProgress((float) Math.clamp(first.way() / (Track.LAPS * Track.LAP + Track.way(0, Track.LINE_SHARE)), 0, 1));
             bar.setName(Component.translatable("rebuildrome.rome.races.bar", Math.min(Track.LAPS, first.lap + 1), Track.LAPS, name(first.number)));
             bar.setColor(switch (first.stable) { case 0 -> BossEvent.BossBarColor.WHITE; case 1 -> BossEvent.BossBarColor.RED; case 2 -> BossEvent.BossBarColor.BLUE; default -> BossEvent.BossBarColor.GREEN; });
-            for (ServerPlayer p : level.players()) if (guests().contains(p)) bar.addPlayer(p); else bar.removePlayer(p);
+            for (ServerPlayer p : RomeDays.players(level)) if (guests().contains(p)) bar.addPlayer(p); else bar.removePlayer(p);
         }
         if (mine != null && driving != null && age % 4 == 0 && mine.down == 0) {
             int place = race.home.size() + 1 + order.indexOf(mine), breath = (int) Math.round(mine.breath * 10);

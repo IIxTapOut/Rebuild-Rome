@@ -20,6 +20,20 @@ public final class Curia {
 
     private static final int FATHERS = 12;
 
+    /** The senate is meeting: its fathers are there in person (rome/life/SenateShow), only the consuls keep their chairs. */
+    public static boolean meeting;
+
+    /** Makes room on the benches for a meeting. */
+    public static void rise(ServerLevel level, AABB hall) {
+        for (var e : level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, hall, e -> e.getPersistentData().contains(RulerService.COURT))) {
+            if (e.getPersistentData().getBoolean(CONSUL)) continue;
+            e.discard();
+        }
+    }
+
+    /** On the second consul and his chair. */
+    private static final String CONSUL = "rebuildrome_consul";
+
     /** Where a point of a building of the city lies in the world: {x, y, z, quarter turns}, or null. */
     static double[] place(ServerLevel level, Capital c, String building, double x, double y, double z) {
         CityState.City city = c.settlement == null ? null : CityState.get(level).of(c.settlement);
@@ -41,11 +55,18 @@ public final class Curia {
         double[] second = place(level, c, id, -t[0], t[1], t[2]);
         if (second == null || !level.isLoaded(BlockPos.containing(second[0], second[1], second[2]))) return;
         AABB hall = AABB.ofSize(new net.minecraft.world.phys.Vec3(second[0], second[1], second[2]), 64, 20, 64);
-        if (!level.getEntitiesOfClass(WanderingTrader.class, hall, e -> e.isAlive() && e.getPersistentData().contains(RulerService.COURT)).isEmpty()) return;
+        if (!level.getEntitiesOfClass(WanderingTrader.class, hall, e -> e.isAlive() && e.getPersistentData().contains(RulerService.COURT) && (meeting || !e.getPersistentData().getBoolean(CONSUL))).isEmpty()) return;
         List<String> names = c.definition().rulers();
         String other = names.get((names.indexOf(c.ruler) + 1) % names.size());
-        RulerService.seat(level, second[0], second[1], second[2], RulerService.yaw(2 + (int) second[3]), "senator#1",
+        AABB chair = AABB.ofSize(new net.minecraft.world.phys.Vec3(second[0], second[1] + 1, second[2]), 2.5, 4, 2.5);
+        var there = level.getEntitiesOfClass(WanderingTrader.class, chair, e -> e.isAlive() && e.getPersistentData().contains(RulerService.COURT));
+        WanderingTrader consul = !there.isEmpty() ? there.getFirst() : RulerService.seat(level, second[0], second[1], second[2], RulerService.yaw(2 + (int) second[3]), "senator#1",
                 Component.translatable("rebuildrome.ruler.name", Component.translatable(c.definition().title()), other), RulerService.COURT, c.settlement);
+        if (consul != null) {
+            consul.getPersistentData().putBoolean(CONSUL, true);
+            if (consul.getVehicle() != null) consul.getVehicle().getPersistentData().putBoolean(CONSUL, true);
+        }
+        if (meeting) return;
         CityCatalog.Building b = CityCatalog.INSTANCE.buildings().join().get(id);
         var bp = BlueprintLocator.load(CityCatalog.INSTANCE.path(id) + ".blueprint");
         if (bp.isEmpty() || b == null) return;

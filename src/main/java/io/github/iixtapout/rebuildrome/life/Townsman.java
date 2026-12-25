@@ -109,6 +109,7 @@ public final class Townsman extends Entity {
         b.define(SPEECH, Optional.empty());
     }
 
+    /** @param people 1 = a speaker, whose words can be read from afar */
     public void look(Wardrobe w, int variant, int people) { entityData.set(LOOK, w.ordinal() | variant << 4 | people << 8); }
     public Wardrobe wardrobe() { return Wardrobe.values()[(entityData.get(LOOK) & 15) % Wardrobe.values().length]; }
     public int variant() { return entityData.get(LOOK) >> 4 & 15; }

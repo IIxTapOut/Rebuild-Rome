@@ -92,7 +92,7 @@ public class TownsmanRenderer extends EntityRenderer<Townsman> {
             pose.popPose();
         }
         pose.popPose();
-        if (t.speech() != null && entityRenderDispatcher.distanceToSqr(t) < 14 * 14) speech(t.speech(), pose, buffers, light, size * (sits ? 1.62f : w.child() ? 2.25f : 2.12f));
+        if (t.speech() != null && entityRenderDispatcher.distanceToSqr(t) < (t.people() == 1 ? 34 * 34 : 14 * 14)) speech(t.speech(), pose, buffers, light, size * (sits ? 1.62f : w.child() ? 2.25f : 2.12f));
         super.render(t, yaw, partial, pose, buffers, light);
     }
 

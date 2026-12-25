@@ -164,11 +164,23 @@ public final class CapitalGameTests {
         helper.onEachTick(() -> {
             if (c[0] != null && c[0].phase == CapitalState.Phase.BUILDING && helper.getTick() % 40 == 0) CapitalService.push(level, c[0]);
         });
+        RomeLife[] days = new RomeLife[1];
         helper.succeedWhen(() -> {
             if (c[0] != null && c[0].phase != CapitalState.Phase.BUILDING && c[0].phase != CapitalState.Phase.STANDING) throw new IllegalStateException("does not fit here");
             helper.assertTrue(c[0] != null && c[0].phase == CapitalState.Phase.STANDING, "still under construction");
             SettlementState s = SettlementManager.get(level).get(c[0].settlement).orElseThrow();
             CityState.City city = CityState.get(level).of(s.id());
+            if (days[0] != null) {                                       // Rome stands: now she shall live
+                boolean over = true;
+                try {
+                    over = days[0].step();
+                } finally {
+                    if (over) { days[0].end(); clear(level, city, people, s, mid, half); }
+                }
+                helper.assertTrue(over, "the days go by");
+                return;
+            }
+            boolean lives = false;
             try {
                 CityGameTests.check(level, city, "capital", false);
                 double[] feet = CityGameTests.walk(level, city);
@@ -194,7 +206,9 @@ public final class CapitalGameTests {
                 require(merchants.size() >= 2, "merchants are missing: " + merchants.size());
                 if (d.home()) {
                     DomusGameTests.inRome(level);
-                    return;
+                    days[0] = new RomeLife(level, city);
+                    lives = true;
+                    helper.assertTrue(false, "the days go by");
                 }
                 BlockPos chest = BlockPos.betweenClosedStream(new AABB(king.blockPosition()).inflate(26, 8, 26)).map(BlockPos::immutable)
                         .filter(b -> level.getBlockEntity(b) instanceof net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity e && e.getLootTable() != null).findFirst().orElse(null);
@@ -214,12 +228,16 @@ public final class CapitalGameTests {
                 throw e;
             } finally {
                 SceneExporter.export(level, mid.offset(-half + 20, -2, -half + 20), mid.offset(half - 20, 75, half - 20), "capital_" + people);
-                CityState.get(level).remove(city);
-                CapitalState.get(level).remove(people);
-                SettlementManager.get(level).remove(s.id());
-                CityGameTests.force(level, mid, half, 0, false);
+                if (!lives) clear(level, city, people, s, mid, half);
             }
         });
+    }
+
+    private static void clear(ServerLevel level, CityState.City city, String people, SettlementState s, BlockPos mid, int half) {
+        CityState.get(level).remove(city);
+        CapitalState.get(level).remove(people);
+        SettlementManager.get(level).remove(s.id());
+        CityGameTests.force(level, mid, half, 0, false);
     }
 
     /** On foot over floors and steps from the street in front of the building to within three blocks of a place inside. */

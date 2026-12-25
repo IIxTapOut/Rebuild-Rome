@@ -18,7 +18,7 @@ public interface Place {
     /** Height of the ground block of a column people may walk on, {@link #NO} if it is none. */
     int walk(int column);
 
-    enum Use { HOME, WORK, INN, BATHS, SIGHT, STORE }
+    enum Use { HOME, WORK, INN, BATHS, SIGHT, STORE, /** not for everybody, and not every day: the Curia, the Colosseum */ HALL }
 
     /** A building with a way in: the column outside its entrance, the side it lies on (0 north, 1 east, 2 south, 3 west) and its ground. */
     record Building(Use use, int x, int z, int side, int level, int minX, int minZ, int maxX, int maxZ, String id) {}
@@ -46,6 +46,9 @@ public interface Place {
 
     /** The ground is being dug up at the moment: nobody looks at the streets anew. */
     default boolean busy() { return false; }
+
+    /** Share of the people who are only passing: they come round a corner and go out of sight again, instead of living behind a door nearby. */
+    default double passing() { return 0; }
 
     /** How much more goes on here than in a town of its size. */
     default double bustle() { return 1; }

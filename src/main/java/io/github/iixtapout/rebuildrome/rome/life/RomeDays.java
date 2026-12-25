@@ -40,6 +40,25 @@ public final class RomeDays {
     private static final Map<UUID, Long> TOLD = new HashMap<>(), CALLED = new HashMap<>();
     private static final Map<UUID, ArmorStand> SEATS = new HashMap<>();
 
+    /** Stands in for a player in GameTests. */
+    public static ServerPlayer observer;
+
+    static List<ServerPlayer> players(ServerLevel level) { return observer != null && observer.level() == level ? List.of(observer) : level.players(); }
+
+    static ServerPlayer player(ServerLevel level, UUID id) { return observer != null && observer.getUUID().equals(id) ? observer : level.getServer().getPlayerList().getPlayer(id); }
+
+    /** How far the show of an event has got; empty if there is none. For tests and the console. */
+    public static String report(Event e) {
+        Show s = show(e);
+        return s == null ? "" : s.report();
+    }
+
+    /** What is wrong with the way of a triumph through this Rome; empty if a chariot can drive it. */
+    public static String triumphWay(ServerLevel level) {
+        TriumphShow.Route r = TriumphShow.route(level);
+        return r == null ? "there is no way" : TriumphShow.check(level, r);
+    }
+
     static long day(ServerLevel level) { return Math.floorDiv(level.getDayTime(), (long) Calendar.DAY); }
 
     static Show show(Event e) { return SHOWS.stream().filter(s -> s.event == e).findFirst().orElse(null); }
@@ -64,13 +83,13 @@ public final class RomeDays {
         });
         if (event.getServer().getTickCount() % 20 != 13) return;
         ServerLevel level = event.getServer().overworld();
-        if (level.players().isEmpty() || !RRConfig.ROME_LIFE.get()) return;
+        if (players(level).isEmpty() || !RRConfig.ROME_LIFE.get()) return;
         Capital rome = CapitalService.rome(level);
         if (rome == null || rome.phase != Phase.STANDING || rome.definition() == null) return;
         long time = level.getDayTime(), today = day(level), t = Math.floorMod(time, (long) Calendar.DAY);
         RomeDaysState st = RomeDaysState.get(level);
         Event e = st.on(today);
-        for (ServerPlayer p : level.players()) if (Math.hypot(p.getX() - rome.site.getX(), p.getZ() - rome.site.getZ()) < rome.definition().radius() + 12) inTheCity(p, e, today, (int) t);
+        for (ServerPlayer p : players(level)) if (Math.hypot(p.getX() - rome.site.getX(), p.getZ() - rome.site.getZ()) < rome.definition().radius() + 12) inTheCity(p, e, today, (int) t);
         if (t < e.from - EARLY || t >= e.to || st.held(e, today) || running(e)) return;
         Show s = make(level, e);
         if (s == null) return;
@@ -82,13 +101,23 @@ public final class RomeDays {
         Venue v = Venue.of(level, switch (e) { case GAMES -> Venue.COLOSSEUM; case RACES -> Venue.CIRCUS; case SENATE -> Venue.CURIA; case FORUM -> Venue.FORUM; case MARKET -> Venue.CATTLE_MARKET; });
         if (v == null) return null;
         Vec3 at = v.at(v.origin()[0], 1, v.origin()[2]);
-        if (level.players().stream().noneMatch(p -> Math.hypot(p.getX() - at.x, p.getZ() - at.z) < 190)) return null;
+        if (players(level).stream().noneMatch(p -> Math.hypot(p.getX() - at.x, p.getZ() - at.z) < 190)) return null;
         return switch (e) {
             case GAMES -> new ColosseumShow(level, v);
             case RACES -> new CircusShow(level, v);
-            default -> null;
+            case SENATE -> new SenateShow(level, v);
+            case FORUM -> new ForumShow(level, v);
+            case MARKET -> new MarketShow(level, v);
         };
     }
+
+    /** A vote of the player's own is taken in the meeting he sits in; false if there is none. */
+    public static boolean divide(ServerPlayer p, double yes, Component what, java.util.function.IntConsumer done) {
+        return show(Event.SENATE) instanceof SenateShow s && s.divide(p, yes, what, done);
+    }
+
+    /** Votes more for whoever speaks for his motion himself. */
+    public static int bonus(ServerPlayer p) { return show(Event.SENATE) instanceof SenateShow s && s.inside().contains(p) ? SenateShow.PRESENT : 0; }
 
     /** Where the people of the city go now, for its crowd (life/). */
     public static io.github.iixtapout.rebuildrome.life.Place.Rush rush(ServerLevel level) {
@@ -143,28 +172,87 @@ public final class RomeDays {
             io.github.iixtapout.rebuildrome.arena.ArenaMatch.show(p, Component.translatable("rebuildrome.rome.name").withStyle(ChatFormatting.GOLD), what, 80);
             p.sendSystemMessage(Component.empty().append(what).withStyle(ChatFormatting.YELLOW).append(" ").append(Bets.button("rebuildrome.rome.calendar.button", "/rom")));
         }
+        invite(p, today, t);
         if (t >= e.from - 700 && t < e.from && CALLED.getOrDefault(p.getUUID(), -1L) != today) {
             CALLED.put(p.getUUID(), today);
             MutableComponent c = Component.translatable("rebuildrome.rome.soon", Component.translatable(e.key())).withStyle(ChatFormatting.YELLOW);
             if (e == Event.GAMES) c.append(" ").append(seat("colosseum"));
             if (e == Event.RACES) c.append(" ").append(seat("circus"));
+            if (e == Event.SENATE) c.append(" ").append(seat("curia"));
             p.sendSystemMessage(c);
         }
     }
+
+    // ------------------------------------------------------------------ the triumph
+
+    /** Does Rome celebrate this man's victories with a triumph of its own? */
+    public static boolean celebrates(ServerPlayer p) {
+        ServerLevel level = p.server.overworld();
+        Capital rome = RRConfig.ROME_LIFE.get() ? CapitalService.rome(level) : null;
+        return rome != null && rome.phase == Phase.STANDING && SenateService.heard(p);
+    }
+
+    private static List<net.minecraft.world.entity.Mob> men(ServerPlayer p) {
+        return new ArrayList<>(p.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, p.getBoundingBox().inflate(48, 24, 48), m -> io.github.iixtapout.rebuildrome.integration.Integrations.units().isOwnedBy(m, p.getUUID())));
+    }
+
+    static final int MEN = io.github.iixtapout.rebuildrome.military.field.TriumphService.MIN_SOLDIERS, MOST = 24;
+    private static final Map<UUID, Long> INVITED = new HashMap<>();
+
+    private static void invite(ServerPlayer p, long today, int t) {
+        ServerLevel level = p.serverLevel();
+        if (t > 11000 || INVITED.getOrDefault(p.getUUID(), -1L) == today || !celebrates(p)) return;
+        List<String> won = io.github.iixtapout.rebuildrome.military.field.TriumphState.get(level).owed(p.getUUID());
+        if (won.isEmpty() || SHOWS.stream().anyMatch(s -> s instanceof TriumphShow)) return;
+        boolean ready = men(p).size() >= MEN;
+        if (!ready && TOLD.getOrDefault(p.getUUID(), -1L) != today) return;
+        INVITED.put(p.getUUID(), ready ? today : INVITED.getOrDefault(p.getUUID(), -1L));
+        if (ready) p.sendSystemMessage(Component.translatable("rebuildrome.triumph.rome.ready", String.join(", ", won)).withStyle(ChatFormatting.GOLD).append(" ").append(Bets.button("rebuildrome.triumph.rome.button", "/rom triumph")));
+        else if (HINTED.getOrDefault(p.getUUID(), -1L) != today) {
+            HINTED.put(p.getUUID(), today);
+            p.sendSystemMessage(Component.translatable("rebuildrome.triumph.rome.men", MEN).withStyle(ChatFormatting.YELLOW));
+        }
+    }
+
+    private static final Map<UUID, Long> HINTED = new HashMap<>();
+
+    /** Begins the triumph a player has earned. */
+    public static boolean triumph(ServerPlayer p) {
+        ServerLevel level = p.server.overworld();
+        var st = io.github.iixtapout.rebuildrome.military.field.TriumphState.get(level);
+        String no = !SenateService.inRome(p) || p.level() != level ? "rebuildrome.rome.seat.far" : st.owed(p.getUUID()).isEmpty() || !celebrates(p) ? "rebuildrome.triumph.rome.none" : men(p).size() < MEN ? "rebuildrome.triumph.rome.men"
+                : Math.floorMod(level.getDayTime(), (long) Calendar.DAY) > 11500 ? "rebuildrome.triumph.rome.night" : SHOWS.stream().anyMatch(s -> s instanceof TriumphShow) ? "rebuildrome.triumph.rome.busy" : "";
+        TriumphShow s = null;
+        if (no.isEmpty()) {
+            List<net.minecraft.world.entity.Mob> men = men(p);
+            men.sort(java.util.Comparator.comparingDouble(m -> m.distanceToSqr(p)));
+            s = TriumphShow.of(level, p, st.owed(p.getUUID()), new ArrayList<>(men.subList(0, Math.min(MOST, men.size()))));
+            if (s == null) no = "rebuildrome.triumph.rome.none";
+        }
+        if (s == null) { p.displayClientMessage(Component.translatable(no, MEN).withStyle(ChatFormatting.RED), true); return false; }
+        st.celebrate(p.getUUID());
+        io.github.iixtapout.rebuildrome.skill.Deeds.count(p, "triumphs");
+        SHOWS.add(s);
+        return true;
+    }
+
+    /** What the triumph brings. */
+    static void crowned(ServerPlayer p, int victories) { SenateService.triumph(p, victories); }
 
     static Component seat(String where) { return Bets.button("rebuildrome.rome.seat", "/rom platz " + where); }
 
     /** Brings a player who is near to a good seat. */
     public static boolean seat(ServerPlayer p, String where) {
         ServerLevel level = p.serverLevel();
-        boolean circus = where.equals("circus");
-        Venue v = level == p.server.overworld() ? Venue.of(level, circus ? Venue.CIRCUS : Venue.COLOSSEUM) : null;
-        Vec3 at = v == null ? null : circus ? v.at(84, 9.65, 46.6) : v.at(52.5, 9.65, 58.4);
+        boolean circus = where.equals("circus"), curia = where.equals("curia");
+        Venue v = level == p.server.overworld() ? Venue.of(level, circus ? Venue.CIRCUS : curia ? Venue.CURIA : Venue.COLOSSEUM) : null;
+        Vec3 first = v == null ? null : circus ? v.at(84, 9.65, 46.6) : curia ? v.at(8.5, 1.65, 18.5) : v.at(52.5, 9.65, 58.4);
+        Vec3 at = curia && first != null && SEATS.values().stream().anyMatch(s -> s.isVehicle() && s.distanceToSqr(first) < 1) ? v.at(20.5, 1.65, 18.5) : first;
         if (at == null || !SenateService.inRome(p) || p.isPassenger()) {
             p.displayClientMessage(Component.translatable("rebuildrome.rome.seat.far").withStyle(ChatFormatting.RED), true);
             return false;
         }
-        sit(p, at, v.yaw(180));
+        sit(p, at, v.yaw(curia ? at.distanceToSqr(v.at(8.5, 1.65, 18.5)) < 1 ? -90 : 90 : 180));
         return true;
     }
 
@@ -203,6 +291,8 @@ public final class RomeDays {
 
     /** Seats never outlive the game. */
     public static void onJoin(net.neoforged.neoforge.event.entity.EntityJoinLevelEvent event) {
+        if (event.loadedFromDisk() && event.getEntity() instanceof net.minecraft.world.entity.Mob m && m.getPersistentData().contains(TriumphShow.MARCH)) TriumphShow.free(m);
+        if (event.loadedFromDisk() && event.getEntity().getTags().contains(Show.TAG)) { event.setCanceled(true); return; }
         if (event.loadedFromDisk() && event.getEntity() instanceof ArmorStand s && s.getPersistentData().contains("rebuildrome_seat")) event.setCanceled(true);
     }
 
@@ -212,5 +302,7 @@ public final class RomeDays {
         SEATS.clear();
         TOLD.clear();
         CALLED.clear();
+        INVITED.clear();
+        HINTED.clear();
     }
 }

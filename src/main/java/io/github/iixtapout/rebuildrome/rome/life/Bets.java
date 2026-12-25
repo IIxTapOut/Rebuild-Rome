@@ -85,7 +85,7 @@ public final class Bets {
     static void settle(Show s, int winner) {
         if (show != s) return;
         BETS.forEach((id, b) -> {
-            ServerPlayer p = s.level.getServer().getPlayerList().getPlayer(id);
+            ServerPlayer p = RomeDays.player(s.level, id);
             if (p == null) return;
             if (b.runner != winner) { p.sendSystemMessage(Component.translatable("rebuildrome.rome.bet.lost", b.stake).withStyle(ChatFormatting.RED)); return; }
             int gain = ArenaRules.payout(b.stake, runners.get(winner).odds);
@@ -99,7 +99,7 @@ public final class Bets {
     /** Nothing has come of it: everybody gets his money back. */
     static void cancel(Show s) {
         if (show != s) return;
-        BETS.forEach((id, b) -> { ServerPlayer p = s.level.getServer().getPlayerList().getPlayer(id); if (p != null) give(p, b.stake); });
+        BETS.forEach((id, b) -> { ServerPlayer p = RomeDays.player(s.level, id); if (p != null) give(p, b.stake); });
         BETS.clear();
         show = null;
     }

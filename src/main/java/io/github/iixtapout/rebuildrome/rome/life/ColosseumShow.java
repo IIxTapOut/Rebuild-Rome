@@ -94,6 +94,8 @@ final class ColosseumShow extends Show {
         return true;
     }
 
+    @Override String report() { return (closing ? "closing" : "act " + act) + (match != null ? " fighting" : "") + " fill " + (audience == null ? 0 : audience.fill()); }
+
     private long seed() { return RomeDays.day(level) * 31 + act * 7; }
 
     /** The next pair is made known, one can bet on it. */

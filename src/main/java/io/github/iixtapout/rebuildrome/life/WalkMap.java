@@ -35,12 +35,35 @@ public final class WalkMap {
         return k < 4 || open(nx, z) && open(x, nz) && Math.abs(feet[z * w + nx] - feet[i]) <= STEP && Math.abs(feet[nz * w + x] - feet[i]) <= STEP;
     }
 
+    /** Which way one can leave a column (bit k = direction k), and what it costs to enter it; worked out once, the town does not move. */
+    private byte[] ways, costs;
+
+    private void prepare() {
+        ways = new byte[w * d];
+        costs = new byte[w * d];
+        for (int i = 0; i < ways.length; i++) {
+            if (Float.isNaN(feet[i])) continue;
+            int m = 0;
+            for (int k = 0; k < 8; k++) if (step(i, k)) m |= 1 << k;
+            ways[i] = (byte) m;
+            costs[i] = (byte) (tight(i % w, i / w) ? 4 : 0);
+        }
+    }
+
+    /** The ground has changed: everything is worked out anew. */
+    public void changed() { ways = null; }
+
     /** Directions towards column {@code goal} from everywhere; people keep off the walls where there is room. */
-    public byte[] field(int goal) {
+    public byte[] field(int goal) { return field(goal, Integer.MAX_VALUE); }
+
+    /** @param most cost up to which it is worked out (a step costs 5, beside a wall 9): the rest of a great city is too far away anyway */
+    public byte[] field(int goal, int most) {
         byte[] dir = new byte[w * d];
         Arrays.fill(dir, NONE);
         if (Float.isNaN(feet[goal])) return dir;
-        int[] cost = new int[w * d];
+        if (ways == null) prepare();
+        int[] cost = new int[w * d], by = new int[8];
+        for (int k = 0; k < 8; k++) by[k] = DZ[k] * w + DX[k];
         Arrays.fill(cost, Integer.MAX_VALUE);
         // Dijkstra with a ring of buckets: the costs of a step are small numbers
         int[][] bucket = new int[RING][64];
@@ -49,19 +72,17 @@ public final class WalkMap {
         dir[goal] = GOAL;
         bucket[0][size[0]++] = goal;
         int left = 1;
-        for (int c = 0; left > 0; c++) {
+        for (int c = 0; left > 0 && c <= most; c++) {
             int b = c % RING;
             for (int n = 0; n < size[b]; n++) {
                 int i = bucket[b][n];
                 left--;
                 if (cost[i] != c) continue;
-                int x = i % w, z = i / w;
+                int x = i % w;
                 for (int k = 0; k < 8; k++) {
-                    int nx = x + DX[k], nz = z + DZ[k];
-                    if (!in(nx, nz)) continue;
-                    int j = nz * w + nx;
-                    if (Float.isNaN(feet[j]) || !step(j, back(k))) continue;
-                    int to = c + (k < 4 ? 5 : 7) + (tight(nx, nz) ? 4 : 0);
+                    int j = i + by[k], nx = x + DX[k];
+                    if (j < 0 || j >= cost.length || nx < 0 || nx >= w || cost[j] <= c || (ways[j] >> back(k) & 1) == 0) continue;
+                    int to = c + (k < 4 ? 5 : 7) + costs[j];
                     if (to >= cost[j]) continue;
                     cost[j] = to;
                     dir[j] = (byte) back(k);

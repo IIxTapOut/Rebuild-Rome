@@ -50,6 +50,9 @@ public final class RomeNetwork {
                 case "bet" -> { if (Bets.place(p, Integer.parseInt(a[1]), Integer.parseInt(a[2]))) return page(p, "bets", Bets.tag(p)); }
                 case "drive" -> { return RomeDays.show(Calendar.Event.RACES) instanceof CircusShow s && s.volunteer(p); }
                 case "stable" -> { if (join(p, Integer.parseInt(a[1]))) return page(p, "bets", Bets.tag(p)); }
+                case "rat" -> { return RomeDays.show(Calendar.Event.SENATE) instanceof SenateShow s && s.page(p); }
+                case "advise" -> { return RomeDays.show(Calendar.Event.SENATE) instanceof SenateShow s && s.advise(p, Integer.parseInt(a[1])); }
+                case "triumph" -> { return RomeDays.triumph(p); }
                 case "seat" -> { return RomeDays.seat(p, a[1]); }
                 default -> { return false; }
             }

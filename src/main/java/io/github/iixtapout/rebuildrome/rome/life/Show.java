@@ -13,6 +13,9 @@ import java.util.List;
 
 /** Something that goes on in one of the great buildings while a player is near enough to see it. */
 abstract class Show {
+    /** On beasts that belong to a show: they are never kept. */
+    static final String TAG = "rebuildrome_show";
+
     final ServerLevel level;
     final Venue venue;
     final Event event;
@@ -31,7 +34,7 @@ abstract class Show {
         this.reach = reach;
     }
 
-    List<ServerPlayer> guests() { return level.players().stream().filter(p -> Math.hypot(p.getX() - middle.x, p.getZ() - middle.z) < reach).toList(); }
+    List<ServerPlayer> guests() { return RomeDays.players(level).stream().filter(p -> Math.hypot(p.getX() - middle.x, p.getZ() - middle.z) < reach).toList(); }
 
     /** One tick; false when it is over. */
     final boolean tick() {
@@ -44,6 +47,39 @@ abstract class Show {
     }
 
     abstract boolean step();
+
+    /** How far it has got, for tests and the console. */
+    String report() { return "at " + age; }
+
+    /** A piece of the scene: what is done, and how long until the next one, at most {@code ticks}. */
+    private record Beat(Runnable deed, java.util.function.BooleanSupplier over, int ticks) {}
+
+    private final java.util.ArrayDeque<Beat> beats = new java.util.ArrayDeque<>();
+    private Beat now;
+    private int left;
+
+    final void beat(int ticks, Runnable deed) { beats.add(new Beat(deed, null, ticks)); }
+
+    /** The next piece begins as soon as {@code over}, at the latest after {@code ticks}. */
+    final void beat(int ticks, Runnable deed, java.util.function.BooleanSupplier over) { beats.add(new Beat(deed, over, ticks)); }
+
+    /** Lets these come before everything else that is still to come. */
+    final void between(Runnable script) {
+        List<Beat> rest = List.copyOf(beats);
+        beats.clear();
+        script.run();
+        beats.addAll(rest);
+    }
+
+    /** Plays on; false when nothing is left. */
+    final boolean play() {
+        if (now != null && --left > 0 && (now.over == null || !now.over.getAsBoolean())) return true;
+        now = beats.poll();
+        if (now == null) return false;
+        left = now.ticks;
+        now.deed.run();
+        return true;
+    }
 
     /** Takes everything away. */
     void end() { if (audience != null) audience.discard(); }

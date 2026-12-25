@@ -64,6 +64,9 @@ public final class People {
         if (!culture.isEmpty()) return look(culture);
         if (data.contains(BanditService.TAG)) return "bandit";
         if (e.getTags().contains(io.github.iixtapout.rebuildrome.arena.ArenaMatch.TAG)) return "gladiator";
+        String own = data.getString(KEY);
+        if (own.isEmpty() && e instanceof WanderingTrader) own = io.github.iixtapout.rebuildrome.capital.RulerService.look(level, e);
+        if (!own.isEmpty()) return own;
         if (e instanceof WanderingTrader) {
             if (data.contains(CityMarket.KEY)) return "roman";
             if (data.hasUUID(SettlementMarket.KEY)) return SettlementManager.get(level).get(data.getUUID(SettlementMarket.KEY)).map(s -> look(s.culture())).orElse("roman");

@@ -59,8 +59,8 @@ public final class RomeScreen extends Screen {
     @Override
     protected void init() {
         ListTag runners = data.getList("runners", Tag.TAG_COMPOUND);
-        w = kind.equals("calendar") ? 372 : 286;
-        h = switch (kind) { case "calendar" -> 208; case "bets" -> 82 + 24 * runners.size() + (data.getBoolean("races") ? 10 : 0); default -> 168; };
+        w = kind.equals("calendar") ? 372 : kind.equals("counsel") ? 320 : 286;
+        h = switch (kind) { case "calendar" -> 208; case "bets" -> 82 + 24 * runners.size() + (data.getBoolean("races") ? 10 : 0); default -> 170; };
         left = (width - w) / 2;
         top = Math.max(4, (height - h) / 2);
         switch (kind) {
@@ -90,8 +90,28 @@ public final class RomeScreen extends Screen {
                     addRenderableWidget(b);
                 }
             }
-            default -> { }
+            default -> {
+                String topic = data.getString("topic");
+                for (int k = 0; k < 3; k++) {
+                    int n = k;
+                    addRenderableWidget(Button.builder(t("senate.topic." + topic + "." + PARTY[k]), b -> { send("advise " + n); onClose(); }).bounds(left + 8, top + 62 + k * 34, w - 16, 18).build());
+                }
+            }
         }
+    }
+
+    private static final String[] PARTY = {"optimates", "populares", "militares"};
+
+    private void counsel(GuiGraphics g) {
+        String topic = data.getString("topic");
+        int ticks = Math.max(0, data.getInt("ticks") - (int) ((System.currentTimeMillis() - came) / 50));
+        Component rest = t("bet.closes", ticks / 20 + 1);
+        if (ticks == 0) { onClose(); return; }
+        g.drawString(font, rest, left + w - 8 - font.width(rest), top + 6, 0xFFF6E3A8, true);
+        g.drawString(font, t("senate.topic." + topic + ".title").copy().withStyle(ChatFormatting.BOLD), left + 8, top + 25, INK, false);
+        int y = top + 37;
+        for (var line : font.split(t("senate.topic." + topic + ".question"), w - 16)) { g.drawString(font, line, left + 8, y, INK, false); y += 10; }
+        for (int k = 0; k < 3; k++) g.drawString(font, t("senate.pleases." + PARTY[k]), left + 12, top + 82 + k * 34, MUTED, false);
     }
 
     private int[] cell(int k) { return new int[]{left + 8 + k % 4 * 90, top + 26 + k / 4 * 56, 86, 52}; }
@@ -134,7 +154,7 @@ public final class RomeScreen extends Screen {
     public void render(GuiGraphics g, int mx, int my, float partial) {
         super.render(g, mx, my, partial);
         g.drawString(font, title.copy().withStyle(ChatFormatting.BOLD), left + 8, top + 6, 0xFFE8C766, true);
-        if (kind.equals("calendar")) calendar(g); else if (kind.equals("bets")) bets(g);
+        if (kind.equals("calendar")) calendar(g); else if (kind.equals("bets")) bets(g); else counsel(g);
     }
 
     private void calendar(GuiGraphics g) {

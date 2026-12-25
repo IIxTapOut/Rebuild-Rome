@@ -108,6 +108,11 @@ final class AutotestConsole {
                 case "rome" -> {                                                        // rome <page>; rome start <event>; rome fill <share> <mood>
                     String[] a = arg.split(" ");
                     if (a[0].equals("start")) server.submit(() -> io.github.iixtapout.rebuildrome.rome.life.RomeDays.start(server.overworld(), io.github.iixtapout.rebuildrome.rome.life.Calendar.Event.valueOf(a[1]))).join();
+                    else if (a[0].equals("men")) server.submit(() -> {                       // rome men <n> [victory …]: soldiers and victories for a triumph
+                        var sp = server.getPlayerList().getPlayers().get(0);
+                        io.github.iixtapout.rebuildrome.senate.SenateService.lend(sp, io.github.iixtapout.rebuildrome.senate.SenateService.member(sp), Integer.parseInt(a[1]));
+                        for (int k = 2; k < a.length; k++) io.github.iixtapout.rebuildrome.military.field.TriumphState.get(server.overworld()).owe(sp.getUUID(), a[k]);
+                    }).join();
                     else if (a[0].equals("stop")) server.submit(io.github.iixtapout.rebuildrome.rome.life.RomeDays::stop).join();
                     else if (a[0].equals("fill")) server.submit(() -> { for (var e : server.overworld().getAllEntities()) if (e instanceof io.github.iixtapout.rebuildrome.rome.stage.Audience q) { q.fill(Double.parseDouble(a[1])); q.mood(io.github.iixtapout.rebuildrome.rome.stage.Audience.Mood.valueOf(a[2]), 400); } }).join();
                     else PacketDistributor.sendToServer(new io.github.iixtapout.rebuildrome.rome.life.RomeNetwork.Act(arg));

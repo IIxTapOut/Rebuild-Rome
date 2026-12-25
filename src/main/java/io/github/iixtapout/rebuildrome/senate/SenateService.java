@@ -135,6 +135,63 @@ public final class SenateService {
         SenateState.get(p.server.overworld()).setDirty();
     }
 
+    /** He has gone up to the Capitol in triumph: coin, standing, the favour of people and generals, and glory. */
+    public static void triumph(ServerPlayer p, int victories) {
+        ServerLevel level = p.server.overworld();
+        int n = Math.clamp(victories, 1, 6), pay = Pace.reward(40 + 25 * n);
+        p.getInventory().placeItemBackInInventory(new ItemStack(RRRegistries.DENARIUS.get(), Math.max(1, pay)));
+        io.github.iixtapout.rebuildrome.skill.SkillService.gain(p, 30 + 10 * n);
+        double by = 0;
+        if (heard(p)) {
+            Member m = member(p);
+            by = (5 + 2 * n) * speed(p);
+            m.standing(by);
+            m.favour(Party.POPULARES, 8);
+            m.favour(Party.MILITARES, 8);
+            SenateState.get(level).setDirty();
+        }
+        title(p, Component.translatable("rebuildrome.triumph.rome.crowned"), Component.translatable("rebuildrome.triumph.rome.crowned.sub"));
+        tell(p, Component.translatable("rebuildrome.triumph.rome.reward", pay, (int) Math.round(by)).withStyle(ChatFormatting.GOLD));
+        DiplomacyState.get(level).addChronicle(DiplomacyService.day(level), "rebuildrome.chronicle.triumph_rome", p.getGameProfile().getName());
+    }
+
+    /** Does his word count in the Curia? */
+    public static boolean heard(ServerPlayer p) { return on(p.server.overworld()) && !member(p).crossed; }
+
+    /** What his advice weighs against that of a whole party (which is worth about 1). */
+    public static double weight(ServerPlayer p) {
+        Member m = member(p);
+        return m.emperor ? 100 : 0.8 + m.standing / 50 + 0.2 * m.office;
+    }
+
+    /** He has given the senate advice that pleases a party; if it was followed, something comes of it. */
+    public static void counsel(ServerPlayer p, Party q, boolean followed) {
+        ServerLevel level = p.server.overworld();
+        if (!heard(p)) return;
+        Member m = member(p);
+        for (Party o : Party.values()) m.favour(o, o == q ? 4 : -1);
+        m.standing((followed ? 1.5 : 0.75) * speed(p));
+        SenateState.get(level).setDirty();
+        if (!followed) { tell(p, Component.translatable("rebuildrome.senate.counsel.unheard", party(q)).withStyle(ChatFormatting.YELLOW)); return; }
+        Component gift = Component.empty();
+        switch (q) {
+            case OPTIMATES -> {
+                int n = Pace.reward(10 + 5 * m.office);
+                p.getInventory().placeItemBackInInventory(new ItemStack(RRRegistries.DENARIUS.get(), Math.max(1, n)));
+                gift = Component.translatable("rebuildrome.senate.counsel.optimates", n);
+            }
+            case POPULARES -> {
+                for (ColonyAccess.ColonyInfo c : Integrations.colonies().colonies(level)) if (Integrations.colonies().isMember(level, c.id(), p)) Integrations.colonies().cheer(level, c.id(), 2);
+                gift = Component.translatable("rebuildrome.senate.counsel.populares");
+            }
+            case MILITARES -> {
+                p.getInventory().placeItemBackInInventory(new ItemStack(net.minecraft.world.item.Items.IRON_INGOT, 8 + 4 * m.office));
+                gift = Component.translatable("rebuildrome.senate.counsel.militares", 8 + 4 * m.office);
+            }
+        }
+        tell(p, Component.translatable("rebuildrome.senate.counsel.followed", gift).withStyle(ChatFormatting.GREEN));
+    }
+
     /** Called for everything the player does that counts as a deed: see {@link SenateRules#worth}. */
     public static void deed(ServerPlayer p, String deed, double times) {
         ServerLevel level = p.server.overworld();
@@ -329,16 +386,23 @@ public final class SenateService {
         return out;
     }
 
+    private static int count(ServerPlayer p, Member m) {
+        return Math.min(SenateRules.SEATS, SenateRules.votes(shares(m, m.ballot), m.emperor ? 0 : m.ballot.luck) + io.github.iixtapout.rebuildrome.rome.life.RomeDays.bonus(p));
+    }
+
+    private static Component matter(Member m) {
+        return m.ballot.motion == null ? Component.translatable("rebuildrome.senate.election", Component.translatable("rebuildrome.office." + Office.of(m.office + 1).key)) : motion(m.ballot);
+    }
+
     /** The vote is taken. */
-    private static void vote(ServerPlayer p, Member m) {
+    private static void vote(ServerPlayer p, Member m, int votes) {
         Ballot b = m.ballot;
-        int votes = SenateRules.votes(shares(m, b), m.emperor ? 0 : b.luck);
         long day = DiplomacyService.day(p.serverLevel());
         boolean yes = SenateRules.carried(votes);
+        Component what = matter(m);
         m.ballot = null;
         m.nextVote = day + Math.max(1, (b.motion == null ? 2 : b.motion.pause) - room(p, io.github.iixtapout.rebuildrome.domus.DomusRules.Piece.TURRIS));
         for (Party q : Party.values()) if (b.promised[q.ordinal()]) m.promises.add(new SenateState.Promise(q, day + SenateRules.PROMISE_DAYS));
-        Component what = b.motion == null ? Component.translatable("rebuildrome.senate.election", Component.translatable("rebuildrome.office." + Office.of(m.office + 1).key)) : motion(b);
         tell(p, Component.translatable(yes ? "rebuildrome.senate.carried" : "rebuildrome.senate.rejected", what, votes, SenateRules.SEATS - votes).withStyle(yes ? ChatFormatting.GREEN : ChatFormatting.RED));
         if (yes) {
             m.won++;
@@ -671,7 +735,13 @@ public final class SenateService {
                     if (m.ballot == null) break;
                     if (!present(p)) { say(p, "come_to_rome"); break; }
                     if (day < m.ballot.day) break;
-                    vote(p, m);
+                    Ballot b = m.ballot;
+                    int votes = count(p, m);
+                    if (io.github.iixtapout.rebuildrome.rome.life.RomeDays.divide(p, votes / (double) SenateRules.SEATS, matter(m), n -> { if (m.ballot == b && !p.hasDisconnected()) vote(p, m, n); })) {
+                        p.connection.send(new net.minecraft.network.protocol.game.ClientboundContainerClosePacket(0));      // he shall see it
+                        return;
+                    }
+                    vote(p, m, votes);
                 }
                 case "withdraw" -> { m.ballot = null; m.nextVote = day + 1; }
                 case "rubicon" -> Rubicon.cross(p, m);

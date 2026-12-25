@@ -110,7 +110,18 @@ public final class RulerService {
         king.setYBodyRot(yaw);
         king.startRiding(seat, true);
         People.set(king, look);
+        king.getPersistentData().putString(People.KEY, look);            // so that he looks the same when the world is loaded again
         return king;
+    }
+
+    /** How somebody looks who has been set on a throne before his looks were remembered. */
+    public static String look(ServerLevel level, net.minecraft.world.entity.Entity e) {
+        var data = e.getPersistentData();
+        boolean court = data.hasUUID(COURT);
+        if (!court && !data.hasUUID(KEY)) return "";
+        String culture = SettlementManager.get(level).get(data.getUUID(court ? COURT : KEY)).map(SettlementState::culture).orElse("roman");
+        if (court) return "senator#" + (1 + Math.floorMod(e.getUUID().hashCode(), 7));
+        return culture.equals("roman") ? "senator#0" : "king#" + Math.max(0, kings().indexOf(culture));
     }
 
     /** Whose king looks like what: position = variant of the look "king" ({@code tools/peoples.py}). */

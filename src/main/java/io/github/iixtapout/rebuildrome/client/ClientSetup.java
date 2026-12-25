@@ -18,6 +18,10 @@ public final class ClientSetup {
         modBus.addListener(io.github.iixtapout.rebuildrome.client.legend.LegendModels::baked);
         modBus.addListener((EntityRenderersEvent.AddLayers e) -> io.github.iixtapout.rebuildrome.client.elephant.HowdahLayer.attach(e));
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(CityOutlines::render);
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.RenderHandEvent e) -> {      // both hands on the reins
+            var p = net.minecraft.client.Minecraft.getInstance().player;
+            if (p != null && p.getVehicle() instanceof io.github.iixtapout.rebuildrome.rome.race.Chariot) e.setCanceled(true);
+        });
         io.github.iixtapout.rebuildrome.client.tactics.TacticsClient.register(modBus);
     }
 

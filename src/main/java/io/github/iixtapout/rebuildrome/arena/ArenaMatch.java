@@ -106,6 +106,8 @@ public final class ArenaMatch {
         m.setYHeadRot(arena.yaw(side));
         m.setNoAi(true);
         m.addTag(TAG);
+        var sight = m.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.FOLLOW_RANGE);
+        if (arena.great() && sight != null) sight.setBaseValue(64);                       // from one gate to the other
         for (var s : net.minecraft.world.entity.EquipmentSlot.values()) m.setDropChance(s, 0);
         m.setCustomName(name.isEmpty() ? Component.translatable("rebuildrome.unit." + g.id()) : Component.translatable("rebuildrome.arena.fighter", name, Component.translatable("rebuildrome.unit." + g.id())));
         m.setCustomNameVisible(true);
@@ -226,6 +228,7 @@ public final class ArenaMatch {
                 if (age % 10 == 0) {
                     LivingEntity foe = nearest(m, 1 - s, p);
                     if (foe != null && m.getTarget() != foe) m.setTarget(foe);
+                    if (foe != null && arena.great() && m.distanceToSqr(foe) > 100) m.getNavigation().moveTo(foe, 1.1);      // too far apart to go for each other by themselves
                 }
                 if (kinds.get(m.getUUID()).net()) cast(m);
                 // behind a large shield he would stand for minutes: every few seconds he opens up, that is the moment to strike
