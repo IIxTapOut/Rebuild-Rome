@@ -117,6 +117,9 @@ public final class SettingsScreen extends Screen {
             b.active = mine;
             addRenderableWidget(b);
         }
+        Button music = Button.builder(Component.translatable("rebuildrome.settings.music"), x -> minecraft.setScreen(new io.github.iixtapout.rebuildrome.client.music.MusicScreen(this))).bounds(left + W - 62, top + 1, 58, 16).build();
+        music.setTooltip(Tooltip.create(Component.translatable("rebuildrome.settings.music.hint")));
+        addRenderableWidget(music);
         for (int k = 0; k < factors.size(); k++) {
             Slider s = new Slider(factors.get(k), left + W - 168, top + 48 + k * ROW, 160);
             s.active = mine;

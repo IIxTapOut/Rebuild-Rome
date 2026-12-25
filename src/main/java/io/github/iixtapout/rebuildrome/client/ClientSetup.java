@@ -23,6 +23,7 @@ public final class ClientSetup {
             if (p != null && p.getVehicle() instanceof io.github.iixtapout.rebuildrome.rome.race.Chariot) e.setCanceled(true);
         });
         io.github.iixtapout.rebuildrome.client.tactics.TacticsClient.register(modBus);
+        io.github.iixtapout.rebuildrome.client.music.TownMusic.register();
     }
 
     private static void renderers(EntityRenderersEvent.RegisterRenderers e) {

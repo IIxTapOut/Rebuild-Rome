@@ -104,6 +104,11 @@ final class AutotestConsole {
                 case "retinue" -> PacketDistributor.sendToServer(new io.github.iixtapout.rebuildrome.retinue.RetinueNetwork.Order(arg));
                 case "retinuehover" -> io.github.iixtapout.rebuildrome.client.RetinueScreen.devHover = arg;
                 case "senate" -> { if (arg.isEmpty()) PacketDistributor.sendToServer(new io.github.iixtapout.rebuildrome.senate.SenateNetwork.Act("")); else if (arg.startsWith("tab ")) io.github.iixtapout.rebuildrome.client.SenateScreen.devTab(Integer.parseInt(arg.substring(4))); else PacketDistributor.sendToServer(new io.github.iixtapout.rebuildrome.senate.SenateNetwork.Act(arg)); }
+                case "music" -> {                                                       // music; music page; music <piece>
+                    if (arg.equals("page")) mc.setScreen(new io.github.iixtapout.rebuildrome.client.music.MusicScreen(null));
+                    else if (!arg.isEmpty()) io.github.iixtapout.rebuildrome.client.music.TownMusic.wish(io.github.iixtapout.rebuildrome.music.Tunes.of(arg));
+                    RebuildRome.LOGGER.info("[Console] music: {}; server: {}", io.github.iixtapout.rebuildrome.client.music.TownMusic.report(), server.submit(() -> io.github.iixtapout.rebuildrome.music.MusicService.report(server.getPlayerList().getPlayers().get(0))).join());
+                }
                 case "settings" -> mc.setScreen(new io.github.iixtapout.rebuildrome.client.SettingsScreen(null, arg.equals("rome")));
                 case "rome" -> {                                                        // rome <page>; rome start <event>; rome fill <share> <mood>
                     String[] a = arg.split(" ");

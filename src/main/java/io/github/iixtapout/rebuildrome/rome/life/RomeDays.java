@@ -95,6 +95,18 @@ public final class RomeDays {
 
     public static boolean running(Event e) { return show(e) != null; }
 
+    /** The games or the races are so near that one hears nothing else. */
+    public static boolean loud(ServerPlayer p) {
+        for (Show s : SHOWS) if ((s.event == Event.GAMES || s.event == Event.RACES) && s.level == p.level() && Math.hypot(p.getX() - s.middle.x, p.getZ() - s.middle.z) < Math.min(s.reach, 90)) return true;
+        return false;
+    }
+
+    /** He rides in his triumph, or stands near enough to see it pass. */
+    public static boolean marching(ServerPlayer p) {
+        for (Show s : SHOWS) if (s instanceof TriumphShow t && s.level == p.level() && s.level.getPlayerByUUID(t.hero) instanceof net.minecraft.world.entity.player.Player h && h.distanceToSqr(p) < 120 * 120) return true;
+        return false;
+    }
+
     public static void onServerTick(ServerTickEvent.Post event) {
         for (Show s : List.copyOf(SHOWS)) {
             boolean on;
@@ -288,7 +300,7 @@ public final class RomeDays {
         Venue v = level == p.server.overworld() ? Venue.of(level, circus ? Venue.CIRCUS : curia ? Venue.CURIA : Venue.COLOSSEUM) : null;
         Vec3 first = v == null ? null : circus ? v.at(84, 9.65, 46.6) : curia ? v.at(8.5, 1.65, 18.5) : v.at(51.5, 10, 58.25);
         Vec3 at = curia && first != null && SEATS.values().stream().anyMatch(s -> s.isVehicle() && s.distanceToSqr(first) < 1) ? v.at(20.5, 1.65, 18.5) : first;
-        if (at == null || !SenateService.inRome(p) || p.isPassenger()) {
+        if (at == null || !SenateService.inRome(p) || p.isPassenger() && p.getVehicle() != SEATS.get(p.getUUID())) {
             p.displayClientMessage(Component.translatable("rebuildrome.rome.seat.far").withStyle(ChatFormatting.RED), true);
             return false;
         }

@@ -3,7 +3,7 @@
 **Stand:** 2026-12-25 (nachmittags) · zuletzt bearbeitet von: Claude (Opus 5.6) · Version 0.6.0+
 
 ## Nächste Aufgaben
-1. **Musik für alle neun Völker** (Finn, 25.12. 13:35): selbst komponiert, nur in Dörfern und Städten des jeweiligen Volks. In Arbeit.
+1. **Musik der Völker** ist fertig (Finn, 25.12. 13:35; `systeme/musik.md`). Hörprobe geschickt → was Finn am Klang ändern will, geht vor.
 2. **Rom und Reich, Stufen 4 bis 8** (Finn, 25.12. 11:01, „macht das mal auf jeden Fall gerne“), Plan und Reihenfolge: `konzept/rom-und-reich.md`. Stufen 1 bis 3 sind fertig (Spiele, Senat, Triumph, Prachtstraße, Streifen,
    Menschen mit Namen, Ereignisse). Als Nächstes: Handelshaus am Tiber, Schreibstube im Haus, Reisewagen. Ohne Klienten am Morgen und ohne Gericht, keine einfachen Soldaten in Rom anwerben.
 3. Danach Fachleute und Orte mit Nutzen, Provinzen, Bürgerkrieg (`konzept/buergerkrieg.md`), Gladiatorenschule und eigene Spuren.
@@ -11,6 +11,8 @@
 5. Finns Probespiel und was er daraus wünscht.
 
 ## Zuletzt erledigt
+- **25.12. nachmittags – Finn 13:35: Musik passend zu jeder Nation, nur in Dörfern und Städten** (`systeme/musik.md`, `tools/music/`). Zwanzig Stücke, komponiert und berechnet. Hier gibt es keine Lautsprecher: geprüft sind
+  Stimmung (alle Instrumente auf 3 Cent genau), Lautheit, Frequenzbild, Reibungen und der mitgeschnittene Ton des laufenden Spiels, nicht der Höreindruck. Hörprobe an Finn: `Hoerprobe_Musik_der_Voelker.mp3` → Feedback _offen_.
 - **25.12. nachmittags – Finn 09:25, 10:54 und 11:01: „Rom lebt“ und Rom schöner** (`systeme/rom-lebt.md`, `systeme/roemer.md`, `systeme/ereignisse.md`, `systeme/stadtleben.md` „Streifen“). Alles im Client angesehen:
   Senatssitzung, Triumphzug über die neue Prachtstraße, Spiele, Rennen, Markttag, Streifen, Menüs. Bild an Finn: `Triumphzug_durch_Rom.jpg` → Feedback _offen_.
   Merken: Der Testclient braucht einen Spieler in der Nähe, damit Rom gebaut wird (`cmd tp @s 1191 150 3940`, dann `city capital roman 0 0 city`; die Autotest-Welt hat immer denselben Startwert).

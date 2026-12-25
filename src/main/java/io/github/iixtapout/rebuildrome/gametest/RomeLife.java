@@ -139,6 +139,7 @@ final class RomeLife {
                 if (!r.contains("closing") && since < 16000) return false;
                 RebuildRome.LOGGER.info("[GameTest] games after {} ticks: {}", since, r);
                 require(r.contains("closing"), "the games: " + r);
+                require(RomeDays.loud(p), "music goes on during the games");
                 int wet = 0;
                 var plan = city.plan;
                 for (int i = 0; i < plan.streetKind.length; i++) if (plan.streetKind[i] >= 0 && plan.inside[i]) {

@@ -93,5 +93,185 @@
       }
     ],
     "subtitle": "subtitles.rebuildrome.chariot"
+  },
+  "music.roman_hearth": {
+    "category": "music",
+    "sounds": [
+      {
+        "name": "rebuildrome:music/roman_hearth",
+        "stream": true
+      }
+    ]
+  },
+  "music.roman_market": {
+    "category": "music",
+    "sounds": [
+      {
+        "name": "rebuildrome:music/roman_market",
+        "stream": true
+      }
+    ]
+  },
+  "music.roman_eternal": {
+    "category": "music",
+    "sounds": [
+      {
+        "name": "rebuildrome:music/roman_eternal",
+        "stream": true
+      }
+    ]
+  },
+  "music.roman_night": {
+    "category": "music",
+    "sounds": [
+      {
+        "name": "rebuildrome:music/roman_night",
+        "stream": true
+      }
+    ]
+  },
+  "music.greek_village": {
+    "category": "music",
+    "sounds": [
+      {
+        "name": "rebuildrome:music/greek_village",
+        "stream": true
+      }
+    ]
+  },
+  "music.greek_city": {
+    "category": "music",
+    "sounds": [
+      {
+        "name": "rebuildrome:music/greek_city",
+        "stream": true
+      }
+    ]
+  },
+  "music.carthaginian_village": {
+    "category": "music",
+    "sounds": [
+      {
+        "name": "rebuildrome:music/carthaginian_village",
+        "stream": true
+      }
+    ]
+  },
+  "music.carthaginian_city": {
+    "category": "music",
+    "sounds": [
+      {
+        "name": "rebuildrome:music/carthaginian_city",
+        "stream": true
+      }
+    ]
+  },
+  "music.egyptian_village": {
+    "category": "music",
+    "sounds": [
+      {
+        "name": "rebuildrome:music/egyptian_village",
+        "stream": true
+      }
+    ]
+  },
+  "music.egyptian_city": {
+    "category": "music",
+    "sounds": [
+      {
+        "name": "rebuildrome:music/egyptian_city",
+        "stream": true
+      }
+    ]
+  },
+  "music.gallic_village": {
+    "category": "music",
+    "sounds": [
+      {
+        "name": "rebuildrome:music/gallic_village",
+        "stream": true
+      }
+    ]
+  },
+  "music.gallic_city": {
+    "category": "music",
+    "sounds": [
+      {
+        "name": "rebuildrome:music/gallic_city",
+        "stream": true
+      }
+    ]
+  },
+  "music.germanic_village": {
+    "category": "music",
+    "sounds": [
+      {
+        "name": "rebuildrome:music/germanic_village",
+        "stream": true
+      }
+    ]
+  },
+  "music.germanic_city": {
+    "category": "music",
+    "sounds": [
+      {
+        "name": "rebuildrome:music/germanic_city",
+        "stream": true
+      }
+    ]
+  },
+  "music.thracian_village": {
+    "category": "music",
+    "sounds": [
+      {
+        "name": "rebuildrome:music/thracian_village",
+        "stream": true
+      }
+    ]
+  },
+  "music.thracian_city": {
+    "category": "music",
+    "sounds": [
+      {
+        "name": "rebuildrome:music/thracian_city",
+        "stream": true
+      }
+    ]
+  },
+  "music.scythian_village": {
+    "category": "music",
+    "sounds": [
+      {
+        "name": "rebuildrome:music/scythian_village",
+        "stream": true
+      }
+    ]
+  },
+  "music.scythian_city": {
+    "category": "music",
+    "sounds": [
+      {
+        "name": "rebuildrome:music/scythian_city",
+        "stream": true
+      }
+    ]
+  },
+  "music.illyrian_village": {
+    "category": "music",
+    "sounds": [
+      {
+        "name": "rebuildrome:music/illyrian_village",
+        "stream": true
+      }
+    ]
+  },
+  "music.illyrian_city": {
+    "category": "music",
+    "sounds": [
+      {
+        "name": "rebuildrome:music/illyrian_city",
+        "stream": true
+      }
+    ]
   }
 }

@@ -94,7 +94,7 @@ final class TriumphShow extends Show {
 
     private final Troupe troupe = new Troupe(level, (a, p) -> { });
     private final Route route;
-    private final UUID hero;
+    final UUID hero;
     private final List<String> victories;
     private final List<Mob> soldiers;
     private final List<Walker> train = new ArrayList<>();

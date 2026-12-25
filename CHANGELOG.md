@@ -2,6 +2,14 @@
 
 Neueste Einträge oben. Format: `## JJJJ-MM-TT – Kurztitel` + Stichpunkte.
 
+## 2026-12-25 (Musik) – Jedes Volk hat eigene Musik
+- **Zwanzig selbst geschriebene Stücke** für alle neun Völker, rund 40 Minuten: für jedes Volk eins für die Dörfer und eins für die Städte, für Rom vier (eins davon nur nachts). Alle Klänge sind berechnet, nichts ist
+  aufgenommen oder übernommen. `docs/systeme/musik.md`.
+- **Nur in Dörfern und Städten des Volks zu hören**, in Rom und in deiner Stadt die römische. Beim Hinausgehen klingt sie weich aus, draußen spielt wieder Minecraft.
+- Still wird es bei Kampf, Überfall, Spielen und Rennen, neben einem Plattenspieler und bei der Musik der Taverne. Im Triumphzug spielt immer „Roma aeterna“.
+- **Einstellungen → „♪ Musik“:** an/aus, Lautstärke, Pausen, Titel. Dort lässt sich jedes Stück anhören.
+- Ehrenplätze in Rom: Wer schon sitzt, kann sich auf einen anderen Platz setzen lassen.
+
 ## 2026-12-25 (nachmittags) – Rom lebt: Spiele, Senat, Triumphzug, Prachtstraße, Menschen mit Namen
 - **Rom hat einen Kalender** (`/rom`): Senatssitzungen, Spiele im Kolosseum, Wagenrennen im Circus Maximus, Opfer und Rede auf dem Forum, Markttag. Alles läuft sichtbar ab, mit Publikum, Wetten und
   Ehrenplätzen. In der Curia gibst du deinen Rat, und die Senatoren gehen zur Abstimmung wirklich auf ihre Seite. Im Circus kannst du selbst einen Wagen fahren, im Kolosseum selbst kämpfen. `docs/systeme/rom-lebt.md`.

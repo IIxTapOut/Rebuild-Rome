@@ -4,7 +4,9 @@
   "compatibilityLevel": "JAVA_21",
   "client": [
     "client.HumanoidModelMixin",
-    "client.ItemInHandLayerMixin"
+    "client.ItemInHandLayerMixin",
+    "client.SoundEngineAccessor",
+    "client.SoundManagerAccessor"
   ],
   "injectors": {
     "defaultRequire": 1

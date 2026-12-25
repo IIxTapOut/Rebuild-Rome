@@ -26,6 +26,7 @@ public final class RebuildRome {
 
     public RebuildRome(IEventBus modBus, ModContainer container) {
         container.registerConfig(ModConfig.Type.COMMON, RRConfig.SPEC);
+        container.registerConfig(ModConfig.Type.CLIENT, io.github.iixtapout.rebuildrome.core.RRClientConfig.SPEC);
         io.github.iixtapout.rebuildrome.core.RRRegistries.register(modBus);
         modBus.addListener(io.github.iixtapout.rebuildrome.military.recruit.RecruitmentNetwork::register);
         modBus.addListener(io.github.iixtapout.rebuildrome.map.MapNetwork::register);
@@ -40,6 +41,7 @@ public final class RebuildRome {
         modBus.addListener(io.github.iixtapout.rebuildrome.rome.life.RomeNetwork::register);
         modBus.addListener(io.github.iixtapout.rebuildrome.arena.ArenaNetwork::register);
         modBus.addListener(io.github.iixtapout.rebuildrome.city.CityNetwork::register);
+        modBus.addListener(io.github.iixtapout.rebuildrome.music.MusicNetwork::register);
 
         modBus.addListener(this::onCommonSetup);
         if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
@@ -67,6 +69,9 @@ public final class RebuildRome {
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.life.LifeService::onServerTick);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.life.LifeService::onServerStopped);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.life.LifeService::onJoin);
+        NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.music.MusicService::onServerTick);
+        NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.music.MusicService::onLogin);
+        NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.music.MusicService::onServerStopped);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.capital.CapitalService::onSpawn);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.military.patrol.Patrols::onHurt);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.military.patrol.Patrols::onDamage);
