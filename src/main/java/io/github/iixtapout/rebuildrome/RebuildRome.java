@@ -36,6 +36,7 @@ public final class RebuildRome {
         modBus.addListener(io.github.iixtapout.rebuildrome.trade.market.MarketNetwork::register);
         modBus.addListener(io.github.iixtapout.rebuildrome.capital.CapitalNetwork::register);
         modBus.addListener(io.github.iixtapout.rebuildrome.senate.SenateNetwork::register);
+        modBus.addListener(io.github.iixtapout.rebuildrome.domus.DomusNetwork::register);
         modBus.addListener(io.github.iixtapout.rebuildrome.arena.ArenaNetwork::register);
         modBus.addListener(io.github.iixtapout.rebuildrome.city.CityNetwork::register);
 
@@ -83,6 +84,8 @@ public final class RebuildRome {
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.capital.CapitalLoot::onOpen);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.palace.ThroneService::onUse);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.palace.ThroneService::onWake);
+        NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.domus.DomusService::onWake);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGH, io.github.iixtapout.rebuildrome.domus.DomusService::onInteract);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.palace.ThroneService::onServerTick);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.palace.ThroneService::onServerStopped);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.military.Duty::onServerTick);

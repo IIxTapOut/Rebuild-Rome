@@ -2,6 +2,12 @@
 
 Neueste Einträge oben. Format: `## JJJJ-MM-TT – Kurztitel` + Stichpunkte.
 
+## 2026-12-25 (vormittags) – Dein Haus in Rom, Einstellungsseite für Rom und Senat
+- **Eigenes Haus auf dem Palatin**, direkt neben dem Kolosseum. In einem Menü mit Grundriss wählst du die Teile: Atrium, Gartenhof und bis zu vier Flügel aus Bibliothek, Turm, Speisesaal, Rüstkammer, Bad,
+  Gemächern, Hausheiligtum, Wintergarten und Werkstatt. Jeder Flügel passt auf jeden Platz, Türen und Gänge schließen immer an. Jedes Teil lässt sich in Marmor und Gold ausbauen, das Atrium wird dabei ein
+  Palast mit Balkon. Jeder Flügel bringt einen Vorteil, zum Beispiel schneller wachsendes Ansehen oder billigere Geschenke. Erlaubt ab dem Quästor, mit jedem Amt mehr. `docs/systeme/haus-in-rom.md`.
+- **Einstellungen → „Rom und Senat …“:** elf Schalter und zwei Regler auf einer eigenen Seite.
+
 ## 2026-12-25 (morgens) – Rom als eigene Stadt, der Senat
 - **Rom liegt jetzt selbst in der Welt**, größer und prunkvoller als alle anderen Städte und angeordnet wie das echte Rom: Forum, Kapitol, Curia, Kolosseum, Circus Maximus, Pantheon, Thermen, Traiansforum,
   drei Triumphbögen und die Mietshäuser der Subura. Das Spiel sucht beim Erstellen der Welt gutes Land dafür, und du startest vor einem der Tore. In alten Welten kommt Rom in die Nähe des Startpunkts.

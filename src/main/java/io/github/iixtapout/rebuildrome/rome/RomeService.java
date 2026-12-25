@@ -23,7 +23,10 @@ public final class RomeService {
         if (event.getServer().getTickCount() % 20 != 9) return;
         ServerLevel level = event.getServer().overworld();
         if (level.players().isEmpty()) return;
-        if (event.getServer().getTickCount() % 100 == 9) io.github.iixtapout.rebuildrome.senate.SenateService.watch(level);
+        if (event.getServer().getTickCount() % 100 == 9) {
+            io.github.iixtapout.rebuildrome.senate.SenateService.watch(level);
+            io.github.iixtapout.rebuildrome.domus.DomusService.tend(level);
+        }
         Capital rome = CapitalService.rome(level);
         if (rome == null || rome.phase != Phase.BUILDING) {
             if (bar != null) bar.removeAllPlayers();

@@ -33,6 +33,11 @@ public final class SettingsScreen extends Screen {
             new Factor("rewards", RRConfig.REWARD_FACTOR), new Factor("industry", RRConfig.INDUSTRY_FACTOR), new Factor("recovery", RRConfig.RETINUE_RECOVERY), new Factor("growth", RRConfig.SETTLEMENT_GROWTH_SPEED),
             new Factor("people", RRConfig.LIFE_FACTOR));
     private static final List<Switch> SWITCHES = List.of(new Switch("spawn", RRConfig.SPAWN_PROTECTION), new Switch("repairs", RRConfig.VILLAGE_REPAIRS), new Switch("bandits", RRConfig.BANDITS_ENABLED), new Switch("tombs", RRConfig.TOMBS_ENABLED), new Switch("pay", RRConfig.ARMY_PAY));
+    /** The second page: Rome and its senate. */
+    private static final List<Factor> ROME_FACTORS = List.of(new Factor("standing", RRConfig.SENATE_SPEED), new Factor("houseprice", RRConfig.DOMUS_COST));
+    private static final List<Switch> ROME_SWITCHES = List.of(new Switch("rome", RRConfig.ROME), new Switch("romestart", RRConfig.ROME_START), new Switch("senate", RRConfig.SENATE), new Switch("elections", RRConfig.SENATE_ELECTIONS),
+            new Switch("votes", RRConfig.SENATE_MOTIONS), new Switch("letters", RRConfig.SENATE_LETTERS), new Switch("lenient", RRConfig.SENATE_LENIENT), new Switch("rubicon", RRConfig.SENATE_RUBICON), new Switch("outfit", RRConfig.SENATE_OUTFIT),
+            new Switch("house", RRConfig.DOMUS), new Switch("housefree", RRConfig.DOMUS_FREE));
     /** Ready-made mixtures, in the order of {@link #FACTORS}; what comes after them there stays as it is. */
     private static final Map<String, double[]> MIXTURES = new java.util.LinkedHashMap<>();
     static {
@@ -42,11 +47,19 @@ public final class SettingsScreen extends Screen {
     }
 
     private final Screen before;
+    private final boolean rome;
+    private final List<Factor> factors;
+    private final List<Switch> switches;
     private int left, top;
 
-    public SettingsScreen(Screen before) {
-        super(Component.translatable("rebuildrome.settings.title"));
+    public SettingsScreen(Screen before) { this(before, false); }
+
+    public SettingsScreen(Screen before, boolean rome) {
+        super(Component.translatable(rome ? "rebuildrome.settings.rome.title" : "rebuildrome.settings.title"));
         this.before = before;
+        this.rome = rome;
+        factors = rome ? ROME_FACTORS : FACTORS;
+        switches = rome ? ROME_SWITCHES : SWITCHES;
     }
 
     /** On somebody else's server the values belong to the server. */
@@ -91,7 +104,7 @@ public final class SettingsScreen extends Screen {
         top = Math.max(4, (height - H) / 2);
         boolean mine = mine();
         int bw = (W - 24) / 3, i = 0;
-        for (var m : MIXTURES.entrySet()) {
+        if (!rome) for (var m : MIXTURES.entrySet()) {
             Button b = Button.builder(Component.translatable("rebuildrome.settings.mix." + m.getKey()), x -> {
                 for (int k = 0; k < m.getValue().length; k++) FACTORS.get(k).value.set(m.getValue()[k]);
                 rebuildWidgets();
@@ -100,17 +113,17 @@ public final class SettingsScreen extends Screen {
             b.active = mine;
             addRenderableWidget(b);
         }
-        for (int k = 0; k < FACTORS.size(); k++) {
-            Slider s = new Slider(FACTORS.get(k), left + W - 168, top + 48 + k * ROW, 160);
+        for (int k = 0; k < factors.size(); k++) {
+            Slider s = new Slider(factors.get(k), left + W - 168, top + 48 + k * ROW, 160);
             s.active = mine;
             addRenderableWidget(s);
         }
-        for (int k = 0; k < SWITCHES.size(); k++) {
-            Switch s = SWITCHES.get(k);
+        for (int k = 0; k < switches.size(); k++) {
+            Switch s = switches.get(k);
             Button b = Button.builder(label(s), x -> {
                 s.value.set(!s.value.get());
                 x.setMessage(label(s));
-            }).bounds(left + 8 + k % 3 * (bw + 4), top + 49 + FACTORS.size() * ROW + k / 3 * 18, bw, 17).build();
+            }).bounds(left + 8 + k % 3 * (bw + 4), top + 49 + factors.size() * ROW + k / 3 * 18, bw, 17).build();
             b.setTooltip(Tooltip.create(Component.translatable("rebuildrome.settings." + s.key + ".hint")));
             b.active = mine;
             addRenderableWidget(b);
@@ -119,6 +132,10 @@ public final class SettingsScreen extends Screen {
                 .ifPresent(c -> minecraft.setScreen(new ConfigurationScreen(c, this)))).bounds(left + 8, top + H - 13, bw, 18).build();
         all.active = mine;
         addRenderableWidget(all);
+        addRenderableWidget(Button.builder(Component.translatable(rome ? "rebuildrome.settings.page.back" : "rebuildrome.settings.page.rome"), x -> {
+            if (mine()) RRConfig.SPEC.save();
+            minecraft.setScreen(new SettingsScreen(before, !rome));
+        }).bounds(left + 12 + bw, top + H - 13, bw, 18).build());
         addRenderableWidget(Button.builder(Component.translatable("gui.done"), x -> onClose()).bounds(left + W - 8 - bw, top + H - 13, bw, 18).build());
     }
 
@@ -142,15 +159,15 @@ public final class SettingsScreen extends Screen {
         g.fill(left, top, left + W, bottom, PARCHMENT);
         g.fill(left, top, left + W, top + 19, CRIMSON);
         g.fill(left, top + 18, left + W, top + 19, GOLD);
-        for (int k = 0; k < FACTORS.size(); k += 2) g.fill(left + 4, top + 47 + k * ROW, left + W - 4, top + 47 + (k + 1) * ROW, DARK);
+        for (int k = 0; k < factors.size(); k += 2) g.fill(left + 4, top + 47 + k * ROW, left + W - 4, top + 47 + (k + 1) * ROW, DARK);
     }
 
     @Override
     public void render(GuiGraphics g, int mx, int my, float partial) {
         super.render(g, mx, my, partial);
         g.drawCenteredString(font, title, left + W / 2, top + 6, 0xFFE8C766);
-        for (int k = 0; k < FACTORS.size(); k++)
-            g.drawString(font, Component.translatable("rebuildrome.settings." + FACTORS.get(k).key), left + 10, top + 52 + k * ROW, INK, false);
-        if (!mine()) g.drawCenteredString(font, Component.translatable("rebuildrome.settings.server").withColor(MUTED), left + W / 2, top + H - 8, MUTED);
+        for (int k = 0; k < factors.size(); k++)
+            g.drawString(font, Component.translatable("rebuildrome.settings." + factors.get(k).key), left + 10, top + 52 + k * ROW, INK, false);
+        if (!mine()) g.drawCenteredString(font, Component.translatable("rebuildrome.settings.server").withColor(MUTED), left + W / 2, top + H - 24, MUTED);
     }
 }

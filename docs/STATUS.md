@@ -1,6 +1,6 @@
 # Entwicklungsstand
 
-**Letzte Aktualisierung:** 2026-12-24 (nachts) · **Meilenstein:** M10 Schritte 1–14 ✅, Schritt 15 (Features) läuft · **Mod-Version:** 0.6.0+ · 149 GameTests, 296 Unit-Tests
+**Letzte Aktualisierung:** 2026-12-25 (vormittags) · **Meilenstein:** M10 Schritte 1–14 ✅, Schritt 15 (Features) läuft · **Mod-Version:** 0.6.0+ · 158 GameTests, 307 Unit-Tests
 
 ## Kurzfassung
 Alle drei riskanten Integrationspunkte sind **im echten Spiel (kopfloser Testserver) bewiesen**:
@@ -54,6 +54,7 @@ KI-gegen-KI-Kriege als Hintergrundsimulation (ADR-0005).
 | **Hauptstädte und Weltwunder** (alle acht Völker) | `capital/`, `city_plan/<volk>.json`, `tools/roma/capital_*.py` | ✅ `docs/systeme/hauptstaedte.md` | Unit `CapitalRulesTest`, `CityPlannerTest`; GameTests `CapitalGameTests`; Bilder im Client |
 | **Rom als Stadt** | `rome/`, `capital/roman.json`, `city_plan/rome.json`, `city/plan/CityCore`, `tools/roma/aeterna_*.py` | ✅ `docs/systeme/rom.md` | GameTest `RomeGameTests`; `-PromeSeeds`; Bilder im Client |
 | **Senat** | `senate/`, `client/SenateScreen` | ✅ `docs/systeme/senat.md` | Unit `SenateRulesTest`; GameTests `SenateGameTests`; Menü im Client |
+| **Haus in Rom** | `domus/`, `client/DomusScreen`, `tools/roma/aeterna_domus.py`, `blueprints/rebuildrome/rome/domus/` | ✅ `docs/systeme/haus-in-rom.md` | Unit `DomusRulesTest`; GameTests `DomusGameTests`; im Client gebaut und angesehen |
 | **Stall**: Pferderassen, Reitelefant mit Rüstung | `retinue/{MountBreed,Stable,ElephantRide}`, `client/StableScreen` | ✅ `docs/systeme/gefolge.md` | GameTests `StableGameTests`; Bilder im Client |
 | **Palatium** (Palast des Spielers, Thron, Ausruhen) | `palace/`, `tools/roma/palatium.py`, `civic/palatium` | ✅ `docs/systeme/palast.md` | GameTest `PalaceGameTests`, Unit `CityPlannerTest`; Bilder im Client |
 | **Ausbau von selbst, alte Ruinen** auf dem Baugrund | `city/{CityGrowth,GrowthRules,Ruins}` | ✅ `docs/systeme/stadtplaner.md` | Unit `GrowthRulesTest`; GameTests `city_founds_a_colony_and_orders`, `city_on_hills` |

@@ -15,7 +15,11 @@ Code: `senate/`, Menü `client/SenateScreen`. Regeln ohne Minecraft in `SenateRu
 - Ohne Rom in der Welt (oder abgeschaltet) kommen die Titel wie früher aus der Stadtstufe (`OfficeService`).
 - KI-Kriege, Dorfaufträge, Überfälle und Hilfstruppen lassen Rom aus (`SenateService.isRome`).
 
+- Räume im eigenen Haus helfen im Senat, siehe `haus-in-rom.md`.
+
 ## Einstellungen
+Im Spiel unter Einstellungen → „Rom und Senat …“ (`daysToElection` nur in der Datei).
+
 | Schalter | Wirkung |
 |---|---|
 | `senate.enabled` | ganzes System aus |

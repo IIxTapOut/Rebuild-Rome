@@ -110,6 +110,20 @@ public final class SenateService {
         if (!r.alliance() || r.war()) DiplomacyService.set(level, own.get(), rome.get(), r.withFlags(false, true, true).withReputation(Math.max(60, r.reputation())));
     }
 
+    /** The house on the Palatine helps: guests are fed cheaper in one's own dining room, books and a shrine do the rest. */
+    private static int room(ServerPlayer p, io.github.iixtapout.rebuildrome.domus.DomusRules.Piece room) { return io.github.iixtapout.rebuildrome.domus.DomusService.room(p, room); }
+
+    private static double speed(ServerPlayer p) { return RRConfig.SENATE_SPEED.get() * (1 + 0.1 * room(p, io.github.iixtapout.rebuildrome.domus.DomusRules.Piece.BIBLIOTHECA)); }
+
+    private static int price(ServerPlayer p, Member m, Party q) {
+        var room = switch (q) {
+            case OPTIMATES -> io.github.iixtapout.rebuildrome.domus.DomusRules.Piece.TRICLINIUM;
+            case POPULARES -> io.github.iixtapout.rebuildrome.domus.DomusRules.Piece.VIRIDARIUM;
+            case MILITARES -> io.github.iixtapout.rebuildrome.domus.DomusRules.Piece.ARMAMENTARIUM;
+        };
+        return (int) Math.round((m.ballot != null && m.ballot.motion == null ? SenateRules.campaignPrice(m.office) : SenateRules.giftPrice(m.office)) * io.github.iixtapout.rebuildrome.domus.DomusRules.gift(room(p, room)));
+    }
+
     // ------------------------------------------------------------------ deeds
 
     /** Called for everything the player does that counts as a deed: see {@link SenateRules#worth}. */
@@ -130,7 +144,7 @@ public final class SenateService {
     }
 
     private static void credit(ServerPlayer p, Member m, SenateRules.Worth w, double times) {
-        double before = m.standing, by = w.standing() * times * (w.standing() > 0 ? RRConfig.SENATE_SPEED.get() : 1);
+        double before = m.standing, by = w.standing() * times * (w.standing() > 0 ? speed(p) : 1);
         m.standing(by);
         for (Party q : Party.values()) if (w.of(q) != 0) m.favour(q, (int) Math.round(w.of(q) * Math.min(1, times)));
         if (Math.floor(before / 5) != Math.floor(m.standing / 5)) p.displayClientMessage(Component.translatable(m.standing > before ? "rebuildrome.senate.standing_up" : "rebuildrome.senate.standing_down",
@@ -169,7 +183,7 @@ public final class SenateService {
         }
         m.jobs.remove(j);
         m.tasks++;
-        double by = j.standing * RRConfig.SENATE_SPEED.get();
+        double by = j.standing * speed(p);
         m.standing(by);
         m.favour(j.party, 4);
         int pay = Pace.reward(j.pay);
@@ -313,7 +327,7 @@ public final class SenateService {
         long day = DiplomacyService.day(p.serverLevel());
         boolean yes = SenateRules.carried(votes);
         m.ballot = null;
-        m.nextVote = day + (b.motion == null ? 2 : b.motion.pause) * (RRConfig.SENATE_LENIENT.get() ? 1 : 1);
+        m.nextVote = day + Math.max(1, (b.motion == null ? 2 : b.motion.pause) - room(p, io.github.iixtapout.rebuildrome.domus.DomusRules.Piece.TURRIS));
         for (Party q : Party.values()) if (b.promised[q.ordinal()]) m.promises.add(new SenateState.Promise(q, day + SenateRules.PROMISE_DAYS));
         Component what = b.motion == null ? Component.translatable("rebuildrome.senate.election", Component.translatable("rebuildrome.office." + Office.of(m.office + 1).key)) : motion(b);
         tell(p, Component.translatable(yes ? "rebuildrome.senate.carried" : "rebuildrome.senate.rejected", what, votes, SenateRules.SEATS - votes).withStyle(yes ? ChatFormatting.GREEN : ChatFormatting.RED));
@@ -339,13 +353,13 @@ public final class SenateService {
         ServerLevel level = p.serverLevel();
         switch (b.motion) {
             case SUBSIDY -> {
-                int n = Pace.reward(SenateRules.subsidy(m.office));
+                int n = (int) Math.round(Pace.reward(SenateRules.subsidy(m.office)) * (1 + 0.15 * room(p, io.github.iixtapout.rebuildrome.domus.DomusRules.Piece.OFFICINA)));
                 p.getInventory().placeItemBackInInventory(new ItemStack(RRRegistries.DENARIUS.get(), Math.max(1, n)));
                 tell(p, Component.translatable("rebuildrome.senate.subsidy", n).withStyle(ChatFormatting.GOLD));
             }
             case GAMES -> {
                 m.favour(Party.POPULARES, 12);
-                m.standing(3 * RRConfig.SENATE_SPEED.get());
+                m.standing(3 * speed(p));
                 for (ColonyAccess.ColonyInfo c : Integrations.colonies().colonies(level)) if (Integrations.colonies().isMember(level, c.id(), p)) Integrations.colonies().cheer(level, c.id(), 3);
                 tell(p, Component.translatable("rebuildrome.senate.games").withStyle(ChatFormatting.GOLD));
             }
@@ -464,7 +478,7 @@ public final class SenateService {
                 m.favour(q.party(), -SenateRules.BROKEN_FAVOUR);
                 tell(p, Component.translatable("rebuildrome.senate.promise_broken", party(q.party())).withStyle(ChatFormatting.RED));
             }
-            if (m.met && !m.crossed && day - m.offers >= SenateRules.NEW_OFFERS && m.jobs.stream().filter(j -> j.taken).count() < SenateRules.OPEN) {
+            if (m.met && !m.crossed && day - m.offers >= SenateRules.NEW_OFFERS - room(p, io.github.iixtapout.rebuildrome.domus.DomusRules.Piece.TURRIS) && m.jobs.stream().filter(j -> j.taken).count() < SenateRules.OPEN) {
                 offers(level, p, m, day);
                 p.sendSystemMessage(Component.translatable("rebuildrome.senate.letter").withStyle(ChatFormatting.GOLD).append(" ").append(button()));
             }
@@ -531,6 +545,7 @@ public final class SenateService {
         t.putBoolean("elections", RRConfig.SENATE_ELECTIONS.get());
         t.putBoolean("motions", RRConfig.SENATE_MOTIONS.get());
         t.putBoolean("rubicon", RRConfig.SENATE_RUBICON.get());
+        t.putBoolean("domus", RRConfig.DOMUS.get());
         t.putInt("denarii", p.getInventory().countItem(RRRegistries.DENARIUS.get()));
         ListTag jobs = new ListTag();
         for (Job j : m.jobs) {
@@ -563,7 +578,7 @@ public final class SenateService {
                 l.add(c);
             }
             b.put("parties", l);
-            b.putInt("price", m.ballot.motion == null ? SenateRules.campaignPrice(m.office) : SenateRules.giftPrice(m.office));
+            b.putIntArray("prices", new int[]{price(p, m, Party.OPTIMATES), price(p, m, Party.POPULARES), price(p, m, Party.MILITARES)});
             b.putInt("sum", SenateRules.votes(s, 0));
             b.remove("luck");
             t.put("ballot", b);
@@ -636,7 +651,7 @@ public final class SenateService {
                 case "gift" -> {
                     Party q = Party.valueOf(a[1]);
                     if (m.ballot == null || m.ballot.gifts[q.ordinal()] >= SenateRules.GIFTS || !present(p)) break;
-                    if (pay(p, m.ballot.motion == null ? SenateRules.campaignPrice(m.office) : SenateRules.giftPrice(m.office))) m.ballot.gifts[q.ordinal()]++;
+                    if (pay(p, price(p, m, q))) m.ballot.gifts[q.ordinal()]++;
                 }
                 case "promise" -> {
                     Party q = Party.valueOf(a[1]);
@@ -661,7 +676,7 @@ public final class SenateService {
     }
 
     private static void bring(ServerPlayer p, Member m, Ballot b, long day) {
-        b.luck = p.getRandom().nextDouble() * 2 - 1;
+        b.luck = Math.min(1, p.getRandom().nextDouble() * 2 - 1 + 0.3 * room(p, io.github.iixtapout.rebuildrome.domus.DomusRules.Piece.SACRARIUM));
         b.day = day + (b.motion == null && !m.emperor ? RRConfig.SENATE_WAIT.get() : 0);
         m.ballot = b;
     }

@@ -4,7 +4,7 @@ Rom liegt als eigene, größte Stadt in der Welt (Finn, 25.12.2026). Der Spieler
 
 ## Aufbau
 - **Bauten:** `tools/roma/aeterna_*.py`, geschrieben von `capital_roma.py` nach `blueprints/rebuildrome/rome/`. Forum Romanum, Kapitol, Curia, Basiliken, Tempel, Kolosseum, Circus Maximus, Ludus Magnus,
-  Traiansforum mit Säule, Pantheon, Thermen, Basilica Nova, Venus und Roma, Forum Boarium, Mausoleum, Gärten des Maecenas, drei Triumphbögen, freies Grundstück auf dem Palatin (`palatin/area_domus`).
+  Traiansforum mit Säule, Pantheon, Thermen, Basilica Nova, Venus und Roma, Forum Boarium, Mausoleum, Gärten des Maecenas, drei Triumphbögen, Grundstück des Spielers auf dem Palatin (`palatin/area_domus`, `haus-in-rom.md`).
 - **Stadtplan:** `tools/roma/rome_plan.py` → `city_plan/rome.json` (Volk `rome`, nicht `roman`: das ist der Plan für die Stadt des Spielers). Neu ist der Abschnitt `core`: Die großen Bauten haben feste
   Plätze wie im echten Rom (Norden oben), der Rest wächst wie in jeder Stadt drum herum. Code: `city/plan/CityCore`, `CityPlanner.core`.
 - **Hauptstadt:** `capital/roman.json` mit `"home": true`, `"people": "rome"`, Radius 195, kein Weltwunder. Sonst läuft alles wie bei den anderen (`hauptstaedte.md`).

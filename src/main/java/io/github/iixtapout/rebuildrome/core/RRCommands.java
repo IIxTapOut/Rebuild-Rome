@@ -36,6 +36,7 @@ public final class RRCommands {
         // town houses, also for every player (button in the chat)
         event.getDispatcher().register(Commands.literal("domus")
                 .executes(c -> io.github.iixtapout.rebuildrome.monument.HouseService.list(c.getSource().getPlayerOrException()))
+                .then(Commands.literal("rom").executes(c -> io.github.iixtapout.rebuildrome.domus.DomusService.open(c.getSource().getPlayerOrException()) ? 1 : 0))
                 .then(Commands.literal("upgrade").executes(c -> io.github.iixtapout.rebuildrome.monument.HouseService.upgrade(c.getSource().getPlayerOrException()))));
         event.getDispatcher().register(Commands.literal("rebuildrome").requires(s -> s.hasPermission(2))
                 .then(Commands.literal("glory").then(Commands.argument("amount", IntegerArgumentType.integer(0)).executes(c -> {

@@ -4,7 +4,7 @@ Stand 25.12.2026. Grundlage: Finn, 25.12. 03:00: Rom soll es als eigene, größe
 Anfang an Kaiser, sondern Heerführer mit dem Auftrag, eine Siedlung zu gründen und groß zu machen. Ein Senat entscheidet mit, man steigt politisch auf und hat
 Gründe, nach Rom zurückzukommen (Belohnungen, Aufgaben). **Finns Antwort (25.12. 03:06): „Mach das gerne so.“** Start vor den Toren: ja. Kaiser
 am Ende: ja. Die Systeme dürfen tief sein, müssen aber abschaltbar oder vereinfachbar sein. Rom soll sich am echten Rom orientieren, gut ins Gelände passen und sehr prunkvoll sein. Neu dazu: ein eigenes Haus in
-Rom, modular mit Menü wie in Skyrim, am Ende ein logisches Gebäude mit passenden Türen, innen schön und ganz nutzbar. Gebaut ist: `systeme/rom.md`, `systeme/senat.md`.
+Rom, modular mit Menü wie in Skyrim, am Ende ein logisches Gebäude mit passenden Türen, innen schön und ganz nutzbar. Gebaut ist: `systeme/rom.md`, `systeme/senat.md`, `systeme/haus-in-rom.md`.
 
 ## Warum es passt
 - Heute kommen die Ämter (`empire/OfficeService`) allein aus der Stadtstufe, niemand verleiht sie. Nach der letzten Stufe fehlt ein Ziel.

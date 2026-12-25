@@ -147,9 +147,11 @@ def ceiling(m, L, y, x0=1, z0=1, x1=17, z1=19):
             m.set(x, y, z, L.beam if u == 0 or v == 0 else GOLD if (u, v) == (2, 2) else QUARTZ if L.rich else MC + "spruce_planks")
 
 
-def roof(m, L, h, free=lambda x, z: False):
-    """`free` = columns that go up through the roof."""
+def roof(m, L, h, free=lambda x, z: False, box=None):
+    """`free` = columns that go up through the roof; `box` = the same as a rectangle on the real ground (x0, z0, x1, z1)."""
     out = {m.real(x, z) for x in range(-1, 20) for z in range(-1, 22) if free(x, z)}
+    if box:
+        out |= {(x, z) for x in range(box[0], box[2] + 1) for z in range(box[1], box[3] + 1)}
 
     def lay(r):
         loft = Model(r.sx, r.sy, r.sz)
@@ -160,6 +162,133 @@ def roof(m, L, h, free=lambda x, z: False):
         if L.rich:
             for x, z in ((1, 1), (18, 1), (1, 19), (18, 19)):
                 r.set(x, h + 2, z, CHISEL); r.set(x, h + 3, z, URN)
+    m.after.append(lay)
+
+
+def clerestory(m, L, h, box, rise=5):
+    """The middle of a hall raised above the roof, with windows all round: light from above."""
+    x0, z0, x1, z1 = box
+
+    def lay(r):
+        for x in range(x0, x1 + 1):
+            for z in range(z0, z1 + 1):
+                edge = x in (x0, x1) or z in (z0, z1)
+                corner = x in (x0, x1) and z in (z0, z1)
+                for y in range(h + 1, h + rise + 4):
+                    k = (x - x0) if z in (z0, z1) else (z - z0)
+                    if not edge:
+                        r.set(x, y, z, L.beam if y == h + rise + 3 and (k % 3 == 0) else DARK if y == h + rise + 3 else None)
+                    else:
+                        r.set(x, y, z, PILLAR if corner or k % 3 == 0 else L.frieze if y == h + rise + 3 else PANE if h + rise - 1 <= y <= h + rise + 1 else L.wall)
+        d.cornice(r, x0, z0, x1, z1, h + rise + 3)
+        o.hipped(r, x0, z0, x1, z1, h + rise + 4, 1, (), L.clay)
+        top = max(y for (x, y, z) in r.blocks if x0 <= x <= x1 and z0 <= z <= z1)
+        r.set((x0 + x1) // 2, top + 1, (z0 + z1) // 2, URN)
+    roof(m, L, h, box=box)
+    m.after.append(lay)
+
+
+def battlements(m, L, h):
+    """A flat roof one can stand on, with a parapet, four small corner towers and the standards of the legion."""
+    def lay(r):
+        for x in range(1, 19):
+            for z in range(1, 20):
+                r.set(x, h + 2, z, STONE if not L.rich else MARBLE)
+                e = min(x - 1, 18 - x, z - 1, 19 - z)
+                if e == 0:
+                    r.set(x, h + 3, z, L.wall); r.set(x, h + 4, z, L.wall if (x + z) % 2 else slab("smooth_quartz"))
+        d.cornice(r, 1, 1, 18, 19, h + 2)
+        for x0 in (1, 15):
+            for z0 in (1, 16):
+                for x in range(x0, x0 + 4):
+                    for z in range(z0, z0 + 4):
+                        edge = x in (x0, x0 + 3) or z in (z0, z0 + 3)
+                        for y in range(h + 3, h + 8):
+                            way = y < h + 5 and (x == (x0 + 3 if x0 == 1 else x0) and z in (z0 + 1, z0 + 2))
+                            r.set(x, y, z, None if way or not edge else PILLAR if x in (x0, x0 + 3) and z in (z0, z0 + 3) else L.band if y == h + 3 else L.frieze if y == h + 7 else L.wall)
+                d.cornice(r, x0, z0, x0 + 3, z0 + 3, h + 7)
+                for x in range(x0 - 1, x0 + 5):
+                    for z in range(z0 - 1, z0 + 5):
+                        k = min(x - x0 + 1, x0 + 4 - x, z - z0 + 1, z0 + 4 - z)
+                        r.set(x, h + 8, z, L.clay if L.rich else MC + "bricks") if k else None
+                        r.set(x, h + 9, z, L.clay if L.rich else MC + "bricks") if k == 2 else None
+                r.set(x0 + 1, h + 10, z0 + 1, GOLD); r.set(x0 + 2, h + 10, z0 + 2, GOLD)
+        for x, z in ((9, 1), (9, 19), (1, 10), (18, 10)):                   # standards
+            for y in range(h + 4, h + 8):
+                r.set(x, y, z, d.fence("dark_oak") if y > h + 4 else CHISEL)
+            r.set(x, h + 8, z, GOLD)
+            f = {(9, 1): "north", (9, 19): "south", (1, 10): "west", (18, 10): "east"}[(x, z)]
+        d.brazier(r, 10, h + 3, 10)
+        for y in range(1, h + 3):                                           # up there by a ladder beside the door
+            r.set(17, y, 4, MC + "ladder[facing=west,waterlogged=false]")
+        r.set(17, h + 3, 4, None); r.set(17, h + 4, 4, None)
+    m.after.append(lay)
+
+
+def altana(m, L, h, box):
+    """An open room on the roof, columns all round, for summer evenings."""
+    x0, z0, x1, z1 = box
+
+    def lay(r):
+        for x in range(x0, x1 + 1):
+            for z in range(z0, z1 + 1):
+                edge = x in (x0, x1) or z in (z0, z1)
+                r.set(x, h + 2, z, L.wall if edge else DARK if (x + z) % 2 else MC + "spruce_planks")
+                for y in range(h + 3, h + 9):
+                    post = edge and ((x - x0) % 3 == 0 if z in (z0, z1) else (z - z0) % 4 == 0)
+                    r.set(x, y, z, None if not edge else L.wall if y <= h + 4 else (GOLD if y == h + 8 else o.pillar("full_pillar", MARBLE, "blockypillar")) if post else d.wall_post("diorite") if y == h + 5 else L.frieze if y == h + 8 else None)
+        d.cornice(r, x0, z0, x1, z1, h + 8)
+        o.hipped(r, x0, z0, x1, z1, h + 9, 1, (), L.clay)
+        for x in range(x0 + 1, x1):
+            for z in range(z0 + 1, z1):
+                if r.get(x, h + 9, z) == AIR or True:
+                    r.set(x, h + 9, z, DARK)
+        for z in (z0 + 2, z0 + 4, z0 + 6):
+            r.set(x0 + 1, h + 3, z, stairs("dark_oak", "west")); r.spots.append((SIT, x0 + 1, h + 3, z, 270))
+        r.set(x0 + 3, h + 3, z0 + 4, slab("dark_oak", "top")); r.set(x0 + 3, h + 4, z0 + 4, CANDLE.format(3))
+        r.set(x0 + 5, h + 8, (z0 + z1) // 2, d.lantern(True)) if False else None
+        for x, z in ((x0 + 1, z0 + 1), (x0 + 1, z1 - 1), (x1 - 1, z1 - 1)):
+            r.set(x, h + 3, z, planter())
+        glow(r, x0 + 2, h + 6, z0 + 2, x1 - 2, h + 6, z1 - 2, 4, 12)
+        for y in range(1, h + 4):                                           # ladder from the passage behind the door
+            r.set(16, y, 8, MC + "ladder[facing=south,waterlogged=false]")
+        r.set(16, h + 3, 8, None); r.set(16, h + 2, 7, L.wall if L.rich else STONE); r.set(16, h + 1, 7, L.wall)
+    roof(m, L, h, box=box)
+    m.after.append(lay)
+
+
+def temple_roof(m, L, h):
+    """Gables like those of a temple towards the street and the garden, with painted grounds and figures on their corners."""
+    def lay(r):
+        g = Model(r.sx, r.sy, r.sz)
+        o.gable(g, 1, 1, 18, 19, h + 1, axis="z", overhang=1, fill=PORPHYRY if L.rich else RED, clay=L.clay, marble=True)
+        for (x, y, z), s in g.blocks.items():
+            if r.get(x, y, z) == AIR or y > h + 1:
+                r.set(x, y, z, s)
+        for z in (1, 19):
+            for x, y in ((9, h + 4), (10, h + 4), (9, h + 5), (10, h + 5), (8, h + 4), (11, h + 4), (9, h + 6), (10, h + 6), (9, h + 3), (10, h + 3)):
+                r.set(x, y, z, GOLD)
+        top = max(y for (x, y, z) in r.blocks)
+        for z in (0, 20):
+            for x in (9, 10):
+                r.set(x, top + 1, z, GOLD)
+            for x in (1, 18):
+                r.set(x, h + 3, z, URN) if r.get(x, h + 2, z) != AIR else None
+    m.after.append(lay)
+
+
+def chimneys(m, L, h):
+    """Two stout chimneys over the furnaces; there is always somebody at work here."""
+    def lay(r):
+        for x in (8, 13):
+            for y in range(h + 2, h + 10):
+                for dx in (0, 1):
+                    for z in (3, 4):
+                        r.set(x + dx, y, z, BRICK if y not in (h + 8, h + 5) else MARBLE)
+            for dx in (0, 1):
+                for z in (3, 4):
+                    r.set(x + dx, h + 10, z, MC + "campfire[facing=north,lit=true,signal_fire=false,waterlogged=false]" if (dx + z) % 2 else MC + "brick_slab[type=bottom,waterlogged=false]")
+    clerestory(m, L, h, (6, 7, 13, 13), 4)
     m.after.append(lay)
 
 
@@ -347,21 +476,36 @@ def turris(rich):
     y = 14
     for x in range(a0 + 1, a1):
         for z in range(b0 + 1, b1):
-            m.set(x, 18, z, MC + ("blue_concrete" if (x * 7 + z * 11) % 9 else "sea_lantern") if (x, z) != (lx, lz) else None)
+            if (x, z) != (lx, lz):                                          # the ladder goes on through it
+                m.set(x, 18, z, MC + ("blue_concrete" if (x * 7 + z * 11) % 9 else "sea_lantern"))
     m.fill(5, y, 9, 7, y, 11, MARBLE); m.set(6, y + 1, 10, GOLD); m.set(6, y + 2, 10, MC + "end_rod[facing=up]")
     for x, z in ((5, 10), (7, 10), (6, 9), (6, 11)):
         m.set(x, y + 1, z, MC + "amethyst_cluster[facing=up,waterlogged=false]") if rich else m.set(x, y + 1, z, CANDLE.format(2))
     m.set(3, y, 7, LECTERN.format("east")); m.set(9, y, 7, MC + "brewing_stand[has_bottle_0=false,has_bottle_1=false,has_bottle_2=false]"); m.set(9, y, 6, CHEST.format("west")); m.set(3, y, 13, ENCHANT)
+    for z in (9, 11):
+        m.set(2, y, z, SHELF); m.set(2, y + 1, z, SHELF)
+    m.set(2, y, 10, SHELF); m.set(2, y + 1, 10, JAR)
     # bedroom under the gallery
     y = 20
-    bed(m, 3, y, 8, "north", "blue") if False else None
-    m.set(9, y, 8, MC + "blue_bed[facing=east,occupied=false,part=head]") if False else None
-    for k, part in ((8, "foot"), (9, "head")):
-        m.set(k, y, 9, MC + f"blue_bed[facing=east,occupied=false,part={part}]")
-    m.set(9, y, 8, MC + "barrel[facing=up,open=false]"); m.set(9, y + 1, 8, CANDLE.format(3)); m.set(9, y, 11, CHEST.format("west"))
+    for z in (9, 10):                                                      # double bed under a canopy between two windows
+        m.set(9, y, z, MC + "blue_bed[facing=east,occupied=false,part=foot]"); m.set(10, y, z, MC + "blue_bed[facing=east,occupied=false,part=head]")
+    for z in (8, 11):
+        for yy in range(y, y + 3):
+            m.set(8, yy, z, d.fence("dark_oak"))
+    for x in (8, 9, 10):
+        for z in (8, 9, 10, 11):
+            m.set(x, y + 3, z, MC + ("yellow_wool" if x == 8 else "blue_wool"))
+    m.set(10, y, 8, BARREL); m.set(10, y + 1, 8, CANDLE.format(3)); m.set(10, y, 11, BARREL); m.set(10, y + 1, 11, CANDLE.format(2))
     for x in range(4, 8):
         for z in range(8, 12):
             m.set(x, y, z, CARPET.format("blue" if x in (4, 7) or z in (8, 11) else "yellow"))
+    for z in (9, 11):                                                      # books round a small god, a desk at the window, chests
+        m.set(2, y, z, SHELF); m.set(2, y + 1, z, SHELF); m.set(2, y + 2, z, JAR)
+    m.set(2, y, 10, CHISEL); m.set(2, y + 1, 10, STATUE.format("east"))
+    for x in (5, 6, 7):
+        m.set(x, y, 6, slab("dark_oak", "top"))
+    m.set(5, y + 1, 6, CANDLE.format(2)); m.set(7, y + 1, 6, JAR); chair(m, 6, y, 7, "north")
+    m.set(2, y, 6, planter()); m.set(10, y, 6, planter()); m.set(2, y, 14, planter()); m.set(9, y, 14, CHEST.format("north")); m.set(10, y, 14, SHELF); m.set(10, y + 1, 14, JAR)
     chandelier(m, 6, T, 10, 1)
     # open gallery with columns under a pyramid
     for x in range(a0 - 1, a1 + 2):
@@ -429,9 +573,8 @@ def triclinium(rich):
     for z in (5, 15):
         put(m, 1, 6, z, MC + "red_wall_banner[facing=east]")
     ceiling(m, L, H + 1)
-    roof(m, L, H)
-    chandelier(m, 8, H, 10, 2)
-    chandelier(m, 14, H, 10, 2)
+    clerestory(m, L, H, (5, 5, 14, 15))
+    chandelier(m, 15, H, 10, 2)
     glow(m, 3, 3, 3, 15, 6, 17, 6, 13)
     return m.squeeze()
 
@@ -481,9 +624,10 @@ def armamentarium(rich):
                 m.set(x, y, z, STONE if y == 1 else GOLD if y == H else o.pillar("full_pillar", PORPHYRY, "blockypillar"))
             put(m, x, 4, z + 1, MC + "yellow_wall_banner[facing=south]") if z == 6 else put(m, x, 4, z - 1, MC + "yellow_wall_banner[facing=north]")
     for z in (2, 3, 4):
-        m.set(17, 1, z, CHEST.format("west") if z != 3 else MC + "ender_chest[facing=west,waterlogged=false]")
+        m.set(17, 1, z, CHEST.format("west")) if z != 3 else None
+    m.set(17, 1, 6, MC + "ender_chest[facing=west,waterlogged=false]"); m.set(17, 1, 14, CHEST.format("west")); m.set(17, 1, 16, BARREL)
     ceiling(m, L, H + 1)
-    roof(m, L, H)
+    battlements(m, L, H)
     chandelier(m, 9, H, 10, 2)
     glow(m, 3, 3, 3, 15, 5, 17, 6, 12)
     return m.squeeze()
@@ -615,8 +759,14 @@ def cubicula(rich):
     armour_stand_place(m, 9, 16); armour_stand_place(m, 17, 16)
     m.set(17, 1, 18, MC + "loom[facing=west]"); m.set(11, 1, 14, None)
     m.fill(11, 1, 15, 15, 1, 17, CARPET.format("red"))
+    m.set(17, 1, 1, SHELF); m.set(17, 2, 1, SHELF); m.set(16, 1, 4, slab("dark_oak", "top")); m.set(16, 2, 4, CANDLE.format(2)); m.set(9, 1, 1, SHELF); m.set(9, 2, 1, JAR)
+    put(m, 10, 4, 1, MC + "red_wall_banner[facing=south]"); put(m, 15, 4, 1, MC + "green_wall_banner[facing=south]")
+    for z in (5, 15):
+        put(m, 7, 4, z, MC + "purple_wall_banner[facing=west]")
+    for x in (10, 16):
+        put(m, x, 5, 8, MC + "red_wall_banner[facing=south]"); put(m, x, 5, 12, MC + "red_wall_banner[facing=north]")
     ceiling(m, L, H + 1)
-    roof(m, L, H)
+    altana(m, L, H, (7, 6, 17, 14))
     for x, z in ((4, 6), (4, 15), (13, 10), (13, 3), (13, 17)):
         chandelier(m, x, H, z, 1)
     glow(m, 3, 3, 3, 6, 4, 17, 6, 12); glow(m, 11, 3, 3, 15, 4, 17, 7, 12)
@@ -673,7 +823,7 @@ def sacrarium(rich):
     for z in (3, 17):
         d.brazier(m, 5, 1, z)
     ceiling(m, L, H + 1)
-    roof(m, L, H)
+    temple_roof(m, L, H)
     chandelier(m, 11, H, 10, 3)
     glow(m, 3, 3, 3, 15, 7, 17, 6, 12)
     return m.squeeze()
@@ -805,8 +955,8 @@ def officina(rich):
         chair(m, x, 1, 6, "south", "spruce"); chair(m, x, 1, 14, "north", "spruce")
     m.set(17, 1, 3, MC + "grindstone[face=floor,facing=west]"); m.set(17, 1, 5, MC + "water_cauldron[level=3]"); m.set(17, 1, 15, MC + "brewing_stand[has_bottle_0=false,has_bottle_1=false,has_bottle_2=false]"); m.set(17, 1, 17, ENCHANT)
     ceiling(m, L, H + 1)
-    roof(m, L, H)
-    chandelier(m, 12, H, 10, 2); chandelier(m, 3, H, 10, 1)
+    chimneys(m, L, H)
+    chandelier(m, 15, H, 10, 1); chandelier(m, 3, H, 10, 1)
     glow(m, 3, 3, 3, 15, 5, 17, 5, 12)
     return m.squeeze()
 
@@ -862,19 +1012,11 @@ def atrium(rich):
     for x, z in ((7, 7), (13, 7), (7, 13), (13, 13)):                      # four columns round the basin
         for y in range(1, H + 1):
             m.set(x, y, z, MARBLE if y == 1 else GOLD if y == H else o.pillar("full_pillar", PORPHYRY if rich else GIALLO, "blockypillar"))
-    for x in range(8, 13):
+    for x in range(8, 13):                                                # a sunk basin with a level marble rim: that is the way round it
         for z in range(8, 13):
             rim = x in (8, 12) or z in (8, 12)
-            m.set(x, 0, z, MARBLE if rim else SERPENTINE); m.set(x, 1, z, slab("smooth_quartz") if rim else None)
-            if not rim:
-                m.set(x, 0, z, WATER)
-    for x in range(8, 13):                                                # a basin one can step into: its rim is a full ring under the floor
-        for z in range(8, 13):
-            if x in (8, 12) or z in (8, 12):
-                m.set(x, 0, z, MARBLE)
+            m.set(x, 0, z, (GOLD if x in (8, 12) and z in (8, 12) else MARBLE) if rim else WATER); m.set(x, 1, z, None)
     m.set(10, 0, 10, CHISEL); m.set(10, 1, 10, CHISEL); m.set(10, 2, 10, STATUE.format("south"))
-    for x, z in ((8, 8), (12, 8), (8, 12), (12, 12)):
-        m.set(x, 1, z, MARBLE); m.set(x, 2, z, URN)
     # doors: street, garden, rooms
     leaves(m, C, zf, "x"); leaves(m, C, 0, "x")
     door(m, 7, 1, 16, "west", hinge="left"); door(m, 13, 1, 16, "east"); door(m, 6, 1, 3, "west"); door(m, 14, 1, 3, "east")
@@ -984,23 +1126,19 @@ def palace(m, L, H, zf, hole):
                 m.set(x, F, z, (MARBLE if x in (0, 20) or z in (0, zf) else DARK if (x + z) % 2 else MC + "spruce_planks") if not (7 <= x <= 13 and 7 <= z <= 13) else MARBLE)
     ring_wall(m, L, 0, 0, 20, zf, F + 1, T)
     d.cornice(m, 0, 0, 20, zf, F); d.cornice(m, 0, 0, 20, zf, T)
-    # stair in the right front room
+    # stair in the right front room: six steps along the front, a landing in the corner, two more back towards the salon
+    bars = MC + "iron_bars[east=false,north=false,south=false,waterlogged=false,west=false]"
     for k in range(6):
-        x = 14 + k
-        m.set(x, 1 + k, 18, stairs("smooth_quartz", "east"))
-        for y in range(1, 1 + k):
-            m.set(x, y, 18, QUARTZ)
-        for y in range(2 + k, F + 3):
-            m.set(x, y, 18, None)
-    m.fill(19, 1, 17, 19, 6, 17, QUARTZ); m.set(19, 7, 17, stairs("smooth_quartz", "north")); m.fill(19, 1, 18, 19, 6, 18, QUARTZ)
-    m.set(19, 6, 18, QUARTZ); m.set(19, 6, 17, QUARTZ); m.fill(19, 1, 16, 19, 7, 16, QUARTZ)
-    for x in range(15, 20):
-        m.set(x, F, 18, None)
-    m.set(18, F, 18, None); m.set(19, F, 17, None); m.set(19, F, 16, stairs("smooth_quartz", "north"))
-    m.fill(19, 7, 18, 19, 7, 18, None); m.fill(19, 8, 17, 19, 10, 18, None)
-    for x in range(15, 19):
-        m.set(x, F + 1, 17, d.wall_post("diorite") if x % 2 else MC + "iron_bars[east=false,north=false,south=false,waterlogged=false,west=false]")
-    m.set(14, F + 1, 17, d.wall_post("diorite")); m.set(14, F + 1, 18, d.wall_post("diorite")); m.set(18, F, 17, MARBLE)
+        m.fill(14 + k, 1, 18, 14 + k, 9, 18, None) if k else None
+        m.set(14 + k, 1 + k, 18, stairs("smooth_quartz", "east"))
+        if k:
+            m.fill(14 + k, 1, 18, 14 + k, k, 18, QUARTZ)
+    for x in (14, 15, 16):
+        m.set(x, F, 18, MARBLE)
+    m.fill(19, 1, 15, 19, 6, 17, QUARTZ); m.fill(19, 7, 15, 19, 10, 17, None)
+    m.set(19, 7, 16, stairs("smooth_quartz", "north")); m.set(19, 7, 15, QUARTZ); m.set(19, 8, 15, stairs("smooth_quartz", "north"))
+    for x, z in ((16, 18), (16, 17), (17, 17), (18, 17), (18, 16)):
+        m.set(x, F, z, MARBLE); m.set(x, F + 1, z, d.wall_post("diorite") if (x + z) % 2 else bars)
     m.set(15, 1, 14, CHEST.format("south")); m.set(16, 1, 14, BARREL); m.set(16, 2, 14, JAR); m.set(17, 1, 14, CHISEL); m.set(17, 2, 14, STATUE.format("south")); m.set(14, 1, 14, planter())
     # gallery: railing and columns up to the roof
     for x in range(7, 14):
@@ -1015,7 +1153,10 @@ def palace(m, L, H, zf, hole):
                 m.set(x, T + 1, z, MARBLE)
     # partitions: bedchamber behind, salon in front
     inner_wall(m, L, [(x, 6) for x in range(1, 20)], T - F, F + 1); inner_wall(m, L, [(x, 14) for x in range(1, 20)], T - F, F + 1)
-    leaves(m, C, 6, "x", F + 1); leaves(m, C, 14, "x", F + 1)
+    leaves(m, C, 6, "x", F + 1, open_=True); leaves(m, C, 14, "x", F + 1, open_=True)      # wide openings one looks down into the hall from; the ways are at the sides
+    for x in (4, 16):
+        door(m, x, F + 1, 6, "south", hinge="left"); door(m, x, F + 1, 14, "north", hinge="left")
+        m.set(x, F + 3, 6, GOLD); m.set(x, F + 3, 14, GOLD)
     # the master's bedchamber: double bed under a canopy, view over the garden
     for x in (C - 1, C):
         m.set(x, F + 1, 1, MC + "purple_bed[facing=north,occupied=false,part=head]") if False else None
@@ -1032,16 +1173,28 @@ def palace(m, L, H, zf, hole):
         for z in (2, 3, 4):
             m.set(x, F + 1, z, CARPET.format("purple" if x in (5, 16) or z in (2, 4) else "white"))
     m.set(19, F + 1, 1, CHEST.format("west")); m.set(19, F + 1, 2, CHEST.format("west")); m.set(19, F + 1, 4, SHELF); m.set(19, F + 2, 4, SHELF); m.set(19, F + 1, 5, SHELF); m.set(19, F + 2, 5, JAR); m.set(17, F + 1, 5, planter())
+    for x in (8, 12):                                                     # forefathers, a sideboard between them, a desk, plants at the opening
+        m.set(x, F + 1, 1, CHISEL); m.set(x, F + 2, 1, STATUE.format("south"))
+    m.set(9, F + 1, 1, BARREL); m.set(10, F + 1, 1, CHEST.format("south")); m.set(11, F + 1, 1, BARREL); m.set(9, F + 2, 1, CANDLE.format(3)); m.set(11, F + 2, 1, JAR)
+    for x in (14, 15, 16):
+        m.set(x, F + 1, 1, slab("dark_oak", "top"))
+    m.set(14, F + 2, 1, CANDLE.format(2)); m.set(16, F + 2, 1, LECTERN.format("south")) if False else None; chair(m, 15, F + 1, 2, "north")
+    m.set(7, F + 1, 5, planter()); m.set(13, F + 1, 5, planter())
+    for x in (2, 6, 14, 18):
+        put(m, x, F + 5, 5, MC + "purple_wall_banner[facing=north]"); put(m, x, F + 5, 15, MC + "red_wall_banner[facing=south]")
     # salon over the street
     for x in range(3, 13):
         for z in (15, 16, 17):
             m.set(x, F + 1, z, CARPET.format("red" if x in (3, 12) or z in (15, 17) else "yellow"))
     for z in (16, 17):
         chair(m, 1, F + 1, z, "east")
-    m.set(1, F + 1, 15, SHELF); m.set(1, F + 2, 15, SHELF); m.set(1, F + 1, 18, planter())
+    m.set(1, F + 1, 15, SHELF); m.set(1, F + 2, 15, SHELF); m.set(1, F + 1, 18, planter()); m.set(2, F + 1, 18, SHELF); m.set(2, F + 2, 18, JAR)
+    for x in (5, 6, 7):
+        chair(m, x, F + 1, 18, "north")
+    m.set(7, F + 1, 15, planter())
     table(m, 5, 16, 6, 16, F + 1, "white"); m.set(5, F + 2, 16, CANDLE.format(4)); chair(m, 4, F + 1, 16, "east"); chair(m, 7, F + 1, 16, "west")
     m.set(12, F + 1, 18, CHISEL); m.set(12, F + 2, 18, STATUE.format("north"))
-    m.set(18, F + 1, 15, MC + "cartography_table"); m.set(17, F + 1, 15, LECTERN.format("south")); m.set(16, F + 1, 15, CHEST.format("south"))
+    m.set(15, F + 1, 15, MC + "cartography_table"); m.set(14, F + 1, 15, LECTERN.format("south")); m.set(13, F + 1, 15, CHEST.format("south"))
     # galleries at the sides
     for s, x0 in ((1, 1), (-1, 19)):
         f = "east" if s > 0 else "west"
@@ -1242,7 +1395,21 @@ def hortulus(_=False):
     return m
 
 
-PIECES = {}
+def gang(_=False):
+    """Only the passage through the wall of the house: set again when the hall or the court behind a wing has been rebuilt."""
+    m = Model(1, 6, D)
+    m.spots = []
+    for z in range(D):
+        for y in range(6):
+            m.set(0, y, z, KEEP)
+    for k in (-2, -1, 0, 1, 2):
+        for y in range(0, 5):
+            m.set(0, y, Z + k, MARBLE if y in (0, 4) else PILLAR if abs(k) == 2 else None)
+    m.set(0, 4, Z, GOLD)
+    return m
+
+
+PIECES = {"gang1": (gang, False)}
 for _n, _f in list(WINGS.items()) + [("atrium", atrium), ("peristyl", peristyl)]:
     for _i, _r in ((1, False), (2, True)):
         PIECES[f"{_n}{_i}"] = (_f, _r)
@@ -1288,6 +1455,9 @@ if __name__ == "__main__":
     from gen_roma import trim, clear_doors
     here = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "src/main/resources/blueprints/rebuildrome/rome/domus"))
     os.makedirs(here, exist_ok=True)
+    from preview import icon
+    icons = os.path.abspath(os.path.join(here, "../../../../assets/rebuildrome/textures/gui/domus"))
+    os.makedirs(icons, exist_ok=True)
     for name, (fn, rich) in PIECES.items():
         if sys.argv[1:] and not any(q in name for q in sys.argv[1:]):
             continue
@@ -1295,6 +1465,13 @@ if __name__ == "__main__":
         clear_doors(m)
         leaks = seal(m)
         trim(m)
+        if m.sx in (1, W):                                              # the wall of the house belongs to the house: only the passage is ours
+            for y in range(m.sy):
+                for z in range(D):
+                    if abs(z - Z) > 2 or y > 4:
+                        m.set(m.sx - 1, y, z, KEEP)
         saved = hollow(m)
         m.save(os.path.join(here, name + ".blueprint"), "domus/" + name + ".blueprint", (0, 0, 0))
+        if name != "gang1":
+            icon(fn(rich), os.path.join(icons, name + ".png"), 160, 140, KEEP)
         print(f"wrote domus/{name} {m.sx}x{m.sy}x{m.sz}, {len(m.blocks)} blocks (+{saved} hidden)", leaks[:4] or "")

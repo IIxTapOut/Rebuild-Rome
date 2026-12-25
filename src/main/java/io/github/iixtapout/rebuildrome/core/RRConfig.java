@@ -43,6 +43,16 @@ public final class RRConfig {
             .comment("New worlds begin before the gates of Rome.")
             .define("rome.startAtTheGates", true);
 
+    public static final ModConfigSpec.BooleanValue DOMUS = BUILDER
+            .comment("Your own house on the Palatine in Rome, built from parts of your choice (docs/systeme/haus-in-rom.md).")
+            .define("rome.house", true);
+    public static final ModConfigSpec.BooleanValue DOMUS_FREE = BUILDER
+            .comment("The house needs no office: every part can be built from the beginning, for its price.")
+            .define("rome.houseWithoutOffice", false);
+    public static final ModConfigSpec.DoubleValue DOMUS_COST = BUILDER
+            .comment("What the parts of the house cost. 0 = nothing.")
+            .defineInRange("rome.houseCost", 1.0, 0.0, 10.0);
+
     // --- The senate (docs/systeme/senat.md); only where there is a Rome ---
     public static final ModConfigSpec.BooleanValue SENATE = BUILDER
             .comment("The senate: standing, tasks, offices and votes. Off = offices come with the stage of your city, as in a world without Rome.")

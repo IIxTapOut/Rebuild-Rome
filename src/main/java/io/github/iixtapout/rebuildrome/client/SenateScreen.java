@@ -105,6 +105,8 @@ public final class SenateScreen extends Screen {
             addRenderableWidget(b);
         }
         if (!data.getBoolean("met")) return;
+        if (data.getBoolean("domus") && (data.getInt("office") > 0 || data.getInt("office") == 0 && data.getBoolean("here")))
+            button(t("house"), left + 6, top + H - 22, SIDE - 10, () -> PacketDistributor.sendToServer(new io.github.iixtapout.rebuildrome.domus.DomusNetwork.Act("")), true, t("house.hint"));
         switch (tab) {
             case 1 -> tasks(x, top + 46, w);
             case 2 -> { if (ballot() != null && ballot().getString("motion").isEmpty()) vote(x, w); else offices(x, w); }
@@ -182,7 +184,7 @@ public final class SenateScreen extends Screen {
         for (int i = 0; i < 3; i++) {
             Party p = Party.values()[i];
             int y = top + 146 + i * 22;
-            button(t("gift." + (b.getString("motion").isEmpty() ? "election." : "") + p.name().toLowerCase(Locale.ROOT)), x + 118, y, 96, () -> send("gift " + p.name()), here && gifts[i] < SenateRules.GIFTS, t("gift.hint", b.getInt("price"), gifts[i], SenateRules.GIFTS));
+            button(t("gift." + (b.getString("motion").isEmpty() ? "election." : "") + p.name().toLowerCase(Locale.ROOT)), x + 118, y, 96, () -> send("gift " + p.name()), here && gifts[i] < SenateRules.GIFTS, t("gift.hint", b.getIntArray("prices")[i], gifts[i], SenateRules.GIFTS));
             boolean owed = data.getList("promises", Tag.TAG_COMPOUND).stream().anyMatch(q -> ((CompoundTag) q).getString("party").equals(p.name()));
             button(t("promise"), x + 218, y, w - 218, () -> send("promise " + p.name()), here && !b.getBoolean("promised" + i) && !owed, t("promise." + p.name().toLowerCase(Locale.ROOT), SenateRules.PROMISE_DAYS));
         }

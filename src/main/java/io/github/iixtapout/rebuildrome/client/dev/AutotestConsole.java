@@ -104,7 +104,13 @@ final class AutotestConsole {
                 case "retinue" -> PacketDistributor.sendToServer(new io.github.iixtapout.rebuildrome.retinue.RetinueNetwork.Order(arg));
                 case "retinuehover" -> io.github.iixtapout.rebuildrome.client.RetinueScreen.devHover = arg;
                 case "senate" -> { if (arg.isEmpty()) PacketDistributor.sendToServer(new io.github.iixtapout.rebuildrome.senate.SenateNetwork.Act("")); else if (arg.startsWith("tab ")) io.github.iixtapout.rebuildrome.client.SenateScreen.devTab(Integer.parseInt(arg.substring(4))); else PacketDistributor.sendToServer(new io.github.iixtapout.rebuildrome.senate.SenateNetwork.Act(arg)); }
-                case "settings" -> mc.setScreen(new io.github.iixtapout.rebuildrome.client.SettingsScreen(null));
+                case "settings" -> mc.setScreen(new io.github.iixtapout.rebuildrome.client.SettingsScreen(null, arg.equals("rome")));
+                case "domus" -> {                                                       // domus: the plan; domus pick <slot> [piece]; domus build <slot> <piece>
+                    String[] a = arg.split(" ");
+                    if (a[0].equals("pick")) io.github.iixtapout.rebuildrome.client.DomusScreen.devPick(a[1], a.length > 2 ? a[2] : null);
+                    else if (a[0].equals("free")) io.github.iixtapout.rebuildrome.core.RRConfig.DOMUS_FREE.set(!a[1].equals("0"));       // not saved
+                    else PacketDistributor.sendToServer(new io.github.iixtapout.rebuildrome.domus.DomusNetwork.Act(arg));
+                }
                 case "mountcard" -> io.github.iixtapout.rebuildrome.client.RetinueScreen.devMount(Integer.parseInt(arg));
                 case "stabletab" -> io.github.iixtapout.rebuildrome.client.StableScreen.devTab(Integer.parseInt(arg));
                 case "press" -> {                                                       // press <key> <0|1>: e.g. forward, sprint
