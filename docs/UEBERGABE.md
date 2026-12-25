@@ -1,15 +1,15 @@
 # Übergabe
 
-**Stand:** 2026-12-24 (nachts) · zuletzt bearbeitet von: Claude (Opus 5.6) · Version 0.6.0+
+**Stand:** 2026-12-25 (nachts) · zuletzt bearbeitet von: Claude (Opus 5.6) · Version 0.6.0+
 
 ## Nächste Aufgaben
-1. **Finn, 24.12. 23:52: „Überarbeite das gerne alles nacheinander“** – alle neun Punkte aus der Übersicht („Rebuild Rome: Was drin ist, was fehlt“) der Reihe nach, auch Belagerungen. Nach jedem Punkt testen, pushen, Bild:
-   1 Häfen am Meer (✅ am selben Abend behoben), 2 Dörfer im Wald und am Steilhang (✅ 25.12.), 3 mehr Werkstätten für Karthager, Illyrer,
-   Ägypter (✅ 25.12.), 4 eigene römische Hütten (✅ 25.12.), 5 Tagessold (✅ 25.12.), 6 volle Legendenausrüstung (✅ 25.12.), 7 Phalanx der KI (✅ 25.12.),
-   8 Schützen auf „Halten“ (✅ 25.12.), 9 Belagerungen.
-2. Danach: Finns Probespiel und was er daraus wünscht.
+1. **Rom als eigene Stadt mit Senat** (Finn, 25.12. 03:00): Entwurf in `konzept/rom-und-senat.md`, Finns Antwort steht aus. Erst danach bauen, Schritt 1 ist Rom selbst (Bilder zuerst).
+2. **Belagerungen sind zurückgestellt** (Finn, 25.12. 03:00): halb fertig auf dem Branch `projekt/belagerungen`, nicht auf `main`. Stand und offene Fehler: `projekte/belagerungen.md`.
+3. Finns Probespiel und was er daraus wünscht.
 
 ## Zuletzt erledigt
+- **25.12. nachts – Finn 23:52 „gerne alles nacheinander“:** Punkte 1 bis 8 der Übersicht erledigt: Häfen, Dörfer im Wald und am Hang, Werkstätten für Karthager, Illyrer und Ägypter, römische Hütten,
+  Tagessold, Legendenausrüstung, Phalanx der KI, Schützen auf „Halten“. Alle 152 GameTests grün. Punkt 9 (Belagerungen) zurückgestellt.
 - **24.12. nachts – Finn 21:57 „Prätorianer nicht erst ganz am Ende“:** Alle römischen Truppen und beide Leibwächter eine Stadtstufe früher, Prätorianer ab Municipium (`balance.md`). Dazu Häfen am Meer
   und die Höhenschätzung berichtigt (`hauptstaedte.md`, `strassen.md`), kein zweites Dorf mehr auf demselben Platz, wenn eines per Befehl gegründet wurde (`SettlementSpawner.found`).
 - **24.12. spätabends – Finn 17:45, 17:57, 21:14:** Ihm gefallen die neuen griechischen Bauten besser, deshalb Dörfer und Rhodos ganz umgestellt (`peoples_graecia_homes.py`, `peoples_graecia_town.py`,
