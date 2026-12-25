@@ -38,6 +38,8 @@ public final class RebuildRome {
         modBus.addListener(io.github.iixtapout.rebuildrome.arena.ArenaNetwork::register);
         modBus.addListener(io.github.iixtapout.rebuildrome.city.CityNetwork::register);
 
+        modBus.addListener((net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent e) -> e.put(io.github.iixtapout.rebuildrome.core.RRRegistries.BATTERING_RAM.get(),
+                io.github.iixtapout.rebuildrome.siege.BatteringRam.attributes().build()));
         modBus.addListener(this::onCommonSetup);
         if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
             io.github.iixtapout.rebuildrome.client.dev.ClientAutotest.init();
@@ -143,6 +145,9 @@ public final class RebuildRome {
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.core.RRCommands::register);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.trade.MintService::onServerTick);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.military.ArcherPost::onEntityTick);
+        NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.siege.GateService::onServerTick);
+        NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.siege.GateService::onDetonate);
+        NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.siege.GateService::onJoin);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.military.recruit.Stipendium::onServerTick);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.industry.IndustryService::onServerTick);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.trade.market.CityMarket::onServerTick);

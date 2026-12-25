@@ -27,14 +27,14 @@ import net.minecraft.world.level.block.state.properties.SlabType;
  * Local frame: {@code k} = across the street (positive to the right when looking outwards), {@code r} = along it
  * (positive outwards), y above the street.
  */
-final class GateBuilder {
+public final class GateBuilder {
     /** Half the width of a gate including its towers: the ring wall leaves this much out. */
     static final int HALF = 6;
     private static final int CLEAR = 2;
 
-    enum Style { TIMBER, STONE, PROPYLON, POSTS, PYLON, PUNIC }
+    public enum Style { TIMBER, STONE, PROPYLON, POSTS, PYLON, PUNIC }
 
-    static Style style(CultureDefinition.Layout layout, CultureDefinition.Fortification fort, String culture) {
+    public static Style style(CultureDefinition.Layout layout, CultureDefinition.Fortification fort, String culture) {
         if (culture.endsWith("egyptian")) return Style.PYLON;
         if (culture.endsWith("carthaginian")) return Style.PUNIC;
         return switch (layout) {
@@ -68,7 +68,7 @@ final class GateBuilder {
         this.top = max;
     }
 
-    static void build(ServerLevel level, BlockPos base, MainStreets.Exit exit, Style style, String culture,
+    public static void build(ServerLevel level, BlockPos base, MainStreets.Exit exit, Style style, String culture,
                       CultureDefinition.Fortification fort, BlockState paving) {
         GateBuilder g = new GateBuilder(level, base, exit);
         g.passage(paving);

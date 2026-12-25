@@ -23,6 +23,7 @@ public final class ClientSetup {
 
     private static void renderers(EntityRenderersEvent.RegisterRenderers e) {
         e.registerEntityRenderer(RRRegistries.PILUM_ENTITY.get(), PilumRenderer::new);
+        e.registerEntityRenderer(RRRegistries.BATTERING_RAM.get(), io.github.iixtapout.rebuildrome.client.siege.RamRenderer::new);
         e.registerEntityRenderer(RRRegistries.TOWNSMAN.get(), io.github.iixtapout.rebuildrome.client.life.TownsmanRenderer::new);
         e.registerEntityRenderer(net.minecraft.world.entity.EntityType.WANDERING_TRADER, io.github.iixtapout.rebuildrome.client.people.MerchantRenderer::new);
         io.github.iixtapout.rebuildrome.integration.recruits.client.SoldierRenderer.register(e);
@@ -30,6 +31,7 @@ public final class ClientSetup {
 
     private static void layers(EntityRenderersEvent.RegisterLayerDefinitions e) {
         io.github.iixtapout.rebuildrome.client.elephant.HowdahLayer.layers(e);
+        e.registerLayerDefinition(io.github.iixtapout.rebuildrome.client.siege.RamModel.LAYER, io.github.iixtapout.rebuildrome.client.siege.RamModel::layer);
         e.registerLayerDefinition(io.github.iixtapout.rebuildrome.client.people.PersonLooks.LAYER, io.github.iixtapout.rebuildrome.client.people.PersonModel::layer);
         e.registerLayerDefinition(io.github.iixtapout.rebuildrome.client.life.TownsmanRenderer.WIDE, () -> io.github.iixtapout.rebuildrome.client.life.TownsmanModel.layer(false));
         e.registerLayerDefinition(io.github.iixtapout.rebuildrome.client.life.TownsmanRenderer.SLIM, () -> io.github.iixtapout.rebuildrome.client.life.TownsmanModel.layer(true));

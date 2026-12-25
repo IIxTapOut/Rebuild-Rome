@@ -1,0 +1,60 @@
+{
+ "variants": {
+  "axis=x,band=false,wear=0": {
+   "model": "rebuildrome:block/town_gate_plank0"
+  },
+  "axis=z,band=false,wear=0": {
+   "model": "rebuildrome:block/town_gate_plank0",
+   "y": 90
+  },
+  "axis=x,band=false,wear=1": {
+   "model": "rebuildrome:block/town_gate_plank1"
+  },
+  "axis=z,band=false,wear=1": {
+   "model": "rebuildrome:block/town_gate_plank1",
+   "y": 90
+  },
+  "axis=x,band=false,wear=2": {
+   "model": "rebuildrome:block/town_gate_plank2"
+  },
+  "axis=z,band=false,wear=2": {
+   "model": "rebuildrome:block/town_gate_plank2",
+   "y": 90
+  },
+  "axis=x,band=false,wear=3": {
+   "model": "rebuildrome:block/town_gate_plank3"
+  },
+  "axis=z,band=false,wear=3": {
+   "model": "rebuildrome:block/town_gate_plank3",
+   "y": 90
+  },
+  "axis=x,band=true,wear=0": {
+   "model": "rebuildrome:block/town_gate_band0"
+  },
+  "axis=z,band=true,wear=0": {
+   "model": "rebuildrome:block/town_gate_band0",
+   "y": 90
+  },
+  "axis=x,band=true,wear=1": {
+   "model": "rebuildrome:block/town_gate_band1"
+  },
+  "axis=z,band=true,wear=1": {
+   "model": "rebuildrome:block/town_gate_band1",
+   "y": 90
+  },
+  "axis=x,band=true,wear=2": {
+   "model": "rebuildrome:block/town_gate_band2"
+  },
+  "axis=z,band=true,wear=2": {
+   "model": "rebuildrome:block/town_gate_band2",
+   "y": 90
+  },
+  "axis=x,band=true,wear=3": {
+   "model": "rebuildrome:block/town_gate_band3"
+  },
+  "axis=z,band=true,wear=3": {
+   "model": "rebuildrome:block/town_gate_band3",
+   "y": 90
+  }
+ }
+}

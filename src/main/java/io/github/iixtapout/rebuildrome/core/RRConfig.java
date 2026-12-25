@@ -46,6 +46,9 @@ public final class RRConfig {
     public static final ModConfigSpec.BooleanValue ARMY_PAY = BUILDER
             .comment("Your soldiers get a small pay every morning, from the warehouse or from your purse. Unpaid men stay, but fight a little worse.")
             .define("army.dailyPay", true);
+    public static final ModConfigSpec.BooleanValue SIEGES = BUILDER
+            .comment("Walled places shut their gates before an enemy: it takes a battering ram or ladders to get in.")
+            .define("siege.gates", true);
     public static final ModConfigSpec.IntValue ARMY_RECOVERY_SECONDS = BUILDER
             .comment("The player's soldiers recover by themselves out of battle: seconds from almost dead to unhurt.")
             .defineInRange("army.recoverySeconds", 60, 5, 3600);

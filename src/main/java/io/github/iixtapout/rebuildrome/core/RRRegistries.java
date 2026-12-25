@@ -120,6 +120,20 @@ public final class RRRegistries {
     public static final DeferredItem<BlockItem> RECRUITMENT_BOARD_ITEM = ITEMS.registerSimpleBlockItem(RECRUITMENT_BOARD,
             new Item.Properties().rarity(Rarity.UNCOMMON));
 
+    // Siege (docs/systeme/belagerung.md): the leaves of a shut town gate, the battering ram, scaling ladders.
+    public static final DeferredBlock<io.github.iixtapout.rebuildrome.siege.TownGateBlock> TOWN_GATE = BLOCKS.register("town_gate",
+            () -> new io.github.iixtapout.rebuildrome.siege.TownGateBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(-1, 3600000).sound(SoundType.WOOD).noOcclusion().noLootTable()));
+    public static final DeferredBlock<io.github.iixtapout.rebuildrome.siege.ScalingLadderBlock> SCALING_LADDER = BLOCKS.register("scaling_ladder",
+            () -> new io.github.iixtapout.rebuildrome.siege.ScalingLadderBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).forceSolidOff().strength(0.6f).sound(SoundType.LADDER).noOcclusion().noLootTable()));
+    public static final DeferredItem<io.github.iixtapout.rebuildrome.siege.ScalingLadderItem> SCALING_LADDER_ITEM = ITEMS.register("scaling_ladder",
+            () -> new io.github.iixtapout.rebuildrome.siege.ScalingLadderItem(new Item.Properties().stacksTo(8)));
+    public static final DeferredItem<io.github.iixtapout.rebuildrome.siege.RamKitItem> RAM_KIT = ITEMS.register("ram_kit",
+            () -> new io.github.iixtapout.rebuildrome.siege.RamKitItem(new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON)));
+    public static final DeferredHolder<net.minecraft.world.entity.EntityType<?>, net.minecraft.world.entity.EntityType<io.github.iixtapout.rebuildrome.siege.BatteringRam>> BATTERING_RAM =
+            ENTITIES.register("battering_ram", () -> net.minecraft.world.entity.EntityType.Builder.<io.github.iixtapout.rebuildrome.siege.BatteringRam>of(
+                    io.github.iixtapout.rebuildrome.siege.BatteringRam::new, net.minecraft.world.entity.MobCategory.MISC)
+                    .sized(1.8f, 2.3f).clientTrackingRange(8).updateInterval(2).build("battering_ram"));
+
     /** The surveyor's cross: marks the crossing of the main streets and opens the city plan. */
     public static final DeferredBlock<io.github.iixtapout.rebuildrome.city.GromaBlock> GROMA = BLOCKS.register("groma",
             () -> new io.github.iixtapout.rebuildrome.city.GromaBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(0.8f).sound(SoundType.WOOD).noOcclusion()));
@@ -164,6 +178,8 @@ public final class RRRegistries {
                 MARBLE.forEach(i -> out.accept(i.get()));
                 out.accept(AQUILA.get());
                 out.accept(CASTRA_KIT.get());
+                out.accept(RAM_KIT.get());
+                out.accept(SCALING_LADDER_ITEM.get());
                 out.accept(RUDIS.get());
                 out.accept(OLD_MAP.get());
                 TROPHIES.forEach(i -> out.accept(i.get()));

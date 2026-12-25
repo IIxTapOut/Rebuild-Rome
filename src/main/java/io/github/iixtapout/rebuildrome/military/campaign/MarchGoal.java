@@ -10,7 +10,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import java.util.EnumSet;
 
 /** Keeps a soldier (or his horse, or a pack mule) at his place in the marching column. */
-final class MarchGoal extends Goal {
+public final class MarchGoal extends Goal {
     private final Mob mob;
     private final CampaignState.Campaign army;
     private final int index;

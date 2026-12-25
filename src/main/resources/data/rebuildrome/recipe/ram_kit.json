@@ -1,0 +1,30 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "equipment",
+ "pattern": [
+  "LHL",
+  "IBB",
+  "SLS"
+ ],
+ "key": {
+  "L": {
+   "tag": "minecraft:logs"
+  },
+  "H": {
+   "item": "minecraft:leather"
+  },
+  "I": {
+   "item": "minecraft:iron_block"
+  },
+  "B": {
+   "tag": "minecraft:logs"
+  },
+  "S": {
+   "tag": "minecraft:wooden_slabs"
+  }
+ },
+ "result": {
+  "id": "rebuildrome:ram_kit",
+  "count": 1
+ }
+}

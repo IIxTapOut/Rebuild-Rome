@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "rebuildrome:block/scaling_ladder"
+  },
+  "facing=east": {
+   "model": "rebuildrome:block/scaling_ladder",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "rebuildrome:block/scaling_ladder",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "rebuildrome:block/scaling_ladder",
+   "y": 270
+  }
+ }
+}
