@@ -38,4 +38,4 @@ Funktion in `aeterna_domus.py` (Raum 19 × 21, Tür in der Mitte der rechten Wan
 `check_ways.py rome/domus` und `tools/gametests.sh DomusGameTests`: Der Test läuft von der Straße in alle Räume und druckt bei Fehlern eine Karte. Vorschau ohne Spiel: `tools/roma/preview.py`.
 
 ## Tests
-`DomusRulesTest`, `DomusGameTests` (alle Flügel, beide Stufen, beide Ausrichtungen, Umbau, Truheninhalt).
+`DomusRulesTest`, `DomusGameTests` (alle Flügel, beide Stufen, beide Ausrichtungen, Umbau, Truheninhalt, Nutzen im Senat), Grundstück und Schlafen im echten Rom mit `RomeGameTests`.

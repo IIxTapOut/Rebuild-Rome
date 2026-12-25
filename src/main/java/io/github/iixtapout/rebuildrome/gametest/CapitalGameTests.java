@@ -192,7 +192,10 @@ public final class CapitalGameTests {
                 require(s.capital() && s.rank() == CapitalRules.RANK, "not a capital");
                 var merchants = level.getEntitiesOfClass(net.minecraft.world.entity.npc.WanderingTrader.class, new AABB(s.center()).inflate(90, 40, 90), e -> e != king);
                 require(merchants.size() >= 2, "merchants are missing: " + merchants.size());
-                if (d.home()) return;
+                if (d.home()) {
+                    DomusGameTests.inRome(level);
+                    return;
+                }
                 BlockPos chest = BlockPos.betweenClosedStream(new AABB(king.blockPosition()).inflate(26, 8, 26)).map(BlockPos::immutable)
                         .filter(b -> level.getBlockEntity(b) instanceof net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity e && e.getLootTable() != null).findFirst().orElse(null);
                 require(chest != null, "the treasury is empty");

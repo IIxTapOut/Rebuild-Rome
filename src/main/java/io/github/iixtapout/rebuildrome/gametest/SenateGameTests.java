@@ -36,7 +36,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 public final class SenateGameTests {
 
     /** A Rome that is there on paper: enough for everything that is settled in the senate. */
-    private static SettlementState rome(ServerLevel level, BlockPos at) {
+    static SettlementState rome(ServerLevel level, BlockPos at) {
         SettlementState s = DiplomacyGameTests.settlement(level, "roman", "Roma", at, 5);
         s.setCapital(true);
         CapitalState.Capital c = new CapitalState.Capital("roman");

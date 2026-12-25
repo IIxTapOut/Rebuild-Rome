@@ -1,13 +1,23 @@
 package io.github.iixtapout.rebuildrome.gametest;
 
 import io.github.iixtapout.rebuildrome.RebuildRome;
+import io.github.iixtapout.rebuildrome.capital.CapitalState;
+import io.github.iixtapout.rebuildrome.core.RRConfig;
+import io.github.iixtapout.rebuildrome.core.RRRegistries;
+import io.github.iixtapout.rebuildrome.diplomacy.DiplomacyService;
 import io.github.iixtapout.rebuildrome.domus.DomusRules;
 import io.github.iixtapout.rebuildrome.domus.DomusRules.Piece;
 import io.github.iixtapout.rebuildrome.domus.DomusRules.Slot;
 import io.github.iixtapout.rebuildrome.domus.DomusService;
 import io.github.iixtapout.rebuildrome.domus.DomusState;
 import io.github.iixtapout.rebuildrome.military.tactics.FormationService;
+import io.github.iixtapout.rebuildrome.senate.SenateRules;
+import io.github.iixtapout.rebuildrome.senate.SenateService;
+import io.github.iixtapout.rebuildrome.senate.SenateState;
 import io.github.iixtapout.rebuildrome.settlement.build.PlacementQueue;
+import io.github.iixtapout.rebuildrome.settlement.sim.SettlementState;
+import io.github.iixtapout.rebuildrome.settlement.sim.SettlementManager;
+import io.github.iixtapout.rebuildrome.skill.Deeds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -50,6 +60,103 @@ public final class DomusGameTests {
     @GameTest(template = "empty_small", timeoutTicks = 12000, batch = "domus_turned")
     public static void house_fits_a_turned_ground(GameTestHelper helper) {
         house(helper, 34000, 1, new Piece[][]{{Piece.ARMAMENTARIUM, Piece.SACRARIUM, Piece.CUBICULA, Piece.OFFICINA}, {Piece.VIRIDARIUM, Piece.ARMAMENTARIUM, Piece.TURRIS, Piece.BALNEUM}});
+    }
+
+    /** What the rooms are good for in the senate: gilded ones against none. */
+    @GameTest(template = "empty_small", timeoutTicks = 200, batch = "senate_house")
+    public static void rooms_help_the_senator(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        var p = FakePlayerFactory.get(level, new com.mojang.authlib.GameProfile(java.util.UUID.nameUUIDFromBytes("rr_domus_senator".getBytes()), "Dominus"));
+        BlockPos mid = helper.absolutePos(new BlockPos(3, 1, 3));
+        p.moveTo(mid.getX(), mid.getY(), mid.getZ());
+        CapitalState.Capital before = CapitalState.get(level).of("roman");
+        SettlementState rome = SenateGameTests.rome(level, mid);
+        DomusState st = DomusState.get(level);
+        int wait = RRConfig.SENATE_WAIT.get();
+        try {
+            st.clear();
+            RRConfig.SENATE_WAIT.set(0);
+            double[] plain = favours(p), rich;
+            st.owner = p.getUUID();
+            double[][] with = new double[2][];
+            for (int k = 0; k < 2; k++) {                                        // four wings at a time
+                Piece[] w = k == 0 ? new Piece[]{Piece.BIBLIOTHECA, Piece.TURRIS, Piece.TRICLINIUM, Piece.OFFICINA} : new Piece[]{Piece.VIRIDARIUM, Piece.ARMAMENTARIUM, Piece.SACRARIUM, Piece.BALNEUM};
+                for (int i = 0; i < 4; i++) st.put(Slot.WINGS.get(i), w[i], 2);
+                with[k] = favours(p);
+            }
+            rich = with[0];
+            RebuildRome.LOGGER.info("[GameTest] domus rooms: none {}, library/tower/dining hall/workshop {}, winter garden/armoury/shrine/bath {}", java.util.Arrays.toString(plain), java.util.Arrays.toString(with[0]), java.util.Arrays.toString(with[1]));
+            helper.assertTrue(Math.abs(rich[0] / plain[0] - 1.2) < 0.01, "library: " + rich[0] / plain[0]);
+            helper.assertTrue(plain[1] - rich[1] == 2, "tower: " + plain[1] + " and " + rich[1]);
+            helper.assertTrue(Math.abs(rich[2] / plain[2] - 0.5) < 0.05 && rich[3] == plain[3], "dining hall: " + rich[2] / plain[2]);
+            helper.assertTrue(Math.abs(rich[5] / plain[5] - 1.3) < 0.05, "workshop: " + rich[5] / plain[5]);
+            helper.assertTrue(Math.abs(with[1][3] / plain[3] - 0.5) < 0.05 && Math.abs(with[1][4] / plain[4] - 0.5) < 0.05 && with[1][2] == plain[2], "winter garden or armoury");
+            st.owner = java.util.UUID.randomUUID();
+            helper.assertTrue(DomusService.room(p, Piece.SACRARIUM) == 0, "a stranger's shrine helps");
+        } finally {
+            RRConfig.SENATE_WAIT.set(wait);
+            st.clear();
+            CapitalState.get(level).remove("roman");
+            if (before != null) CapitalState.get(level).put(before);
+            SettlementManager.get(level).remove(rome.id());
+            SenateState.get(level).forget(p.getUUID());
+            p.getInventory().clearContent();
+        }
+        helper.succeed();
+    }
+
+    /** Standing for a deed, days to the next vote, prices of a gift to each party, the subsidy. */
+    private static double[] favours(net.minecraft.server.level.ServerPlayer p) {
+        ServerLevel level = p.serverLevel();
+        SenateState.get(level).forget(p.getUUID());
+        var m = SenateService.member(p);
+        m.met = true;
+        m.office = 3;
+        m.standing = 20;
+        double[] out = new double[6];
+        Deeds.count(p, "camps");
+        out[0] = m.standing - 20;
+        m.standing = 95;
+        for (int i = 0; i < 3; i++) m.favour[i] = 50;
+        SenateService.act(p, "motion SUBSIDY");
+        for (var q : SenateRules.Party.values()) {
+            p.getInventory().clearContent();
+            for (int i = 0; i < 4; i++) p.getInventory().add(new ItemStack(RRRegistries.DENARIUS.get(), 64));
+            SenateService.act(p, "gift " + q);
+            out[2 + q.ordinal()] = 256 - p.getInventory().countItem(RRRegistries.DENARIUS.get());
+        }
+        p.getInventory().clearContent();
+        SenateService.act(p, "vote");
+        out[1] = m.nextVote - DiplomacyService.day(level);
+        out[5] = p.getInventory().countItem(RRRegistries.DENARIUS.get());
+        return out;
+    }
+
+    /** In the real Rome ({@link CapitalGameTests}): the ground is found, nobody builds without an office, a night in the chambers is worth something. */
+    static void inRome(ServerLevel level) {
+        DomusState st = DomusState.get(level);
+        st.clear();
+        DomusService.Site site = DomusService.site(level);
+        CityGameTests.require(site != null, "no ground for the house of the player");
+        var p = FakePlayerFactory.get(level, new com.mojang.authlib.GameProfile(java.util.UUID.nameUUIDFromBytes("rr_domus_guest".getBytes()), "Hospes"));
+        BlockPos in = site.at(10, 1, 30);
+        p.setPos(in.getX() + 0.5, in.getY(), in.getZ() + 0.5);
+        p.getInventory().clearContent();
+        p.getInventory().add(new ItemStack(RRRegistries.DENARIUS.get(), 640));
+        CityGameTests.require(SenateService.inRome(p), "the ground is not in Rome");
+        DomusService.act(p, "build HOUSE ATRIUM");
+        CityGameTests.require(st.stands.isEmpty() && st.owner == null, "a tribune builds on the Palatine");
+        st.owner = p.getUUID();
+        st.put(Slot.FRONT_LEFT, Piece.CUBICULA, 2);
+        DomusService.onWake(new net.neoforged.neoforge.event.entity.player.PlayerWakeUpEvent(p, false, true));
+        CityGameTests.require(p.hasEffect(net.minecraft.world.effect.MobEffects.ABSORPTION), "a night in one's own chambers is worth nothing");
+        p.removeAllEffects();
+        DomusService.onWake(new net.neoforged.neoforge.event.entity.player.PlayerWakeUpEvent(p, false, true));
+        CityGameTests.require(!p.hasEffect(net.minecraft.world.effect.MobEffects.ABSORPTION), "rested twice a day");
+        RebuildRome.LOGGER.info("[GameTest] domus: ground in Rome at {}, turned {}", site.anchor().toShortString(), site.turns());
+        st.clear();
+        p.getInventory().clearContent();
+        SenateState.get(level).forget(p.getUUID());
     }
 
     private static void house(GameTestHelper helper, int away, int turns, Piece[][] rounds) {
