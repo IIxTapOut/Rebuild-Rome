@@ -21,7 +21,7 @@ public interface Place {
     enum Use { HOME, WORK, INN, BATHS, SIGHT, STORE }
 
     /** A building with a way in: the column outside its entrance, the side it lies on (0 north, 1 east, 2 south, 3 west) and its ground. */
-    record Building(Use use, int x, int z, int side, int level, int minX, int minZ, int maxX, int maxZ) {}
+    record Building(Use use, int x, int z, int side, int level, int minX, int minZ, int maxX, int maxZ, String id) {}
 
     List<Building> buildings();
 
@@ -46,6 +46,21 @@ public interface Place {
 
     /** The ground is being dug up at the moment: nobody looks at the streets anew. */
     default boolean busy() { return false; }
+
+    /** How much more goes on here than in a town of its size. */
+    default double bustle() { return 1; }
+
+    /**
+     * Something draws people to one building, or lets them out of it again.
+     *
+     * @param building its id
+     * @param in       they go there; otherwise they come from there
+     * @param togas    only senators
+     */
+    record Rush(String building, boolean in, boolean togas) {}
+
+    /** What is on at this time, or null. */
+    default Rush rush(ServerLevel level) { return null; }
 
     /** Changes when anything above has changed. */
     int version();

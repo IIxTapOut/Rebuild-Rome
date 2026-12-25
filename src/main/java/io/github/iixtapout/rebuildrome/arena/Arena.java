@@ -12,7 +12,12 @@ import net.minecraft.world.phys.Vec3;
  * {@code amphitheatrum}). {@code centre} = feet height in the middle, {@code entry} = side of the entrance where the
  * lanista waits; the gates lie to its left and right.
  */
-public record Arena(BlockPos centre, Direction entry, BlockPos lanista) {
+public record Arena(BlockPos centre, Direction entry, BlockPos lanista, int length, int depth) {
+    public Arena(BlockPos centre, Direction entry, BlockPos lanista) { this(centre, entry, lanista, LONG, SHORT); }
+
+    /** Not that of a colony but the Colosseum. */
+    public boolean great() { return length > LONG; }
+
     static final int LONG = 13, SHORT = 8;
     /** From the anchor of the blueprint (middle of the south front) to the middle of the arena. */
     private static final int INWARDS = 25;
@@ -39,7 +44,7 @@ public record Arena(BlockPos centre, Direction entry, BlockPos lanista) {
     Vec3 gate(int which, int man) {
         Direction a = which == 0 ? along() : along().getOpposite();
         double side = man == 0 ? 0 : (man % 2 == 0 ? 1 : -1) * (man + 1) / 2 * 1.8;
-        return new Vec3(centre.getX() + 0.5 + a.getStepX() * 10 + entry.getStepX() * side, centre.getY(), centre.getZ() + 0.5 + a.getStepZ() * 10 + entry.getStepZ() * side);
+        return new Vec3(centre.getX() + 0.5 + a.getStepX() * (length - 3) + entry.getStepX() * side, centre.getY(), centre.getZ() + 0.5 + a.getStepZ() * (length - 3) + entry.getStepZ() * side);
     }
 
     /** Looking direction from a gate towards the middle. */
@@ -49,14 +54,14 @@ public record Arena(BlockPos centre, Direction entry, BlockPos lanista) {
     double reach(double x, double z) {
         double dx = x - centre.getX() - 0.5, dz = z - centre.getZ() - 0.5;
         boolean alongX = along().getAxis() == Direction.Axis.X;
-        return Math.sqrt(Math.pow((alongX ? dx : dz) / LONG, 2) + Math.pow((alongX ? dz : dx) / SHORT, 2));
+        return Math.sqrt(Math.pow((alongX ? dx : dz) / length, 2) + Math.pow((alongX ? dz : dx) / depth, 2));
     }
 
     boolean inside(Vec3 p) { return reach(p.x, p.z) <= 1 && p.y > centre.getY() - 2 && p.y < centre.getY() + 5; }
 
     /** A seat: row 1–{@link #ROWS}, angle in radians. */
     BlockPos seat(ServerLevel level, int row, double angle) {
-        double u = (LONG + row) * Math.cos(angle), v = (SHORT + row) * Math.sin(angle);
+        double u = (length + row) * Math.cos(angle), v = (depth + row) * Math.sin(angle);
         boolean alongX = along().getAxis() == Direction.Axis.X;
         int x = (int) Math.floor(centre.getX() + 0.5 + (alongX ? u : v)), z = (int) Math.floor(centre.getZ() + 0.5 + (alongX ? v : u));
         for (int y = centre.getY() + ROWS + 2; y > centre.getY(); y--)

@@ -105,6 +105,16 @@ public final class RRRegistries {
             ENTITIES.register("townsman", () -> net.minecraft.world.entity.EntityType.Builder.<io.github.iixtapout.rebuildrome.life.Townsman>of(
                     io.github.iixtapout.rebuildrome.life.Townsman::new, net.minecraft.world.entity.MobCategory.MISC)
                     .sized(0.55f, 1.85f).clientTrackingRange(6).updateInterval(3).noSave().noSummon().build("townsman"));
+    /** The people on the seats of a great building, all of them together (rome/stage/). */
+    public static final DeferredHolder<net.minecraft.world.entity.EntityType<?>, net.minecraft.world.entity.EntityType<io.github.iixtapout.rebuildrome.rome.stage.Audience>> AUDIENCE =
+            ENTITIES.register("audience", () -> net.minecraft.world.entity.EntityType.Builder.<io.github.iixtapout.rebuildrome.rome.stage.Audience>of(
+                    io.github.iixtapout.rebuildrome.rome.stage.Audience::new, net.minecraft.world.entity.MobCategory.MISC)
+                    .sized(0.5f, 0.5f).clientTrackingRange(16).updateInterval(20).noSave().noSummon().build("audience"));
+    /** A chariot with four horses, for races and triumphs (rome/race/). */
+    public static final DeferredHolder<net.minecraft.world.entity.EntityType<?>, net.minecraft.world.entity.EntityType<io.github.iixtapout.rebuildrome.rome.race.Chariot>> CHARIOT =
+            ENTITIES.register("chariot", () -> net.minecraft.world.entity.EntityType.Builder.<io.github.iixtapout.rebuildrome.rome.race.Chariot>of(
+                    io.github.iixtapout.rebuildrome.rome.race.Chariot::new, net.minecraft.world.entity.MobCategory.MISC)
+                    .sized(1.4f, 1.5f).clientTrackingRange(14).updateInterval(1).noSave().noSummon().build("chariot"));
     /** What they carry; for decoration as well. */
     public static final DeferredItem<Item> AMPHORA = ITEMS.registerSimpleItem("amphora", new Item.Properties().stacksTo(16));
     public static final DeferredItem<Item> BASKET = ITEMS.registerSimpleItem("basket", new Item.Properties().stacksTo(16));
@@ -180,6 +190,7 @@ public final class RRRegistries {
         ARMOR_MATERIALS.register(modBus);
         ITEMS.register(modBus);
         ENTITIES.register(modBus);
+        RRSounds.SOUNDS.register(modBus);
         TABS.register(modBus);
         ATTACHMENTS.register(modBus);
     }

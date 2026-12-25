@@ -93,7 +93,7 @@ public final class ArenaScreen extends Screen {
                 .bounds(x, top + H - 28, w, 20).build();
         games.active = !busy && rest == 0 && data.getInt("denarii") >= price;
         games.setTooltip(Tooltip.create(Component.translatable("rebuildrome.arena.games.hint")));
-        addRenderableWidget(games);
+        if (data.getInt("colony") >= 0) addRenderableWidget(games);        // in Rome the aedile gives them, by a vote of the senate
     }
 
     @Override
@@ -188,7 +188,7 @@ public final class ArenaScreen extends Screen {
         }
         int y = cardTop(2) + 28;
         g.drawString(font, Component.translatable("rebuildrome.arena.games").withStyle(ChatFormatting.BOLD), x, y, INK, false);
-        for (var line : font.split(Component.translatable("rebuildrome.arena.games.text"), w)) g.drawString(font, line, x, y += 11, MUTED, false);
+        for (var line : font.split(Component.translatable(data.getInt("colony") >= 0 ? "rebuildrome.arena.games.text" : "rebuildrome.arena.games.rome"), w)) g.drawString(font, line, x, y += 11, MUTED, false);
         if (data.getBoolean("busy")) g.drawCenteredString(font, Component.translatable("rebuildrome.arena.busy"), left + LIST_W / 2, top + H - 40, RED);
         if (!tip.isEmpty()) g.renderComponentTooltip(font, tip, mx, my);
     }

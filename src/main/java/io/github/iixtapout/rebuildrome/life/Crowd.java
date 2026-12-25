@@ -29,7 +29,7 @@ import java.util.Random;
  * The people in the streets of one town, there only while a player is. They come out of the doors and through the gates,
  * each with an errand, and go home again; the number follows the hour, the weather and the size of the town.
  */
-public final class Crowd implements Leisure {
+public final class Crowd implements Leisure, Director {
     /** Players nearer to the town than this wake it up. */
     private static final int NEAR = 40;
     /** People are about within this distance of a player, and gone when they are left farther behind. */
@@ -65,7 +65,7 @@ public final class Crowd implements Leisure {
 
     private List<ServerPlayer> players() { return observer != null && observer.level() == level ? List.of(observer) : level.players(); }
 
-    boolean has(Townsman t) { return people.contains(t); }
+    @Override public boolean has(Townsman t) { return people.contains(t); }
     public List<Townsman> people() { return Collections.unmodifiableList(people); }
     public boolean ready() { return ready; }
     public List<Door> doors() { return doors; }
@@ -199,7 +199,7 @@ public final class Crowd implements Leisure {
         long time = level.getDayTime();
         boolean rain = level.isRaining();
         int homes = (int) doors.stream().filter(d -> d.use() == Place.Use.HOME && within(d.access())).count();
-        int most = LifeRules.crowd(homes, place.tier(), place.citizens(), RRConfig.LIFE_FACTOR.get(), RRConfig.LIFE_MOST.get());
+        int most = LifeRules.crowd(homes, place.tier(), place.citizens(), RRConfig.LIFE_FACTOR.get() * place.bustle(), (int) (RRConfig.LIFE_MOST.get() * Math.max(1, place.bustle())));
         int want = (int) Math.round(most * LifeRules.out(time, rain));
         boolean first = people.isEmpty() && want > 3;
         // too many at nightfall: whoever has nothing to do goes home
@@ -223,6 +223,8 @@ public final class Crowd implements Leisure {
         long watch = people.stream().filter(t -> t.role == Role.WATCH).count(), kids = people.stream().filter(t -> t.role == Role.CHILDREN).count();
         if (watch >= 4) w[Role.WATCH.ordinal()] = 0;
         if (kids >= 5) w[Role.CHILDREN.ordinal()] = 0;
+        Place.Rush rush = place.rush(level);
+        if (rush != null && rnd.nextInt(5) < 3 && rushing(rush, now, spread)) return;
         Role role = LifeRules.choose(w, rnd);
         if (role == null) return;
         Door from = role == Role.TRAVELLER ? hidden(Door::gate) : hidden(d -> d.use() == Place.Use.HOME);
@@ -251,6 +253,29 @@ public final class Crowd implements Leisure {
             people.add(t);
             level.addFreshEntity(t);
         }
+    }
+
+    /** One of those who go to the games, to the senate, or home from there. */
+    private boolean rushing(Place.Rush r, long now, boolean spread) {
+        Door there = doors.stream().filter(d -> d.id().equals(r.building())).findFirst().orElse(null);
+        if (there == null || !within(there.access())) return false;
+        Door home = hidden(d -> d.use() == Place.Use.HOME || d.gate());
+        if (home == null || r.in() && map.length(way(there.access()), home.access()) < 0) return false;
+        Townsman t = RRRegistries.TOWNSMAN.get().create(level);
+        if (t == null) return false;
+        Door from = r.in() ? home : there, to = r.in() ? there : home;
+        t.crowd = this;
+        t.role = Role.STROLLER;
+        if (r.togas()) t.look(rnd.nextInt(4) == 0 ? Wardrobe.ELDER : Wardrobe.TOGA, rnd.nextInt(16), 0); else dress(t, rnd.nextInt(3) == 0 ? Role.STROLLER : Role.COMPANY, 0, false);
+        t.pace = LifeRules.pace(Role.TRAVELLER, false, rnd.nextDouble());
+        t.lane = 0.35 + rnd.nextDouble() * 0.6;
+        if (!from.gate()) t.plan.add(Step.out(from));
+        t.plan.add(Step.go(to));
+        t.plan.add(Step.in(to, -1));
+        start(t, from, spread, t);
+        people.add(t);
+        level.addFreshEntity(t);
+        return true;
     }
 
     /** Puts him behind his door, or (when the player has only just come) somewhere along his way. */
@@ -487,7 +512,7 @@ public final class Crowd implements Leisure {
     }
 
     /** Somebody has raised a hand against a citizen, or an enemy is in the streets. */
-    void scare(ServerLevel level, Townsman who) {
+    @Override public void scare(ServerLevel level, Townsman who) {
         if (level.getGameTime() < fear) return;
         fear = level.getGameTime() + 400;
         who.say(line("help", 4), 60);
@@ -541,7 +566,7 @@ public final class Crowd implements Leisure {
 
     // ------------------------------------------------------------------ one person, one tick
 
-    void drive(Townsman t) {
+    @Override public void drive(Townsman t) {
         long t0 = System.nanoTime();
         if (broken) { t.discard(); return; }
         try {
@@ -886,7 +911,7 @@ public final class Crowd implements Leisure {
     private boolean greeting(ServerPlayer p) { return greetings.getOrDefault(p.getUUID(), 0L) > level.getGameTime(); }
 
     /** The player speaks to him. */
-    void addressed(Townsman t, ServerPlayer p) {
+    @Override public void addressed(Townsman t, ServerPlayer p) {
         t.turn((float) Math.toDegrees(Math.atan2(-(p.getX() - t.getX()), p.getZ() - t.getZ())));
         t.lookTo((float) Math.toDegrees(Math.atan2(-(p.getX() - t.getX()), p.getZ() - t.getZ())));
         t.say(LifeService.answer(level, place, p, t), 110);

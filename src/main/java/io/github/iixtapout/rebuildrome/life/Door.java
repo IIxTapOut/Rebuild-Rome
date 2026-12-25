@@ -21,12 +21,12 @@ import java.util.Map;
  * @param way    world points {x, y, z} from there to the inside
  * @param door   lower half of the door, null for an open entrance
  */
-public record Door(Place.Use use, int access, List<double[]> way, BlockPos door) {
+public record Door(Place.Use use, int access, List<double[]> way, BlockPos door, String id) {
     private static final int FAR = 18;
 
     boolean gate() { return use == null; }
 
-    static Door gate(WalkMap map, int column) { return new Door(null, column, List.of(), null); }
+    static Door gate(WalkMap map, int column) { return new Door(null, column, List.of(), null, ""); }
 
     /** Looks for the door as somebody who comes from the street would; null if the house cannot be entered. */
     static Door find(ServerLevel level, Place p, WalkMap map, Place.Building b) {
@@ -63,7 +63,7 @@ public record Door(Place.Use use, int access, List<double[]> way, BlockPos door)
                     if ((f.getAxis() == Direction.Axis.X) != (k % 2 == 1)) continue;                   // one goes through it, not along it
                     way.add(new double[]{n.x + 0.5, at.getY(), n.z + 0.5});
                     way.add(new double[]{n.x + 0.5 + WalkMap.DX[k], at.getY(), n.z + 0.5 + WalkMap.DZ[k]});
-                    return new Door(b.use(), access, way, at);
+                    return new Door(b.use(), access, way, at, b.id());
                 }
                 double g = io.github.iixtapout.rebuildrome.military.tactics.FormationService.ground(level, n.x + 0.5, n.z + 0.5, y);
                 if (Double.isNaN(g) || Math.abs(g - y) > 1.05 || !level.getBlockState(BlockPos.containing(n.x, g + 0.1, n.z)).getFluidState().isEmpty()) continue;
@@ -73,7 +73,7 @@ public record Door(Place.Use use, int access, List<double[]> way, BlockPos door)
                 if (covered == null && mine && way.size() >= 5 && roof(level, n.x, g, n.z)) covered = n;
             }
         }
-        return covered == null ? null : new Door(b.use(), access, way(from, feet, covered), null);
+        return covered == null ? null : new Door(b.use(), access, way(from, feet, covered), null, b.id());
     }
 
     private record Cell(int x, int z) {}

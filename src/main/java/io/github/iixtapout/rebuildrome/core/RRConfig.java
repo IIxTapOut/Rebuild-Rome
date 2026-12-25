@@ -53,6 +53,14 @@ public final class RRConfig {
             .comment("What the parts of the house cost. 0 = nothing.")
             .defineInRange("rome.houseCost", 1.0, 0.0, 10.0);
 
+    // --- Life in Rome (docs/systeme/rom-lebt.md) ---
+    public static final ModConfigSpec.BooleanValue ROME_LIFE = BUILDER
+            .comment("Rome keeps its calendar: games in the Colosseum, races in the circus, meetings of the senate, sacrifices, market days.")
+            .define("rome.life", true);
+    public static final ModConfigSpec.DoubleValue ROME_PEOPLE = BUILDER
+            .comment("People in the streets of Rome, compared to a city of yours.")
+            .defineInRange("rome.people", 1.8, 0.0, 4.0);
+
     // --- The senate (docs/systeme/senat.md); only where there is a Rome ---
     public static final ModConfigSpec.BooleanValue SENATE = BUILDER
             .comment("The senate: standing, tasks, offices and votes. Off = offices come with the stage of your city, as in a world without Rome.")

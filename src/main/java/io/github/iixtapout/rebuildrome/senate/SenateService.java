@@ -126,6 +126,15 @@ public final class SenateService {
 
     // ------------------------------------------------------------------ deeds
 
+    /** Seen by the people, at the games say: a little favour with one party. */
+    public static void seen(ServerPlayer p, Party q, int favour) {
+        if (!on(p.server.overworld())) return;
+        Member m = member(p);
+        if (m.crossed) return;
+        m.favour(q, favour);
+        SenateState.get(p.server.overworld()).setDirty();
+    }
+
     /** Called for everything the player does that counts as a deed: see {@link SenateRules#worth}. */
     public static void deed(ServerPlayer p, String deed, double times) {
         ServerLevel level = p.server.overworld();
@@ -362,6 +371,7 @@ public final class SenateService {
                 m.standing(3 * speed(p));
                 for (ColonyAccess.ColonyInfo c : Integrations.colonies().colonies(level)) if (Integrations.colonies().isMember(level, c.id(), p)) Integrations.colonies().cheer(level, c.id(), 3);
                 tell(p, Component.translatable("rebuildrome.senate.games").withStyle(ChatFormatting.GOLD));
+                io.github.iixtapout.rebuildrome.rome.life.RomeDays.sponsor(p);
             }
             case LEGION -> lend(p, m, SenateRules.legion(m.office));
             case WAR, PEACE, ALLIANCE -> SettlementManager.get(level).get(b.target).ifPresent(s -> settle(p, m, s, b.motion));

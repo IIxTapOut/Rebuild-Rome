@@ -37,7 +37,12 @@ public final class ArenaState extends SavedData {
         return level.getDataStorage().computeIfAbsent(new SavedData.Factory<>(ArenaState::new, ArenaState::load, null), NAME);
     }
 
-    public Record of(int colony) { return colonies.computeIfAbsent(colony, c -> new Record()); }
+    /** There is one career: whoever fights in the Colosseum has the fame he won at home, and the other way round. */
+    public Record of(int colony) {
+        if (colony == ArenaService.ROME) return colonies.entrySet().stream().filter(e -> e.getKey() >= 0).map(Map.Entry::getValue).max(java.util.Comparator.comparingInt(r -> r.stage * 1000 + r.wins)).orElseGet(() -> colonies.computeIfAbsent(ArenaService.ROME, c -> new Record()));
+        if (colony >= 0 && !colonies.containsKey(colony) && colonies.containsKey(ArenaService.ROME)) colonies.put(colony, colonies.remove(ArenaService.ROME));
+        return colonies.computeIfAbsent(colony, c -> new Record());
+    }
 
     /** Tests: colony numbers are used again. */
     public void forget(int colony) { colonies.remove(colony); }

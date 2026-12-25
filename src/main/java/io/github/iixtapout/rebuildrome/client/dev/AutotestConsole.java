@@ -105,6 +105,13 @@ final class AutotestConsole {
                 case "retinuehover" -> io.github.iixtapout.rebuildrome.client.RetinueScreen.devHover = arg;
                 case "senate" -> { if (arg.isEmpty()) PacketDistributor.sendToServer(new io.github.iixtapout.rebuildrome.senate.SenateNetwork.Act("")); else if (arg.startsWith("tab ")) io.github.iixtapout.rebuildrome.client.SenateScreen.devTab(Integer.parseInt(arg.substring(4))); else PacketDistributor.sendToServer(new io.github.iixtapout.rebuildrome.senate.SenateNetwork.Act(arg)); }
                 case "settings" -> mc.setScreen(new io.github.iixtapout.rebuildrome.client.SettingsScreen(null, arg.equals("rome")));
+                case "rome" -> {                                                        // rome <page>; rome start <event>; rome fill <share> <mood>
+                    String[] a = arg.split(" ");
+                    if (a[0].equals("start")) server.submit(() -> io.github.iixtapout.rebuildrome.rome.life.RomeDays.start(server.overworld(), io.github.iixtapout.rebuildrome.rome.life.Calendar.Event.valueOf(a[1]))).join();
+                    else if (a[0].equals("stop")) server.submit(io.github.iixtapout.rebuildrome.rome.life.RomeDays::stop).join();
+                    else if (a[0].equals("fill")) server.submit(() -> { for (var e : server.overworld().getAllEntities()) if (e instanceof io.github.iixtapout.rebuildrome.rome.stage.Audience q) { q.fill(Double.parseDouble(a[1])); q.mood(io.github.iixtapout.rebuildrome.rome.stage.Audience.Mood.valueOf(a[2]), 400); } }).join();
+                    else PacketDistributor.sendToServer(new io.github.iixtapout.rebuildrome.rome.life.RomeNetwork.Act(arg));
+                }
                 case "domus" -> {                                                       // domus: the plan; domus pick <slot> [piece]; domus build <slot> <piece>
                     String[] a = arg.split(" ");
                     if (a[0].equals("pick")) io.github.iixtapout.rebuildrome.client.DomusScreen.devPick(a[1], a.length > 2 ? a[2] : null);

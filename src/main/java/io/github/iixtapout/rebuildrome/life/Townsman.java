@@ -39,7 +39,7 @@ public final class Townsman extends Entity {
     private static final EntityDataAccessor<Optional<Component>> SPEECH = SynchedEntityData.defineId(Townsman.class, EntityDataSerializers.OPTIONAL_COMPONENT);
 
     // ------------------------------------------------------------------ server: what he is about
-    Crowd crowd;
+    Director crowd;
     LifeRules.Role role;
     double pace = 0.075, lane = 0.5, speed;
     boolean hurry;
@@ -71,6 +71,8 @@ public final class Townsman extends Entity {
         Step with(ItemStack hand, ItemStack load) { return new Step(what, spot, door, ticks, pose, hand, load); }
     }
 
+    /** Joins a scene; without one he is gone at once. */
+    public void joins(Director d) { crowd = d; }
     public LifeRules.Role role() { return role; }
     /** Behind a door at the moment. */
     public boolean isInside() { return inside; }
@@ -113,18 +115,18 @@ public final class Townsman extends Entity {
     public int people() { return entityData.get(LOOK) >> 8; }
 
     public Pose pose() { return Pose.values()[entityData.get(POSE)]; }
-    void pose(Pose p) { entityData.set(POSE, (byte) p.ordinal()); }
+    public void pose(Pose p) { entityData.set(POSE, (byte) p.ordinal()); }
 
     public ItemStack hand() { return entityData.get(HAND); }
     /** Carried on the head or the shoulder. */
     public ItemStack load() { return entityData.get(LOAD); }
-    void carry(ItemStack hand, ItemStack load) {
+    public void carry(ItemStack hand, ItemStack load) {
         if (hand != null) entityData.set(HAND, hand);
         if (load != null) entityData.set(LOAD, load);
     }
 
     public Component speech() { return entityData.get(SPEECH).orElse(null); }
-    void say(Component c, int ticks) {
+    public void say(Component c, int ticks) {
         entityData.set(SPEECH, Optional.of(c));
         quiet = ticks;
     }
@@ -140,7 +142,7 @@ public final class Townsman extends Entity {
     }
 
     /** Walks towards a point; true when he is there. */
-    boolean approach(double x, double z, double y, double v, boolean face) {
+    public boolean approach(double x, double z, double y, double v, boolean face) {
         double dx = x - getX(), dz = z - getZ(), far = Math.hypot(dx, dz);
         if (far < 0.04) { speed = 0; settle(x, z, y); return true; }
         float want = (float) Math.toDegrees(Math.atan2(-dx, dz));
@@ -159,14 +161,14 @@ public final class Townsman extends Entity {
     }
 
     /** Moves there; up and down he goes by and by, like somebody on stairs. */
-    void settle(double x, double z, double y) {
+    public void settle(double x, double z, double y) {
         double dy = y - getY(), run = speed * 1.4;
         setPos(x, getY() + (Math.abs(dy) > 2.2 ? dy : Mth.clamp(dy, -Math.max(0.16, run), Math.max(0.13, run))), z);
     }
 
-    void lookTo(float yaw) { headYaw = getYRot() + Mth.clamp(Mth.wrapDegrees(yaw - getYRot()), -68, 68); }
+    public void lookTo(float yaw) { headYaw = getYRot() + Mth.clamp(Mth.wrapDegrees(yaw - getYRot()), -68, 68); }
 
-    void turn(float yaw) { setYRot(getYRot() + Mth.clamp(Mth.wrapDegrees(yaw - getYRot()), -11, 11)); }
+    public void turn(float yaw) { setYRot(getYRot() + Mth.clamp(Mth.wrapDegrees(yaw - getYRot()), -11, 11)); }
 
     @Override public float getYHeadRot() { return headYaw; }
     @Override public void setYHeadRot(float yaw) { headYaw = yaw; }

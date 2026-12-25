@@ -39,7 +39,7 @@ public final class ArenaMatch {
     static final String CROWD = "rebuildrome_crowd";
     private static final int ENTRY = 90, AFTER = 110, LONGEST = 20 * 180;
 
-    enum Kind { CAREER, CHALLENGE, BET, GAMES }
+    enum Kind { CAREER, CHALLENGE, BET, GAMES, SHOW }
 
     final ServerLevel level;
     final Arena arena;
@@ -76,6 +76,15 @@ public final class ArenaMatch {
         this.kind = kind;
         this.step = step;
     }
+
+    /** Those on the seats of the Colosseum; null in an arena with a few people of its own. */
+    public io.github.iixtapout.rebuildrome.rome.stage.Audience audience;
+
+    private void mood(io.github.iixtapout.rebuildrome.rome.stage.Audience.Mood m, int ticks) { if (audience != null) audience.mood(m, ticks); }
+
+    /** Side that has won, or -1. */
+    public int winner() { return winner; }
+    public Component names(boolean first) { return names(first ? 0 : 1); }
 
     /** Told whether side 0 has won. */
     java.util.function.Consumer<Boolean> after;
@@ -141,6 +150,7 @@ public final class ArenaMatch {
     /** One tick; true when everything is over and cleared away. */
     boolean tick() {
         age++;
+        if (audience != null) audience.keep();
         ServerPlayer p = player();
         if (p == null || p.level() != level) { clear(); return true; }
         if (age == 1) begin(p);
@@ -156,6 +166,7 @@ public final class ArenaMatch {
             for (int n = 0; n < (winner >= 0 ? 14 : 4); n++) crowd.get(rnd.nextInt(crowd.size())).swing(rnd.nextBoolean() ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND, true);
             if (rnd.nextInt(winner >= 0 ? 1 : 4) == 0) murmur(winner >= 0 ? 1.4f : 0.6f);
         }
+        if (audience != null && age > ENTRY && winner < 0 && age % 60 == 0 && rnd.nextInt(3) == 0) mood(rnd.nextInt(3) == 0 ? io.github.iixtapout.rebuildrome.rome.stage.Audience.Mood.WAVE : rnd.nextInt(3) == 0 ? io.github.iixtapout.rebuildrome.rome.stage.Audience.Mood.GASP : io.github.iixtapout.rebuildrome.rome.stage.Audience.Mood.CHEER, 100);
         if (winner >= 0 && age - ended > AFTER) { clear(); return true; }
         return false;
     }
@@ -165,7 +176,8 @@ public final class ArenaMatch {
             target = level.getBlockState(arena.centre());
             level.removeBlock(arena.centre(), false);
         }
-        level.playSound(null, arena.centre(), SoundEvents.RAID_HORN.value(), SoundSource.PLAYERS, 6, 1);
+        level.playSound(null, arena.centre(), arena.great() ? io.github.iixtapout.rebuildrome.core.RRSounds.FANFARE.get() : SoundEvents.RAID_HORN.value(), SoundSource.PLAYERS, arena.great() ? 1 : 6, 1);
+        mood(io.github.iixtapout.rebuildrome.rome.stage.Audience.Mood.CHEER, 70);
         if (playerFights()) toGate(p);
         Component versus = Component.translatable("rebuildrome.arena.versus", playerFights() ? p.getDisplayName() : names(0), names(1));
         show(p, versus, Component.translatable(playerFights() ? "rebuildrome.arena.ready" : "rebuildrome.arena.watch"), 60);
@@ -183,13 +195,14 @@ public final class ArenaMatch {
         return c;
     }
 
-    static void show(ServerPlayer p, Component title, Component sub, int stay) {
+    public static void show(ServerPlayer p, Component title, Component sub, int stay) {
         p.connection.send(new ClientboundSetTitlesAnimationPacket(6, stay, 14));
         p.connection.send(new ClientboundSetSubtitleTextPacket(sub));
         p.connection.send(new ClientboundSetTitleTextPacket(title));
     }
 
     private void murmur(float volume) {
+        if (audience != null) return;                                    // it has a voice of its own
         level.playSound(null, arena.centre().above(8), SoundEvents.VILLAGER_CELEBRATE, SoundSource.AMBIENT, 3 * volume, 0.7f + rnd.nextFloat() * 0.5f);
     }
 
@@ -230,6 +243,7 @@ public final class ArenaMatch {
         sides.forEach(l -> l.forEach(m -> { if (standing(m)) { m.setTarget(null); m.setNoAi(true); } }));
         level.playSound(null, arena.centre(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 4, 1);
         for (int n = 0; n < 5; n++) murmur(1.5f);
+        mood(io.github.iixtapout.rebuildrome.rome.stage.Audience.Mood.ROAR, 130);
         level.sendParticles(ParticleTypes.CHERRY_LEAVES, arena.centre().getX() + 0.5, arena.centre().getY() + 9, arena.centre().getZ() + 0.5, 260, 8, 2, 8, 0.01);
         ArenaService.over(this);
     }
@@ -284,6 +298,7 @@ public final class ArenaMatch {
         m.setNoAi(true);
         m.setPose(Pose.SLEEPING);
         murmur(1.6f);
+        mood(io.github.iixtapout.rebuildrome.rome.stage.Audience.Mood.ROAR, 60);
     }
 
     /** Whoever wants a gift for the crowd's favour: how much health the winner has left. */

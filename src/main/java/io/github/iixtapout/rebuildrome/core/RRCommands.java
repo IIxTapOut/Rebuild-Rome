@@ -24,6 +24,10 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
 public final class RRCommands {
     private RRCommands() {}
 
+    private static int rome(com.mojang.brigadier.context.CommandContext<net.minecraft.commands.CommandSourceStack> c, String what) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        return io.github.iixtapout.rebuildrome.rome.life.RomeNetwork.act(c.getSource().getPlayerOrException(), what) ? 1 : 0;
+    }
+
     public static void register(RegisterCommandsEvent event) {
         // for every player (the march list in chat clicks these): /castra list, /castra travel <n>
         event.getDispatcher().register(Commands.literal("castra")
@@ -33,6 +37,12 @@ public final class RRCommands {
                                 com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c, "index")) ? 1 : 0))));
         // the senate's menu, also for every player (button in the chat)
         event.getDispatcher().register(Commands.literal("senat").executes(c -> io.github.iixtapout.rebuildrome.senate.SenateService.open(c.getSource().getPlayerOrException()) ? 1 : 0));
+        // the calendar of Rome, bets and good seats, also for every player
+        event.getDispatcher().register(Commands.literal("rom")
+                .executes(c -> rome(c, "calendar"))
+                .then(Commands.literal("fahren").executes(c -> rome(c, "drive")))
+                .then(Commands.literal("wetten").executes(c -> rome(c, "bets")))
+                .then(Commands.literal("platz").then(Commands.argument("wo", StringArgumentType.word()).executes(c -> rome(c, "seat " + StringArgumentType.getString(c, "wo"))))));
         // town houses, also for every player (button in the chat)
         event.getDispatcher().register(Commands.literal("domus")
                 .executes(c -> io.github.iixtapout.rebuildrome.monument.HouseService.list(c.getSource().getPlayerOrException()))

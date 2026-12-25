@@ -1,0 +1,97 @@
+{
+  "stage.murmur": {
+    "sounds": [
+      {
+        "name": "rebuildrome:stage/murmur1",
+        "attenuation_distance": 72,
+        "volume": 0.9
+      },
+      {
+        "name": "rebuildrome:stage/murmur2",
+        "attenuation_distance": 72,
+        "volume": 0.9
+      }
+    ],
+    "subtitle": "subtitles.rebuildrome.murmur"
+  },
+  "stage.cheer": {
+    "sounds": [
+      {
+        "name": "rebuildrome:stage/cheer1",
+        "attenuation_distance": 96,
+        "volume": 1.0
+      },
+      {
+        "name": "rebuildrome:stage/cheer2",
+        "attenuation_distance": 96,
+        "volume": 1.0
+      },
+      {
+        "name": "rebuildrome:stage/cheer3",
+        "attenuation_distance": 96,
+        "volume": 1.0
+      }
+    ],
+    "subtitle": "subtitles.rebuildrome.cheer"
+  },
+  "stage.roar": {
+    "sounds": [
+      {
+        "name": "rebuildrome:stage/roar1",
+        "attenuation_distance": 128,
+        "volume": 1.0
+      },
+      {
+        "name": "rebuildrome:stage/roar2",
+        "attenuation_distance": 128,
+        "volume": 1.0
+      }
+    ],
+    "subtitle": "subtitles.rebuildrome.cheer"
+  },
+  "stage.gasp": {
+    "sounds": [
+      {
+        "name": "rebuildrome:stage/gasp1",
+        "attenuation_distance": 80,
+        "volume": 1.0
+      },
+      {
+        "name": "rebuildrome:stage/gasp2",
+        "attenuation_distance": 80,
+        "volume": 1.0
+      }
+    ],
+    "subtitle": "subtitles.rebuildrome.gasp"
+  },
+  "stage.fanfare": {
+    "sounds": [
+      {
+        "name": "rebuildrome:stage/fanfare1",
+        "attenuation_distance": 128,
+        "volume": 1.0
+      },
+      {
+        "name": "rebuildrome:stage/fanfare2",
+        "attenuation_distance": 128,
+        "volume": 1.0
+      },
+      {
+        "name": "rebuildrome:stage/fanfare3",
+        "attenuation_distance": 128,
+        "volume": 1.0
+      }
+    ],
+    "subtitle": "subtitles.rebuildrome.fanfare"
+  },
+  "stage.chariot": {
+    "sounds": [
+      {
+        "name": "rebuildrome:stage/chariots",
+        "attenuation_distance": 48,
+        "volume": 1.0
+      }
+    ],
+    "subtitle": "subtitles.rebuildrome.chariot"
+  }
+}

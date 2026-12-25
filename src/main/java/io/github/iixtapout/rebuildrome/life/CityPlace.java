@@ -95,7 +95,7 @@ public final class CityPlace implements Place {
             Lot l = city.plan.lots.get(i);
             if (l == city.plan.forum() || l.wish().site().outside()) continue;
             var r = l.rect();
-            out.add(new Building(use(l.wish().id()), city.x0 + l.doorX(), city.z0 + l.doorZ(), l.side(), l.level(), city.x0 + r.minX(), city.z0 + r.minZ(), city.x0 + r.maxX(), city.z0 + r.maxZ()));
+            out.add(new Building(use(l.wish().id()), city.x0 + l.doorX(), city.z0 + l.doorZ(), l.side(), l.level(), city.x0 + r.minX(), city.z0 + r.minZ(), city.x0 + r.maxX(), city.z0 + r.maxZ(), l.wish().id()));
         }
         return out;
     }
@@ -104,7 +104,7 @@ public final class CityPlace implements Place {
         if (id.contains("/house/") || id.contains("domus") || id.contains("insula")) return Use.HOME;
         if (id.contains("tavern") || id.contains("restaurant")) return Use.INN;
         if (id.contains("thermae")) return Use.BATHS;
-        if (id.contains("temple") || id.contains("pantheon") || id.contains("library") || id.contains("theatrum") || id.contains("basilica")) return Use.SIGHT;
+        if (id.contains("temple") || id.contains("pantheon") || id.contains("library") || id.contains("theatrum") || id.contains("basilica") || id.contains("/aedes_") || id.contains("capitolium") || id.contains("pantheum") || id.contains("atrium_vestae")) return Use.SIGHT;
         if (id.contains("warehouse") || id.contains("horreum")) return Use.STORE;
         return Use.WORK;
     }
@@ -172,7 +172,11 @@ public final class CityPlace implements Place {
 
     @Override public int tier() { return Math.max(0, city.opened); }
     @Override public int colony() { return guests >= 0 ? guests : LifeService.guests >= 0 ? LifeService.guests : city.colony; }
-    @Override public int citizens() { return city.colony < 0 ? 0 : Integrations.colonies().citizenCount(city.colony); }
+    /** The great Rome of the world, not a city of the player's. */
+    private boolean rome() { return "rome".equals(city.people); }
+    @Override public double bustle() { return rome() ? io.github.iixtapout.rebuildrome.core.RRConfig.ROME_PEOPLE.get() : 1; }
+    @Override public Rush rush(ServerLevel l) { return rome() ? io.github.iixtapout.rebuildrome.rome.life.RomeDays.rush(l) : null; }
+    @Override public int citizens() { return rome() ? 80 : city.colony < 0 ? 0 : Integrations.colonies().citizenCount(city.colony); }
 
     @Override
     public boolean alarm(ServerLevel level) {

@@ -42,6 +42,10 @@ import java.util.Random;
 public final class ArenaService {
     private ArenaService() {}
 
+    /** In place of a colony: the Colosseum of Rome. */
+    public static final int ROME = -7;
+    /** The purses there. */
+    private static final double ROMAN = 1.5;
     private static final String LANISTA = "rebuildrome_lanista";
     private static final String[] NAMES = {"Ferox", "Hilarus", "Celadus", "Pugnax", "Felix", "Cupido", "Iucundus", "Asteropaeus", "Severus", "Memnon", "Rapax", "Leo", "Astyanax", "Flamma", "Bato", "Exochus", "Nitor", "Sagitta"};
     private static final List<ArenaMatch> MATCHES = new ArrayList<>();
@@ -50,6 +54,7 @@ public final class ArenaService {
 
     /** The arena of a colony, if its amphitheatre is finished and its land is loaded. */
     public static Optional<Arena> arena(ServerLevel level, int colony) {
+        if (colony == ROME) return Optional.ofNullable(io.github.iixtapout.rebuildrome.rome.life.RomeDays.colosseum(level)).filter(a -> level.isLoaded(a.centre()));
         for (MonumentState.Site s : MonumentState.get(level).built(colony))
             if (s.path().equals(Arena.PATH) && level.isLoaded(s.pos())) return Optional.ofNullable(Arena.of(level, s));
         return Optional.empty();
@@ -68,6 +73,8 @@ public final class ArenaService {
             }
         }
         if (event.getServer().getTickCount() % 60 != 23) return;
+        ServerLevel rome = event.getServer().overworld();
+        arena(rome, ROME).ifPresent(a -> { if (rome.getNearestPlayer(a.lanista().getX(), a.lanista().getY(), a.lanista().getZ(), 70, false) != null) lanista(rome, a, ROME); });
         for (ServerLevel level : event.getServer().getAllLevels())
             for (var c : Integrations.colonies().colonies(level)) arena(level, c.id()).ifPresent(a -> {
                 if (level.getNearestPlayer(a.centre().getX(), a.centre().getY(), a.centre().getZ(), 90, false) != null) lanista(level, a, c.id());
@@ -136,7 +143,7 @@ public final class ArenaService {
         if (!(by instanceof net.minecraft.world.entity.LivingEntity l)) { if (m.has(event.getEntity())) event.setCanceled(true); return; }
         int own = m.sideOf(event.getEntity()), other = m.sideOf(l);
         if (other < 0 || other == own) event.setCanceled(true);
-        else if (!m.playerFights()) event.setAmount(event.getAmount() * (m.net(event.getEntity()) || m.net(l) ? ArenaRules.NET_BLOWS : m.kind == ArenaMatch.Kind.GAMES ? ArenaRules.SHOW_BLOWS * 1.3f : ArenaRules.SHOW_BLOWS));
+        else if (!m.playerFights()) event.setAmount(event.getAmount() * (m.net(event.getEntity()) || m.net(l) ? ArenaRules.NET_BLOWS : m.kind == ArenaMatch.Kind.GAMES || m.kind == ArenaMatch.Kind.SHOW ? ArenaRules.SHOW_BLOWS * 1.3f : ArenaRules.SHOW_BLOWS));
     }
 
     /** The last blow does not kill. */
@@ -247,9 +254,35 @@ public final class ArenaService {
             return false;
         }
         st.setDirty();
-        m.seat(a[0].equals("games") ? 96 : 60);
+        if (colony == ROME) m.audience = io.github.iixtapout.rebuildrome.rome.life.RomeDays.gather(level, 0.45);
+        else m.seat(a[0].equals("games") ? 96 : 60);
         MATCHES.add(m);
         return true;
+    }
+
+    /** One man of a show. */
+    public record Fighter(Gladiator kind, String name) {}
+
+    /** A fight on the days of the games in Rome, nobody's own; {@code after} is told whether the first side has won. */
+    public static ArenaMatch exhibit(ServerLevel level, Arena arena, ServerPlayer p, List<Fighter> a, List<Fighter> b, java.util.function.Consumer<Boolean> after) {
+        ArenaMatch m = new ArenaMatch(level, arena, ROME, p, ArenaMatch.Kind.SHOW, 0);
+        a.forEach(f -> m.enter(0, f.kind(), f.name()));
+        b.forEach(f -> m.enter(1, f.kind(), f.name()));
+        m.after = after;
+        MATCHES.add(m);
+        return m;
+    }
+
+    public static boolean runs(ArenaMatch m) { return MATCHES.contains(m); }
+
+    public static void end(ArenaMatch m) { m.clear(); MATCHES.remove(m); }
+
+    public static String name(int n) { return NAMES[Math.floorMod(n, NAMES.length)]; }
+
+    /** Two about as good as each other. */
+    public static List<Fighter> equals(int number) {
+        Pair q = pair(ROME, number);
+        return q == null ? List.of() : List.of(new Fighter(q.a(), q.nameA()), new Fighter(q.b(), q.nameB()));
     }
 
     /**
@@ -324,7 +357,7 @@ public final class ArenaService {
                 double before = r.favour(day);
                 r.cheer(ArenaRules.cheer(strength, m.left()) * (again ? 0.5 : 1), day);
                 r.wins++;
-                int purse = ArenaRules.purse(b.denarii(), before, again);
+                int purse = purse(m.colony, b.denarii(), before, again);
                 give(p, purse);
                 SkillService.gain(p, again ? b.glory() * 0.25 : b.glory());
                 ArenaMatch.show(p, Component.translatable("rebuildrome.arena.won").withStyle(ChatFormatting.GOLD), Component.translatable("rebuildrome.arena.purse", purse), 60);
@@ -340,7 +373,7 @@ public final class ArenaService {
             }
             case CHALLENGE -> {
                 if (!won) { lost(p, r, true); break; }
-                int purse = ArenaRules.purse(ArenaRules.challengePurse(r.row), r.favour(day), false);
+                int purse = purse(m.colony, ArenaRules.challengePurse(r.row), r.favour(day), false);
                 r.cheer(ArenaRules.cheer(strength, m.left()), day);
                 r.wins++;
                 r.row++;
@@ -358,6 +391,7 @@ public final class ArenaService {
                     ArenaMatch.show(p, Component.translatable("rebuildrome.arena.wins", winner), Component.translatable("rebuildrome.arena.bet.won", gain).withStyle(ChatFormatting.GOLD), 60);
                 } else ArenaMatch.show(p, Component.translatable("rebuildrome.arena.wins", winner), Component.translatable("rebuildrome.arena.bet.lost", m.stake).withStyle(ChatFormatting.RED), 60);
             }
+            case SHOW -> { }
             case GAMES -> {
                 if (m.step < 2) { ArenaMatch.show(p, Component.translatable("rebuildrome.arena.games.next"), Component.empty(), 40); break; }
                 r.cheer(25, day);
@@ -369,6 +403,8 @@ public final class ArenaService {
         }
         st.setDirty();
     }
+
+    private static int purse(int colony, int denarii, double favour, boolean again) { return (int) Math.round(ArenaRules.purse(denarii, favour, again) * (colony == ROME ? ROMAN : 1)); }
 
     private static double rating(CompoundTag data) {
         Gladiator g = Gladiator.Registry.INSTANCE.get(data.getCompound(io.github.iixtapout.rebuildrome.military.gear.UnitOutfitter.UNIT_KEY).getString("id"));
@@ -423,13 +459,13 @@ public final class ArenaService {
             ListTag foes = new ListTag();
             for (String id : b.foes()) foes.add(card(Gladiator.Registry.INSTANCE.get(id), ""));
             c.put("foes", foes);
-            c.putInt("denarii", ArenaRules.purse(b.denarii(), favour, n++ < r.stage));
+            c.putInt("denarii", purse(colony, b.denarii(), favour, n++ < r.stage));
             c.putInt("glory", b.glory());
             c.putString("gift", b.gift());
             bouts.add(c);
         }
         t.put("bouts", bouts);
-        t.putInt("challenge", ArenaRules.purse(ArenaRules.challengePurse(r.row), favour, false));
+        t.putInt("challenge", purse(colony, ArenaRules.challengePurse(r.row), favour, false));
         ListTag foes = new ListTag();
         for (Gladiator g : foes(ArenaRules.challenge(r.row), r.wins * 31L + colony)) foes.add(card(g, ""));
         t.put("challengers", foes);
