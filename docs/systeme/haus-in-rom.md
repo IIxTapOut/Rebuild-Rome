@@ -27,8 +27,13 @@ Jedes Teil hat zwei Stufen: Putz und Ziegel, dann Marmor und Gold. Das Atrium wi
 | Gemächer | nach dem Schlafen Ruhm und Schutz, einmal am Tag |
 | Hausheiligtum | mehr Glück bei Wahlen und Abstimmungen |
 | Werkstatt | Zuschüsse des Senats 15 / 30 % höher |
+| Schreibstube | Seite mit allem, was in der eigenen Stadt und im Reich geschieht; Verträge und Speicher von Rom aus / Maultierzüge ein Viertel schneller |
 
 **Amt:** Quästor 2 Flügel, Ädil 3 und der Palast, Prätor 4 und Gold überall. Ohne Senat zählt die Stadtstufe. In einer Welt gibt es ein Haus, wer eine Stadt mit dem Besitzer teilt, darf es mitnutzen.
+
+## Schreibstube (`rome/desk/DeskService`, `client/DeskScreen`)
+Rechtsklick auf eines der Schreibpulte, `/rom schreibstube` oder Knopf im Kalender (nur in Rom). Links die eigene Stadt: Gefahr zuerst, dann Einwohner, was bis zum nächsten Rang fehlt, Bau, Kasse und Sold, Vorräte, Heer, Räuberlager. Rechts Rom:
+Kalender, Ereignis, Senat, Rivale, Handelshaus, Kriege, Verträge, Tribut. Zeilen mit Pfeil öffnen die passende Seite. Die Rekrutierungstafel zeigt aus der Ferne nur „Reiche“ und „Rohstoffe“ (`remote`), Soldaten wirbt man vor Ort an.
 
 ## Einstellungen
 `rome.house` (ganz aus), `rome.houseWithoutOffice` (alles sofort erlaubt), `rome.houseCost` (Preise). Im Spiel: Einstellungen → „Rom und Senat …“.

@@ -24,6 +24,11 @@ public final class CaravanState extends SavedData {
         public final BlockPos fromPos, toPos;
         public final long start, end;
         public boolean materialized, banditCheckDone;
+        /** A train a player has sent with his own goods (loads of wares), or null; it goes to Rome or from there to his city ({@link #toColony}). */
+        public UUID owner;
+        public boolean toRome;
+        public int guards;
+        public final java.util.Map<String, Integer> cargo = new java.util.LinkedHashMap<>();
         /** Way along a road (x/z points, from → to), or null for the straight line. */
         public java.util.List<double[]> route;
 
@@ -75,6 +80,14 @@ public final class CaravanState extends SavedData {
             t.putLong("start", c.start);
             t.putLong("end", c.end);
             t.putBoolean("banditCheck", c.banditCheckDone);
+            if (c.owner != null) {
+                t.putUUID("owner", c.owner);
+                t.putBoolean("toRome", c.toRome);
+                t.putInt("guards", c.guards);
+                CompoundTag g = new CompoundTag();
+                c.cargo.forEach(g::putInt);
+                t.put("cargo", g);
+            }
             if (c.route != null) {
                 int[] r = new int[c.route.size() * 2];
                 for (int k = 0; k < c.route.size(); k++) { r[2 * k] = (int) Math.floor(c.route.get(k)[0]); r[2 * k + 1] = (int) Math.floor(c.route.get(k)[1]); }
@@ -86,13 +99,20 @@ public final class CaravanState extends SavedData {
         return tag;
     }
 
-    private static CaravanState load(CompoundTag tag, HolderLookup.Provider registries) {
+    public static CaravanState load(CompoundTag tag, HolderLookup.Provider registries) {
         CaravanState s = new CaravanState();
         for (Tag e : tag.getList("caravans", Tag.TAG_COMPOUND)) {
             CompoundTag t = (CompoundTag) e;
             Caravan c = new Caravan(t.getUUID("id"), t.getUUID("from"), t.hasUUID("to") ? t.getUUID("to") : null, t.getInt("toColony"),
                     BlockPos.of(t.getLong("fromPos")), BlockPos.of(t.getLong("toPos")), t.getLong("start"), t.getLong("end"));
             c.banditCheckDone = t.getBoolean("banditCheck");
+            if (t.hasUUID("owner")) {
+                c.owner = t.getUUID("owner");
+                c.toRome = t.getBoolean("toRome");
+                c.guards = t.getInt("guards");
+                CompoundTag g = t.getCompound("cargo");
+                for (String w : g.getAllKeys()) c.cargo.put(w, g.getInt(w));
+            }
             if (t.contains("route")) {
                 int[] r = t.getIntArray("route");
                 c.route = new java.util.ArrayList<>();

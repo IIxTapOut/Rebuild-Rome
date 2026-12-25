@@ -108,6 +108,9 @@ public interface ColonyAccess {
     default boolean addBuildingForTest(ServerLevel level, BlockPos pos, String hut, int buildingLevel,
                                        net.minecraft.world.entity.player.Player placer) { return false; }
 
+    /** Loads the storehouses of a colony nobody is in, so that goods can be counted, fetched and brought there from afar. */
+    default void wake(ServerLevel level, int colonyId) {}
+
     /** Raiders are in the colony. */
     default boolean raided(ServerLevel level, int colonyId) { return false; }
 

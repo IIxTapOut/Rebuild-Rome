@@ -53,13 +53,13 @@ public final class DomusGameTests {
     @GameTest(template = "empty_small", timeoutTicks = 12000, batch = "domus")
     public static void house_grows_from_its_parts(GameTestHelper helper) {
         house(helper, 33000, 0, new Piece[][]{
-                {Piece.BIBLIOTHECA, Piece.TURRIS, Piece.TRICLINIUM, Piece.ARMAMENTARIUM}, {Piece.BALNEUM, Piece.CUBICULA, Piece.SACRARIUM, Piece.VIRIDARIUM}, {Piece.OFFICINA, Piece.TRICLINIUM, Piece.BIBLIOTHECA, Piece.TURRIS}});
+                {Piece.BIBLIOTHECA, Piece.TURRIS, Piece.TRICLINIUM, Piece.ARMAMENTARIUM}, {Piece.BALNEUM, Piece.CUBICULA, Piece.SACRARIUM, Piece.VIRIDARIUM}, {Piece.OFFICINA, Piece.TABULARIUM, Piece.BIBLIOTHECA, Piece.TURRIS}});
     }
 
     /** The same on a ground that looks to another side, with the wings on the other places. */
     @GameTest(template = "empty_small", timeoutTicks = 12000, batch = "domus_turned")
     public static void house_fits_a_turned_ground(GameTestHelper helper) {
-        house(helper, 34000, 1, new Piece[][]{{Piece.ARMAMENTARIUM, Piece.SACRARIUM, Piece.CUBICULA, Piece.OFFICINA}, {Piece.VIRIDARIUM, Piece.ARMAMENTARIUM, Piece.TURRIS, Piece.BALNEUM}});
+        house(helper, 34000, 1, new Piece[][]{{Piece.ARMAMENTARIUM, Piece.SACRARIUM, Piece.CUBICULA, Piece.OFFICINA}, {Piece.VIRIDARIUM, Piece.TABULARIUM, Piece.TURRIS, Piece.BALNEUM}});
     }
 
     /** What the rooms are good for in the senate: gilded ones against none. */

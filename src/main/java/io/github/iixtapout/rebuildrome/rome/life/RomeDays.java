@@ -95,6 +95,8 @@ public final class RomeDays {
 
     public static boolean running(Event e) { return show(e) != null; }
 
+    public static Event today(ServerLevel level) { return RomeDaysState.get(level).on(day(level)); }
+
     /** The games or the races are so near that one hears nothing else. */
     public static boolean loud(ServerPlayer p) {
         for (Show s : SHOWS) if ((s.event == Event.GAMES || s.event == Event.RACES) && s.level == p.level() && Math.hypot(p.getX() - s.middle.x, p.getZ() - s.middle.z) < Math.min(s.reach, 90)) return true;

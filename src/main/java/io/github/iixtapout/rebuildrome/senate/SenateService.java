@@ -551,6 +551,7 @@ public final class SenateService {
     public static void onNewDay(ServerLevel level, long day) {
         io.github.iixtapout.rebuildrome.rome.figures.FigureService.onNewDay(level, day);
         io.github.iixtapout.rebuildrome.rome.affairs.AffairService.onNewDay(level, day);
+        io.github.iixtapout.rebuildrome.rome.trade.TradeService.onNewDay(level, day);
         if (!on(level)) return;
         SenateState st = SenateState.get(level);
         for (Member m : st.all()) {

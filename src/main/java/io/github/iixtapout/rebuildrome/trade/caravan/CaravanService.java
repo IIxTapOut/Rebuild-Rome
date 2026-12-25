@@ -93,20 +93,44 @@ public final class CaravanService {
         // along a finished road if there is one: longer way, but quicker on the paving
         String toNode = toSettlement != null ? io.github.iixtapout.rebuildrome.road.RoadState.settlementNode(toSettlement)
                 : io.github.iixtapout.rebuildrome.road.RoadState.colonyNode(toColony);
-        var road = io.github.iixtapout.rebuildrome.road.RoadService.route(level, io.github.iixtapout.rebuildrome.road.RoadState.settlementNode(from.id()), toNode);
-        List<double[]> route = null;
-        long duration = CaravanRules.duration(dist);
-        if (road.isPresent()) {
-            route = new ArrayList<>();
-            route.add(new double[]{from.center().getX() + 0.5, from.center().getZ() + 0.5});
-            route.addAll(road.get());
-            route.add(new double[]{toPos.getX() + 0.5, toPos.getZ() + 0.5});
-            duration = CaravanRules.durationOnRoad(io.github.iixtapout.rebuildrome.road.RoadRules.length(route));
-        }
+        List<double[]> route = route(level, from, toNode, toPos);
+        long duration = route == null ? CaravanRules.duration(dist) : CaravanRules.durationOnRoad(io.github.iixtapout.rebuildrome.road.RoadRules.length(route));
         var c = new CaravanState.Caravan(UUID.randomUUID(), from.id(), toSettlement, toColony, from.center(), toPos, now, now + duration);
         c.route = route;
         CaravanState.get(level).add(c);
         RebuildRome.LOGGER.info("Caravan from {} to {} ({} blocks)", from.name(), toSettlement != null ? toSettlement : "colony " + toColony, (int) dist);
+        return c;
+    }
+
+    /** The finished road between a settlement and another place, or null. */
+    private static List<double[]> route(ServerLevel level, SettlementState from, String toNode, BlockPos toPos) {
+        var road = io.github.iixtapout.rebuildrome.road.RoadService.route(level, io.github.iixtapout.rebuildrome.road.RoadState.settlementNode(from.id()), toNode);
+        if (road.isEmpty()) return null;
+        List<double[]> route = new ArrayList<>();
+        route.add(new double[]{from.center().getX() + 0.5, from.center().getZ() + 0.5});
+        route.addAll(road.get());
+        route.add(new double[]{toPos.getX() + 0.5, toPos.getZ() + 0.5});
+        return route;
+    }
+
+    /** Ticks a train needs between Rome and a player's city. */
+    public static long time(ServerLevel level, SettlementState rome, int colony, BlockPos city) {
+        List<double[]> r = route(level, rome, io.github.iixtapout.rebuildrome.road.RoadState.colonyNode(colony), city);
+        return r == null ? CaravanRules.duration(Math.sqrt(rome.center().distSqr(city))) : CaravanRules.durationOnRoad(io.github.iixtapout.rebuildrome.road.RoadRules.length(r));
+    }
+
+    /** A train of mules with a player's own goods, from his city to Rome or back. */
+    public static CaravanState.Caravan freight(ServerLevel level, SettlementState rome, int colony, BlockPos city, boolean toRome, UUID owner, java.util.Map<String, Integer> cargo, int guards, long time) {
+        long now = level.getGameTime();
+        List<double[]> r = route(level, rome, io.github.iixtapout.rebuildrome.road.RoadState.colonyNode(colony), city);
+        var c = new CaravanState.Caravan(UUID.randomUUID(), rome.id(), null, colony, toRome ? city : rome.center(), toRome ? rome.center() : city, now, now + time);
+        c.owner = owner;
+        c.toRome = toRome;
+        c.guards = guards;
+        c.cargo.putAll(cargo);
+        c.route = r == null ? null : toRome ? r.reversed() : r;
+        CaravanState.get(level).add(c);
+        RebuildRome.LOGGER.info("[Trade] train {} colony {}: {} with {} guards", toRome ? "to Rome from" : "from Rome to", colony, cargo, guards);
         return c;
     }
 
@@ -136,7 +160,7 @@ public final class CaravanService {
                             && Math.hypot(x - camp.center.getX(), z - camp.center.getZ()) < 100) {
                         c.banditCheckDone = true;
                         st.setDirty();
-                        if (new Random(c.id.getLeastSignificantBits()).nextDouble() < 0.4) {
+                        if (new Random(c.id.getLeastSignificantBits()).nextDouble() < (c.owner == null ? 0.4 : io.github.iixtapout.rebuildrome.rome.trade.TradeRules.robbery(c.guards))) {
                             robbed(level, c, from.get(), null, "rebuildrome.chronicle.caravan_bandits");
                             break;
                         }
@@ -173,10 +197,16 @@ public final class CaravanService {
         var trader = SettlementMarket.spawnTrader(level, from, at).orElse(null);
         if (trader == null) return;
         trader.setNoAi(false);
-        trader.setCustomName(Component.translatable("rebuildrome.caravan.name", from.name()));
+        trader.setCustomName(c.owner != null ? Component.translatable("rebuildrome.trade.train.name", level.getServer().getProfileCache() == null ? "" : level.getServer().getProfileCache().get(c.owner).map(com.mojang.authlib.GameProfile::getName).orElse("")) : Component.translatable("rebuildrome.caravan.name", from.name()));
+        List<ItemStack> own = new ArrayList<>();
+        c.cargo.forEach((id, n) -> {
+            var w = io.github.iixtapout.rebuildrome.rome.trade.Ware.Registry.INSTANCE.of(id);
+            for (int left = w == null ? 0 : n * w.pack(); left > 0; left -= w.thing().getDefaultMaxStackSize()) own.add(new ItemStack(w.thing(), Math.min(left, w.thing().getDefaultMaxStackSize())));
+        });
         tag(trader, c, "merchant");
         Random rnd = new Random(c.id.getMostSignificantBits());
-        for (int i = 0; i < 2; i++) {
+        int mules = c.owner == null ? 2 : 1 + io.github.iixtapout.rebuildrome.rome.trade.TradeRules.wagons(c.cargo.values().stream().mapToInt(Integer::intValue).sum());
+        for (int i = 0; i < mules; i++) {
             Mule mule = EntityType.MULE.spawn(level, at.offset(-2 - i * 2, 0, 1), MobSpawnType.EVENT);
             if (mule == null) continue;
             mule.setTamed(true);
@@ -189,7 +219,12 @@ public final class CaravanService {
             var data = mule.saveWithoutId(new net.minecraft.nbt.CompoundTag());
             data.putBoolean("ChestedHorse", true);
             var items = new net.minecraft.nbt.ListTag();
-            culture.ifPresent(cu -> {
+            if (c.owner != null) for (int slot = 0; slot < 15 && !own.isEmpty(); slot++) {
+                var tag = (net.minecraft.nbt.CompoundTag) own.removeFirst().save(level.registryAccess());
+                tag.putByte("Slot", (byte) slot);
+                items.add(tag);
+            }
+            else culture.ifPresent(cu -> {
                 int slot = 0;
                 for (var lot : cu.marketSell()) {
                     if (rnd.nextDouble() < 0.4 || slot >= 15) continue;
@@ -206,7 +241,7 @@ public final class CaravanService {
         }
         culture.ifPresent(cu -> {
             var guards = cu.unitRoles().stream().filter(u -> u.role().equals("infantry") && !u.elite() && u.officer() == 0).toList();
-            for (int i = 0; i < 2 && !guards.isEmpty(); i++) {
+            for (int i = 0; i < (c.owner == null ? 2 : c.guards) && !guards.isEmpty(); i++) {
                 Mob g = Garrison.spawnUnit(level, guards.get(0), at.offset(2, 0, i * 2 - 1), from.factionId());
                 if (g == null) continue;
                 tag(g, c, "guard");
@@ -249,10 +284,16 @@ public final class CaravanService {
         Player escort = c.materialized ? nearest(level, end.getX(), end.getZ(), 64) : null;
         dematerialize(level, c);
         st.remove(c);
+        if (c.owner != null) {
+            io.github.iixtapout.rebuildrome.rome.trade.TradeService.arrived(level, c);
+            if (escort instanceof ServerPlayer sp && sp.getUUID().equals(c.owner)) io.github.iixtapout.rebuildrome.skill.Deeds.count(sp, "trades");
+            return;
+        }
         from.setProsperity(from.prosperity() + 0.3);
         if (c.to != null) SettlementManager.get(level).get(c.to).ifPresent(t -> t.setProsperity(t.prosperity() + 0.3));
         SettlementManager.get(level).setDirty();
         if (c.to == null) {
+            Integrations.colonies().wake(level, c.toColony);
             var culture = CultureRegistry.INSTANCE.get(ResourceLocation.fromNamespaceAndPath(RebuildRome.MOD_ID, from.culture()));
             Random rnd = new Random(c.id.getMostSignificantBits());
             int coins = 4 + 2 * from.tier();
@@ -286,6 +327,7 @@ public final class CaravanService {
     private static void robbed(ServerLevel level, CaravanState.Caravan c, SettlementState from, ServerPlayer by, String key) {
         dematerialize(level, c);
         CaravanState.get(level).remove(c);
+        if (c.owner != null) { io.github.iixtapout.rebuildrome.rome.trade.TradeService.robbed(level, c); return; }
         DiplomacyState.get(level).addChronicle(DiplomacyService.day(level), key, by != null ? by.getGameProfile().getName() : from.name(), from.name());
         RebuildRome.LOGGER.info("Caravan of {} robbed ({})", from.name(), key);
     }
@@ -305,6 +347,7 @@ public final class CaravanService {
             if (e instanceof Mule m) { m.getPersistentData().remove(TAG); m.dropLeash(true, false); }
         c.get().materialized = false;
         st.remove(c.get());
+        if (c.get().owner != null) { io.github.iixtapout.rebuildrome.rome.trade.TradeService.robbed(level, c.get()); return; }
         DiplomacyState.get(level).addChronicle(DiplomacyService.day(level),
                 by != null ? "rebuildrome.chronicle.caravan_robbed_player" : "rebuildrome.chronicle.caravan_robbed",
                 by != null ? by.getGameProfile().getName() : from.get().name(), from.get().name());

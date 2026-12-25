@@ -160,8 +160,8 @@ public final class DomusScreen extends Screen {
     private void click() { minecraft.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1)); }
 
     private int[] cell(int i) {
-        int x = left + PLAN + 16, w = (W - PLAN - 24 - 8) / 3;
-        return new int[]{x + i % 3 * (w + 4), top + 42 + i / 3 * 64, w, 61};
+        int x = left + PLAN + 16, w = (W - PLAN - 24 - 9) / 4;
+        return new int[]{x + i % 4 * (w + 3), top + 42 + i / 4 * 64, w, 61};
     }
 
     @Override
@@ -223,7 +223,12 @@ public final class DomusScreen extends Screen {
             for (int i = 0; i < Piece.WINGS.size(); i++) {
                 int[] c = cell(i);
                 Component n = t("piece." + Piece.WINGS.get(i).path());
-                g.drawString(font, n, c[0] + (c[2] - font.width(n)) / 2, c[1] + 50, stands.containsValue(Piece.WINGS.get(i)) ? 0x9A7A20 : INK, false);
+                float s = Math.min(1, (c[2] - 4) / (float) font.width(n));
+                g.pose().pushPose();
+                g.pose().translate(c[0] + (c[2] - font.width(n) * s) / 2, c[1] + 50 + (1 - s) * 4, 0);
+                g.pose().scale(s, s, 1);
+                g.drawString(font, n, 0, 0, stands.containsValue(Piece.WINGS.get(i)) ? 0x9A7A20 : INK, false);
+                g.pose().popPose();
             }
             return;
         }

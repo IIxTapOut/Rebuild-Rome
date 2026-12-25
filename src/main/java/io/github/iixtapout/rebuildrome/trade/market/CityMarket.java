@@ -160,6 +160,7 @@ public final class CityMarket {
         t.putInt("colony", c.id());
         t.putString("name", c.name());
         t.putInt("denarii", denarii(p, c.id()));
+        t.putBoolean("rome", io.github.iixtapout.rebuildrome.rome.trade.TradeService.on(p.server.overworld()));
         t.putDouble("factor", factor(p, c.id()));
         t.putInt("off", (int) Math.round(100 - 100 * factor(p, c.id()) / RRConfig.PRICE_FACTOR.get()));
         t.putInt("tier", Math.max(0, EmpireState.get(level).tierOrder(c.id())));

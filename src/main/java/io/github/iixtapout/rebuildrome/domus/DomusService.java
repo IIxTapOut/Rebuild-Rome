@@ -90,6 +90,17 @@ public final class DomusService {
         return null;
     }
 
+    /** Is this block in that part of the house? */
+    public static boolean within(ServerLevel level, BlockPos pos, Piece piece) {
+        Site site = site(level);
+        if (site == null) return false;
+        for (var e : DomusState.get(level).stands.entrySet()) if (e.getValue() == piece) {
+            Slot s = e.getKey();
+            return AABB.encapsulatingFullBlocks(site.at(s.x, 0, s.z), site.at(s.x + 19, HIGH, s.z + 20)).contains(Vec3.atCenterOf(pos));
+        }
+        return false;
+    }
+
     /** Whoever owns it, and those who share a city with him. */
     public static boolean home(ServerPlayer p) {
         DomusState st = DomusState.get(p.serverLevel());

@@ -29,7 +29,7 @@ public final class RecruitmentScreen extends Screen {
     private static int tab = 0;
     private static int selectedRealm = 0, selectedPeople = 0;
     /** The tabs from left to right. */
-    private static final int[] ORDER = {0, 4, 1, 2, 3};
+    private static final int[] ORDER = {0, 4, 1, 2, 3}, BY_LETTER = {2, 3};
     private static final String[] TABS = {"recruit", "legion", "realms", "works", "auxilia"};
     private static final String[] ACTIONS = {"GIFT", "TRADE_AGREEMENT", "ALLIANCE", "DECLARE_WAR", "OFFER_PEACE", "BUY_PEACE"};
 
@@ -60,6 +60,9 @@ public final class RecruitmentScreen extends Screen {
             mc.setScreen(new RecruitmentScreen(data));
         }
     }
+
+    /** From his office in Rome he deals with treaties and stores only. */
+    private int[] order() { return data.getBoolean("remote") ? BY_LETTER : ORDER; }
 
     private ListTag realms() {
         return data.getList("realms", Tag.TAG_COMPOUND);
@@ -310,8 +313,8 @@ public final class RecruitmentScreen extends Screen {
 
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
-        for (int k = 0; k < ORDER.length; k++) {
-            int t = ORDER[k], tx = left + 8 + k * (TAB_W + 4), ty = top + HEADER - TAB_H - 4;
+        for (int k = 0; k < order().length; k++) {
+            int t = order()[k], tx = left + 8 + k * (TAB_W + 4), ty = top + HEADER - TAB_H - 4;
             if (mx >= tx && mx < tx + TAB_W && my >= ty && my < ty + TAB_H + 4 && tab != t) {
                 tab = t;
                 rebuildWidgets();
@@ -408,6 +411,7 @@ public final class RecruitmentScreen extends Screen {
 
     @Override
     protected void init() {
+        if (data.getBoolean("remote") && tab != 3) tab = 2;
         height = HEADER + INFO + Math.max(6, units().size()) * ROW + 12;
         left = (width - W) / 2;
         top = Math.max(4, (super.height - height) / 2);
@@ -509,8 +513,8 @@ public final class RecruitmentScreen extends Screen {
         // header band with two tabs cut into its lower edge
         g.fill(left, top, left + W, top + HEADER - 4, CRIMSON);
         g.fill(left, top + HEADER - 5, left + W, top + HEADER - 4, GOLD);
-        for (int k = 0; k < ORDER.length; k++) {
-            int t = ORDER[k], tx = left + 8 + k * (TAB_W + 4), ty = top + HEADER - TAB_H - 4;
+        for (int k = 0; k < order().length; k++) {
+            int t = order()[k], tx = left + 8 + k * (TAB_W + 4), ty = top + HEADER - TAB_H - 4;
             boolean active = tab == t;
             g.fill(tx - 1, ty - 1, tx + TAB_W + 1, top + HEADER - 4, GOLD);
             g.fill(tx, ty, tx + TAB_W, top + HEADER - (active ? 3 : 5), active ? PARCHMENT : 0xFF5A120E);
@@ -542,8 +546,8 @@ public final class RecruitmentScreen extends Screen {
         g.drawCenteredString(font, Component.literal(data.getString("colony")).append(" · ").append(Component.translatable(data.getString("tier")))
                         .append(data.getInt("prestige") > 0 ? Component.translatable("rebuildrome.recruit.prestige", data.getInt("prestige"), data.getInt("monuments")) : Component.empty()),
                 left + W / 2, top + 21, 0xFFF3E6C4);
-        for (int k = 0; k < ORDER.length; k++) {
-            int t = ORDER[k], tx = left + 8 + k * (TAB_W + 4), ty = top + HEADER - TAB_H - 4;
+        for (int k = 0; k < order().length; k++) {
+            int t = order()[k], tx = left + 8 + k * (TAB_W + 4), ty = top + HEADER - TAB_H - 4;
             Component label = Component.translatable("rebuildrome.recruit.tab." + TABS[t]);
             if (t == 1) label = Component.translatable("rebuildrome.recruit.tab." + TABS[t]).append(" (" + legion().size() + ")");
             // dark ink on the active (parchment) tab without shadow, gold with shadow on the crimson ones

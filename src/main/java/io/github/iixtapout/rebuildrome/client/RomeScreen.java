@@ -36,6 +36,9 @@ public final class RomeScreen extends Screen {
     public static void show(String kind, CompoundTag data) {
         if (kind.equals("people") || kind.equals("figure")) { FigureScreen.show(kind.equals("people"), data); return; }
         if (kind.equals("affair")) { AffairScreen.show(data); return; }
+        if (kind.equals("trade")) { TradeScreen.show(data); return; }
+        if (kind.equals("desk")) { DeskScreen.show(data); return; }
+        if (kind.equals("carriage") || kind.equals("ride")) { TravelScreen.show(kind.equals("ride"), data); return; }
         Minecraft mc = Minecraft.getInstance();
         if (mc.screen instanceof RomeScreen s && s.kind.equals(kind)) {
             s.data = data;
@@ -67,12 +70,14 @@ public final class RomeScreen extends Screen {
         top = Math.max(4, (height - h) / 2);
         switch (kind) {
             case "calendar" -> {
-                addRenderableWidget(Button.builder(t("people.button"), b -> send("people")).bounds(left + 8, top + h - 24, 90, 18).build());
-                if (data.getBoolean("affair")) addRenderableWidget(Button.builder(t("affair.button"), b -> send("affair")).bounds(left + 102, top + h - 24, 90, 18).build());
+                addRenderableWidget(Button.builder(t("people.button"), b -> send("people")).bounds(left + 8, top + h - 24, 82, 18).build());
+                if (data.getBoolean("affair")) addRenderableWidget(Button.builder(t("affair.button"), b -> send("affair")).bounds(left + 150, top + h - 24, 74, 18).build());
+                addRenderableWidget(Button.builder(t("trade.button"), b -> send("trade")).bounds(left + 93, top + h - 24, 54, 18).build());
                 Event e = event(chosen);
                 int time = data.getInt("time");
                 if (chosen == 0 && data.getBoolean("here") && (e == Event.GAMES || e == Event.RACES) && !data.getBoolean("held") && time >= e.from - 1500 && time < e.to || data.getBoolean("running") && (e == Event.GAMES || e == Event.RACES) && chosen == 0)
                     addRenderableWidget(Button.builder(t("seat"), b -> { send("seat " + (e == Event.RACES ? "circus" : "colosseum")); onClose(); }).bounds(left + w - 118, top + h - 24, 110, 18).build());
+                else if (data.getBoolean("desk")) addRenderableWidget(Button.builder(t("desk.button"), b -> send("desk")).bounds(left + w - 98, top + h - 24, 90, 18).build());
             }
             case "bets" -> {
                 int on = data.getInt("on");

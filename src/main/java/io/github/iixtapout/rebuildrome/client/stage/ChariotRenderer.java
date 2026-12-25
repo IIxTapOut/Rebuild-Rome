@@ -57,6 +57,8 @@ public class ChariotRenderer extends EntityRenderer<Chariot> {
         shadowRadius = 1.1f;
     }
 
+    static ResourceLocation driver(int stable) { return DRIVERS[stable]; }
+
     public static LayerDefinition layer() {
         MeshDefinition mesh = new MeshDefinition();
         var root = mesh.getRoot();

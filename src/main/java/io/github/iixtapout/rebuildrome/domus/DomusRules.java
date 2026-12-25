@@ -29,7 +29,7 @@ public final class DomusRules {
 
     /** What can stand on the ground; the name is that of its blueprint ({@code tools/roma/aeterna_domus.py}), followed by the level. */
     public enum Piece {
-        ATRIUM(70, 260), PERISTYL(60, 160), BIBLIOTHECA(90, 170), TURRIS(110, 200), TRICLINIUM(90, 170), ARMAMENTARIUM(110, 190), BALNEUM(110, 200), CUBICULA(80, 150), SACRARIUM(80, 150), VIRIDARIUM(80, 150), OFFICINA(100, 180);
+        ATRIUM(70, 260), PERISTYL(60, 160), BIBLIOTHECA(90, 170), TURRIS(110, 200), TRICLINIUM(90, 170), ARMAMENTARIUM(110, 190), BALNEUM(110, 200), CUBICULA(80, 150), SACRARIUM(80, 150), VIRIDARIUM(80, 150), OFFICINA(100, 180), TABULARIUM(90, 170);
 
         private final int first, second;
 
@@ -41,7 +41,7 @@ public final class DomusRules {
 
         public int price(int level) { return level <= 1 ? first : second; }
 
-        public static final List<Piece> WINGS = List.of(BIBLIOTHECA, TURRIS, TRICLINIUM, ARMAMENTARIUM, BALNEUM, CUBICULA, SACRARIUM, VIRIDARIUM, OFFICINA);
+        public static final List<Piece> WINGS = List.of(BIBLIOTHECA, TURRIS, TRICLINIUM, ARMAMENTARIUM, BALNEUM, CUBICULA, SACRARIUM, VIRIDARIUM, OFFICINA, TABULARIUM);
     }
 
     public static final int LEVELS = 2;

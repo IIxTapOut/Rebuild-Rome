@@ -288,7 +288,10 @@ public final class FigureService {
             p.displayClientMessage(Component.translatable("rebuildrome.figure.gone", name(f)).withStyle(ChatFormatting.RED), true);
             return false;
         }
-        for (Favours.Choice c : Favours.choices(p, f)) if (c.id().equals(choice) && c.on()) return page(p, f, c.deed().get());
+        for (Favours.Choice c : Favours.choices(p, f)) if (c.id().equals(choice) && c.on()) {
+            Component said = c.deed().get();
+            return said == null || page(p, f, said);                                        // null: another page has been opened
+        }
         return page(p, f, null);
     }
 

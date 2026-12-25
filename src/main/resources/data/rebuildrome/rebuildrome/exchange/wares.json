@@ -1,0 +1,18 @@
+{
+  "wares": [
+    {"id": "wheat",   "item": "minecraft:wheat",          "pack": 32,  "base": 6,  "swing": 0.13, "tag": "food",   "peoples": ["egyptian"]},
+    {"id": "fish",    "item": "minecraft:salmon",         "pack": 12,  "base": 6,  "swing": 0.09, "tag": "feast",  "peoples": ["illyrian"]},
+    {"id": "honey",   "item": "minecraft:honey_bottle",   "pack": 4,   "base": 8,  "swing": 0.08, "tag": "feast",  "peoples": ["greek", "illyrian", "thracian"]},
+    {"id": "grapes",  "item": "minecraft:sweet_berries",  "pack": 32,  "base": 6,  "swing": 0.10, "tag": "feast",  "peoples": ["thracian", "greek"]},
+    {"id": "leather", "item": "minecraft:leather",        "pack": 8,   "base": 7,  "swing": 0.09, "tag": "war",    "peoples": ["scythian", "gallic"]},
+    {"id": "wool",    "item": "minecraft:white_wool",     "pack": 16,  "base": 6,  "swing": 0.08, "tag": "",       "peoples": ["scythian"]},
+    {"id": "furs",    "item": "minecraft:rabbit_hide",    "pack": 16,  "base": 8,  "swing": 0.11, "tag": "",       "peoples": ["germanic"]},
+    {"id": "iron",    "item": "minecraft:iron_ingot",     "pack": 8,   "base": 17, "swing": 0.10, "tag": "war",    "peoples": ["gallic", "thracian"]},
+    {"id": "copper",  "item": "minecraft:copper_ingot",   "pack": 16,  "base": 7,  "swing": 0.09, "tag": "war",    "peoples": ["illyrian"]},
+    {"id": "timber",  "item": "minecraft:oak_log",        "pack": 128, "base": 7,  "swing": 0.07, "tag": "build",  "peoples": ["germanic"]},
+    {"id": "marble",  "item": "rebuildrome:marble",       "pack": 192, "base": 8,  "swing": 0.07, "tag": "build",  "peoples": ["greek"]},
+    {"id": "wax",     "item": "minecraft:honeycomb",      "pack": 8,   "base": 7,  "swing": 0.09, "tag": "temple", "peoples": ["germanic"]},
+    {"id": "papyrus", "item": "minecraft:paper",          "pack": 32,  "base": 9,  "swing": 0.10, "tag": "",       "peoples": ["egyptian"]},
+    {"id": "purple",  "item": "minecraft:purple_dye",     "pack": 8,   "base": 9,  "swing": 0.14, "tag": "luxury", "peoples": ["carthaginian"]}
+  ]
+}

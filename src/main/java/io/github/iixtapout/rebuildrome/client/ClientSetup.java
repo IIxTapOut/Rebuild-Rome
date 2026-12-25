@@ -30,6 +30,7 @@ public final class ClientSetup {
         e.registerEntityRenderer(RRRegistries.PILUM_ENTITY.get(), PilumRenderer::new);
         e.registerEntityRenderer(RRRegistries.TOWNSMAN.get(), io.github.iixtapout.rebuildrome.client.life.TownsmanRenderer::new);
         e.registerEntityRenderer(RRRegistries.CHARIOT.get(), io.github.iixtapout.rebuildrome.client.stage.ChariotRenderer::new);
+        e.registerEntityRenderer(RRRegistries.CARRIAGE.get(), io.github.iixtapout.rebuildrome.client.stage.CarriageRenderer::new);
         e.registerEntityRenderer(RRRegistries.AUDIENCE.get(), io.github.iixtapout.rebuildrome.client.stage.AudienceRenderer::new);
         e.registerEntityRenderer(net.minecraft.world.entity.EntityType.WANDERING_TRADER, io.github.iixtapout.rebuildrome.client.people.MerchantRenderer::new);
         io.github.iixtapout.rebuildrome.integration.recruits.client.SoldierRenderer.register(e);
@@ -39,6 +40,7 @@ public final class ClientSetup {
         io.github.iixtapout.rebuildrome.client.elephant.HowdahLayer.layers(e);
         e.registerLayerDefinition(io.github.iixtapout.rebuildrome.client.people.PersonLooks.LAYER, io.github.iixtapout.rebuildrome.client.people.PersonModel::layer);
         e.registerLayerDefinition(io.github.iixtapout.rebuildrome.client.stage.ChariotRenderer.LAYER, io.github.iixtapout.rebuildrome.client.stage.ChariotRenderer::layer);
+        e.registerLayerDefinition(io.github.iixtapout.rebuildrome.client.stage.CarriageRenderer.LAYER, io.github.iixtapout.rebuildrome.client.stage.CarriageRenderer::layer);
         e.registerLayerDefinition(io.github.iixtapout.rebuildrome.client.life.TownsmanRenderer.WIDE, () -> io.github.iixtapout.rebuildrome.client.life.TownsmanModel.layer(false));
         e.registerLayerDefinition(io.github.iixtapout.rebuildrome.client.life.TownsmanRenderer.SLIM, () -> io.github.iixtapout.rebuildrome.client.life.TownsmanModel.layer(true));
     }

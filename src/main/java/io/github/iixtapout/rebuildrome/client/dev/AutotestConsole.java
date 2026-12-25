@@ -104,6 +104,31 @@ final class AutotestConsole {
                 case "retinue" -> PacketDistributor.sendToServer(new io.github.iixtapout.rebuildrome.retinue.RetinueNetwork.Order(arg));
                 case "retinuehover" -> io.github.iixtapout.rebuildrome.client.RetinueScreen.devHover = arg;
                 case "senate" -> { if (arg.isEmpty()) PacketDistributor.sendToServer(new io.github.iixtapout.rebuildrome.senate.SenateNetwork.Act("")); else if (arg.startsWith("tab ")) io.github.iixtapout.rebuildrome.client.SenateScreen.devTab(Integer.parseInt(arg.substring(4))); else PacketDistributor.sendToServer(new io.github.iixtapout.rebuildrome.senate.SenateNetwork.Act(arg)); }
+                case "travel" -> {                                                      // travel stand <place>: goes to the wagon of a place (-1 = Rome); travel open; travel ride <place>
+                    String[] a = arg.split(" ");
+                    var man = server.getPlayerList().getPlayers().get(0);
+                    if (a[0].equals("stand")) {
+                        BlockPos at = server.submit(() -> io.github.iixtapout.rebuildrome.rome.travel.CarriageService.stand(server.overworld(), Integer.parseInt(a[1]))).join();
+                        RebuildRome.LOGGER.info("[Console] wagon of {} at {}", a[1], at);
+                        if (at != null) mc.player.connection.sendCommand("tp @s " + (at.getX() + 7) + " " + (at.getY() + 2) + " " + (at.getZ() + 5) + " facing " + at.getX() + " " + (at.getY() + 1) + " " + at.getZ());
+                    } else if (a[0].equals("open")) server.submit(() -> server.overworld().getEntitiesOfClass(io.github.iixtapout.rebuildrome.rome.travel.Carriage.class, man.getBoundingBox().inflate(20)).stream().findFirst().ifPresent(c -> c.interact(man, net.minecraft.world.InteractionHand.MAIN_HAND))).join();
+                    else server.submit(() -> io.github.iixtapout.rebuildrome.rome.travel.CarriageService.ride(man, Integer.parseInt(a[1]))).join();
+                }
+                case "trade" -> {                                                       // trade <page> <ware> <cargo>; trade act <command>; trade day
+                    String[] a = arg.split(" ");
+                    var man = server.getPlayerList().getPlayers().get(0);
+                    if (a[0].equals("act")) server.submit(() -> io.github.iixtapout.rebuildrome.rome.trade.TradeService.act(man, ("trade " + arg.substring(4)).split(" "))).join();
+                    else if (a[0].equals("day")) server.submit(() -> { long d = server.overworld().getDayTime() / 24000 + 1; server.overworld().setDayTime(d * 24000 + 1000); io.github.iixtapout.rebuildrome.rome.trade.TradeService.onNewDay(server.overworld(), d); }).join();
+                    else if (a[0].equals("city")) server.submit(() -> {                      // a city of his own 900 blocks away, with full storehouses
+                        var l = server.overworld();
+                        var at = man.blockPosition().offset(900, 0, 0);
+                        int id = io.github.iixtapout.rebuildrome.integration.Integrations.colonies().createColonyForTest(l, at, man, "Nova Roma");
+                        var goods = io.github.iixtapout.rebuildrome.industry.IndustryState.get(l).of(id).goods;
+                        for (var w : io.github.iixtapout.rebuildrome.rome.trade.Ware.Registry.INSTANCE.all()) goods.put(w.item(), w.pack() * (3.0 + w.id().length()));
+                        RebuildRome.LOGGER.info("[Console] city {}", id);
+                    }).join();
+                    else io.github.iixtapout.rebuildrome.client.TradeScreen.dev(Integer.parseInt(a[0]), Integer.parseInt(a[1]), a.length > 2 ? a[2] : "");
+                }
                 case "music" -> {                                                       // music; music page; music <piece>
                     if (arg.equals("page")) mc.setScreen(new io.github.iixtapout.rebuildrome.client.music.MusicScreen(null));
                     else if (!arg.isEmpty()) io.github.iixtapout.rebuildrome.client.music.TownMusic.wish(io.github.iixtapout.rebuildrome.music.Tunes.of(arg));

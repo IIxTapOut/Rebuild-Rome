@@ -83,6 +83,7 @@ public final class RecruitmentService {
         Context c = ctx.get();
         CompoundTag t = new CompoundTag();
         t.putLong("board", board.asLong());
+        t.putBoolean("remote", remote(player, board));
         t.putString("colony", c.colony().name());
         t.putString("tier", c.tier().translationKey());
         var next = CityTiers.next(CityTierRegistry.INSTANCE.all(), c.tier());
@@ -235,9 +236,12 @@ public final class RecruitmentService {
         return taken;
     }
 
+    /** He writes from Rome: treaties and stores are possible, men are not hired by letter. */
+    static boolean remote(ServerPlayer player, BlockPos board) { return player.blockPosition().distSqr(board) > 200 * 200; }
+
     /** Recruits one soldier of the role; returns the soldier or empty (reason told to the player). */
     public static Optional<Mob> recruit(ServerPlayer player, BlockPos board, String roleId) {
-        var ctx = context(player, board, true);
+        var ctx = remote(player, board) ? Optional.<Context>empty() : context(player, board, true);
         if (ctx.isEmpty()) return Optional.empty();
         Context c = ctx.get();
         var role = c.culture().unitRoles().stream().filter(r -> r.id().equals(roleId)).findFirst();

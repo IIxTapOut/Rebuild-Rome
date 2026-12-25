@@ -258,6 +258,24 @@ public final class MineColoniesIntegration implements ColonyAccess {
         return c != null && player.getUUID().equals(c.getPermissions().getOwner());
     }
 
+    private static final net.minecraft.server.level.TicketType<net.minecraft.world.level.ChunkPos> STORE = net.minecraft.server.level.TicketType.create("rebuildrome_store", java.util.Comparator.comparingLong(net.minecraft.world.level.ChunkPos::toLong), 200);
+
+    @Override
+    public void wake(ServerLevel level, int colonyId) {
+        IColony c = IColonyManager.getInstance().getColonyByWorld(colonyId, level);
+        if (c == null) return;
+        for (var wh : c.getServerBuildingManager().getWareHouses()) {
+            var k = wh.getCorners();
+            for (int x = Math.min(k.getA().getX(), k.getB().getX()) >> 4; x <= Math.max(k.getA().getX(), k.getB().getX()) >> 4; x++)
+                for (int z = Math.min(k.getA().getZ(), k.getB().getZ()) >> 4; z <= Math.max(k.getA().getZ(), k.getB().getZ()) >> 4; z++) {
+                    var at = new net.minecraft.world.level.ChunkPos(x, z);
+                    if (level.hasChunk(x, z)) continue;
+                    level.getChunkSource().addRegionTicket(STORE, at, 1, at);
+                    level.getChunk(x, z);
+                }
+        }
+    }
+
     private static java.util.List<net.neoforged.neoforge.items.IItemHandler> storages(net.minecraft.server.level.ServerLevel level, int colonyId) {
         IColony c = IColonyManager.getInstance().getColonyByWorld(colonyId, level);
         if (c == null) return java.util.List.of();

@@ -115,6 +115,11 @@ public final class RRRegistries {
             ENTITIES.register("chariot", () -> net.minecraft.world.entity.EntityType.Builder.<io.github.iixtapout.rebuildrome.rome.race.Chariot>of(
                     io.github.iixtapout.rebuildrome.rome.race.Chariot::new, net.minecraft.world.entity.MobCategory.MISC)
                     .sized(1.4f, 1.5f).clientTrackingRange(14).updateInterval(1).noSave().noSummon().build("chariot"));
+    /** The wagon that travels between Rome and the player's cities. */
+    public static final DeferredHolder<net.minecraft.world.entity.EntityType<?>, net.minecraft.world.entity.EntityType<io.github.iixtapout.rebuildrome.rome.travel.Carriage>> CARRIAGE =
+            ENTITIES.register("carriage", () -> net.minecraft.world.entity.EntityType.Builder.<io.github.iixtapout.rebuildrome.rome.travel.Carriage>of(
+                    io.github.iixtapout.rebuildrome.rome.travel.Carriage::new, net.minecraft.world.entity.MobCategory.MISC)
+                    .sized(2.4f, 2.3f).clientTrackingRange(10).updateInterval(20).noSave().noSummon().build("carriage"));
     /** What they carry; for decoration as well. */
     public static final DeferredItem<Item> AMPHORA = ITEMS.registerSimpleItem("amphora", new Item.Properties().stacksTo(16));
     public static final DeferredItem<Item> BASKET = ITEMS.registerSimpleItem("basket", new Item.Properties().stacksTo(16));

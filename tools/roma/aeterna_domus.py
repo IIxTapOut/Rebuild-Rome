@@ -293,7 +293,7 @@ def chimneys(m, L, h):
 
 
 CUTS = {"bibliotheca": (13, (4, 16)), "turris": (15, (2, 18)), "triclinium": (11, (6, 14)), "armamentarium": (16, (5, 15)), "balneum": (15, (2, 18)), "cubicula": (12, (3, 17)), "sacrarium": (9, (4, 16)),
-        "viridarium": (14, (5, 15)), "officina": (9, (4, 16))}
+        "viridarium": (14, (5, 15)), "officina": (9, (4, 16)), "tabularium": (14, (4, 16))}
 
 
 def wing(name, rich, height=26):
@@ -961,8 +961,100 @@ def officina(rich):
     return m.squeeze()
 
 
+def holes(facing, full=0):
+    """Six pigeonholes; `full` = how many of them hold a scroll (or none: then pigeons live there)."""
+    return MC + "chiseled_bookshelf[facing=%s,%s]" % (facing, ",".join(f"slot_{k}_occupied={'true' if k in ((), (1,), (0, 4), (0, 2, 4), (0, 1, 3, 5), (0, 1, 2, 4, 5), range(6))[full] else 'false'}" for k in range(6)))
+
+
+def pigeons(m, L, h, box):
+    """The loft of the messengers' pigeons over the middle of the hall: marble below, holes on all four sides, a gilded roof with a bird on top."""
+    x0, z0, x1, z1 = box
+
+    def lay(r):
+        for x in range(x0, x1 + 1):
+            for z in range(z0, z1 + 1):
+                edge, corner = x in (x0, x1) or z in (z0, z1), x in (x0, x1) and z in (z0, z1)
+                f = "north" if z == z0 else "south" if z == z1 else "west" if x == x0 else "east"
+                for y in range(h + 1, h + 13):
+                    if not edge:
+                        r.set(x, y, z, DARK if y == h + 12 else None)
+                    else:
+                        r.set(x, y, z, PILLAR if corner else L.wall if y <= h + 3 else PANE if y in (h + 4, h + 5) and (x + z) % 2 else L.wall if y <= h + 5 else L.band if y == h + 6 else L.frieze if y == h + 12 else holes(f) if y != h + 9 else L.wall)
+                if edge and not corner:                                     # where they come in to land
+                    dx, dz = d.STEP[f]
+                    for y in (h + 6, h + 9):
+                        r.set(x + dx, y, z + dz, slab("smooth_quartz", "top") if not L.rich else MC + "cut_copper_slab[type=top,waterlogged=false]" if False else slab("smooth_quartz", "top"))
+        d.cornice(r, x0, z0, x1, z1, h + 12)
+        o.hipped(r, x0, z0, x1, z1, h + 13, 1, (), L.clay)
+        top = max(y for (x, y, z) in r.blocks if x0 <= x <= x1 and z0 <= z <= z1)
+        cx, cz = (x0 + x1) // 2, (z0 + z1) // 2
+        r.set(cx, top + 1, cz, GOLD); r.set(cx, top + 2, cz, URN)
+        for k, (x, z) in enumerate(((cx, z0 + 1), (cx, z1 - 1), (x0 + 1, cz), (x1 - 1, cz))):
+            r.set(x, h + 11, z, d.lantern(True))
+    roof(m, L, h, box=box)
+    m.after.append(lay)
+
+
+def tabularium(rich):
+    """Office: the empire as a map on a great table, clerks at their desks, scrolls up to the ceiling, a counter for messengers, and above it all the loft of the pigeons."""
+    m, L = wing("tabularium", rich)
+    H = 8
+    shell(m, L, H, win=4)
+    # scrolls in pigeonholes along the far wall and between the windows, a ledge over them
+    for z in range(1, 20):
+        if z % 5 and abs(z - Z) > 1:
+            for y in range(1, 6):
+                m.set(1, y, z, holes("east", (z * 3 + y * 5) % 6 + 1) if y > 1 else BARREL if z % 2 else MC + "dark_oak_planks")
+            m.set(1, 6, z, slab("dark_oak", "top"))
+    m.fill(1, 1, Z - 1, 1, 1, Z + 1, PORPHYRY); m.set(1, 2, Z, CHISEL); m.set(1, 3, Z, STATUE.format("east"))
+    for z in (Z - 1, Z + 1):
+        m.set(1, 2, z, CANDLE.format(3)); put(m, 1, 5, z, MC + "red_wall_banner[facing=east]")
+    m.set(1, 6, Z, GOLD)
+    # the map: Italy between its seas, Rome a light, roads of gold to the cities
+    land, sea = CARPET.format("green"), CARPET.format("blue")
+    italy = ("LLLLLLLLL", "SLLLLLLSS", "SSSLLLSSS", "SSSSRLLSS", "LLSSSLLLS", "LLSSSSLLL", "SSSSLLSLS")
+    for i, row in enumerate(italy):
+        for k, c in enumerate(row):
+            x, z = 4 + k, Z - 3 + i
+            m.set(x, 1, z, stairs("dark_oak", {(0): "west", (8): "east"}[k], "top") if k in (0, 8) else slab("dark_oak", "top"))
+            m.set(x, 2, z, CANDLE.format(1) if c == "R" else land if c == "L" else sea)
+    for x, z in ((6, Z - 2), (11, Z + 2), (5, Z + 2)):
+        m.set(x, 2, z, CARPET.format("yellow"))
+    for x in (6, 10):
+        chair(m, x, 1, Z - 4, "south"); chair(m, x, 1, Z + 4, "north")
+    chair(m, 3, 1, Z - 2, "east") if False else None
+    # clerks' desks along the long walls, each with lectern, light and letters
+    for z, f, o_ in ((2, "south", 1), (18, "north", 19)):
+        for x in (4, 8, 12):
+            m.set(x, 1, z, LECTERN.format(f)); m.set(x + 1, 1, z, slab("dark_oak", "top")); m.set(x + 1, 2, z, CANDLE.format(2))
+            m.set(x, 1, o_, None); chair(m, x, 1, o_, f)
+            m.set(x - 1, 1, o_, BARREL); m.set(x - 1, 2, o_, JAR if x != 8 else POT)
+            m.set(x + 1, 1, o_, holes(f, 5)); m.set(x + 1, 2, o_, holes(f, 3))
+    # counter of the messengers beside the door: bell, chest for letters, saddles
+    for z in (3, 4, 5):
+        m.set(15, 1, z, MC + "dark_oak_planks" if z != 4 else CHEST.format("east")); m.set(15, 2, z, MC + "bell[attachment=floor,facing=east,powered=false]" if z == 5 else CARPET.format("red") if z == 3 else None)
+    m.set(17, 1, 2, MC + "cartography_table"); m.set(17, 1, 3, MC + "loom[facing=west]"); m.set(17, 1, 17, MC + "cartography_table"); m.set(17, 1, 18, CHEST.format("west")); m.set(17, 1, 16, MC + "lodestone" if rich else BARREL)
+    for x, z in ((15, 16), (15, 17)):
+        m.set(x, 1, z, MC + "hay_block[axis=y]" if z == 17 else SACK)
+    # columns that carry the loft
+    for x in (3, 13):
+        for z in (6, 14):
+            for y in range(1, H + 1):
+                m.set(x, y, z, PORPHYRY if y == 1 else GOLD if y == H else o.pillar("full_pillar", MARBLE, "blockypillar"))
+    for z in (Z - 2, Z + 2):
+        put(m, 17, 6, z, MC + "red_wall_banner[facing=west]")
+    ceiling(m, L, H + 1)
+    for x in range(6, 11):
+        for z in range(Z - 2, Z + 3):
+            m.set(x, H + 1, z, None)
+    pigeons(m, L, H, (6, 7, 12, 12))
+    chandelier(m, 5, H, 4, 1); chandelier(m, 5, H, 17, 1); chandelier(m, 12, H, 4, 1); chandelier(m, 12, H, 17, 1)
+    glow(m, 3, 3, 3, 15, 6, 17, 5, 12)
+    return m.squeeze()
+
+
 WINGS = {"bibliotheca": bibliotheca, "turris": turris, "triclinium": triclinium, "armamentarium": armamentarium, "balneum": balneum, "cubicula": cubicula, "sacrarium": sacrarium,
-         "viridarium": viridarium, "officina": officina}
+         "viridarium": viridarium, "officina": officina, "tabularium": tabularium}
 
 
 # ------------------------------------------------------------------------------------------------ the house itself

@@ -69,6 +69,9 @@ public final class RebuildRome {
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.life.LifeService::onServerTick);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.life.LifeService::onServerStopped);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.life.LifeService::onJoin);
+        NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.rome.desk.DeskService::onUse);
+        NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.rome.travel.CarriageService::onServerTick);
+        NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.rome.travel.CarriageService::onServerStopped);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.music.MusicService::onServerTick);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.music.MusicService::onLogin);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.music.MusicService::onServerStopped);
@@ -210,6 +213,7 @@ public final class RebuildRome {
         event.addListener(io.github.iixtapout.rebuildrome.industry.Industry.Registry.INSTANCE);
         event.addListener(io.github.iixtapout.rebuildrome.industry.Workshop.Equivalents.INSTANCE);
         event.addListener(io.github.iixtapout.rebuildrome.trade.market.MarketGroup.Registry.INSTANCE);
+        event.addListener(io.github.iixtapout.rebuildrome.rome.trade.Ware.Registry.INSTANCE);
         event.addListener(io.github.iixtapout.rebuildrome.city.CityCatalog.INSTANCE);
         event.addListener(io.github.iixtapout.rebuildrome.capital.CapitalDefinition.Registry.INSTANCE);
     }

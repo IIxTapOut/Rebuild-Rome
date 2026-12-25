@@ -156,11 +156,14 @@ final class Favours {
                 for (Figure o : Figure.values()) if (o.party != null && o != g.rival && o != f) { g.tie(o).met = true; g.tie(o).regard = FigureRules.regard(g.tie(o).regard + 4); }
                 return Component.translatable(f.key("feast.said"));
             }, day, p));
-            case AURELIA -> out.add(favour("crate", f, t, 10, next, FigureService.price(p, 14), coins, free, () -> {
+            case AURELIA -> {
+                if (io.github.iixtapout.rebuildrome.rome.trade.TradeService.on(p.server.overworld())) out.add(new Choice("trade", Component.translatable(f.key("trade")), Component.translatable(f.key("trade.hint")), true, () -> { io.github.iixtapout.rebuildrome.rome.trade.TradeService.act(p, new String[]{"trade"}); return null; }));
+                out.add(favour("crate", f, t, 10, next, FigureService.price(p, 14), coins, free, () -> {
                 ItemStack[] goods = {new ItemStack(Items.LAPIS_LAZULI, 24), new ItemStack(Items.QUARTZ, 32), new ItemStack(Items.AMETHYST_SHARD, 16), new ItemStack(Items.GLOWSTONE_DUST, 24), new ItemStack(Items.INK_SAC, 24), new ItemStack(Items.HONEYCOMB, 24), new ItemStack(Items.SPONGE, 3), new ItemStack(Items.TERRACOTTA, 48)};
                 for (int k = 0; k < 2; k++) p.getInventory().placeItemBackInInventory(goods[(p.getRandom().nextInt(goods.length / 2) * 2 + k)]);
                 return Component.translatable(f.key("crate.said"));
             }, day, p));
+            }
             case BROCCHUS -> out.add(new Choice("arena", Component.translatable(f.key("arena")), Component.translatable(f.key("arena.hint")), true, () -> { ArenaService.open(p, ArenaService.ROME); return null; }));
             case CORNELIA -> out.add(favour("bless", f, t, 0, next, FigureService.price(p, 8), coins, free, () -> {
                 p.addEffect(new MobEffectInstance(MobEffects.LUCK, 20 * 1200, 0));

@@ -26,7 +26,7 @@ public final class RomeNetwork {
 
     public record Act(String command) implements CustomPacketPayload {
         public static final Type<Act> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(RebuildRome.MOD_ID, "rome_act"));
-        public static final StreamCodec<ByteBuf, Act> CODEC = ByteBufCodecs.stringUtf8(64).map(Act::new, Act::command);
+        public static final StreamCodec<ByteBuf, Act> CODEC = ByteBufCodecs.stringUtf8(256).map(Act::new, Act::command);
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 
@@ -43,6 +43,10 @@ public final class RomeNetwork {
             switch (a[0]) {
                 case "calendar" -> { return page(p, "calendar", calendar(p)); }
                 case "affair" -> { return a.length > 1 ? io.github.iixtapout.rebuildrome.rome.affairs.AffairService.decide(p, a[1]) : io.github.iixtapout.rebuildrome.rome.affairs.AffairService.open(p); }
+                case "ride" -> { return io.github.iixtapout.rebuildrome.rome.travel.CarriageService.ride(p, Integer.parseInt(a[1])); }
+                case "desk" -> { return io.github.iixtapout.rebuildrome.rome.desk.DeskService.open(p); }
+                case "board" -> { return io.github.iixtapout.rebuildrome.rome.desk.DeskService.board(p); }
+                case "trade" -> { return io.github.iixtapout.rebuildrome.rome.trade.TradeService.act(p, a); }
                 case "people" -> { return io.github.iixtapout.rebuildrome.rome.figures.FigureService.list(p); }
                 case "figure" -> { return io.github.iixtapout.rebuildrome.rome.figures.FigureService.act(p, a[1], a.length > 2 ? a[2] : ""); }
                 case "bets" -> {
@@ -105,6 +109,7 @@ public final class RomeNetwork {
         t.putBoolean("running", RomeDays.running(st.on(today)));
         t.putBoolean("held", st.held(st.on(today), today));
         t.putBoolean("here", io.github.iixtapout.rebuildrome.senate.SenateService.inRome(p));
+        t.putBoolean("desk", io.github.iixtapout.rebuildrome.senate.SenateService.inRome(p) && io.github.iixtapout.rebuildrome.rome.desk.DeskService.level(p) > 0);
         t.putBoolean("affair", io.github.iixtapout.rebuildrome.rome.affairs.AffairService.waiting(p));
         return t;
     }
