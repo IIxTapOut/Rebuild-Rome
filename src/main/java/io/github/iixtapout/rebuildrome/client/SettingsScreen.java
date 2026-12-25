@@ -27,7 +27,7 @@ public final class SettingsScreen extends Screen {
 
     /** What can be switched off altogether begins at 0. */
     private record Factor(String key, ModConfigSpec.DoubleValue value) {
-        double[] steps() { return List.of("people", "romepeople", "rival", "houseprice").contains(key) ? FROM_ZERO : STEPS; }
+        double[] steps() { return List.of("people", "romepeople", "rival", "affairs", "houseprice").contains(key) ? FROM_ZERO : STEPS; }
     }
     private record Switch(String key, ModConfigSpec.BooleanValue value) {}
 
@@ -37,7 +37,7 @@ public final class SettingsScreen extends Screen {
             new Factor("people", RRConfig.LIFE_FACTOR));
     private static final List<Switch> SWITCHES = List.of(new Switch("spawn", RRConfig.SPAWN_PROTECTION), new Switch("repairs", RRConfig.VILLAGE_REPAIRS), new Switch("bandits", RRConfig.BANDITS_ENABLED), new Switch("tombs", RRConfig.TOMBS_ENABLED), new Switch("pay", RRConfig.ARMY_PAY), new Switch("patrols", RRConfig.LIFE_PATROLS));
     /** The second page: Rome and its senate. */
-    private static final List<Factor> ROME_FACTORS = List.of(new Factor("standing", RRConfig.SENATE_SPEED), new Factor("houseprice", RRConfig.DOMUS_COST), new Factor("romepeople", RRConfig.ROME_PEOPLE), new Factor("rival", RRConfig.ROME_RIVAL));
+    private static final List<Factor> ROME_FACTORS = List.of(new Factor("standing", RRConfig.SENATE_SPEED), new Factor("houseprice", RRConfig.DOMUS_COST), new Factor("romepeople", RRConfig.ROME_PEOPLE), new Factor("rival", RRConfig.ROME_RIVAL), new Factor("affairs", RRConfig.ROME_AFFAIRS));
     private static final List<Switch> ROME_SWITCHES = List.of(new Switch("rome", RRConfig.ROME), new Switch("romestart", RRConfig.ROME_START), new Switch("senate", RRConfig.SENATE), new Switch("elections", RRConfig.SENATE_ELECTIONS),
             new Switch("votes", RRConfig.SENATE_MOTIONS), new Switch("letters", RRConfig.SENATE_LETTERS), new Switch("lenient", RRConfig.SENATE_LENIENT), new Switch("rubicon", RRConfig.SENATE_RUBICON), new Switch("outfit", RRConfig.SENATE_OUTFIT),
             new Switch("house", RRConfig.DOMUS), new Switch("housefree", RRConfig.DOMUS_FREE), new Switch("romelife", RRConfig.ROME_LIFE), new Switch("figures", RRConfig.ROME_FIGURES));

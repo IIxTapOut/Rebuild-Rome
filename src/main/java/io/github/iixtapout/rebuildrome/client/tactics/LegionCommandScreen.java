@@ -110,7 +110,7 @@ public final class LegionCommandScreen extends Screen {
 
     @Override
     public boolean keyPressed(int key, int scan, int mods) {
-        int i = key >= GLFW.GLFW_KEY_1 && key <= GLFW.GLFW_KEY_9 ? key - GLFW.GLFW_KEY_1 : -1;
+        int i = key == GLFW.GLFW_KEY_0 ? 9 : key >= GLFW.GLFW_KEY_1 && key <= GLFW.GLFW_KEY_9 ? key - GLFW.GLFW_KEY_1 : -1;
         if (i >= 0 && i < cards.size()) { choose(cards.get(i)); return true; }
         if (key == GLFW.GLFW_KEY_TAB || key == GLFW.GLFW_KEY_LEFT || key == GLFW.GLFW_KEY_RIGHT) {
             int at = List.of(GROUPS).indexOf(group), step = key == GLFW.GLFW_KEY_LEFT ? 3 : 1;
@@ -155,7 +155,7 @@ public final class LegionCommandScreen extends Screen {
             if (over) hover = c;
             g.fill(c.x() - 1, c.y() - 1, c.x() + c.w() + 1, c.y() + c.h() + 1, c.active() ? CRIMSON : over && ok ? GOLD : BORDER);
             g.fill(c.x(), c.y(), c.x() + c.w(), c.y() + c.h(), c.active() ? 0xFFF6E3A8 : over && ok ? 0xFFF6EBCB : DARK);
-            g.drawString(font, String.valueOf(i + 1), c.x() + 3, c.y() + 3, MUTED, false);
+            g.drawString(font, String.valueOf((i + 1) % 10), c.x() + 3, c.y() + 3, MUTED, false);
             float scale = c.tactic() ? 1.6f : 1.1f;
             g.pose().pushPose();
             g.pose().translate(c.x() + c.w() / 2f - 8 * scale, c.y() + (c.tactic() ? 5 : 5), 0);

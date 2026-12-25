@@ -66,6 +66,9 @@ public final class RRConfig {
     public static final ModConfigSpec.DoubleValue ROME_RIVAL = BUILDER
             .comment("How strong the rival is who wants the same offices as you. 0 = there is none.")
             .defineInRange("rome.rival", 1.0, 0.0, 3.0);
+    public static final ModConfigSpec.DoubleValue ROME_AFFAIRS = BUILDER
+            .comment("How often something happens in Rome that asks for your decision: 1 = every three or four days, 0 = never (docs/systeme/ereignisse.md).")
+            .defineInRange("rome.affairs", 1.0, 0.0, 3.0);
 
     // --- The senate (docs/systeme/senat.md); only where there is a Rome ---
     public static final ModConfigSpec.BooleanValue SENATE = BUILDER

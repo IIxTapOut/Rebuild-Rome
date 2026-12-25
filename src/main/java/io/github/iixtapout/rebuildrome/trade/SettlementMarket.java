@@ -104,6 +104,7 @@ public final class SettlementMarket {
             event.setCanceled(true);
             return;
         }
+        if (io.github.iixtapout.rebuildrome.senate.SenateService.isRome(s.get())) factor *= io.github.iixtapout.rebuildrome.rome.affairs.AffairService.prices(player.serverLevel());      // a lost grain ship, robbers on the roads
         restock(t, offers(culture.get(), factor, s.get().tier()), DiplomacyService.day(player.serverLevel()));
     }
 

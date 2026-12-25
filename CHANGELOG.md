@@ -2,6 +2,20 @@
 
 Neueste Einträge oben. Format: `## JJJJ-MM-TT – Kurztitel` + Stichpunkte.
 
+## 2026-12-25 (nachmittags) – Rom lebt: Spiele, Senat, Triumphzug, Prachtstraße, Menschen mit Namen
+- **Rom hat einen Kalender** (`/rom`): Senatssitzungen, Spiele im Kolosseum, Wagenrennen im Circus Maximus, Opfer und Rede auf dem Forum, Markttag. Alles läuft sichtbar ab, mit Publikum, Wetten und
+  Ehrenplätzen. In der Curia gibst du deinen Rat, und die Senatoren gehen zur Abstimmung wirklich auf ihre Seite. Im Circus kannst du selbst einen Wagen fahren, im Kolosseum selbst kämpfen. `docs/systeme/rom-lebt.md`.
+- **Triumphzug:** Nach einem Sieg über eine fremde Stadt fährst du auf dem Wagen vom Osttor bis zum Kapitol, vor dir Beute und Senatoren, hinter dir deine Soldaten, links und rechts die Leute.
+- **Rom ist schöner:** Eine Prachtstraße mit Pinien, Zypressen, Brunnen, Statuen und Feuern führt quer durch die Stadt. Statt Gestrüpp gibt es Rasen mit Buchs, Wege und Blumen, und wilde Tiere laufen nicht mehr durch die
+  Straßen. Gilt für neu entstehende Städte Rom, bestehende bleiben, wie sie sind.
+- **Rom entsteht sauberer:** Hauptstraßen enden nicht mehr vor den Häusern, die an ihnen stehen, und nichts wird jenseits eines Flusses gebaut. Auf allen geprüften Geländen passen alle 21 großen Bauten.
+- **Streifen:** Trupps ziehen im Gleichschritt durch die Straßen Roms und der anderen Hauptstädte und greifen an, wer die Stadt bedroht. In deiner Stadt schickst du deine eigenen Soldaten los: Taste H → „Streife“.
+- **Zwölf Römer mit Namen**, Gesicht, Gedächtnis und eigenen Zielen. Freunde bringen Stimmen im Senat, Feinde kosten welche. Einer wird dein Rivale und will dieselben Ämter. `/rom leute`, `docs/systeme/roemer.md`.
+- **Ereignisse mit Folgen:** Alle drei bis vier Tage geschieht in Rom etwas, das deine Entscheidung braucht, vom gesunkenen Getreideschiff bis zur Anklage durch deinen Rivalen. Vor der Wahl steht da, was sie kostet und bewirkt.
+  `/rom ereignis`, `docs/systeme/ereignisse.md`.
+- **Einstellungen:** Streifen, Leben in Rom, Menschen in Rom, Menschen mit Namen, Stärke des Rivalen, Ereignisse in Rom. Regler für Dinge, die man abschalten kann, gehen jetzt bis 0.
+- **Behoben:** Das Aussehen von Königen und Konsuln ging nach dem Laden verloren.
+
 ## 2026-12-25 (vormittags) – Dein Haus in Rom, Einstellungsseite für Rom und Senat
 - **Eigenes Haus auf dem Palatin**, direkt neben dem Kolosseum. In einem Menü mit Grundriss wählst du die Teile: Atrium, Gartenhof und bis zu vier Flügel aus Bibliothek, Turm, Speisesaal, Rüstkammer, Bad,
   Gemächern, Hausheiligtum, Wintergarten und Werkstatt. Jeder Flügel passt auf jeden Platz, Türen und Gänge schließen immer an. Jedes Teil lässt sich in Marmor und Gold ausbauen, das Atrium wird dabei ein

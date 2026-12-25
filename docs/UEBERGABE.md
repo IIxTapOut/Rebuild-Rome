@@ -1,15 +1,19 @@
 # Übergabe
 
-**Stand:** 2026-12-25 (vormittags) · zuletzt bearbeitet von: Claude (Opus 5.6) · Version 0.6.0+
+**Stand:** 2026-12-25 (nachmittags) · zuletzt bearbeitet von: Claude (Opus 5.6) · Version 0.6.0+
 
 ## Nächste Aufgaben
-1. **Belagerungen sind zurückgestellt** (Finn, 25.12. 03:00): halb fertig auf dem Branch `projekt/belagerungen`, nicht auf `main`. Stand und offene Fehler: `projekte/belagerungen.md`.
-2. **Rom mit Leben füllen** (Finn, 25.12. 09:25): Tagesabläufe, Senatssitzungen, sichtbare Spiele im Kolosseum und im Circus, Triumphzug durch Rom, sparsam gerechnet. Es soll Gründe geben, nach Rom zu kommen.
-   Läuft, Plan: `konzept/rom-lebt.md`.
-3. Danach der Bürgerkrieg, Ideen: `konzept/buergerkrieg.md` (Finn wollte sie erst einmal nur notiert haben).
-4. Finns Probespiel und was er daraus wünscht.
+1. **Musik für alle neun Völker** (Finn, 25.12. 13:35): selbst komponiert, nur in Dörfern und Städten des jeweiligen Volks. In Arbeit.
+2. **Rom und Reich, Stufen 4 bis 8** (Finn, 25.12. 11:01, „macht das mal auf jeden Fall gerne“), Plan und Reihenfolge: `konzept/rom-und-reich.md`. Stufen 1 bis 3 sind fertig (Spiele, Senat, Triumph, Prachtstraße, Streifen,
+   Menschen mit Namen, Ereignisse). Als Nächstes: Handelshaus am Tiber, Schreibstube im Haus, Reisewagen. Ohne Klienten am Morgen und ohne Gericht, keine einfachen Soldaten in Rom anwerben.
+3. Danach Fachleute und Orte mit Nutzen, Provinzen, Bürgerkrieg (`konzept/buergerkrieg.md`), Gladiatorenschule und eigene Spuren.
+4. **Belagerungen sind zurückgestellt** (Finn, 25.12. 03:00): halb fertig auf dem Branch `projekt/belagerungen`, nicht auf `main`. Stand und offene Fehler: `projekte/belagerungen.md`.
+5. Finns Probespiel und was er daraus wünscht.
 
 ## Zuletzt erledigt
+- **25.12. nachmittags – Finn 09:25, 10:54 und 11:01: „Rom lebt“ und Rom schöner** (`systeme/rom-lebt.md`, `systeme/roemer.md`, `systeme/ereignisse.md`, `systeme/stadtleben.md` „Streifen“). Alles im Client angesehen:
+  Senatssitzung, Triumphzug über die neue Prachtstraße, Spiele, Rennen, Markttag, Streifen, Menüs. Bild an Finn: `Triumphzug_durch_Rom.jpg` → Feedback _offen_.
+  Merken: Der Testclient braucht einen Spieler in der Nähe, damit Rom gebaut wird (`cmd tp @s 1191 150 3940`, dann `city capital roman 0 0 city`; die Autotest-Welt hat immer denselben Startwert).
 - **25.12. vormittags – Haus auf dem Palatin und Einstellungsseite** (`systeme/haus-in-rom.md`, `SettingsScreen` Seite 2). Im Client gebaut, vergoldet, umgebaut und innen wie außen angesehen. Bild an Finn:
   `Haus_in_Rom.jpg` → Feedback _offen_. Konsole: `domus`, `domus build <Platz> <Teil>`, `domus pick <Platz> [Teil]`, `domus free 1`, Kamera `incam area_domus x y z tx ty tz`.
 - **25.12. morgens – Finn 03:06 „Mach das gerne so“:** Rom als Stadt nahe am Start (`systeme/rom.md`), Senat mit Ansehen, Aufträgen, Ämtern, Abstimmungen und Rubikon (`systeme/senat.md`). Alle 156 GameTests grün,

@@ -1,6 +1,6 @@
 # Entwicklungsstand
 
-**Letzte Aktualisierung:** 2026-12-25 (vormittags) · **Meilenstein:** M10 Schritte 1–14 ✅, Schritt 15 (Features) läuft · **Mod-Version:** 0.6.0+ · 159 GameTests, 307 Unit-Tests
+**Letzte Aktualisierung:** 2026-12-25 (nachmittags) · **Meilenstein:** M10 Schritte 1–14 ✅, Schritt 15 (Features) läuft · **Mod-Version:** 0.6.0+ · 159 GameTests, 307 Unit-Tests
 
 ## Kurzfassung
 Alle drei riskanten Integrationspunkte sind **im echten Spiel (kopfloser Testserver) bewiesen**:
@@ -53,6 +53,11 @@ KI-gegen-KI-Kriege als Hintergrundsimulation (ADR-0005).
 | **Kriegselefanten** | `military/elephant/`, `client/elephant/`, `tools/elephant_gear.py` | ✅ `docs/systeme/kriegselefanten.md` | Unit `ElephantRulesTest`, GameTests `ElephantGameTests`, `[elephant]` in `TacticsBalanceTests` |
 | **Hauptstädte und Weltwunder** (alle acht Völker) | `capital/`, `city_plan/<volk>.json`, `tools/roma/capital_*.py` | ✅ `docs/systeme/hauptstaedte.md` | Unit `CapitalRulesTest`, `CityPlannerTest`; GameTests `CapitalGameTests`; Bilder im Client |
 | **Rom als Stadt** | `rome/`, `capital/roman.json`, `city_plan/rome.json`, `city/plan/CityCore`, `tools/roma/aeterna_*.py` | ✅ `docs/systeme/rom.md` | GameTest `RomeGameTests`; `-PromeSeeds`; Bilder im Client |
+| **Rom lebt** (Kalender, Senatssitzung, Spiele, Rennen, Forum, Markttag, Triumphzug) | `rome/life/`, `rome/stage/`, `rome/race/`, `client/stage/`, `client/RomeScreen` | ✅ `docs/systeme/rom-lebt.md`, Passanten und Streifen 0,55 ms je Tick | Unit `RaceTest`; GameTest `RomeGameTests` (`RomeLife`); im Client angesehen |
+| **Prachtstraße und Gärten in Rom** | `city/{Avenue,Evergreen,Gardens}`, `city/plan/`, `tools/roma/aeterna_via.py` | ✅ `docs/systeme/rom-lebt.md` | `CityBench` mit `-Drome=true`, `-PromeSeeds`, GameTest `RomeGameTests` |
+| **Streifen** in Rom, Hauptstädten und der eigenen Stadt | `military/patrol/` | ✅ `docs/systeme/stadtleben.md` | GameTests `RomeGameTests`, `LifeGameTests`; im Client angesehen |
+| **Menschen mit Namen und Rivale** | `rome/figures/`, `life/Regulars`, `client/FigureScreen` | ✅ `docs/systeme/roemer.md` | Unit `AffairTest`, GameTest `FigureGameTests`; Menü im Client |
+| **Ereignisse in Rom** | `rome/affairs/`, `client/AffairScreen` | ✅ `docs/systeme/ereignisse.md` | Unit `AffairTest`, GameTest `FigureGameTests` (jeder Ausweg); Menü im Client |
 | **Senat** | `senate/`, `client/SenateScreen` | ✅ `docs/systeme/senat.md` | Unit `SenateRulesTest`; GameTests `SenateGameTests`; Menü im Client |
 | **Haus in Rom** | `domus/`, `client/DomusScreen`, `tools/roma/aeterna_domus.py`, `blueprints/rebuildrome/rome/domus/` | ✅ `docs/systeme/haus-in-rom.md` | Unit `DomusRulesTest`; GameTests `DomusGameTests`; im Client gebaut und angesehen |
 | **Stall**: Pferderassen, Reitelefant mit Rüstung | `retinue/{MountBreed,Stable,ElephantRide}`, `client/StableScreen` | ✅ `docs/systeme/gefolge.md` | GameTests `StableGameTests`; Bilder im Client |

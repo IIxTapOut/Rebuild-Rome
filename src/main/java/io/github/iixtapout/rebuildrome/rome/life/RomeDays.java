@@ -122,6 +122,7 @@ public final class RomeDays {
             return true;
         });
         ServerLevel level = event.getServer().overworld();
+        io.github.iixtapout.rebuildrome.rome.affairs.AffairService.tick(level);
         if (players(level).isEmpty() || !RRConfig.ROME_LIFE.get()) return;
         Capital rome = CapitalService.rome(level);
         if (rome == null || rome.phase != Phase.STANDING || rome.definition() == null) return;
@@ -285,7 +286,7 @@ public final class RomeDays {
         ServerLevel level = p.serverLevel();
         boolean circus = where.equals("circus"), curia = where.equals("curia");
         Venue v = level == p.server.overworld() ? Venue.of(level, circus ? Venue.CIRCUS : curia ? Venue.CURIA : Venue.COLOSSEUM) : null;
-        Vec3 first = v == null ? null : circus ? v.at(84, 9.65, 46.6) : curia ? v.at(8.5, 1.65, 18.5) : v.at(52.5, 9.65, 58.4);
+        Vec3 first = v == null ? null : circus ? v.at(84, 9.65, 46.6) : curia ? v.at(8.5, 1.65, 18.5) : v.at(51.5, 10, 58.25);
         Vec3 at = curia && first != null && SEATS.values().stream().anyMatch(s -> s.isVehicle() && s.distanceToSqr(first) < 1) ? v.at(20.5, 1.65, 18.5) : first;
         if (at == null || !SenateService.inRome(p) || p.isPassenger()) {
             p.displayClientMessage(Component.translatable("rebuildrome.rome.seat.far").withStyle(ChatFormatting.RED), true);

@@ -127,4 +127,6 @@ auf Bestand, höchstens ein Block Stufe.
 ## Fester Kern (Rom, 25.12.2026)
 Ein Stadtplan kann mit `core` große Bauten an feste Plätze setzen: vier Viertel um die Kreuzung, darin Streifen (`depth`) mit Blöcken (`length`) und Bauplätzen, dazu Bögen über den Hauptstraßen (`arches`). Der Planer sucht nur noch
 die beste Kreuzung und Höhe (`CityPlanner.crossingOfCore`), alles andere wächst wie sonst. Format: `CityCatalog`, Erzeuger: `tools/roma/rome_plan.py`. `spread` bei einem Gebäude sagt, wie viel weiter draußen jedes weitere davon stehen will.
+Breite Straßen: `along` und `across` geben den Hauptstraßen je eine Promenade zu beiden Seiten, `street` an einem Block macht die Straße dahinter breit (`CityPlan.promenades`, bepflanzt von `city/Avenue`). Ein Bau, dessen Tür an einer
+Hauptstraße läge, die dort schon zu Ende ist (Steilhang, Wasser), oder der jenseits eines Flusses läge, entfällt (`CityPlanner.beyond`, `waterReach`); die Suche nach der Kreuzung vermeidet das von vornherein.
 Schluchten bis 14 Blöcke Breite zählen für jede Stadt als ebenes Land und werden gefüllt (`LandSurvey.ravines`).

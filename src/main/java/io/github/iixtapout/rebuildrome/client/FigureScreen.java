@@ -1,9 +1,5 @@
 package io.github.iixtapout.rebuildrome.client;
 
-import com.mojang.blaze3d.platform.Lighting;
-import com.mojang.math.Axis;
-import io.github.iixtapout.rebuildrome.core.RRRegistries;
-import io.github.iixtapout.rebuildrome.life.Townsman;
 import io.github.iixtapout.rebuildrome.rome.figures.Figure;
 import io.github.iixtapout.rebuildrome.rome.figures.FigureRules;
 import io.github.iixtapout.rebuildrome.rome.life.RomeNetwork;
@@ -30,7 +26,7 @@ public final class FigureScreen extends Screen {
     private final boolean all;
     private CompoundTag data;
     private int left, top, w, h;
-    private final Townsman[] models = new Townsman[Figure.values().length];
+    private final Portrait portrait = new Portrait();
 
     private FigureScreen(boolean all, CompoundTag data) {
         super(all ? Component.translatable("rebuildrome.figure.list") : Component.empty());
@@ -55,7 +51,7 @@ public final class FigureScreen extends Screen {
     @Override
     protected void init() {
         w = all ? COLS * CELL_W + 14 : 348;
-        h = all ? 24 + 3 * CELL_H + 18 : Math.max(178, 76 + list("choices").size() * ROW + 4);
+        h = all ? 24 + 3 * CELL_H + 18 : Math.max(194, 76 + list("choices").size() * ROW + 4);
         left = (width - w) / 2;
         top = Math.max(4, (height - h) / 2);
     }
@@ -122,11 +118,11 @@ public final class FigureScreen extends Screen {
             boolean here = c.contains("far"), over = in(b, mx, my), met = c.getBoolean("met");
             g.fill(b[0], b[1], b[0] + b[2], b[1] + b[3], over ? LIGHT : DARK);
             g.renderOutline(b[0], b[1], b[2], b[3], c.getBoolean("rival") ? CRIMSON : over ? GOLD : 0xFFBFAF8A);
-            head(g, f, b[0] + 13, b[1] + 25, met ? 1 : 0.35f);
+            portrait.head(g, f, b[0] + 13, b[1] + 25, met ? 1 : 0.5f);
             var name = font.split(Component.translatable(f.key("short")), b[2] - 28);
             for (int i = 0; i < Math.min(2, name.size()); i++) g.drawString(font, name.get(i), b[0] + 26, b[1] + 4 + i * 9, c.getBoolean("rival") ? RED : INK, false);
             small(g, met ? Component.translatable(f.key("role")) : t("stranger"), b[0] + 26, b[1] + 24, b[2] - 28, MUTED);
-            small(g, here ? t("near", place(c), c.getInt("far"), Component.translatable("rebuildrome.compass." + c.getString("dir"))) : place(c), b[0] + 4, b[1] + 37, b[2] - 8, here ? GREEN : MUTED);
+            small(g, here ? t("near", place(c), c.getInt("far")) : place(c), b[0] + 4, b[1] + 37, b[2] - 8, here ? GREEN : MUTED);
             bar(g, c.getInt("regard"), b[0] + 4, b[1] + 47, b[2] - 8);
         }
         Component hint = t(data.getBoolean("here") ? "list.hint" : "list.away");
@@ -164,7 +160,7 @@ public final class FigureScreen extends Screen {
         int x = left + 6, regard = data.getInt("regard");
         g.fill(x, top + 25, x + SIDE - 6, top + 117, DARK);
         g.renderOutline(x, top + 25, SIDE - 6, 92, rival ? CRIMSON : GOLD);
-        body(g, f, x + (SIDE - 6) / 2, top + 111, 40, mx, my);
+        portrait.body(g, f, x + (SIDE - 6) / 2, top + 111, 40, mx);
         int y = top + 121;
         List<net.minecraft.util.FormattedCharSequence> role = font.split(rival ? t("rival", Component.translatable("rebuildrome.office." + io.github.iixtapout.rebuildrome.senate.SenateRules.Office.of(data.getInt("office")).key)) : Component.translatable(f.key("role")), SIDE - 6);
         for (var line : role) { g.drawString(font, line, x, y, rival ? RED : INK, false); y += 10; }
@@ -204,48 +200,5 @@ public final class FigureScreen extends Screen {
             }
             g.renderComponentTooltip(font, lines, mx, my);
         }
-    }
-
-    // ------------------------------------------------------------------ what they look like
-
-    private Townsman model(Figure f) {
-        Townsman t = models[f.ordinal()];
-        if (t == null) {
-            t = models[f.ordinal()] = RRRegistries.TOWNSMAN.get().create(minecraft.level);
-            t.look(f.wardrobe, f.face, 0);
-        }
-        return t;
-    }
-
-    private void body(GuiGraphics g, Figure f, int x, int y, float scale, int mx, int my) {
-        float turn = Math.clamp((mx - x) / 60f, -1, 1) * 28;
-        draw(g, f, x, y, scale, turn, 1);
-    }
-
-    private void head(GuiGraphics g, Figure f, int x, int y, float light) {
-        g.enableScissor(x - 10, y - 21, x + 10, y + 7);
-        draw(g, f, x, y + 32, 27, 14, light);
-        g.disableScissor();
-    }
-
-    private void draw(GuiGraphics g, Figure f, int x, int y, float scale, float turn, float light) {
-        Townsman t = model(f);
-        g.pose().pushPose();
-        g.pose().translate(x, y, 60);
-        g.pose().scale(scale, scale, -scale);
-        g.pose().mulPose(Axis.ZP.rotationDegrees(180));
-        t.setYRot(turn);
-        t.yRotO = turn;
-        t.setYHeadRot(turn * 1.5f);
-        Lighting.setupForEntityInInventory();
-        var d = minecraft.getEntityRenderDispatcher();
-        d.setRenderShadow(false);
-        if (light < 1) com.mojang.blaze3d.systems.RenderSystem.setShaderColor(light, light, light, 1);
-        d.render(t, 0, 0, 0, 0, 1, g.pose(), g.bufferSource(), 0xF000F0);
-        g.flush();
-        com.mojang.blaze3d.systems.RenderSystem.setShaderColor(1, 1, 1, 1);
-        d.setRenderShadow(true);
-        Lighting.setupFor3DItems();
-        g.pose().popPose();
     }
 }

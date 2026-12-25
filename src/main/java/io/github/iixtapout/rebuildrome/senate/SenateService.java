@@ -200,6 +200,7 @@ public final class SenateService {
         SenateRules.Worth w = SenateRules.worth(deed);
         if (w != null && !m.crossed) credit(p, m, w, times);
         io.github.iixtapout.rebuildrome.rome.figures.FigureService.deed(p, deed, times);
+        io.github.iixtapout.rebuildrome.rome.affairs.AffairService.deed(p, deed);
         for (Job j : List.copyOf(m.jobs)) if (j.taken && !j.done() && j.kind.deed.equals(deed)) { j.have += times; check(p, m, j); }
         m.promises.removeIf(q -> {
             if (!q.party().wish.equals(deed) && !(q.party() == Party.POPULARES && deed.equals("hunts")) && !(q.party() == Party.MILITARES && (deed.equals("conquests") || deed.equals("triumphs")))) return false;
@@ -549,6 +550,7 @@ public final class SenateService {
 
     public static void onNewDay(ServerLevel level, long day) {
         io.github.iixtapout.rebuildrome.rome.figures.FigureService.onNewDay(level, day);
+        io.github.iixtapout.rebuildrome.rome.affairs.AffairService.onNewDay(level, day);
         if (!on(level)) return;
         SenateState st = SenateState.get(level);
         for (Member m : st.all()) {

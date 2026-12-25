@@ -262,7 +262,6 @@ public final class FigureService {
         var at = where.isEmpty() ? null : RomeDays.find(level, f.id());
         if (at != null) {
             c.putInt("far", (int) Math.hypot(at.x - p.getX(), at.z - p.getZ()));
-            c.putString("dir", DiplomacyService.compass((int) (at.x - p.getX()), (int) (at.z - p.getZ())));
         }
         return c;
     }

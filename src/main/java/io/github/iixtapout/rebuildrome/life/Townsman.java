@@ -178,6 +178,8 @@ public final class Townsman extends Entity {
 
     @Override public float getYHeadRot() { return headYaw; }
     @Override public void setYHeadRot(float yaw) { headYaw = yaw; }
+    /** For a picture of him: looks there at once. */
+    public void face(float yaw) { headYaw = headYawO = yaw; }
     public float headYaw(float partial) { return Mth.rotLerp(partial, headYawO, headYaw); }
 
     // ------------------------------------------------------------------ client

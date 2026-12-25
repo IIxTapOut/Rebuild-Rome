@@ -42,6 +42,7 @@ public final class RRCommands {
                 .executes(c -> rome(c, "calendar"))
                 .then(Commands.literal("fahren").executes(c -> rome(c, "drive")))
                 .then(Commands.literal("leute").executes(c -> rome(c, "people")))
+                .then(Commands.literal("ereignis").executes(c -> rome(c, "affair")))
                 .then(Commands.literal("rat").executes(c -> rome(c, "rat")))
                 .then(Commands.literal("triumph").executes(c -> rome(c, "triumph")))
                 .then(Commands.literal("wetten").executes(c -> rome(c, "bets")))
