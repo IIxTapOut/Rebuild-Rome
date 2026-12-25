@@ -12,6 +12,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
@@ -307,6 +308,7 @@ public final class SettlementLifecycleTests {
             RebuildRome.LOGGER.info("[GameTest] {} finished after two restarts: {} houses, worst {}, garrison {}", culture, all.size(), String.format("%.2f", worst), g[0] + g[1]);
             helper.assertTrue(worst > 0.9, "a house is not whole: " + worst);
             helper.assertTrue(g[0] >= 4, "nobody guards it");
+            gone(level, state[0]);
         });
     }
 
@@ -350,6 +352,13 @@ public final class SettlementLifecycleTests {
             }
             RebuildRome.LOGGER.info("[GameTest] growth after a restart: {} new houses, {} worked on, worst {}", news[0], all.size(), String.format("%.2f", worst));
             helper.assertTrue(all.size() >= news[0] && worst > 0.9, all.size() + " of " + news[0] + " houses, worst " + worst);
+            gone(level, state[0]);
         });
+    }
+
+    /** Others want to build beside it. */
+    private static void gone(ServerLevel level, SettlementState s) {
+        io.github.iixtapout.rebuildrome.military.Garrison.men(level, s.center(), s.id()).forEach(net.minecraft.world.entity.Entity::discard);
+        SettlementManager.get(level).remove(s.id());
     }
 }

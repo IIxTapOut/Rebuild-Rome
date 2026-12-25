@@ -49,6 +49,7 @@ public final class ConquestService {
             if (!DiplomacyState.get(level).relation(pf, s.get().factionId()).war()) continue;
             if (Math.abs(p.getBlockX() - s.get().center().getX()) > AGORA_RADIUS
                     || Math.abs(p.getBlockZ() - s.get().center().getZ()) > AGORA_RADIUS) continue;
+            if (io.github.iixtapout.rebuildrome.rome.civil.CivilService.contested(level, s.get(), p)) continue;      // that is fought out in rome/civil
             int[] g = Garrison.count(level, s.get().center(), s.get().id());
             if (g[0] + g[1] > 0) continue;
             conquer(level, s.get(), p, pf);
@@ -71,11 +72,12 @@ public final class ConquestService {
         by.connection.send(new ClientboundSetTitlesAnimationPacket(10, 80, 20));
         by.connection.send(new ClientboundSetTitleTextPacket(Component.translatable("rebuildrome.conquest.title").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD)));
         by.connection.send(new ClientboundSetSubtitleTextPacket(Component.translatable("rebuildrome.conquest.subtitle", s.name())));
-        by.sendSystemMessage(Component.translatable("rebuildrome.conquest.chat", s.name(), TRIBUTE_PER_TIER * s.rank()).withStyle(ChatFormatting.GOLD));
+        if (!io.github.iixtapout.rebuildrome.senate.SenateService.isRome(s)) by.sendSystemMessage(Component.translatable("rebuildrome.conquest.chat", s.name(), TRIBUTE_PER_TIER * s.rank()).withStyle(ChatFormatting.GOLD));
         SpoilsService.plunder(level, s, by);
         level.playSound(null, by.blockPosition(), SoundEvents.RAID_HORN.value(), SoundSource.PLAYERS, 1f, 1.2f);
         SettlementGrowthService.reinforce(level, s); // the new garrison serves the player
         if (io.github.iixtapout.rebuildrome.senate.SenateService.isRome(s)) io.github.iixtapout.rebuildrome.senate.Rubicon.taken(level, by);
+        else io.github.iixtapout.rebuildrome.rome.civil.CivilService.glory(by);
     }
 
     /** Daily tribute of all provinces to their player factions. */

@@ -109,7 +109,25 @@ public enum Affair {
             of("rights").cost(35).loyalty(14).favour(POPULARES, 5).favour(OPTIMATES, -4),
             of("gifts").money(60).loyalty(-2),
             of("sons").men(2).loyalty(5).favour(MILITARES, 4),
-            of("nothing").unrest(4));
+            of("nothing").unrest(4)),
+    /** The senate wants the consul to dismiss his army. */
+    ULTIMATUM(RULLUS,
+            of("obey").standing(5).favour(OPTIMATES, 10).favour(MILITARES, -14),
+            of("wait").needs(60).favour(OPTIMATES, -4).favour(MILITARES, 2),
+            of("refuse").cross(),
+            of("nothing").standing(-5).favour(OPTIMATES, -9)),
+    /** Rome has fallen. What becomes of those who fought against him? */
+    VICTORY(MESSALLA,
+            of("mercy").favour(OPTIMATES, 14).favour(POPULARES, 8).regard(RULLUS, 15).regard(NASO, 10).rivalRegard(20),
+            of("lists").money(260).favour(OPTIMATES, -28).favour(POPULARES, -8).regard(RULLUS, -25).regard(LIVILLA, -15).lists(),
+            of("feast").cost(80).favour(POPULARES, 18).favour(MILITARES, 6),
+            of("nothing").favour(OPTIMATES, 3)),
+    /** Somebody has seen men with daggers. */
+    CONSPIRACY(LIVILLA,
+            of("guards").cost(60).favour(MILITARES, 4).favour(OPTIMATES, -3),
+            of("talk").needs(NASO, 15).favour(OPTIMATES, 10).regard(NASO, 4),
+            of("arrest").favour(OPTIMATES, -14).favour(POPULARES, -4).favour(MILITARES, 3),
+            of("nothing").daggers(4));
 
     /** Who brings the news; null = it comes from the rival. */
     public final Figure from;
@@ -128,7 +146,10 @@ public enum Affair {
     public Option option(String id) { return options.stream().filter(o -> o.id.equals(id)).findFirst().orElse(null); }
 
     /** Only comes after another one. */
-    public boolean later() { return this == RIOT || provincial(); }
+    public boolean later() { return this == RIOT || provincial() || civil(); }
+
+    /** Belongs to the civil war and to what comes after it. */
+    public boolean civil() { return this == ULTIMATUM || this == VICTORY || this == CONSPIRACY; }
 
     /** About a province of the player's; comes when things there are so far. */
     public boolean provincial() { return this == UPRISING || this == EXTORTION || this == DELEGATION; }

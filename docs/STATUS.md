@@ -1,6 +1,6 @@
 # Entwicklungsstand
 
-**Letzte Aktualisierung:** 2026-12-25 (abends) · **Meilenstein:** M10 Schritte 1–14 ✅, Schritt 15 (Features) läuft · **Mod-Version:** 0.6.0+ · 170 GameTests, 341 Unit-Tests
+**Letzte Aktualisierung:** 2026-12-25 (abends) · **Meilenstein:** M10 Schritte 1–14 ✅, Schritt 15 (Features) läuft · **Mod-Version:** 0.6.0+ · 173 GameTests, 348 Unit-Tests
 
 ## Kurzfassung
 Alle drei riskanten Integrationspunkte sind **im echten Spiel (kopfloser Testserver) bewiesen**:
@@ -64,6 +64,7 @@ KI-gegen-KI-Kriege als Hintergrundsimulation (ADR-0005).
 | **Orte in Rom** (Schenke, Thermen, Tempel, Bibliothek) | `rome/places/`, `client/PlaceScreen`, `tools/places.py` | ✅ `docs/systeme/orte.md` | Unit `PlaceRulesTest`, GameTest `PlaceGameTests`; Menüs im Client |
 | **Fachleute** (Centurio, Feldarzt, Baumeister, Verwalter, Spion) | `rome/experts/`, `client/ExpertScreen` | ✅ `docs/systeme/fachleute.md`; Löhne nach dem Probespiel prüfen | Unit `ExpertRulesTest`, GameTests `PlaceGameTests`, `LifeGameTests` |
 | **Provinzen** (Steuern, Besatzung, Statthalter, Bauten, Aufstände, Bürgerrecht) | `diplomacy/province/`, `client/ProvinceScreen` | ✅ `docs/systeme/provinzen.md`; Zahlen nach dem Probespiel prüfen | Unit `ProvinceRulesTest`, GameTests `ProvinceGameTests`; Menü und Tempel im Client |
+| **Bürgerkrieg und Kaiserzeit** (Feldherren, Heer im Feld, Kampf um Rom, Regieren, Usurpatoren, Verschwörer) | `rome/civil/`, `client/CivilScreen`, `client/ParchmentScreen` | ✅ `docs/systeme/buergerkrieg.md`; Stärke der Heere nur gerechnet | Unit `CivilRulesTest`, GameTests `CivilGameTests`, `RomeWar`; im Client angesehen |
 | **Unterbrochener Bau geht weiter** (auch in alten Welten) | `SettlementState.Works`, `SettlementBuilder.resume` | ✅ `docs/systeme/siedlungen.md` | GameTests `SettlementLifecycleTests`; im Client an einem halben Dorf |
 | **Reisewagen** | `rome/travel/`, `client/TravelScreen`, `client/stage/CarriageRenderer` | ✅ `docs/systeme/reisewagen.md` | GameTest `TravelGameTests`; Fahrt mit Pferd im Client |
 | **Senat** | `senate/`, `client/SenateScreen` | ✅ `docs/systeme/senat.md` | Unit `SenateRulesTest`; GameTests `SenateGameTests`; Menü im Client |
@@ -143,6 +144,7 @@ Legende: ✅ fertig · 🟡 begonnen · ⬜ offen · 🔴 kaputt
 - Fremd-Mods sind im `neoforge.mods.toml` noch `optional`.
 
 ## Letzter Testlauf
+2026-12-25 20:37: voller Lauf, 172 von 173 GameTests grün, der letzte (`field_camp_and_triumph`, stand zu nah an den Dörfern neuer Tests) danach auch; alle 348 Unit-Tests grün. Bürgerkrieg im Client angesehen.
 2026-12-25 18:27: voller Lauf, 169 von 170 GameTests grün, der letzte (`people_and_affairs_of_rome`, Test kannte das neue Versprechen nicht) danach auch; alle 341 Unit-Tests grün. Provinzen und ein nachträglich fertig gebautes Dorf im Client angesehen.
 2026-12-25 17:32: voller Lauf, alle 165 GameTests und alle 335 Unit-Tests grün. Schenke, Thermen, Tempel, Bibliothek und Fachleute im Client angesehen.
 

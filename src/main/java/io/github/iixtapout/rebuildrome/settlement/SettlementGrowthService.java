@@ -137,7 +137,7 @@ public final class SettlementGrowthService {
 
     private static int reinforce(ServerLevel level, SettlementState s, int most) {
         var culture = CultureRegistry.INSTANCE.get(ResourceLocation.fromNamespaceAndPath(RebuildRome.MOD_ID, s.culture()));
-        if (culture.isEmpty() || s.roads() == null) return 0;
+        if (culture.isEmpty() || s.roads() == null || io.github.iixtapout.rebuildrome.rome.civil.CivilService.holds(level, s)) return 0;
         int[] have = Garrison.count(level, s.center(), s.id());
         var guards = s.capital() ? io.github.iixtapout.rebuildrome.capital.CapitalService.guards(level, s) : GuardPlan.of(planOf(s));
         if (guards == null) return 0;

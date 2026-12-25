@@ -45,6 +45,8 @@ public final class RRCommands {
                 .then(Commands.literal("ereignis").executes(c -> rome(c, "affair")))
                 .then(Commands.literal("schreibstube").executes(c -> rome(c, "desk")))
                 .then(Commands.literal("handel").executes(c -> rome(c, "trade")))
+                .then(Commands.literal("feldherren").executes(c -> rome(c, "civil")))
+                .then(Commands.literal("reich").executes(c -> rome(c, "civil")))
                 .then(Commands.literal("provinzen").executes(c -> rome(c, "province")))
                 .then(Commands.literal("orte").executes(c -> rome(c, "place")))
                 .then(Commands.literal("schenke").executes(c -> rome(c, "place tavern")))

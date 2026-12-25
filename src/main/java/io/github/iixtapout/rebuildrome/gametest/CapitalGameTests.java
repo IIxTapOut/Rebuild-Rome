@@ -165,17 +165,30 @@ public final class CapitalGameTests {
             if (c[0] != null && c[0].phase == CapitalState.Phase.BUILDING && helper.getTick() % 40 == 0) CapitalService.push(level, c[0]);
         });
         RomeLife[] days = new RomeLife[1];
+        RomeWar[] war = new RomeWar[1];
+        String[] broken = {null};
         helper.succeedWhen(() -> {
+            helper.assertTrue(broken[0] == null, broken[0]);
             if (c[0] != null && c[0].phase != CapitalState.Phase.BUILDING && c[0].phase != CapitalState.Phase.STANDING) throw new IllegalStateException("does not fit here");
             helper.assertTrue(c[0] != null && c[0].phase == CapitalState.Phase.STANDING, "still under construction");
             SettlementState s = SettlementManager.get(level).get(c[0].settlement).orElseThrow();
             CityState.City city = CityState.get(level).of(s.id());
-            if (days[0] != null) {                                       // Rome stands: now she shall live
+            if (days[0] != null) {                                       // Rome stands: now she shall live, and then be fought for
                 boolean over = true;
                 try {
-                    over = days[0].step();
+                    if (war[0] == null) {
+                        if (days[0].step()) { days[0].end(); war[0] = new RomeWar(level, city, s); }
+                        over = false;
+                    } else over = war[0].step();
+                } catch (RuntimeException e) {
+                    RebuildRome.LOGGER.error("[GameTest] Rome: {}", e.getMessage(), e);
+                    broken[0] = String.valueOf(e.getMessage());
+                    throw e;
                 } finally {
-                    if (over) { days[0].end(); clear(level, city, people, s, mid, half); }
+                    if (over) {
+                        if (war[0] == null) days[0].end(); else war[0].end();
+                        clear(level, city, people, s, mid, half);
+                    }
                 }
                 helper.assertTrue(over, "the days go by");
                 return;
@@ -241,7 +254,7 @@ public final class CapitalGameTests {
     }
 
     /** On foot over floors and steps from the street in front of the building to within three blocks of a place inside. */
-    private static boolean near(ServerLevel level, CityState.City c, double[] street, io.github.iixtapout.rebuildrome.settlement.plan.Rect r, BlockPos goal) {
+    static boolean near(ServerLevel level, CityState.City c, double[] street, io.github.iixtapout.rebuildrome.settlement.plan.Rect r, BlockPos goal) {
         int w = c.plan.w;
         double[] feet = street.clone();
         var q = new java.util.ArrayDeque<Integer>();

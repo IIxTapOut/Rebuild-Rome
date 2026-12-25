@@ -199,6 +199,8 @@ public final class DeskService {
         }
         for (int k = 0; k < Math.min(3, war.size()); k++) line(l, p, "minecraft:red_banner", DANGER, k == 2 && war.size() > 3 ? t("war.more", war.size() - 2) : t("war", war.get(k)), "board 2");
         line(l, p, "minecraft:white_banner", war.isEmpty() ? GOOD : PLAIN, t(war.isEmpty() ? "peace" : "friends", friends), "board 2");
+        Component empire = io.github.iixtapout.rebuildrome.rome.civil.CivilService.line(p);
+        if (empire != null) line(l, p, "minecraft:golden_helmet", io.github.iixtapout.rebuildrome.rome.civil.CivilService.pressing(p) ? DANGER : PLAIN, empire, "civil");
         int tribute = ds.tribute(own);
         if (provinces > 0 && io.github.iixtapout.rebuildrome.diplomacy.province.ProvinceService.on()) {
             int[] sum = io.github.iixtapout.rebuildrome.diplomacy.province.ProvinceService.sum(p);

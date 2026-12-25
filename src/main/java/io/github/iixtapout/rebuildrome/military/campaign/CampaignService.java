@@ -82,15 +82,20 @@ public final class CampaignService {
 
     /** Sends an army against another settlement; empty if the realm already has one in the field. */
     public static Optional<Campaign> launch(ServerLevel level, SettlementState from, SettlementState to) {
-        return launch(level, from, to.id(), 0, to.name(), to.center(), RoadState.settlementNode(to.id()));
+        return launch(level, from, to.id(), 0, to.name(), to.center(), RoadState.settlementNode(to.id()), CampaignRules.men(from.rank()));
     }
 
     /** Sends an army against a colony of the player. */
     public static Optional<Campaign> launch(ServerLevel level, SettlementState from, io.github.iixtapout.rebuildrome.api.ColonyAccess.ColonyInfo colony) {
-        return launch(level, from, null, colony.id(), colony.name(), colony.center(), RoadState.colonyNode(colony.id()));
+        return launch(level, from, colony, CampaignRules.men(from.rank()));
     }
 
-    private static Optional<Campaign> launch(ServerLevel level, SettlementState from, UUID to, int colony, String name, BlockPos goal, String node) {
+    /** The same with a given number of men. */
+    public static Optional<Campaign> launch(ServerLevel level, SettlementState from, io.github.iixtapout.rebuildrome.api.ColonyAccess.ColonyInfo colony, int men) {
+        return launch(level, from, null, colony.id(), colony.name(), colony.center(), RoadState.colonyNode(colony.id()), men);
+    }
+
+    private static Optional<Campaign> launch(ServerLevel level, SettlementState from, UUID to, int colony, String name, BlockPos goal, String node, int men) {
         CampaignState st = CampaignState.get(level);
         if (st.campaigns().size() >= CampaignRules.MAX_CAMPAIGNS || inTheField(level, from.id()) || culture(from).isEmpty()) return Optional.empty();
         List<double[]> route = new ArrayList<>();
@@ -98,7 +103,7 @@ public final class CampaignService {
         var road = RoadService.route(level, RoadState.settlementNode(from.id()), node);
         road.ifPresent(route::addAll);
         route.add(new double[]{goal.getX() + 0.5, goal.getZ() + 0.5});
-        Campaign c = new Campaign(UUID.randomUUID(), from.id(), to, colony, name, from.rank(), CampaignRules.men(from.rank()), route, road.isPresent());
+        Campaign c = new Campaign(UUID.randomUUID(), from.id(), to, colony, name, from.rank(), men, route, road.isPresent());
         c.done = Math.min(c.length * 0.4, 70);                         // it assembles before the walls
         c.enter(Phase.MARCH, level.getGameTime());
         st.add(c);
@@ -273,6 +278,7 @@ public final class CampaignService {
         DiplomacyState ds = DiplomacyState.get(level);
         ds.addChronicle(day, "rebuildrome.chronicle.campaign_beaten", from.name(), c.targetName);
         from.setProsperity(0);
+        if (c.target == null) io.github.iixtapout.rebuildrome.rome.civil.CivilService.march(level, from, c.colony, true);
         SettlementManager.get(level).setDirty();
         double[] p = c.position();
         for (ServerPlayer pl : level.players()) {

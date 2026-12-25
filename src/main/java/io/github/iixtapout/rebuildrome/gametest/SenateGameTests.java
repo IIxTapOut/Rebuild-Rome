@@ -134,6 +134,7 @@ public final class SenateGameTests {
             helper.assertTrue(DiplomacyState.get(level).relation(own, foe.factionId()).war() && DiplomacyState.get(level).relation(rome.factionId(), foe.factionId()).war(), "no war");
             helper.assertTrue(!DiplomacyService.act(p, rome.id(), DiplomacyRules.Action.DECLARE_WAR), "war with Rome without crossing the Rubicon");
             // ---- the Rubicon
+            RRConfig.CIVIL_WAR.set(false);                                                     // the simple way: Rome's guards and the forum
             SenateService.act(p, "rubicon");
             helper.assertTrue(m.crossed && DiplomacyState.get(level).relation(own, rome.factionId()).war(), "no war with Rome");
             SenateService.watch(level, java.util.List.of(p));
@@ -144,6 +145,7 @@ public final class SenateGameTests {
             var copy = SenateState.load(SenateState.get(level).save(new net.minecraft.nbt.CompoundTag(), level.registryAccess()), level.registryAccess()).of(p.getUUID());
             helper.assertTrue(copy.emperor && copy.office == m.office && copy.tasks == m.tasks && Math.abs(copy.standing - m.standing) < 1e-6, "not kept");
         } finally {
+            RRConfig.CIVIL_WAR.set(true);
             RRConfig.SENATE_WAIT.set(wait);
             RRConfig.SENATE_SPEED.set(speed);
             level.getEntitiesOfClass(Mob.class, new AABB(mid).inflate(60), e -> e.getPersistentData().hasUUID(SenateService.LOAN)).forEach(net.minecraft.world.entity.Entity::discard);

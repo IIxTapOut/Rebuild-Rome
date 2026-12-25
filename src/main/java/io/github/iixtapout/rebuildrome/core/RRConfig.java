@@ -74,7 +74,7 @@ public final class RRConfig {
             .define("diplomacy.provinces", true);
     public static final ModConfigSpec.DoubleValue PROVINCE_UNREST = BUILDER
             .comment("How restless provinces are: 1 = as intended, 0 = nobody ever rises.")
-            .defineInRange("diplomacy.provinceUnrest", 1.0, 0.0, 2.0);
+            .defineInRange("diplomacy.provinceUnrest", 1.0, 0.0, 3.0);
     public static final ModConfigSpec.BooleanValue ROME_PLACES = BUILDER
             .comment("Taverns, baths, temples and the library of Rome are good for something (docs/systeme/orte.md).")
             .define("rome.places", true);
@@ -104,6 +104,15 @@ public final class RRConfig {
     public static final ModConfigSpec.BooleanValue SENATE_LENIENT = BUILDER
             .comment("The senate forgives: wars of your own, tasks not done, broken promises and lost legionaries cost no standing.")
             .define("senate.lenient", false);
+    public static final ModConfigSpec.BooleanValue CIVIL_WAR = BUILDER
+            .comment("A real civil war after the Rubicon: generals take sides, armies march, Rome is fought for from the gate to the forum, and emperors have rivals (docs/systeme/buergerkrieg.md). Off: beating the garrison of Rome is enough.")
+            .define("senate.civilWar", true);
+    public static final ModConfigSpec.DoubleValue CIVIL_STRENGTH = BUILDER
+            .comment("Size of the armies of the civil war: 1 = as intended.")
+            .defineInRange("senate.civilStrength", 1.0, 0.25, 2.0);
+    public static final ModConfigSpec.DoubleValue CIVIL_USURPERS = BUILDER
+            .comment("How often generals rise and senators plot against an emperor: 1 = as intended, 0 = never.")
+            .defineInRange("senate.usurpers", 1.0, 0.0, 3.0);
     public static final ModConfigSpec.BooleanValue SENATE_RUBICON = BUILDER
             .comment("A consul can march on Rome and make himself emperor.")
             .define("senate.rubicon", true);

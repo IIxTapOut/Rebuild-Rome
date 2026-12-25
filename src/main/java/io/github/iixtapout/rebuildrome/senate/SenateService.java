@@ -551,6 +551,7 @@ public final class SenateService {
     public static void onNewDay(ServerLevel level, long day) {
         io.github.iixtapout.rebuildrome.rome.figures.FigureService.onNewDay(level, day);
         io.github.iixtapout.rebuildrome.rome.affairs.AffairService.onNewDay(level, day);
+        io.github.iixtapout.rebuildrome.rome.civil.CivilService.onNewDay(level, day);
         io.github.iixtapout.rebuildrome.rome.trade.TradeService.onNewDay(level, day);
         io.github.iixtapout.rebuildrome.rome.experts.ExpertService.onNewDay(level, day);
         if (!on(level)) return;
@@ -637,6 +638,8 @@ public final class SenateService {
         t.putBoolean("elections", RRConfig.SENATE_ELECTIONS.get());
         t.putBoolean("motions", RRConfig.SENATE_MOTIONS.get());
         t.putBoolean("rubicon", RRConfig.SENATE_RUBICON.get());
+        t.putBoolean("civil", io.github.iixtapout.rebuildrome.rome.civil.CivilService.on(p.server.overworld()));
+        t.putInt("mercy", Pace.price(io.github.iixtapout.rebuildrome.rome.civil.CivilService.mercy(p, Rubicon.MERCY)));
         t.putBoolean("domus", RRConfig.DOMUS.get());
         t.putInt("denarii", p.getInventory().countItem(RRRegistries.DENARIUS.get()));
         ListTag jobs = new ListTag();

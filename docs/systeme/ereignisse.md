@@ -25,6 +25,9 @@ kostet und bewirkt. Man hat drei Tage Zeit, danach gilt der letzte Ausweg („ab
 | Aufruhr in der Provinz | Unruhe ab 70 | selbst mit sechs Soldaten hinreiten (drei Tage), Getreide und Öl, Steuern halbieren, Anführer festnehmen, abwarten |
 | Klage gegen den Statthalter | nur bei Corvus | abberufen, Schaden bezahlen, Anteil nehmen, heraushalten |
 | Gesandte aus der Provinz | sie ist treu und ruhig | mehr Rechte, Geschenke, ihre Söhne als Soldaten, warten lassen |
+| Ultimatum | Konsul mit mindestens 20 Soldaten | nachgeben, Zeit gewinnen (Ansehen 60), Krieg mit Rom, den Saal verlassen |
+| Rom gehört dir | nach dem Sieg im Bürgerkrieg | verzeihen, Listen aushängen, Fest, weitermachen |
+| Zettel von Livilla | Verschwörer (nur Kaiser) | Wachen, Naso, verhaften, verbrennen (Mörder in der Nacht) |
 
 ## Technik (`rome/affairs/`)
 - `Affair` ist eine Liste von Daten: jeder Ausweg (`Option`) besteht aus Zeilen (Bedarf, Kosten, Folgen). Anzeige und Wirkung kommen aus derselben Zeile, deshalb stimmt immer, was dasteht.

@@ -20,7 +20,9 @@ public final class Option {
         // what comes of it
         STANDING, FAVOUR, REGARD, RIVAL, RIVAL_REGARD, MONEY, PRICES, RELATION, MEN, LENT, STEPS, GLORY, ESCAPED, RAID, CHEER, DEED, FOLLOW,
         // for the province the affair is about
-        UNREST, LOYALTY, MILD, RECALL
+        UNREST, LOYALTY, MILD, RECALL,
+        // for him who marches on Rome, and for an emperor
+        CROSS, LISTS, DAGGERS
     }
 
     /** @param what party, figure, item, deed or affair, depending on the kind; {@code by} the number, {@code more} days */
@@ -73,6 +75,12 @@ public final class Option {
     Option mild() { return add(Kind.MILD, "", 0, 0); }
     /** Its governor comes home. */
     Option recall() { return add(Kind.RECALL, "", 0, 0); }
+    /** War with Rome. */
+    Option cross() { return add(Kind.CROSS, "", 0, 0); }
+    /** Proscriptions: somebody will want revenge. */
+    Option lists() { return add(Kind.LISTS, "", 0, 0); }
+    /** Murderers come at night. */
+    Option daggers(int men) { return add(Kind.DAGGERS, "", men, 0); }
     Option follow(String affair, int days) { return add(Kind.FOLLOW, affair, 0, days); }
 
     /** He promises a deed ({@link io.github.iixtapout.rebuildrome.skill.Deeds}) within some days; what follows belongs to success until {@link #orElse}. */

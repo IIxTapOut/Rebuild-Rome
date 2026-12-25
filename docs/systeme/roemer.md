@@ -29,7 +29,7 @@ Der Name steht über dem Kopf. Rechtsklick öffnet ihre Seite, `/rom leute` (ode
 
 ## Der Rivale
 Einer der drei Ehrgeizigen (nach dem Startwert der Welt) will dieselben Ämter. Er tritt bei Wahlen an und kostet Stimmen (`FigureRules.against`), steigt selbst auf, höchstens ein Amt über den Spieler, und verklagt ihn
-(`ereignisse.md`). Man kann ihm den Verzicht abkaufen, ihn schwächen oder zum Freund machen. Sein Name ist rot. Später steht er im Bürgerkrieg gegenüber (`../konzept/buergerkrieg.md`).
+(`ereignisse.md`). Man kann ihm den Verzicht abkaufen, ihn schwächen oder zum Freund machen. Sein Name ist rot. Ist es Varro, führt er im Bürgerkrieg seine Legion gegen dich (`buergerkrieg.md`).
 
 ## Technik
 - `FigureState` (gespeichert je Spieler), `FigureService` (wo sie sind, Seiten, Stimmen, Tage), `Favours` (alles, was man auf einer Seite tun kann), `client/FigureScreen`, `client/Portrait`.

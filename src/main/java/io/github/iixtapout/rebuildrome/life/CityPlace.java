@@ -229,6 +229,7 @@ public final class CityPlace implements Place {
 
     @Override
     public boolean alarm(ServerLevel level) {
+        if (rome()) return io.github.iixtapout.rebuildrome.rome.civil.CivilService.fighting(level);
         return city.colony >= 0 && (Integrations.colonies().raided(level, city.colony) || RaidState.get(level).raids().stream().anyMatch(r -> r.colony == city.colony && r.started && !r.retreating));
     }
 }

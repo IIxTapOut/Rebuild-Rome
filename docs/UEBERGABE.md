@@ -4,13 +4,15 @@
 
 ## Nächste Aufgaben
 1. **Musik der Völker** ist fertig (Finn, 25.12. 13:35; `systeme/musik.md`). Hörprobe geschickt → was Finn am Klang ändern will, geht vor.
-2. **Rom und Reich, Stufen 7 und 8** (Finn, 25.12. 11:01, „macht das mal auf jeden Fall gerne“), Plan und Reihenfolge: `konzept/rom-und-reich.md`. Stufen 1 bis 6 sind fertig (Spiele, Senat, Triumph, Prachtstraße, Streifen,
-   Menschen mit Namen, Ereignisse, Handelshaus, Schreibstube, Reisewagen, Orte mit Nutzen, Fachleute, Provinzen). Als Nächstes: Bürgerkrieg (`konzept/buergerkrieg.md`). Ohne Klienten am Morgen und ohne Gericht, keine einfachen Soldaten in Rom anwerben.
-3. Danach Gladiatorenschule und eigene Spuren.
+2. **Rom und Reich, Stufe 8** (Finn, 25.12. 11:01, „macht das mal auf jeden Fall gerne“), Plan und Reihenfolge: `konzept/rom-und-reich.md`. Stufen 1 bis 7 sind fertig (Spiele, Senat, Triumph, Prachtstraße, Streifen,
+   Menschen mit Namen, Ereignisse, Handelshaus, Schreibstube, Reisewagen, Orte mit Nutzen, Fachleute, Provinzen, Bürgerkrieg). Als Nächstes: Gladiatorenschule und eigene Spuren. Ohne Klienten am Morgen und ohne Gericht, keine einfachen Soldaten in Rom anwerben.
+3. Danach: das Dokument für Finn auf den neuen Stand bringen, Probespiel.
 4. **Belagerungen sind zurückgestellt** (Finn, 25.12. 03:00): halb fertig auf dem Branch `projekt/belagerungen`, nicht auf `main`. Stand und offene Fehler: `projekte/belagerungen.md`.
 5. Finns Probespiel und was er daraus wünscht.
 
 ## Zuletzt erledigt
+- **25.12. nachts – Bürgerkrieg und Kaiserzeit** (`systeme/buergerkrieg.md`). Feldschlacht, Kampf auf dem Forum, Menüs, Usurpator und Verschwörer im Client angesehen. Bild an Finn → Feedback _offen_.
+  Merken: Neue Menüs auf Pergament erben von `client/ParchmentScreen`. `civil …` in der Konsole springt an jede Stelle des Kriegs. GameTests mit Testspielern brauchen `CivilService.observer`, sonst hält der Sekundentakt sie für abwesend.
 - **25.12. abends – Provinzen regieren** (`systeme/provinzen.md`), Menü und Bauten im Client angesehen. Dabei gefunden und behoben: Dörfer, Weltwunder und Häuser, deren Bau beim Verlassen der Welt lief, blieben für immer halb fertig
   (`systeme/siedlungen.md`, „Wenn die Welt mitten im Bau verlassen wird“). Bild an Finn → Feedback _offen_.
   Merken: Neue Bauvorhaben über die `PlacementQueue` brauchen einen gespeicherten Merker, sonst fehlt nach einem Neustart die Hälfte.

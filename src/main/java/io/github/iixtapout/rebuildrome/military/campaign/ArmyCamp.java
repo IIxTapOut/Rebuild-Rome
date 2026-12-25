@@ -53,7 +53,7 @@ public final class ArmyCamp {
 
         public int blocks() { return changes.size(); }
 
-        CompoundTag save() {
+        public CompoundTag save() {
             CompoundTag t = new CompoundTag();
             t.putLong("center", center.asLong());
             Map<BlockState, Integer> ids = new HashMap<>();
@@ -74,7 +74,7 @@ public final class ArmyCamp {
             return t;
         }
 
-        static Built load(CompoundTag t, HolderLookup.Provider registries) {
+        public static Built load(CompoundTag t, HolderLookup.Provider registries) {
             var blocks = registries.lookupOrThrow(Registries.BLOCK);
             List<BlockState> palette = new ArrayList<>();
             for (Tag e : t.getList("palette", Tag.TAG_COMPOUND)) palette.add(NbtUtils.readBlockState(blocks, (CompoundTag) e));
@@ -90,7 +90,7 @@ public final class ArmyCamp {
     // ------------------------------------------------------------------ pitching
 
     /** Pitches the camp near the road point (x, z); {@code yaw} = direction of march. Empty if there is no suitable ground. */
-    static Optional<Built> pitch(ServerLevel level, String culture, int men, double x, double z, double yaw, int denarii) {
+    public static Optional<Built> pitch(ServerLevel level, String culture, int men, double x, double z, double yaw, int denarii) {
         BlockPos site = site(level, x, z, yaw);
         if (site == null) return Optional.empty();
         Map<BlockPos, Change> changes = new LinkedHashMap<>();
@@ -131,6 +131,10 @@ public final class ArmyCamp {
             int lo = Integer.MAX_VALUE, hi = Integer.MIN_VALUE, trees = 0;
             boolean bad = false;
             List<Integer> hs = new ArrayList<>();
+            for (int dx = -12; dx <= 12 && !bad; dx += 3) for (int dz = -12; dz <= 12; dz += 3) {      // not on a road, nor on what somebody has built
+                if (!Chunks.readyAt(level, cx + dx, cz + dz)) { bad = true; break; }
+                if (!io.github.iixtapout.rebuildrome.terrain.TerrainApplier.isNaturalSurface(level.getBlockState(new BlockPos(cx + dx, RoadService.realColumn(level, cx + dx, cz + dz)[0], cz + dz)))) { bad = true; break; }
+            }
             for (int dx = -10; dx <= 10 && !bad; dx += 5) for (int dz = -10; dz <= 10; dz += 5) {
                 if (!Chunks.readyAt(level, cx + dx, cz + dz)) { bad = true; break; }
                 int[] col = RoadService.realColumn(level, cx + dx, cz + dz);
@@ -233,14 +237,14 @@ public final class ArmyCamp {
 
     // ------------------------------------------------------------------ leaving
 
-    static boolean loaded(ServerLevel level, Built b) {
+    public static boolean loaded(ServerLevel level, Built b) {
         for (int dx : new int[]{-16, 16}) for (int dz : new int[]{-16, 16})
             if (!Chunks.readyAt(level, b.center.getX() + dx, b.center.getZ() + dz)) return false;
         return true;
     }
 
     /** Puts the ground back as it was – except where somebody has built or broken something meanwhile. */
-    static void strike(ServerLevel level, Built b) {
+    public static void strike(ServerLevel level, Built b) {
         List<Map.Entry<BlockPos, Change>> all = new ArrayList<>(b.changes.entrySet());
         for (int i = all.size() - 1; i >= 0; i--) {                    // from the top, so nothing pops off
             BlockPos p = all.get(i).getKey();

@@ -192,6 +192,7 @@ public final class RaidService {
         attacker.setProsperity(0);
         SettlementManager.get(level).setDirty();
         DiplomacyState.get(level).addChronicle(DiplomacyService.day(level), "rebuildrome.chronicle.raid_repelled", colony.name(), attacker.name());
+        io.github.iixtapout.rebuildrome.rome.civil.CivilService.march(level, attacker, colony.id(), true);
         tell(level, colony.id(), Component.translatable("rebuildrome.raid.repelled", attacker.name(), spoils).withStyle(ChatFormatting.GOLD));
     }
 
@@ -210,6 +211,7 @@ public final class RaidService {
         for (Mob m : raiders(level, r)) Integrations.units().holdPosition(m, r.origin.offset((r.origin.getX() - colony.center().getX()) * 2, 0,
                 (r.origin.getZ() - colony.center().getZ()) * 2));
         DiplomacyState.get(level).addChronicle(DiplomacyService.day(level), "rebuildrome.chronicle.raid_plundered", attacker.name(), colony.name());
+        io.github.iixtapout.rebuildrome.rome.civil.CivilService.march(level, attacker, colony.id(), false);
         tell(level, colony.id(), Component.translatable("rebuildrome.raid.plundered", attacker.name(), food, coins).withStyle(ChatFormatting.RED));
         RebuildRome.LOGGER.info("Raid of {} plundered {} food, {} denarii (home {})", attacker.name(), food, coins, home);
     }

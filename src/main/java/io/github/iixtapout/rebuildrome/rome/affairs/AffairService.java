@@ -106,7 +106,7 @@ public final class AffairService {
         Member m = SenateService.member(p);
         boolean rival = g.rival != null && RRConfig.ROME_RIVAL.get() > 0;
         return switch (a) {
-            case ACCUSED -> rival && g.tie(g.rival).regard < FigureRules.FRIEND && m.standing > 14;
+            case ACCUSED -> !m.emperor && rival && g.tie(g.rival).regard < FigureRules.FRIEND && m.standing > 14;
             case TRUCE -> rival && !g.steps && g.tie(g.rival).regard > FigureRules.ENEMY && m.office < 4;
             case ENVOY -> realm(p, d, false, rnd);
             case BORDER -> !colonies(p).isEmpty() && realm(p, d, true, rnd);
@@ -267,8 +267,8 @@ public final class AffairService {
             case STANDING, GLORY -> Component.translatable(key, signed(q.by())).withColor(good);
             case FAVOUR -> Component.translatable("rebuildrome.senate.party." + q.what().toLowerCase(java.util.Locale.ROOT)).append(" " + signed(q.by())).withColor(good);
             case REGARD -> Component.translatable(Figure.of(q.what()).key("short")).append(" " + signed(q.by())).withColor(good);
-            case RIVAL -> Component.translatable(key + (q.by() > 0 ? ".up" : ".down"), rival(p)).withColor(q.by() > 0 ? BAD : GOOD);
-            case RIVAL_REGARD -> rival(p).append(" " + signed(q.by())).withColor(good);
+            case RIVAL -> FigureService.guest(p).rival == null ? null : Component.translatable(key + (q.by() > 0 ? ".up" : ".down"), rival(p)).withColor(q.by() > 0 ? BAD : GOOD);
+            case RIVAL_REGARD -> FigureService.guest(p).rival == null ? null : rival(p).append(" " + signed(q.by())).withColor(good);
             case MONEY -> Component.translatable(key, scaled(p, q.by(), false)).withColor(GOOD);
             case PRICES -> Component.translatable(key, signed(q.by()), q.more()).withColor(q.by() > 0 ? BAD : GOOD);
             case RELATION -> Component.literal(d.realmName + " " + signed(q.by())).withColor(good);
@@ -278,7 +278,8 @@ public final class AffairService {
             case UNREST -> Component.translatable(key, signed(q.by())).withColor(q.by() < 0 ? GOOD : BAD);
             case LOYALTY -> Component.translatable(key, signed(q.by())).withColor(good);
             case DEED -> Component.translatable(key + "." + q.what(), q.more()).withColor(COSTS);
-            case FOLLOW -> null;
+            case CROSS, LISTS -> Component.translatable(key).withColor(BAD);
+            case FOLLOW, DAGGERS -> null;
         };
     }
 
@@ -335,6 +336,9 @@ public final class AffairService {
             case DEED -> d.pledges.add(new Pledge(a, option(a, lines), q.what(), day + q.more()));
             case ESCAPED -> hunt(p, d, a, option(a, lines), q.by(), day);
             case UNREST, LOYALTY, MILD, RECALL -> io.github.iixtapout.rebuildrome.diplomacy.province.ProvinceService.change(level, d.realm, q.kind().name().toLowerCase(java.util.Locale.ROOT), q.by());
+            case CROSS -> io.github.iixtapout.rebuildrome.senate.Rubicon.refuse(p);
+            case LISTS -> io.github.iixtapout.rebuildrome.rome.civil.CivilService.lists(p);
+            case DAGGERS -> io.github.iixtapout.rebuildrome.rome.civil.CivilService.daggers(p, q.by());
             case FOLLOW -> d.later.add(new Later(Affair.valueOf(q.what()), day + q.more()));
         }
         d.realm = lines.stream().anyMatch(q -> q.kind() == Kind.DEED) ? d.realm : null;

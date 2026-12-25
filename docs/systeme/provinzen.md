@@ -49,7 +49,7 @@ Drei neue in `ereignisse.md`: Aufruhr in der Provinz, Klage gegen den Statthalte
 - `FigureService` fragt `ProvinceService.away`, `SenateService.people` zählt `votes` dazu, `Garrison` nimmt `men`.
 
 ## Einstellungen
-`diplomacy.provinces` (aus: einfacher Tribut wie früher) und `diplomacy.provinceUnrest` (0 bis 2, bei 0 gibt es keine Aufstände). Einstellungen → „Rom und Senat …“.
+`diplomacy.provinces` (aus: einfacher Tribut wie früher) und `diplomacy.provinceUnrest` (0 bis 3, bei 0 gibt es keine Aufstände). Einstellungen → „Rom und Senat …“.
 
 ## Tests
 Unit `ProvinceRulesTest`, GameTests `ProvinceGameTests`. Konsole: `conquer [n]`, `rome province [uuid] tax|watch|governor|kind|build …`.

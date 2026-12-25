@@ -24,7 +24,7 @@ import java.util.List;
 @PrefixGameTestTemplate(false)
 public final class FieldGameTests {
 
-    @GameTest(template = "village", timeoutTicks = 1200)
+    @GameTest(template = "village", timeoutTicks = 1200, batch = "fieldcamp")
     public static void field_camp_and_triumph(GameTestHelper helper) {
         var level = helper.getLevel();
         for (int x = 0; x < 150; x++)
@@ -34,6 +34,8 @@ public final class FieldGameTests {
         var player = DiplomacyGameTests.player(level, 0);
         BlockPos center = helper.absolutePos(new BlockPos(40, 5, 75));
         player.moveTo(center.getX() + 0.5, center.getY(), center.getZ() + 20.5, 180, 0);   // looking north at the site
+        var towns = io.github.iixtapout.rebuildrome.settlement.sim.SettlementManager.get(level);
+        towns.all().stream().filter(s -> s.center().closerThan(center, 400)).map(s -> s.id()).toList().forEach(towns::remove);      // left by other tests
         int before = CastraState.get(level).camps().size();
         var camp = CastraService.pitch(player, center);
         helper.assertTrue(camp.isPresent(), "camp not pitched");

@@ -2,6 +2,14 @@
 
 Neueste Einträge oben. Format: `## JJJJ-MM-TT – Kurztitel` + Stichpunkte.
 
+## 2026-12-25 (nachts) – Bürgerkrieg und Kaiserzeit
+- **Fünf Feldherren** führen die Legionen Roms. Mit Briefen, Geschenken, Versprechen und Siegen ziehst du sie auf deine Seite, bevor du gegen Rom ziehst. `/rom feldherren`, `docs/systeme/buergerkrieg.md`.
+- **Ein richtiger Krieg:** Rom schickt Heere gegen deine Stadt und stellt sich dir im Feld. Dann wird um Rom gekämpft: Tor, Straße, Forum. Verbündete Feldherren kommen mit ihren Männern dazu. Die Soldaten des Senats tragen Blau.
+- **Kaiser sein:** Du bestimmst Steuern, Getreide, Sold und Ämter, löst Versprechen ein und hältst drei Parteien bei Laune. Gelingt das nicht, ruft sich ein Feldherr zum Gegenkaiser aus, oder nachts kommen Männer mit Dolchen.
+- **Drei neue Ereignisse:** das Ultimatum des Senats, das Schicksal der Besiegten, ein Zettel von Livilla.
+- **Einstellungen:** Bürgerkrieg (aus: wie bisher), Größe der Heere, Rivalen des Kaisers.
+- **Behoben:** Heerlager standen manchmal mitten auf einer Straße. Pfeile von Soldaten schrieben beim Speichern Fehler ins Protokoll.
+
 ## 2026-12-25 (abends) – Provinzen regieren, unterbrochener Bau geht weiter
 - **Provinzen:** Eroberte Städte wollen regiert werden. Du bestimmst Steuern und Besatzung, schickst Senatoren als Statthalter und bezahlst Straßen, Tempel, Märkte, Thermen und Kastelle, die dann wirklich dort stehen. Zu harte
   Herrschaft endet im Aufstand. Nach ruhigen Jahren werden die Leute römische Bürger und stimmen im Senat für dich. Abgaben gibt es in Münzen oder als Waren in dein Handelshaus. `/rom provinzen`, `docs/systeme/provinzen.md`.

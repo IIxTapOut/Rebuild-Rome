@@ -6,6 +6,7 @@ import io.github.iixtapout.rebuildrome.core.RRConfig;
 import io.github.iixtapout.rebuildrome.diplomacy.DiplomacyService;
 import io.github.iixtapout.rebuildrome.diplomacy.DiplomacyState;
 import io.github.iixtapout.rebuildrome.diplomacy.Relation;
+import io.github.iixtapout.rebuildrome.rome.civil.CivilService;
 import io.github.iixtapout.rebuildrome.senate.SenateRules.Office;
 import io.github.iixtapout.rebuildrome.senate.SenateRules.Party;
 import io.github.iixtapout.rebuildrome.senate.SenateState.Member;
@@ -21,7 +22,7 @@ public final class Rubicon {
     private Rubicon() {}
 
     /** What it costs to be forgiven. */
-    static final int MERCY = 150;
+    public static final int MERCY = 150;
 
     static boolean may(Member m) { return RRConfig.SENATE_RUBICON.get() && !m.crossed && !m.emperor && m.office >= Office.CONSUL.ordinal(); }
 
@@ -42,9 +43,13 @@ public final class Rubicon {
         m.favour(Party.MILITARES, 25);
         relation(level, own.get(), s, true);
         SenateService.title(p, Component.translatable("rebuildrome.senate.rubicon.title"), Component.translatable("rebuildrome.senate.rubicon.sub"));
-        SenateService.tell(p, Component.translatable("rebuildrome.senate.rubicon.told").withStyle(ChatFormatting.DARK_RED));
+        SenateService.tell(p, Component.translatable(CivilService.on(level) ? "rebuildrome.senate.rubicon.told.war" : "rebuildrome.senate.rubicon.told").withStyle(ChatFormatting.DARK_RED));
         DiplomacyState.get(level).addChronicle(DiplomacyService.day(level), "rebuildrome.chronicle.rubicon", p.getGameProfile().getName());
+        CivilService.begin(p);
     }
+
+    /** He does not obey the senate. */
+    public static void refuse(ServerPlayer p) { Member m = SenateService.member(p); if (may(m)) cross(p, m); }
 
     private static void relation(ServerLevel level, String own, SettlementState rome, boolean war) {
         Relation r = DiplomacyState.get(level).relation(own, rome.factionId());
@@ -53,12 +58,13 @@ public final class Rubicon {
 
     private static void mercy(ServerPlayer p, Member m) {
         ServerLevel level = p.serverLevel();
+        int price = io.github.iixtapout.rebuildrome.core.Pace.price(CivilService.mercy(p, MERCY));
         var coins = io.github.iixtapout.rebuildrome.core.RRRegistries.DENARIUS.get();
-        if (p.getInventory().countItem(coins) < MERCY && !p.getAbilities().instabuild) {
-            p.displayClientMessage(Component.translatable("rebuildrome.diplomacy.no_money", MERCY).withStyle(ChatFormatting.RED), true);
+        if (p.getInventory().countItem(coins) < price && !p.getAbilities().instabuild) {
+            p.displayClientMessage(Component.translatable("rebuildrome.diplomacy.no_money", price).withStyle(ChatFormatting.RED), true);
             return;
         }
-        p.getInventory().clearOrCountMatchingItems(s -> s.is(coins), p.getAbilities().instabuild ? 0 : MERCY, p.inventoryMenu.getCraftSlots());
+        p.getInventory().clearOrCountMatchingItems(s -> s.is(coins), p.getAbilities().instabuild ? 0 : price, p.inventoryMenu.getCraftSlots());
         m.crossed = false;
         m.office = Office.QUAESTOR.ordinal();
         m.standing = 20;
@@ -66,6 +72,7 @@ public final class Rubicon {
         Capital rome = CapitalService.rome(level);
         var own = DiplomacyService.playerFaction(p);
         if (rome != null && rome.settlement != null && own.isPresent()) SettlementManager.get(level).get(rome.settlement).ifPresent(s -> relation(level, own.get(), s, false));
+        CivilService.pardoned(p);
         SenateService.befriend(p);
         p.refreshDisplayName();
         SenateService.tell(p, Component.translatable("rebuildrome.senate.mercy").withStyle(ChatFormatting.GOLD));
@@ -85,5 +92,6 @@ public final class Rubicon {
         SenateService.title(by, Component.translatable("rebuildrome.senate.emperor.title"), Component.translatable("rebuildrome.senate.emperor.sub"));
         SenateService.tell(by, Component.translatable("rebuildrome.senate.emperor.told").withStyle(ChatFormatting.GOLD));
         DiplomacyState.get(level).addChronicle(DiplomacyService.day(level), "rebuildrome.chronicle.emperor", by.getGameProfile().getName());
+        CivilService.crowned(level, by);
     }
 }

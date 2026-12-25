@@ -130,7 +130,14 @@ public final class SenateScreen extends Screen {
     private void offices(int x, int w) {
         String missing = data.getString("missing");
         int office = data.getInt("office"), y = top + H - 24;
-        if (data.getBoolean("crossed")) { button(t("mercy.button"), x, y, w, () -> send("rubicon"), true, t("mercy.hint")); return; }
+        if (data.getBoolean("civil") && office >= Office.PRAETOR.ordinal()) {                  // the generals beside it, or alone
+            boolean alone = data.getBoolean("emperor");
+            int half = alone ? w : (w - 4) / 2;
+            button(Component.translatable("rebuildrome.civil.button" + (data.getBoolean("crossed") ? ".war" : alone ? ".empire" : "")), x + w - half, y, half, () -> net.neoforged.neoforge.network.PacketDistributor.sendToServer(new io.github.iixtapout.rebuildrome.rome.life.RomeNetwork.Act("civil")), true, Component.translatable("rebuildrome.civil.button.hint"));
+            if (alone) return;
+            w = half;
+        }
+        if (data.getBoolean("crossed")) { button(t("mercy.button", data.getInt("mercy")), x, y, w, () -> send("rubicon"), true, t("mercy.hint", data.getInt("mercy"))); return; }
         if (SenateRules.next(office) != null && data.getBoolean("elections"))
             button(t("stand", office(office + 1)), x, y, w, () -> send("stand"), missing.isEmpty() && data.getBoolean("present"), missing.isEmpty() ? data.getBoolean("present") ? t("stand.hint") : t("come_to_rome") : t("missing." + missing));
         else if (office == Office.CONSUL.ordinal() && data.getBoolean("rubicon"))

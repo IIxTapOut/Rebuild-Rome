@@ -104,6 +104,11 @@ final class AutotestConsole {
                 case "retinue" -> PacketDistributor.sendToServer(new io.github.iixtapout.rebuildrome.retinue.RetinueNetwork.Order(arg));
                 case "retinuehover" -> io.github.iixtapout.rebuildrome.client.RetinueScreen.devHover = arg;
                 case "senate" -> { if (arg.isEmpty()) PacketDistributor.sendToServer(new io.github.iixtapout.rebuildrome.senate.SenateNetwork.Act("")); else if (arg.startsWith("tab ")) io.github.iixtapout.rebuildrome.client.SenateScreen.devTab(Integer.parseInt(arg.substring(4))); else PacketDistributor.sendToServer(new io.github.iixtapout.rebuildrome.senate.SenateNetwork.Act(arg)); }
+                case "civil" -> {                                                       // civil: the page; civil pick <general>; the rest see CivilConsole.run
+                    if (arg.startsWith("pick ")) io.github.iixtapout.rebuildrome.client.CivilScreen.devPick(arg.substring(5));
+                    else if (arg.isEmpty() || !server.submit(() -> io.github.iixtapout.rebuildrome.rome.civil.CivilConsole.run(server.getPlayerList().getPlayers().get(0), arg.split(" "))).join())
+                        PacketDistributor.sendToServer(new io.github.iixtapout.rebuildrome.rome.life.RomeNetwork.Act("civil" + (arg.isEmpty() ? "" : " " + arg)));
+                }
                 case "conquer" -> server.submit(() -> {                                 // conquer [n]: the n nearest towns belong to the player now
                     var man = server.getPlayerList().getPlayers().get(0);
                     String own = io.github.iixtapout.rebuildrome.integration.Integrations.factions().ensurePlayerFaction(man).orElse("");

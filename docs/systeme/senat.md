@@ -9,7 +9,8 @@ Code: `senate/`, Menü `client/SenateScreen`. Regeln ohne Minecraft in `SenateRu
 4. **Ämter:** Quästor, Ädil, Prätor, Konsul. Nötig sind Stadtstufe 1 bis 4, Ansehen 20/35/50/65 und eine gewonnene Wahl in Rom.
 5. **Abstimmungen:** 300 Sitze, Mehrheit ab 151. Vorher umwirbt man Gruppen mit Geschenken (7 %, zweimal) und Versprechen (10 %, acht Tage Zeit). Das Glück (±4 %) wird beim Einbringen gezogen.
 6. **Anträge:** Zuschuss (Quästor), Spiele (Ädil), Legion leihen (Prätor), Krieg, Frieden, Bündnis und „Vater des Vaterlandes“ (Konsul, Ansehen 90).
-7. **Rubikon** (`Rubicon`): Ein Konsul erklärt Rom den Krieg, besiegt die Garnison und steht auf dem Forum → Imperator. Wer scheitert, bittet um Gnade (150 Denare, zurück zum Quästor).
+7. **Rubikon** (`Rubicon`): Ein Konsul erklärt Rom den Krieg. Was dann kommt, steht in `buergerkrieg.md`. Mit abgeschaltetem Bürgerkrieg reicht es, die Garnison zu besiegen und auf dem Forum zu stehen. Wer scheitert, bittet um Gnade
+   (150 Denare, zurück zum Quästor).
 
 - Krieg ohne Senat ist erlaubt, kostet aber 6 Ansehen. Mit Rom selbst verhandelt man nur im Senat.
 - Ohne Rom in der Welt (oder abgeschaltet) kommen die Titel wie früher aus der Stadtstufe (`OfficeService`).
@@ -27,6 +28,7 @@ Im Spiel unter Einstellungen → „Rom und Senat …“ (`daysToElection` nur i
 | `senate.votes` | aus: Anträge gelten ohne Abstimmung |
 | `senate.byLetter` | an: Wahlen und Abstimmungen von überall |
 | `senate.lenient` | an: nichts kostet Ansehen |
+| `senate.civilWar`, `senate.civilStrength`, `senate.usurpers` | siehe `buergerkrieg.md` |
 | `senate.rubicon`, `senate.outfit` | Finale, Ausstattung am Anfang |
 | `senate.speed`, `senate.daysToElection` | Tempo des Ansehens, Wartezeit bis zur Wahl |
 

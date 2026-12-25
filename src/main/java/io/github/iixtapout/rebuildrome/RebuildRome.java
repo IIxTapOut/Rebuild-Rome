@@ -154,6 +154,11 @@ public final class RebuildRome {
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.military.campaign.CampaignService::onServerTick);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.military.campaign.CampaignService::onJoin);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.military.campaign.CampaignService::onDeath);
+        NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.military.combat.ArrowCare::onJoin);
+        NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.rome.civil.CivilService::onServerTick);
+        NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.rome.civil.CivilService::onServerStopped);
+        NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.rome.civil.CivilBattle::onJoin);
+        NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.rome.civil.CivilBattle::onDeath);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.trade.caravan.CaravanService::onDeath);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.quest.QuestService::onServerTick);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.bandits.BanditService::onDrops);

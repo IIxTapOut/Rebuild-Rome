@@ -1,4 +1,6 @@
-# Konzept: Der Bürgerkrieg (Ideen, noch nicht gebaut)
+# Konzept: Der Bürgerkrieg (Ideen)
+
+**Gebaut am 25.12.2026**, Beschreibung: `../systeme/buergerkrieg.md`. Weggelassen: der Fluss als Ort, Verhandlungen einzelner Städte, Nachfolge des Kaisers. Der Rest dieser Seite ist der Stand vorher.
 
 Stand 25.12.2026. Finn (25.12. 09:25): „Notiere deine Ideen zum Bürgerkrieg mal.“ Vorher kommen Triumphzug, Spiele und das Leben in Rom (`rom-lebt.md`).
 

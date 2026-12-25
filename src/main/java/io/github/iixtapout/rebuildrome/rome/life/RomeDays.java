@@ -143,6 +143,10 @@ public final class RomeDays {
         long time = level.getDayTime(), today = day(level), t = Math.floorMod(time, (long) Calendar.DAY);
         RomeDaysState st = RomeDaysState.get(level);
         Event e = st.on(today);
+        if (io.github.iixtapout.rebuildrome.rome.civil.CivilService.troubled(level)) {                // nobody holds games in a civil war
+            for (ServerPlayer p : players(level)) TOLD.put(p.getUUID(), today);
+            return;
+        }
         for (ServerPlayer p : players(level)) if (Math.hypot(p.getX() - rome.site.getX(), p.getZ() - rome.site.getZ()) < rome.definition().radius() + 12) inTheCity(p, e, today, (int) t);
         if (t < e.from - EARLY || t >= e.to || st.held(e, today) || running(e)) return;
         Show s = make(level, e);

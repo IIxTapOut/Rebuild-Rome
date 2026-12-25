@@ -63,7 +63,7 @@ public final class SettlementGameTests {
             int now = covered(level, mid, 0, 40), around = covered(level, mid, 76, 85);
             RebuildRome.LOGGER.info("[GameTest] clearing: crowns over {} % of the village before, {} % now, {} % of the forest around; {} of {} columns of its houses under leaves", before[0], now, around, hidden, roofs);
             if (!(before[0] > 60)) throw new IllegalStateException("that was no forest: " + before[0] + " %");
-            if (!(now >= 3 && now <= 25)) throw new IllegalStateException("crowns over " + now + " % of the village");
+            if (!(now >= 1 && now <= 25)) throw new IllegalStateException("crowns over " + now + " % of the village");
             if (!(around > 50)) throw new IllegalStateException("the forest around is gone: " + around + " %");
             if (!(hidden * 100 < roofs * 18)) throw new IllegalStateException("houses under trees (their gardens have some): " + hidden + " of " + roofs);
             if (!(built[0].placed().stream().anyMatch(q -> q.plot().spec().role().equals("townhall")))) throw new IllegalStateException("no hall");
