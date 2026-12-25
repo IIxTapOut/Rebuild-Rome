@@ -21,7 +21,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @PrefixGameTestTemplate(false)
 public final class BattleGameTests {
 
-    private static io.github.iixtapout.rebuildrome.culture.CultureDefinition.UnitRole role(String culture, String id) {
+    static io.github.iixtapout.rebuildrome.culture.CultureDefinition.UnitRole role(String culture, String id) {
         return CultureRegistry.INSTANCE.get(ResourceLocation.fromNamespaceAndPath(RebuildRome.MOD_ID, culture)).orElseThrow()
                 .unitRoles().stream().filter(r -> r.id().equals(id)).findFirst().orElseThrow();
     }

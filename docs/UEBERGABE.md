@@ -1,16 +1,19 @@
 # Übergabe
 
-**Stand:** 2026-12-25 (nachmittags) · zuletzt bearbeitet von: Claude (Opus 5.6) · Version 0.6.0+
+**Stand:** 2026-12-25 (abends) · zuletzt bearbeitet von: Claude (Opus 5.6) · Version 0.6.0+
 
 ## Nächste Aufgaben
 1. **Musik der Völker** ist fertig (Finn, 25.12. 13:35; `systeme/musik.md`). Hörprobe geschickt → was Finn am Klang ändern will, geht vor.
-2. **Rom und Reich, Stufen 4 bis 8** (Finn, 25.12. 11:01, „macht das mal auf jeden Fall gerne“), Plan und Reihenfolge: `konzept/rom-und-reich.md`. Stufen 1 bis 3 sind fertig (Spiele, Senat, Triumph, Prachtstraße, Streifen,
-   Menschen mit Namen, Ereignisse). Als Nächstes: Handelshaus am Tiber, Schreibstube im Haus, Reisewagen. Ohne Klienten am Morgen und ohne Gericht, keine einfachen Soldaten in Rom anwerben.
-3. Danach Fachleute und Orte mit Nutzen, Provinzen, Bürgerkrieg (`konzept/buergerkrieg.md`), Gladiatorenschule und eigene Spuren.
+2. **Rom und Reich, Stufen 5 bis 8** (Finn, 25.12. 11:01, „macht das mal auf jeden Fall gerne“), Plan und Reihenfolge: `konzept/rom-und-reich.md`. Stufen 1 bis 4 sind fertig (Spiele, Senat, Triumph, Prachtstraße, Streifen,
+   Menschen mit Namen, Ereignisse, Handelshaus, Schreibstube, Reisewagen). Als Nächstes: Fachleute und Orte mit Nutzen. Ohne Klienten am Morgen und ohne Gericht, keine einfachen Soldaten in Rom anwerben.
+3. Danach Provinzen, Bürgerkrieg (`konzept/buergerkrieg.md`), Gladiatorenschule und eigene Spuren.
 4. **Belagerungen sind zurückgestellt** (Finn, 25.12. 03:00): halb fertig auf dem Branch `projekt/belagerungen`, nicht auf `main`. Stand und offene Fehler: `projekte/belagerungen.md`.
 5. Finns Probespiel und was er daraus wünscht.
 
 ## Zuletzt erledigt
+- **25.12. abends – Handelshaus, Schreibstube, Reisewagen** (`systeme/handelshaus.md`, `haus-in-rom.md`, `reisewagen.md`). Alles im Client angesehen. Hängen beim Verlassen der Welt behoben (ADR-0012, Nachtrag).
+  Merken: `trade city <x> <z>` gründet eine Teststadt mit vollem Speicher, `travel …` fährt. Den Testclient immer mit `quit` beenden: Abgeschossene Clients hinterlassen beschädigte Chunks in der Testwelt.
+  Teleport in unberührtes Land dauert im Testclient bis zu 30 Sekunden (Grafik und Weltbau teilen sich zwei Kerne), das ist kein Fehler des Mods.
 - **25.12. nachmittags – Finn 13:35: Musik passend zu jeder Nation, nur in Dörfern und Städten** (`systeme/musik.md`, `tools/music/`). Zwanzig Stücke, komponiert und berechnet. Hier gibt es keine Lautsprecher: geprüft sind
   Stimmung (alle Instrumente auf 3 Cent genau), Lautheit, Frequenzbild, Reibungen und der mitgeschnittene Ton des laufenden Spiels, nicht der Höreindruck. Hörprobe an Finn: `Hoerprobe_Musik_der_Voelker.mp3` → Feedback _offen_.
 - **25.12. nachmittags – Finn 09:25, 10:54 und 11:01: „Rom lebt“ und Rom schöner** (`systeme/rom-lebt.md`, `systeme/roemer.md`, `systeme/ereignisse.md`, `systeme/stadtleben.md` „Streifen“). Alles im Client angesehen:

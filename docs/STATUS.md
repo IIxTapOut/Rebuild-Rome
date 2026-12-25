@@ -1,6 +1,6 @@
 # Entwicklungsstand
 
-**Letzte Aktualisierung:** 2026-12-25 (nachmittags) · **Meilenstein:** M10 Schritte 1–14 ✅, Schritt 15 (Features) läuft · **Mod-Version:** 0.6.0+ · 159 GameTests, 307 Unit-Tests
+**Letzte Aktualisierung:** 2026-12-25 (abends) · **Meilenstein:** M10 Schritte 1–14 ✅, Schritt 15 (Features) läuft · **Mod-Version:** 0.6.0+ · 163 GameTests, 325 Unit-Tests
 
 ## Kurzfassung
 Alle drei riskanten Integrationspunkte sind **im echten Spiel (kopfloser Testserver) bewiesen**:
@@ -59,6 +59,9 @@ KI-gegen-KI-Kriege als Hintergrundsimulation (ADR-0005).
 | **Streifen** in Rom, Hauptstädten und der eigenen Stadt | `military/patrol/` | ✅ `docs/systeme/stadtleben.md` | GameTests `RomeGameTests`, `LifeGameTests`; im Client angesehen |
 | **Menschen mit Namen und Rivale** | `rome/figures/`, `life/Regulars`, `client/FigureScreen` | ✅ `docs/systeme/roemer.md` | Unit `AffairTest`, GameTest `FigureGameTests`; Menü im Client |
 | **Ereignisse in Rom** | `rome/affairs/`, `client/AffairScreen` | ✅ `docs/systeme/ereignisse.md` | Unit `AffairTest`, GameTest `FigureGameTests` (jeder Ausweg); Menü im Client |
+| **Handelshaus am Tiber** | `rome/trade/`, `exchange/wares.json`, `client/TradeScreen`, `trade/caravan/` | ✅ `docs/systeme/handelshaus.md`; Preise nach dem Probespiel prüfen | Unit `TradeRulesTest`, GameTest `TradeGameTests`; Menü im Client |
+| **Schreibstube** im Haus in Rom | `rome/desk/`, `client/DeskScreen`, `rome/domus/tabularium*` | ✅ `docs/systeme/haus-in-rom.md` | GameTest `DomusGameTests`; im Client gebaut und angesehen |
+| **Reisewagen** | `rome/travel/`, `client/TravelScreen`, `client/stage/CarriageRenderer` | ✅ `docs/systeme/reisewagen.md` | GameTest `TravelGameTests`; Fahrt mit Pferd im Client |
 | **Senat** | `senate/`, `client/SenateScreen` | ✅ `docs/systeme/senat.md` | Unit `SenateRulesTest`; GameTests `SenateGameTests`; Menü im Client |
 | **Haus in Rom** | `domus/`, `client/DomusScreen`, `tools/roma/aeterna_domus.py`, `blueprints/rebuildrome/rome/domus/` | ✅ `docs/systeme/haus-in-rom.md` | Unit `DomusRulesTest`; GameTests `DomusGameTests`; im Client gebaut und angesehen |
 | **Stall**: Pferderassen, Reitelefant mit Rüstung | `retinue/{MountBreed,Stable,ElephantRide}`, `client/StableScreen` | ✅ `docs/systeme/gefolge.md` | GameTests `StableGameTests`; Bilder im Client |
@@ -124,7 +127,7 @@ Legende: ✅ fertig · 🟡 begonnen · ⬜ offen · 🔴 kaputt
 - Terrain-Pass an Gebäudegrenzen: Mauern/Zäune passen ihre Form an das neue Gelände an (gewollt).
 - Stadtrand der Dörfer wirkt noch locker; ggf. Felder/Weiden als Füller am Rand.
 - Siedlungen entstehen zur Laufzeit, seit 24.12. aus 380 Blöcken (`SettlementSpawner.REACH`, Land wird vorausgeladen). Wer sehr schnell fliegt, kann noch eine Baustelle sehen.
-- Das Hängen beim Verlassen der Welt (ADR-0012) kam nur einmal in rund zehn Läufen vor. Die Ursache ist im Stapelabbild gesehen und begrenzt, aber nicht gezielt nachgestellt.
+- Das Hängen beim Verlassen der Welt (ADR-0012) ließ sich am 25.12. nach dem Bau eines neuen Rom nachstellen und ist seitdem behoben. Tritt es wieder auf: Stapelabbild (`jstack`) ziehen.
 - Dass ein Dorf ganz von selbst entsteht, ist im Client bisher zweimal beobachtet (gallisch, griechisch), die Platzwahl dagegen über vier Welten gemessen.
 - Wer seine Stadt genau auf den Platz einer Hauptstadt setzt, die gerade gebaut wird (nur mit Teleport denkbar), verliert seine Bauhütte an sie. Der Stadtplaner prüft das nicht.
 - KI-Kriege sind reine Zahlen (Plünderung = Wohlstand weg); KI-Eroberungen und Überfälle auf die Spieler-Kolonie sind inzwischen da (siehe oben).
@@ -136,6 +139,8 @@ Legende: ✅ fertig · 🟡 begonnen · ⬜ offen · 🔴 kaputt
 - Fremd-Mods sind im `neoforge.mods.toml` noch `optional`.
 
 ## Letzter Testlauf
+2026-12-25 16:27: voller Lauf, 161 von 163 GameTests grün. Die zwei übrigen (`recruitment_board_recruits_and_pays`, `the_wagon_goes_to_rome_and_back`) danach berichtigt und einzeln grün, alle 325 Unit-Tests grün.
+
 2026-12-25 06:47: voller Lauf, alle 156 GameTests und alle 304 Unit-Tests grün, dazu Rom und das Senatsmenü im Client.
 
 2026-12-24 23:28: voller Lauf, alle 149 GameTests und alle 296 Unit-Tests grün. Client am Abend: Rom, alle acht fremden Hauptstädte mit Weltwunder und je ein Dorf angesehen, Griechen ganz in den neuen Bauten.

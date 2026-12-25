@@ -26,6 +26,9 @@ public final class TravelScreen extends Screen {
     private final CompoundTag data;
     private final long since = System.currentTimeMillis();
     private int left, top, h;
+    /** When the server said that he is there; 0 = not yet. After {@link #PATIENCE} the curtain rises in any case. */
+    private long there;
+    private static final int PATIENCE = 34000;
 
     private TravelScreen(boolean ride, CompoundTag data) {
         super(t(ride ? "under_way" : "title"));
@@ -38,6 +41,12 @@ public final class TravelScreen extends Screen {
         mc.setScreen(new TravelScreen(ride, data));
         if (ride) mc.getSoundManager().play(SimpleSoundInstance.forUI(RRSounds.CHARIOT.get(), 0.75f, 0.5f));
     }
+
+    /** He stands at the other place now: a moment for the land to appear, then the curtain rises. */
+    public static void arrived() { if (Minecraft.getInstance().screen instanceof TravelScreen s && s.ride) s.there = System.currentTimeMillis() - s.since; }
+
+    /** When the curtain begins to rise, counted from the start. */
+    private long end() { return there == 0 ? PATIENCE : Math.max(FALL + RIDE, there + 900); }
 
     private static net.minecraft.network.chat.MutableComponent t(String key, Object... args) { return Component.translatable("rebuildrome.travel." + key, args); }
 
@@ -64,7 +73,7 @@ public final class TravelScreen extends Screen {
     }
 
     @Override
-    public void tick() { if (ride && System.currentTimeMillis() - since > FALL + RIDE + RISE) onClose(); }
+    public void tick() { if (ride && System.currentTimeMillis() - since > end() + RISE) onClose(); }
 
     @Override
     public void renderBackground(GuiGraphics g, int mx, int my, float partial) {
@@ -110,7 +119,7 @@ public final class TravelScreen extends Screen {
 
     private void way(GuiGraphics g) {
         long at = System.currentTimeMillis() - since;
-        float shown = at < FALL ? at / (float) FALL : at < FALL + RIDE ? 1 : Math.max(0, 1 - (at - FALL - RIDE) / (float) RISE), u = Mth.clamp((at - FALL * 0.5f) / (float) (FALL + RIDE), 0, 1);
+        float shown = at < FALL ? at / (float) FALL : at < end() ? 1 : Math.max(0, 1 - (at - end()) / (float) RISE), u = Mth.clamp((at - FALL * 0.5f) / (float) (FALL + RIDE), 0, 1);
         int alpha = (int) (shown * 255);
         if (alpha < 5) return;
         int veil = alpha << 24;
@@ -124,12 +133,16 @@ public final class TravelScreen extends Screen {
             for (int x = 0; x < width; x += 2) {
                 int y = base - 26 + k * 13 - (int) ridge(x + off, size, k * 5 + 3);
                 g.fill(x, y, x + 2, k == 2 ? height : base + 24, veil | tone[k] & 0xFFFFFF);
-                if (k == 2 && Mth.positiveModulo((int) (x + off), 67) < 2) cypress(g, x, y, 13 + (int) (Mth.sin(x + off) * 3), veil | mix(0x150F18, 0x22331F, u) & 0xFFFFFF);
+                if (k == 2 && Mth.positiveModulo((int) (x + off), 67) < 2) cypress(g, x, y, 26 + (int) (Mth.sin((int) (x + off) / 67 * 2.4f) * 7), veil | mix(0x150F18, 0x22331F, u) & 0xFFFFFF);
             }
         }
         int road = height * 5 / 6;
         g.fill(0, road, width, road + 5, veil | mix(0x3A2C30, 0x9A8C74, u) & 0xFFFFFF);
-        wagon(g, width / 2, road, moved, veil | 0x140D10);
+        g.pose().pushPose();
+        g.pose().translate(width / 2f, road, 0);
+        g.pose().scale(1.7f, 1.7f, 1);
+        wagon(g, 0, 0, moved, veil | 0x140D10);
+        g.pose().popPose();
         Component c = t("under_way.to", json(data.getString("to")));
         g.pose().pushPose();
         g.pose().translate(width / 2f, height / 5f, 0);
@@ -139,7 +152,7 @@ public final class TravelScreen extends Screen {
     }
 
     private static void cypress(GuiGraphics g, int x, int y, int high, int colour) {
-        for (int k = 0; k < high; k++) { int w = Math.max(1, Math.min(3, k / 2 + 1) - (k > high - 3 ? 1 : 0)); g.fill(x - w, y - high + k + 2, x + w + 1, y - high + k + 3, colour); }
+        for (int k = 0; k < high; k++) { int w = k > high - 4 ? 0 : Math.min(3, k / 3); g.fill(x - w, y - high + k + 2, x + w + 1, y - high + k + 3, colour); }
     }
 
     private static void wagon(GuiGraphics g, int x, int ground, float moved, int c) {

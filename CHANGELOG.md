@@ -2,6 +2,16 @@
 
 Neueste Einträge oben. Format: `## JJJJ-MM-TT – Kurztitel` + Stichpunkte.
 
+## 2026-12-25 (abends) – Handelshaus, Schreibstube, Reisewagen
+- **Handelshaus am Tiber:** Verkaufe, was deine Stadt herstellt, und kaufe, was ihr fehlt. Vierzehn Waren, deren Preise jeden Tag schwanken und auf Ereignisse, Kriege und deine eigenen Verkäufe antworten. Eigene
+  Lagerräume, Aufträge der Römer und Maultierzüge zwischen Rom und deiner Stadt, die wirklich über die Straßen ziehen und mit Wachen sicherer sind. Decima Aurelia, `/rom handel` oder Knopf „Rom“ am Marktplatz.
+  `docs/systeme/handelshaus.md`.
+- **Schreibstube:** neuer Flügel für dein Haus in Rom, mit Karte Italiens, Schriftrollen und Taubenschlag. Auf einer Seite steht, was in deiner Stadt und im Reich los ist, und von dort geht es weiter zu Verträgen,
+  Speichern, Senat und Handel. Vergoldet sind deine Maultierzüge ein Viertel schneller. `docs/systeme/haus-in-rom.md`.
+- **Reisewagen:** An jedem Tor Roms und bei deinem Rathaus wartet ein Wagen, der dich für ein paar Denare hin- und herbringt, samt Pferd und den Soldaten, die dir folgen. `docs/systeme/reisewagen.md`.
+- **Einstellungen:** Verdienst im Handelshaus, Reisewagen.
+- **Behoben:** Nach dem Entstehen einer großen Stadt konnte das Spiel beim Verlassen der Welt hängen bleiben.
+
 ## 2026-12-25 (Musik) – Jedes Volk hat eigene Musik
 - **Zwanzig selbst geschriebene Stücke** für alle neun Völker, rund 40 Minuten: für jedes Volk eins für die Dörfer und eins für die Städte, für Rom vier (eins davon nur nachts). Alle Klänge sind berechnet, nichts ist
   aufgenommen oder übernommen. `docs/systeme/musik.md`.

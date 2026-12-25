@@ -121,7 +121,7 @@ final class AutotestConsole {
                     else if (a[0].equals("day")) server.submit(() -> { long d = server.overworld().getDayTime() / 24000 + 1; server.overworld().setDayTime(d * 24000 + 1000); io.github.iixtapout.rebuildrome.rome.trade.TradeService.onNewDay(server.overworld(), d); }).join();
                     else if (a[0].equals("city")) server.submit(() -> {                      // a city of his own 900 blocks away, with full storehouses
                         var l = server.overworld();
-                        var at = man.blockPosition().offset(900, 0, 0);
+                        var at = a.length > 2 ? io.github.iixtapout.rebuildrome.military.Duty.surface(l, Integer.parseInt(a[1]), Integer.parseInt(a[2])) : man.blockPosition().offset(900, 0, 0);
                         int id = io.github.iixtapout.rebuildrome.integration.Integrations.colonies().createColonyForTest(l, at, man, "Nova Roma");
                         var goods = io.github.iixtapout.rebuildrome.industry.IndustryState.get(l).of(id).goods;
                         for (var w : io.github.iixtapout.rebuildrome.rome.trade.Ware.Registry.INSTANCE.all()) goods.put(w.item(), w.pack() * (3.0 + w.id().length()));
@@ -239,6 +239,7 @@ final class AutotestConsole {
                     t.putInt("off", 12);
                     t.putInt("tier", 2);
                     t.putInt("capacity", 16384);
+                    t.putBoolean("rome", true);
                     t.put("groups", io.github.iixtapout.rebuildrome.trade.market.CityMarket.groups(java.util.Map.of("minecraft:stone_bricks", 5376.0, "rebuildrome:marble", 1200.0)));
                     io.github.iixtapout.rebuildrome.client.MarketScreen.show(t);
                     io.github.iixtapout.rebuildrome.client.MarketScreen.select(arg.isEmpty() ? 0 : Integer.parseInt(arg));

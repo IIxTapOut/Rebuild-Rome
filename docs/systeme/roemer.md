@@ -15,7 +15,7 @@ Der Name steht über dem Kopf. Rechtsklick öffnet ihre Seite, `/rom leute` (ode
 | Marcus Valerius Messalla, alter Konsul | Militares, 10 | Rat bringt Ruhm |
 | Publius Tullius Naso, Anwalt | Popularen, 8 | Rede: 10 bis 14 Stimmen für die nächste Abstimmung |
 | Livia Livilla, Gastgeberin | Optimaten, 8 | Gastmahl: alle Senatoren +4 |
-| Decima Aurelia, Händlerin | – | billige Kiste vom Schiff |
+| Decima Aurelia, Händlerin | – | billige Kiste vom Schiff, öffnet das Handelshaus (`handelshaus.md`) |
 | Sextus Brocchus, Lanista | – | öffnet die Laufbahn als Gladiator |
 | Cornelia Maxima, Vestalin | – | Segen für einen Tag |
 | Apollonios von Tralleis, Baumeister | – | Haus auf dem Palatin 10 oder 20 % billiger |

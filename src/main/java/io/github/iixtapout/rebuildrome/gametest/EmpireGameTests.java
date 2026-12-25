@@ -51,6 +51,9 @@ public final class EmpireGameTests {
 
             BlockPos board = center.offset(0, 0, -4);
             level.setBlockAndUpdate(board, RRRegistries.RECRUITMENT_BOARD.get().defaultBlockState());
+            player.moveTo(center.getX() + 500, center.getY(), center.getZ());
+            helper.assertTrue(RecruitmentService.recruit(player, board, "velites").isEmpty(), "men are hired by letter");
+            player.moveTo(center.getX(), center.getY(), center.getZ());
             CompoundTag offer = RecruitmentService.offer(player, board).orElseThrow();
             String velites = status(offer, "velites"), principes = status(offer, "principes"), praetorians = status(offer, "praetoriani");
             RebuildRome.LOGGER.info("[GameTest] offer in vicus: velites={} principes={} praetoriani={} army {}/{} denarii {}", velites, principes, praetorians,

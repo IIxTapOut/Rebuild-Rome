@@ -49,7 +49,9 @@ public final class CarriageService {
     public static final int ROME = -1;
     /** Room for a wagon with its horses: so long and so wide, on level ground under the open sky. */
     private static final int LONG = 4, WIDE = 1, EVERY = 100, NEAR = 72;
-    static final int MEN = 16, DARK = 28;
+    static final int MEN = 16, DARK = 28, LATEST = 600;
+    /** Chunks made ready around the place of arrival. */
+    private static final int AROUND = 4;
 
     /** Where a wagon is wanted: a gate of Rome, or a colony (then {@code gate} is 0). */
     private record Spot(int place, int gate) {}
@@ -60,7 +62,8 @@ public final class CarriageService {
     /** Spots without room for a wagon are looked at again after a while. */
     private static final Map<Spot, Integer> NOWHERE = new HashMap<>();
     private static final String TOLD = "rebuildrome.travel.told";
-    private record Trip(ServerPlayer p, Spot to, int at) {}
+    /** Under way: he arrives at tick {@code at}, or as soon after it as the land around {@code land} is there. */
+    private record Trip(ServerPlayer p, Spot to, int at, ChunkPos land) {}
     private static final List<Trip> TRIPS = new ArrayList<>();
 
     public static boolean on(ServerLevel level) { return RRConfig.ROME_CARRIAGE.get() && CapitalService.rome(level) != null; }
@@ -111,6 +114,22 @@ public final class CarriageService {
         return new BlockPos(c.x0 + g.x(), g.level(), c.z0 + g.z());
     }
 
+    /** The known stand of a spot, or one looked for now; null if there is no room (or the land is not loaded). */
+    private static Stand stand(ServerLevel level, Spot spot) {
+        Stand s = known(level, spot);
+        if (s == null && (s = find(level, spot)) != null) STANDS.put(spot, s);
+        return s;
+    }
+
+    /** The town hall may have moved since. */
+    private static Stand known(ServerLevel level, Spot spot) {
+        Stand s = STANDS.get(spot);
+        BlockPos mid = s == null ? null : about(level, spot);
+        if (mid != null && Math.hypot(s.at.getX() - mid.getX(), s.at.getZ() - mid.getZ()) < 90) return s;
+        STANDS.remove(spot);
+        return null;
+    }
+
     private static Stand find(ServerLevel level, Spot s) {
         BlockPos mid = about(level, s);
         if (mid == null) return null;
@@ -141,9 +160,16 @@ public final class CarriageService {
         int now = event.getServer().getTickCount();
         for (Iterator<Trip> it = TRIPS.iterator(); it.hasNext(); ) {
             Trip t = it.next();
-            if (now < t.at) continue;
+            t.p.invulnerableTime = 20;
+            boolean gone = t.p.hasDisconnected() || !t.p.isAlive();
+            if (!gone && (now < t.at || now < t.at + LATEST && !level.isPositionEntityTicking(t.land.getMiddleBlockPosition(64)))) {
+                if (now % 100 == 0) level.getChunkSource().addRegionTicket(WAY, t.land, AROUND, t.land);
+                continue;
+            }
             it.remove();
-            if (!t.p.hasDisconnected() && t.p.isAlive()) arrive(t.p, t.to);
+            if (gone) continue;
+            arrive(t.p, t.to);
+            RomeNetwork.page(t.p, "arrived", new CompoundTag());
         }
         if (now % EVERY != 61 || !on(level)) return;
         List<Integer> places = new ArrayList<>(List.of(ROME));
@@ -160,7 +186,7 @@ public final class CarriageService {
     private static void keep(ServerLevel level, Spot spot, int now) {
         BlockPos mid = about(level, spot);
         if (mid == null || level.players().stream().noneMatch(p -> p.blockPosition().distSqr(mid.atY(p.getBlockY())) < 130 * 130)) return;
-        Stand s = STANDS.get(spot);
+        Stand s = known(level, spot);
         if (s != null && level.isLoaded(s.at) && !s.at.equals(room(level, s.at.getX(), s.at.getZ(), s.dx, s.dz))) {        // somebody has built there: the wagon moves on
             level.getEntitiesOfClass(Carriage.class, new AABB(s.at).inflate(4), x -> x.place == spot.place).forEach(Entity::discard);
             STANDS.remove(spot);
@@ -200,7 +226,7 @@ public final class CarriageService {
 
     private static MutableComponent name(ServerLevel level, int place) { return place == ROME ? t("rome") : Component.literal(colony(level, place).map(ColonyAccess.ColonyInfo::name).orElse("?")); }
 
-    static int fare(double distance) { return Math.max(1, (int) Math.round((3 + distance / 400) * RRConfig.PRICE_FACTOR.get())); }
+    public static int fare(double distance) { return Math.max(1, (int) Math.round((3 + distance / 400) * RRConfig.PRICE_FACTOR.get())); }
 
     /** Where he can go from here: Rome and the cities he belongs to. */
     private static List<Integer> goals(ServerPlayer p, int from) {
@@ -235,12 +261,14 @@ public final class CarriageService {
         RomeNetwork.page(p, "carriage", t);
     }
 
-    /** Soldiers and animals that go with him: whoever follows him and stands near. */
+    /** Who goes with him: his mount, soldiers near him that follow him (with the horses they sit on), animals he leads by a rope. */
     private static List<Mob> company(ServerPlayer p) {
         List<Mob> out = new ArrayList<>();
-        if (p.getVehicle() instanceof Mob m) out.add(m);
-        for (Mob m : p.serverLevel().getEntitiesOfClass(Mob.class, p.getBoundingBox().inflate(24), m -> m.isAlive() && Integrations.units().isOwnedBy(m, p.getUUID()) && Integrations.units().following(m)))
-            if (out.size() < MEN && !out.contains(m)) out.add(m);
+        if (p.getRootVehicle() instanceof Mob m) out.add(m);
+        for (Mob m : p.serverLevel().getEntitiesOfClass(Mob.class, p.getBoundingBox().inflate(24), m -> m.isAlive() && (m.getLeashHolder() == p || Integrations.units().isOwnedBy(m, p.getUUID()) && Integrations.units().following(m)))) {
+            Mob root = m.getRootVehicle() instanceof Mob r ? r : m;
+            if (out.size() < MEN && !out.contains(root)) out.add(root);
+        }
         return out;
     }
 
@@ -258,14 +286,14 @@ public final class CarriageService {
         // the land over there is made ready while the curtain is closed; to Rome one comes by the gate that lies nearest
         Spot spot = spots(level, to, c.blockPosition()).stream().findFirst().orElse(new Spot(to, 0));
         BlockPos near = about(level, spot);
-        ChunkPos at = new ChunkPos(STANDS.containsKey(spot) ? STANDS.get(spot).at : near != null ? near : middle(level, to));
-        level.getChunkSource().addRegionTicket(WAY, at, 3, at);
+        ChunkPos at = new ChunkPos(known(level, spot) != null ? known(level, spot).at : near != null ? near : middle(level, to));
+        level.getChunkSource().addRegionTicket(WAY, at, AROUND, at);
         CompoundTag t = new CompoundTag();
         t.putString("to", Component.Serializer.toJson(name(level, to), level.registryAccess()));
         t.putInt("look", c.look());
         RomeNetwork.page(p, "ride", t);
         TRIPS.removeIf(x -> x.p == p);
-        TRIPS.add(new Trip(p, spot, p.server.getTickCount() + DARK));
+        TRIPS.add(new Trip(p, spot, p.server.getTickCount() + DARK, at));
         return true;
     }
 
@@ -278,14 +306,15 @@ public final class CarriageService {
         int to = spot.place;
         BlockPos mid = about(level, spot) != null ? about(level, spot) : middle(level, to);
         if (mid == null) return;
-        Stand s = STANDS.computeIfAbsent(spot, k -> find(level, k));
+        Stand s = stand(level, spot);
         BlockPos at = s != null ? s.at : to == ROME ? Duty.surface(level, mid.getX(), mid.getZ()) : Duty.surface(level, mid.getX() + 6, mid.getZ() + 6);
         double a = Math.toRadians(s == null ? 0 : s.yaw());
         Vec3 out = Vec3.atBottomCenterOf(at).add(Math.cos(a) * 3, 0, Math.sin(a) * 3);                // beside the wagon
         BlockPos foot = Duty.surface(level, (int) Math.floor(out.x), (int) Math.floor(out.z));
         if (Math.abs(foot.getY() - at.getY()) > 3) foot = at;
+        if (!level.getFluidState(foot).isEmpty()) foot = level.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, foot);
         List<Mob> men = company(p);
-        Entity mount = p.getVehicle();
+        Entity mount = p.getRootVehicle() == p ? null : p.getRootVehicle();
         p.stopRiding();
         p.teleportTo(level, foot.getX() + 0.5, foot.getY(), foot.getZ() + 0.5, s == null ? 0 : s.yaw(), 0);
         int k = 0;
@@ -293,7 +322,6 @@ public final class CarriageService {
             double r = 1.8 + k / 6 * 1.2, w = k++ * Math.PI / 3;
             BlockPos q = Duty.surface(level, (int) Math.floor(foot.getX() + 0.5 + Math.cos(w) * r), (int) Math.floor(foot.getZ() + 0.5 + Math.sin(w) * r));
             if (Math.abs(q.getY() - foot.getY()) > 2) q = foot;
-            m.stopRiding();
             m.setTarget(null);
             m.getNavigation().stop();
             m.teleportTo(q.getX() + 0.5, q.getY(), q.getZ() + 0.5);
@@ -307,10 +335,19 @@ public final class CarriageService {
     /** Tests and the console: the stand of a place, looked for now. */
     public static BlockPos stand(ServerLevel level, int place) {
         for (Spot spot : spots(level, place, level.players().isEmpty() ? null : level.players().get(0).blockPosition())) {
-            Stand s = STANDS.computeIfAbsent(spot, k -> find(level, k));
+            Stand s = stand(level, spot);
             if (s != null) return s.at;
         }
         return null;
+    }
+
+    /** Tests: he is there at once. */
+    public static boolean hurry(ServerPlayer p) {
+        Trip trip = TRIPS.stream().filter(t -> t.p == p).findFirst().orElse(null);
+        if (trip == null) return false;
+        TRIPS.remove(trip);
+        arrive(p, trip.to);
+        return true;
     }
 
     public static void onServerStopped(ServerStoppedEvent event) { STANDS.clear(); NOWHERE.clear(); TRIPS.clear(); }
