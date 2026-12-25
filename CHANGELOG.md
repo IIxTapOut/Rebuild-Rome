@@ -2,7 +2,11 @@
 
 Neueste Einträge oben. Format: `## JJJJ-MM-TT – Kurztitel` + Stichpunkte.
 
-## 2026-12-25 – Neun neue Werkstätten, Dörfer im Wald
+## 2026-12-25 – Römische Werkstätten statt byzantinischer, neun neue Werkstätten der Völker, Dörfer im Wald
+- **Eigene römische Werkstätten und Wohnhäuser** statt der byzantinischen: Schmiede, Bäckerei mit Eselsmühle, Steinmetz mit Kran, Zimmerei mit Sägegrube, Baumeister, Garküche, Taverne mit Gästebetten
+  und zwei Wohnhäuser. 43 Baupläne: erst Holz und Bruchstein, dann Putz und Ziegeldach, dann ein Obergeschoss, zuletzt Marmor und Kolonnade. Jedes Handwerk hat eigene Farben. Gilt für neue Städte und
+  neue Bauplätze, byzantinische Häuser bleiben stehen und lassen sich weiter ausbauen. `docs/systeme/stadtplaner.md`.
+- **Behoben:** Lag ein Viertel abseits, zog sich die Stadtmauer nur um dieses eine Viertel. Eine alte Ruine blieb manchmal zur Hälfte stehen.
 - **Neun neue Werkstätten** in Dörfern und Hauptstädten: Karthager bekommen Töpfer, Glasbläser und Schiffbauer (mit einer Galeere auf der Helling), Ägypter Kupferschmied, Papyrusmacher und Leinenweber,
   Illyrer Helmschmied, Hirtenhof mit Käserei und die Brauerei für ihr Gerstenbier Sabaia. `tools/roma/peoples_workshops.py`.
 - **Dörfer schlagen sich eine Lichtung:** Ganze Bäume und Riesenpilze zwischen den Häusern verschwinden, einzelne bleiben stehen, hier und da ein Stumpf. Wächst das Dorf, wächst die Lichtung mit. Gärten und

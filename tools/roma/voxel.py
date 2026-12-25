@@ -84,6 +84,19 @@ class Model:
         spots = getattr(self, "spots", None)
         return {"rebuildrome": Compound({"spots": List[IntArray]([IntArray(list(p)) for p in spots])})} if spots else {}
 
+    def hut_data(self, at):
+        """What MineColonies reads from the hut block of a blueprint: kind of building, file, size and tagged places
+        (hut = {type, path, name, sits}: seats for guests)."""
+        h = self.hut
+        pos = lambda x, y, z: Compound({"x": Int(x), "y": Int(y), "z": Int(z)})
+        tags = [Compound({"tagPos": pos(x - at[0], y - at[1], z - at[2]), "tagNameList": List[Compound]([Compound({"tagName": String("sit")})])}) for x, y, z in h["sits"]]
+        file = String(h["path"] + ".blueprint")
+        return Compound({"x": Short(at[0]), "y": Short(at[1]), "z": Short(at[2]), "id": String("minecolonies:colonybuilding"), "type": String(h["type"]),
+                         "pack": String("Roma"), "path": file, "version": Int(2), "colony": Int(0), "inWarehouse": Byte(0), "tagSIze": Int(0), "inventory": List[Compound]([]),
+                         "blueprintDataProvider": Compound({
+                             "corner1": pos(-at[0], -at[1], -at[2]), "corner2": pos(self.sx - 1 - at[0], self.sy - 1 - at[1], self.sz - 1 - at[2]),
+                             "path": file, "pack": String("Roma"), "schematicName": String(h["name"]), "posTagMap": List[Compound](tags)})})
+
     def save(self, path, name, offset):
         palette, index = [AIR], {AIR: 0}
         flat, tiles = [], []
@@ -117,6 +130,8 @@ class Model:
             if p:
                 c["Properties"] = Compound({k: String(v) for k, v in p.items()})
             pal.append(c)
+        if getattr(self, "hut", None):
+            tiles.append(self.hut_data(offset))
         root = Compound({
             "size_x": Short(self.sx), "size_y": Short(self.sy), "size_z": Short(self.sz),
             "palette": List[Compound](pal),

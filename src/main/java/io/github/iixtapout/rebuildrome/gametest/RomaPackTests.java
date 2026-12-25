@@ -60,4 +60,49 @@ public final class RomaPackTests {
         RebuildRome.LOGGER.info("[GameTest] {} own blueprints use only existing blocks", files);
         helper.succeed();
     }
+
+    /** Hut, number of levels, furnaces and beds of the Roman huts, the numbers for each level. */
+    private record Hut(String name, String block, int[] furnaces, int[] beds, int[] seats) {}
+
+    private static final Hut[] HUTS = {
+            new Hut("faber", "blacksmith", new int[]{2, 2, 2, 2, 2}, null, null), new Hut("pistor", "baker", new int[]{1, 1, 2, 2, 3}, null, null),
+            new Hut("marmorarius", "stonemason", new int[5], null, null), new Hut("materiarius", "sawmill", new int[5], null, null),
+            new Hut("architectus", "builder", new int[]{1, 1, 1, 1, 1}, null, null), new Hut("thermopolium", "cook", new int[]{1, 2, 3, 4, 5}, null, new int[]{8, 8, 8, 8, 8}),
+            new Hut("caupona", "tavern", new int[]{2, 2, 2}, new int[]{4, 4, 4}, new int[]{8, 8, 8}),
+            new Hut("casa", "citizen", new int[5], new int[]{1, 2, 3, 4, 5}, null), new Hut("casa_b", "citizen", new int[5], new int[]{1, 2, 3, 4, 5}, null)};
+
+    /**
+     * What MineColonies looks for in a hut: its block at the anchor with the data of the building, racks, furnaces, beds and seats. All levels
+     * stand on the same ground around the same anchor, or an upgrade would tear the house down and shift it.
+     */
+    @GameTest(template = "empty_small", timeoutTicks = 1200)
+    public static void roman_huts_have_what_the_colony_needs(GameTestHelper helper) {
+        for (Hut hut : HUTS) {
+            int[] anchor = null, size = null;
+            for (int l = 1; l <= hut.furnaces().length; l++) {
+                String path = "officina/" + hut.name() + l;
+                var bp = BlueprintLocator.load("rebuildrome/roma/" + path + ".blueprint").orElseThrow(() -> new IllegalStateException("no " + path));
+                int[] a = bp.anchor();
+                helper.assertTrue(("minecolonies:blockhut" + hut.block()).equals(bp.blockId(a[0], a[1], a[2])), path + ": at the anchor stands " + bp.blockId(a[0], a[1], a[2]));
+                if (anchor == null) { anchor = a; size = new int[]{bp.sizeX(), bp.sizeZ()}; }
+                helper.assertTrue(java.util.Arrays.equals(anchor, a) && size[0] == bp.sizeX() && size[1] == bp.sizeZ(), path + " does not stand where level 1 stood");
+                int racks = 0, furnaces = 0, beds = 0;
+                for (int x = 0; x < bp.sizeX(); x++) for (int y = 0; y < bp.sizeY(); y++) for (int z = 0; z < bp.sizeZ(); z++) {
+                    String id = bp.blockId(x, y, z);
+                    if (id == null) continue;
+                    if (id.equals("minecolonies:blockminecoloniesrack")) racks++;
+                    if (id.endsWith("furnace")) furnaces++;
+                    if (id.endsWith("_bed")) beds++;
+                }
+                helper.assertTrue(racks > 0 || hut.block().equals("citizen"), path + " has no rack");
+                helper.assertTrue(furnaces >= hut.furnaces()[l - 1], path + ": " + furnaces + " furnaces");
+                if (hut.beds() != null) helper.assertTrue(beds >= 2 * hut.beds()[l - 1], path + ": " + beds / 2 + " beds");
+                var data = bp.tileEntities().stream().filter(t -> t.getString("id").equals("minecolonies:colonybuilding")).toList();
+                helper.assertTrue(data.size() == 1 && data.getFirst().getString("path").equals(path + ".blueprint") && data.getFirst().getString("pack").equals("Roma"), path + ": hut data " + data);
+                int seats = data.getFirst().getCompound("blueprintDataProvider").getList("posTagMap", net.minecraft.nbt.Tag.TAG_COMPOUND).size();
+                if (hut.seats() != null) helper.assertTrue(seats >= hut.seats()[l - 1], path + ": " + seats + " seats");
+            }
+        }
+        helper.succeed();
+    }
 }

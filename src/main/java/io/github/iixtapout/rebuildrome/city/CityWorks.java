@@ -197,9 +197,9 @@ public final class CityWorks implements PlacementQueue.Job {
     private int[] order() {
         int w = plan.w, n = 0;
         long[] key = new long[w * plan.d];
+        boolean[] ruin = ruins();
         for (int i = 0; i < w * plan.d; i++) {
-            boolean ruin = survey.ruin[i] != Ruins.NONE && plan.inside[i] && plan.stage(i) <= tier;
-            if (now.fixed[i] || use[i] == CityPlan.NATURAL && ground[i] == now.g(i % w, i / w) && !aboveCut(i) && !(survey.lava[i] && plan.inside[i]) && !ruin) continue;
+            if (now.fixed[i] || untouched(i) && !ruin[i]) continue;
             int dx = i % w - plan.cx, dz = i / w - plan.cz;
             key[n++] = ((long) (dx * dx + dz * dz) << 32) | i;
         }
@@ -207,6 +207,30 @@ public final class CityWorks implements PlacementQueue.Job {
         Arrays.sort(key);
         int[] out = new int[n];
         for (int i = 0; i < n; i++) out[i] = (int) key[i];
+        return out;
+    }
+
+    /** Nothing to do for the ground itself. */
+    private boolean untouched(int i) {
+        return use[i] == CityPlan.NATURAL && ground[i] == now.g(i % plan.w, i / plan.w) && !aboveCut(i) && !(survey.lava[i] && plan.inside[i]);
+    }
+
+    /** Columns of old ruins that go now: those in the quarters built by this tier, and what hangs together with a part that goes – no half a ruin is left. */
+    private boolean[] ruins() {
+        int w = plan.w;
+        boolean[] out = new boolean[w * plan.d];
+        java.util.ArrayDeque<Integer> q = new java.util.ArrayDeque<>();
+        for (int i = 0; i < out.length; i++)
+            if (survey.ruin[i] != Ruins.NONE && plan.inside[i] && (plan.stage(i) <= tier || !untouched(i))) { out[i] = true; q.add(i); }
+        while (!q.isEmpty()) {
+            int i = q.poll();
+            for (int k = 0; k < 4; k++) {
+                int x = i % w + DX[k], z = i / w + DZ[k], j = z * w + x;
+                if (!now.in(x, z) || out[j] || survey.ruin[j] == Ruins.NONE || !plan.inside[j]) continue;
+                out[j] = true;
+                q.add(j);
+            }
+        }
         return out;
     }
 

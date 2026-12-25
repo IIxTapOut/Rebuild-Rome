@@ -37,6 +37,8 @@ final class CapitalWorks {
     private CompletableFuture<CapitalSites.Spot> search;
     private int waited;
 
+    boolean of(Capital other) { return c == other; }
+
     CapitalWorks(ServerLevel level, Capital c) {
         this.level = level;
         this.c = c;

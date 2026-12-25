@@ -30,6 +30,28 @@ Die Stadt kennt genau die Gebäude aus `data/rebuildrome/rebuildrome/city_plan/*
 Größe, Bodenhöhe und Eingang misst `BuildingShape` selbst aus dem Bauplan. Das Bauwerkzeug zeigt nur noch die Stile, die in der Liste stehen
 (Einstellung `build.onlyRomanStyles`, Finn 23.12.: „nur unsere Gebäude für Rom“, die byzantinischen dürfen bleiben).
 
+## Römische Hütten (`officina/`, 25.12.)
+Werkstätten und Wohnhäuser der Kolonie im eigenen Stil statt der byzantinischen: `tools/roma/officinae.py` → `blueprints/rebuildrome/roma/officina/`.
+
+| Bauplan | Hütte in MineColonies | Stufen | Besonderes |
+|---|---|---|---|
+| `faber` | Schmied | 5 | Esse mit Rauchfang, Ambosse, Erz und Kohle im Hof |
+| `pistor` | Bäcker | 5 | Kuppelofen, Backtrog, Eselsmühle im Hof |
+| `marmorarius` | Steinmetz | 5 | Tor für Karren, Säule in Arbeit, Kran |
+| `materiarius` | Sägewerk | 5 | Tor für Karren, Sägegrube, Bretterstapel |
+| `architectus` | Baumeister | 5 | Zeichentisch, Architektenschneider, Kran, bis 11 Regale |
+| `thermopolium` | Restaurant | 5 | gemauerte Theke mit Krügen, je Stufe ein Herd, Tische unter Weinlaub |
+| `caupona` | Taverne | 3 | Theke, Fässer, Gästebetten im Obergeschoss |
+| `casa`, `casa_b` | Wohnhaus | 5 | je Stufe ein Bett, Garten, ab Stufe 3 ein Wasserbecken |
+
+- **Ein Grundriss für alle Stufen** (17×19, Wohnhaus 13×15) mit demselben Hüttenblock, sonst risse der Ausbau das Haus ab. Test: `roman_huts_have_what_the_colony_needs`.
+- **Stufe 1 braucht nur** Eiche, Fichte, Bruchstein und Andesit, weil es da noch keine Betriebe gibt. Danach kommen Putz und Ziegel, das Obergeschoss, Marmor, die Kolonnade.
+- `Model.hut` in `tools/roma/voxel.py` schreibt die Daten, die MineColonies im Hüttenblock sucht (Art, Pfad, Sitzplätze mit der Markierung `sit`).
+- `DRESS` gibt jedem Handwerk andere Wände, anderes Holz und spiegelt manche Häuser.
+- **Alte Städte:** Die ersetzten byzantinischen Hütten stehen am Ende von `city_plan/roman.json` mit leeren `tiers`. Pläne in alten Welten finden sie noch, neue bekommen sie nicht mehr. Nicht löschen.
+- **Noch byzantinisch:** Rathaus, Lagerhaus, Post, Wachturm, Eck- und Reihenhäuser (Insulae), Kaserne, Krankenhaus, Schule, Bibliothek,
+  Universität, beide Schmelzen, Bogner, Färber, Glasbläser, Mörtelmischer, Florist, Höfe und Ställe, Mine, Förster.
+
 ## Die Logik (`city/plan/`, reine Rechnung ohne Welt, mit Unit-Tests)
 **Karte** (`CityMap`): natürlicher Boden, Wasser, Bestand. Kleine Tümpel dürfen verfüllt werden, Flüsse, Seen und Meer nicht.
 
@@ -41,7 +63,7 @@ Terrassen bilden (steil: schmale Streifen mit einer Hausreihe). `BlockPacker` f�
 passen: Fassade zur Straße, gewünschte Lage, wenig Erdarbeit, wenig Verschnitt.
 
 **Mauer:** Umriss der Insulae mit langen geraden Seiten (`Outline`, mindestens 26 Blöcke), nie im Wasser. Tore dort, wo die Hauptstraßen hinausführen, Türme an
-Ecken und alle etwa 30 Blöcke, dahinter eine Mauergasse. Jede Kurtine hat eine Höhe, Sprünge liegen an Türmen, der Wehrgang steigt dort in Stufen.
+Ecken und alle etwa 30 Blöcke, dahinter eine Mauergasse. Ein abseits liegendes Viertel kommt mit dem Land dazwischen in denselben Ring (`Outline.join`). Jede Kurtine hat eine Höhe, Sprünge liegen an Türmen, der Wehrgang steigt dort in Stufen.
 
 **Höhen gemeinsam** (`StreetNet`, `LevelSolver`): Alle Straßenquerschnitte und Bauplätze zusammen, kleinste Quadrate gegen das natürliche Gelände, höchstens
 eine Stufe je Block Straße, Eingang immer auf Straßenhöhe.
@@ -89,7 +111,7 @@ auf Bestand, höchstens ein Block Stufe.
   seine eigene Hütte), dann das Rathaus, dann der Rest. Neue Bauplätze gehen vor: Solange es welche gibt, bauen höchstens die Hälfte der Baumeister aus, danach alle.
   Höchststufe = Stadtstufe + 2 (Vicus 2 … ab Colonia 5), Wohnhäuser wie bisher Stadtstufe + 1. Was MineColonies ablehnen würde (Forschung, zu niedriger Baumeister, kein Bauplan),
   prüft `upgradeHut` vorher und fragt nach einem Tag wieder. Im Plan steht bei jedem Haus die Stufe.
-- **Alte Ruinen** auf dem Baugrund gelten als freies Land und verschwinden mit dem Ring, in dem sie liegen; der Boden wird aufgefüllt. Ungeöffnete Truhen lassen ihren Inhalt fallen.
+- **Alte Ruinen** auf dem Baugrund gelten als freies Land und verschwinden mit dem Ring, in dem sie liegen, immer im Ganzen; der Boden wird aufgefüllt. Ungeöffnete Truhen lassen ihren Inhalt fallen.
   Stehen bleiben Dörfer und Großbauten (Tag `worldgen/structure/city_stays`) und jede Ruine, in deren Kisten jemand etwas gelagert hat.
 
 ## Prüfstand und Tests

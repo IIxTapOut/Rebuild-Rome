@@ -89,7 +89,8 @@ public final class SafetyGameTests {
         });
     }
 
-    @GameTest(template = "empty", timeoutTicks = 1800)
+    // (monsters of the tests next door make them wait again and again)
+    @GameTest(template = "empty", timeoutTicks = 3600)
     public static void villagers_close_the_holes_of_a_creeper(GameTestHelper h) {
         TacticsGameTests.floor(h);
         var level = h.getLevel();

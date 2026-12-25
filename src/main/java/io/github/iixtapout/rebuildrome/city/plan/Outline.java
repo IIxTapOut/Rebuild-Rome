@@ -80,6 +80,7 @@ final class Outline {
 
     /** Closes holes and makes every side at least {@link #MIN_SIDE} long by adding ground. */
     List<Side> straighten() {
+        join();
         for (int round = 0; round < 400; round++) {
             fillHoles();
             List<int[]> v = corners();
@@ -140,6 +141,41 @@ final class Outline {
     /** Walking clockwise with the city on the right, a left turn is a corner that points inwards. */
     private static boolean concave(int[] p, int[] a, int[] b) {
         return (a[0] - p[0]) * (b[1] - a[1]) - (a[1] - p[1]) * (b[0] - a[0]) < 0;
+    }
+
+    /** A quarter that lies apart, joined to the rest by a street only, comes inside the same wall: the ground in between is taken in. */
+    private void join() {
+        for (int[] gap = gap(); gap != null; gap = gap())
+            fill(new Rect(Math.min(gap[0], gap[2]), Math.min(gap[1], gap[3]), Math.max(gap[0], gap[2]), Math.max(gap[1], gap[3])).expand(MIN_SIDE / 2));
+    }
+
+    /** The shortest way {x, z, x, z} between the first quarter found and any other one; null if all of them hang together. */
+    private int[] gap() {
+        int first = 0;
+        while (first < in.length && !in[first]) first++;
+        if (first == in.length) return null;
+        int[] from = new int[in.length];                                                    // where the search came from, 0 = unknown
+        ArrayDeque<Integer> q = new ArrayDeque<>(List.of(first)), rim = new ArrayDeque<>();
+        from[first] = first + 1;
+        while (!q.isEmpty()) {
+            int i = q.poll();
+            rim.add(i);
+            for (int k = 0; k < 4; k++) {
+                int x = i % w + Lot.DX[k], z = i / w + Lot.DZ[k], j = z * w + x;
+                if (has(x, z) && from[j] == 0) { from[j] = j + 1; q.add(j); }
+            }
+        }
+        while (!rim.isEmpty()) {
+            int i = rim.poll();
+            for (int k = 0; k < 4; k++) {
+                int x = i % w + Lot.DX[k], z = i / w + Lot.DZ[k], j = z * w + x;
+                if (x < 0 || z < 0 || x >= w || z >= d || from[j] != 0) continue;
+                from[j] = from[i];
+                if (in[j]) return new int[]{(from[i] - 1) % w, (from[i] - 1) / w, x, z};
+                rim.add(j);
+            }
+        }
+        return null;
     }
 
     private void fillHoles() {

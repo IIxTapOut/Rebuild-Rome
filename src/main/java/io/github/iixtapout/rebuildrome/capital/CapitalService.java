@@ -89,7 +89,8 @@ public final class CapitalService {
         return level.players().stream().anyMatch(p -> !p.isSpectator() && Math.hypot(p.getX() - at.getX(), p.getZ() - at.getZ()) < range);
     }
 
-    private static CapitalWorks works(ServerLevel level, Capital c) { return WORKS.computeIfAbsent(c.culture, k -> new CapitalWorks(level, c)); }
+    /** The works of this very capital; those of one that has been given up meanwhile are of no use to it. */
+    private static CapitalWorks works(ServerLevel level, Capital c) { return WORKS.compute(c.culture, (k, w) -> w != null && w.of(c) ? w : new CapitalWorks(level, c)); }
 
     /** 0–1 while it is being built, 1 when it stands, −1 before. */
     public static double progress(ServerLevel level, Capital c) {
