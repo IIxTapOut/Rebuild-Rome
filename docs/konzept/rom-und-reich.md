@@ -26,4 +26,4 @@ Vorher aufräumen: wildes Gras neben dem Pflaster, Bäume vor den Fassaden (zum 
 ## Reihenfolge
 1. Angefangenes fertig (Spiele, Senat, Triumph, Forum, Markttag), 2. Rom aufräumen, 3. Grundlagen A und B, 4. Handelshaus, Schreibstube, Reisewagen, 5. Fachleute, Orte, 6. Provinzen, 7. Bürgerkrieg (`buergerkrieg.md`),
 8. Gladiatorenschule, Spuren. Alles einzeln abschaltbar, mit einfacher Fassung.
-**Stand 25.12. abends: 1 bis 4 fertig** (`rom-lebt.md`, `roemer.md`, `ereignisse.md`, `handelshaus.md`, `haus-in-rom.md`, `reisewagen.md`). Als Nächstes 5.
+**Stand 25.12. abends: 1 bis 5 fertig** (`rom-lebt.md`, `roemer.md`, `ereignisse.md`, `handelshaus.md`, `haus-in-rom.md`, `reisewagen.md`, `orte.md`, `fachleute.md`). Als Nächstes 6.

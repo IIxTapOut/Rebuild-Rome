@@ -92,8 +92,11 @@ public final class ClientAutotest {
         VIEWS.add(new int[]{0, 0, -1, 0}); // special: close-up of the gate guard furthest from the centre
     }
 
+    private static net.minecraft.client.gui.screens.Screen agreed;
+
     private static void onScreenInit(ScreenEvent.Init.Post event) {
-        if (state == State.LOADING && event.getScreen() instanceof net.minecraft.client.gui.screens.BackupConfirmScreen) {     // an old world: "I know what I am doing"
+        if (state == State.LOADING && event.getScreen() instanceof net.minecraft.client.gui.screens.BackupConfirmScreen && event.getScreen() != agreed) {     // an old world: "I know what I am doing"
+            agreed = event.getScreen();                                      // once: a screen can be set up again, and two servers in one world ruin it
             var buttons = event.getListenersList().stream().filter(net.minecraft.client.gui.components.Button.class::isInstance).map(net.minecraft.client.gui.components.Button.class::cast).toList();
             if (buttons.size() > 1) Minecraft.getInstance().tell(() -> buttons.get(1).onPress());
         }

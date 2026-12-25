@@ -49,6 +49,7 @@ public final class LifeGameTests {
         Map<String, Integer> idle = new java.util.TreeMap<>();
         java.util.List<net.minecraft.world.entity.Mob> legion = new java.util.ArrayList<>();
         int[] guard = new int[4];
+        boolean[] steward = {false};
         CityGameTests.land(helper, mid, (x, z) -> 12 + 4 * Math.sin(x / 26.0) + 3 * Math.cos(z / 22.0), -99, 0, () -> {
             colony[0] = colonies.createColonyForTest(level, mid.above(16), owner, "Roma Otiosa");
             CityService.propose(level, mid.above(14), CityGameTests.RADIUS, 0, -1, (d, c) -> {
@@ -95,6 +96,18 @@ public final class LifeGameTests {
                 idle.merge(!e.isAlive() ? "dead" : e.getVehicle() != null ? "sitting" : near != null ? "at " + near : e.getDeltaMovement().horizontalDistance() > 0.02 ? "walking" : "standing", 1, Integer::sum);
             }
             if (at == 100) watch(level, c, colony[0], owner, legion, k);
+            if (at == 100) {                                                 // a steward who works for the city is about near the town hall
+                CityPlace.master = owner;
+                io.github.iixtapout.rebuildrome.rome.experts.ExpertService.employer(owner).staff.add(new io.github.iixtapout.rebuildrome.rome.experts.ExpertState.Expert(9100, io.github.iixtapout.rebuildrome.rome.experts.ExpertRules.Craft.STEWARD,
+                        io.github.iixtapout.rebuildrome.rome.experts.ExpertRules.Trait.PLAIN, "Tiro", 1, 3));
+            }
+            if (at == 1500) {
+                Townsman tiro = k.regular("expert:9100");
+                RebuildRome.LOGGER.info("[Life] the steward: {}", tiro == null ? "nowhere" : tiro.describe());
+                steward[0] = tiro != null && !tiro.isRemoved();
+                CityPlace.master = null;
+                io.github.iixtapout.rebuildrome.rome.experts.ExpertState.get(level).employers().remove(owner.getUUID());
+            }
             if (at == 2390) {
                 int off = 0;
                 for (var m : k.patrols.marching()) { int q = k.column(m.getX(), m.getZ()); if (q < 0 || !k.map().open(q % k.map().w, q / k.map().w)) off++; }
@@ -149,6 +162,7 @@ public final class LifeGameTests {
             require(idle.getOrDefault("sitting", 0) > 0 && idle.getOrDefault("at TALK", 0) > 0, "the colonists do not use the squares: " + idle);
             require(air[0] < 60, air[0] + " times somebody walked in the air or in the ground");
             require(worst[0] <= Math.max(6, most[0] / 3), worst[0] + " people out at night");
+            require(steward[0], "the steward is not at the town hall");
             require(guard[0] == 3 && guard[1] > 250, "the patrols: " + java.util.Arrays.toString(guard));
             require(guard[2] == 0, guard[2] + " soldiers off the streets");
             require(guard[3] == 0, guard[3] + " soldiers do not come when they are called");

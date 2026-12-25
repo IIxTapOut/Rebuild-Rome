@@ -88,8 +88,28 @@ public final class TradeService {
     /** Why something is wanted at the moment, and how much. */
     private record Cause(double by, Component why) {}
 
+    private static final double SCARCE = 0.55;
+
+    /** Every five days a ware runs short for three days; the two days before, one hears of it in the taverns. */
+    private static final int ROUND = 5, WARNING = 2;
+
+    private static Ware scarce(ServerLevel level, long day) {
+        var all = Ware.Registry.INSTANCE.all().stream().sorted(java.util.Comparator.comparing(Ware::id)).toList();
+        return all.isEmpty() ? null : all.get(new Random(level.getSeed() * 71 + Math.floorDiv(day, (long) ROUND) * 15485863L).nextInt(all.size()));
+    }
+
+    /** What will run short soon, null if nobody has heard of anything. */
+    public static Ware rumoured(ServerLevel level, long day) { return Math.floorMod(day, (long) ROUND) < WARNING ? scarce(level, day) : null; }
+
+    /** Days until then. */
+    public static int until(long day) { return Math.max(1, WARNING - (int) Math.floorMod(day, (long) ROUND)); }
+
+    public static Component name(Ware w) { return t("ware." + w.id()); }
+
     private static List<Cause> causes(ServerLevel level, Ware w) {
         List<Cause> out = new ArrayList<>();
+        long today = DiplomacyService.day(level);
+        if (Math.floorMod(today, (long) ROUND) >= WARNING && w == scarce(level, today)) out.add(new Cause(SCARCE, t("why.scarce")));
         var rome = rome(level);
         DiplomacyState ds = DiplomacyState.get(level);
         List<String> ours = new ArrayList<>();

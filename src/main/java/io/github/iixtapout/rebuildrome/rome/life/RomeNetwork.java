@@ -44,6 +44,8 @@ public final class RomeNetwork {
                 case "calendar" -> { return page(p, "calendar", calendar(p)); }
                 case "affair" -> { return a.length > 1 ? io.github.iixtapout.rebuildrome.rome.affairs.AffairService.decide(p, a[1]) : io.github.iixtapout.rebuildrome.rome.affairs.AffairService.open(p); }
                 case "ride" -> { return io.github.iixtapout.rebuildrome.rome.travel.CarriageService.ride(p, Integer.parseInt(a[1])); }
+                case "place" -> { return io.github.iixtapout.rebuildrome.rome.places.PlaceService.act(p, a); }
+                case "expert" -> { return io.github.iixtapout.rebuildrome.rome.experts.ExpertService.act(p, a); }
                 case "desk" -> { return io.github.iixtapout.rebuildrome.rome.desk.DeskService.open(p); }
                 case "board" -> { return io.github.iixtapout.rebuildrome.rome.desk.DeskService.board(p); }
                 case "trade" -> { return io.github.iixtapout.rebuildrome.rome.trade.TradeService.act(p, a); }

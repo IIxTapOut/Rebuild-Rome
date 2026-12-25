@@ -22,15 +22,21 @@ public final class Recovery {
         if (event.getServer().getTickCount() % STEP != 17) return;
         for (ServerLevel level : event.getServer().getAllLevels()) {
             EmpireState empire = EmpireState.get(level);
-            for (int colony : empire.colonyIds()) for (var id : empire.army(colony)) if (level.getEntity(id) instanceof Mob m) rest(m);
+            for (int colony : empire.colonyIds()) {
+                double faster = io.github.iixtapout.rebuildrome.rome.experts.ExpertRules.heal(io.github.iixtapout.rebuildrome.rome.experts.ExpertService.level(level, colony, io.github.iixtapout.rebuildrome.rome.experts.ExpertRules.Craft.MEDICUS))
+                        + io.github.iixtapout.rebuildrome.rome.places.Boons.best(level, colony, "recovery");
+                for (var id : empire.army(colony)) if (level.getEntity(id) instanceof Mob m) rest(m, faster);
+            }
         }
     }
 
     /** One step of recovery for a man and the horse under him, if nobody is fighting him. */
-    public static void rest(Mob m) {
+    public static void rest(Mob m) { rest(m, 1); }
+
+    private static void rest(Mob m, double faster) {
         if (!m.isAlive() || !calm(m)) return;
-        heal(m);
-        if (m.getVehicle() instanceof LivingEntity horse && horse.isAlive() && hurtLongAgo(horse)) heal(horse);
+        heal(m, faster);
+        if (m.getVehicle() instanceof LivingEntity horse && horse.isAlive() && hurtLongAgo(horse)) heal(horse, faster);
     }
 
     /** Last blow given or taken (game time); vanilla forgets who struck after 100 ticks and never notes arrows without an archer or a fall. */
@@ -54,10 +60,10 @@ public final class Recovery {
         return !e.isOnFire() && (last == null || e.level().getGameTime() - last > CALM);
     }
 
-    private static void heal(LivingEntity e) {
+    private static void heal(LivingEntity e, double faster) {
         float max = e.getMaxHealth();
         if (e.getHealth() >= max) return;
-        e.heal(max * STEP / 20f / RRConfig.ARMY_RECOVERY_SECONDS.get());
+        e.heal((float) (max * STEP / 20f / RRConfig.ARMY_RECOVERY_SECONDS.get() * faster));
         if (e.level() instanceof ServerLevel level && (e.getHealth() >= max || e.tickCount % 200 < STEP))
             level.sendParticles(e.getHealth() >= max ? ParticleTypes.HEART : ParticleTypes.HAPPY_VILLAGER, e.getX(), e.getY(0.8), e.getZ(), e.getHealth() >= max ? 2 : 4, 0.3, 0.3, 0.3, 0);
     }

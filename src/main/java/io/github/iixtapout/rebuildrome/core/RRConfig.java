@@ -69,6 +69,12 @@ public final class RRConfig {
     public static final ModConfigSpec.BooleanValue ROME_CARRIAGE = BUILDER
             .comment("Wagons that take a player from Rome to his cities and back for a fare (docs/systeme/reisewagen.md).")
             .define("rome.carriage", true);
+    public static final ModConfigSpec.BooleanValue ROME_PLACES = BUILDER
+            .comment("Taverns, baths, temples and the library of Rome are good for something (docs/systeme/orte.md).")
+            .define("rome.places", true);
+    public static final ModConfigSpec.BooleanValue ROME_EXPERTS = BUILDER
+            .comment("Centurion, physician, master builder, steward and spy can be hired in Rome (docs/systeme/fachleute.md).")
+            .define("rome.experts", true);
     public static final ModConfigSpec.DoubleValue ROME_TRADE = BUILDER
             .comment("What the trading house in Rome pays: 1 = as intended, 0 = it stays closed (docs/systeme/handelshaus.md).")
             .defineInRange("rome.trade", 1.0, 0.0, 3.0);

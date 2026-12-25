@@ -137,9 +137,14 @@ public final class Workshop {
     }
 
     /** Makes up to {@code count} pieces from the store; returns how many. */
-    public static int make(ServerLevel level, IndustryState.Store store, ItemStack thing, int count) {
-        Map<String, Double> cost = cost(level, thing);
-        if (cost == null) return 0;
+    public static int make(ServerLevel level, IndustryState.Store store, ItemStack thing, int count) { return make(level, store, thing, count, 1); }
+
+    /** @param share of the goods that is needed: a master builder wastes less */
+    private static int make(ServerLevel level, IndustryState.Store store, ItemStack thing, int count, double share) {
+        Map<String, Double> full = cost(level, thing);
+        if (full == null) return 0;
+        Map<String, Double> cost = share == 1 ? full : new HashMap<>();
+        if (share != 1) full.forEach((g, x) -> cost.put(g, x * share));
         int n = WorkshopRules.affordable(cost, store.goods, count);
         if (n > 0) cost.forEach((g, x) -> store.goods.merge(g, -x * n, Double::sum));
         return n;
@@ -150,8 +155,9 @@ public final class Workshop {
         if (IndustryService.count(level, c.id(), IndustryService.STOREHOUSE) == 0 || !level.hasChunkAt(c.center())) return 0;
         IndustryState st = IndustryState.get(level);
         IndustryState.Store store = st.of(c.id());
+        double share = io.github.iixtapout.rebuildrome.rome.experts.ExpertRules.goods(io.github.iixtapout.rebuildrome.rome.experts.ExpertService.level(level, c.id(), io.github.iixtapout.rebuildrome.rome.experts.ExpertRules.Craft.ARCHITECT));
         int made = Integrations.colonies().serveBuilders(level, c.id(), c.stats().level("warehouse") > 0, new ColonyAccess.Maker() {
-            @Override public int make(ItemStack thing, int count) { return Workshop.make(level, store, thing, count); }
+            @Override public int make(ItemStack thing, int count) { return Workshop.make(level, store, thing, count, share); }
 
             @Override public boolean can(ItemStack thing) {
                 Map<String, Double> cost = cost(level, thing);

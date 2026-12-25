@@ -37,7 +37,7 @@ public final class MapService {
     }
 
     public static void send(ServerPlayer player) {
-        if (!player.connection.hasChannel(MapNetwork.Settlements.TYPE)) return;
+        if (player instanceof net.neoforged.neoforge.common.util.FakePlayer || !player.connection.hasChannel(MapNetwork.Settlements.TYPE)) return;
         PacketDistributor.sendToPlayer(player, new MapNetwork.Settlements(data(player)));
     }
 

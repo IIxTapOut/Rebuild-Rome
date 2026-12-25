@@ -4,13 +4,16 @@
 
 ## Nächste Aufgaben
 1. **Musik der Völker** ist fertig (Finn, 25.12. 13:35; `systeme/musik.md`). Hörprobe geschickt → was Finn am Klang ändern will, geht vor.
-2. **Rom und Reich, Stufen 5 bis 8** (Finn, 25.12. 11:01, „macht das mal auf jeden Fall gerne“), Plan und Reihenfolge: `konzept/rom-und-reich.md`. Stufen 1 bis 4 sind fertig (Spiele, Senat, Triumph, Prachtstraße, Streifen,
-   Menschen mit Namen, Ereignisse, Handelshaus, Schreibstube, Reisewagen). Als Nächstes: Fachleute und Orte mit Nutzen. Ohne Klienten am Morgen und ohne Gericht, keine einfachen Soldaten in Rom anwerben.
-3. Danach Provinzen, Bürgerkrieg (`konzept/buergerkrieg.md`), Gladiatorenschule und eigene Spuren.
+2. **Rom und Reich, Stufen 6 bis 8** (Finn, 25.12. 11:01, „macht das mal auf jeden Fall gerne“), Plan und Reihenfolge: `konzept/rom-und-reich.md`. Stufen 1 bis 5 sind fertig (Spiele, Senat, Triumph, Prachtstraße, Streifen,
+   Menschen mit Namen, Ereignisse, Handelshaus, Schreibstube, Reisewagen, Orte mit Nutzen, Fachleute). Als Nächstes: Provinzen regieren. Ohne Klienten am Morgen und ohne Gericht, keine einfachen Soldaten in Rom anwerben.
+3. Danach Bürgerkrieg (`konzept/buergerkrieg.md`), Gladiatorenschule und eigene Spuren.
 4. **Belagerungen sind zurückgestellt** (Finn, 25.12. 03:00): halb fertig auf dem Branch `projekt/belagerungen`, nicht auf `main`. Stand und offene Fehler: `projekte/belagerungen.md`.
 5. Finns Probespiel und was er daraus wünscht.
 
 ## Zuletzt erledigt
+- **25.12. abends – Schenke, Thermen, Tempel, Bibliothek und Fachleute** (`systeme/orte.md`, `systeme/fachleute.md`). Menüs im Client angesehen, Bild an Finn → Feedback _offen_.
+  Merken: Der Testclient hat alte Welten bisher manchmal **doppelt** geöffnet (zwei Server in einer Welt). Daher kamen beschädigte Chunks und die Abstürze „Exception ticking world“ in Testläufen, nicht vom Mod. Behoben in
+  `ClientAutotest.onScreenInit`.
 - **25.12. abends – Handelshaus, Schreibstube, Reisewagen** (`systeme/handelshaus.md`, `haus-in-rom.md`, `reisewagen.md`). Alles im Client angesehen. Hängen beim Verlassen der Welt behoben (ADR-0012, Nachtrag).
   Merken: `trade city <x> <z>` gründet eine Teststadt mit vollem Speicher, `travel …` fährt. Den Testclient immer mit `quit` beenden: Abgeschossene Clients hinterlassen beschädigte Chunks in der Testwelt.
   Teleport in unberührtes Land dauert im Testclient bis zu 30 Sekunden (Grafik und Weltbau teilen sich zwei Kerne), das ist kein Fehler des Mods.

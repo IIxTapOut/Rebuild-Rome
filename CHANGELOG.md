@@ -2,6 +2,17 @@
 
 Neueste Einträge oben. Format: `## JJJJ-MM-TT – Kurztitel` + Stichpunkte.
 
+## 2026-12-25 (abends) – Orte mit Nutzen, Fachleute
+- **Schenke, Thermen, Tempel und Bibliothek** in Rom sind nicht mehr nur Kulisse. `/rom orte` zeigt, was es heute wo gibt. `docs/systeme/orte.md`.
+  - **Schenke:** wahre Gerüchte (Räuberlager, fremde Städte, knappe Waren, Peinliches über deinen Rivalen), Würfel und Wein für alle.
+  - **Thermen:** baden heilt, und im Wasser triffst du jeden Tag drei andere Römer. Finde heraus, worüber sie gern reden.
+  - **Tempel:** Opfere einem von sechs Göttern. Sind die Zeichen günstig, hilft er dir drei Tage lang.
+  - **Bibliothek:** elf Schriften von Homer bis Cicero, jede hilft dir für immer ein wenig.
+- **Fachleute:** In der Schenke suchen Centurio, Feldarzt, Baumeister, Verwalter und Spion Arbeit. Sie machen deine Stadt und dein Heer besser, wollen täglich Lohn und lernen dazu. Der Spion warnt vor Überfällen, späht Städte aus,
+  legt Brände und hetzt Völker gegeneinander. Mit jedem Amt hast du Platz für einen mehr. `/rom fachleute`, `docs/systeme/fachleute.md`.
+- **Handelshaus:** Alle fünf Tage bleibt ein Schiff aus, und eine Ware wird knapp.
+- **Einstellungen:** Orte in Rom, Fachleute.
+
 ## 2026-12-25 (abends) – Handelshaus, Schreibstube, Reisewagen
 - **Handelshaus am Tiber:** Verkaufe, was deine Stadt herstellt, und kaufe, was ihr fehlt. Vierzehn Waren, deren Preise jeden Tag schwanken und auf Ereignisse, Kriege und deine eigenen Verkäufe antworten. Eigene
   Lagerräume, Aufträge der Römer und Maultierzüge zwischen Rom und deiner Stadt, die wirklich über die Straßen ziehen und mit Wachen sicherer sind. Decima Aurelia, `/rom handel` oder Knopf „Rom“ am Marktplatz.

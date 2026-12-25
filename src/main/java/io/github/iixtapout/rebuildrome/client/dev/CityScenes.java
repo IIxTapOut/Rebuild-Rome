@@ -112,7 +112,7 @@ final class CityScenes {
                 if (k == null) return false;
                 java.util.List<net.minecraft.world.entity.Entity> l = new java.util.ArrayList<>();
                 if (a[2].equals("citizen")) level.getAllEntities().forEach(e -> { if (e.getType().toString().contains("citizen") && (e.getVehicle() != null || e.getDeltaMovement().horizontalDistance() < 0.01)) l.add(e); });
-                else for (var m : k.people()) if (!m.isInside() && (m.pose().name().equals(a[2]) || m.role().name().equals(a[2]) || m.wardrobe().name().equals(a[2]))) l.add(m);
+                else for (var m : k.people()) if (!m.isInside() && (m.pose().name().equals(a[2]) || m.role().name().equals(a[2]) || m.wardrobe().name().equals(a[2]) || m.regular() != null && m.regular().startsWith(a[2]))) l.add(m);
                 int n = Integer.parseInt(a[3]);
                 if (l.size() <= n) { RebuildRome.LOGGER.info("[Life] only {} {}", l.size(), a[2]); break; }
                 look(level, p, l.get(n), Double.parseDouble(a[4]), a.length > 5 ? Double.parseDouble(a[5]) : 1.9);

@@ -83,6 +83,7 @@ public final class RaidService {
     public static RaidState.Raid announce(ServerLevel level, int colonyId, SettlementState attacker, long day) {
         RaidState.Raid r = new RaidState.Raid(UUID.randomUUID(), colonyId, attacker.id(), day);
         RaidState.get(level).add(r);
+        io.github.iixtapout.rebuildrome.rome.experts.ExpertService.warn(level, colonyId, attacker);
         RebuildRome.LOGGER.info("Raid announced: {} against colony {}", attacker.name(), colonyId);
         return r;
     }

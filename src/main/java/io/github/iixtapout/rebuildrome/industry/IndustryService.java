@@ -56,12 +56,14 @@ public final class IndustryService {
         long since = s.until == IndustryState.NEVER ? now : s.until;
         s.until = now;
         int tier = EmpireState.get(level).tierOrder(colony), room = capacity(level, colony);
+        double more = io.github.iixtapout.rebuildrome.rome.experts.ExpertRules.yield(io.github.iixtapout.rebuildrome.rome.experts.ExpertService.level(level, colony, io.github.iixtapout.rebuildrome.rome.experts.ExpertRules.Craft.STEWARD))
+                + io.github.iixtapout.rebuildrome.rome.places.Boons.best(level, colony, "industry");
         for (Industry i : Industry.Registry.INSTANCE.all()) {
             int n = count(level, colony, i.blueprint());
             if (n == 0) continue;
             i.products().forEach((id, base) -> {
                 if (item(id) == Items.AIR) return;                                  // from a mod that is not there
-                double in = IndustryRules.produced(IndustryRules.perDay(base, n, tier, RRConfig.INDUSTRY_FACTOR.get()), since, now);
+                double in = IndustryRules.produced(IndustryRules.perDay(base, n, tier, RRConfig.INDUSTRY_FACTOR.get() * more), since, now);
                 double have = s.goods.getOrDefault(id, 0.0);
                 if (in > 0 && have < room) s.goods.put(id, Math.min(room, have + in));
             });

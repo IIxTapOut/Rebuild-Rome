@@ -38,6 +38,8 @@ public final class RomeScreen extends Screen {
         if (kind.equals("affair")) { AffairScreen.show(data); return; }
         if (kind.equals("trade")) { TradeScreen.show(data); return; }
         if (kind.equals("desk")) { DeskScreen.show(data); return; }
+        if (kind.equals("place") || kind.equals("places")) { PlaceScreen.show(data); return; }
+        if (kind.equals("experts")) { ExpertScreen.show(data); return; }
         if (kind.equals("arrived")) { TravelScreen.arrived(); return; }
         if (kind.equals("carriage") || kind.equals("ride")) { TravelScreen.show(kind.equals("ride"), data); return; }
         Minecraft mc = Minecraft.getInstance();
@@ -71,9 +73,10 @@ public final class RomeScreen extends Screen {
         top = Math.max(4, (height - h) / 2);
         switch (kind) {
             case "calendar" -> {
-                addRenderableWidget(Button.builder(t("people.button"), b -> send("people")).bounds(left + 8, top + h - 24, 82, 18).build());
-                if (data.getBoolean("affair")) addRenderableWidget(Button.builder(t("affair.button"), b -> send("affair")).bounds(left + 150, top + h - 24, 74, 18).build());
-                addRenderableWidget(Button.builder(t("trade.button"), b -> send("trade")).bounds(left + 93, top + h - 24, 54, 18).build());
+                addRenderableWidget(Button.builder(t("people.button"), b -> send("people")).bounds(left + 8, top + h - 24, 74, 18).build());
+                addRenderableWidget(Button.builder(t("places.button"), b -> send("place")).bounds(left + 140, top + h - 24, 42, 18).build());
+                if (data.getBoolean("affair")) addRenderableWidget(Button.builder(t("affair.button"), b -> send("affair")).bounds(left + 185, top + h - 24, 66, 18).build());
+                addRenderableWidget(Button.builder(t("trade.button"), b -> send("trade")).bounds(left + 85, top + h - 24, 52, 18).build());
                 Event e = event(chosen);
                 int time = data.getInt("time");
                 if (chosen == 0 && data.getBoolean("here") && (e == Event.GAMES || e == Event.RACES) && !data.getBoolean("held") && time >= e.from - 1500 && time < e.to || data.getBoolean("running") && (e == Event.GAMES || e == Event.RACES) && chosen == 0)

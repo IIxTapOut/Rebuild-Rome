@@ -160,7 +160,7 @@ public final class CaravanService {
                             && Math.hypot(x - camp.center.getX(), z - camp.center.getZ()) < 100) {
                         c.banditCheckDone = true;
                         st.setDirty();
-                        if (new Random(c.id.getLeastSignificantBits()).nextDouble() < (c.owner == null ? 0.4 : io.github.iixtapout.rebuildrome.rome.trade.TradeRules.robbery(c.guards))) {
+                        if (new Random(c.id.getLeastSignificantBits()).nextDouble() < (c.owner == null ? 0.4 : io.github.iixtapout.rebuildrome.rome.trade.TradeRules.robbery(c.guards) * (1 - io.github.iixtapout.rebuildrome.rome.places.Boons.value(level.getServer().getPlayerList().getPlayer(c.owner), "safe_roads")))) {
                             robbed(level, c, from.get(), null, "rebuildrome.chronicle.caravan_bandits");
                             break;
                         }

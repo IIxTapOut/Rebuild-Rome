@@ -190,12 +190,36 @@ public final class CityPlace implements Place {
     private boolean rome() { return "rome".equals(city.people); }
     @Override public double bustle() { return rome() ? io.github.iixtapout.rebuildrome.core.RRConfig.ROME_PEOPLE.get() : 1; }
     @Override public double passing() { return rome() ? 0.65 : 0; }
-    @Override public List<Regular> regulars(ServerLevel l) { return rome() ? io.github.iixtapout.rebuildrome.rome.figures.FigureService.regulars(l) : List.of(); }
+    @Override public List<Regular> regulars(ServerLevel l) { 
+        if (!rome()) return hall() == null ? List.of() : io.github.iixtapout.rebuildrome.rome.experts.ExpertService.regulars(l, owner(l), hall());
+        List<Regular> out = new ArrayList<>(io.github.iixtapout.rebuildrome.rome.figures.FigureService.regulars(l));
+        out.addAll(io.github.iixtapout.rebuildrome.rome.places.PlaceService.regulars(l));
+        return out;
+    }
+
+    /** Town hall of a city of the player's, null as long as there is none. */
+    private String hall() {
+        if (colony() < 0) return null;
+        for (int i = 0; i < city.plan.lots.size(); i++) if (city.lot(i) == CityState.Lot.BUILT && city.plan.lots.get(i).wish().id().contains("townhall")) return city.plan.lots.get(i).wish().id();
+        return null;
+    }
+
+    /** Tests: whose city it is. */
+    public static net.minecraft.server.level.ServerPlayer master;
+
+    private net.minecraft.server.level.ServerPlayer owner(ServerLevel l) {
+        return master != null ? master : l.getServer().getPlayerList().getPlayers().stream().filter(p -> Integrations.colonies().isMember(l, colony(), p)).findFirst().orElse(null);
+    }
     @Override public void addressed(net.minecraft.server.level.ServerPlayer p, String regular) {
         var f = io.github.iixtapout.rebuildrome.rome.figures.Figure.of(regular);
         if (f != null) io.github.iixtapout.rebuildrome.rome.figures.FigureService.open(p, f);
+        else if (!io.github.iixtapout.rebuildrome.rome.places.PlaceService.addressed(p, regular)) io.github.iixtapout.rebuildrome.rome.experts.ExpertService.addressed(p, regular);
     }
-    @Override public net.minecraft.network.chat.Component greets(net.minecraft.server.level.ServerPlayer p, String regular) { return io.github.iixtapout.rebuildrome.rome.figures.FigureService.greeting(p, regular); }
+    @Override public net.minecraft.network.chat.Component greets(net.minecraft.server.level.ServerPlayer p, String regular) { 
+        if (regular.startsWith("keeper:")) return io.github.iixtapout.rebuildrome.rome.places.PlaceService.greets(regular);
+        if (regular.startsWith("expert:")) return io.github.iixtapout.rebuildrome.rome.experts.ExpertService.greets(p, regular);
+        return io.github.iixtapout.rebuildrome.rome.figures.FigureService.greeting(p, regular);
+    }
     @Override public int[] square(String id) {
         for (Lot l : city.plan.lots) if (l.wish().id().equals(id)) return new int[]{l.doorX() + DX[l.side()] * 2, l.doorZ() + DZ[l.side()] * 2};
         return null;

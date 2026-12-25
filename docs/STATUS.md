@@ -1,6 +1,6 @@
 # Entwicklungsstand
 
-**Letzte Aktualisierung:** 2026-12-25 (abends) · **Meilenstein:** M10 Schritte 1–14 ✅, Schritt 15 (Features) läuft · **Mod-Version:** 0.6.0+ · 163 GameTests, 325 Unit-Tests
+**Letzte Aktualisierung:** 2026-12-25 (abends) · **Meilenstein:** M10 Schritte 1–14 ✅, Schritt 15 (Features) läuft · **Mod-Version:** 0.6.0+ · 165 GameTests, 335 Unit-Tests
 
 ## Kurzfassung
 Alle drei riskanten Integrationspunkte sind **im echten Spiel (kopfloser Testserver) bewiesen**:
@@ -61,6 +61,8 @@ KI-gegen-KI-Kriege als Hintergrundsimulation (ADR-0005).
 | **Ereignisse in Rom** | `rome/affairs/`, `client/AffairScreen` | ✅ `docs/systeme/ereignisse.md` | Unit `AffairTest`, GameTest `FigureGameTests` (jeder Ausweg); Menü im Client |
 | **Handelshaus am Tiber** | `rome/trade/`, `exchange/wares.json`, `client/TradeScreen`, `trade/caravan/` | ✅ `docs/systeme/handelshaus.md`; Preise nach dem Probespiel prüfen | Unit `TradeRulesTest`, GameTest `TradeGameTests`; Menü im Client |
 | **Schreibstube** im Haus in Rom | `rome/desk/`, `client/DeskScreen`, `rome/domus/tabularium*` | ✅ `docs/systeme/haus-in-rom.md` | GameTest `DomusGameTests`; im Client gebaut und angesehen |
+| **Orte in Rom** (Schenke, Thermen, Tempel, Bibliothek) | `rome/places/`, `client/PlaceScreen`, `tools/places.py` | ✅ `docs/systeme/orte.md` | Unit `PlaceRulesTest`, GameTest `PlaceGameTests`; Menüs im Client |
+| **Fachleute** (Centurio, Feldarzt, Baumeister, Verwalter, Spion) | `rome/experts/`, `client/ExpertScreen` | ✅ `docs/systeme/fachleute.md`; Löhne nach dem Probespiel prüfen | Unit `ExpertRulesTest`, GameTests `PlaceGameTests`, `LifeGameTests` |
 | **Reisewagen** | `rome/travel/`, `client/TravelScreen`, `client/stage/CarriageRenderer` | ✅ `docs/systeme/reisewagen.md` | GameTest `TravelGameTests`; Fahrt mit Pferd im Client |
 | **Senat** | `senate/`, `client/SenateScreen` | ✅ `docs/systeme/senat.md` | Unit `SenateRulesTest`; GameTests `SenateGameTests`; Menü im Client |
 | **Haus in Rom** | `domus/`, `client/DomusScreen`, `tools/roma/aeterna_domus.py`, `blueprints/rebuildrome/rome/domus/` | ✅ `docs/systeme/haus-in-rom.md` | Unit `DomusRulesTest`; GameTests `DomusGameTests`; im Client gebaut und angesehen |
@@ -139,6 +141,8 @@ Legende: ✅ fertig · 🟡 begonnen · ⬜ offen · 🔴 kaputt
 - Fremd-Mods sind im `neoforge.mods.toml` noch `optional`.
 
 ## Letzter Testlauf
+2026-12-25 17:32: voller Lauf, alle 165 GameTests und alle 335 Unit-Tests grün. Schenke, Thermen, Tempel, Bibliothek und Fachleute im Client angesehen.
+
 2026-12-25 16:27: voller Lauf, 161 von 163 GameTests grün. Die zwei übrigen (`recruitment_board_recruits_and_pays`, `the_wagon_goes_to_rome_and_back`) danach berichtigt und einzeln grün, alle 325 Unit-Tests grün.
 
 2026-12-25 06:47: voller Lauf, alle 156 GameTests und alle 304 Unit-Tests grün, dazu Rom und das Senatsmenü im Client.

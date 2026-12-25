@@ -49,6 +49,28 @@ public final class FigureService {
 
     public static int regard(ServerPlayer p, Figure f) { return guest(p).tie(f).regard; }
 
+    public static Figure rival(ServerPlayer p) { return guest(p).rival; }
+
+    /** Something has come out that does his rival no good. */
+    public static void weaken(ServerPlayer p, int by) {
+        Guest g = guest(p);
+        g.power = FigureRules.power(g.power - by);
+        dirty(p);
+    }
+
+    /** They have spoken with each other in the baths. */
+    public static void spoke(ServerPlayer p, Figure f, int by, String topic) {
+        meet(p, f);
+        remember(p, f, by, "bath", "#rebuildrome.topic." + topic);
+    }
+
+    /** A small kindness nobody keeps in mind for long. */
+    public static void like(ServerPlayer p, Figure f, int by) {
+        Tie t = guest(p).tie(f);
+        t.regard = FigureRules.regard(t.regard + by);
+        dirty(p);
+    }
+
     public static MutableComponent name(Figure f) { return Component.translatable(f.key("")); }
 
     private static void dirty(ServerPlayer p) { FigureState.get(p.server.overworld()).setDirty(); }

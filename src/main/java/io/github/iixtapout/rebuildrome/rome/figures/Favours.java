@@ -172,9 +172,12 @@ final class Favours {
                 return Component.translatable(f.key("bless.said"));
             }, day, p));
             case APOLLONIOS -> out.add(new Choice("house", Component.translatable(f.key("house")), Component.translatable(f.key(t.regard < 15 ? "house.none" : t.regard < FigureRules.FRIEND ? "house.some" : "house.most")), false, () -> null));
-            case SYRUS -> out.add(favour("rumour", f, t, -20, next, FigureService.price(p, 18), coins, free, () -> TombService.reveal(p)
+            case SYRUS -> {
+                if (io.github.iixtapout.rebuildrome.rome.places.PlaceService.on(p.server.overworld())) out.add(new Choice("tavern", Component.translatable(f.key("tavern")), Component.translatable(f.key("tavern.hint")), true, () -> { io.github.iixtapout.rebuildrome.rome.places.PlaceService.open(p, io.github.iixtapout.rebuildrome.rome.places.Haunt.TAVERN); return null; }));
+                out.add(favour("rumour", f, t, -20, next, FigureService.price(p, 18), coins, free, () -> TombService.reveal(p)
                     .map(at -> (Component) Component.translatable(f.key("rumour.said"), (int) Math.hypot(at.getX() - p.getX(), at.getZ() - p.getZ()), Component.translatable("rebuildrome.compass." + io.github.iixtapout.rebuildrome.military.raid.RaidService.compass(at.getX() - p.getBlockX(), at.getZ() - p.getBlockZ()))))
                     .orElseGet(() -> { p.getInventory().placeItemBackInInventory(new ItemStack(RRRegistries.DENARIUS.get(), FigureService.price(p, 18))); return Component.translatable(f.key("rumour.none")); }), day, p));
+            }
         }
     }
 

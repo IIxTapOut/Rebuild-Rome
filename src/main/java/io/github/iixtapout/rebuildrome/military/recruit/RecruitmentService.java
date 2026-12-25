@@ -308,6 +308,7 @@ public final class RecruitmentService {
         army.putString("role", role.id());
         mob.getPersistentData().put(ARMY_KEY, army);
         EmpireState.get(c.level()).addSoldier(c.colony().id(), mob.getUUID());
+        io.github.iixtapout.rebuildrome.rome.experts.ExpertService.enlisted(c.level(), c.colony().id(), mob);
         Garrison.provide(c.level(), mob, role, new java.util.Random());
         return Optional.of(mob);
     }

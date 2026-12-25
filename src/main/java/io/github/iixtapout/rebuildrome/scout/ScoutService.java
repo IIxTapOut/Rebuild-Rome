@@ -94,6 +94,13 @@ public final class ScoutService {
         MapService.send(p);
     }
 
+    /** A spy of the player himself has looked round there; he is not caught. */
+    public static void arrived(ServerLevel level, SettlementState s, ServerPlayer p) {
+        ScoutState st = ScoutState.get(level);
+        back(level, st, s, p, false);
+        st.setDirty();
+    }
+
     /** What he sees. If the town is not loaded he counts the men it should have. */
     static ScoutState.Report look(ServerLevel level, SettlementState s, String own) {
         int foot = Garrison.strength(level, s)[0], riders = 0;

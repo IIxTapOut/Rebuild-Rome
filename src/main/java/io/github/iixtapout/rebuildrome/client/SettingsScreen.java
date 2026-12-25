@@ -40,7 +40,8 @@ public final class SettingsScreen extends Screen {
     private static final List<Factor> ROME_FACTORS = List.of(new Factor("standing", RRConfig.SENATE_SPEED), new Factor("houseprice", RRConfig.DOMUS_COST), new Factor("romepeople", RRConfig.ROME_PEOPLE), new Factor("rival", RRConfig.ROME_RIVAL), new Factor("affairs", RRConfig.ROME_AFFAIRS), new Factor("trade", RRConfig.ROME_TRADE));
     private static final List<Switch> ROME_SWITCHES = List.of(new Switch("rome", RRConfig.ROME), new Switch("romestart", RRConfig.ROME_START), new Switch("senate", RRConfig.SENATE), new Switch("elections", RRConfig.SENATE_ELECTIONS),
             new Switch("votes", RRConfig.SENATE_MOTIONS), new Switch("letters", RRConfig.SENATE_LETTERS), new Switch("lenient", RRConfig.SENATE_LENIENT), new Switch("rubicon", RRConfig.SENATE_RUBICON), new Switch("outfit", RRConfig.SENATE_OUTFIT),
-            new Switch("house", RRConfig.DOMUS), new Switch("housefree", RRConfig.DOMUS_FREE), new Switch("romelife", RRConfig.ROME_LIFE), new Switch("figures", RRConfig.ROME_FIGURES), new Switch("carriage", RRConfig.ROME_CARRIAGE));
+            new Switch("house", RRConfig.DOMUS), new Switch("housefree", RRConfig.DOMUS_FREE), new Switch("romelife", RRConfig.ROME_LIFE), new Switch("figures", RRConfig.ROME_FIGURES), new Switch("carriage", RRConfig.ROME_CARRIAGE),
+            new Switch("places", RRConfig.ROME_PLACES), new Switch("experts", RRConfig.ROME_EXPERTS));
     /** Ready-made mixtures, in the order of {@link #FACTORS}; what comes after them there stays as it is. */
     private static final Map<String, double[]> MIXTURES = new java.util.LinkedHashMap<>();
     static {

@@ -44,7 +44,7 @@ public final class Stipendium {
     public static int due(ServerLevel level, int colony) {
         int sum = 0;
         for (var id : EmpireState.get(level).army(colony)) if (level.getEntity(id) instanceof Mob m && m.isAlive()) sum += price(m);
-        return StipendRules.due(sum, RRConfig.PRICE_FACTOR.get());
+        return StipendRules.due(sum, RRConfig.PRICE_FACTOR.get() * io.github.iixtapout.rebuildrome.rome.experts.ExpertRules.pay(io.github.iixtapout.rebuildrome.rome.experts.ExpertService.level(level, colony, io.github.iixtapout.rebuildrome.rome.experts.ExpertRules.Craft.STEWARD)));
     }
 
     /** What such a man costs in denarii when he is hired. */

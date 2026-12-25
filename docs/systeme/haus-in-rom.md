@@ -20,12 +20,12 @@ Jedes Teil hat zwei Stufen: Putz und Ziegel, dann Marmor und Gold. Das Atrium wi
 
 | Flügel | Nutzen (Stufe 1 / 2) |
 |---|---|
-| Bibliothek | Ansehen wächst 10 / 20 % schneller |
+| Bibliothek | Ansehen wächst 10 / 20 % schneller; zwei Abschriften zugleich, auch von hier aus (`orte.md`) |
 | Turm | Aufträge und Abstimmungen 1 / 2 Tage eher |
 | Speisesaal, Wintergarten, Rüstkammer | Geschenke an Optimaten, Popularen, Feldherren 30 / 50 % billiger |
 | Bad | heilt, 15 Minuten zusätzliche Herzen |
 | Gemächer | nach dem Schlafen Ruhm und Schutz, einmal am Tag |
-| Hausheiligtum | mehr Glück bei Wahlen und Abstimmungen |
+| Hausheiligtum | mehr Glück bei Wahlen und Abstimmungen; opfern wie im Tempel, günstiger um 5 / 10 % (`orte.md`) |
 | Werkstatt | Zuschüsse des Senats 15 / 30 % höher |
 | Schreibstube | Seite mit allem, was in der eigenen Stadt und im Reich geschieht; Verträge und Speicher von Rom aus / Maultierzüge ein Viertel schneller |
 

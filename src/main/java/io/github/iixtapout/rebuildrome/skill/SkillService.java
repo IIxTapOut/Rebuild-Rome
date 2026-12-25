@@ -69,7 +69,12 @@ public final class SkillService {
 
     /** Sum of an effect the player has learnt or earned. */
     public static double value(Player p, String effect) {
-        if (!(p instanceof ServerPlayer) || !RRConfig.SKILLS_ENABLED.get()) return 0;
+        if (!(p instanceof ServerPlayer)) return 0;
+        return learnt(p, effect) + io.github.iixtapout.rebuildrome.rome.places.Boons.value(p, effect);
+    }
+
+    private static double learnt(Player p, String effect) {
+        if (!RRConfig.SKILLS_ENABLED.get()) return 0;
         SkillData d = data(p);
         if (d.empty()) return 0;
         Object tree = SkillRegistry.INSTANCE.skills();

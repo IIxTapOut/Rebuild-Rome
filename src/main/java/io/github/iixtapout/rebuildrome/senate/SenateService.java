@@ -394,7 +394,7 @@ public final class SenateService {
 
     /** Friends and enemies of the player, and a rival who stands against him. */
     private static int people(ServerPlayer p, Member m) {
-        return io.github.iixtapout.rebuildrome.rome.figures.FigureService.votes(p) - (m.ballot.motion == null ? io.github.iixtapout.rebuildrome.rome.figures.FigureService.against(p, m) : 0);
+        return (int) Math.round(io.github.iixtapout.rebuildrome.rome.places.Boons.value(p, "votes")) + io.github.iixtapout.rebuildrome.rome.figures.FigureService.votes(p) - (m.ballot.motion == null ? io.github.iixtapout.rebuildrome.rome.figures.FigureService.against(p, m) : 0);
     }
 
     /** Votes that can be expected at the moment, without the luck of the day. */
@@ -552,6 +552,7 @@ public final class SenateService {
         io.github.iixtapout.rebuildrome.rome.figures.FigureService.onNewDay(level, day);
         io.github.iixtapout.rebuildrome.rome.affairs.AffairService.onNewDay(level, day);
         io.github.iixtapout.rebuildrome.rome.trade.TradeService.onNewDay(level, day);
+        io.github.iixtapout.rebuildrome.rome.experts.ExpertService.onNewDay(level, day);
         if (!on(level)) return;
         SenateState st = SenateState.get(level);
         for (Member m : st.all()) {

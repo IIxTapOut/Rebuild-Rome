@@ -638,6 +638,7 @@ public final class RetinueService {
         }
         c.woundedAt = now(server);
         c.healedAt = c.woundedAt + RetinueRules.recovery(c.def().recovery() * RRConfig.RETINUE_RECOVERY.get(), c.place != null, c.trait("medicina"));
+        c.healedAt = c.woundedAt + (long) ((c.healedAt - c.woundedAt) * io.github.iixtapout.rebuildrome.rome.experts.ExpertRules.wound(io.github.iixtapout.rebuildrome.rome.experts.ExpertService.level(server.overworld(), c.owner, io.github.iixtapout.rebuildrome.rome.experts.ExpertRules.Craft.MEDICUS)));
         RetinueState.get(server).setDirty();
         long min = Math.max(1, Math.round((c.healedAt - c.woundedAt) / 1200.0));
         tell(p, ChatFormatting.YELLOW, c.place == null ? "wounded" : "wounded_at", c.name, min, c.placeName);

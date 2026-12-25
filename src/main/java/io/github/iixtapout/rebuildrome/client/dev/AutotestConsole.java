@@ -104,6 +104,11 @@ final class AutotestConsole {
                 case "retinue" -> PacketDistributor.sendToServer(new io.github.iixtapout.rebuildrome.retinue.RetinueNetwork.Order(arg));
                 case "retinuehover" -> io.github.iixtapout.rebuildrome.client.RetinueScreen.devHover = arg;
                 case "senate" -> { if (arg.isEmpty()) PacketDistributor.sendToServer(new io.github.iixtapout.rebuildrome.senate.SenateNetwork.Act("")); else if (arg.startsWith("tab ")) io.github.iixtapout.rebuildrome.client.SenateScreen.devTab(Integer.parseInt(arg.substring(4))); else PacketDistributor.sendToServer(new io.github.iixtapout.rebuildrome.senate.SenateNetwork.Act(arg)); }
+                case "haunt" -> {                                                       // haunt <tavern|baths|temple|library>: in front of its door
+                    BlockPos at = server.submit(() -> io.github.iixtapout.rebuildrome.rome.places.PlaceService.door(server.getPlayerList().getPlayers().get(0), io.github.iixtapout.rebuildrome.rome.places.Haunt.of(arg))).join();
+                    RebuildRome.LOGGER.info("[Console] {} at {}", arg, at);
+                    if (at != null) mc.player.connection.sendCommand("tp @s " + at.getX() + " " + (at.getY() + 14) + " " + at.getZ());
+                }
                 case "travel" -> {                                                      // travel stand <place>: goes to the wagon of a place (-1 = Rome); travel open; travel ride <place>
                     String[] a = arg.split(" ");
                     var man = server.getPlayerList().getPlayers().get(0);
