@@ -140,8 +140,9 @@ public final class FigureGameTests {
                 if (l(o, Option.Kind.DEED)) {                            // a promise, kept
                     helper.assertTrue(desk.pledges.size() == 1, "nothing promised");
                     double standing = m.standing;
-                    Deeds.count(p, "camps");
-                    helper.assertTrue(desk.pledges.isEmpty() && m.standing > standing + 4, "kept for nothing: " + standing + " -> " + m.standing);
+                    String deed = o.lines.stream().filter(q -> q.kind() == Option.Kind.DEED).findFirst().orElseThrow().what();
+                    if (deed.equals("camps")) Deeds.count(p, deed); else AffairService.deed(p, deed);
+                    helper.assertTrue(desk.pledges.isEmpty() && m.standing >= standing + 3, a + " kept for nothing: " + standing + " -> " + m.standing);
                 }
             }
             // ---- whoever does not decide gets the last way out

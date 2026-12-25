@@ -93,6 +93,21 @@ public final class BlueprintPlacer {
             this.total = bp.sizeX() * bp.sizeY() * bp.sizeZ();
         }
 
+        /** How much of the building stands already {@code dy} blocks higher than planned: share of its blocks that are there (0..1). */
+        public double likeness(ServerLevel level, int dy) {
+            BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+            int sx = bp.sizeX(), sz = bp.sizeZ(), all = 0, there = 0;
+            for (int i = 0; i < total; i++) {
+                int idx = bp.paletteIndex(i % sx, i / (sx * sz), i / sx % sz);
+                BlockState s = states.get(idx);
+                if (kinds.get(idx) != Kind.NORMAL || s.isAir() || s.is(net.minecraft.tags.BlockTags.DIRT)) continue;      // the ground looks like that anyway
+                int[] r = rotate(i % sx, i / sx % sz, bp, rotation);
+                all++;
+                if (level.getBlockState(pos.set(origin.getX() + r[0], origin.getY() + i / (sx * sz) + dy, origin.getZ() + r[1])).is(s.getBlock())) there++;
+            }
+            return all == 0 ? 0 : there / (double) all;
+        }
+
         /** World position of blueprint (0,0,0) after rotation. */
         public BlockPos origin() { return origin; }
 

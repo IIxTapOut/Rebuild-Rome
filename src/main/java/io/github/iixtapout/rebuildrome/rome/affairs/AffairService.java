@@ -151,6 +151,15 @@ public final class AffairService {
         p.playNotifySound(SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 1, 0.9f);
     }
 
+    /** Something about a province; not if he has another matter before him. */
+    public static void province(ServerPlayer p, Affair a, SettlementState s) {
+        if (!on(p.server.overworld()) || !SenateService.member(p).met || desk(p).now != null || desk(p).pledges.stream().anyMatch(q -> q.of == a)) return;
+        Desk d = desk(p);
+        d.realm = s.id();
+        d.realmName = s.name();
+        begin(p, a);
+    }
+
     static MutableComponent button() {
         return Component.translatable("rebuildrome.affair.open").withStyle(s -> s.withColor(ChatFormatting.GREEN).withBold(true).withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/rom ereignis"))
                 .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.translatable("rebuildrome.affair.open.hint"))));
@@ -265,7 +274,9 @@ public final class AffairService {
             case RELATION -> Component.literal(d.realmName + " " + signed(q.by())).withColor(good);
             case MEN, LENT, ESCAPED -> Component.translatable(key, q.by()).withColor(q.kind() == Kind.ESCAPED ? COSTS : ok ? GOOD : LACKS);
             case STEPS, RAID -> Component.translatable(key).withColor(q.kind() == Kind.RAID ? BAD : GOOD);
-            case CHEER -> Component.translatable(key).withColor(GOOD);
+            case CHEER, MILD, RECALL -> Component.translatable(key).withColor(GOOD);
+            case UNREST -> Component.translatable(key, signed(q.by())).withColor(q.by() < 0 ? GOOD : BAD);
+            case LOYALTY -> Component.translatable(key, signed(q.by())).withColor(good);
             case DEED -> Component.translatable(key + "." + q.what(), q.more()).withColor(COSTS);
             case FOLLOW -> null;
         };
@@ -323,6 +334,7 @@ public final class AffairService {
             case RAID -> { if (d.realm != null && !colonies(p).isEmpty()) SettlementManager.get(level).get(d.realm).ifPresent(s -> RaidService.announce(level, colonies(p).getFirst().id(), s, day)); }
             case DEED -> d.pledges.add(new Pledge(a, option(a, lines), q.what(), day + q.more()));
             case ESCAPED -> hunt(p, d, a, option(a, lines), q.by(), day);
+            case UNREST, LOYALTY, MILD, RECALL -> io.github.iixtapout.rebuildrome.diplomacy.province.ProvinceService.change(level, d.realm, q.kind().name().toLowerCase(java.util.Locale.ROOT), q.by());
             case FOLLOW -> d.later.add(new Later(Affair.valueOf(q.what()), day + q.more()));
         }
         d.realm = lines.stream().anyMatch(q -> q.kind() == Kind.DEED) ? d.realm : null;

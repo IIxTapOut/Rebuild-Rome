@@ -2,6 +2,15 @@
 
 Neueste Einträge oben. Format: `## JJJJ-MM-TT – Kurztitel` + Stichpunkte.
 
+## 2026-12-25 (abends) – Provinzen regieren, unterbrochener Bau geht weiter
+- **Provinzen:** Eroberte Städte wollen regiert werden. Du bestimmst Steuern und Besatzung, schickst Senatoren als Statthalter und bezahlst Straßen, Tempel, Märkte, Thermen und Kastelle, die dann wirklich dort stehen. Zu harte
+  Herrschaft endet im Aufstand. Nach ruhigen Jahren werden die Leute römische Bürger und stimmen im Senat für dich. Abgaben gibt es in Münzen oder als Waren in dein Handelshaus. `/rom provinzen`, `docs/systeme/provinzen.md`.
+- **Drei neue Ereignisse:** Aufruhr in der Provinz, Klage gegen den Statthalter, Gesandte.
+- **Einstellungen:** Provinzen, Unruhe in Provinzen.
+- **Behoben:** Wer das Spiel verließ, während in der Nähe ein Dorf gebaut wurde, fand es danach für immer halb fertig vor. Jetzt geht der Bau dort weiter, wo er aufgehört hat. Das gilt auch für neue Häuser wachsender Städte,
+  Weltwunder, dein Haus in Rom und Bauten in Provinzen. **Halbe Dörfer in alten Welten werden erkannt und fertig gebaut**, sobald du in ihre Nähe kommst.
+- Eine Siedlung, die noch im Bau ist, kann nicht mehr einfach erobert werden.
+
 ## 2026-12-25 (abends) – Orte mit Nutzen, Fachleute
 - **Schenke, Thermen, Tempel und Bibliothek** in Rom sind nicht mehr nur Kulisse. `/rom orte` zeigt, was es heute wo gibt. `docs/systeme/orte.md`.
   - **Schenke:** wahre Gerüchte (Räuberlager, fremde Städte, knappe Waren, Peinliches über deinen Rivalen), Würfel und Wein für alle.

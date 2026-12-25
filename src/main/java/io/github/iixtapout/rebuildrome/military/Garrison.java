@@ -41,7 +41,8 @@ public final class Garrison {
 
     /** Full strength of a town now: {foot soldiers, riders}. A capital is weaker for every town its king has lost. */
     public static int[] strength(ServerLevel level, io.github.iixtapout.rebuildrome.settlement.sim.SettlementState s) {
-        if (!s.capital()) return new int[]{footSoldiers(s.tier()), riders(s.tier())};
+        double more = io.github.iixtapout.rebuildrome.diplomacy.province.ProvinceService.men(level, s);      // Roman soldiers in a province
+        if (!s.capital()) return new int[]{(int) Math.round(footSoldiers(s.tier()) * more), (int) Math.round(riders(s.tier()) * more)};
         if (io.github.iixtapout.rebuildrome.senate.SenateService.isRome(s)) return new int[]{CapitalRules.ROME_FOOT, CapitalRules.ROME_RIDERS};
         int lost = io.github.iixtapout.rebuildrome.capital.CapitalService.lost(level, s);
         return new int[]{CapitalRules.foot(lost), CapitalRules.riders(lost)};
@@ -64,16 +65,20 @@ public final class Garrison {
     /** Living garrison of a settlement: {foot soldiers, riders}. */
     public static int[] count(ServerLevel level, BlockPos center, java.util.UUID settlement) {
         int[] n = new int[2];
-        var town = io.github.iixtapout.rebuildrome.settlement.sim.SettlementManager.get(level).get(settlement);
-        double far = town.isPresent() && town.get().capital() ? io.github.iixtapout.rebuildrome.senate.SenateService.isRome(town.get()) ? 230 : 170 : 100;
-        var box = new net.minecraft.world.phys.AABB(center).inflate(far, 64, far);
-        for (Mob m : level.getEntitiesOfClass(Mob.class, box, m -> m.isAlive() && m.getPersistentData().contains(GARRISON_KEY))) {
+        for (Mob m : men(level, center, settlement)) {
             var t = m.getPersistentData().getCompound(GARRISON_KEY);
-            if (!t.getString("s").equals(settlement.toString())) continue;
             if (t.getString("role").equals("elephant")) continue;
             n[t.getString("role").equals("cavalry") || t.getString("role").equals("horse_archer") ? 1 : 0]++;
         }
         return n;
+    }
+
+    /** Every living soldier of its garrison that is loaded. */
+    public static List<Mob> men(ServerLevel level, BlockPos center, java.util.UUID settlement) {
+        var town = io.github.iixtapout.rebuildrome.settlement.sim.SettlementManager.get(level).get(settlement);
+        double far = town.isPresent() && town.get().capital() ? io.github.iixtapout.rebuildrome.senate.SenateService.isRome(town.get()) ? 230 : 170 : 100;
+        var box = new net.minecraft.world.phys.AABB(center).inflate(far, 64, far);
+        return level.getEntitiesOfClass(Mob.class, box, m -> m.isAlive() && m.getPersistentData().contains(GARRISON_KEY) && m.getPersistentData().getCompound(GARRISON_KEY).getString("s").equals(settlement.toString()));
     }
 
     /**

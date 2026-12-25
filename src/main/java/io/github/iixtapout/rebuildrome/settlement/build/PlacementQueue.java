@@ -31,8 +31,10 @@ public final class PlacementQueue {
 
     /** Returned to callers to observe completion. */
     public static final class Ticket {
-        private volatile boolean done;
+        private volatile boolean done, dropped;
         public boolean isDone() { return done; }
+        /** Leaves the work as it is, as if the world had been left (tests). */
+        public void drop() { dropped = true; }
     }
 
     private record Entry(ServerLevel level, Job job, Ticket ticket) {}
@@ -84,7 +86,7 @@ public final class PlacementQueue {
         long t = System.nanoTime();
         String what = RebuildRome.LOGGER.isDebugEnabled() ? e.job().describe() : "";
         try {
-            finished = e.job().step(e.level(), slice);
+            finished = e.ticket().dropped || e.job().step(e.level(), slice);
         } catch (RuntimeException ex) {
             RebuildRome.LOGGER.error("Placement job failed: {}", e.job().describe(), ex);
             finished = true;

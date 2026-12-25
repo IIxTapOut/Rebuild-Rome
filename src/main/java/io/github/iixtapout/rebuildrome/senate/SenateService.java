@@ -394,7 +394,7 @@ public final class SenateService {
 
     /** Friends and enemies of the player, and a rival who stands against him. */
     private static int people(ServerPlayer p, Member m) {
-        return (int) Math.round(io.github.iixtapout.rebuildrome.rome.places.Boons.value(p, "votes")) + io.github.iixtapout.rebuildrome.rome.figures.FigureService.votes(p) - (m.ballot.motion == null ? io.github.iixtapout.rebuildrome.rome.figures.FigureService.against(p, m) : 0);
+        return io.github.iixtapout.rebuildrome.diplomacy.province.ProvinceService.votes(p) + (int) Math.round(io.github.iixtapout.rebuildrome.rome.places.Boons.value(p, "votes")) + io.github.iixtapout.rebuildrome.rome.figures.FigureService.votes(p) - (m.ballot.motion == null ? io.github.iixtapout.rebuildrome.rome.figures.FigureService.against(p, m) : 0);
     }
 
     /** Votes that can be expected at the moment, without the luck of the day. */

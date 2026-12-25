@@ -71,6 +71,7 @@ public final class RebuildRome {
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.life.LifeService::onJoin);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.rome.desk.DeskService::onUse);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.rome.travel.CarriageService::onServerTick);
+        NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.diplomacy.province.ProvinceService::onServerTick);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.rome.places.PlaceService::onServerTick);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.rome.places.PlaceService::onServerStopped);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.rome.experts.ExpertService::onServerTick);
@@ -165,6 +166,7 @@ public final class RebuildRome {
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.military.recruit.Recovery::onServerTick);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.military.recruit.Recovery::onDamage);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.settlement.SettlementGrowthService::onServerTick);
+        NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.settlement.SettlementService::onServerTick);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.diplomacy.DiplomacyService::onServerTick);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.trade.SettlementMarket::onInteract);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.diplomacy.ConquestService::onServerTick);

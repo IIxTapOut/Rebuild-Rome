@@ -28,7 +28,8 @@
 ## Krieg
 - Kriegserklärung → Recruits-Status „Feind“; Kriegsziele: Tribut, Plünderung, Eroberung, Vasall.
 - Eroberung: Siedlungszentrum halten (Recruits-Claim/Belagerung) → Siedlung wird Provinz, zahlt Tribut,
-  wächst unter Spielerflagge weiter (behält ihren Baustil).
+  wächst unter Spielerflagge weiter (behält ihren Baustil). Danach wird sie regiert: `provinzen.md`.
+- Eine Siedlung, die gerade erst gebaut wird, hat noch keine Verteidiger und kann nicht erobert werden.
 - KI greift ebenfalls an: Überfälle (MineColonies-Raid-System mit Kultur-Einheiten) bis hin zu echten Feldzügen.
 
 ## Kriege zwischen KI-Fraktionen (ADR-0005)

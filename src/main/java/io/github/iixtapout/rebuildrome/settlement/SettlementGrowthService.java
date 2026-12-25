@@ -21,11 +21,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
-import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
-import java.util.Set;
-import java.util.UUID;
 
 /**
  * Lets AI settlements grow: prosperity accumulates over in-game time even while nobody is near (numbers only);
@@ -35,7 +32,6 @@ public final class SettlementGrowthService {
     private static final int INTERVAL = 600;          // ticks
     private static final int AREA_RADIUS = 76;        // plan radius + terrain margin
     private static final int BUILD_DISTANCE = 220;    // player distance that triggers construction
-    private static final Set<UUID> BUSY = new HashSet<>();
 
     private SettlementGrowthService() {}
 
@@ -63,14 +59,15 @@ public final class SettlementGrowthService {
             }
             manager.setDirty();
             if (!playerNear(level, s.center()) || !areaLoaded(level, s.center())) continue;
-            if (s.builtTier() < s.tier() && !s.capital()) startExpansion(level, s);
+            if (s.works() != null && s.works().founding) continue;                                 // first things first
+            if ((s.builtTier() < s.tier() || s.works() != null && !s.works().running) && !s.capital()) startExpansion(level, s);
             else muster(level, s, now);
         }
     }
 
     /** Debug/command: lets the settlement grow one tier right now and starts construction immediately. */
     public static Optional<SettlementBuilder.Expansion> growNow(ServerLevel level, SettlementState s) {
-        if (s.tier() >= SettlementGrowth.MAX_TIER || s.capital()) return Optional.empty();
+        if (s.tier() >= SettlementGrowth.MAX_TIER || s.capital() || s.works() != null && s.works().founding) return Optional.empty();
         s.setTier(s.tier() + 1);
         s.setProsperity(0);
         SettlementManager.get(level).setDirty();
@@ -78,8 +75,13 @@ public final class SettlementGrowthService {
         return startExpansion(level, s);
     }
 
+    /** Goes on with new houses that were broken off when the world was left. */
+    public static Optional<SettlementBuilder.Expansion> goOn(ServerLevel level, SettlementState s) { return startExpansion(level, s); }
+
+    private static boolean busy(SettlementState s) { return s.works() != null && s.works().running; }
+
     private static Optional<SettlementBuilder.Expansion> startExpansion(ServerLevel level, SettlementState s) {
-        if (!BUSY.add(s.id())) return Optional.empty(); // a later update picks up the newer tier
+        if (busy(s)) return Optional.empty();           // a later update picks up the newer tier
         int forTier = s.tier();
         var expansion = SettlementBuilder.expand(level, s, lvl -> finish(lvl, s, forTier));
         if (expansion.isEmpty()) finish(level, s, forTier); // nothing new to build at this tier: still reinforce
@@ -88,7 +90,7 @@ public final class SettlementGrowthService {
     }
 
     private static void finish(ServerLevel level, SettlementState s, int forTier) {
-        BUSY.remove(s.id());
+        s.setWorks(null);
         s.setBuiltTier(Math.max(s.builtTier(), forTier));
         SettlementManager.get(level).setDirty();
         reinforce(level, s);
@@ -99,7 +101,7 @@ public final class SettlementGrowthService {
      * a besieger who stays cuts it off from new men.
      */
     public static int muster(ServerLevel level, SettlementState s, long now) {
-        if (BUSY.contains(s.id()) || s.roads() == null || s.factionId() == null) return 0;
+        if (busy(s) || s.roads() == null || s.factionId() == null) return 0;
         if (s.lastMuster() < 0) { s.setLastMuster(now); return 0; }
         double days = (now - s.lastMuster()) / 24000.0;
         if (days < 1 || !entitiesLoaded(level, s.center()) || foughtOver(level, s)) return 0;

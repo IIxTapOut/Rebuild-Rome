@@ -39,6 +39,9 @@ public final class CapitalState extends SavedData {
         public boolean wonderBuilt;
         /** Quarter turns of the whole wonder: a harbour looks out to the sea. */
         public int wonderTurns;
+        /** While the wonder is built: floor of each piece that was begun (MIN_VALUE = not yet), and how many are finished; the first entry is the levelled land. */
+        public int[] pieces = {};
+        public int piecesDone;
         /** Day help was sent last, −1 = never. */
         public long helped = -1;
         /** The players have heard of it. */
@@ -93,6 +96,8 @@ public final class CapitalState extends SavedData {
             if (c.wonder != null) t.putLong("wonder", c.wonder.asLong());
             t.putBoolean("wonderBuilt", c.wonderBuilt);
             t.putInt("wonderTurns", c.wonderTurns);
+            t.putIntArray("pieces", c.pieces);
+            t.putInt("piecesDone", c.piecesDone);
             t.putLong("helped", c.helped);
             t.putBoolean("told", c.told);
             l.add(t);
@@ -115,6 +120,8 @@ public final class CapitalState extends SavedData {
             if (t.contains("wonder")) c.wonder = BlockPos.of(t.getLong("wonder"));
             c.wonderBuilt = t.getBoolean("wonderBuilt");
             c.wonderTurns = t.getInt("wonderTurns");
+            c.pieces = t.getIntArray("pieces");
+            c.piecesDone = t.getInt("piecesDone");
             c.helped = t.getLong("helped");
             c.told = t.getBoolean("told");
             s.all.put(c.culture, c);

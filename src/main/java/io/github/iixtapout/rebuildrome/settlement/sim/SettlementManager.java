@@ -33,6 +33,12 @@ public final class SettlementManager extends SavedData {
         setDirty();
     }
 
+    /** While somebody builds, there is always something new to write down. */
+    @Override
+    public boolean isDirty() {
+        return super.isDirty() || settlements.values().stream().anyMatch(s -> s.works() != null && s.works().running);
+    }
+
     /** For tests that must not leave a village behind. */
     public void remove(UUID id) {
         settlements.remove(id);

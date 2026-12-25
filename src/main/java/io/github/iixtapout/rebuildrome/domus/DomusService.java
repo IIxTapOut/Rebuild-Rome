@@ -178,6 +178,10 @@ public final class DomusService {
     /** Sets a part up; {@code piece} null = lawn. What the player kept there comes back to him. */
     public static PlacementQueue.Ticket build(ServerLevel level, Site site, Slot s, Piece piece, int lv, ServerPlayer by) {
         String file = piece != null ? piece.path() + lv : s.wing() ? "hortulus1" : "hof1";
+        DomusState st = DomusState.get(level);
+        st.unfinished.add(s);
+        st.raising.add(s);
+        st.setDirty();
         List<PlacementQueue.Job> jobs = new ArrayList<>();
         int w = s.wing() ? 20 : 21, d = s == Slot.HOUSE ? 22 : 21, x0 = s.x + (s.wing() && s.turned ? 1 : 0), x1 = s.x + w - 1 - (s.wing() && !s.turned ? 1 : 0);    // the wall of the house stays
         BlockPos a = site.at(x0, 1, s.z), b = site.at(x1, HIGH, s.z + d - 1);
@@ -185,7 +189,6 @@ public final class DomusService {
         jobs.add(PlacementQueue.once("house: things", l -> empty(l, site, min, max, by)));
         jobs.add(PlacementQueue.clearBox(min, max));
         jobs.add(PlacementQueue.lazy("house: " + file, () -> piece(level, site, s, file, 0)));
-        DomusState st = DomusState.get(level);
         if (s == Slot.HOUSE) {
             if (!st.stands.containsKey(Slot.COURT)) jobs.add(PlacementQueue.lazy("house: yard", () -> piece(level, site, Slot.COURT, "hof1", 0)));
             for (Slot q : Slot.WINGS) if (q.needs() == s && !st.stands.containsKey(q)) jobs.add(PlacementQueue.lazy("house: lawn", () -> piece(level, site, q, "hortulus1", 0)));
@@ -194,6 +197,9 @@ public final class DomusService {
         for (Slot q : Slot.WINGS) if (q.needs() == s && st.stands.containsKey(q)) jobs.add(PlacementQueue.lazy("house: passage", () -> piece(level, site, q, "gang1", 19)));   // rebuilt walls are opened again
         jobs.add(PlacementQueue.once("house: finish", l -> {
             finish(l, min, max, site.turns + (s.turned ? 2 : 0));
+            st.unfinished.remove(s);
+            st.raising.remove(s);
+            st.setDirty();
             l.getEntitiesOfClass(ItemEntity.class, AABB.encapsulatingFullBlocks(min, max).inflate(3)).forEach(ItemEntity::discard);      // ladders and doors that fell off the old walls
             Vec3 c = Vec3.atCenterOf(new BlockPos((min.getX() + max.getX()) / 2, min.getY() + 4, (min.getZ() + max.getZ()) / 2));
             l.sendParticles(net.minecraft.core.particles.ParticleTypes.CLOUD, c.x, c.y, c.z, 80, 8, 3, 8, 0.02);
@@ -283,6 +289,7 @@ public final class DomusService {
         if (level.players().stream().noneMatch(p -> p.blockPosition().distSqr(door) < 70 * 70) || !level.isLoaded(door)) return;
         if (level.getEntitiesOfClass(WanderingTrader.class, new AABB(door).inflate(4), e -> e.isAlive() && e.getPersistentData().contains(STEWARD)).isEmpty()) steward(level, door, site.turns);
         DomusState st = DomusState.get(level);
+        for (Slot s : List.copyOf(st.unfinished)) if (!st.raising.contains(s)) build(level, site, s, st.stands.get(s), st.levels.getOrDefault(s, 1), null);      // broken off when the world was left
         for (var e : st.stands.entrySet()) {
             if (e.getValue() != Piece.BALNEUM) continue;
             Slot s = e.getKey();

@@ -200,7 +200,11 @@ public final class DeskService {
         for (int k = 0; k < Math.min(3, war.size()); k++) line(l, p, "minecraft:red_banner", DANGER, k == 2 && war.size() > 3 ? t("war.more", war.size() - 2) : t("war", war.get(k)), "board 2");
         line(l, p, "minecraft:white_banner", war.isEmpty() ? GOOD : PLAIN, t(war.isEmpty() ? "peace" : "friends", friends), "board 2");
         int tribute = ds.tribute(own);
-        if (provinces > 0 || tribute > 0) line(l, p, "minecraft:gold_ingot", tribute > 0 ? WARN : PLAIN, tribute > 0 ? t("tribute", provinces, tribute) : t("provinces", provinces), "board 2");
+        if (provinces > 0 && io.github.iixtapout.rebuildrome.diplomacy.province.ProvinceService.on()) {
+            int[] sum = io.github.iixtapout.rebuildrome.diplomacy.province.ProvinceService.sum(p);
+            int worst = sum[2];
+            line(l, p, "minecraft:gold_ingot", worst >= io.github.iixtapout.rebuildrome.diplomacy.province.ProvinceRules.WARNING ? DANGER : tribute > 0 ? WARN : PLAIN, t("governed", sum[0], sum[1], worst, tribute), "province");
+        } else if (provinces > 0 || tribute > 0) line(l, p, "minecraft:gold_ingot", tribute > 0 ? WARN : PLAIN, tribute > 0 ? t("tribute", provinces, tribute) : t("provinces", provinces), "board 2");
     }
 
     private static MutableComponent t(String key, Object... args) { return Component.translatable("rebuildrome.desk." + key, args); }

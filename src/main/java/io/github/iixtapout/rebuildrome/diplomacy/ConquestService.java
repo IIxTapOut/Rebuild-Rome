@@ -44,7 +44,8 @@ public final class ConquestService {
             var pf = DiplomacyState.get(level).playerFaction(p.getUUID());
             if (pf == null) continue;
             var s = SettlementManager.get(level).nearest(p.blockPosition(), AGORA_RADIUS + 2);
-            if (s.isEmpty() || s.get().factionId() == null || s.get().factionId().equals(pf)) continue;
+            if (s.isEmpty() || s.get().factionId() == null || s.get().factionId().equals(pf)
+                    || s.get().works() != null && s.get().works().founding) continue;                 // still being built: nobody is there to defend it
             if (!DiplomacyState.get(level).relation(pf, s.get().factionId()).war()) continue;
             if (Math.abs(p.getBlockX() - s.get().center().getX()) > AGORA_RADIUS
                     || Math.abs(p.getBlockZ() - s.get().center().getZ()) > AGORA_RADIUS) continue;
@@ -59,6 +60,7 @@ public final class ConquestService {
     public static void conquer(ServerLevel level, SettlementState s, ServerPlayer by, String playerFaction) {
         String old = s.factionId();
         long day = DiplomacyService.day(level);
+        io.github.iixtapout.rebuildrome.diplomacy.province.ProvinceService.conquered(level, s, old);
         s.setFactionId(playerFaction);
         s.setLastDefeat(-1);
         SettlementManager.get(level).setDirty();
@@ -84,7 +86,10 @@ public final class ConquestService {
             String f = ds.playerFaction(p.getUUID());
             if (f != null) playerFactions.add(f);
         });
-        payTribute(level, playerFactions);
+        if (io.github.iixtapout.rebuildrome.diplomacy.province.ProvinceService.on()) {                       // governed provinces: taxes, soldiers, unrest
+            java.util.Random rnd = new java.util.Random(level.getSeed() ^ DiplomacyService.day(level) * 43L);
+            playerFactions.forEach(f -> io.github.iixtapout.rebuildrome.diplomacy.province.ProvinceService.onNewDay(level, f, rnd));
+        } else payTribute(level, playerFactions);
     }
 
     public static void payTribute(ServerLevel level, java.util.Set<String> playerFactions) {

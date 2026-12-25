@@ -90,7 +90,26 @@ public enum Affair {
             of("keep").money(90).favour(POPULARES, -3),
             of("temple").favour(OPTIMATES, 8).regard(CORNELIA, 12).standing(2),
             of("poor").favour(POPULARES, 12).regard(GALLUS, 8).cheer(2),
-            of("nothing").money(30));
+            of("nothing").money(30)),
+    /** A province is close to a revolt. */
+    UPRISING(MESSALLA,
+            of("go").promise("pacify", 3).unrest(-40).loyalty(4).standing(3).favour(MILITARES, 4).orElse().unrest(10).standing(-2),
+            of("bread").cost(40).unrest(-22).favour(POPULARES, 3),
+            of("remit").mild().unrest(-18).favour(OPTIMATES, -4),
+            of("force").unrest(-32).loyalty(-12).favour(MILITARES, 5).favour(POPULARES, -6),
+            of("nothing").unrest(6)),
+    /** The governor has filled his own pockets. */
+    EXTORTION(NASO,
+            of("recall").recall().unrest(-14).loyalty(8).favour(OPTIMATES, -5).regard(CORVUS, -15).standing(3),
+            of("repay").cost(50).unrest(-16).loyalty(6).favour(POPULARES, 4),
+            of("share").needs(30).money(75).unrest(12).loyalty(-8).favour(POPULARES, -8).regard(CORVUS, 8),
+            of("nothing").unrest(8).favour(POPULARES, -4)),
+    /** Envoys of a province that is content. */
+    DELEGATION(RULLUS,
+            of("rights").cost(35).loyalty(14).favour(POPULARES, 5).favour(OPTIMATES, -4),
+            of("gifts").money(60).loyalty(-2),
+            of("sons").men(2).loyalty(5).favour(MILITARES, 4),
+            of("nothing").unrest(4));
 
     /** Who brings the news; null = it comes from the rival. */
     public final Figure from;
@@ -109,7 +128,10 @@ public enum Affair {
     public Option option(String id) { return options.stream().filter(o -> o.id.equals(id)).findFirst().orElse(null); }
 
     /** Only comes after another one. */
-    public boolean later() { return this == RIOT; }
+    public boolean later() { return this == RIOT || provincial(); }
+
+    /** About a province of the player's; comes when things there are so far. */
+    public boolean provincial() { return this == UPRISING || this == EXTORTION || this == DELEGATION; }
 
     /** Between the player and his rival. */
     public boolean rivalry() { return from == null; }

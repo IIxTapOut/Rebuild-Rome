@@ -7,6 +7,8 @@ import io.github.iixtapout.rebuildrome.settlement.plan.GridPlanner;
 import io.github.iixtapout.rebuildrome.settlement.plan.PlotSpec;
 import io.github.iixtapout.rebuildrome.settlement.plan.Rect;
 import io.github.iixtapout.rebuildrome.settlement.plan.SettlementPlan;
+import io.github.iixtapout.rebuildrome.settlement.sim.SettlementState;
+import io.github.iixtapout.rebuildrome.settlement.sim.SettlementState.Works;
 import io.github.iixtapout.rebuildrome.terrain.Footprint;
 import io.github.iixtapout.rebuildrome.terrain.HeightGrid;
 import io.github.iixtapout.rebuildrome.terrain.TerrainFitter;
@@ -38,6 +40,7 @@ import java.util.Optional;
 public final class SettlementBuilder {
     private static final TerrainFitter.Params TERRAIN = TerrainFitter.Params.DEFAULT;
     private static final int MARGIN = TERRAIN.maxBlend() + 2;
+    private static final int UNKNOWN_FLOOR = SettlementState.PlotState.UNKNOWN_FLOOR;
 
     public record Placed(SettlementPlan.Plot plot, Blueprint blueprint, Rotation rotation, int level,
                          BlueprintPlacer.Placement placement) {}
@@ -46,7 +49,7 @@ public final class SettlementBuilder {
      * @param plazaFloor world Y of the plaza floor, known once the plaza step has run (-1 before)
      */
     public record Built(SettlementPlan plan, BlockPos origin, PlacementQueue.Ticket ticket, List<Placed> placed,
-                        java.util.concurrent.atomic.AtomicInteger plazaFloor) {}
+                        java.util.concurrent.atomic.AtomicInteger plazaFloor, Works works) {}
 
     private SettlementBuilder() {}
 
@@ -69,8 +72,6 @@ public final class SettlementBuilder {
         }
         var cultureDef = io.github.iixtapout.rebuildrome.culture.CultureRegistry.INSTANCE
                 .get(ResourceLocation.fromNamespaceAndPath(RebuildRome.MOD_ID, cultureId));
-        BlockState wall = cultureDef.flatMap(c -> BuiltInRegistries.BLOCK.getOptional(c.foundationBlock()))
-                .map(Block::defaultBlockState).orElse(Blocks.STONE_BRICKS.defaultBlockState());
         var layout = cultureDef.map(io.github.iixtapout.rebuildrome.culture.CultureDefinition::layout)
                 .orElse(io.github.iixtapout.rebuildrome.culture.CultureDefinition.Layout.GRID);
         Map<String, Blueprint> cache = new HashMap<>();
@@ -103,47 +104,141 @@ public final class SettlementBuilder {
             return Optional.empty();
         }
 
+        Works works = new Works(true, seed);
+        List<SettlementPlan.Plot> now = plan.plotsForTier(tier);
+        for (SettlementPlan.Plot p : now) works.open.put(p.index(), UNKNOWN_FLOOR);
+        return Optional.of(raise(level, center, origin, cultureId, tier, plan, now, water, pool, cache, entries, works, onComplete));
+    }
+
+    /**
+     * Goes on with a settlement whose founding was broken off because the world was left: finished houses stay, the
+     * one that was being built is put up again on the floor it had, everything else follows.
+     */
+    public static Optional<Built> resume(ServerLevel level, SettlementState state, java.util.function.BiConsumer<ServerLevel, Built> onComplete) {
+        Works works = state.works();
+        BlueprintPool pool = BlueprintPoolRegistry.INSTANCE.get(state.culture(), state.plots().stream().map(SettlementState.PlotState::blueprintId).toList()).orElse(null);
+        if (works == null || pool == null || state.roads() == null || state.plaza() == null) return Optional.empty();
+        Map<String, Blueprint> cache = new HashMap<>();
+        Map<String, BlueprintPool.Entry> entries = new HashMap<>();
+        Map<String, PlotSpec> specById = new HashMap<>();
+        for (var list : List.of(pool.landmarks(), pool.buildings(), pool.fillers()))
+            for (PlotSpec sp : specs(pool, list, cache, entries)) specById.put(sp.id(), sp);
+        List<SettlementPlan.Plot> all = new ArrayList<>(), now = new ArrayList<>();
+        for (int i = 0; i < state.plots().size(); i++) {
+            var ps = state.plots().get(i);
+            PlotSpec spec = specById.get(ps.blueprintId());
+            if (spec == null) { works.open.remove(i); continue; }                                 // no longer in the mod
+            var plot = new SettlementPlan.Plot(i, ps.footprint(), spec, ps.rotation(), ps.landmark());
+            all.add(plot);
+            if (ps.builtLevel() > 0) now.add(plot);
+        }
+        BlockPos origin = state.planOrigin(), center = state.center();
+        int w = state.gridWidth(), d = state.gridDepth();
+        boolean[] water = waterMask(level, origin, TerrainSampler.sample(level, origin, w, d, Math.max(level.getMinBuildHeight(), center.getY() - 48)));
+        SettlementPlan plan = new SettlementPlan(w, d, w / 2, d / 2, state.plaza(), state.roadMask(), all);
+        return Optional.of(raise(level, center, origin, state.culture(), state.tier(), plan, now, water, pool, cache, entries, works, onComplete));
+    }
+
+    /** Lines up everything {@code works} says is still to be done for the houses {@code now}. */
+    private static Built raise(ServerLevel level, BlockPos center, BlockPos origin, String cultureId, int tier, SettlementPlan plan,
+                               List<SettlementPlan.Plot> now, boolean[] water, BlueprintPool pool, Map<String, Blueprint> cache,
+                               Map<String, BlueprintPool.Entry> entries, Works works, java.util.function.BiConsumer<ServerLevel, Built> onComplete) {
+        var cultureDef = io.github.iixtapout.rebuildrome.culture.CultureRegistry.INSTANCE.get(ResourceLocation.fromNamespaceAndPath(RebuildRome.MOD_ID, cultureId));
+        BlockState wall = cultureDef.flatMap(c -> BuiltInRegistries.BLOCK.getOptional(c.foundationBlock()))
+                .map(Block::defaultBlockState).orElse(Blocks.STONE_BRICKS.defaultBlockState());
+        var layout = cultureDef.map(io.github.iixtapout.rebuildrome.culture.CultureDefinition::layout).orElse(io.github.iixtapout.rebuildrome.culture.CultureDefinition.Layout.GRID);
+        var fort = cultureDef.flatMap(io.github.iixtapout.rebuildrome.culture.CultureDefinition::fortification).orElse(null);
+        int minY = Math.max(level.getMinBuildHeight(), center.getY() - 48), top = origin.getY();
+        BlockPos base = new BlockPos(origin.getX(), 0, origin.getZ());
         List<PlacementQueue.Job> jobs = new ArrayList<>();
         List<Placed> placed = Collections.synchronizedList(new ArrayList<>());
-        BlockPos base = new BlockPos(origin.getX(), 0, origin.getZ());
         // Finished footprints (grid coords): later earthworks must never dig under or fill into them.
         List<Rect> protectedRects = Collections.synchronizedList(new ArrayList<>());
+        works.running = true;
+        if (works.unsure) jobs.add(PlacementQueue.lazy("look what stands", () -> look(level, base, center, plan.plaza(), now, tier, works, pool, cache, entries)));
 
-        jobs.add(new Clearing(base, plan, plan.plotsForTier(tier), List.of(),
-                Clearing.reach(plan, plan.plotsForTier(tier), layout == io.github.iixtapout.rebuildrome.culture.CultureDefinition.Layout.HILL_FORT),
-                layout == io.github.iixtapout.rebuildrome.culture.CultureDefinition.Layout.SCATTERED ? 12 : 15, minY));
+        if (works.step == 0) jobs.add(PlacementQueue.lazy("clearing", () -> new Clearing(base, plan, now,
+                now.stream().filter(p -> !works.open.containsKey(p.index())).map(SettlementPlan.Plot::footprint).toList(),      // their gardens stay
+                Clearing.reach(plan, now, layout == io.github.iixtapout.rebuildrome.culture.CultureDefinition.Layout.HILL_FORT),
+                layout == io.github.iixtapout.rebuildrome.culture.CultureDefinition.Layout.SCATTERED ? 12 : 15, minY)));
         java.util.concurrent.atomic.AtomicInteger plazaFloor = new java.util.concurrent.atomic.AtomicInteger(-1);
         jobs.add(PlacementQueue.lazy("plaza", () -> {
-            PlacementQueue.Job j = plazaJob(level, base, plan.plaza(), pool, minY, origin.getY(), cache, plazaFloor, wall);
+            for (SettlementPlan.Plot p : now) if (!works.open.containsKey(p.index())) protectedRects.add(p.footprint());
             protectedRects.add(plan.plaza());
-            return j;
+            if (works.paved) {
+                plazaFloor.set(works.plaza);
+                return PlacementQueue.noop();
+            }
+            PlacementQueue.Job j = plazaJob(level, base, plan.plaza(), pool, minY, top, cache, plazaFloor, wall, works.plaza);
+            works.plaza = plazaFloor.get();
+            return PlacementQueue.sequence(List.of(j, PlacementQueue.once("plaza stands", l -> works.paved = true)));
         }));
-        for (SettlementPlan.Plot plot : plan.plotsForTier(tier)) {
+        for (SettlementPlan.Plot plot : now) {
             BlueprintPool.Entry entry = entries.get(plot.spec().id());
             jobs.add(PlacementQueue.lazy("plot " + plot.index(), () -> {
-                PlacementQueue.Job j = plotJob(level, base, plot, entry, pool, tier, minY, origin.getY(), cache, placed,
-                        protectedRects, plot.landmark() ? plazaFloor.get() : Integer.MIN_VALUE, wall);
+                if (!works.open.containsKey(plot.index())) return PlacementQueue.noop();
+                PlacementQueue.Job j = plotJob(level, base, plot, entry, pool, tier, minY, top, cache, placed,
+                        protectedRects, plot.landmark() ? plazaFloor.get() : Integer.MIN_VALUE, wall, works);
                 protectedRects.add(plot.footprint());
                 return j;
             }));
         }
-        jobs.add(PlacementQueue.lazy("streets", () -> roadJob(level, base, plan, pool, minY, origin.getY())));
-        jobs.add(banks(base, plan, minY, origin.getY()));
-        cultureDef.flatMap(c -> c.foundation().terrace()).ifPresent(t -> jobs.add(terraceWalls(base, plan, plan.plotsForTier(tier), minY, origin.getY(), t)));
-        if (layout == io.github.iixtapout.rebuildrome.culture.CultureDefinition.Layout.HILL_FORT) {
-            jobs.add(palisade(base, plan, io.github.iixtapout.rebuildrome.settlement.plan.MainStreets.GATE_RADIUS, water,
-                    cultureDef.flatMap(io.github.iixtapout.rebuildrome.culture.CultureDefinition::fortification).orElse(null)));
+        List<PlacementQueue.Job> then = new ArrayList<>();
+        then.add(PlacementQueue.lazy("streets", () -> roadJob(level, base, plan, pool, minY, top)));
+        then.add(banks(base, plan, minY, top));
+        cultureDef.flatMap(c -> c.foundation().terrace()).ifPresent(t -> then.add(terraceWalls(base, plan, now, minY, top, t)));
+        if (layout == io.github.iixtapout.rebuildrome.culture.CultureDefinition.Layout.HILL_FORT)
+            then.add(palisade(base, plan, io.github.iixtapout.rebuildrome.settlement.plan.MainStreets.GATE_RADIUS, water, fort));
+        then.addAll(gates(base, plan, layout, cultureId, fort, pool));
+        then.add(floatingLeavesCleanup(base, plan.width(), minY, top));
+        then.add(PlacementQueue.snow(center, 80));
+        for (int i = 0; i < then.size(); i++) {
+            int n = i + 1;
+            PlacementQueue.Job job = then.get(i);
+            jobs.add(PlacementQueue.lazy("step " + n, () -> works.step >= n ? PlacementQueue.noop()
+                    : PlacementQueue.sequence(List.of(job, PlacementQueue.once("step done", l -> works.step = n)))));
         }
-        jobs.add(gates(base, plan, layout, cultureId, cultureDef.flatMap(io.github.iixtapout.rebuildrome.culture.CultureDefinition::fortification).orElse(null), pool));
-        jobs.add(floatingLeavesCleanup(base, size, minY, origin.getY()));
         Built[] self = new Built[1];
-        jobs.add(PlacementQueue.snow(center, 80));
         jobs.add(PlacementQueue.once("light", lvl -> PlacementQueue.submit(lvl, PlacementQueue.light(center, 90))));
         if (onComplete != null) jobs.add(PlacementQueue.once("settlement complete", lvl -> onComplete.accept(lvl, self[0])));
 
         PlacementQueue.Ticket ticket = PlacementQueue.submit(level, PlacementQueue.sequence(jobs));
-        self[0] = new Built(plan, origin, ticket, placed, plazaFloor);
-        return Optional.of(self[0]);
+        self[0] = new Built(plan, origin, ticket, placed, plazaFloor, works);
+        return self[0];
+    }
+
+    /** Finds out what stands already: whole houses are done, a half one gives away its floor, and so does the paving of the square. */
+    private static PlacementQueue.Job look(ServerLevel level, BlockPos base, BlockPos center, Rect plaza, List<SettlementPlan.Plot> plots, int tier,
+                                           Works works, BlueprintPool pool, Map<String, Blueprint> cache, Map<String, BlueprintPool.Entry> entries) {
+        List<PlacementQueue.Job> jobs = new ArrayList<>();
+        for (SettlementPlan.Plot p : plots) if (works.open.containsKey(p.index())) jobs.add(PlacementQueue.once("look at plot " + p.index(), lvl -> {
+            int[] lv = new int[1];
+            Blueprint bp = blueprintFor(p, entries.get(p.spec().id()), pool, tier, cache, lv);
+            if (bp == null) return;
+            var there = BlueprintPlacer.prepare(level, bp, new BlockPos(base.getX() + p.footprint().minX(), center.getY(), base.getZ() + p.footprint().minZ()), Rotation.values()[p.rotationQuarterTurns() & 3]);
+            double most = 0;
+            int at = 0;
+            for (int dy = -14; dy <= 14; dy++) {
+                double much = there.likeness(level, dy);
+                if (much > most) { most = much; at = dy; }
+            }
+            if (most > 0.8) works.finished(p.index(), p.rotationQuarterTurns(), lv[0], center.getY() + at);
+            else if (most > 0.3) works.open.put(p.index(), center.getY() + at);
+        }));
+        jobs.add(PlacementQueue.once("look at the square", lvl -> {
+            var paving = resolve(pool.plazaBlocks(), Blocks.SMOOTH_SANDSTONE).stream().map(BlockState::getBlock).collect(java.util.stream.Collectors.toSet());
+            BlockPos.MutableBlockPos q = new BlockPos.MutableBlockPos();
+            for (int y = center.getY() - 14; y <= center.getY() + 14 && !works.paved; y++) {
+                int n = 0;
+                for (int z = plaza.minZ(); z <= plaza.maxZ(); z++) for (int x = plaza.minX(); x <= plaza.maxX(); x++)
+                    if (paving.contains(level.getBlockState(q.set(base.getX() + x, y, base.getZ() + z)).getBlock())) n++;
+                works.paved = n > 0.7 * plaza.sizeX() * plaza.sizeZ();
+                if (works.paved) works.plaza = y;
+            }
+            works.unsure = false;
+            RebuildRome.LOGGER.info("Unfinished settlement: {} of {} houses are missing, square {}", works.open.size(), plots.size(), works.paved ? "paved" : "missing");
+        }));
+        return PlacementQueue.sequence(jobs);
     }
 
     // ------------------------------------------------------------------ growth
@@ -154,10 +249,10 @@ public final class SettlementBuilder {
      *
      * @return the plots that will be built and the construction ticket; empty if there is nothing to do
      */
-    public static Optional<Expansion> expand(ServerLevel level, io.github.iixtapout.rebuildrome.settlement.sim.SettlementState state,
+    public static Optional<Expansion> expand(ServerLevel level, SettlementState state,
                                        java.util.function.Consumer<ServerLevel> onComplete) {
         BlueprintPool pool = BlueprintPoolRegistry.INSTANCE.get(state.culture(),
-                state.plots().stream().map(io.github.iixtapout.rebuildrome.settlement.sim.SettlementState.PlotState::blueprintId).toList()).orElse(null);
+                state.plots().stream().map(SettlementState.PlotState::blueprintId).toList()).orElse(null);
         if (pool == null) return Optional.empty();
         BlockState wall = io.github.iixtapout.rebuildrome.culture.CultureRegistry.INSTANCE
                 .get(ResourceLocation.fromNamespaceAndPath(RebuildRome.MOD_ID, state.culture()))
@@ -190,15 +285,19 @@ public final class SettlementBuilder {
             if (spec == null) continue;
             var plot = new SettlementPlan.Plot(i, ps.footprint(), spec, ps.rotation(), ps.landmark());
             all.add(plot);
-            if (ps.builtLevel() > 0) {
+            if (state.works() != null && state.works().open.containsKey(i)) todo.add(plot);          // broken off when the world was left
+            else if (ps.builtLevel() > 0) {
                 protectedRects.add(ps.footprint());
                 BlueprintPool.Entry entry = entries.get(spec.id());
                 int[] lvl = new int[1];
-                if (entry != null && entry.leveled() && ps.floor() != io.github.iixtapout.rebuildrome.settlement.sim.SettlementState.PlotState.UNKNOWN_FLOOR
+                if (entry != null && entry.leveled() && ps.floor() != SettlementState.PlotState.UNKNOWN_FLOOR
                         && blueprintFor(plot, entry, pool, state.tier(), cache, lvl) != null && lvl[0] > ps.builtLevel()) upgrades.add(plot);
             } else if (SettlementPlan.requiredTier(plot, ps.ring()) <= state.tier()) todo.add(plot);
         }
-        if (todo.isEmpty() && upgrades.isEmpty()) return Optional.empty();
+        Works works = state.works() != null && !state.works().founding ? state.works() : new Works(false, 0);
+        if (todo.isEmpty() && upgrades.isEmpty()) { state.setWorks(null); return Optional.empty(); }
+        works.unsure = false;
+        works.running = true;
 
         if (state.roads() != null) protectRing(protectedRects, new SettlementPlan(state.gridWidth(), state.gridDepth(), half, half, plaza, state.roadMask(), all));
 
@@ -208,7 +307,7 @@ public final class SettlementBuilder {
         if (!todo.isEmpty()) {                                                   // the clearing grows with the village
             var layout = io.github.iixtapout.rebuildrome.culture.CultureRegistry.INSTANCE.get(ResourceLocation.fromNamespaceAndPath(RebuildRome.MOD_ID, state.culture()))
                     .map(io.github.iixtapout.rebuildrome.culture.CultureDefinition::layout).orElse(io.github.iixtapout.rebuildrome.culture.CultureDefinition.Layout.GRID);
-            List<SettlementPlan.Plot> then = new ArrayList<>(all.stream().filter(q -> state.plots().get(q.index()).builtLevel() > 0).toList());
+            List<SettlementPlan.Plot> then = new ArrayList<>(all.stream().filter(q -> state.plots().get(q.index()).builtLevel() > 0 && !works.open.containsKey(q.index())).toList());
             List<Rect> gardens = then.stream().map(SettlementPlan.Plot::footprint).toList();
             then.addAll(todo);
             SettlementPlan now = new SettlementPlan(2 * half + 1, 2 * half + 1, half, half, plaza, state.roads() != null ? state.roadMask() : new boolean[(2 * half + 1) * (2 * half + 1)], all);
@@ -221,15 +320,17 @@ public final class SettlementBuilder {
             if (blueprintFor(plot, entry, pool, state.tier(), cache, lvl) == null) continue;
             indices.add(plot.index());
             var old = state.plots().get(plot.index());
-            state.plots().set(plot.index(), new io.github.iixtapout.rebuildrome.settlement.sim.SettlementState.PlotState(
+            state.plots().set(plot.index(), new SettlementState.PlotState(
                     old.footprint(), old.blueprintId(), old.rotation(), lvl[0], old.landmark(), old.ring()));
+            works.open.putIfAbsent(plot.index(), UNKNOWN_FLOOR);
             jobs.add(PlacementQueue.lazy("growth plot " + plot.index(), () -> {
                 PlacementQueue.Job j = plotJob(level, base, plot, entry, pool, state.tier(), minY, top, cache, placed,
-                        protectedRects, Integer.MIN_VALUE, wall);
+                        protectedRects, Integer.MIN_VALUE, wall, works);
                 protectedRects.add(plot.footprint());
                 return j;
             }));
         }
+        state.setWorks(works);
         boolean[] roadMask = state.roads() != null ? state.roadMask() : null;
         int upgraded = 0;
         for (SettlementPlan.Plot plot : upgrades) {
@@ -257,7 +358,8 @@ public final class SettlementBuilder {
                 return PlacementQueue.sequence(List.of(
                         PlacementQueue.clearBox(new BlockPos(base.getX() + r.minX(), ps.floor() + 1, base.getZ() + r.minZ()),
                                 new BlockPos(base.getX() + r.maxX(), ps.floor() + height, base.getZ() + r.maxZ())),
-                        PlacementQueue.blueprint(placement)));
+                        PlacementQueue.blueprint(placement),
+                        PlacementQueue.once("plot stands", l -> works.finished(plot.index(), rot.ordinal(), finalLevel, ps.floor()))));
             }));
             upgraded++;
         }
@@ -273,7 +375,6 @@ public final class SettlementBuilder {
             io.github.iixtapout.rebuildrome.culture.CultureRegistry.INSTANCE.get(ResourceLocation.fromNamespaceAndPath(RebuildRome.MOD_ID, state.culture()))
                     .flatMap(c -> c.foundation().terrace()).ifPresent(t -> jobs.add(terraceWalls(base, plan, standing, minY, top, t)));
         }
-        jobs.add(PlacementQueue.once("record floors", lvl2 -> recordFloors(state, placed)));
         jobs.add(floatingLeavesCleanup(base, 2 * half + 1, minY, top));
         jobs.add(PlacementQueue.snow(center, 80));
         jobs.add(PlacementQueue.once("light", lvl -> PlacementQueue.submit(lvl, PlacementQueue.light(center, 90))));
@@ -281,18 +382,6 @@ public final class SettlementBuilder {
         PlacementQueue.Ticket ticket = PlacementQueue.submit(level, PlacementQueue.sequence(jobs));
         RebuildRome.LOGGER.info("Settlement {} grows to tier {}: {} new plots, {} upgrades", state.name(), state.tier(), indices.size(), upgraded);
         return Optional.of(new Expansion(indices, placed, ticket));
-    }
-
-    /** Stores level, rotation and floor height of finished buildings in the settlement state (needed for upgrades). */
-    public static void recordFloors(io.github.iixtapout.rebuildrome.settlement.sim.SettlementState state, List<Placed> placed) {
-        synchronized (placed) {
-            for (Placed p : placed) {
-                int i = p.plot().index();
-                if (i < 0 || i >= state.plots().size()) continue;
-                int floor = p.placement().origin().getY() + p.blueprint().groundLevel();
-                state.plots().set(i, state.plots().get(i).withBuilt(p.rotation().ordinal(), Math.max(1, p.level()), floor));
-            }
-        }
     }
 
     /** Result of {@link #expand}: new plot indices, their placements (filled while building) and the ticket. */
@@ -334,6 +423,12 @@ public final class SettlementBuilder {
      * @param floor  receives the height of its ground; if it holds a height already (not {@link Integer#MIN_VALUE}) that one is kept as long as it is near the natural one
      */
     public static PlacementQueue.Job alone(ServerLevel level, Blueprint bp, BlockPos middle, int turns, BlockState wall, java.util.concurrent.atomic.AtomicInteger floor) {
+        return alone(level, bp, middle, turns, wall, floor, false, f -> {});
+    }
+
+    /** @param half it was begun on this {@code floor} before and never finished, {@code begun} hears of the floor before the first block is laid */
+    public static PlacementQueue.Job alone(ServerLevel level, Blueprint bp, BlockPos middle, int turns, BlockState wall, java.util.concurrent.atomic.AtomicInteger floor,
+                                           boolean half, java.util.function.IntConsumer begun) {
         return PlacementQueue.lazy("building alone", () -> {
             Rotation rot = Rotation.values()[turns & 3];
             int sx = BlueprintPlacer.rotatedSizeX(bp, rot), sz = BlueprintPlacer.rotatedSizeZ(bp, rot), x0 = middle.getX() - sx / 2, z0 = middle.getZ() - sz / 2;
@@ -341,10 +436,13 @@ public final class SettlementBuilder {
             BlockPos base = new BlockPos(x0 - MARGIN, 0, z0 - MARGIN);
             Rect rect = Rect.ofSize(MARGIN, MARGIN, sx, sz);
             BlockPos[] sub = new BlockPos[1];
-            TerrainPlan terrain = fitRect(level, base, rect, minY, top, sub, floor.get());
+            TerrainPlan terrain = fitRect(level, base, rect, minY, top, sub, floor.get(), half);
             floor.set(terrain.floorY());
+            begun.accept(terrain.floorY());
             var placement = BlueprintPlacer.prepare(level, bp, new BlockPos(x0, terrain.floorY(), z0), rot);
-            return PlacementQueue.sequence(List.of(PlacementQueue.terrain(sub[0], terrain, wall), PlacementQueue.blueprint(placement)));
+            return PlacementQueue.sequence(List.of(
+                    half ? PlacementQueue.clearBox(new BlockPos(x0, terrain.floorY() + 1, z0), new BlockPos(x0 + sx - 1, terrain.floorY() + bp.sizeY() - bp.groundLevel() + 2, z0 + sz - 1)) : PlacementQueue.noop(),
+                    PlacementQueue.terrain(sub[0], terrain, wall), PlacementQueue.blueprint(placement)));
         });
     }
 
@@ -441,20 +539,20 @@ public final class SettlementBuilder {
     }
 
     /** Samples the terrain around {@code rect} now and returns the plan and the world origin of the sub-grid. */
-    private static TerrainPlan fitRect(ServerLevel level, BlockPos base, Rect rect, int minY, int top, BlockPos[] subOrigin) {
-        return fitRect(level, base, rect, minY, top, subOrigin, Integer.MIN_VALUE);
+    private static TerrainPlan fitRect(ServerLevel level, BlockPos base, Rect rect, int minY, int top, BlockPos[] subOrigin, int alignTo) {
+        return fitRect(level, base, rect, minY, top, subOrigin, alignTo, false);
     }
 
-    /** @param alignTo preferred floor height (plaza level) used if it is within 4 blocks of the natural floor */
+    /** @param alignTo preferred floor height (plaza level) used if it is within 4 blocks of the natural floor, or in any case if {@code exact} */
     private static TerrainPlan fitRect(ServerLevel level, BlockPos base, Rect rect, int minY, int top, BlockPos[] subOrigin,
-                                       int alignTo) {
+                                       int alignTo, boolean exact) {
         Rect area = rect.expand(MARGIN);
         BlockPos o = new BlockPos(base.getX() + area.minX(), top, base.getZ() + area.minZ());
         HeightGrid g = TerrainSampler.sample(level, o, area.sizeX(), area.sizeZ(), minY);
         subOrigin[0] = new BlockPos(o.getX(), 0, o.getZ());
         Footprint fp = new Footprint(MARGIN, MARGIN, MARGIN + rect.sizeX() - 1, MARGIN + rect.sizeZ() - 1);
         TerrainPlan natural = TerrainFitter.fit(g, fp, TERRAIN);
-        if (alignTo != Integer.MIN_VALUE && Math.abs(natural.floorY() - alignTo) <= 4) {
+        if (alignTo != Integer.MIN_VALUE && (exact || Math.abs(natural.floorY() - alignTo) <= 4)) {
             return TerrainFitter.fitWithFloor(g, fp, alignTo, TERRAIN);
         }
         return natural;
@@ -560,19 +658,24 @@ public final class SettlementBuilder {
     private static PlacementQueue.Job plotJob(ServerLevel level, BlockPos base, SettlementPlan.Plot plot,
                                               BlueprintPool.Entry entry, BlueprintPool pool, int tier, int minY, int top,
                                               Map<String, Blueprint> cache, List<Placed> placed, List<Rect> protectedRects,
-                                              int alignTo, BlockState wall) {
+                                              int alignTo, BlockState wall, Works works) {
         int[] lvlOut = new int[1];
         Blueprint bp = blueprintFor(plot, entry, pool, tier, cache, lvlOut);
         if (bp == null) return PlacementQueue.noop();
         int lvl = lvlOut[0];
 
         BlockPos[] sub = new BlockPos[1];
-        TerrainPlan terrain = fitRect(level, base, plot.footprint(), minY, top, sub, alignTo);
+        int begun = works.open.getOrDefault(plot.index(), UNKNOWN_FLOOR);                          // half of it stands already
+        TerrainPlan terrain = fitRect(level, base, plot.footprint(), minY, top, sub, begun == UNKNOWN_FLOOR ? alignTo : begun, begun != UNKNOWN_FLOOR);
+        works.open.put(plot.index(), terrain.floorY());
         Rotation rot = Rotation.values()[plot.rotationQuarterTurns() & 3];
         BlockPos anchor = new BlockPos(base.getX() + plot.footprint().minX(), terrain.floorY(), base.getZ() + plot.footprint().minZ());
         BlueprintPlacer.Placement placement = BlueprintPlacer.prepare(level, bp, anchor, rot);
         placed.add(new Placed(plot, bp, rot, lvl, placement));
+        Rect f = plot.footprint();
         return PlacementQueue.sequence(List.of(
+                begun == UNKNOWN_FLOOR ? PlacementQueue.noop() : PlacementQueue.clearBox(new BlockPos(base.getX() + f.minX(), begun + 1, base.getZ() + f.minZ()),
+                        new BlockPos(base.getX() + f.maxX(), begun + bp.sizeY() - bp.groundLevel() + 4, base.getZ() + f.maxZ())),
                 PlacementQueue.terrain(sub[0], terrain, wall,
                         (wx, wz) -> {
                             int gx = wx - base.getX(), gz = wz - base.getZ();
@@ -580,13 +683,14 @@ public final class SettlementBuilder {
                             return plot.footprint().contains(gx, gz) || !isProtected(protectedRects, gx, gz);
                         }),
                 retainingWalls(base, plot.footprint().expand(MARGIN), minY, top, wall, protectedRects),
-                PlacementQueue.blueprint(placement)));
+                PlacementQueue.blueprint(placement),
+                PlacementQueue.once("plot stands", l -> works.finished(plot.index(), rot.ordinal(), lvl, terrain.floorY()))));
     }
 
     private static PlacementQueue.Job plazaJob(ServerLevel level, BlockPos base, Rect plaza, BlueprintPool pool, int minY, int top,
-                                               Map<String, Blueprint> cache, java.util.concurrent.atomic.AtomicInteger plazaFloor, BlockState wall) {
+                                               Map<String, Blueprint> cache, java.util.concurrent.atomic.AtomicInteger plazaFloor, BlockState wall, int begun) {
         BlockPos[] sub = new BlockPos[1];
-        TerrainPlan terrain = fitRect(level, base, plaza, minY, top, sub);
+        TerrainPlan terrain = fitRect(level, base, plaza, minY, top, sub, begun, begun != UNKNOWN_FLOOR);
         int floor = terrain.floorY();
         plazaFloor.set(floor);
         List<BlockState> paving = resolve(pool.plazaBlocks(), Blocks.SMOOTH_SANDSTONE);
@@ -669,13 +773,13 @@ public final class SettlementBuilder {
     }
 
     /** A gate on every main street: gatehouse in a ring wall, otherwise a free-standing entrance. */
-    private static PlacementQueue.Job gates(BlockPos base, SettlementPlan plan, io.github.iixtapout.rebuildrome.culture.CultureDefinition.Layout layout,
+    private static List<PlacementQueue.Job> gates(BlockPos base, SettlementPlan plan, io.github.iixtapout.rebuildrome.culture.CultureDefinition.Layout layout,
                                             String culture, io.github.iixtapout.rebuildrome.culture.CultureDefinition.Fortification fort, BlueprintPool pool) {
         List<PlacementQueue.Job> jobs = new ArrayList<>();
         BlockState paving = resolve(pool.roadBlocks(), Blocks.GRAVEL).get(0);
         for (var g : io.github.iixtapout.rebuildrome.settlement.plan.MainStreets.gates(plan))
             jobs.add(PlacementQueue.once("gate", lvl -> GateBuilder.build(lvl, base, g, GateBuilder.style(layout, fort, culture), culture, fort, paving)));
-        return PlacementQueue.sequence(jobs);
+        return jobs;
     }
 
     /** Ring wall and gates as protected areas (3×3 per ring cell, whole gatehouses), so growth never digs into them. */

@@ -54,6 +54,8 @@ public final class TradeState extends SavedData {
         public int stock(String ware) { return goods.getOrDefault(ware, 0); }
         public int full() { return goods.values().stream().mapToInt(Integer::intValue).sum(); }
         public int free() { return Math.max(0, TradeRules.ROOM[rooms] - full()); }
+        /** One load more. */
+        public void store(String ware) { add(ware, 1); }
         void add(String ware, int loads) { goods.merge(ware, loads, Integer::sum); if (goods.get(ware) <= 0) goods.remove(ware); }
     }
 

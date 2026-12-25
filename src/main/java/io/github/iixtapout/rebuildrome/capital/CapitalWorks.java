@@ -204,6 +204,10 @@ final class CapitalWorks {
                 .map(Block::defaultBlockState).orElse(Blocks.SANDSTONE.defaultBlockState());
         List<PlacementQueue.Job> jobs = new java.util.ArrayList<>();
         AtomicInteger floor = new AtomicInteger(d.wonder().shore() ? c.wonder.getY() - 1 : Integer.MIN_VALUE);          // a harbour lies on the level of the sea
+        // 0 = the land, n = the n-th piece: goes on where it stopped when the world was left in the middle of it
+        if (c.pieces.length != d.wonder().pieces().size() + 1) { c.pieces = new int[d.wonder().pieces().size() + 1]; java.util.Arrays.fill(c.pieces, Integer.MIN_VALUE); c.piecesDone = 0; }
+        boolean levelled = c.pieces[0] != Integer.MIN_VALUE;
+        if (levelled) floor.set(c.pieces[0]);
         io.github.iixtapout.rebuildrome.settlement.plan.Rect land = null;                  // one plateau for everything that keeps to one height
         for (CapitalDefinition.Piece p : d.wonder().pieces()) {
             var bp = BlueprintLocator.load(p.path() + ".blueprint");
@@ -214,20 +218,25 @@ final class CapitalWorks {
             var r = io.github.iixtapout.rebuildrome.settlement.plan.Rect.ofSize(c.wonder.getX() + off[0] - sx / 2 - 5, c.wonder.getZ() + off[1] - sz / 2 - 5, sx + 10, sz + 10);
             land = land == null ? r : new io.github.iixtapout.rebuildrome.settlement.plan.Rect(Math.min(land.minX(), r.minX()), Math.min(land.minZ(), r.minZ()), Math.max(land.maxX(), r.maxX()), Math.max(land.maxZ(), r.maxZ()));
         }
-        if (land != null) {
+        if (land != null && !levelled) {
             Block sand = d.wonder().ground().isEmpty() ? null : BuiltInRegistries.BLOCK.getOptional(ResourceLocation.parse(d.wonder().ground())).orElse(null);
             jobs.add(SettlementBuilder.field(level, land, c.wonder.getY(), wall, sand == null ? null : sand.defaultBlockState(), floor));
-            jobs.add(PlacementQueue.once("height of the wonder", l -> { c.wonder = c.wonder.atY(floor.get() + 1); CapitalState.get(l).setDirty(); }));
+            jobs.add(PlacementQueue.once("height of the wonder", l -> { c.wonder = c.wonder.atY(floor.get() + 1); c.pieces[0] = floor.get(); CapitalState.get(l).setDirty(); }));
         }
-        for (CapitalDefinition.Piece p : d.wonder().pieces()) {
+        for (int i = 0; i < d.wonder().pieces().size(); i++) {
+            CapitalDefinition.Piece p = d.wonder().pieces().get(i);
+            int n = i + 1;
+            if (n <= c.piecesDone) continue;
             var bp = BlueprintLocator.load(p.path() + ".blueprint");
             if (bp.isEmpty()) { RebuildRome.LOGGER.error("[Capital] wonder piece missing: {}", p.path()); continue; }
-            AtomicInteger own = p.level() || p == d.wonder().pieces().getFirst() ? floor : new AtomicInteger(Integer.MIN_VALUE);
+            boolean half = c.pieces[n] != Integer.MIN_VALUE;
+            AtomicInteger own = half ? new AtomicInteger(c.pieces[n]) : p.level() || i == 0 ? floor : new AtomicInteger(Integer.MIN_VALUE);
             jobs.add(PlacementQueue.lazy("wonder " + p.path(), () -> {
                 int[] off = turned(p);
                 int x = c.wonder.getX() + off[0], z = c.wonder.getZ() + off[1];
-                return SettlementBuilder.alone(level, bp.get(), new BlockPos(x, RoadService.realColumn(level, x, z)[0], z), p.turns() + c.wonderTurns, wall, own);
+                return SettlementBuilder.alone(level, bp.get(), new BlockPos(x, RoadService.realColumn(level, x, z)[0], z), p.turns() + c.wonderTurns, wall, own, half, f -> { c.pieces[n] = f; CapitalState.get(level).setDirty(); });
             }));
+            jobs.add(PlacementQueue.once("piece of the wonder", l -> { c.piecesDone = n; CapitalState.get(l).setDirty(); }));
         }
         if (d.wonder().shore()) jobs.add(PlacementQueue.lazy("channel", () -> HarbourChannel.dig(c.wonder, CapitalSites.FRONT[c.wonderTurns & 3], d.wonder().mouth(), wall)));
         jobs.add(PlacementQueue.snow(c.wonder, d.wonder().reach() + SettlementBuilder.FIELD_EDGE));

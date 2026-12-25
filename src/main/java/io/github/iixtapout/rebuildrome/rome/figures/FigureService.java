@@ -92,6 +92,7 @@ public final class FigureService {
 
     /** Building somebody is near at this hour, "" when he is at home or in the Curia. */
     public static String where(ServerLevel level, Figure f) {
+        if (io.github.iixtapout.rebuildrome.diplomacy.province.ProvinceService.away(level, f)) return "";
         int t = (int) Math.floorMod(level.getDayTime(), (long) Calendar.DAY);
         if (f.party != null && RomeDays.running(Calendar.Event.SENATE)) return "";
         if (f == Figure.BROCCHUS && RomeDays.running(Calendar.Event.GAMES)) return "rome:ludi/colosseum";
@@ -124,14 +125,14 @@ public final class FigureService {
         if (!on(p.server.overworld())) return 0;
         Guest g = guest(p);
         int n = g.speech;
-        for (Figure f : Figure.values()) if (f.votes > 0) n += g.sworn.contains(f) ? f.votes : FigureRules.votes(f.votes, g.tie(f).regard);
+        for (Figure f : Figure.values()) if (f.votes > 0 && !io.github.iixtapout.rebuildrome.diplomacy.province.ProvinceService.away(p.server.overworld(), f)) n += g.sworn.contains(f) ? f.votes : FigureRules.votes(f.votes, g.tie(f).regard);
         return n;
     }
 
     /** Votes the rival takes from him in an election; 0 if he does not stand. */
     public static int against(ServerPlayer p, Member m) {
         Guest g = guest(p);
-        if (!on(p.server.overworld()) || g.rival == null || g.steps || RRConfig.ROME_RIVAL.get() <= 0 || g.tie(g.rival).regard >= FigureRules.FRIEND || g.office > m.office + 1) return 0;
+        if (!on(p.server.overworld()) || g.rival == null || g.steps || io.github.iixtapout.rebuildrome.diplomacy.province.ProvinceService.away(p.server.overworld(), g.rival) || RRConfig.ROME_RIVAL.get() <= 0 || g.tie(g.rival).regard >= FigureRules.FRIEND || g.office > m.office + 1) return 0;
         return FigureRules.against(m.office, g.power, RRConfig.ROME_RIVAL.get());
     }
 
@@ -280,7 +281,7 @@ public final class FigureService {
         c.putBoolean("sworn", g.sworn.contains(f));
         c.putInt("office", f == g.rival ? g.office : -1);
         String where = where(level, f);
-        c.putString("where", where.isEmpty() ? f.party != null && RomeDays.running(Calendar.Event.SENATE) ? "curia" : "home" : where.substring(where.lastIndexOf('/') + 1));
+        c.putString("where", io.github.iixtapout.rebuildrome.diplomacy.province.ProvinceService.away(level, f) ? "province" : where.isEmpty() ? f.party != null && RomeDays.running(Calendar.Event.SENATE) ? "curia" : "home" : where.substring(where.lastIndexOf('/') + 1));
         var at = where.isEmpty() ? null : RomeDays.find(level, f.id());
         if (at != null) {
             c.putInt("far", (int) Math.hypot(at.x - p.getX(), at.z - p.getZ()));

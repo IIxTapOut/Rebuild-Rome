@@ -69,6 +69,12 @@ public final class RRConfig {
     public static final ModConfigSpec.BooleanValue ROME_CARRIAGE = BUILDER
             .comment("Wagons that take a player from Rome to his cities and back for a fare (docs/systeme/reisewagen.md).")
             .define("rome.carriage", true);
+    public static final ModConfigSpec.BooleanValue PROVINCES = BUILDER
+            .comment("Conquered towns are governed: taxes, soldiers, governors, unrest (docs/systeme/provinzen.md). Off: they simply pay their tribute.")
+            .define("diplomacy.provinces", true);
+    public static final ModConfigSpec.DoubleValue PROVINCE_UNREST = BUILDER
+            .comment("How restless provinces are: 1 = as intended, 0 = nobody ever rises.")
+            .defineInRange("diplomacy.provinceUnrest", 1.0, 0.0, 2.0);
     public static final ModConfigSpec.BooleanValue ROME_PLACES = BUILDER
             .comment("Taverns, baths, temples and the library of Rome are good for something (docs/systeme/orte.md).")
             .define("rome.places", true);

@@ -18,7 +18,9 @@ public final class Option {
         // costs
         COST, GOODS,
         // what comes of it
-        STANDING, FAVOUR, REGARD, RIVAL, RIVAL_REGARD, MONEY, PRICES, RELATION, MEN, LENT, STEPS, GLORY, ESCAPED, RAID, CHEER, DEED, FOLLOW
+        STANDING, FAVOUR, REGARD, RIVAL, RIVAL_REGARD, MONEY, PRICES, RELATION, MEN, LENT, STEPS, GLORY, ESCAPED, RAID, CHEER, DEED, FOLLOW,
+        // for the province the affair is about
+        UNREST, LOYALTY, MILD, RECALL
     }
 
     /** @param what party, figure, item, deed or affair, depending on the kind; {@code by} the number, {@code more} days */
@@ -65,6 +67,12 @@ public final class Option {
     Option raid() { return add(Kind.RAID, "", 0, 0); }
     /** The citizens of his cities are glad for some days. */
     Option cheer(int days) { return add(Kind.CHEER, "", 0, days); }
+    Option unrest(int by) { return add(Kind.UNREST, "", by, 0); }
+    Option loyalty(int by) { return add(Kind.LOYALTY, "", by, 0); }
+    /** The province pays only half of its taxes from now on. */
+    Option mild() { return add(Kind.MILD, "", 0, 0); }
+    /** Its governor comes home. */
+    Option recall() { return add(Kind.RECALL, "", 0, 0); }
     Option follow(String affair, int days) { return add(Kind.FOLLOW, affair, 0, days); }
 
     /** He promises a deed ({@link io.github.iixtapout.rebuildrome.skill.Deeds}) within some days; what follows belongs to success until {@link #orElse}. */

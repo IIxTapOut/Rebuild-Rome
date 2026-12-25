@@ -57,17 +57,46 @@ public final class SettlementService {
             s.plots().add(new SettlementState.PlotState(p.footprint(), p.spec().id(), p.rotationQuarterTurns(),
                     exists ? Math.max(1, tier) : 0, p.landmark(), ring[p.index()]));
         }
+        s.setWorks(built.get().works());
         state[0] = s;
         manager.add(s);
         RebuildRome.LOGGER.info("Founded {} settlement '{}' at {} (faction {})", cultureId, name, center, faction);
         return Optional.of(new Founded(s, built.get()));
     }
 
+    /** Close enough to see it: like the search for new places. */
+    private static final int NEAR = 380, AREA = 76;
+
+    /** Once a second: settlements that were left half built are finished as soon as somebody comes near; what is being built stays loaded. */
+    public static void onServerTick(net.neoforged.neoforge.event.tick.ServerTickEvent.Post event) {
+        if (event.getServer().getTickCount() % 20 != 7) return;
+        for (ServerLevel level : event.getServer().getAllLevels()) {
+            for (SettlementState s : SettlementManager.get(level).all()) {
+                if (s.works() == null || !s.works().running && (!s.works().founding || level.players().stream().noneMatch(p ->
+                        Math.hypot(p.getX() - s.center().getX(), p.getZ() - s.center().getZ()) < NEAR))) continue;
+                io.github.iixtapout.rebuildrome.city.CityService.keepLoaded(level, s.center().getX() - AREA, s.center().getZ() - AREA, 2 * AREA + 1, 2 * AREA + 1);
+                if (!s.works().running && io.github.iixtapout.rebuildrome.core.Chunks.around(level, s.center(), AREA)) resume(level, s);
+            }
+        }
+    }
+
+    /** Goes on with a settlement whose founding was broken off. */
+    public static Optional<SettlementBuilder.Built> resume(ServerLevel level, SettlementState s) {
+        CultureDefinition culture = CultureRegistry.INSTANCE.get(ResourceLocation.fromNamespaceAndPath(RebuildRome.MOD_ID, s.culture())).orElse(null);
+        long seed = s.works().seed;
+        var built = culture == null ? Optional.<SettlementBuilder.Built>empty() : SettlementBuilder.resume(level, s, (lvl, b) -> onComplete(lvl, b, culture, s, seed));
+        if (built.isEmpty()) s.setWorks(null);
+        else RebuildRome.LOGGER.info("Goes on building {}: {} houses to do", s.name(), s.works().open.size());
+        SettlementManager.get(level).setDirty();
+        return built;
+    }
+
     private static void onComplete(ServerLevel level, SettlementBuilder.Built built, CultureDefinition culture,
                                    SettlementState state, long seed) {
         if (state == null) return;
-        SettlementBuilder.recordFloors(state, built.placed());
+        state.setWorks(null);
         SettlementManager.get(level).setDirty();
+        if (java.util.Arrays.stream(Garrison.count(level, state.center(), state.id())).sum() > 0) return;      // manned already
         var guards = io.github.iixtapout.rebuildrome.military.GuardPlan.of(built.plan());
         var soldiers = Garrison.deploy(level, built.origin(), guards, culture, state.tier(), state.factionId(), seed, state.id(), 0, 0);
         RebuildRome.LOGGER.info("Garrison of {}: {} soldiers, {} gates guarded", state.name(), soldiers.size(), guards.gates().size());

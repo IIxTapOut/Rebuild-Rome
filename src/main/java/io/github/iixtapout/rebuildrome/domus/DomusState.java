@@ -19,6 +19,8 @@ public final class DomusState extends SavedData {
     public String ownerName = "";
     public final Map<Slot, Piece> stands = new EnumMap<>(Slot.class);
     public final Map<Slot, Integer> levels = new EnumMap<>(Slot.class);
+    /** Parts that are being built; {@code raising} = by this session. What is only in the first was broken off when the world was left. */
+    public final java.util.Set<Slot> unfinished = java.util.EnumSet.noneOf(Slot.class), raising = java.util.EnumSet.noneOf(Slot.class);
     /** Day somebody last slept well there. */
     public long slept = -1;
 
@@ -54,6 +56,7 @@ public final class DomusState extends SavedData {
         stands.forEach((k, v) -> s.putString(k.name(), v.name() + ":" + levels.getOrDefault(k, 1)));
         tag.put("stands", s);
         tag.putLong("slept", slept);
+        tag.putString("unfinished", String.join(",", unfinished.stream().map(Enum::name).toList()));
         return tag;
     }
 
@@ -67,6 +70,7 @@ public final class DomusState extends SavedData {
             st.stands.put(Slot.valueOf(k), Piece.valueOf(v[0]));
             st.levels.put(Slot.valueOf(k), Integer.parseInt(v[1]));
         }
+        for (String k : tag.getString("unfinished").split(",")) if (!k.isEmpty()) st.unfinished.add(Slot.valueOf(k));
         st.slept = tag.contains("slept") ? tag.getLong("slept") : -1;
         return st;
     }

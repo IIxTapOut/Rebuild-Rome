@@ -104,6 +104,15 @@ final class AutotestConsole {
                 case "retinue" -> PacketDistributor.sendToServer(new io.github.iixtapout.rebuildrome.retinue.RetinueNetwork.Order(arg));
                 case "retinuehover" -> io.github.iixtapout.rebuildrome.client.RetinueScreen.devHover = arg;
                 case "senate" -> { if (arg.isEmpty()) PacketDistributor.sendToServer(new io.github.iixtapout.rebuildrome.senate.SenateNetwork.Act("")); else if (arg.startsWith("tab ")) io.github.iixtapout.rebuildrome.client.SenateScreen.devTab(Integer.parseInt(arg.substring(4))); else PacketDistributor.sendToServer(new io.github.iixtapout.rebuildrome.senate.SenateNetwork.Act(arg)); }
+                case "conquer" -> server.submit(() -> {                                 // conquer [n]: the n nearest towns belong to the player now
+                    var man = server.getPlayerList().getPlayers().get(0);
+                    String own = io.github.iixtapout.rebuildrome.integration.Integrations.factions().ensurePlayerFaction(man).orElse("");
+                    io.github.iixtapout.rebuildrome.settlement.sim.SettlementManager.get(server.overworld()).all().stream().filter(town -> town.factionId() != null && !town.factionId().equals(own) && !io.github.iixtapout.rebuildrome.senate.SenateService.isRome(town))
+                            .sorted(java.util.Comparator.comparingDouble(town -> town.center().distSqr(man.blockPosition()))).limit(arg.isEmpty() ? 1 : Integer.parseInt(arg)).toList().forEach(town -> {
+                                io.github.iixtapout.rebuildrome.diplomacy.ConquestService.conquer(server.overworld(), town, man, own);
+                                RebuildRome.LOGGER.info("[Console] conquered {} ({}, tier {}) at {}: {}", town.name(), town.culture(), town.tier(), town.center().toShortString(), town.id());
+                            });
+                }).join();
                 case "haunt" -> {                                                       // haunt <tavern|baths|temple|library>: in front of its door
                     BlockPos at = server.submit(() -> io.github.iixtapout.rebuildrome.rome.places.PlaceService.door(server.getPlayerList().getPlayers().get(0), io.github.iixtapout.rebuildrome.rome.places.Haunt.of(arg))).join();
                     RebuildRome.LOGGER.info("[Console] {} at {}", arg, at);

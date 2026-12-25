@@ -78,7 +78,7 @@ public final class PlaceScreen extends Screen {
 
     @Override
     protected void init() {
-        h = switch (kind) { case "" -> 24 + 4 * 44 + 26; case "tavern" -> 248; case "baths" -> 238; case "temple" -> 238; default -> BODY + 30 + PlaceRules.Scroll.values().length * 14 + 8; };
+        h = switch (kind) { case "" -> 24 + 4 * 44 + 26; case "tavern" -> 248; case "baths" -> 246; case "temple" -> 238; default -> BODY + 30 + PlaceRules.Scroll.values().length * 14 + 8; };
         left = (width - W) / 2;
         top = Math.max(4, (height - h) / 2);
     }

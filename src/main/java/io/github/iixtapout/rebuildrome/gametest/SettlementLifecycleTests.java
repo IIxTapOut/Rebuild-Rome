@@ -3,6 +3,7 @@ package io.github.iixtapout.rebuildrome.gametest;
 import io.github.iixtapout.rebuildrome.RebuildRome;
 import io.github.iixtapout.rebuildrome.integration.Integrations;
 import io.github.iixtapout.rebuildrome.settlement.SettlementService;
+import io.github.iixtapout.rebuildrome.settlement.build.SettlementBuilder;
 import io.github.iixtapout.rebuildrome.settlement.plan.Rect;
 import io.github.iixtapout.rebuildrome.settlement.sim.SettlementManager;
 import io.github.iixtapout.rebuildrome.settlement.sim.SettlementState;
@@ -242,6 +243,113 @@ public final class SettlementLifecycleTests {
             helper.assertTrue(floating == 0, floating + " floating columns in new buildings");
             helper.assertTrue(g[0] == io.github.iixtapout.rebuildrome.military.Garrison.footSoldiers(3), "foot soldiers " + g[0]);
             helper.assertTrue(g[1] >= 1, "no riders at tier 3");
+        });
+    }
+
+    /** The world is left twice while a village is being built: what stands stays, the rest is built, nothing twice. */
+    @GameTest(template = "village", timeoutTicks = 12000)
+    public static void founding_goes_on_after_a_restart(GameTestHelper helper) { brokenOff(helper, "greek", 5151L, false); }
+
+    /** The same in a world from before unfinished work was written down: the houses have to be recognised. */
+    @GameTest(template = "village", timeoutTicks = 12000)
+    public static void old_unfinished_villages_are_finished(GameTestHelper helper) { brokenOff(helper, "gallic", 777L, true); }
+
+    private static void brokenOff(GameTestHelper helper, String culture, long seed, boolean old) {
+        var level = helper.getLevel();
+        for (int z = 0; z < 150; z++)
+            for (int x = 0; x < 150; x++) {
+                int h = (int) Math.round(8 + 2 * Math.sin(x / 19.0) + 1.5 * Math.cos(z / 15.0));
+                for (int y = 1; y <= h; y++)
+                    level.setBlock(helper.absolutePos(new BlockPos(x, y, z)), (y == h ? Blocks.GRASS_BLOCK : y >= h - 3 ? Blocks.DIRT : Blocks.STONE).defaultBlockState(), 2);
+            }
+        BlockPos center = helper.absolutePos(new BlockPos(75, 8, 75));
+        var founded = SettlementService.found(level, center, culture, 1, seed, 4).orElseThrow();
+        SettlementState[] state = {founded.state()};
+        SettlementBuilder.Built[] built = {founded.built()};
+        java.util.Map<Integer, SettlementBuilder.Placed> all = new java.util.HashMap<>();
+        java.util.Map<Integer, Integer> floors = new java.util.HashMap<>();
+        int[] stage = {0};
+        int houses = founded.state().works().open.size();
+        helper.succeedWhen(() -> {
+            var w = state[0].works();
+            if (stage[0] < 2) {
+                helper.assertTrue(w != null, "built before it could be broken off, stage " + stage[0]);
+                boolean begun = w.open.values().stream().anyMatch(f -> f != SettlementState.PlotState.UNKNOWN_FLOOR);
+                helper.assertTrue(stage[0] == 0 ? w.open.size() <= houses - 2 && begun : w.step >= 2 || old && w.open.isEmpty(), "building");
+                built[0].ticket().drop();
+                synchronized (built[0].placed()) { built[0].placed().forEach(p -> { if (!w.open.containsKey(p.plot().index())) all.put(p.plot().index(), p); }); }
+                all.forEach((i, p) -> floors.put(i, state[0].plots().get(i).floor()));
+                if (old) for (int i = 0; i < state[0].plots().size(); i++) {
+                    var p = state[0].plots().get(i);
+                    state[0].plots().set(i, new SettlementState.PlotState(p.footprint(), p.blueprintId(), p.rotation(), p.builtLevel(), p.landmark(), p.ring()));
+                }
+                var tag = state[0].save();
+                if (old) { tag.remove("works"); tag.putInt("v", 1); }
+                state[0] = SettlementState.load(tag);
+                helper.assertTrue(state[0].works() != null && state[0].works().founding && !state[0].works().running, "not remembered: " + state[0].works());
+                SettlementManager.get(level).add(state[0]);
+                RebuildRome.LOGGER.info("[GameTest] {} broken off: {} of {} houses open, step {}, unsure {}", culture, state[0].works().open.size(), houses, w.step, state[0].works().unsure);
+                built[0] = SettlementService.resume(level, state[0]).orElseThrow();
+                stage[0]++;
+            }
+            helper.assertTrue(stage[0] == 2 && built[0].ticket().isDone(), "going on");
+            synchronized (built[0].placed()) { built[0].placed().forEach(p -> all.put(p.plot().index(), p)); }
+            helper.assertTrue(state[0].works() == null, "still unfinished");
+            helper.assertTrue(all.size() == houses, all.size() + " of " + houses + " houses");
+            double worst = 1;
+            for (var e : all.entrySet()) {
+                worst = Math.min(worst, e.getValue().placement().likeness(level, 0));
+                int floor = state[0].plots().get(e.getKey()).floor(), is = e.getValue().placement().origin().getY() + e.getValue().blueprint().groundLevel();
+                helper.assertTrue(floor == is, "house " + e.getKey() + " is written down at " + floor + " and stands at " + is);
+                if (floors.containsKey(e.getKey())) helper.assertTrue(floors.get(e.getKey()) == floor, "house " + e.getKey() + " was built twice: " + floors.get(e.getKey()) + " and " + floor);
+            }
+            var g = io.github.iixtapout.rebuildrome.military.Garrison.count(level, state[0].center(), state[0].id());
+            RebuildRome.LOGGER.info("[GameTest] {} finished after two restarts: {} houses, worst {}, garrison {}", culture, all.size(), String.format("%.2f", worst), g[0] + g[1]);
+            helper.assertTrue(worst > 0.9, "a house is not whole: " + worst);
+            helper.assertTrue(g[0] >= 4, "nobody guards it");
+        });
+    }
+
+    /** New houses of a growing town, too: before, they were never built when the world was left in the middle of it. */
+    @GameTest(template = "village", timeoutTicks = 12000)
+    public static void growth_goes_on_after_a_restart(GameTestHelper helper) {
+        var level = helper.getLevel();
+        for (int z = 0; z < 150; z++)
+            for (int x = 0; x < 150; x++)
+                for (int y = 1; y <= 8; y++)
+                    level.setBlock(helper.absolutePos(new BlockPos(x, y, z)), (y == 8 ? Blocks.GRASS_BLOCK : y >= 5 ? Blocks.DIRT : Blocks.STONE).defaultBlockState(), 2);
+        var founded = SettlementService.found(level, helper.absolutePos(new BlockPos(75, 8, 75)), "greek", 1, 616L, 4).orElseThrow();
+        SettlementState[] state = {founded.state()};
+        SettlementBuilder.Expansion[] ex = new SettlementBuilder.Expansion[1];
+        java.util.Map<Integer, SettlementBuilder.Placed> all = new java.util.HashMap<>();
+        int[] stage = {0}, news = {0};
+        helper.succeedWhen(() -> {
+            if (stage[0] == 0) {
+                helper.assertTrue(founded.built().ticket().isDone(), "founding");
+                ex[0] = io.github.iixtapout.rebuildrome.settlement.SettlementGrowthService.growNow(level, state[0]).orElseThrow();
+                news[0] = state[0].works().open.size();
+                stage[0] = 1;
+            }
+            if (stage[0] == 1) {
+                var w = state[0].works();
+                helper.assertTrue(w != null, "grew before it could be broken off");
+                helper.assertTrue(w.open.size() < news[0] && !w.open.isEmpty() && w.open.firstEntry().getValue() != SettlementState.PlotState.UNKNOWN_FLOOR, "growing");
+                ex[0].ticket().drop();
+                synchronized (ex[0].placed()) { ex[0].placed().forEach(p -> { if (!w.open.containsKey(p.plot().index())) all.put(p.plot().index(), p); }); }
+                state[0] = SettlementState.load(state[0].save());
+                SettlementManager.get(level).add(state[0]);
+                ex[0] = io.github.iixtapout.rebuildrome.settlement.SettlementGrowthService.goOn(level, state[0]).orElseThrow();
+                stage[0] = 2;
+            }
+            helper.assertTrue(ex[0].ticket().isDone() && state[0].works() == null, "going on");
+            synchronized (ex[0].placed()) { ex[0].placed().forEach(p -> all.put(p.plot().index(), p)); }
+            double worst = 1;
+            for (var e : all.entrySet()) {
+                worst = Math.min(worst, e.getValue().placement().likeness(level, 0));
+                helper.assertTrue(state[0].plots().get(e.getKey()).floor() == e.getValue().placement().origin().getY() + e.getValue().blueprint().groundLevel(), "floor of house " + e.getKey());
+            }
+            RebuildRome.LOGGER.info("[GameTest] growth after a restart: {} new houses, {} worked on, worst {}", news[0], all.size(), String.format("%.2f", worst));
+            helper.assertTrue(all.size() >= news[0] && worst > 0.9, all.size() + " of " + news[0] + " houses, worst " + worst);
         });
     }
 }

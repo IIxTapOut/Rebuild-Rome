@@ -51,7 +51,75 @@ public final class SettlementState {
         }
     }
 
-    public static final int DATA_VERSION = 1;
+    /** 2: building work that was under way when the world was left is written down ({@link Works}). */
+    public static final int DATA_VERSION = 2;
+
+    /**
+     * Building work under way: what has not been finished yet, so that it goes on where it stopped when the world is
+     * left in the middle of it. Written by the building jobs, null when everything stands.
+     */
+    public static final class Works {
+        /** The settlement is being founded (else: it grows). */
+        public final boolean founding;
+        /** What the garrison was drawn with. */
+        public final long seed;
+        /** Plots that are not finished, with the floor their house was begun on ({@link PlotState#UNKNOWN_FLOOR} = not begun). */
+        public final java.util.TreeMap<Integer, Integer> open = new java.util.TreeMap<>();
+        /** Steps after the houses that are done: streets, banks, walls, gates … */
+        public int step;
+        public int plaza = PlotState.UNKNOWN_FLOOR;
+        public boolean paved;
+        /** From a world that knew nothing of this yet: what stands has to be looked for first. */
+        public boolean unsure;
+        /** Somebody works on it in this session. */
+        public transient boolean running;
+        transient SettlementState owner;
+
+        public Works(boolean founding, long seed) {
+            this.founding = founding;
+            this.seed = seed;
+        }
+
+        /** House {@code plot} stands. */
+        public void finished(int plot, int rotation, int level, int floor) {
+            open.remove(plot);
+            if (owner != null && plot >= 0 && plot < owner.plots.size()) owner.plots.set(plot, owner.plots.get(plot).withBuilt(rotation, Math.max(1, level), floor));
+        }
+
+        CompoundTag save() {
+            CompoundTag t = new CompoundTag();
+            t.putBoolean("founding", founding);
+            t.putLong("seed", seed);
+            t.putIntArray("open", open.keySet().stream().toList());
+            t.putIntArray("floors", open.values().stream().toList());
+            t.putInt("step", step);
+            t.putInt("plaza", plaza);
+            t.putBoolean("paved", paved);
+            t.putBoolean("unsure", unsure);
+            return t;
+        }
+
+        static Works load(CompoundTag t) {
+            Works w = new Works(t.getBoolean("founding"), t.getLong("seed"));
+            int[] o = t.getIntArray("open"), f = t.getIntArray("floors");
+            for (int i = 0; i < Math.min(o.length, f.length); i++) w.open.put(o[i], f[i]);
+            w.step = t.getInt("step");
+            w.plaza = t.getInt("plaza");
+            w.paved = t.getBoolean("paved");
+            w.unsure = t.getBoolean("unsure");
+            return w;
+        }
+    }
+
+    private Works works;
+
+    /** Building work that is not finished; null = everything stands. */
+    public Works works() { return works; }
+
+    public void setWorks(Works w) {
+        works = w;
+        if (w != null) w.owner = this;
+    }
 
     private final UUID id;
     private final String culture;
@@ -154,6 +222,7 @@ public final class SettlementState {
         if (lastMuster >= 0) t.putLong("lastMuster", lastMuster);
         t.putInt("builtTier", builtTier);
         if (capital) t.putBoolean("capital", true);
+        if (works != null) t.put("works", works.save());
         if (plaza != null) t.putIntArray("plaza", new int[]{plaza.minX(), plaza.minZ(), plaza.maxX(), plaza.maxZ()});
         if (roads != null) {
             t.putInt("gw", gridWidth);
@@ -184,6 +253,18 @@ public final class SettlementState {
             s.gridDepth = t.getInt("gd");
             s.roads = java.util.BitSet.valueOf(t.getLongArray("roads"));
         }
+        if (t.contains("works")) s.setWorks(Works.load(t.getCompound("works")));
+        else if (t.getInt("v") < 2 && s.roads != null) s.setWorks(s.leftBehind());
         return s;
+    }
+
+    /** Worlds before version 2: floors are written down when the last block is laid, so a house without one was never finished. */
+    private Works leftBehind() {
+        if (capital) return null;
+        Works w = new Works(plots.stream().allMatch(p -> p.builtLevel() == 0 || p.floor() == PlotState.UNKNOWN_FLOOR), id.getLeastSignificantBits());
+        for (int i = 0; i < plots.size(); i++)
+            if (plots.get(i).builtLevel() > 0 && plots.get(i).floor() == PlotState.UNKNOWN_FLOOR) w.open.put(i, PlotState.UNKNOWN_FLOOR);
+        w.unsure = true;
+        return w.open.isEmpty() ? null : w;
     }
 }

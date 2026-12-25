@@ -137,6 +137,16 @@ Parzelle (Parzelle wird bei Gründung für die größte Stufe reserviert). Nach 
   (folgen dem fertigen Gelände). Fertige Fußabdrücke sind geschützt.
 - Debug: `PlanAsciiDump`-Test druckt den Stadtplan als ASCII-Karte.
 
+## Wenn die Welt mitten im Bau verlassen wird (25.12.2026)
+- Die Bau-Warteschlange lebt nur im Speicher. `SettlementState.Works` schreibt deshalb mit, was noch fehlt: offene Parzellen mit der Bodenhöhe, auf der ihr Haus begonnen wurde, Platz, und wie viele der Schritte danach (Straßen,
+  Böschungen, Palisade, Tore …) fertig sind. Null heißt: alles steht.
+- `SettlementService.onServerTick` setzt den Bau fort, sobald ein Spieler auf 380 Blöcke herankommt (`SettlementBuilder.resume`). Fertige Häuser bleiben, ein halbes wird auf **derselben** Höhe abgeräumt und neu gesetzt, sonst stünde
+  das neue Haus auf dem alten. Während des Baus bleibt das Land geladen.
+- **Alte Welten** (Datenstand < 2): Häuser ohne notierte Bodenhöhe wurden nie fertig. `look` vergleicht jeden Bauplan mit der Welt (`Placement.likeness`): über 80 % steht, über 30 % ist halb, darunter fehlt es.
+- Wachstum merkt sich dasselbe (`SettlementGrowthService`). Eigene Merker haben Weltwunder (`Capital.pieces`), das Haus in Rom (`DomusState.unfinished`) und Bauten in Provinzen (`Province.half`). Alte Gräber sind in Sekunden gebaut und
+  haben keinen.
+- Tests: `founding_goes_on_after_a_restart`, `old_unfinished_villages_are_finished`, `growth_goes_on_after_a_restart`, `roman_buildings_stand_in_the_province`.
+
 ## KI gegen KI (entschieden, ADR-0005)
 - Siedlungen führen untereinander Krieg – **nur abstrakt** im Tages-Tick, ohne Einheiten und ohne Chunk-Laden.
 - `SettlementState` bekommt dafür: `ownerFaction` (kann von `originCulture` abweichen), Zerstörungsgrad je Parzelle,
