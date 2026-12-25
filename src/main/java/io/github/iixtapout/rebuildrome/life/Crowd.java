@@ -65,11 +65,15 @@ public final class Crowd implements Leisure, Director {
     /** Stands in for a player in GameTests. */
     public static ServerPlayer observer;
 
-    private List<ServerPlayer> players() { return observer != null && observer.level() == level ? List.of(observer) : level.players(); }
+    public List<ServerPlayer> players() { return observer != null && observer.level() == level ? List.of(observer) : level.players(); }
 
     @Override public boolean has(Townsman t) { return people.contains(t); }
     public List<Townsman> people() { return Collections.unmodifiableList(people); }
     public boolean ready() { return ready; }
+    public ServerLevel level() { return level; }
+    public Place place() { return place; }
+    /** Soldiers on their rounds. */
+    public final io.github.iixtapout.rebuildrome.military.patrol.Patrols patrols = new io.github.iixtapout.rebuildrome.military.patrol.Patrols(this);
     public List<Door> doors() { return doors; }
     public List<Spot> spots(Spot.Kind k) { return spots.getOrDefault(k, List.of()); }
     public WalkMap map() { return map; }
@@ -85,7 +89,7 @@ public final class Crowd implements Leisure, Director {
         try {
             boolean watched = players().stream().anyMatch(this::near);
             if (!watched) {
-                if (asleep++ > 60) { people.forEach(net.minecraft.world.entity.Entity::discard); people.clear(); }
+                if (asleep++ > 60) { people.forEach(net.minecraft.world.entity.Entity::discard); people.clear(); patrols.sleep(); }
                 return asleep < 600;
             }
             if (asleep > 60) version = Integer.MIN_VALUE;                 // looked at anew after a while
@@ -96,6 +100,7 @@ public final class Crowd implements Leisure, Director {
             long now = level.getGameTime();
             people.removeIf(net.minecraft.world.entity.Entity::isRemoved);
             if (now % 10 == 0) populate(now);
+            if (RRConfig.LIFE_PATROLS.get()) patrols.tick();
             if (now % 40 == 5 && place.colony() >= 0 && RRConfig.LIFE_CITIZENS.get()) Integrations.colonies().leisure(level, place.colony(), this);
             return true;
         } finally {
@@ -207,7 +212,7 @@ public final class Crowd implements Leisure, Director {
         return (float) g;
     }
 
-    byte[] way(int goal) {
+    public byte[] way(int goal) {
         byte[] f = fields.get(goal);
         if (f != null) return f;
         long t0 = System.nanoTime();
@@ -220,7 +225,7 @@ public final class Crowd implements Leisure, Director {
     private long paths;
     public String ways() { return fields.size() + " ways in " + paths / 1000000 + " ms"; }
 
-    int column(double x, double z) {
+    public int column(double x, double z) {
         int cx = Mth.floor(x) - place.x0(), cz = Mth.floor(z) - place.z0();
         return map.in(cx, cz) ? cz * map.w + cx : -1;
     }

@@ -54,7 +54,7 @@ CORE = {
             {"depth": 61, "blocks": [block(189, lot(R + "ludi/circus_maximus", "north"))]},
         ],
     ],
-    "arches": [{"id": R + "arcus/arcus_titi", "leg": "east", "at": 12}, {"id": R + "arcus/arcus_constantini", "leg": "east", "at": 78}, {"id": R + "arcus/arcus_severi", "leg": "west", "at": 91}],
+    "arches": [{"id": R + "arcus/arcus_titi", "leg": "east", "at": 12}, {"id": R + "arcus/arcus_constantini", "leg": "east", "at": 78}, {"id": R + "arcus/arcus_severi", "leg": "west", "at": 81}],
 }
 
 

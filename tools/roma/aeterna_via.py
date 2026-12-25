@@ -116,7 +116,13 @@ def fons():
         for z in range(5):
             m.set(x, 0, z, GRANITE)
     basin(m, 2, 2, 2)
-    mushroom(m, 2, 2, 1, [(1, 3)])
+    # real water would run over so small a basin: the jets are glass
+    for y in (1, 2, 3):
+        m.set(2, y, 2, CHISEL if y == 1 else QUARTZ)
+    for a, b, f in ((1, 0, "west"), (-1, 0, "east"), (0, 1, "north"), (0, -1, "south")):
+        m.set(2 + a, 3, 2 + b, stairs("smooth_quartz", f, "top"))
+        m.set(2 + a, 2, 2 + b, MC + "light_blue_stained_glass_pane[east=false,north=false,south=false,waterlogged=false,west=false]")
+    m.set(2, 4, 2, GOLD); m.set(2, 5, 2, MC + "lightning_rod[facing=up,powered=false,waterlogged=false]")
     return m, (2, 1, 2)
 
 

@@ -185,6 +185,7 @@ public final class CityPlace implements Place {
 
     @Override public int tier() { return Math.max(0, city.opened); }
     @Override public int colony() { return guests >= 0 ? guests : LifeService.guests >= 0 ? LifeService.guests : city.colony; }
+    @Override public java.util.UUID settlement() { return city.settlement; }
     /** The great Rome of the world, not a city of the player's. */
     private boolean rome() { return "rome".equals(city.people); }
     @Override public double bustle() { return rome() ? io.github.iixtapout.rebuildrome.core.RRConfig.ROME_PEOPLE.get() : 1; }

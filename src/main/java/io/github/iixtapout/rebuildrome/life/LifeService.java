@@ -38,7 +38,7 @@ public final class LifeService {
                     if (c.opened >= 0 && !CROWDS.containsKey(c) && level.players().stream().anyMatch(p -> c.contains(p.blockPosition()))) CROWDS.put(c, new Crowd(level, new CityPlace(level, c, guests)));
         CROWDS.entrySet().removeIf(e -> {
             boolean gone = e.getKey() instanceof CityState.City c && (c.opened < 0 || !CityState.get(e.getValue().level).cities().contains(c)) || !tick(e.getValue());
-            if (gone) e.getValue().people().forEach(net.minecraft.world.entity.Entity::discard);
+            if (gone) { e.getValue().people().forEach(net.minecraft.world.entity.Entity::discard); e.getValue().patrols.sleep(); }
             return gone;
         });
     }
@@ -52,8 +52,16 @@ public final class LifeService {
             io.github.iixtapout.rebuildrome.RebuildRome.LOGGER.error("[Life] the streets stay empty", e);
             c.broken = true;
             c.people().forEach(net.minecraft.world.entity.Entity::discard);
+            c.patrols.sleep();
             return true;
         }
+    }
+
+    /** Whoever marched in step when the game ended is his own master again. */
+    public static void onJoin(net.neoforged.neoforge.event.entity.EntityJoinLevelEvent event) {
+        if (!event.loadedFromDisk() || !(event.getEntity() instanceof net.minecraft.world.entity.Mob m) || !io.github.iixtapout.rebuildrome.military.patrol.March.is(m)) return;
+        io.github.iixtapout.rebuildrome.military.patrol.March.free(m);
+        if (io.github.iixtapout.rebuildrome.military.Duty.kind(m).isEmpty() && io.github.iixtapout.rebuildrome.integration.Integrations.units().owned(m)) io.github.iixtapout.rebuildrome.integration.Integrations.units().followOwner(m);
     }
 
     public static void onServerStopped(ServerStoppedEvent event) { CROWDS.clear(); }

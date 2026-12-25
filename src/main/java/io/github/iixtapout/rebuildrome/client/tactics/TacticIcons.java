@@ -18,6 +18,7 @@ final class TacticIcons {
             case "advance" -> item("rebuildrome:aquila");
             case "follow" -> item("minecraft:lead");
             case "hold" -> item("antiquelegacy:gallea");
+            case "patrol" -> item("minecraft:lantern");
             case "charge" -> item("antiquelegacy:iron_gladius");
             default -> item("minecraft:goat_horn");
         };

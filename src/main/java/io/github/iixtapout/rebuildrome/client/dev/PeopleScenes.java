@@ -28,6 +28,11 @@ final class PeopleScenes {
     private static final BlockPos STAGE = new BlockPos(0, 230, 0);
 
     static void run(ServerLevel level, ServerPlayer p, String[] a) {
+        if (a[1].equals("patrols")) {
+            var c = io.github.iixtapout.rebuildrome.life.LifeService.crowd(CityScenes.city);
+            io.github.iixtapout.rebuildrome.RebuildRome.LOGGER.info("[People] {}", c == null ? "nobody" : c.patrols.report() + " " + c.patrols.men().stream().map(m -> m.getName().getString() + " " + (m.blockPosition().getX() - CityScenes.city.x0 - CityScenes.city.plan.cx) + "," + (m.blockPosition().getZ() - CityScenes.city.z0 - CityScenes.city.plan.cz)).toList());
+            return;
+        }
         if (a[1].equals("doors")) {                                       // which houses of the city have a way in
             for (var c : io.github.iixtapout.rebuildrome.city.CityState.get(level).cities()) {
                 var crowd = io.github.iixtapout.rebuildrome.life.LifeService.crowd(c);

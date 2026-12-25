@@ -8,6 +8,8 @@ import io.github.iixtapout.rebuildrome.city.plan.Lot;
 import io.github.iixtapout.rebuildrome.core.RRRegistries;
 import io.github.iixtapout.rebuildrome.core.RRSounds;
 import io.github.iixtapout.rebuildrome.integration.Integrations;
+import io.github.iixtapout.rebuildrome.military.patrol.March;
+import io.github.iixtapout.rebuildrome.military.patrol.Patrols;
 import io.github.iixtapout.rebuildrome.life.LifeService;
 import io.github.iixtapout.rebuildrome.life.Townsman;
 import io.github.iixtapout.rebuildrome.life.Townsman.Pose;
@@ -50,12 +52,9 @@ final class TriumphShow extends Show {
     /** Way behind the start that the soldiers need, reach of the train before the chariot, steps it may climb at the end. */
     private static final double BEHIND = 34, AHEAD = 54, STEPS = 27;
     private static final int CLIMB = 20 * 150;
-    /** On soldiers who march in it: they get their own will back, whatever happens. */
-    static final String MARCH = "rebuildrome_march";
-
+    /** Soldiers who march in it get their own will back. */
     static void free(Mob m) {
-        m.getPersistentData().remove(MARCH);
-        m.setNoAi(false);
+        March.free(m);
         Integrations.units().followOwner(m);
     }
 
@@ -64,6 +63,8 @@ final class TriumphShow extends Show {
         final List<double[]> points = new ArrayList<>();
         /** Length up to the foot of the steps. */
         double foot;
+        /** From there to the first step. */
+        double gap;
         /** The streets have promenades: there people stand under the trees. */
         boolean broad;
         Vec3 temple;
@@ -154,8 +155,9 @@ final class TriumphShow extends Show {
         double sx = city.x0 + p.cx + DX[arm] * far + 0.5, sz = city.z0 + p.cz + DZ[arm] * far + 0.5;
         double cx = alongX ? city.x0 + ox + 0.5 : city.x0 + p.cx + 0.5, cz = alongX ? city.z0 + p.cz + 0.5 : city.z0 + oz + 0.5;
         double ex = city.x0 + ox + 0.5, ez = city.z0 + oz + 0.5;
-        double tx = ex - DX[cap.side()] * (STEPS + 4), tz = ez - DZ[cap.side()] * (STEPS + 4);
         Route r = new Route();
+        r.gap = Math.max(0, DX[cap.side()] * (ox - cap.doorX()) + DZ[cap.side()] * (oz - cap.doorZ()) - 4);
+        double tx = ex - DX[cap.side()] * (STEPS + 4 + r.gap), tz = ez - DZ[cap.side()] * (STEPS + 4 + r.gap);
         double bend = Math.hypot(ex - cx, ez - cz) > 12 ? 6 : 0;
         line(r, sx, sz, cx, cz, 0, bend);
         if (bend > 0) {
@@ -186,7 +188,7 @@ final class TriumphShow extends Show {
             double f = Troupe.floor(level, pos, q[0], q[1], y);
             if (Math.abs(f - y) > 1.05) bad.append(String.format(java.util.Locale.ROOT, " step of %.1f at %.0f (%.0f %.0f)", f - y, s, q[0], q[1]));
             y = f;
-            double wide = s < r.foot - 40 ? 1.3 : 0.4;
+            double wide = r.broad ? s < r.foot ? 1.8 : 1.3 : s < r.foot - 40 ? 1.3 : 0.4;
             for (double side = -wide; side <= wide; side += wide) {
                 double x = q[0] - q[3] * side, z = q[1] + q[2] * side;
                 for (int up = 1; up < 3; up++) if (!level.getBlockState(pos.set(Mth.floor(x), Mth.floor(y + 0.1) + up, Mth.floor(z))).getCollisionShape(level, pos).isEmpty()) { bad.append(String.format(java.util.Locale.ROOT, " %s in the way at %.0f (%.0f %.0f %.0f)", level.getBlockState(pos).getBlock(), s, x, y + up, z)); up = 9; }
@@ -303,9 +305,8 @@ final class TriumphShow extends Show {
             m.stopRiding();
             m.teleportTo(at.x, at.y, at.z);
             m.setYRot(yaw(q));
-            m.setTarget(null);
-            m.setNoAi(true);                                             // they keep step with the chariot
-            m.getPersistentData().putBoolean(MARCH, true);
+            Patrols.leave(m);
+            March.take(m);                                               // they keep step with the chariot
             train.add(new Walker(m, null, along, side));
         }
     }
@@ -389,7 +390,7 @@ final class TriumphShow extends Show {
         boolean stands = phase == Phase.CLIMB || phase == Phase.AFTER;
         for (Walker w : train) {
             if (w.body.isRemoved()) continue;
-            double s = w.along < 0 ? Math.max(0, head + w.along) : Math.min(head + w.along + more, route.foot + 3.5 + (STEPS - 3.5) * Math.clamp((w.along - 5) / (AHEAD - 5), 0, 1)), up = Math.clamp((s - route.foot + 3) / 6, 0, 1);
+            double s = w.along < 0 ? Math.max(0, head + w.along) : Math.min(head + w.along + more, route.foot + route.gap + 3.5 + (STEPS - 3.5) * Math.clamp((w.along - 5) / (AHEAD - 5), 0, 1)), up = Math.clamp((s - route.foot - route.gap + 3) / 6, 0, 1);
             double[] q = route.at(s);
             // on the steps they make way: a lane for him who comes last
             double side = w.side + (Math.signum(w.side == 0 ? Math.floorMod(w.body.getId(), 2) * 2 - 1 : w.side) * (4.6 + Math.floorMod(w.body.getId(), 3) * 1.1) - w.side) * up;

@@ -70,7 +70,7 @@ public final class Avenue {
         }
         for (Lot l : p.lots) {                                             // free sight and way to a door
             int door = r.alongX() ? l.doorX() : l.doorZ(), away = Math.abs((r.alongX() ? l.doorZ() : l.doorX()) - edge);
-            if ((l.side() % 2 == 0) == r.alongX() && away <= 4 && Math.abs(door - t) <= kind.along + 2) return false;
+            if ((l.side() % 2 == 0) == r.alongX() && away <= 4 && Math.abs(door - t) <= kind.along + (l.wish().front() > 30 ? 5 : 2)) return false;
         }
         for (CityPlan.Arch a : p.arches) if (Math.abs((r.alongX() ? a.x() : a.z()) - t) <= kind.along + 5 && Math.abs((r.alongX() ? a.z() : a.x()) - axis) < 5) return false;
         return true;

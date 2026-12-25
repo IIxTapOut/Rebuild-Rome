@@ -258,10 +258,31 @@ public final class CapitalService {
             io.github.iixtapout.rebuildrome.trade.SettlementMarket.spawnTrader(level, s, io.github.iixtapout.rebuildrome.military.Duty.surface(level, city.x0 + q[0], city.z0 + q[1]));
         RulerService.enthrone(level, c);
         CapitalLoot.fillPalace(level, c);
+        cattle(level, city);
         DiplomacyState.get(level).addChronicle(io.github.iixtapout.rebuildrome.diplomacy.DiplomacyService.day(level), "rebuildrome.chronicle.capital", d.name());
         for (ServerPlayer p : level.players())
             if (p.blockPosition().distSqr(center) < 1000.0 * 1000.0)
                 p.sendSystemMessage(Component.translatable("rebuildrome.capital.near", d.name(), Component.translatable("rebuildrome.culture." + c.culture)).withStyle(ChatFormatting.GOLD));
+    }
+
+    /** Whatever grazed here before the city stood does not stray through its streets. */
+    private static void cattle(ServerLevel level, CityState.City city) {
+        var walls = new net.minecraft.world.phys.AABB(city.x0, level.getMinBuildHeight(), city.z0, city.x0 + city.plan.w, level.getMaxBuildHeight(), city.z0 + city.plan.d);
+        for (var a : level.getEntitiesOfClass(net.minecraft.world.entity.animal.Animal.class, walls, a -> !a.isPersistenceRequired() && !a.hasCustomName() && !a.isLeashed() && !a.isVehicle()
+                && !(a instanceof net.minecraft.world.entity.OwnableEntity o && o.getOwnerUUID() != null) && inside(city, a.blockPosition()))) a.discard();
+    }
+
+    private static boolean inside(CityState.City city, BlockPos p) {
+        int x = p.getX() - city.x0, z = p.getZ() - city.z0;
+        return x >= 0 && z >= 0 && x < city.plan.w && z < city.plan.d && city.plan.inside[z * city.plan.w + x];
+    }
+
+    /** Nor do animals appear inside the walls later on. */
+    public static void onSpawn(net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent event) {
+        if (event.getSpawnType() != net.minecraft.world.entity.MobSpawnType.NATURAL && event.getSpawnType() != net.minecraft.world.entity.MobSpawnType.CHUNK_GENERATION
+                || !(event.getEntity() instanceof net.minecraft.world.entity.animal.Animal) || !(event.getLevel() instanceof ServerLevel level)) return;
+        BlockPos at = BlockPos.containing(event.getX(), event.getY(), event.getZ());
+        for (CityState.City c : CityState.get(level).cities()) if (c.settlement != null && c.contains(at) && inside(c, at)) { event.setSpawnCancelled(true); return; }
     }
 
     /** The wonder is finished: a way leads there from the nearest gate, and whoever is near hears of it. */

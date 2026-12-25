@@ -66,6 +66,9 @@ public final class RebuildRome {
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.city.CityService::onServerStopped);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.life.LifeService::onServerTick);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.life.LifeService::onServerStopped);
+        NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.life.LifeService::onJoin);
+        NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.capital.CapitalService::onSpawn);
+        NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.military.patrol.Patrols::onHurt);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.rome.life.RomeDays::onServerTick);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.rome.life.RomeDays::onStopping);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.rome.life.RomeDays::onJoin);

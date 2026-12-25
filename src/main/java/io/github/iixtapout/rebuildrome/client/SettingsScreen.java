@@ -32,12 +32,12 @@ public final class SettingsScreen extends Screen {
             new Factor("deeds", RRConfig.DEED_SPEED), new Factor("retinue", RRConfig.RETINUE_XP), new Factor("prices", RRConfig.PRICE_FACTOR),
             new Factor("rewards", RRConfig.REWARD_FACTOR), new Factor("industry", RRConfig.INDUSTRY_FACTOR), new Factor("recovery", RRConfig.RETINUE_RECOVERY), new Factor("growth", RRConfig.SETTLEMENT_GROWTH_SPEED),
             new Factor("people", RRConfig.LIFE_FACTOR));
-    private static final List<Switch> SWITCHES = List.of(new Switch("spawn", RRConfig.SPAWN_PROTECTION), new Switch("repairs", RRConfig.VILLAGE_REPAIRS), new Switch("bandits", RRConfig.BANDITS_ENABLED), new Switch("tombs", RRConfig.TOMBS_ENABLED), new Switch("pay", RRConfig.ARMY_PAY));
+    private static final List<Switch> SWITCHES = List.of(new Switch("spawn", RRConfig.SPAWN_PROTECTION), new Switch("repairs", RRConfig.VILLAGE_REPAIRS), new Switch("bandits", RRConfig.BANDITS_ENABLED), new Switch("tombs", RRConfig.TOMBS_ENABLED), new Switch("pay", RRConfig.ARMY_PAY), new Switch("patrols", RRConfig.LIFE_PATROLS));
     /** The second page: Rome and its senate. */
-    private static final List<Factor> ROME_FACTORS = List.of(new Factor("standing", RRConfig.SENATE_SPEED), new Factor("houseprice", RRConfig.DOMUS_COST));
+    private static final List<Factor> ROME_FACTORS = List.of(new Factor("standing", RRConfig.SENATE_SPEED), new Factor("houseprice", RRConfig.DOMUS_COST), new Factor("romepeople", RRConfig.ROME_PEOPLE));
     private static final List<Switch> ROME_SWITCHES = List.of(new Switch("rome", RRConfig.ROME), new Switch("romestart", RRConfig.ROME_START), new Switch("senate", RRConfig.SENATE), new Switch("elections", RRConfig.SENATE_ELECTIONS),
             new Switch("votes", RRConfig.SENATE_MOTIONS), new Switch("letters", RRConfig.SENATE_LETTERS), new Switch("lenient", RRConfig.SENATE_LENIENT), new Switch("rubicon", RRConfig.SENATE_RUBICON), new Switch("outfit", RRConfig.SENATE_OUTFIT),
-            new Switch("house", RRConfig.DOMUS), new Switch("housefree", RRConfig.DOMUS_FREE));
+            new Switch("house", RRConfig.DOMUS), new Switch("housefree", RRConfig.DOMUS_FREE), new Switch("romelife", RRConfig.ROME_LIFE));
     /** Ready-made mixtures, in the order of {@link #FACTORS}; what comes after them there stays as it is. */
     private static final Map<String, double[]> MIXTURES = new java.util.LinkedHashMap<>();
     static {

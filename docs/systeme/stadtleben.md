@@ -44,8 +44,24 @@ Das sind im Schnitt 4,5 % der Arbeitszeit, und nur an Tagen, an denen der Spiele
 MineColonies hat Freizeit (`leisureTime`), bietet aber keinen Zugriff darauf; das Feld wird per Reflection gesetzt. Fehlt es nach einem Update, steht eine
 Warnung im Protokoll, und nur die Pausen fallen weg.
 
+## Streifen (`military/patrol/`)
+Finn (25.12. 11:01): „In meiner Stadt … als auch in Rom sollen da auch irgendwelche Einheiten irgendwie patrouillieren.“
+
+- **Eigene Stadt:** Taste H → „Streife“. Die Männer in Rufweite (oder nur eine Gruppe) ziehen zu viert durch alle Straßen, Reiter zu zweit. „Folgen“, „Halten“ oder jede Formation ruft sie zurück.
+  Nur in der eigenen geplanten Stadt. Der Befehl steht am Soldaten (`Duty.STREETS`) und überlebt Speichern und Laden.
+- **Rom und Hauptstädte:** Wer von der Garnison keinen eigenen Posten hat (mehrere am selben Platz), geht von selbst Streife. An jedem Posten bleibt einer.
+- **Ablauf:** Der Trupp sucht sich eine Straßenecke, die er lange nicht gesehen hat, bevorzugt in der Nähe des Spielers, geht dorthin, sieht sich um und geht weiter. Steht der Spieler im Weg, wartet er.
+  Taucht ein Feind auf (17 Blöcke) oder wird einer getroffen, kämpfen alle, sammeln sich danach und gehen weiter.
+- **Leistung:** Im Schritt haben sie keine eigene KI (`March`), sie werden auf einem Weg geführt, den dieselbe Karte wie für die Passanten liefert. Das kostet weniger als dieselben Männer auf Posten.
+
+| Klasse | Aufgabe |
+|---|---|
+| `Patrols` | Trupps einer Stadt: wer gehört dazu, wer fehlt. Läuft nur mit Spieler in der Stadt (`Crowd.patrols`) |
+| `Patrol` | ein Trupp: Weg, Reihe, Halt, Kampf, Sammeln |
+| `March` | schaltet die eigene KI eines Mannes und seines Pferds aus und wieder ein, auch nach dem Laden |
+
 ## Einstellungen
-`life.factor` (Regler „Menschen in den Straßen“), `life.most` (höchstens 45 zugleich), `life.citizens` (Freizeit der Bürger auf den Plätzen).
+`life.patrols` (Schalter „Streifen“), `life.factor` (Regler „Menschen in den Straßen“), `life.most` (höchstens 45 zugleich), `life.citizens` (Freizeit der Bürger auf den Plätzen).
 
 ## Prüfen
 - Unit `LifeTest`, GameTest `LifeGameTests` (ganzer Tag, Nacht, Gefahr, 14 Bürger, Kosten je Tick).

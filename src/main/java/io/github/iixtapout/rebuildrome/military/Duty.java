@@ -38,6 +38,23 @@ public final class Duty {
         Integrations.units().holdPosition(soldier, route.get(idx));
     }
 
+    /** Kind of those who walk through the streets of a town with others (docs/systeme/stadtleben.md). */
+    public static final String STREETS = "streets";
+
+    /** From now on he walks his rounds through the town he is in; while nobody is there he stands where he is. */
+    public static void streets(Mob soldier) {
+        write(soldier, STREETS, List.of(soldier.blockPosition()), 0);
+        Integrations.units().holdPosition(soldier, soldier.blockPosition());
+    }
+
+    public static void end(Mob soldier) { soldier.getPersistentData().remove(KEY); }
+
+    /** Where he is to stand, or the first point of his round. */
+    public static BlockPos post(Mob soldier) {
+        long[] r = soldier.getPersistentData().getCompound(KEY).getLongArray("route");
+        return r.length == 0 ? soldier.blockPosition() : BlockPos.of(r[0]);
+    }
+
     public static String kind(Mob soldier) {
         return soldier.getPersistentData().getCompound(KEY).getString("kind");
     }
@@ -94,13 +111,14 @@ public final class Duty {
         CompoundTag t = mob.getPersistentData().getCompound(KEY);
         long[] route = t.getLongArray("route");
         if (io.github.iixtapout.rebuildrome.military.tactics.FormationService.of(mob) != null) return; // serves in a formation
+        if (io.github.iixtapout.rebuildrome.military.patrol.Patrols.on(mob)) return;                                              // walks with a patrol
         if (route.length == 0 || Integrations.units().inCombat(mob)) return;
         if (mob.getPersistentData().getLong(io.github.iixtapout.rebuildrome.settlement.safety.RepairService.WORK) > mob.level().getGameTime()) return;   // mends the village
         if (alarm(mob)) return;
         int idx = Math.floorMod(t.getInt("idx"), route.length);
         BlockPos target = BlockPos.of(route[idx]);
         double dist = Math.hypot(mob.getX() - (target.getX() + 0.5), mob.getZ() - (target.getZ() + 0.5));
-        if (t.getString("kind").equals("guard")) {
+        if (!t.getString("kind").equals("patrol")) {
             int since = t.getInt("since") + 1;
             if (dist > GUARD_LEASH && since >= 30) { Integrations.units().holdPosition(mob, target); since = 0; }
             t.putInt("since", since);

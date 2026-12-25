@@ -41,6 +41,9 @@ public interface Place {
     /** Colony whose citizens spend their free time here, −1 = none. */
     default int colony() { return -1; }
 
+    /** Whose garrison walks its rounds here; null = the soldiers the player has sent out. */
+    default java.util.UUID settlement() { return null; }
+
     /** Something is wrong: everybody runs home. */
     boolean alarm(ServerLevel level);
 

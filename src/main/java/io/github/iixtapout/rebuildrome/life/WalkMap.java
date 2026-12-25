@@ -144,6 +144,17 @@ public final class WalkMap {
         return new double[]{seen % w + 0.5, seen / w + 0.5};
     }
 
+    /** The next column on the way. */
+    public int towards(byte[] field, int at) { return field[at] == GOAL || field[at] == NONE ? at : at + DZ[field[at]] * w + DX[field[at]]; }
+
+    /** As {@link #straight}, with room for more than one beside each other. */
+    public boolean wide(double[] a, double[] b, double half) {
+        double dx = b[0] - a[0], dz = b[1] - a[1], far = Math.hypot(dx, dz);
+        if (far < 1e-6) return true;
+        double sx = -dz / far * half, sz = dx / far * half;
+        return straight(a[0], a[1], b[0], b[1]) && straight(a[0] + sx, a[1] + sz, b[0] + sx, b[1] + sz) && straight(a[0] - sx, a[1] - sz, b[0] - sx, b[1] - sz);
+    }
+
     /** Length of the way in columns, −1 if there is none. */
     public int length(byte[] field, int from) {
         if (from < 0 || from >= field.length || field[from] == NONE) return -1;

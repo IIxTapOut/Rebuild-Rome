@@ -113,11 +113,17 @@ public final class TacticsOrders {
 
         List<Mob> all = new ArrayList<>(soldiers(p).stream().filter(group::has).toList());
         all.forEach(io.github.iixtapout.rebuildrome.military.training.TrainingService::dismiss);
+        if (cmd.equals("patrol")) all.removeIf(m -> "elephant".equals(UnitOutfitter.type(m)));
         if (all.isEmpty()) {
             say(p, Component.translatable("rebuildrome.tactics.nobody").withStyle(ChatFormatting.RED));
             return 0;
         }
-        if (!List.of("advance", "follow", "hold", "charge", "loose").contains(cmd)) return 0;
+        if (!List.of("advance", "follow", "hold", "charge", "loose", "patrol").contains(cmd)) return 0;
+        if (cmd.equals("patrol") && !town(p)) {
+            say(p, Component.translatable("rebuildrome.tactics.no_town").withStyle(ChatFormatting.RED));
+            return 0;
+        }
+        all.forEach(io.github.iixtapout.rebuildrome.military.patrol.Patrols::leave);
         Formation foot = st.ownedBy(p.getUUID(), false), riders = st.ownedBy(p.getUUID(), true);
         if (group == Group.FOOT && foot != null)                       // the men behind and beside the block are not meant: they stay
             for (UUID u : List.copyOf(foot.support)) if (level.getEntity(u) instanceof Mob m) { foot.support.remove(u); apart(m, true); Integrations.units().holdPosition(m, m.blockPosition()); }
@@ -125,7 +131,7 @@ public final class TacticsOrders {
             apart(m, group != Group.ALL);
             if (group != Group.ALL && foot != null) foot.support.remove(m.getUUID());
         }
-        boolean ends = cmd.equals("charge") || cmd.equals("loose");
+        boolean ends = cmd.equals("charge") || cmd.equals("loose") || cmd.equals("patrol");
         List<Mob> single = new ArrayList<>(all);
         for (Formation f : new Formation[]{foot, riders}) {
             if (f == null || group != Group.ALL && group != (f.mounted ? Group.RIDERS : Group.FOOT)) continue;
@@ -141,6 +147,7 @@ public final class TacticsOrders {
         switch (cmd) {
             case "advance" -> scatter(level, single, pointed(p), p.getYRot());
             case "follow" -> single.forEach(Integrations.units()::followOwner);
+            case "patrol" -> single.forEach(io.github.iixtapout.rebuildrome.military.Duty::streets);
             case "charge" -> { Vec3 to = pointed(p); scatter(level, single, to, p.getYRot()); charge(level, single, to); }
             default -> single.forEach(m -> Integrations.units().holdPosition(m, m.blockPosition()));
         }
@@ -181,6 +188,7 @@ public final class TacticsOrders {
             Vec3 c = new Vec3(x / ranks.size(), p.getY(), z / ranks.size());
             if (c.distanceTo(p.position()) < 40) place = c;
         }
+        all.forEach(m -> { if (ranks.contains(m) || group == Group.ALL) io.github.iixtapout.rebuildrome.military.patrol.Patrols.leave(m); });
         ranks.forEach(io.github.iixtapout.rebuildrome.military.cavalry.RiderService::off);
         Formation f = FormationService.form(level, p.getUUID(), t, ranks, place, yaw, mounted);
         if (t == Tactic.WEDGE) FormationMind.engage(f, level.getGameTime(), place.x, place.y, place.z, false);   // the wedge looks for its prey
@@ -290,11 +298,18 @@ public final class TacticsOrders {
         PacketDistributor.sendToPlayer(p, new TacticsNetwork.Status(t));
     }
 
+    /** Is he in a city of his own, whose streets his men can watch? */
+    private static boolean town(ServerPlayer p) {
+        return io.github.iixtapout.rebuildrome.city.CityState.get(p.serverLevel()).cities().stream().anyMatch(c -> c.colony >= 0 && c.opened >= 0 && !c.foreign() && c.contains(p.blockPosition())
+                && Integrations.colonies().isMember(p.serverLevel(), c.colony, p));
+    }
+
     /** What the command menu shows: known tactics with men/needed, soldiers by kind, current formation. */
     public static CompoundTag menu(ServerPlayer p) {
         CompoundTag t = new CompoundTag();
         List<Mob> all = soldiers(p);
         t.putInt("soldiers", all.size());
+        t.putBoolean("town", town(p));
         t.putInt("riders", (int) all.stream().filter(m -> group(m) == Group.RIDERS).count());
         CompoundTag groups = new CompoundTag();
         for (Group g : Group.values()) groups.putInt(g.id(), (int) all.stream().filter(g::has).count());

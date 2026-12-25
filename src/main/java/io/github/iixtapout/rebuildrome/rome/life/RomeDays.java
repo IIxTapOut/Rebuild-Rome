@@ -291,7 +291,6 @@ public final class RomeDays {
 
     /** Seats never outlive the game. */
     public static void onJoin(net.neoforged.neoforge.event.entity.EntityJoinLevelEvent event) {
-        if (event.loadedFromDisk() && event.getEntity() instanceof net.minecraft.world.entity.Mob m && m.getPersistentData().contains(TriumphShow.MARCH)) TriumphShow.free(m);
         if (event.loadedFromDisk() && event.getEntity().getTags().contains(Show.TAG)) { event.setCanceled(true); return; }
         if (event.loadedFromDisk() && event.getEntity() instanceof ArmorStand s && s.getPersistentData().contains("rebuildrome_seat")) event.setCanceled(true);
     }

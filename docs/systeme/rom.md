@@ -7,7 +7,7 @@ Rom liegt als eigene, größte Stadt in der Welt (Finn, 25.12.2026). Der Spieler
   Traiansforum mit Säule, Pantheon, Thermen, Basilica Nova, Venus und Roma, Forum Boarium, Mausoleum, Gärten des Maecenas, drei Triumphbögen, Grundstück des Spielers auf dem Palatin (`palatin/area_domus`, `haus-in-rom.md`).
 - **Stadtplan:** `tools/roma/rome_plan.py` → `city_plan/rome.json` (Volk `rome`, nicht `roman`: das ist der Plan für die Stadt des Spielers). Neu ist der Abschnitt `core`: Die großen Bauten haben feste
   Plätze wie im echten Rom (Norden oben), der Rest wächst wie in jeder Stadt drum herum. Code: `city/plan/CityCore`, `CityPlanner.core`.
-- **Hauptstadt:** `capital/roman.json` mit `"home": true`, `"people": "rome"`, Radius 195, kein Weltwunder. Sonst läuft alles wie bei den anderen (`hauptstaedte.md`).
+- **Hauptstadt:** `capital/roman.json` mit `"home": true`, `"people": "rome"`, Radius 200, kein Weltwunder. Sonst läuft alles wie bei den anderen (`hauptstaedte.md`).
 - **Senatoren** sitzen in der Curia (`rome/Curia`), Aussehen `senator` in `tools/peoples.py`. Garnison 44 zu Fuß und 12 Reiter.
 
 ## Der Platz
@@ -18,7 +18,7 @@ Der Kern kann dem Gelände nicht ausweichen, darum wird der Platz sorgfältig ge
 
 **Neue Welt:** Die Suche läuft beim Erstellen (`rome/RomeStart`), der Startpunkt rückt vor ein Stadttor. Umkreis 5.200 Blöcke, sonst 9.000. **Alte Welt:** Rom kommt möglichst nah an den Startpunkt (ab 1.500 Blöcke), der bleibt.
 Gemessen auf 2 Kernen: 12 bis 45 s, in allen 8 Testwelten Platz für alle 21 großen Bauten. Nachmessen: `RR_ARGS=-PromeSeeds=8 tools/gametests.sh WorldgenPreviewTests` (`[Census]`), die Gelände landen in
-`rr_exports/rome/*.hmap` für `CityBench` mit `-Drome=true -Dlands.size=515`.
+`rr_exports/rome/*.hmap` für `CityBench` mit `-Drome=true -Dlands.size=525`.
 
 - **Schluchten** werden unter jeder Stadt aufgefüllt (`LandSurvey.ravines`), sonst fehlte der Circus. Was in unberührtem Land steht (Ameisenhügel, Portalschutt), räumt eine Hauptstadt weg.
 - **Bauzeit:** etwa 2 Minuten, dazu das Erzeugen des Geländes. Ein Balken zeigt den Fortschritt (`rome/RomeService`).

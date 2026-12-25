@@ -105,10 +105,27 @@ final class RomeLife {
                 RebuildRome.LOGGER.info("[GameTest] streets: at most {} people, {} stood still for long, {} µs per tick, {}", most, stuck, (int) crowd.cost(), crowd.ways());
                 require(most >= 40, "only " + most + " people in the streets");
                 require(stuck <= most / 12, stuck + " people do not get on");
+                RebuildRome.LOGGER.info("[GameTest] patrols: {}", crowd.patrols.report());
+                require(crowd.patrols.count() >= 5 && crowd.patrols.walked() > 1500, "the patrols: " + crowd.patrols.report());
+                for (var m : crowd.patrols.men()) {
+                    int c = crowd.column(m.getX(), m.getZ());
+                    if (c >= 0 && crowd.map().open(c % crowd.map().w, c / crowd.map().w)) continue;
+                    off++;
+                    RebuildRome.LOGGER.info("[GameTest] patrols: {} is off the streets at {}", m.getName().getString(), m.position());
+                }
+                require(off <= 1, off + " soldiers are off the streets");
+                wolf();
+                next2();
+            }
+            case 4 -> {                                                  // a monster in the streets does not live long, and the patrol goes on
+                if (foe.isAlive() && since < 1200) return false;
+                RebuildRome.LOGGER.info("[GameTest] patrols: the monster was gone after {} ticks, {}", since, crowd.patrols.report());
+                require(!foe.isAlive(), "nobody fights the monster: " + crowd.patrols.report());
+                next();
                 at(Venue.CIRCUS, 84, 9.6, 46);
                 time(Event.RACES, 0);
             }
-            case 4 -> {
+            case 5 -> {
                 String r = RomeDays.report(Event.RACES);
                 if (!r.contains("race 2") && since < 9000) return false;
                 RebuildRome.LOGGER.info("[GameTest] races after {} ticks: {}", since, r);
@@ -117,7 +134,7 @@ final class RomeLife {
                 at(Venue.COLOSSEUM, 52.5, 9.65, 58.4);
                 time(Event.GAMES, 0);
             }
-            case 5 -> {
+            case 6 -> {
                 String r = RomeDays.report(Event.GAMES);
                 if (!r.contains("closing") && since < 16000) return false;
                 RebuildRome.LOGGER.info("[GameTest] games after {} ticks: {}", since, r);
@@ -128,6 +145,17 @@ final class RomeLife {
             default -> { return true; }
         }
         return false;
+    }
+
+    private net.minecraft.world.entity.Mob foe;
+    private int off;
+
+    /** A husk appears before a patrol near the player. */
+    private void wolf() {
+        var man = crowd.patrols.men().stream().min(java.util.Comparator.comparingDouble(m -> m.distanceToSqr(p))).orElseThrow();
+        foe = new net.minecraft.world.entity.monster.Husk(net.minecraft.world.entity.EntityType.HUSK, level);
+        foe.moveTo(net.minecraft.world.phys.Vec3.atBottomCenterOf(man.blockPosition().relative(man.getDirection(), 5)));
+        require(level.addFreshEntity(foe), "no monster");
     }
 
     private void next2() { act++; since = 0; }
@@ -155,6 +183,8 @@ final class RomeLife {
         RomeDays.observer = null;
         Crowd.observer = null;
         crowd.people().forEach(net.minecraft.world.entity.Entity::discard);
+        crowd.patrols.sleep();
+        if (foe != null) foe.discard();
         TriumphState.get(level).celebrate(p.getUUID());
     }
 }

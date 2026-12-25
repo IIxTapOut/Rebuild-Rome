@@ -23,7 +23,7 @@ public final class LegionCommandScreen extends Screen {
     private static final int CARD = 78, GAP = 6, TACTIC_H = 58, ORDER_H = 40, PAD = 10, TAB_H = 18;
     private static final int BORDER = 0xFF3B2414, GOLD = 0xFFC9A43A, PARCHMENT = 0xFFEFE2C0, DARK = 0xFFE2D1A6, CRIMSON = 0xFF7A1712,
             INK = 0x3B2414, MUTED = 0x7A6446, RED = 0xA01E14, GREEN = 0x2E6B1F;
-    private static final String[] ORDERS = {"advance", "follow", "hold", "charge", "loose"};
+    private static final String[] ORDERS = {"advance", "follow", "hold", "patrol", "charge", "loose"};
 
     private static final String[] GROUPS = {"all", "foot", "shooters", "riders"};
     /** Group the next order is for; stays as it was last time. */
@@ -33,7 +33,7 @@ public final class LegionCommandScreen extends Screen {
 
     private final CompoundTag data;
     private final List<Card> cards = new ArrayList<>();
-    private int left, top, w, h;
+    private int left, top, w, h, card;
 
     private LegionCommandScreen(CompoundTag data) {
         super(Component.translatable("rebuildrome.tactics.title"));
@@ -47,7 +47,8 @@ public final class LegionCommandScreen extends Screen {
     @Override
     protected void init() {
         cards.clear();
-        w = ORDERS.length * CARD + (ORDERS.length - 1) * GAP + 2 * PAD;
+        card = Math.min(CARD, (width - 16 - 2 * PAD - (ORDERS.length - 1) * GAP) / ORDERS.length);
+        w = ORDERS.length * card + (ORDERS.length - 1) * GAP + 2 * PAD;
         h = 26 + TAB_H + 8 + TACTIC_H + 14 + ORDER_H + 22 + PAD;
         if (men(group) == 0) group = "all";
         boolean riders = group.equals("riders");
@@ -65,8 +66,8 @@ public final class LegionCommandScreen extends Screen {
         x = left + PAD;
         for (String o : ORDERS) {
             boolean active = !group.equals("shooters") && !now.isEmpty() && (o.equals("hold") && mode.equals("hold") || o.equals("follow") && mode.equals("follow") || o.equals("advance") && mode.equals("march"));
-            cards.add(new Card(o, x, row + TACTIC_H + 14, CARD, ORDER_H, false, active, men(group), 1));
-            x += CARD + GAP;
+            cards.add(new Card(o, x, row + TACTIC_H + 14, card, ORDER_H, false, active, o.equals("patrol") && !data.getBoolean("town") ? 0 : men(group), 1));
+            x += card + GAP;
         }
     }
 
@@ -162,7 +163,12 @@ public final class LegionCommandScreen extends Screen {
             g.renderItem(TacticIcons.of(c.id()), 0, 0);
             g.pose().popPose();
             Component name = Component.translatable(c.tactic() ? "rebuildrome.tactic." + c.id() : "rebuildrome.tactics.order." + c.id());
-            g.drawString(font, name, c.x() + (c.w() - font.width(name)) / 2, c.y() + (c.tactic() ? 34 : 27), ok ? INK : MUTED, false);
+            float fit = Math.min(1, (c.w() - 6f) / font.width(name));
+            g.pose().pushPose();
+            g.pose().translate(c.x() + (c.w() - font.width(name) * fit) / 2, c.y() + (c.tactic() ? 34 : 27) + (1 - fit) * 4, 0);
+            g.pose().scale(fit, fit, 1);
+            g.drawString(font, name, 0, 0, ok ? INK : MUTED, false);
+            g.pose().popPose();
             if (c.tactic()) {
                 Component need = Component.translatable("rebuildrome.tactics.men", c.men(), c.min());
                 g.drawString(font, need, c.x() + (c.w() - font.width(need)) / 2, c.y() + 46, ok ? GREEN : RED, false);

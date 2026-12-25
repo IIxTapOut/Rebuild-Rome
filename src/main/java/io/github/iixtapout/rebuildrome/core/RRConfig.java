@@ -182,6 +182,9 @@ public final class RRConfig {
     public static final ModConfigSpec.BooleanValue LIFE_CITIZENS = BUILDER
             .comment("Citizens of the colony spend their free time in the squares and gardens (benches, fountains, a chat).")
             .define("life.citizens", true);
+    public static final ModConfigSpec.BooleanValue LIFE_PATROLS = BUILDER
+            .comment("Soldiers without a post walk their rounds through the streets of Rome and other capitals; in the player's city those he sends out.")
+            .define("life.patrols", true);
 
     // --- Building / placement ---
     public static final ModConfigSpec.IntValue BLOCKS_PER_TICK = BUILDER
