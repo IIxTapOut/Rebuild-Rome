@@ -556,13 +556,85 @@ def bandit(n):
     return s.im
 
 
+def scaeva(s, b):
+    """Marcus Cassius Scaeva: one eye under a patch, stubble, the scar of a spear."""
+    skin, hair = SKINS[1], (64, 50, 40)
+    person(s, b, skin, hair, (84, 60, 36), beard=1)
+    H, F = b["head"], "front"
+    for x in range(8):                                                     # going grey
+        for y in range(8):
+            if s.r.random() < 0.3:
+                s.put(b["hat"], "top", x, y, shade(GREY[2], s.r.uniform(0.8, 1.0)))
+    black = (30, 22, 18)
+    for x, y in ((5, 3), (6, 3), (5, 4), (6, 4), (5, 5), (6, 5)):         # his left eye
+        s.put(H, F, x, y, shade(black, s.r.uniform(0.9, 1.2))); s.put(b["hat"], F, x, y, shade(black, s.r.uniform(0.9, 1.3)))
+    for x, y in ((7, 3), (4, 2), (3, 2), (2, 1), (1, 1), (0, 0)):         # and its strap
+        s.put(b["hat"], F, x, y, shade(black, 1.2))
+    for x in range(8):
+        s.put(b["hat"], "left", x, 3, shade(black, 1.2)); s.put(b["hat"], "back", x, 3 - x // 4, shade(black, 1.2)); s.put(b["hat"], "right", x, 1 if x < 4 else 0, shade(black, 1.2))
+    scar = shade(mixc(skin, (190, 90, 78), 0.55), 1)
+    for x, y in ((6, 6), (6, 7), (7, 5)):
+        s.put(H, F, x, y, scar)
+    return skin, hair
+
+
+def dentatus(s, b):
+    """Lucius Siccius Dentatus: old, grey, short beard, a broken nose, scars in front only."""
+    skin, hair = SKINS[2], GREY[2]
+    person(s, b, skin, hair, (64, 84, 96), beard=2, old=True)
+    H, F = b["head"], "front"
+    for x in range(8):                                                     # not all of it is grey yet
+        for y in range(8):
+            if s.r.random() < 0.35:
+                s.put(b["hat"], "top", x, y, shade(HAIR[0], s.r.uniform(1.0, 1.4)))
+    scar = shade(mixc(skin, (196, 96, 82), 0.6), 1)
+    for x, y in ((1, 2), (1, 3), (1, 5), (5, 1), (6, 2), (4, 4)):
+        s.put(H, F, x, y, scar)
+    s.put(H, F, 3, 5, shade(skin, 0.78))
+    return skin, hair
+
+
+def soldier(n):
+    """The two of them in the streets of Rome (wardrobe SOLDIER of the townspeople): military tunic, broad belt, what they have won on the chest."""
+    s = Skin(2300 + n); b = boxes()
+    (scaeva if n == 0 else dentatus)(s, b)
+    wool = (150, 46, 40) if n == 0 else (222, 208, 178)
+    t.sandals(s, b, boots=True)
+    tunic(s, b, wool, trim=GOLD if n else shade(wool, 0.7), sleeve=5, knee=6, belt=(92, 54, 34))
+    F = "front"
+    s.edge(b["coat"], 9, (92, 54, 34)); s.edge(b["coat"], 10, (70, 42, 28))
+    for x in (1, 3, 4, 6):                                                 # studs of the belt, straps with metal ends below it
+        s.put(b["coat"], F, x, 9, shade(GOLD, 1.1))
+    for y in range(1, 5):
+        for x in (3, 5):
+            s.put(b["skirt"], F, x, y, shade(GOLD if y == 4 else (92, 54, 34), 1.0))
+    if n == 0:                                                             # the strap of the shield he no longer has, and a bandaged arm
+        for y in range(9):
+            s.put(b["coat"], F, min(7, y), y, shade(LEATHER, 0.9)); s.put(b["coat"], "back", max(0, 7 - y), y, shade(LEATHER, 0.9))
+        for y in (7, 8, 9):
+            s.edge(b["larm"], y, (226, 216, 196) if y != 8 else (204, 192, 170))
+    else:                                                                  # nine discs of gold on their straps, two collars, bracelets; a dark cloak
+        for y in (2, 4, 6):
+            s.edge(b["coat"], y, shade(LEATHER, 0.8), (F,))
+            for x in (1, 4, 6):
+                s.put(b["coat"], F, x, y, shade(GOLD, 1.18))
+        torc(s, b)
+        for arm in ("rarm", "larm"):
+            s.edge(b[arm], 8, GOLD); s.edge(b[arm], 10, shade(GOLD, 0.8))
+        t.cloak(s, b, (74, 60, 52), over="left")
+    return s.im
+
+
 def guard(n):
-    """The player's bodyguards: 0-3 shield bearers, 4-7 swordsmen. White wool with a golden border, straps over the arms, bracelets for bravery."""
+    """The player's bodyguards: 0 Scaeva, 4 Dentatus; the others are left from before (0-3 shield bearers, 4-7 swordsmen). White wool with a golden border, straps over the arms, bracelets for bravery."""
     s = Skin(2000 + n); b = boxes()
     skin, hair = SKINS[[1, 0, 2, 1, 2, 0, 5, 3][n]], [HAIR[0], FAIR[1], HAIR[3], GREY[2], HAIR[3], FAIR[2], HAIR[3], HAIR[1]][n]
     person(s, b, skin, hair, [(84, 60, 36), (86, 116, 150), (52, 40, 30), (64, 84, 96), (52, 40, 30), (70, 104, 84), (60, 44, 34), (84, 60, 36)][n], beard=1 if n in (2, 5) else 0, old=n == 3, bald=n == 7)
+    if n in (0, 4):
+        s = Skin(2000 + n)
+        skin, hair = (scaeva if n == 0 else dentatus)(s, b)
     H, F = b["head"], "front"
-    for x in (1, 6):                                                       # firm jaw
+    for x in (1, 6) if n not in (0, 4) else ():                            # firm jaw
         s.put(H, F, x, 7, shade(skin, 0.90)) if n not in (2, 5) else None
     if n == 2:
         beard(s, b, hair, 2)
@@ -573,19 +645,13 @@ def guard(n):
             for y in range(8):
                 if s.r.random() < 0.45:
                     s.put(b["hat"], "top", x, y, shade(HAIR[1], s.r.uniform(0.9, 1.1)))
-    if n in (4,):
-        for side in ("left", "right", "back"):
-            for x in range(8):
-                for y in range(6):
-                    if (x + y) % 2 and s.px[s.face(b["hat"], side)[0] + x, s.face(b["hat"], side)[1] + y][3]:
-                        s.put(b["hat"], side, x, y, shade(hair, 1.45))
     if n == 6:                                                             # cropped close
         for side in SIDES + ("top",):
             for x in range(8):
                 for y in range(8):
                     s.put(b["hat"], side, x, y, t.CLEAR)
     scar = shade(mixc(skin, (190, 90, 78), 0.55), 1)
-    for x, y in {0: [(5, 2), (5, 3), (6, 5)], 3: [(2, 5), (1, 6), (2, 6)], 5: [(6, 5), (6, 6), (5, 7)], 7: [(1, 2), (2, 1), (2, 2)]}.get(n, []):
+    for x, y in {3: [(2, 5), (1, 6), (2, 6)], 5: [(6, 5), (6, 6), (5, 7)], 7: [(1, 2), (2, 1), (2, 2)]}.get(n, []):
         s.put(H, F, x, y, scar)
     wool, purple = [(238, 232, 216), (226, 214, 188), (236, 228, 208), (216, 204, 180)][n % 4], (112, 42, 92)
     tunic(s, b, wool, trim=GOLD, sleeve=5, knee=6, clavi=purple, belt=(92, 54, 34))
@@ -799,7 +865,9 @@ def main():
     for name, fn in PEOPLES.items():
         for n in range(COUNT):
             fn(n).save(os.path.join(OUT, f"{name}_{n}.png"))
-    print(len(PEOPLES) * COUNT, "people")
+    for n in range(2):
+        soldier(n).save(os.path.join(t.OUT, f"soldier_{n}.png"))
+    print(len(PEOPLES) * COUNT + 2, "people")
     if "--sheet" in sys.argv:
         sheet(sys.argv[sys.argv.index("--sheet") + 1])
 

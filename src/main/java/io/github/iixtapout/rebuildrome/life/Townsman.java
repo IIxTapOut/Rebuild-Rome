@@ -25,7 +25,7 @@ import java.util.Optional;
  * saved. It walks along the ways {@link WalkMap} has worked out and does what its plan says; {@link Crowd} makes the plans.
  */
 public final class Townsman extends Entity {
-    public enum Wardrobe { MAN, WOMAN, TOGA, ELDER, WATCHMAN, BOY, GIRL;
+    public enum Wardrobe { MAN, WOMAN, TOGA, ELDER, WATCHMAN, BOY, GIRL, SOLDIER;
         public boolean child() { return this == BOY || this == GIRL; }
         public boolean robe() { return this == WOMAN || this == TOGA || this == ELDER; }
     }

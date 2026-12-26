@@ -21,9 +21,10 @@ import java.util.TreeMap;
  * A kind of gladiator, from {@code data/<ns>/rebuildrome/gladiators/*.json}: his gear like that of any unit, his
  * strength in single combat ({@code rating}, a Thraex = 1), whether he throws a net, whether his curved blade reaches round a shield ({@code hook}), and how he does against certain
  * others ({@code against}: measured chance to win, where it is not what the ratings say). Animals ({@code beast}) fight the
- * player and captives, nobody bets on them; kinds whose entity does not exist are left out.
+ * player and captives, nobody bets on them; kinds whose entity does not exist are left out. {@code alone}: one single man who only fights when he is
+ * asked for by name.
  */
-public record Gladiator(CultureDefinition.UnitRole unit, double rating, boolean net, Map<String, Double> against, boolean beast, String nbt, boolean hook) {
+public record Gladiator(CultureDefinition.UnitRole unit, double rating, boolean net, Map<String, Double> against, boolean beast, String nbt, boolean hook, boolean alone) {
     static final Codec<Gladiator> CODEC = RecordCodecBuilder.create(i -> i.group(
             CultureDefinition.UnitRole.CODEC.fieldOf("unit").forGetter(Gladiator::unit),
             Codec.DOUBLE.fieldOf("rating").forGetter(Gladiator::rating),
@@ -31,7 +32,8 @@ public record Gladiator(CultureDefinition.UnitRole unit, double rating, boolean 
             Codec.unboundedMap(Codec.STRING, Codec.doubleRange(0.02, 0.98)).optionalFieldOf("against", Map.of()).forGetter(Gladiator::against),
             Codec.BOOL.optionalFieldOf("beast", false).forGetter(Gladiator::beast),
             Codec.STRING.optionalFieldOf("nbt", "").forGetter(Gladiator::nbt),
-            Codec.BOOL.optionalFieldOf("hook", false).forGetter(Gladiator::hook)
+            Codec.BOOL.optionalFieldOf("hook", false).forGetter(Gladiator::hook),
+            Codec.BOOL.optionalFieldOf("alone", false).forGetter(Gladiator::alone)
     ).apply(i, Gladiator::new));
 
     public String id() { return unit.id(); }
@@ -56,7 +58,7 @@ public record Gladiator(CultureDefinition.UnitRole unit, double rating, boolean 
     /** All kinds of gladiators, by id. */
     public static final class Registry extends SimpleJsonResourceReloadListener {
         public static final Registry INSTANCE = new Registry();
-        private Map<String, Gladiator> all = Map.of();
+        private Map<String, Gladiator> all = Map.of(), named = Map.of();
 
         private Registry() { super(new Gson(), "rebuildrome/gladiators"); }
 
@@ -65,12 +67,14 @@ public record Gladiator(CultureDefinition.UnitRole unit, double rating, boolean 
             Map<String, Gladiator> m = new TreeMap<>();
             files.forEach((id, json) -> CODEC.parse(JsonOps.INSTANCE, json).resultOrPartial(err -> RebuildRome.LOGGER.error("Invalid gladiator {}: {}", id, err))
                     .filter(g -> BuiltInRegistries.ENTITY_TYPE.containsKey(g.unit().entity())).ifPresent(g -> m.put(g.id(), g)));
+            named = Map.copyOf(m);
+            m.values().removeIf(Gladiator::alone);
             all = Map.copyOf(m);
         }
 
         public Map<String, Gladiator> all() { return all; }
 
-        public Gladiator get(String id) { return all.get(id); }
+        public Gladiator get(String id) { return named.get(id); }
     }
 
     /** The career of the player in the arena, bout after bout ({@code rebuildrome/arena/career.json}). */

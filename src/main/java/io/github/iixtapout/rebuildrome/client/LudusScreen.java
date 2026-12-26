@@ -190,7 +190,7 @@ public final class LudusScreen extends ParchmentScreen {
             String[] how = {"guard", "teacher", "soldier", "home"};
             int bw = (w - 6) / 4;
             for (int i = 0; i < 4; i++) button(g, t("free." + how[i]), x + i * (bw + 2), y, bw, 16, i > 0 || !data.getBoolean("guard"), false, mx, my, "free " + id + " " + how[i], () -> freeing = false,
-                    i == 0 && data.getBoolean("guard") ? t("free.guard.has") : t("free." + how[i] + ".hint"));
+                    i == 0 && data.getBoolean("guard") ? t("free.guard.has") : t("free." + how[i] + ".hint", io.github.iixtapout.rebuildrome.retinue.Legend.in("rudiarius", c.getString("kind")).called));
             return;
         }
         int bw = (w - 4) / 2;

@@ -244,17 +244,33 @@ public final class RetinueService {
         });
     }
 
-    /** His face, the same for as long as the player has him: shield bearers and swordsmen differ, and so do the guards of two players. */
+    /** His face, the same for as long as the player has him: Scaeva and Dentatus have their own, a gladiator keeps the one he had in the school. */
     public static String look(Companion c) {
         var d = c.def();
-        return (d != null && d.freed() ? "gladiator#" : "guard#") + (Math.floorMod(c.owner.hashCode(), 4) + 4 * Math.floorMod(d == null ? 0 : d.order(), 2));
+        return !c.face.isEmpty() ? c.face : d != null && d.freed() ? "gladiator#" + Math.floorMod(c.owner.hashCode(), 8) : "guard#" + 4 * Math.floorMod(d == null ? 0 : d.order(), 2);
+    }
+
+    /** Guards from before there were legends get their names, unless the player has given them one of his own. */
+    public static void onLogin(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent event) {
+        if (event.getEntity() instanceof ServerPlayer p) for (Companion c : RetinueState.get(p.getServer()).of(p.getUUID())) christen(p, c);
+    }
+
+    public static void christen(ServerPlayer p, Companion c) {
+        Legend l = c.legend.isEmpty() ? Legend.in(c.id, "") : null;
+        if (l == null) return;
+        c.legend = l.id();
+        RetinueState.get(p.getServer()).setDirty();
+        if (!l.replaces(c.name)) return;
+        String was = c.name;
+        rename(p.getServer(), c, l.called);
+        tell(p, ChatFormatting.GOLD, "christened", was, c.name);
     }
 
     /** Puts on the gear of his rank in the player's colour. */
     static void equip(Companion c, Mob m) {
         io.github.iixtapout.rebuildrome.people.People.set(m, look(c));
         String hex = COLORS.getOrDefault(c.color, "5B1F6B");
-        UnitOutfitter.equip(m, c.def().gearAt(c.level()).stream().map(s -> s.replace("{dye}", c.color).replace("{hex}", hex)).toList());
+        UnitOutfitter.equip(m, c.def().gearAt(c.level(), c.legend).stream().map(s -> s.replace("{dye}", c.color).replace("{hex}", hex)).toList());
         for (var slot : net.minecraft.world.entity.EquipmentSlot.values()) m.setDropChance(slot, 0);
     }
 
@@ -263,7 +279,7 @@ public final class RetinueService {
     public enum Status { OK, OWNED, TIER, PLACE, COST, HORSE }
 
     /** Order of the highest city tier among the player's towns, −1 without a town. */
-    static int cityTier(ServerPlayer p) {
+    public static int cityTier(ServerPlayer p) {
         int best = -1;
         ServerLevel level = p.getServer().overworld();
         for (var c : Integrations.colonies().colonies(level))
@@ -307,7 +323,7 @@ public final class RetinueService {
             tell(p, ChatFormatting.RED, "status." + s.name().toLowerCase(java.util.Locale.ROOT));
             return Optional.empty();
         }
-        return join(p, d, "");
+        return join(p, d, Legend.in(id, ""), true, "", "");
     }
 
     private static Optional<RetinueDefinition> freedman() { return RetinueRegistry.INSTANCE.all().stream().filter(RetinueDefinition::freed).findFirst(); }
@@ -315,10 +331,16 @@ public final class RetinueService {
     /** A gladiator set free walks beside this player already. */
     public static boolean hasFreed(ServerPlayer p) { return freedman().map(d -> RetinueState.get(p.getServer()).of(p.getUUID(), d.id()) != null).orElse(true); }
 
-    /** A gladiator from the player's school becomes the third man at his side; he brings what he has learned. */
-    public static boolean freed(ServerPlayer p, String name, double glory) {
+    /**
+     * A gladiator from the player's school becomes the third man at his side; he brings what he has learned, and the people call him after a famous man
+     * who fought like him.
+     *
+     * @param kind his way of fighting, {@code face} the look he had in the school
+     */
+    public static boolean freed(ServerPlayer p, String name, double glory, String kind, String face) {
         if (hasFreed(p)) { tell(p, ChatFormatting.RED, "status.owned"); return false; }
-        var c = join(p, freedman().orElseThrow(), name);
+        RetinueDefinition d = freedman().orElseThrow();
+        var c = join(p, d, Legend.in(d.id(), kind), false, name, face);
         c.ifPresent(x -> {
             x.xp = Math.max(x.xp, glory);
             LivingEntity e = live(p.getServer(), x);
@@ -327,8 +349,14 @@ public final class RetinueService {
         return c.isPresent();
     }
 
-    /** @param called his name, empty = one of those there are for his place; then he is paid for as well */
-    private static Optional<Companion> join(ServerPlayer p, RetinueDefinition d, String called) {
+    /** Somebody won over in Rome (docs/systeme/leibwache.md): he has had his price already. */
+    public static Optional<Companion> sworn(ServerPlayer p, String id) {
+        RetinueDefinition d = RetinueRegistry.INSTANCE.byId(id);
+        return d == null || RetinueState.get(p.getServer()).of(p.getUUID(), id) != null ? Optional.empty() : join(p, d, Legend.in(id, ""), false, "oath", "");
+    }
+
+    /** @param pay he is paid for in the player's own town; {@code past} and {@code face}: see {@link Companion} */
+    private static Optional<Companion> join(ServerPlayer p, RetinueDefinition d, Legend who, boolean pay, String past, String face) {
         String id = d.id();
         ServerLevel level = p.serverLevel();
         Vec3 at = placeNear(level, p, 3, 6, d.entity()).orElse(p.position());
@@ -339,7 +367,7 @@ public final class RetinueService {
             tell(p, ChatFormatting.RED, "status.limit");
             return Optional.empty();
         }
-        if (!p.isCreative() && called.isEmpty()) {
+        if (!p.isCreative() && pay) {
             int colony = colonyHere(p);
             for (var c : price(d.cost()).entrySet()) {
                 int left = c.getValue() - take(p, c.getKey(), c.getValue());
@@ -348,9 +376,10 @@ public final class RetinueService {
         }
         RetinueState st = RetinueState.get(p.getServer());
         Companion c = st.add(p.getUUID(), id);
-        var taken = st.of(p.getUUID()).stream().map(o -> o.name).toList();
-        var names = d.names().stream().filter(n -> !taken.contains(n)).toList();
-        c.name = called.isEmpty() ? names.get(level.getRandom().nextInt(names.size())) : called;
+        c.name = who != null ? who.called : d.names().get(level.getRandom().nextInt(d.names().size()));
+        c.legend = who == null ? "" : who.id();
+        c.past = past;
+        c.face = face;
         st.of(p.getUUID()).stream().filter(o -> o != c).findFirst().ifPresent(o -> c.color = o.color);
         body(c, m);
         mark(c, m);
@@ -988,7 +1017,7 @@ public final class RetinueService {
     }
 
     /** Name of the city tier a definition asks for. */
-    static String tierKey(RetinueDefinition d) {
+    public static String tierKey(RetinueDefinition d) {
         return CityTierRegistry.INSTANCE.byOrder(d.cityTier()).map(t -> t.translationKey()).orElse("");
     }
 

@@ -92,7 +92,7 @@ public final class FigureService {
 
     /** Building somebody is near at this hour, "" when he is at home or in the Curia. */
     public static String where(ServerLevel level, Figure f) {
-        if (io.github.iixtapout.rebuildrome.diplomacy.province.ProvinceService.away(level, f)) return "";
+        if (io.github.iixtapout.rebuildrome.diplomacy.province.ProvinceService.away(level, f) || Oaths.gone(level, f)) return "";
         int t = (int) Math.floorMod(level.getDayTime(), (long) Calendar.DAY);
         if (f.party != null && RomeDays.running(Calendar.Event.SENATE)) return "";
         if (f == Figure.BROCCHUS && RomeDays.running(Calendar.Event.GAMES)) return "rome:ludi/colosseum";
@@ -177,6 +177,7 @@ public final class FigureService {
             if (!t.met) continue;
             int by = f.party != null && w != null ? FigureRules.deed(w.of(f.party), f == g.rival) : switch (f) {
                 case AURELIA -> deed.equals("trades") ? 1 : 0;
+                case SCAEVA, DENTATUS -> deed.equals("camps") || deed.equals("victories") ? 1 : 0;
                 case BROCCHUS -> deed.equals("arena") ? 2 : deed.equals("hunts") ? 1 : 0;
                 case CORNELIA -> deed.equals("monuments") || deed.equals("tombs") ? 1 : 0;
                 case APOLLONIOS -> deed.equals("monuments") ? 4 : 0;
@@ -281,7 +282,7 @@ public final class FigureService {
         c.putBoolean("sworn", g.sworn.contains(f));
         c.putInt("office", f == g.rival ? g.office : -1);
         String where = where(level, f);
-        c.putString("where", io.github.iixtapout.rebuildrome.diplomacy.province.ProvinceService.away(level, f) ? "province" : where.isEmpty() ? f.party != null && RomeDays.running(Calendar.Event.SENATE) ? "curia" : "home" : where.substring(where.lastIndexOf('/') + 1));
+        c.putString("where", Oaths.sworn(p, f) ? "retinue" : io.github.iixtapout.rebuildrome.diplomacy.province.ProvinceService.away(level, f) ? "province" : where.isEmpty() ? f.party != null && RomeDays.running(Calendar.Event.SENATE) ? "curia" : "home" : where.substring(where.lastIndexOf('/') + 1));
         var at = where.isEmpty() ? null : RomeDays.find(level, f.id());
         if (at != null) {
             c.putInt("far", (int) Math.hypot(at.x - p.getX(), at.z - p.getZ()));

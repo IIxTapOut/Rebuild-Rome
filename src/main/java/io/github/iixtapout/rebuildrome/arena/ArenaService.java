@@ -47,7 +47,7 @@ public final class ArenaService {
     /** The purses there. */
     private static final double ROMAN = 1.5;
     private static final String LANISTA = "rebuildrome_lanista";
-    private static final String[] NAMES = {"Ferox", "Hilarus", "Celadus", "Pugnax", "Felix", "Cupido", "Iucundus", "Asteropaeus", "Severus", "Memnon", "Rapax", "Leo", "Astyanax", "Flamma", "Bato", "Exochus", "Nitor", "Sagitta"};
+    private static final String[] NAMES = {"Ferox", "Hilarus", "Celadus", "Pugnax", "Felix", "Cupido", "Iucundus", "Asteropaeus", "Severus", "Memnon", "Rapax", "Leo", "Astyanax", "Triumphus", "Bato", "Exochus", "Nitor", "Sagitta"};
     private static final List<ArenaMatch> MATCHES = new ArrayList<>();
 
     static double today(ServerLevel level) { return level.getServer().overworld().getDayTime() / 24000.0; }
@@ -329,7 +329,7 @@ public final class ArenaService {
         var foe = known.stream().filter(g -> g.beast() == beast).min(java.util.Comparator.comparingDouble(g -> Math.abs(g.rating() - rating) + level.random.nextDouble() * 0.5)).orElse(null);
         if (foe == null) return false;
         ArenaMatch m = new ArenaMatch(level, arena, colony, p, ArenaMatch.Kind.BET, 0);
-        m.enter(0, new Gladiator(unit, rating, false, java.util.Map.of(), false, "", false), name);
+        m.enter(0, new Gladiator(unit, rating, false, java.util.Map.of(), false, "", false, false), name);
         m.enter(1, foe, foe.beast() ? "" : NAMES[level.random.nextInt(NAMES.length)]);
         m.after = after;
         m.seat(60);

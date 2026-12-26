@@ -85,7 +85,8 @@ final class Regulars {
         List<Door> doors = town.doors().stream().filter(d -> d.id().equals(building)).toList();
         int[] at = null;
         if (!doors.isEmpty()) {
-            int c = doors.get(Math.floorMod(who.hashCode(), doors.size())).access();
+            String host = who.equals("scaeva") ? "syrus" : who;                    // one looks for him where the landlord is
+            int c = doors.get(Math.floorMod(host.hashCode(), doors.size())).access();
             at = new int[]{c % map.w, c / map.w};
         } else for (Place.Building b : town.place.buildings()) if (b.id().equals(building)) {      // a square, or a house without a way in
             at = new int[]{b.x() + WalkMap.DX[b.side()] * 2 - town.place.x0(), b.z() + WalkMap.DZ[b.side()] * 2 - town.place.z0()};

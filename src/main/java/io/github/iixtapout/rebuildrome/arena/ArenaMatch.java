@@ -122,6 +122,10 @@ public final class ArenaMatch {
         m.setCustomNameVisible(true);
         called.put(m.getUUID(), name);
         if (blows != 1) force.put(m.getUUID(), blows);
+        if (g.alone()) for (var a : net.minecraft.core.registries.BuiltInRegistries.ATTRIBUTE.holders().toList()) {      // always the same man: without the random strength of a recruit
+            var x = m.getAttributes().hasAttribute(a) ? m.getAttribute(a) : null;
+            if (x != null) for (var mod : List.copyOf(x.getModifiers())) x.removeModifier(mod);
+        }
         times(m, net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH, body);
         m.setHealth(m.getMaxHealth());
         if (playerFights()) { if (side == 1) Integrations.units().setAggressive(m); }          // otherwise he would not lift his sword against a player
@@ -206,6 +210,10 @@ public final class ArenaMatch {
             return;
         }
         Component versus = Component.translatable("rebuildrome.arena.versus", playerFights() ? p.getDisplayName() : names(0), names(1));
+        if (playerFights() && names(1).getString().length() + p.getDisplayName().getString().length() > 18) {      // too long for one line of large letters
+            show(p, p.getDisplayName(), Component.translatable("rebuildrome.arena.versus", "", names(1)), 60);
+            return;
+        }
         boolean seated = p.isPassenger() && !playerFights();
         show(p, versus, seated ? kinds() : Component.translatable(playerFights() ? "rebuildrome.arena.ready" : "rebuildrome.arena.watch"), 60);
     }

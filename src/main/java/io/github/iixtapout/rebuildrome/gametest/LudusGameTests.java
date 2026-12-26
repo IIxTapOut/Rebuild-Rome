@@ -115,7 +115,8 @@ public final class LudusGameTests {
             RetinueState.get(level.getServer());
             helper.assertTrue(!RetinueService.hasFreed(p), "somebody is with him already");
             boolean sworn = act(p, "free " + guard.id + " guard");
-            helper.assertTrue(sworn && RetinueService.hasFreed(p) && RetinueState.get(level.getServer()).of(p.getUUID(), "rudiarius").name.equals(guard.name), "no bodyguard");
+            var hero = RetinueState.get(level.getServer()).of(p.getUUID(), "rudiarius");
+            helper.assertTrue(sworn && RetinueService.hasFreed(p) && hero.past.equals(guard.name) && hero.name.equals(io.github.iixtapout.rebuildrome.retinue.Legend.in("rudiarius", guard.kind).called), "no bodyguard");
             var next = s.men.getFirst();
             next.wins = 6;
             helper.assertTrue(!act(p, "free " + next.id + " guard") && s.man(next.id) != null, "two of them");

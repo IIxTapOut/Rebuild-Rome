@@ -26,6 +26,8 @@ public final class RetinueState extends SavedData {
         public final UUID owner;
         public final String id;
         public String name = "", color = "purple";
+        /** Who he is ({@link Legend}); a gladiator's name before he was free, or "oath" for a guard who was won over in Rome; his face if it is his own. */
+        public String legend = "", past = "", face = "";
         public double xp;
         public final Map<String, Integer> ranks = new HashMap<>();
         /** The entity as last seen (with gear and pack). */
@@ -105,6 +107,9 @@ public final class RetinueState extends SavedData {
             t.putString("id", c.id);
             t.putString("name", c.name);
             t.putString("color", c.color);
+            if (!c.legend.isEmpty()) t.putString("legend", c.legend);
+            if (!c.past.isEmpty()) t.putString("past", c.past);
+            if (!c.face.isEmpty()) t.putString("face", c.face);
             t.putDouble("xp", c.xp);
             CompoundTag r = new CompoundTag();
             c.ranks.forEach(r::putInt);
@@ -134,6 +139,9 @@ public final class RetinueState extends SavedData {
             Companion c = s.add(t.getUUID("owner"), t.getString("id"));
             c.name = t.getString("name");
             c.color = t.getString("color");
+            c.legend = t.getString("legend");
+            c.past = t.getString("past");
+            c.face = t.getString("face");
             c.xp = t.getDouble("xp");
             CompoundTag r = t.getCompound("ranks");
             for (String k : r.getAllKeys()) c.ranks.put(k, r.getInt(k));

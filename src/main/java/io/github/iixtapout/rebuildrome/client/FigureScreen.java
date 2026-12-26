@@ -21,7 +21,7 @@ import java.util.List;
 /** The people of Rome one knows by name: all of them at a glance, or one of them with what he says and what one can do. */
 public final class FigureScreen extends Screen {
     private static final int BORDER = 0xFF3B2414, GOLD = 0xFFC9A43A, PARCHMENT = 0xFFEFE2C0, DARK = 0xFFE2D1A6, LIGHT = 0xFFF6EBCB, CRIMSON = 0xFF7A1712, INK = 0x3B2414, MUTED = 0x7A6446, FAINT = 0xAE9C78, GREEN = 0x2E6B1F, RED = 0xA01E14;
-    private static final int SIDE = 92, ROW = 23, COLS = 4, CELL_W = 94, CELL_H = 58;
+    private static final int SIDE = 92, ROW = 23, COLS = 5, CELL_W = 92, CELL_H = 58;
 
     private final boolean all;
     private CompoundTag data;

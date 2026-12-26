@@ -2,6 +2,12 @@
 
 Neueste Einträge oben. Format: `## JJJJ-MM-TT – Kurztitel` + Stichpunkte.
 
+## 2026-12-26 – Leibwächter mit Namen und Geschichte
+- **Cassius Scaeva und Siccius Dentatus** sind jetzt deine Leibwächter. Du triffst sie in Rom: Scaeva will seinen Schild zurück, den Corvus als Pfand hat. Dentatus folgt nur dem, der ihn im Kolosseum besiegt. `docs/systeme/leibwache.md`.
+- **Der freigelassene Gladiator** bekommt je nach Kampfart den Namen einer Legende (Spartacus, Flamma, Spiculus, Hermes, Marcus Attilius) und **drei Rüstungen**, die prächtigste ab Rang 9.
+- **Geschichten:** Im Gefolge (Taste K) auf das kleine Buch zeigen.
+- Schon angeheuerte Leibwächter behalten alles und bekommen die neuen Namen, außer du hast sie selbst umbenannt.
+
 ## 2026-12-25 (nachts) – Gladiatorenschule und eigene Spuren
 - **Eigene Gladiatorenschule:** Kauf Brocchus den Ludus Magnus ab, nimm Männer auf (auch Gefangene aus deinen Städten), bilde sie aus und schick sie ins Kolosseum. Du siehst jeden Kampf, kannst wetten, oder **du kämpfst selbst neben
   deinem Mann**, zwei gegen zwei. Wer sich bewährt, bekommt das Holzschwert und wird Leibwächter, Lehrer, Soldat oder ein freier Mann. Im Hof üben sie den ganzen Tag. `/rom ludus`, `docs/systeme/gladiatorenschule.md`.

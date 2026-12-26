@@ -33,6 +33,10 @@ public enum Figure {
     CORNELIA(null, 0, Wardrobe.WOMAN, 0, "minecraft:candle", 6, "rome:forum/atrium_vestae", "rome:forum/capitolium", "rome:forum/atrium_vestae"),
     /** Greek master builder. */
     APOLLONIOS(null, 0, Wardrobe.MAN, 11, "minecraft:quartz", 24, "urbs:officina/architectus", "urbs:officina/marmorarius", "rome:campus/pantheum"),
+    /** One eye, and a shield with a hundred and twenty holes: he may become the player's shield guard ({@link Oaths}). */
+    SCAEVA(null, 0, Wardrobe.SOLDIER, 0, "minecraft:leather", 12, "rome:campus/thermae_maximae", "urbs:officina/caupona", "urbs:officina/caupona"),
+    /** Never beaten, never wounded in the back: the player's swordsman, if he can win him over. */
+    DENTATUS(null, 0, Wardrobe.SOLDIER, 1, "minecraft:wheat_seeds", 32, "urbs:military/campus", "rome:forum/aedes_castoris", "rome:campus/thermae_maximae"),
     /** Keeps the tavern where everybody talks. */
     SYRUS(null, 0, Wardrobe.MAN, 2, "minecraft:sweet_berries", 32, "urbs:officina/caupona", "urbs:officina/caupona", "urbs:officina/caupona");
 

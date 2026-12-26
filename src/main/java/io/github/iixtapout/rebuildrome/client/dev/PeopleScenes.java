@@ -19,6 +19,7 @@ import java.util.UUID;
 
 /**
  * Console: people faces|units|traders &lt;look&gt; [distance] – a line of them on a stage in the air, seen from the front;
+ * people wear &lt;look&gt; &lt;distance&gt; piece,piece|piece,piece… – trying on gear, side by side;
  * people one &lt;culture&gt; &lt;unit&gt; [distance] and people guard &lt;id&gt; &lt;rank&gt; [distance] – one alone, riders on their horses.
  */
 final class PeopleScenes {
@@ -59,7 +60,28 @@ final class PeopleScenes {
             p.teleportTo(level, STAGE.getX() + 0.5, STAGE.getY() + up - p.getEyeHeight() + 0.1, STAGE.getZ() + 0.5 + far, 180, 1);
             return;
         }
-        if (a[1].equals("units")) {
+        if (a[1].equals("guards")) {                                       // people guards <rank> <distance> <legend> <legend> …
+            for (int k = 4; k < a.length; k++) {
+                var who = io.github.iixtapout.rebuildrome.retinue.Legend.of(a[k]);
+                var d = io.github.iixtapout.rebuildrome.retinue.RetinueRegistry.INSTANCE.byId(who.place);
+                Mob m = (Mob) net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.parse(d.entity())).create(level);
+                m.moveTo(STAGE.getX(), STAGE.getY(), STAGE.getZ());
+                m.getPersistentData().putString(People.KEY, d.freed() ? "gladiator#" + k % 4 : "guard#" + 4 * (d.order() % 2));
+                level.addFreshEntity(m);
+                io.github.iixtapout.rebuildrome.military.gear.UnitOutfitter.equip(m, d.gearAt(Integer.parseInt(look), who.id()).stream().map(g -> g.replace("{dye}", "purple").replace("{hex}", "5B1F6B")).toList());
+                show(m, n++, a.length - 4);
+            }
+        } else if (a[1].equals("wear")) {
+            String[] men = a[4].split("\\|");
+            for (String gear : men) {
+                Mob m = (Mob) net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.parse("recruits:recruit_shieldman")).create(level);
+                m.moveTo(STAGE.getX(), STAGE.getY(), STAGE.getZ());
+                level.addFreshEntity(m);
+                m.getPersistentData().putString(People.KEY, look);
+                io.github.iixtapout.rebuildrome.military.gear.UnitOutfitter.equip(m, java.util.Arrays.stream(gear.split(",")).map(g -> g.indexOf(':') < 0 ? "antiquelegacy:" + g : g).toList());
+                show(m, n++, men.length);
+            }
+        } else if (a[1].equals("units")) {
             var c = CultureRegistry.INSTANCE.get(ResourceLocation.fromNamespaceAndPath(RebuildRome.MOD_ID, look));
             if (c.isEmpty()) return;
             var roles = c.get().unitRoles();
@@ -93,8 +115,8 @@ final class PeopleScenes {
             m = (Mob) net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.parse(d.entity())).create(level);
             m.moveTo(STAGE.getX() + 0.5, STAGE.getY(), STAGE.getZ() + 0.5);
             level.addFreshEntity(m);
-            People.set(m, "guard#" + (1 + 4 * (d.order() % 2)));
-            io.github.iixtapout.rebuildrome.military.gear.UnitOutfitter.equip(m, d.gearAt(Integer.parseInt(a[3])).stream().map(g -> g.replace("{dye}", "purple").replace("{hex}", "5B1F6B")).toList());
+            m.getPersistentData().putString(People.KEY, d.freed() ? "gladiator#1" : "guard#" + 4 * (d.order() % 2));
+            io.github.iixtapout.rebuildrome.military.gear.UnitOutfitter.equip(m, d.gearAt(Integer.parseInt(a[3]), a.length > 6 ? a[6] : "").stream().map(g -> g.replace("{dye}", "purple").replace("{hex}", "5B1F6B")).toList());
         }
         if (m == null) return;
         Entity whole = m.getVehicle() == null ? m : m.getVehicle();

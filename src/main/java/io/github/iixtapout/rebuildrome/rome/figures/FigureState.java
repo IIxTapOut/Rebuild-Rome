@@ -87,6 +87,10 @@ public final class FigureState extends SavedData {
         /** Denarii owed to Corvus, and the day they are due. */
         public int debt;
         public long due;
+        /** How far he has got with the men who may become his bodyguards ({@link Oaths}); lost bouts against Dentatus, and the day of the last one. */
+        public final Map<Figure, Integer> oath = new EnumMap<>(Figure.class);
+        public int tries;
+        public long duel = -99;
 
         public Tie tie(Figure f) { return ties.computeIfAbsent(f, k -> new Tie()); }
     }
@@ -116,6 +120,11 @@ public final class FigureState extends SavedData {
             t.putInt("speech", g.speech);
             t.putInt("debt", g.debt);
             t.putLong("due", g.due);
+            CompoundTag oath = new CompoundTag();
+            g.oath.forEach((f, n) -> oath.putInt(f.id(), n));
+            t.put("oath", oath);
+            t.putInt("tries", g.tries);
+            t.putLong("duel", g.duel);
             all.put(id.toString(), t);
         });
         tag.put("guests", all);
@@ -139,6 +148,9 @@ public final class FigureState extends SavedData {
             g.speech = t.getInt("speech");
             g.debt = t.getInt("debt");
             g.due = t.getLong("due");
+            for (Figure f : Figure.values()) if (t.getCompound("oath").contains(f.id())) g.oath.put(f, t.getCompound("oath").getInt(f.id()));
+            g.tries = t.getInt("tries");
+            if (t.contains("duel")) g.duel = t.getLong("duel");
         }
         return s;
     }

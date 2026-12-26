@@ -135,9 +135,11 @@ public final class RetinueScreen extends Screen {
             }
             if (!owned) {
                 if (horse) continue;
-                Button hire = Button.builder(Component.translatable("rebuildrome.retinue.hire"), b -> send("hire " + id)).bounds(x + 4, bottom, card - 8, 17).build();
                 String status = p.getString("status");
-                hire.active = status.equals("OK");
+                boolean rome = status.equals("ROME");
+                Button hire = Button.builder(Component.translatable(rome ? "rebuildrome.oath.find" : "rebuildrome.retinue.hire"), b -> send("hire " + id)).bounds(x + 4, bottom, card - 8, 17).build();
+                hire.active = rome || status.equals("OK");
+                if (rome) hire.setTooltip(Tooltip.create(Component.translatable("rebuildrome.oath.find.hint")));
                 if (!hire.active) hire.setTooltip(Tooltip.create(Component.translatable("rebuildrome.retinue.status." + status.toLowerCase(java.util.Locale.ROOT), Component.translatable(p.getString("needTier")))));
                 addRenderableWidget(hire);
                 continue;
@@ -285,7 +287,7 @@ public final class RetinueScreen extends Screen {
         g.fill(x, y, x + card, y + 18, cloth);
         g.fill(x, y + 17, x + card, y + 18, GOLD);
         g.renderItem(new ItemStack(BuiltInRegistries.ITEM.getOptional(ResourceLocation.parse(p.getString("icon"))).orElse(Items.BOOK)), x + 3, y + 1);
-        if (!owned) g.drawString(font, Component.translatable("rebuildrome.retinue." + id), x + 24, y + 5, 0xFFF6E3A8, false);
+        if (!owned) g.drawString(font, Component.translatable(p.getString("legend").isEmpty() ? "rebuildrome.retinue." + id : "rebuildrome.figure." + p.getString("legend")), x + 24, y + 5, 0xFFF6E3A8, false);
         if (horse) {
             var all = mounts();
             for (int k = 0; k < all.size() && all.size() > 1; k++) {
@@ -334,12 +336,40 @@ public final class RetinueScreen extends Screen {
                 if (over >= 0) tip = List.of(Component.translatable(p.getBoolean("horse") ? "rebuildrome.retinue.color." + (p.getString("id").equals("equus") ? "horse" : "elephant") : "rebuildrome.retinue.color.guard"));
             }
         }
+        for (int i = 0; i < places().size(); i++) {
+            CompoundTag p = places().getCompound(i);
+            if (p.getString("legend").isEmpty()) continue;
+            int[] b = book(i);
+            boolean over = mx >= b[0] && my >= b[1] && mx < b[0] + 16 && my < b[1] + 16 || devHover.equals(p.getString("id") + "/story");
+            g.pose().pushPose();
+            g.pose().translate(0, 0, 160);
+            g.fill(b[0] - 1, b[1] - 1, b[0] + 17, b[1] + 17, over ? 0xFFFFFFFF : BORDER);
+            g.fill(b[0], b[1], b[0] + 16, b[1] + 16, over ? 0xFFF3D98A : PARCHMENT);
+            g.renderItem(new ItemStack(Items.BOOK), b[0], b[1]);
+            g.pose().popPose();
+            if (over) tip = story(p);
+        }
         int other = switchAt(mx, my);
         if (other >= 0) tip = List.of(Component.translatable("rebuildrome.retinue." + mounts().get(other).getString("id")));
         Node hover = devHover.isEmpty() ? at(mx, my) : nodes.stream().filter(n -> (n.who + "/" + n.trait.getString("id")).equals(devHover)).findFirst().orElse(null);
         for (Node n : nodes) node(g, n, n == hover);
         if (hover != null) g.renderComponentTooltip(font, tooltip(hover), devHover.isEmpty() ? mx : hover.x + 12, devHover.isEmpty() ? my : hover.y + 12);
         else if (tip != null) g.renderComponentTooltip(font, tip, mx, my);
+    }
+
+    /** The small book on the picture of card {@code i}. */
+    private int[] book(int i) { return new int[]{cardX(i) + 4, top + HEADER + 22}; }
+
+    /** Who he is and what he has done. */
+    private List<Component> story(CompoundTag p) {
+        var l = io.github.iixtapout.rebuildrome.retinue.Legend.of(p.getString("legend"));
+        if (l == null) return List.of();
+        String key = "rebuildrome.legend." + l.id();
+        List<Component> out = new ArrayList<>();
+        out.add(Component.literal(l.called).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+        for (var line : font.getSplitter().splitLines(Component.translatable(key, p.getString("past")), 200, net.minecraft.network.chat.Style.EMPTY)) out.add(Component.literal(line.getString()));
+        if (p.getString("past").equals("oath")) for (var line : font.getSplitter().splitLines(Component.translatable(key + ".oath"), 200, net.minecraft.network.chat.Style.EMPTY)) out.add(Component.literal(line.getString()).withStyle(ChatFormatting.YELLOW));
+        return out;
     }
 
     private void owned(GuiGraphics g, CompoundTag p, int x, int y) {
@@ -374,6 +404,16 @@ public final class RetinueScreen extends Screen {
                 g.drawString(font, line, x + 7, ty, 0xFFFFFFFF, true);
                 ty += 10;
             }
+            g.pose().popPose();
+            return;
+        }
+        if (p.getString("status").equals("ROME")) {                                    // he lives in Rome: how far one has got with him
+            Component told = Component.Serializer.fromJson(p.getString("oath"), minecraft.level.registryAccess());
+            int ty = y + 107;
+            for (var line : font.split(told == null ? Component.empty() : told, card - 10)) { if (ty < y + 134) g.drawString(font, line, x + 5, ty, INK, false); ty += 9; }
+            g.pose().pushPose();
+            g.pose().translate(0, 0, 300);
+            g.drawCenteredString(font, Component.translatable("rebuildrome.oath.in_rome"), x + card / 2, y + 90, 0xFFFFFFFF);
             g.pose().popPose();
             return;
         }

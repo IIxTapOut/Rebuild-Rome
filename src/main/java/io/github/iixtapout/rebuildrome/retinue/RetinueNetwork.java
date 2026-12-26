@@ -74,7 +74,11 @@ public final class RetinueNetwork {
                 PacketDistributor.sendToPlayer(p, new StableMenu(stable(p)));
                 return;
             }
-            case "hire" -> { if (a.length > 1) RetinueService.hire(p, a[1]); }
+            case "hire" -> {
+                if (a.length < 2) return;
+                if (io.github.iixtapout.rebuildrome.rome.figures.Oaths.inRome(p.server.overworld(), a[1])) { io.github.iixtapout.rebuildrome.rome.figures.Oaths.find(p, a[1]); return; }
+                RetinueService.hire(p, a[1]);
+            }
             default -> {
                 Companion c = a.length > 1 ? RetinueState.get(p.getServer()).of(p.getUUID(), a[1]) : null;
                 if (c != null) order(p, c, a[0], a.length > 2 ? a[2] : "");
@@ -191,7 +195,16 @@ public final class RetinueNetwork {
             Companion c = RetinueState.get(server).of(p.getUUID(), d.id());
             t.putBoolean("owned", c != null);
             t.putString("status", RetinueService.status(p, d).name());
+            Legend who = c == null ? Legend.in(d.id(), "") : Legend.of(c.legend);
+            if (who != null && (c != null || !who.gladiator())) {
+                t.putString("legend", who.id());
+                t.putString("past", c == null ? "" : c.past.isEmpty() && who.gladiator() ? c.name : c.past);
+            }
             if (c == null) {
+                if (io.github.iixtapout.rebuildrome.rome.figures.Oaths.inRome(server.overworld(), d.id())) {
+                    t.putString("status", "ROME");
+                    t.putString("oath", net.minecraft.network.chat.Component.Serializer.toJson(io.github.iixtapout.rebuildrome.rome.figures.Oaths.card(p, d.id()), server.registryAccess()));
+                }
                 t.put("body", sample(p, d));
                 t.putString("needTier", RetinueService.tierKey(d));
                 ListTag price = new ListTag();

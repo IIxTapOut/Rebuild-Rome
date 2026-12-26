@@ -31,7 +31,7 @@ class PlaceRulesTest {
                 assertEquals(1, topics.stream().filter(t -> PlaceRules.taste(f, t) < 0).count(), f + " " + topics);
             }
         }
-        assertEquals(10, met.size());
+        assertEquals(12, met.size());
     }
 
     @Test

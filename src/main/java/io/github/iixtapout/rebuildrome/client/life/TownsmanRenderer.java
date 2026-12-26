@@ -24,7 +24,7 @@ import java.util.List;
 public class TownsmanRenderer extends EntityRenderer<Townsman> {
     public static final ModelLayerLocation WIDE = new ModelLayerLocation(id("townsman"), "main"), SLIM = new ModelLayerLocation(id("townsman_slim"), "main");
     /** Number of textures per wardrobe, see tools/townsfolk.py. */
-    private static final int[] LOOKS = {10, 10, 4, 4, 3, 4, 4};
+    private static final int[] LOOKS = {10, 10, 4, 4, 3, 4, 4, 2};
     private static final ResourceLocation[][] TEXTURES = new ResourceLocation[Wardrobe.values().length][];
     static {
         for (Wardrobe w : Wardrobe.values()) {

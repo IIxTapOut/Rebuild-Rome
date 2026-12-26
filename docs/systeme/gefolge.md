@@ -46,6 +46,8 @@ Treiber lässt sich nach der Schlacht einfangen und mit N zum eigenen machen. Di
 Rüsselschlag (je +3), Wucht (je +2 beim Trampeln), Schrecken (je 1 s gelähmt), Gutes Heilfleisch.
 
 ## Anwerben
+In Welten mit Rom trifft man die beiden Leibwächter dort und muss sie überzeugen: `leibwache.md`. Die folgende Tabelle gilt nur ohne Rom (Stadtstufen gelten immer).
+
 | | Stadtstufe | Preis |
 |---|---|---|
 | Schildwächter (`custos_scuti`) | Oppidum | 200 Denare, 16 Gold, 4 Diamanten, 24 Eisen |

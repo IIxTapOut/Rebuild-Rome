@@ -4,6 +4,7 @@ import com.mojang.authlib.GameProfile;
 import io.github.iixtapout.rebuildrome.RebuildRome;
 import io.github.iixtapout.rebuildrome.integration.Integrations;
 import io.github.iixtapout.rebuildrome.military.Garrison;
+import io.github.iixtapout.rebuildrome.retinue.Legend;
 import io.github.iixtapout.rebuildrome.retinue.RetinueNetwork;
 import io.github.iixtapout.rebuildrome.retinue.RetinueRegistry;
 import io.github.iixtapout.rebuildrome.retinue.RetinueRules;
@@ -255,6 +256,49 @@ public final class RetinueGameTests {
         });
     }
 
+    /** Whatever name the people give the freed gladiator, his gear is worth the same; and a guard with an old name gets the new one. */
+    @GameTest(template = "empty", timeoutTicks = 200, batch = "legends")
+    public static void legends_are_equal(GameTestHelper h) {
+        Master p = new Master(h, 4, 4);
+        ServerLevel level = h.getLevel();
+        var hero = java.util.Arrays.stream(Legend.values()).filter(Legend::gladiator).toList();
+        double[][] first = new double[3][];
+        Mob m = (Mob) net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.get(net.minecraft.resources.ResourceLocation.parse("recruits:recruit_shieldman")).create(level);
+        m.moveTo(p.getX(), p.getY(), p.getZ());
+        for (Legend l : hero) for (int stage = 0; stage < 3; stage++) {
+            var gear = RetinueRegistry.INSTANCE.byId("rudiarius").gearAt(1 + 4 * stage, l.id());
+            h.assertTrue(gear.size() == 6, l + " lacks something at rank " + (1 + 4 * stage));
+            double armour = 0, tough = 0, blow = 0;
+            for (String spec : gear) {
+                var s = io.github.iixtapout.rebuildrome.military.gear.UnitOutfitter.stack(spec.replace("{dye}", "purple").replace("{hex}", "5B1F6B"));
+                h.assertTrue(!s.isEmpty(), "no such piece: " + spec);
+                for (var e : s.getAttributeModifiers().modifiers()) {
+                    if (e.attribute().is(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR)) armour += e.modifier().amount();
+                    if (e.attribute().is(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR_TOUGHNESS)) tough += e.modifier().amount();
+                    if (e.attribute().is(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE)) blow += e.modifier().amount();
+                }
+            }
+            RebuildRome.LOGGER.info("[Legend] {} stage {}: armour {}, toughness {}, blow {}", l.id(), stage + 1, armour, tough, blow);
+            if (first[stage] == null) first[stage] = new double[]{armour, tough, blow};
+            h.assertTrue(Math.abs(armour - first[stage][0]) <= 1.5 && Math.abs(blow - first[stage][2]) <= 1, l + " is not like the others at stage " + (stage + 1) + ": " + armour + "/" + blow);
+        }
+        RetinueService.freed(p, "Ambiorix", 300, "thraex", "gallic#3");
+        var c = RetinueState.get(level.getServer()).of(p.getUUID(), "rudiarius");
+        h.assertTrue(c != null && c.name.equals("Spartacus") && c.past.equals("Ambiorix") && RetinueService.look(c).equals("gallic#3") && c.level() == 4, "not Spartacus");
+        var g = RetinueService.hire(p, "custos_gladii").orElseThrow(() -> new GameTestAssertException("not hired"));
+        h.assertTrue(g.name.equals("Siccius Dentatus"), g.name);
+        g.legend = "";
+        g.name = "Aulus Lupus";
+        RetinueService.christen(p, g);
+        h.assertTrue(g.name.equals("Siccius Dentatus") && g.legend.equals("dentatus"), "still " + g.name);
+        g.legend = "";
+        g.name = "Obelix";
+        RetinueService.christen(p, g);
+        h.assertTrue(g.name.equals("Obelix") && g.legend.equals("dentatus"), "his own name is gone");
+        for (var x : java.util.List.of(c, g)) if (live(level, x) != null) live(level, x).discard();
+        h.succeed();
+    }
+
     private static final int RUNS = Integer.getInteger("rebuildrome.guardBalance", 0);
 
     /**
@@ -280,7 +324,7 @@ public final class RetinueGameTests {
             Bout b = plan.get(at[0]);
             if (at[2]++ == 0) {
                 Master p = new Master(h, 22, 14);
-                if (b.guard.equals("rudiarius")) RetinueService.freed(p, "Spiculus", 0);                 // nobody can hire him
+                if (b.guard.equals("rudiarius")) RetinueService.freed(p, "Celadus", 0, "murmillo", "");                 // nobody can hire him
                 var c = b.guard.equals("rudiarius") ? RetinueState.get(level.getServer()).of(p.getUUID(), b.guard) : RetinueService.hire(p, b.guard).orElseThrow(() -> new GameTestAssertException("not hired"));
                 if (b.rank > 1) {
                     RetinueService.gain(level.getServer(), c, RetinueRules.experience(b.rank));

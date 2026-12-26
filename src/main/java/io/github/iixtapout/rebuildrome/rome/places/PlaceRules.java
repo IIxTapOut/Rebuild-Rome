@@ -29,17 +29,19 @@ public final class PlaceRules {
     public static final int FEE = 2, GUESTS = 3, OFFERED = 4;
     public static final int LOVED = 6, PLAIN = 1, HATED = -4, FRESH = 1;
 
-    private static final Map<Figure, Topic[][]> TASTE = Map.of(
-            Figure.VARRO, new Topic[][]{{Topic.WAR, Topic.GAMES}, {Topic.POETRY, Topic.GOSSIP}},
-            Figure.RULLUS, new Topic[][]{{Topic.FAMILY, Topic.SENATE}, {Topic.GAMES, Topic.TRADE}},
-            Figure.GALLUS, new Topic[][]{{Topic.SENATE, Topic.GAMES}, {Topic.FAMILY, Topic.TRADE}},
-            Figure.CORVUS, new Topic[][]{{Topic.TRADE, Topic.GOSSIP}, {Topic.WAR, Topic.POETRY}},
-            Figure.MESSALLA, new Topic[][]{{Topic.WAR, Topic.POETRY}, {Topic.TRADE, Topic.GOSSIP}},
-            Figure.NASO, new Topic[][]{{Topic.POETRY, Topic.GOSSIP}, {Topic.WAR, Topic.BUILDING}},
-            Figure.LIVILLA, new Topic[][]{{Topic.GOSSIP, Topic.FAMILY}, {Topic.WAR, Topic.TRADE}},
-            Figure.AURELIA, new Topic[][]{{Topic.TRADE, Topic.BUILDING}, {Topic.SENATE, Topic.POETRY}},
-            Figure.BROCCHUS, new Topic[][]{{Topic.GAMES, Topic.WAR}, {Topic.POETRY, Topic.SENATE}},
-            Figure.APOLLONIOS, new Topic[][]{{Topic.BUILDING, Topic.POETRY}, {Topic.GAMES, Topic.SENATE}});
+    private static final Map<Figure, Topic[][]> TASTE = Map.ofEntries(
+            Map.entry(Figure.VARRO, new Topic[][]{{Topic.WAR, Topic.GAMES}, {Topic.POETRY, Topic.GOSSIP}}),
+            Map.entry(Figure.RULLUS, new Topic[][]{{Topic.FAMILY, Topic.SENATE}, {Topic.GAMES, Topic.TRADE}}),
+            Map.entry(Figure.GALLUS, new Topic[][]{{Topic.SENATE, Topic.GAMES}, {Topic.FAMILY, Topic.TRADE}}),
+            Map.entry(Figure.CORVUS, new Topic[][]{{Topic.TRADE, Topic.GOSSIP}, {Topic.WAR, Topic.POETRY}}),
+            Map.entry(Figure.MESSALLA, new Topic[][]{{Topic.WAR, Topic.POETRY}, {Topic.TRADE, Topic.GOSSIP}}),
+            Map.entry(Figure.NASO, new Topic[][]{{Topic.POETRY, Topic.GOSSIP}, {Topic.WAR, Topic.BUILDING}}),
+            Map.entry(Figure.LIVILLA, new Topic[][]{{Topic.GOSSIP, Topic.FAMILY}, {Topic.WAR, Topic.TRADE}}),
+            Map.entry(Figure.AURELIA, new Topic[][]{{Topic.TRADE, Topic.BUILDING}, {Topic.SENATE, Topic.POETRY}}),
+            Map.entry(Figure.SCAEVA, new Topic[][]{{Topic.WAR, Topic.GAMES}, {Topic.POETRY, Topic.TRADE}}),
+            Map.entry(Figure.DENTATUS, new Topic[][]{{Topic.WAR, Topic.BUILDING}, {Topic.SENATE, Topic.POETRY}}),
+            Map.entry(Figure.BROCCHUS, new Topic[][]{{Topic.GAMES, Topic.WAR}, {Topic.POETRY, Topic.SENATE}}),
+            Map.entry(Figure.APOLLONIOS, new Topic[][]{{Topic.BUILDING, Topic.POETRY}, {Topic.GAMES, Topic.SENATE}}));
 
     /** 1 = he loves to talk about it, −1 = he does not want to hear of it. */
     public static int taste(Figure f, Topic t) {

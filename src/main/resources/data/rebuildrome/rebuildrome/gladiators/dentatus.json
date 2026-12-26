@@ -1,0 +1,24 @@
+{
+  "rating": 2.6,
+  "alone": true,
+  "unit": {
+    "id": "dentatus",
+    "role": "heavy_infantry",
+    "entity": "recruits:recruit_shieldman",
+    "loadout": [
+      "antiquelegacy:golden_ridge_helmet+antiquelegacy:roman_crest_alt_decoration#8E1B1B",
+      "antiquelegacy:officer_squamata+antiquelegacy:chiton_decoration#8E1B1B+antiquelegacy:antique_cloak_decoration#2B2B2B+antiquelegacy:subarmalis_decoration#C9A227",
+      "antiquelegacy:bronze_roman_greaves",
+      "antiquelegacy:sandals",
+      "antiquelegacy:iron_gladius",
+      "antiquelegacy:bronze_republic_scutum@black;border/yellow;magistuarmory:eagle/yellow"
+    ],
+    "variants": [],
+    "attributes": {
+      "minecraft:generic.max_health": 50,
+      "minecraft:generic.knockback_resistance": 0.4,
+      "minecraft:generic.movement_speed": 0.32,
+      "minecraft:generic.attack_damage": 2
+    }
+  }
+}

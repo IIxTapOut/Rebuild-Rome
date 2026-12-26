@@ -47,6 +47,7 @@ final class Favours {
         int office = m == null ? 0 : m.office, coins = p.getInventory().countItem(RRRegistries.DENARIUS.get());
         boolean free = p.getAbilities().instabuild;
         List<Choice> out = new ArrayList<>();
+        if (Oaths.sworn(p, f)) return out;                                           // he goes with the player now
         out.add(new Choice("talk", t("talk"), t(day - t.talk >= FigureRules.TALK_DAYS ? "talk.hint" : "talk.again"), true, () -> {
             if (day - t.talk >= FigureRules.TALK_DAYS) { t.talk = day; t.regard = FigureRules.regard(t.regard + FigureRules.TALK); }
             return rumour(p, f, g, m);
@@ -123,7 +124,9 @@ final class Favours {
                     return Component.translatable(f.key("speaks"));
                 }));
             }
+            case SCAEVA, DENTATUS -> Oaths.choices(p, f, coins, free, out);
             case CORVUS -> {
+                Oaths.pawned(p, t.regard, coins, free, out);
                 if (g.debt > 0) {
                     int debt = g.debt;
                     out.add(new Choice("repay", Component.translatable(f.key("repay"), debt), Component.translatable(f.key("repay.hint"), Math.max(0, g.due - day)), free || coins >= debt, () -> {

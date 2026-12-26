@@ -87,6 +87,12 @@ public final class RomeDays {
         return true;
     }
 
+    /** He goes away with the player and is not seen in the streets any more. */
+    public static void leave(ServerLevel level, String id) {
+        var t = regular(level, id);
+        if (t != null) t.discard();
+    }
+
     private static final Map<io.github.iixtapout.rebuildrome.life.Townsman, Long> GLOWS = new HashMap<>();
 
     static long day(ServerLevel level) { return Math.floorDiv(level.getDayTime(), (long) Calendar.DAY); }

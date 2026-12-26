@@ -2,6 +2,10 @@ package io.github.iixtapout.rebuildrome.gametest;
 
 import io.github.iixtapout.rebuildrome.RebuildRome;
 import io.github.iixtapout.rebuildrome.city.CityState;
+import io.github.iixtapout.rebuildrome.retinue.RetinueState;
+import io.github.iixtapout.rebuildrome.rome.figures.Figure;
+import io.github.iixtapout.rebuildrome.rome.figures.FigureService;
+import io.github.iixtapout.rebuildrome.rome.figures.Oaths;
 import io.github.iixtapout.rebuildrome.rome.life.RomeDays;
 import io.github.iixtapout.rebuildrome.rome.life.Venue;
 import io.github.iixtapout.rebuildrome.rome.ludus.LudusConsole;
@@ -24,7 +28,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/** In a Rome that stands: men practise in the Ludus Magnus, one of them fights in the Colosseum, and monuments, a name on an arch and trophies really appear. */
+/** In a Rome that stands: men practise in the Ludus Magnus, one of them fights in the Colosseum, monuments, a name on an arch and trophies really appear, and the two great soldiers are won over. */
 final class RomeSchool {
     private final ServerLevel level;
     private final CityState.City city;
@@ -51,6 +55,8 @@ final class RomeSchool {
     private static void require(boolean ok, String what) { if (!ok) throw new net.minecraft.gametest.framework.GameTestAssertException(what); }
 
     private void next() { act++; since = 0; }
+
+    private void talk(String to, String what) { FigureService.act(p, to, what); }
 
     private void at(String building, double x, double y, double z) {
         var v = Venue.of(level, building).at(x, y, z);
@@ -164,6 +170,50 @@ final class RomeSchool {
                 if (since < 80 || PlacementQueue.pending() > 0 && since < 600) return false;
                 require(stones(where.get(Work.STATUE)).equals(before.get(Work.STATUE)) && letters(g, 3) == 0, "the old statue is not back");
                 require(level.getEntitiesOfClass(ArmorStand.class, new AABB(g).inflate(2, 7, 2)).isEmpty(), "he still stands there");
+                next();
+            }
+            case 12 -> {                                                             // Scaeva wants his shield back
+                p.getAbilities().instabuild = true;                                  // speaks to them from afar
+                talk("scaeva", "tale");
+                talk("scaeva", "tale");
+                require(Oaths.step(p, Figure.SCAEVA) == 2, "he does not say where his shield is: " + Oaths.step(p, Figure.SCAEVA));
+                talk("scaeva", "shield");
+                require(Oaths.step(p, Figure.SCAEVA) == 2, "he has it without anybody bringing it");
+                talk("corvus", "shield");
+                talk("scaeva", "shield");
+                talk("scaeva", "join");
+                var c = RetinueState.get(p.server).of(p.getUUID(), "custos_scuti");
+                require(c != null && c.legend.equals("scaeva") && c.name.equals("Cassius Scaeva") && c.past.equals("oath") && Oaths.sworn(p, Figure.SCAEVA), "Scaeva does not come along");
+                require(FigureService.where(level, Figure.SCAEVA).isEmpty(), "he is still in the streets: " + FigureService.where(level, Figure.SCAEVA));
+                talk("dentatus", "tale");
+                talk("dentatus", "tale");
+                talk("dentatus", "join");
+                require(!Oaths.sworn(p, Figure.DENTATUS), "Dentatus follows without a fight");
+                level.setDayTime(level.getDayTime() / 24000 * 24000 + 3000);
+                talk("dentatus", "duel");
+                require(Oaths.duelling(p), "no duel");
+                next();
+            }
+            case 13 -> {                                                             // the ninth duel
+                var c = RomeDays.colosseum(level).centre();
+                var foes = level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, new AABB(c).inflate(40, 12, 40), e -> e.getTags().contains(io.github.iixtapout.rebuildrome.arena.ArenaMatch.TAG) && !e.isNoAi());
+                p.moveTo(c.getX() + 3.5, c.getY(), c.getZ() + 0.5);
+                p.setHealth(p.getMaxHealth());
+                if (foes.isEmpty() && since < 900 && Oaths.duelling(p) && Oaths.step(p, Figure.DENTATUS) == 2) return false;
+                if (Oaths.step(p, Figure.DENTATUS) == 2) {
+                    require(foes.size() == 1 && foes.getFirst().getMaxHealth() >= 45, foes.size() + " against him after " + since);
+                    RebuildRome.LOGGER.info("[GameTest] duel: {} with {} health, {} armour, {} damage", foes.getFirst().getName().getString(), foes.getFirst().getMaxHealth(), foes.getFirst().getArmorValue(), foes.getFirst().getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE));
+                    io.github.iixtapout.rebuildrome.integration.Integrations.units().disableShield(foes.getFirst());
+                    foes.getFirst().invulnerableTime = 0;
+                    foes.getFirst().hurt(level.damageSources().playerAttack(p), 5000);
+                    require(since < 1200, "he cannot be beaten");
+                    return false;
+                }
+                require(Oaths.step(p, Figure.DENTATUS) == 4, "won, and nothing comes of it");
+                if (Oaths.duelling(p) && since < 1500) return false;
+                talk("dentatus", "join");
+                var d = RetinueState.get(p.server).of(p.getUUID(), "custos_gladii");
+                require(d != null && d.legend.equals("dentatus") && d.name.equals("Siccius Dentatus"), "Dentatus does not come along");
                 return true;
             }
         }
@@ -171,6 +221,10 @@ final class RomeSchool {
     }
 
     void end() {
+        for (var c : RetinueState.get(p.server).of(p.getUUID())) {
+            var e = io.github.iixtapout.rebuildrome.retinue.RetinueService.live(p.server, c);
+            if (e != null) e.discard();
+        }
         RomeDays.observer = null;
         RomeDays.stop();
         TraceState st = TraceState.get(level);

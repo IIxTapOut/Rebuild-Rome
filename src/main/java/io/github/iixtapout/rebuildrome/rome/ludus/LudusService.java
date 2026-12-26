@@ -537,7 +537,7 @@ public final class LudusService {
         if (m == null || busy(p)) return false;
         if (!LudusRules.earned(m.wins, m.fame)) return no(p, "not_yet");
         switch (how) {
-            case "guard" -> { if (!RetinueService.freed(p, m.name, LudusRules.glory(m.skill[0], m.skill[1], m.skill[2]))) return false; }
+            case "guard" -> { if (!RetinueService.freed(p, m.name, LudusRules.glory(m.skill[0], m.skill[1], m.skill[2]), m.kind, look(m))) return false; }
             case "teacher" -> { s.teacher = m.name; s.lessons = LudusRules.lessons(m.skill[0], m.skill[1], m.skill[2], m.wins); }
             case "soldier" -> { if (!soldier(p, m)) return false; }
             case "home" -> { }
@@ -546,7 +546,7 @@ public final class LudusService {
         s.men.remove(m);
         s.freed++;
         freed(p, m, how.equals("home") ? 1.6 : 1);
-        ArenaMatch.show(p, t("rudis").withStyle(ChatFormatting.GOLD), t("rudis." + how, m.name), 80);
+        ArenaMatch.show(p, t("rudis").withStyle(ChatFormatting.GOLD), t("rudis." + how, how.equals("guard") ? io.github.iixtapout.rebuildrome.retinue.Legend.in("rudiarius", m.kind).called : m.name), 80);
         return true;
     }
 

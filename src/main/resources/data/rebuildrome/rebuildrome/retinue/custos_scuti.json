@@ -1,7 +1,7 @@
 {
   "order": 0,
   "icon": "antiquelegacy:gilded_gallea",
-  "names": ["Marcus Valerius", "Titus Cassius", "Lucius Varro", "Gaius Aquila"],
+  "names": ["Cassius Scaeva"],
   "city_tier": 1,
   "cost": { "denarii": 200, "items": { "minecraft:gold_ingot": 16, "minecraft:diamond": 4, "minecraft:iron_ingot": 24 } },
   "health": 80, "health_per_level": 4,
@@ -24,7 +24,7 @@
         "antiquelegacy:bronze_imperial_scutum@{dye};border/yellow;curly_border/yellow;magistuarmory:eagle/yellow" ] },
       { "level": 9, "loadout": [
         "antiquelegacy:roman_parade_helmet+antiquelegacy:golden_laurel_wreath_decoration+antiquelegacy:roman_crest_decoration#{hex}",
-        "antiquelegacy:musculata+magistuarmory:lion_decoration+antiquelegacy:chiton_decoration#E8E2D0+antiquelegacy:antique_cloak_decoration#{hex}+antiquelegacy:subarmalis_decoration#C9A227",
+        "antiquelegacy:musculata+antiquelegacy:chiton_decoration#E8E2D0+antiquelegacy:antique_cloak_decoration#{hex}+antiquelegacy:subarmalis_decoration#C9A227",
         "antiquelegacy:bronze_roman_greaves", "antiquelegacy:sandals", "antiquelegacy:iron_spatha",
         "antiquelegacy:bronze_imperial_scutum@{dye};border/yellow;curly_border/yellow;circle/white;magistuarmory:eagle/yellow" ] }
     ]

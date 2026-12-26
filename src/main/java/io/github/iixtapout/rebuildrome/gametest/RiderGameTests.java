@@ -61,6 +61,7 @@ public final class RiderGameTests {
             h.assertTrue(mean > 7, "too near the enemy: " + mean);
             h.assertTrue(sum[2] > 80, "they stand about: " + sum[2]);
             h.assertTrue(lost > 20, "they hardly shoot: " + lost);
+            archers.forEach(m -> { if (m.isAlive()) sturdy(m, 400); });      // from here on it is about the quiver, not about who survives with the sword in his hand
         });
         // the quiver runs out: they draw the sword and come within reach, until there are new arrows
         boolean[] sword = new boolean[2];

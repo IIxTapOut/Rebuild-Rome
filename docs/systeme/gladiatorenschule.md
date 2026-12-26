@@ -32,7 +32,7 @@ Jeder hat drei Werte von 0 bis 100, einer davon wird jeden Tag geübt (die ander
 
 ## Das Holzschwert
 Ab fünf Siegen oder 60 Ruhm kann man einen Mann freilassen. Das Volk dankt es (Popularen +3 bis +15), Gallus auch. Was wird aus ihm?
-- **Leibwache:** dritter Leibwächter im Gefolge (`gefolge.md`, `retinue/rudiarius.json`), beginnt je nach Können mit höherem Rang. Einen gibt es, man kann ihn nicht anwerben.
+- **Leibwache:** bekommt den Namen einer Arenalegende (`leibwache.md`) und wird dritter Leibwächter im Gefolge (`gefolge.md`, `retinue/rudiarius.json`), beginnt je nach Können mit höherem Rang. Einen gibt es, man kann ihn nicht anwerben.
 - **Lehrer:** die anderen lernen bis zu 90 % schneller.
 - **Soldat:** folgt als erfahrener Soldat ohne Sold.
 - **Nach Hause:** noch mehr Dank.
