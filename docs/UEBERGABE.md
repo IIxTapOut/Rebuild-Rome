@@ -1,6 +1,6 @@
 # Übergabe
 
-**Stand:** 2026-12-25 (abends) · zuletzt bearbeitet von: Claude (Opus 5.6) · Version 0.6.0+
+**Stand:** 2026-12-26 · zuletzt bearbeitet von: Claude (Opus 5.6) · Version 0.7.0
 
 ## Nächste Aufgaben
 1. **Musik der Völker** ist fertig (Finn, 25.12. 13:35; `systeme/musik.md`). Hörprobe geschickt → was Finn am Klang ändern will, geht vor.
@@ -11,6 +11,7 @@
 5. Finns Probespiel und was er daraus wünscht.
 
 ## Zuletzt erledigt
+- **26.12. – Paket 0.7.0 an Finn geschickt**, er testet heute das ganze Modpack (`PROBESPIEL.md`) → Feedback _offen_.
 - **26.12. – Leibwächter mit Geschichte** (Finn 25.12. 23:36/23:38, `systeme/leibwache.md`). Bild an Finn → Feedback _offen_.
 - **25.12. nachts – Gladiatorenschule und eigene Spuren** (`systeme/gladiatorenschule.md`, `systeme/spuren.md`). Menüs, Hof, Kämpfe, Denkmäler, Bogen, Trophäen und dritter Leibwächter im Client angesehen. Bild an Finn → Feedback _offen_.
 - **25.12. nachts – Bürgerkrieg und Kaiserzeit** (`systeme/buergerkrieg.md`). Feldschlacht, Kampf auf dem Forum, Menüs, Usurpator und Verschwörer im Client angesehen. Bild an Finn → Feedback _offen_.

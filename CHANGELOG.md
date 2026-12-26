@@ -2,6 +2,9 @@
 
 Neueste Einträge oben. Format: `## JJJJ-MM-TT – Kurztitel` + Stichpunkte.
 
+## 2026-12-26 – Version 0.7.0
+Paket für Finns Probespiel, neue Anleitung in `docs/PROBESPIEL.md`.
+
 ## 2026-12-26 – Leibwächter mit Namen und Geschichte
 - **Cassius Scaeva und Siccius Dentatus** sind jetzt deine Leibwächter. Du triffst sie in Rom: Scaeva will seinen Schild zurück, den Corvus als Pfand hat. Dentatus folgt nur dem, der ihn im Kolosseum besiegt. `docs/systeme/leibwache.md`.
 - **Der freigelassene Gladiator** bekommt je nach Kampfart den Namen einer Legende (Spartacus, Flamma, Spiculus, Hermes, Marcus Attilius) und **drei Rüstungen**, die prächtigste ab Rang 9.
