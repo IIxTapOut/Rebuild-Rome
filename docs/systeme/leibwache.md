@@ -40,4 +40,4 @@ Alle Fassungen sind gleich viel wert (`legends_are_equal` prüft Rüstung und Sc
 - `Companion.legend`, `past` (früherer Name oder „oath“) und `face`. `RetinueService.christen` benennt alte Wächter um.
 - `Guest.oath`, `tries`, `duel` in `FigureState`. `Gladiator.alone`: Dentatus tritt nur an, wenn man ihn fordert, nie in den Spielen.
 - Gesichter: `tools/peoples.py` (`scaeva`, `dentatus`, `soldier`), Kleidung `Wardrobe.SOLDIER`.
-- Tests: `OathRulesTest`, `RetinueGameTests.legends_are_equal`, `RomeSchool` (Schild auslösen, Zweikampf, beide kommen mit). Konsole: `people guard <id> <Rang> <Abstand> <Höhe> <Legende>`, `retinuehover <Platz>/story`, `rome figure scaeva`.
+- Tests: `OathRulesTest`, `RetinueGameTests.legends_are_equal`, `RomeSchool` (Schild auslösen, Zweikampf, beide kommen mit). Konsole: `people guards <Rang> <Abstand> <Legende> <Legende> …`, `retinuehover <Platz>/story`, `rome figure scaeva`.

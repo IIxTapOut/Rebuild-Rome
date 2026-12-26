@@ -147,6 +147,8 @@ Legende: ✅ fertig · 🟡 begonnen · ⬜ offen · 🔴 kaputt
 - Fremd-Mods sind im `neoforge.mods.toml` noch `optional`.
 
 ## Letzter Testlauf
+2026-12-26 01:21: voller Lauf, 175 von 176 GameTests grün, der letzte (`horse_archers_circle_and_shoot`, hing am Überleben der Reiter) danach auch; alle 357 Unit-Tests grün. Leibwache, Zweikampf und Rüstungen im Client angesehen.
+
 2026-12-25 20:37: voller Lauf, 172 von 173 GameTests grün, der letzte (`field_camp_and_triumph`, stand zu nah an den Dörfern neuer Tests) danach auch; alle 348 Unit-Tests grün. Bürgerkrieg im Client angesehen.
 2026-12-25 18:27: voller Lauf, 169 von 170 GameTests grün, der letzte (`people_and_affairs_of_rome`, Test kannte das neue Versprechen nicht) danach auch; alle 341 Unit-Tests grün. Provinzen und ein nachträglich fertig gebautes Dorf im Client angesehen.
 2026-12-25 17:32: voller Lauf, alle 165 GameTests und alle 335 Unit-Tests grün. Schenke, Thermen, Tempel, Bibliothek und Fachleute im Client angesehen.
