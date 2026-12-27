@@ -22,9 +22,10 @@ public final class MareClimate {
                 "beach", "stony_shore", "river", "warm_ocean", "lukewarm_ocean", "deep_lukewarm_ocean", "ocean", "deep_ocean", "cold_ocean", "deep_cold_ocean", "lush_caves", "dripstone_caves", "deep_dark"}) BIOMES.put("minecraft:" + s, null);
         String[][] ns = {{"cypress_fields", "plains"}, {"lavender_fields", "flower_forest"}, {"carnation_fields", "flower_forest"}, {"xeric_plains", "savanna"}, {"floral_ridges", "flower_forest"}, {"oak_savanna", "savanna"},
                 {"shrubland", "savanna"}, {"flowering_shrubland", "savanna"}, {"cedar_thicket", "taiga"}, {"wooded_drylands", "savanna"}, {"arid_savanna", "savanna"}, {"drylands", "desert"}, {"dusty_slopes", "desert"},
-                {"arid_highlands", "desert"}, {"sparse_tropical_woods", "savanna"}, {"tropical_shores", "beach"}, {"marsh", "swamp"}, {"prairie", "plains"}, {"heather_fields", "meadow"}, {"fir_forest", "taiga"},
+                {"arid_highlands", "desert"}, {"tropical_shores", "beach"}, {"marsh", "swamp"}, {"prairie", "plains"}, {"heather_fields", "meadow"}, {"fir_forest", "taiga"},
                 {"snowy_fir_forest", "grove"}, {"alpine_clearings", "meadow"}, {"alpine_highlands", "meadow"}, {"alpine_river", "river"}, {"lush_river", "river"}};
         for (String[] s : ns) BIOMES.put(NS + s[0], "minecraft:" + s[1]);
+        BIOMES.put("rebuildrome:nile_valley", "minecraft:savanna");                     // our own: palms, reeds and lotus
     }
 
     /** Picks one of {@code of} (pairs of name and share) by a slowly changing number, so that neighbours belong together. */
@@ -82,7 +83,7 @@ public final class MareClimate {
             if (warm < 0.5) return pick(n, "fir_forest", 3, "alpine_clearings", 1.4, "meadow", 1, "alpine_highlands", 1.6);
             return pick(n, "cedar_thicket", 3, "xeric_plains", 1.4, "alpine_clearings", 0.8);
         }
-        if (nile) return river < 26 && n > 0.62 ? name("marsh") : river > 95 ? name("tropical_shores") : name("sparse_tropical_woods");
+        if (nile) return river < 20 && n > 0.72 ? name("marsh") : "rebuildrome:nile_valley";
         if (warm < 0.36) {
             if (wet < 0.44) return pick(n, "prairie", 3, "plains", 2, "sunflower_plains", 1);
             if (edge > 30) return pick(n, "fir_forest", 2, "forest", 2, "heather_fields", 1.2, "meadow", 0.8);

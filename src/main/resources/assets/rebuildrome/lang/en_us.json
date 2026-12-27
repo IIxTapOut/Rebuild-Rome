@@ -3811,5 +3811,6 @@
   "rebuildrome.city.site.mark": "Place for your town",
   "rebuildrome.command.roads.net": "%s of %s places hang together by roads (%s roads, %s blocks)",
   "block.supplementaries.stone_tile": "Stone Tiles",
-  "generator.rebuildrome.mare_nostrum": "Mare Nostrum"
+  "generator.rebuildrome.mare_nostrum": "Mare Nostrum",
+  "biome.rebuildrome.nile_valley": "Nile Valley"
 }
