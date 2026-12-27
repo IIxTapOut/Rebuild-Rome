@@ -30,7 +30,7 @@ import java.util.UUID;
 @GameTestHolder(RebuildRome.MOD_ID)
 @PrefixGameTestTemplate(false)
 public final class SafetyGameTests {
-    private static final String CULTURE = "rebuildrome:greek";
+    private static final String CULTURE = "greek";
 
     /** A settlement with one house of 10×10 blocks at (10, 10) of the test area. */
     private static SettlementState village(GameTestHelper h) {

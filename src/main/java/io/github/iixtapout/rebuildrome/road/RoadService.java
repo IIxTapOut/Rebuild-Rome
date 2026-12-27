@@ -621,7 +621,7 @@ public final class RoadService {
         @Override public int water(int x, int z) { return column(x, z)[1]; }
 
         @Override public boolean blocked(int x, int z) {
-            if (area != null && area.has(x, z)) return true;
+            if (area != null && (area.has(x, z) || area.has(x + 12, z) || area.has(x - 12, z) || area.has(x, z + 12) || area.has(x, z - 12))) return true;      // a way from point to point cuts corners
             for (int[] r : rects) if (x >= r[0] && x <= r[2] && z >= r[1] && z <= r[3]) return true;
             for (int[] c : circles) if (Math.hypot(x - c[0], z - c[1]) < c[2]) return true;
             for (var c : cities) if (io.github.iixtapout.rebuildrome.city.CityWalls.within(c, x, z, 12)) return true;
