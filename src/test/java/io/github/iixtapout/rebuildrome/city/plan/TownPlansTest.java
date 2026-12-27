@@ -47,14 +47,14 @@ class TownPlansTest {
             var t = e.getAsJsonObject();
             String id = t.get("id").getAsString();
             if (t.get("rank").getAsInt() < 2 || id.equals("roma") || !id.matches(only)) continue;
-            int radius = json("capital/" + CAPITALS.getOrDefault(id, id) + ".json").get("radius").getAsInt(), half = radius + 62, w = 2 * half + 1, x0 = t.get("x").getAsInt() - half, z0 = t.get("z").getAsInt() - half;
+            CityCore core = Program.core(id);
+            int radius = core.radius(), half = radius + 62, w = 2 * half + 1, x0 = t.get("x").getAsInt() - half, z0 = t.get("z").getAsInt() - half;
             int[] ground = new int[w * w], water = new int[w * w];
             for (int z = 0; z < w; z++) for (int x = 0; x < w; x++) {
                 ground[z * w + x] = (int) Math.floor(mare.surface(x0 + x, z0 + z));
                 water[z * w + x] = ground[z * w + x] < MareMap.SEA - 1 ? MareMap.SEA - 1 : CityMap.DRY;
             }
             CityMap land = new CityMap(new HeightGrid(w, w, ground), water, null);
-            CityCore core = Program.core(id);
             CityPlan p = CityPlanner.plan(land, half, half, Program.city(id, "/town_sizes.txt"), new CityPlanner.Params(radius, true, true, 0, core));
             if (p == null) { wrong.add(id + ": no plan"); continue; }
             PlanCheck c = new PlanCheck(land, p);

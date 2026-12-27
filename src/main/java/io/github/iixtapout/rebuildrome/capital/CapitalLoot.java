@@ -35,8 +35,11 @@ public final class CapitalLoot {
                 .map(l -> new Rect(city.x0 + l.rect().minX(), city.z0 + l.rect().minZ(), city.x0 + l.rect().maxX(), city.z0 + l.rect().maxZ())).orElse(null);
     }
 
-    private static Rect wonder(Capital c) {
+    private static Rect wonder(ServerLevel level, Capital c) {
         if (c.wonder == null || c.definition() == null) return null;
+        CityState.City city = c.settlement == null ? null : CityState.get(level).of(c.settlement);
+        var lot = city == null ? null : c.definition().wonderIn(city.plan);
+        if (lot != null) return new Rect(city.x0 + lot.rect().minX(), city.z0 + lot.rect().minZ(), city.x0 + lot.rect().maxX(), city.z0 + lot.rect().maxZ());
         int r = c.definition().wonder().reach() + 8;
         return new Rect(c.wonder.getX() - r, c.wonder.getZ() - r, c.wonder.getX() + r, c.wonder.getZ() + r);
     }
@@ -44,7 +47,7 @@ public final class CapitalLoot {
     static int fillPalace(ServerLevel level, Capital c) { return fill(level, palace(level, c), Integer.MIN_VALUE); }
 
     /** The hoard lies high up in the wonder; what stands at its foot are offerings. */
-    static int fillWonder(ServerLevel level, Capital c) { return fill(level, wonder(c), c.wonder == null ? 0 : c.wonder.getY() + 8); }
+    static int fillWonder(ServerLevel level, Capital c) { return fill(level, wonder(level, c), c.wonder == null ? 0 : c.wonder.getY() + 8); }
 
     /** Gives every chest there its contents, the richer ones from height {@code rich} on. */
     private static int fill(ServerLevel level, Rect r, int rich) {
@@ -65,7 +68,7 @@ public final class CapitalLoot {
     /** The capital an unopened chest belongs to, or null; {@code grave[0]} = it stands in the wonder. */
     public static Capital owner(ServerLevel level, BlockPos chest, boolean[] grave) {
         for (Capital c : CapitalState.get(level).all()) {
-            Rect w = wonder(c), p = palace(level, c);
+            Rect w = wonder(level, c), p = palace(level, c);
             grave[0] = w != null && w.contains(chest.getX(), chest.getZ());
             if ((grave[0] || p != null && p.contains(chest.getX(), chest.getZ())) && level.getBlockEntity(chest) instanceof RandomizableContainerBlockEntity b && b.getLootTable() != null) return c;
         }

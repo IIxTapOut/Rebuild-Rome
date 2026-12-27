@@ -32,11 +32,11 @@ import java.util.Map;
  * @param mapColor colour of the realm on the map, {@code "map_color": "#RRGGBB"}
  * @param people   whose city plan it is built by, if not that of its culture (Rome: the player's own towns have the Roman one)
  * @param walls    has the city any
- * @param drawn    name of the plan by which it is built in the drawn world, empty = no other than everywhere
+ * @param drawn    what is different in the drawn world: its plan there, and its name and wonder if they are others
  * @param home     Rome: looked for first and near the start, laid out round a middle given beforehand; the game begins before its gates
  */
 public record CapitalDefinition(String id, String culture, boolean town, String name, String title, List<String> rulers, int radius, List<String> biomes, int from, int to, boolean river,
-                                String palace, int[] throne, Wonder wonder, int mapColor, String people, boolean home, boolean walls, String drawn) {
+                                String palace, int[] throne, Wonder wonder, int mapColor, String people, boolean home, boolean walls, Drawn drawn) {
 
     /**
      * @param name   translation key; {@code reach} = half the side of the open land it needs
@@ -60,6 +60,15 @@ public record CapitalDefinition(String id, String culture, boolean town, String 
                 Piece.CODEC.listOf().fieldOf("pieces").forGetter(Wonder::pieces)).apply(i, Wonder::new));
     }
 
+    /** The city in the drawn world: name of its plan (empty = the same as everywhere), its name and its wonder if it has others there. */
+    public record Drawn(String plan, String name, Wonder wonder) {
+        static final Drawn SAME = new Drawn("", "", Wonder.NONE);
+        static final Codec<Drawn> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.STRING.fieldOf("plan").forGetter(Drawn::plan),
+                Codec.STRING.optionalFieldOf("name", "").forGetter(Drawn::name),
+                Wonder.CODEC.optionalFieldOf("wonder", Wonder.NONE).forGetter(Drawn::wonder)).apply(i, Drawn::new));
+    }
+
     /** One blueprint: middle of its footprint relative to that of the wonder. {@code level} = keeps to the height of the first piece. */
     public record Piece(String path, int dx, int dz, int turns, boolean level) {
         static final Codec<Piece> CODEC = RecordCodecBuilder.create(i -> i.group(
@@ -75,11 +84,11 @@ public record CapitalDefinition(String id, String culture, boolean town, String 
     private static final Codec<Integer> COLOR = Codec.STRING.comapFlatMap(t -> t.matches("#[0-9a-fA-F]{6}") ? com.mojang.serialization.DataResult.success(Integer.parseInt(t.substring(1), 16))
             : com.mojang.serialization.DataResult.error(() -> "not a colour: " + t), c -> String.format("#%06X", c));
 
-    private record Kind(String culture, boolean town, boolean walls, String drawn) {}
+    private record Kind(String culture, boolean town, boolean walls, Drawn drawn) {}
 
     private static com.mojang.serialization.MapCodec<Kind> kind(String id) {
         return RecordCodecBuilder.mapCodec(i -> i.group(Codec.STRING.optionalFieldOf("culture", id).forGetter(Kind::culture), Codec.BOOL.optionalFieldOf("town", false).forGetter(Kind::town),
-                Codec.BOOL.optionalFieldOf("walls", true).forGetter(Kind::walls), Codec.STRING.optionalFieldOf("drawn", "").forGetter(Kind::drawn)).apply(i, Kind::new));
+                Codec.BOOL.optionalFieldOf("walls", true).forGetter(Kind::walls), Drawn.CODEC.optionalFieldOf("drawn", Drawn.SAME).forGetter(Kind::drawn)).apply(i, Kind::new));
     }
 
     static Codec<CapitalDefinition> codec(String id) {
@@ -105,10 +114,17 @@ public record CapitalDefinition(String id, String culture, boolean town, String 
 
     /** The same city as the drawn world has it: laid out by a plan of its own. */
     private CapitalDefinition inDrawnWorld() {
-        if (drawn.isEmpty()) return this;
-        var core = io.github.iixtapout.rebuildrome.city.CityCatalog.INSTANCE.core(drawn);
-        return new CapitalDefinition(id, culture, town, name, title, rulers, core == null ? radius : core.radius(), biomes, from, to, river, palace.isEmpty() ? "" : drawn + palace.substring(palace.indexOf(':')), throne, wonder,
-                mapColor, core == null ? people : drawn, home, walls, drawn);
+        if (drawn.plan.isEmpty()) return this;
+        var core = io.github.iixtapout.rebuildrome.city.CityCatalog.INSTANCE.core(drawn.plan);
+        return new CapitalDefinition(id, culture, town, drawn.name.isEmpty() ? name : drawn.name, title, rulers, core == null ? radius : core.radius(), biomes, from, to, river,
+                palace.isEmpty() ? "" : drawn.plan + palace.substring(palace.indexOf(':')), throne, drawn.wonder.pieces().isEmpty() ? wonder : drawn.wonder, mapColor, core == null ? people : drawn.plan, home, walls, drawn);
+    }
+
+    /** Its wonder, if that stands within the walls as one of the buildings of the city; else null. */
+    public io.github.iixtapout.rebuildrome.city.plan.Lot wonderIn(io.github.iixtapout.rebuildrome.city.plan.CityPlan plan) {
+        if (wonder.pieces().size() != 1) return null;
+        String path = wonder.pieces().getFirst().path();
+        return plan.lots.stream().filter(l -> path.endsWith("/" + l.wish().id().substring(l.wish().id().indexOf(':') + 1))).findFirst().orElse(null);
     }
 
     public static final class Registry extends SimpleJsonResourceReloadListener {

@@ -109,6 +109,17 @@ final class CapitalWorks {
             }
             case SEARCH -> {
                 if (d.wonder().pieces().isEmpty()) { c.wonderBuilt = true; CapitalState.get(level).setDirty(); step = Step.DONE; return; }
+                if (city == null && c.settlement != null) city = CityState.get(level).of(c.settlement);
+                var within = city == null ? null : d.wonderIn(city.plan);
+                if (within != null) {                                            // the Acropolis: built together with the city, only its place is noted
+                    c.wonder = new BlockPos(city.x0 + within.rect().centerX(), within.level() + 1, city.z0 + within.rect().centerZ());
+                    c.wonderTurns = within.turns();
+                    c.wonderBuilt = true;
+                    CapitalState.get(level).setDirty();
+                    CapitalService.wonderStands(level, c);
+                    step = Step.DONE;
+                    return;
+                }
                 if (c.wonder != null) { step = Step.LAND; return; }
                 if (search == null) {
                     var avoid = CapitalService.avoid(level, CapitalState.get(level), c);

@@ -318,6 +318,8 @@ public final class CapitalService {
         RebuildRome.LOGGER.info("[Capital] the wonder of {} stands at {}, {} chests", d.name(), c.wonder.toShortString(), CapitalLoot.fillWonder(level, c));
         SettlementState s = SettlementManager.get(level).get(c.settlement).orElse(null);
         if (s == null) return;
+        CityState.City city = CityState.get(level).of(s.id());
+        if (city != null && d.wonderIn(city.plan) != null) { level.players().forEach(io.github.iixtapout.rebuildrome.map.MapService::send); return; }     // its streets lead there already
         double dx = s.center().getX() - c.wonder.getX(), dz = s.center().getZ() - c.wonder.getZ(), far = Math.max(1, Math.hypot(dx, dz)), edge = d.wonder().reach() + 6;
         BlockPos end = new BlockPos(c.wonder.getX() + (int) (dx / far * edge), c.wonder.getY(), c.wonder.getZ() + (int) (dz / far * edge));
         io.github.iixtapout.rebuildrome.road.RoadService.node(level, io.github.iixtapout.rebuildrome.road.RoadState.settlementNode(s.id()))

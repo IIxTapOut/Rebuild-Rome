@@ -81,6 +81,8 @@ class RealmMapTest {
         try (var files = Files.list(res.resolve("data/rebuildrome/rebuildrome/capital"))) {
             for (Path f : files.toList()) {
                 String people = f.getFileName().toString().replace(".json", "");
+                JsonObject town = JsonParser.parseString(Files.readString(f)).getAsJsonObject();
+                if (town.has("town")) continue;                                    // lies in the realm of its people
                 assertTrue(de.has("rebuildrome.realm." + people) && en.has("rebuildrome.realm." + people), people + " has no name on the map");
                 colours.add(JsonParser.parseString(Files.readString(f)).getAsJsonObject().get("map_color").getAsString());
             }

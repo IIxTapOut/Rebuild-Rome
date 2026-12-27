@@ -1,7 +1,8 @@
 """The plans themselves, see towns.py. Each city has a thought of its own, written above it."""
 
 
-def TOWNS(T):
+
+def TOWNS(T, ACROPOLIS, PIRAEUS, COLOSSUS):
     return [
         # ------------------------------------------------------------------ Romans
         # A rich country town under the mountain: forum with temple and mint, two theatres in the south, the arena in the far corner, gardens behind every house.
@@ -38,19 +39,29 @@ def TOWNS(T):
              insula*2 bar / baker joiner insula""",
           dict(insula=5, casa=8, casab=6, smith=1, mason=1), dict(lacus=2, shrine=3, garden=4, roses=1), dict(farm=2, pasture=1), along=2, rich=True),
         # ------------------------------------------------------------------ Greeks
-        # Mother of the arts: the painted stoa beside the agora, council house and gymnasion behind it, the theatre at the foot of the Acropolis, groves of olives.
-        T("athenai", "Athenai", "greek", 120,
+        # Mother of the arts: the agora with the painted stoa west of the crossing, from there the way of the procession up to the Acropolis, whose rock fills
+        # the whole north-east; under it the theatre of Dionysos, behind the palace the grove of the Academy and the gymnasion.
+        T("athenai", "Athenai", "greek", 172,
           """agora / exedra altar exedra | stoa / library villa
-             hall grove | gym
-             house*4 / olive*4 krene""",
-          """palace | grove / bath | villa / exedra
-             school asklepieion | villa*2
+             hall grove | bath asklepieion / olive*3 krene olive*2
              house*4 / house*4""",
-          """great | grove / villa | tavern / bakery
-             house*3 / house*3 | olives / olives""",
-          """theatre / krene olive*3 herm | villa / grove | house / house
-             pottery smithy mason / house*3 | vines / vines""",
-          dict(house=12, villa=2, hut=8, tavern=1, bakery=1, oil_press=1, barracks=1, tower=2), dict(krene=3, herm=4, olive=6, exedra=2, altar=1), dict(vines=2, olives=3, cemetery=1), along=5, across=2, rich=True),
+          """acropolis | palace / gym ; grove ; krene exedra""",
+          """villa grove / villa*2 | tavern school / house*2
+             house*2 / house*2 | olives / olives | house*2 / bakery smithy""",
+          """theatre / olive*2 krene olive*2 | villa*2 / villa grove | house*2 / house*2
+             house*2 / house*2 | pottery smithy mason / house*3 | vines*2 / vines*2""",
+          dict(house=8, hut=6, oil_press=1, barracks=1, tower=2), dict(krene=3, herm=4, olive=6, exedra=2, altar=1), dict(vines=2, olives=3, cemetery=1), along=5, across=2, rich=True, wonder=ACROPOLIS),
+        # Harbour of Athens, its streets as straight as Hippodamos drew them: stoa of the grain dealers, ship sheds, taverns; the basin of the triremes beside it.
+        T("peiraieus", "Peiraieus", "greek", 50,
+          """agora | tavern / hut
+             house*2 / hut*3""",
+          """sheds | temple / olive herm
+             hut*4""",
+          """stoa / olive krene olive altar
+             house*2 / house*2""",
+          """sheds | house / house
+             hut*4""",
+          dict(house=2, hut=4, bakery=1), dict(olive=4, herm=2), dict(olives=1), along=2, wonder=PIRAEUS),
         # No walls – its men are its walls. Barracks where others have temples, the running ground under plane trees, hardly any ornament.
         T("sparta", "Sparta", "greek", 78,
           """agora | barracks / herm altar herm
@@ -72,7 +83,7 @@ def TOWNS(T):
              sheds*2""",
           """hall / exedra altar | bath / herbs
              villa*2 | tavern / bakery""",
-          dict(house=10, villa=1, hut=6, pottery=1, smithy=1), dict(krene=2, herm=2, olive=4, exedra=1), dict(vines=2, olives=2, cemetery=1), along=3, rich=True, wonder="rhodes"),
+          dict(house=10, villa=1, hut=6, pottery=1, smithy=1), dict(krene=2, herm=2, olive=4, exedra=1), dict(vines=2, olives=2, cemetery=1), along=3, rich=True, wonder=COLOSSUS),
         # Rival of Carthage: the largest theatre of the west, the spring of Arethusa in its grove, a fortress in the south-west.
         T("syrakusai", "Syrakusai", "greek", 86,
           """agora | temple +2 altar

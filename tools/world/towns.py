@@ -5,7 +5,8 @@
 A plan has four quarters round the crossing of the main streets, north up: nw (its first building is the market), ne, sw, se. Every line is a strip,
 the first one lies along the main street that runs east and west, the next ones behind it. Blocks are separated by "|" (three blocks of street) or
 "||" (a broad street with trees), counted from the crossing outwards. In a block, what stands before "/" looks at the main street, what
-stands after it at the street behind. "name*3" = three of them side by side.
+stands after it at the street behind. "name*3" = three of them side by side. In a deep block "; a b ; c" goes on with what looks at the street on the
+side of the crossing and at the one on the far side.
 """
 import glob
 import json
@@ -22,7 +23,7 @@ DATA = os.path.join(ROOT, "src/main/resources/data/rebuildrome/rebuildrome")
 BROAD = 11
 
 FOLDER = dict(roman="roma", greek="greece", carthaginian="carthage", egyptian="egypt", gallic="gallia", germanic="germania", illyrian="illyria", thracian="thracia", scythian="scythia")
-SIDES = [("south", "north"), ("south", "north"), ("north", "south"), ("north", "south")]              # where the front and the back row of a quarter look
+SIDES = [("south", "north", "east", "west"), ("south", "north", "west", "east"), ("north", "south", "east", "west"), ("north", "south", "west", "east")]    # where the rows of a quarter look: front, back, towards the crossing, away from it
 
 _size = {}
 
@@ -55,7 +56,7 @@ SHORT = {                                                                 # shor
                   lacus="horti/lacus", garden="horti/hortulus", roses="horti/rosarium", exedra="horti/exedra", shrine="horti/compitum", fountain="horti/area_fontis", park="horti/viridarium", nymphaeum="horti/nymphaeum",
                   herbs="horti/forum_holitorium", obelisk="horti/area_obelisci"),
     "greek": dict(agora="capital/agora", palace="capital/anaktoron", great="capital/temple", stoa="capital/stoa", theatre="capital/theatre", gym="capital/gymnasion", sheds="capital/neoria", grove="capital/alsos", altar="capital/altar",
-                  krene="capital/krene", exedra="capital/exedra", herm="capital/herm", olive="capital/olive", olives="olive_garden", vines="vineyard", herbs="herb_garden", well="well_yard", hall="townhall"),
+                  krene="capital/krene", exedra="capital/exedra", herm="capital/herm", olive="capital/olive", olives="olive_garden", vines="vineyard", herbs="herb_garden", well="well_yard", hall="townhall", acropolis="wonder/acropolis"),
     "carthaginian": dict(agora="capital/agora", palace="capital/suffet_palace", great="capital/eshmun_temple", market="capital/market", barracks="capital/barracks", park="capital/gardens", melqart="capital/melqart", cistern="capital/cistern",
                          stele="capital/stele", oven="capital/oven", bench="capital/bench", palms="palm_garden", baal="baal_temple", well="tanit_well", elephants="elephant_stable"),
     "egyptian": dict(agora="capital/agora", palace="capital/great_palace", great="capital/ptah_temple", bazaar="capital/bazaar", life="capital/house_of_life", barracks="capital/barracks", dockyard="capital/dockyard", lake="capital/lake",
@@ -82,8 +83,11 @@ LAID = {"horti/lacus", "horti/hortulus", "horti/rosarium", "horti/exedra", "hort
         "capital/vines", "orchard", "capital/sun_stone", "capital/basin", "capital/dragon", "capital/pillars", "andesite_sun",
         "capital/pasture", "capital/warrior", "capital/standards", "capital/wagon", "stone_warriors", "corral"}
 CAPITALS = {"athenai", "karthago", "memphis", "bibracte", "marobudum", "skodra", "sarmizegetusa", "gelonos"}             # capital/<culture>.json names them as "drawn"
+HARBOUR = {"path": "rebuildrome/greece/wonder/harbour", "dx": 0, "dz": 21}
+PIRAEUS = {"name": "rebuildrome.wonder.piraeus", "reach": 66, "height": 24, "mouth": 55, "pieces": [HARBOUR]}
+ACROPOLIS = {"name": "rebuildrome.wonder.acropolis", "reach": 66, "height": 52, "pieces": [{"path": "rebuildrome/greece/wonder/acropolis"}]}    # stands within the walls
 COLOSSUS = {"name": "rebuildrome.wonder.rhodes", "reach": 66, "height": 90, "mouth": 55,
-            "pieces": [{"path": "rebuildrome/greece/wonder/harbour", "dx": 0, "dz": 21}, {"path": "rebuildrome/greece/wonder/colossus", "dx": 0, "dz": -39, "level": True}]}
+            "pieces": [HARBOUR, {"path": "rebuildrome/greece/wonder/colossus", "dx": 0, "dz": -39, "level": True}]}
 
 
 class Town:
@@ -122,18 +126,27 @@ class Town:
                 parts = re.split(r"(\|\|?)", l)
                 blocks, deep = [], 0
                 for i in range(0, len(parts), 2):
-                    front, _, back = parts[i].partition("/")
+                    rows, inner, outer = (parts[i].split(";") + ["", ""])[:3]
+                    front, _, back = rows.partition("/")
                     a, la = self.row(front, SIDES[q][0])
                     b, lb = self.row(back, SIDES[q][1])
-                    blocks.append((a, b, max(la, lb), BROAD if i + 1 < len(parts) and parts[i + 1] == "||" else 3))
+                    beside = self.row(inner, SIDES[q][2])[0], self.row(outer, SIDES[q][3])[0]
+                    blocks.append((a, b, max(la, lb), BROAD if i + 1 < len(parts) and parts[i + 1] == "||" else 3, beside))
                     deep = max(deep, max((x[3] for x in a), default=0) + max((x[3] for x in b), default=0) + (3 if a and b else 2))
                 js, u = [], 0
-                for a, b, length, street in blocks:
+                for a, b, length, street, beside in blocks:
                     lots = []
                     for r in (a, b):
                         end = r[-1][2] + size(self.folder, r[-1][0])[0] if r else 0
                         shift = (length - 1 - end) // 2 if r else 0          # a shorter row stands in the middle
                         lots += [{"id": f"{self.id}:{p}", "side": s, "at": at + max(0, shift)} for p, s, at, _ in r]
+                    first = 1 + max((x[3] for x in a), default=0)          # between the rows
+                    room = deep - first - 1 - max((x[3] for x in b), default=0)
+                    for r in beside:
+                        if r:
+                            end = r[-1][2] + size(self.folder, r[-1][0])[0]
+                            assert end <= room, (self.id, l, end, room)
+                            lots += [{"id": f"{self.id}:{p}", "side": s, "at": first + (room - end) // 2 + at} for p, s, at, _ in r]
                     js.append({"length": length, "lots": lots, **({"street": street} if street != 3 else {})})
                     u += length + street
                 strips.append({"depth": deep, "blocks": js})
@@ -187,7 +200,7 @@ def write(path, d):
 if __name__ == "__main__":
     only = sys.argv[1:]
     lines = []
-    for t in TOWNS(Town):
+    for t in TOWNS(Town, ACROPOLIS, PIRAEUS, COLOSSUS):
         d = t.plan()
         lines += [f"{t.id}:{x['path']} {' '.join(map(str, size(t.folder, x['path'])))}" for x in d["buildings"]]
         if only and t.id not in only:
@@ -199,12 +212,12 @@ if __name__ == "__main__":
             c["people"] = t.id
             if not t.walls:
                 c["walls"] = False
-            if t.wonder == "rhodes":
-                c["wonder"] = COLOSSUS
+            if t.wonder:
+                c["wonder"] = t.wonder
             write(f"{DATA}/capital/{t.id}.json", c)
         else:
             c = json.load(open(cap))
-            c["drawn"] = t.id
+            c["drawn"] = {"plan": t.id, **({"name": t.name} if t.name != c["name"] else {}), **({"wonder": t.wonder} if t.wonder else {})}
             write(cap, c)
         print(f"{t.name:18s} radius {t.radius}, {sum(len(x['tiers']) for x in d['buildings'])} buildings")
     with open(os.path.join(ROOT, "src/test/resources/town_sizes.txt"), "w") as f:

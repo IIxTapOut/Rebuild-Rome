@@ -39,5 +39,7 @@
    }
   ]
  },
- "drawn": "skodra"
+ "drawn": {
+  "plan": "skodra"
+ }
 }

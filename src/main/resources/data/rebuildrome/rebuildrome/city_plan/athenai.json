@@ -81,10 +81,9 @@
     1,
     1,
     1,
-    1,
     1
    ],
-   "near": 45,
+   "near": 60,
    "entrance": "south",
    "spread": 2,
    "leveled": false
@@ -116,7 +115,7 @@
   },
   {
    "pack": "athenai",
-   "path": "capital/gymnasion",
+   "path": "bath",
    "site": "town",
    "tiers": [
     1
@@ -124,6 +123,62 @@
    "near": 60,
    "entrance": "south",
    "leveled": false
+  },
+  {
+   "pack": "athenai",
+   "path": "asklepieion",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "athenai",
+   "path": "capital/olive",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "spread": 2,
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "athenai",
+   "path": "capital/krene",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "spread": 2,
+   "leveled": false,
+   "laid": true
   },
   {
    "pack": "athenai",
@@ -172,44 +227,14 @@
   },
   {
    "pack": "athenai",
-   "path": "capital/olive",
-   "site": "filler",
+   "path": "wonder/acropolis",
+   "site": "town",
    "tiers": [
-    1,
-    1,
-    1,
-    1,
-    1,
-    1,
-    1,
-    1,
-    1,
-    1,
-    1,
-    1,
     1
    ],
-   "near": 20,
+   "near": 60,
    "entrance": "south",
-   "spread": 2,
-   "leveled": false,
-   "laid": true
-  },
-  {
-   "pack": "athenai",
-   "path": "capital/krene",
-   "site": "filler",
-   "tiers": [
-    1,
-    1,
-    1,
-    1,
-    1
-   ],
-   "near": 20,
-   "entrance": "south",
-   "leveled": false,
-   "laid": true
+   "leveled": false
   },
   {
    "pack": "athenai",
@@ -224,7 +249,18 @@
   },
   {
    "pack": "athenai",
-   "path": "bath",
+   "path": "capital/gymnasion",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "athenai",
+   "path": "tavern",
    "site": "town",
    "tiers": [
     1
@@ -246,52 +282,6 @@
   },
   {
    "pack": "athenai",
-   "path": "asklepieion",
-   "site": "town",
-   "tiers": [
-    1
-   ],
-   "near": 60,
-   "entrance": "south",
-   "leveled": false
-  },
-  {
-   "pack": "athenai",
-   "path": "capital/temple",
-   "site": "town",
-   "tiers": [
-    1
-   ],
-   "near": 60,
-   "entrance": "south",
-   "leveled": false
-  },
-  {
-   "pack": "athenai",
-   "path": "tavern",
-   "site": "town",
-   "tiers": [
-    1,
-    1
-   ],
-   "near": 45,
-   "entrance": "south",
-   "leveled": false
-  },
-  {
-   "pack": "athenai",
-   "path": "bakery",
-   "site": "town",
-   "tiers": [
-    1,
-    1
-   ],
-   "near": 45,
-   "entrance": "south",
-   "leveled": false
-  },
-  {
-   "pack": "athenai",
    "path": "olive_garden",
    "site": "filler",
    "tiers": [
@@ -302,6 +292,29 @@
    "entrance": "south",
    "leveled": false,
    "laid": true
+  },
+  {
+   "pack": "athenai",
+   "path": "bakery",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "athenai",
+   "path": "smithy",
+   "site": "town",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
   },
   {
    "pack": "athenai",
@@ -316,34 +329,7 @@
   },
   {
    "pack": "athenai",
-   "path": "capital/herm",
-   "site": "filler",
-   "tiers": [
-    1,
-    1,
-    1,
-    1,
-    1
-   ],
-   "near": 20,
-   "entrance": "south",
-   "leveled": false,
-   "laid": true
-  },
-  {
-   "pack": "athenai",
    "path": "pottery",
-   "site": "town",
-   "tiers": [
-    1
-   ],
-   "near": 60,
-   "entrance": "south",
-   "leveled": false
-  },
-  {
-   "pack": "athenai",
-   "path": "smithy",
    "site": "town",
    "tiers": [
     1
@@ -369,6 +355,8 @@
    "site": "town",
    "tiers": [
     1,
+    1,
+    1,
     1
    ],
    "near": 60,
@@ -381,8 +369,6 @@
    "path": "hut",
    "site": "town",
    "tiers": [
-    1,
-    1,
     1,
     1,
     1,
@@ -430,6 +416,21 @@
   },
   {
    "pack": "athenai",
+   "path": "capital/herm",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "athenai",
    "path": "vineyard",
    "site": "outside",
    "tiers": [
@@ -466,7 +467,7 @@
   }
  ],
  "core": {
-  "radius": 141,
+  "radius": 172,
   "along": 5,
   "across": 2,
   "quarters": [
@@ -522,7 +523,7 @@
      ]
     },
     {
-     "depth": 41,
+     "depth": 37,
      "blocks": [
       {
        "length": 60,
@@ -540,42 +541,27 @@
        ]
       },
       {
-       "length": 43,
+       "length": 56,
        "lots": [
         {
-         "id": "athenai:capital/gymnasion",
+         "id": "athenai:bath",
          "side": "south",
-         "at": 1
-        }
-       ]
-      }
-     ]
-    },
-    {
-     "depth": 31,
-     "blocks": [
-      {
-       "length": 84,
-       "lots": [
+         "at": 3
+        },
         {
-         "id": "athenai:house",
+         "id": "athenai:asklepieion",
          "side": "south",
+         "at": 28
+        },
+        {
+         "id": "athenai:capital/olive",
+         "side": "north",
          "at": 1
         },
         {
-         "id": "athenai:house",
-         "side": "south",
-         "at": 22
-        },
-        {
-         "id": "athenai:house",
-         "side": "south",
-         "at": 43
-        },
-        {
-         "id": "athenai:house",
-         "side": "south",
-         "at": 64
+         "id": "athenai:capital/olive",
+         "side": "north",
+         "at": 10
         },
         {
          "id": "athenai:capital/olive",
@@ -583,106 +569,19 @@
          "at": 19
         },
         {
-         "id": "athenai:capital/olive",
+         "id": "athenai:capital/krene",
          "side": "north",
          "at": 28
         },
         {
          "id": "athenai:capital/olive",
          "side": "north",
-         "at": 37
+         "at": 39
         },
         {
          "id": "athenai:capital/olive",
          "side": "north",
-         "at": 46
-        },
-        {
-         "id": "athenai:capital/krene",
-         "side": "north",
-         "at": 55
-        }
-       ]
-      }
-     ]
-    }
-   ],
-   [
-    {
-     "depth": 49,
-     "blocks": [
-      {
-       "length": 51,
-       "lots": [
-        {
-         "id": "athenai:capital/anaktoron",
-         "side": "south",
-         "at": 1
-        }
-       ]
-      },
-      {
-       "length": 25,
-       "lots": [
-        {
-         "id": "athenai:capital/alsos",
-         "side": "south",
-         "at": 1
-        },
-        {
-         "id": "athenai:bath",
-         "side": "north",
-         "at": 1
-        }
-       ]
-      },
-      {
-       "length": 25,
-       "lots": [
-        {
-         "id": "athenai:villa",
-         "side": "south",
-         "at": 1
-        },
-        {
-         "id": "athenai:capital/exedra",
-         "side": "north",
-         "at": 7
-        }
-       ]
-      }
-     ]
-    },
-    {
-     "depth": 30,
-     "blocks": [
-      {
-       "length": 52,
-       "lots": [
-        {
-         "id": "athenai:school",
-         "side": "south",
-         "at": 1
-        },
-        {
-         "id": "athenai:asklepieion",
-         "side": "south",
-         "at": 26
-        }
-       ]
-      },
-      {
-       "length": 50,
-       "lots": [
-        {
-         "id": "athenai:villa",
-         "side": "south",
-         "at": 1
-        },
-        {
-         "id": "athenai:villa",
-         "side": "south",
-         "at": 26
+         "at": 48
         }
        ]
       }
@@ -741,35 +640,82 @@
    ],
    [
     {
-     "depth": 55,
+     "depth": 126,
      "blocks": [
       {
-       "length": 43,
+       "length": 103,
        "lots": [
         {
-         "id": "athenai:capital/temple",
-         "side": "north",
-         "at": 1
-        }
-       ]
-      },
-      {
-       "length": 25,
-       "lots": [
-        {
-         "id": "athenai:capital/alsos",
-         "side": "north",
-         "at": 1
-        },
-        {
-         "id": "athenai:villa",
+         "id": "athenai:wonder/acropolis",
          "side": "south",
          "at": 1
         }
        ]
       },
       {
-       "length": 21,
+       "length": 51,
+       "lots": [
+        {
+         "id": "athenai:capital/anaktoron",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "athenai:capital/gymnasion",
+         "side": "north",
+         "at": 5
+        },
+        {
+         "id": "athenai:capital/alsos",
+         "side": "west",
+         "at": 56
+        },
+        {
+         "id": "athenai:capital/krene",
+         "side": "east",
+         "at": 56
+        },
+        {
+         "id": "athenai:capital/exedra",
+         "side": "east",
+         "at": 67
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    {
+     "depth": 59,
+     "blocks": [
+      {
+       "length": 50,
+       "lots": [
+        {
+         "id": "athenai:villa",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "athenai:capital/alsos",
+         "side": "north",
+         "at": 26
+        },
+        {
+         "id": "athenai:villa",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "athenai:villa",
+         "side": "south",
+         "at": 26
+        }
+       ]
+      },
+      {
+       "length": 46,
        "lots": [
         {
          "id": "athenai:tavern",
@@ -777,9 +723,19 @@
          "at": 1
         },
         {
-         "id": "athenai:bakery",
+         "id": "athenai:school",
+         "side": "north",
+         "at": 22
+        },
+        {
+         "id": "athenai:house",
          "side": "south",
-         "at": 2
+         "at": 3
+        },
+        {
+         "id": "athenai:house",
+         "side": "south",
+         "at": 24
         }
        ]
       }
@@ -789,7 +745,7 @@
      "depth": 41,
      "blocks": [
       {
-       "length": 63,
+       "length": 42,
        "lots": [
         {
          "id": "athenai:house",
@@ -803,11 +759,6 @@
         },
         {
          "id": "athenai:house",
-         "side": "north",
-         "at": 43
-        },
-        {
-         "id": "athenai:house",
          "side": "south",
          "at": 1
         },
@@ -815,11 +766,6 @@
          "id": "athenai:house",
          "side": "south",
          "at": 22
-        },
-        {
-         "id": "athenai:house",
-         "side": "south",
-         "at": 43
         }
        ]
       },
@@ -837,13 +783,38 @@
          "at": 1
         }
        ]
+      },
+      {
+       "length": 42,
+       "lots": [
+        {
+         "id": "athenai:house",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "athenai:house",
+         "side": "north",
+         "at": 22
+        },
+        {
+         "id": "athenai:bakery",
+         "side": "south",
+         "at": 2
+        },
+        {
+         "id": "athenai:smithy",
+         "side": "south",
+         "at": 21
+        }
+       ]
       }
      ]
     }
    ],
    [
     {
-     "depth": 52,
+     "depth": 59,
      "blocks": [
       {
        "length": 47,
@@ -854,19 +825,19 @@
          "at": 2
         },
         {
-         "id": "athenai:capital/krene",
+         "id": "athenai:capital/olive",
          "side": "south",
          "at": 1
         },
         {
          "id": "athenai:capital/olive",
          "side": "south",
-         "at": 12
+         "at": 10
         },
         {
-         "id": "athenai:capital/olive",
+         "id": "athenai:capital/krene",
          "side": "south",
-         "at": 21
+         "at": 19
         },
         {
          "id": "athenai:capital/olive",
@@ -874,14 +845,14 @@
          "at": 30
         },
         {
-         "id": "athenai:capital/herm",
+         "id": "athenai:capital/olive",
          "side": "south",
          "at": 39
         }
        ]
       },
       {
-       "length": 25,
+       "length": 50,
        "lots": [
         {
          "id": "athenai:villa",
@@ -889,14 +860,24 @@
          "at": 1
         },
         {
-         "id": "athenai:capital/alsos",
+         "id": "athenai:villa",
+         "side": "north",
+         "at": 26
+        },
+        {
+         "id": "athenai:villa",
          "side": "south",
          "at": 1
+        },
+        {
+         "id": "athenai:capital/alsos",
+         "side": "south",
+         "at": 26
         }
        ]
       },
       {
-       "length": 21,
+       "length": 42,
        "lots": [
         {
          "id": "athenai:house",
@@ -905,16 +886,51 @@
         },
         {
          "id": "athenai:house",
+         "side": "north",
+         "at": 22
+        },
+        {
+         "id": "athenai:house",
          "side": "south",
          "at": 1
+        },
+        {
+         "id": "athenai:house",
+         "side": "south",
+         "at": 22
         }
        ]
       }
      ]
     },
     {
-     "depth": 40,
+     "depth": 41,
      "blocks": [
+      {
+       "length": 42,
+       "lots": [
+        {
+         "id": "athenai:house",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "athenai:house",
+         "side": "north",
+         "at": 22
+        },
+        {
+         "id": "athenai:house",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "athenai:house",
+         "side": "south",
+         "at": 22
+        }
+       ]
+      },
       {
        "length": 63,
        "lots": [
@@ -951,7 +967,7 @@
        ]
       },
       {
-       "length": 17,
+       "length": 34,
        "lots": [
         {
          "id": "athenai:vineyard",
@@ -960,8 +976,18 @@
         },
         {
          "id": "athenai:vineyard",
+         "side": "north",
+         "at": 18
+        },
+        {
+         "id": "athenai:vineyard",
          "side": "south",
          "at": 1
+        },
+        {
+         "id": "athenai:vineyard",
+         "side": "south",
+         "at": 18
         }
        ]
       }

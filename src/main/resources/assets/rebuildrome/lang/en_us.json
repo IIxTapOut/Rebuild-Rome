@@ -3815,5 +3815,7 @@
   "biome.rebuildrome.nile_valley": "Nile Valley",
   "rebuildrome.chronicle.town": "%s, a city, has been discovered.",
   "rebuildrome.capital.town_near": "%s, a city of the %s, lies before you.",
-  "rebuildrome.wonder.rhodes": "Colossus of Rhodes"
+  "rebuildrome.wonder.rhodes": "Colossus of Rhodes",
+  "rebuildrome.wonder.acropolis": "Acropolis of Athens",
+  "rebuildrome.wonder.piraeus": "Harbour of Piraeus"
 }

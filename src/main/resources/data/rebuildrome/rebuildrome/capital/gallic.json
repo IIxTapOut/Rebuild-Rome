@@ -44,5 +44,7 @@
    }
   ]
  },
- "drawn": "bibracte"
+ "drawn": {
+  "plan": "bibracte"
+ }
 }

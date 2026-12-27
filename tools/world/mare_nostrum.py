@@ -130,7 +130,7 @@ TOWNS = [
     ('roma', 'Roma', 'roman', 12.62, 41.95, 3), ('karthago', 'Karthago', 'carthaginian', 10.22, 36.72, 3), ('memphis', 'Memphis', 'egyptian', 30.35, 29.7, 3), ('athenai', 'Athenai', 'greek', 23.75, 38.05, 3),
     ('bibracte', 'Bibracte', 'gallic', 3.9, 47.0, 3), ('marobudum', 'Marobudum', 'germanic', 13.6, 50.0, 3), ('skodra', 'Skodra', 'illyrian', 19.75, 42.0, 3), ('sarmizegetusa', 'Sarmizegetusa', 'thracian', 23.9, 44.9, 3),
     ('gelonos', 'Gelonos', 'scythian', 34.4, 49.6, 3),
-    ('pompeji', 'Pompeji', 'roman', 14.72, 40.42, 2), ('ostia', 'Ostia', 'roman', 11.75, 41.2, 2), ('mediolanum', 'Mediolanum', 'roman', 9.2, 45.45, 2), ('sparta', 'Sparta', 'greek', 22.42, 37.1, 2), ('rhodos', 'Rhodos', 'greek', 28.0, 35.5, 2),
+    ('pompeji', 'Pompeji', 'roman', 14.72, 40.42, 2), ('ostia', 'Ostia', 'roman', 11.75, 41.2, 2), ('mediolanum', 'Mediolanum', 'roman', 9.2, 45.45, 2), ('sparta', 'Sparta', 'greek', 22.42, 37.1, 2), ('peiraieus', 'Peiraieus', 'greek', 23.88, 37.34, 2), ('rhodos', 'Rhodos', 'greek', 28.0, 35.5, 2),
     ('syrakusai', 'Syrakusai', 'greek', 15.1, 37.15, 2), ('utica', 'Utica', 'carthaginian', 8.5, 37.0, 2), ('carthagonova', 'Carthago Nova', 'carthaginian', -1.0, 37.8, 2), ('thebai', 'Thebai', 'egyptian', 31.9, 27.3, 2),
     ('alexandreia', 'Alexandreia', 'egyptian', 29.75, 31.05, 2), ('alesia', 'Alesia', 'gallic', 4.9, 48.0, 2), ('lutetia', 'Lutetia', 'gallic', 2.1, 48.5, 2), ('mattium', 'Mattium', 'germanic', 9.6, 50.9, 2), ('asciburgium', 'Asciburgium', 'germanic', 17.6, 51.4, 2),
     ('salona', 'Salona', 'illyrian', 16.6, 43.75, 2), ('segestica', 'Segestica', 'illyrian', 16.3, 45.05, 2), ('seuthopolis', 'Seuthopolis', 'thracian', 25.4, 42.35, 2), ('tomis', 'Tomis', 'thracian', 27.9, 44.0, 2),
@@ -267,7 +267,7 @@ def settle(coast, river, high, rough):
             x0, x1, z0, z1 = max(14, int(cx) - 62), min(W - 14, int(cx) + 63), max(14, int(cz) - 62), min(H - 14, int(cz) + 63)
             box = np.s_[z0:z1, x0:x1]
             far = np.hypot(xx[box] - cx, yy[box] - cz)
-            cost = far + 1.1 * np.maximum(0, even[box] - 9) + 0.12 * high[box]
+            cost = far + 1.1 * np.maximum(0, even[box] - 9)  + 0.12 * high[box]
             cost = np.where((dry[box] < 12) | (far > 60), 1e6, cost)
             for tx, tz, r in taken:
                 cost = np.where(np.hypot(xx[box] - tx, yy[box] - tz) * PX < r, 1e6, cost)
@@ -281,7 +281,9 @@ def settle(coast, river, high, rough):
             d = np.hypot(xx - col, yy - row) * PX
             f = smooth((d - 75) / 130)
             level = float(high[row - 7:row + 8, col - 7:col + 8].mean())
-            high[:] = high * f + (0.8 * level + 0.2 * high) * (1 - f)
+            if coast[row, col] < 190:                                           # by the sea no village stands on a cliff
+                level = min(level, 3 + 0.12 * float(coast[row, col]))
+            high[:] = high * f + (0.9 * level + 0.1 * high) * (1 - f)
             rough[:] = np.minimum(rough, 0.25 + 0.75 * f)
     return out
 

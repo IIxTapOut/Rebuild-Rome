@@ -44,5 +44,18 @@
    }
   ]
  },
- "drawn": "athenai"
+ "drawn": {
+  "plan": "athenai",
+  "name": "Athenai",
+  "wonder": {
+   "name": "rebuildrome.wonder.acropolis",
+   "reach": 66,
+   "height": 52,
+   "pieces": [
+    {
+     "path": "rebuildrome/greece/wonder/acropolis"
+    }
+   ]
+  }
+ }
 }

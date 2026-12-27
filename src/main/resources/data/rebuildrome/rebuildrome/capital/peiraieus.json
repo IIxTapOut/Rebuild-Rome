@@ -1,0 +1,21 @@
+{
+ "name": "Peiraieus",
+ "culture": "greek",
+ "town": true,
+ "radius": 86,
+ "map_color": "#3F82E0",
+ "people": "peiraieus",
+ "wonder": {
+  "name": "rebuildrome.wonder.piraeus",
+  "reach": 66,
+  "height": 24,
+  "mouth": 55,
+  "pieces": [
+   {
+    "path": "rebuildrome/greece/wonder/harbour",
+    "dx": 0,
+    "dz": 21
+   }
+  ]
+ }
+}
