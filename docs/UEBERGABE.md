@@ -1,16 +1,24 @@
 # Übergabe
 
-**Stand:** 2026-12-26 · zuletzt bearbeitet von: Claude (Opus 5.6) · Version 0.7.0
+**Stand:** 2026-12-27 · zuletzt bearbeitet von: Claude (Opus 5.6) · Version 0.8.0
 
 ## Nächste Aufgaben
-1. **Musik der Völker** ist fertig (Finn, 25.12. 13:35; `systeme/musik.md`). Hörprobe geschickt → was Finn am Klang ändern will, geht vor.
-2. **Rom und Reich, Stufe 8** (Finn, 25.12. 11:01, „macht das mal auf jeden Fall gerne“), Plan und Reihenfolge: `konzept/rom-und-reich.md`. Stufen 1 bis 7 sind fertig (Spiele, Senat, Triumph, Prachtstraße, Streifen,
-   Menschen mit Namen, Ereignisse, Handelshaus, Schreibstube, Reisewagen, Orte mit Nutzen, Fachleute, Provinzen, Bürgerkrieg, Gladiatorenschule, eigene Spuren). **Damit ist der ganze Plan aus `konzept/rom-und-reich.md` gebaut.** Ohne Klienten am Morgen und ohne Gericht, keine einfachen Soldaten in Rom anwerben.
-3. Danach: das Dokument für Finn auf den neuen Stand bringen, Probespiel.
-4. **Belagerungen sind zurückgestellt** (Finn, 25.12. 03:00): halb fertig auf dem Branch `projekt/belagerungen`, nicht auf `main`. Stand und offene Fehler: `projekte/belagerungen.md`.
-5. Finns Probespiel und was er daraus wünscht.
+1. **Finns Probespiel mit 0.8.0**: Was er zur neuen Stadt sagt, geht vor (`systeme/stadt.md`).
+2. **Welttyp „Mare Nostrum“** (`projekte/mare-nostrum.md`): Finn hat am 27.12. um 19:19 zugesagt, das echte Mittelmeer in der gezeichneten Größe. Als Nächstes die Technik mit kleiner Karte im Spiel beweisen.
+3. Noch ungespielt: eine Stadt über viele Stunden bis Caput Imperii (Tempo der Steuern und Preise), Ausbau der Mauer mit der Stadt.
+4. Insula Stufe 3 unterscheidet sich kaum von Stufe 2 (8 Blöcke) → Bauplan verschönern.
+5. **Belagerungen sind zurückgestellt** (Finn, 25.12. 03:00): halb fertig auf dem Branch `projekt/belagerungen`, nicht auf `main`. Stand und offene Fehler: `projekte/belagerungen.md`. Der Branch kennt noch MineColonies.
 
 ## Zuletzt erledigt
+- **27.12. – Eigenes Stadtsystem statt MineColonies** (Finn 16:02, `systeme/stadt.md`, ADR-0013) und **seine Fehlerliste von 13:02:** Fackeln und Banner in der Luft (97 Baupläne, `tools/roma/check_hanging.py` und `steady.py`),
+  Eingänge des Kolosseums zu und beleuchtet, Händler von Rom hat Waren, Soldaten lassen sich nicht mehr per Klick anwerben, alle Menüs passen auf den Bildschirm (`client/MenuFit`) und haben eine gemeinsame Optik (`client/RomanButton`),
+  Symbole auf beiden Karten (`JourneyMapPlaces`, `tools/map_icons.py`), Dörfer mit Bewohnern (`life/VillagePlace`) und mehr Soldaten, Bäume in der neuen Stadt weg, Roms Balken läuft nicht mehr rückwärts.
+  Merken: Beim Neuerzeugen von Bauplänen **nie alle Generatoren** laufen lassen (die Reihenfolge ändert alte Dateien), nur gezielt einzelne, oder fertige Dateien mit `steady.py` ausbessern. `CityPlanScreen` gibt es nicht mehr, alles steht in `TownScreen`.
+  Neue Texte für ein Gebäude: `rebuildrome.building.<pfad>` und `.about`. Konsole: `free <pfad>`, `scale <n>`, `city folk <nr> <abstand>`.
+- **27.12. – Straßennetz, guter Bauplatz, Durchgang aller Systeme ohne MineColonies** (Finn 17:48 und 17:49). `road/RoadNet` verbindet alles auf demselben Land (`systeme/strassen.md`), `city/SiteRules` bewertet und sucht Bauland
+  (`systeme/stadt.md`). Der Durchgang fand: drei Tests mit alten Erwartungen, die alte Geländeangleichung um fertige Häuser hätte neben frei gesetzten Bauten gegraben (entfernt). `CityGameTests.theRest` prüft Markt, Münze,
+  Übungsplatz, Palast, Speicher und Arena in einer echten eigenen Stadt. Bilder an Finn: Straßennetz, Entwurf der Weltkarte.
+  Merken: Der erste Lauf neuer Welten im Testclient dauert acht Minuten. `roads <name>` schreibt das Netz, `tools/draw_roads.py` malt es.
 - **26.12. – Paket 0.7.0 an Finn geschickt**, er testet heute das ganze Modpack (`PROBESPIEL.md`) → Feedback _offen_.
 - **26.12. – Leibwächter mit Geschichte** (Finn 25.12. 23:36/23:38, `systeme/leibwache.md`). Bild an Finn → Feedback _offen_.
 - **25.12. nachts – Gladiatorenschule und eigene Spuren** (`systeme/gladiatorenschule.md`, `systeme/spuren.md`). Menüs, Hof, Kämpfe, Denkmäler, Bogen, Trophäen und dritter Leibwächter im Client angesehen. Bild an Finn → Feedback _offen_.

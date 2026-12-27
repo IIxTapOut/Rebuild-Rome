@@ -7,7 +7,7 @@
   "coastal_bias": 0.3,
   "hill_bias": 0.4,
   "layout": "grid",
-  "blueprint_style": "byzantine/Byzantine_for_1.20",
+  "blueprint_style": "rebuildrome/roma",
   "foundation_block": "minecraft:stone_bricks",
   "unit_roles": [
     {
@@ -399,6 +399,28 @@
       "ability": "pilum",
       "ammo": 4
     }
+  ],
+  "market_sell": [
+    {"item": "rebuildrome:old_map", "count": 1, "price": 18},
+    {"item": "rebuildrome:marble", "count": 64, "price": 3},
+    {"item": "minecraft:bread", "count": 16, "price": 7},
+    {"item": "minecraft:honey_bottle", "count": 2, "price": 5},
+    {"item": "minecraft:sweet_berries", "count": 8, "price": 2},
+    {"item": "minecraft:lantern", "count": 8, "price": 4},
+    {"item": "minecraft:book", "count": 1, "price": 6},
+    {"item": "minecraft:saddle", "count": 1, "price": 10},
+    {"item": "minecraft:golden_apple", "count": 1, "price": 20},
+    {"item": "antiquelegacy:bronze_montefortino_helmet", "count": 1, "price": 14},
+    {"item": "antiquelegacy:iron_republic_gladius", "count": 1, "price": 14},
+    {"item": "antiquelegacy:linothorax", "count": 1, "price": 20}
+  ],
+  "market_buy": [
+    {"item": "minecraft:wheat", "count": 16, "price": 3},
+    {"item": "minecraft:oak_log", "count": 32, "price": 2},
+    {"item": "minecraft:iron_ingot", "count": 2, "price": 5},
+    {"item": "minecraft:leather", "count": 4, "price": 3},
+    {"item": "minecraft:white_wool", "count": 8, "price": 3},
+    {"item": "minecraft:honeycomb", "count": 4, "price": 3}
   ],
   "trade_offers": {
     "minecraft:bread": 4,

@@ -34,7 +34,7 @@ public final class CityWorks implements PlacementQueue.Job {
     /** Slopes beside streets and houses higher than this become terrace walls, up to a height that is a cliff. */
     private static final int STEP = 2, CLIFF = 16;
 
-    private enum Phase { SURVEY, PLAN, GROUND, PAVE, TERRACES, LANTERNS, SQUARES, GARDENS, WALL, DONE }
+    private enum Phase { SURVEY, PLAN, GROUND, LEAVES, PAVE, TERRACES, LANTERNS, SQUARES, GARDENS, WALL, DONE }
 
     private final CityState.City city;
     private final CityStyle style;
@@ -91,6 +91,7 @@ public final class CityWorks implements PlacementQueue.Job {
             case SURVEY -> 0.1 * survey.progress();
             case PLAN -> 0.1;
             case GROUND -> 0.1 + 0.5 * next / Math.max(1, order.length);
+            case LEAVES -> 0.6;
             case PAVE -> 0.6 + 0.15 * next / Math.max(1, order.length);
             case TERRACES, LANTERNS, SQUARES, GARDENS -> 0.75;
             case WALL -> 0.8;
@@ -124,7 +125,17 @@ public final class CityWorks implements PlacementQueue.Job {
             }
             case GROUND -> {
                 for (int n = Math.max(1, budget / 10); n > 0 && next < order.length; n--, next++) shape(level, order[next]);
-                if (next >= order.length) { next = 0; phase = Phase.PAVE; }
+                if (next >= order.length) { next = 0; phase = Phase.LEAVES; }
+            }
+            case LEAVES -> {
+                int s = LooseLeaves.SIDE, cols = (plan.w + 2 * FRINGE + s - 1) / s, rows = (plan.d + 2 * FRINGE + s - 1) / s;
+                if (next < cols * rows) {
+                    LooseLeaves.sweep(level, x0 - FRINGE + next % cols * s, z0 - FRINGE + next / cols * s, this::swept);
+                    next++;
+                    return false;
+                }
+                next = 0;
+                phase = Phase.PAVE;
             }
             case PAVE -> {
                 for (int n = Math.max(1, budget / 4); n > 0 && next < order.length; n--, next++) pave(level, order[next]);
@@ -200,7 +211,7 @@ public final class CityWorks implements PlacementQueue.Job {
         long[] key = new long[w * plan.d];
         boolean[] ruin = ruins();
         for (int i = 0; i < w * plan.d; i++) {
-            if (now.fixed[i] || untouched(i) && !ruin[i]) continue;
+            if (now.fixed[i] || untouched(i) && !ruin[i] && !cleared(i)) continue;
             int dx = i % w - plan.cx, dz = i / w - plan.cz;
             key[n++] = ((long) (dx * dx + dz * dz) << 32) | i;
         }
@@ -209,6 +220,24 @@ public final class CityWorks implements PlacementQueue.Job {
         int[] out = new int[n];
         for (int i = 0; i < n; i++) out[i] = (int) key[i];
         return out;
+    }
+
+    /** Land around the city whose tree tops are looked over as well. */
+    private static final int FRINGE = 8;
+
+    /** A quarter that is laid out now for the first time: its wild trees go, gardens take their place. */
+    private boolean cleared(int i) { return plan.inside[i] && plan.stage(i) <= tier && plan.stage(i) > city.greened && !now.fixed[i]; }
+
+    /** Ground of a world column in or beside a cleared quarter, {@link Integer#MIN_VALUE} elsewhere. */
+    private int swept(int x, int z) {
+        int gx = x - x0, gz = z - z0, w = plan.w;
+        for (int dz = -FRINGE; dz <= FRINGE; dz += FRINGE) for (int dx = -FRINGE; dx <= FRINGE; dx += FRINGE) {
+            int a = gx + dx, b = gz + dz;
+            if (a < 0 || b < 0 || a >= w || b >= plan.d || !cleared(b * w + a)) continue;
+            int c = Math.clamp(gx, 0, w - 1), e = Math.clamp(gz, 0, plan.d - 1);
+            return Math.min(ground[e * w + c], now.g(c, e));
+        }
+        return Integer.MIN_VALUE;
     }
 
     /** Nothing to do for the ground itself. */
@@ -242,7 +271,7 @@ public final class CityWorks implements PlacementQueue.Job {
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
         boolean given = use[i] == CityPlan.STREET || use[i] == CityPlan.SITE || use[i] == CityPlan.WALL;
         if (use[i] == CityPlan.WALL) t = Math.min(t, g);                 // the wall brings its own footing
-        boolean rich = rich(i);
+        boolean rich = rich(i), wild = cleared(i);
         given |= rich;
         if (survey.own(i)) {
             tidy(level, i);
@@ -250,14 +279,14 @@ public final class CityWorks implements PlacementQueue.Job {
         }
         if (survey.ruin[i] != Ruins.NONE) { raze(level, i, t); g = t; }
         // trees and plants
-        int top = Math.max(g, t) + (given ? 26 : 4);
+        int top = Math.max(g, t) + (given || wild ? 26 : 4);
         for (int y = g + 1; y <= top; y++) {
             BlockState s = level.getBlockState(p.set(x, y, z));
             if (s.isAir()) continue;
             if (!RoadBuilder.natural(s) && !s.is(Blocks.MOSSY_COBBLESTONE)) break;         // (the survey has told boulders from walls)
-            if (TreeFeller.trunk(s)) { if (given || t != g || TreeFeller.mushroom(s)) TreeFeller.fell(level, p.immutable(), this::keep); }
+            if (TreeFeller.trunk(s)) { if (given || wild || t != g || TreeFeller.mushroom(s)) TreeFeller.fell(level, p.immutable(), this::keep); }
             else if (!s.getFluidState().isEmpty() && s.getBlock() instanceof net.minecraft.world.level.block.LiquidBlock && y > t) continue;
-            else if (given || !s.is(BlockTags.LEAVES) && (t != g || y <= t || now.pond(i))) level.setBlock(p, Blocks.AIR.defaultBlockState(), FLAGS);
+            else if (given || wild && s.is(BlockTags.LEAVES) || !s.is(BlockTags.LEAVES) && (t != g || y <= t || now.pond(i))) level.setBlock(p, Blocks.AIR.defaultBlockState(), FLAGS);
         }
         BlockState surface = surface(level, p.set(x, g, z));
         if (now.pond(i) || survey.pit[i]) {                             // a swamp, a puddle, a lava pool or a ravine: filled from its bed

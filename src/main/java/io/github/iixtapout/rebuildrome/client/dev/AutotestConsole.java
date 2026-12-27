@@ -77,8 +77,15 @@ final class AutotestConsole {
                     RebuildRome.LOGGER.info("[Console] dark spots beside daylight: client {} of {}, server {} of {}", here[0], here[1], there[0], there[1]);
                 }
                 case "far" -> { mc.options.renderDistance().set(Integer.parseInt(arg)); mc.options.broadcastOptions(); }       // else the server goes on sending the old distance
+                case "scale" -> { mc.options.guiScale().set(Integer.parseInt(arg)); mc.resizeDisplay(); }
+                case "free" -> {                                                        // free <path>: that building as a ghost (the page for building freely must be open); free place; free stop
+                    if (arg.equals("place")) io.github.iixtapout.rebuildrome.client.FreePlacer.devPlace();
+                    else if (arg.equals("stop")) io.github.iixtapout.rebuildrome.client.FreePlacer.stop();
+                    else io.github.iixtapout.rebuildrome.client.TownScreen.devFree(arg);
+                }
                 case "fov" -> mc.options.fov().set(Integer.parseInt(arg));
                 case "clouds" -> mc.options.cloudStatus().set(arg.equals("on") ? net.minecraft.client.CloudStatus.FANCY : net.minecraft.client.CloudStatus.OFF);
+                case "roads" -> RoadScenes.export(mc.getSingleplayerServer().overworld(), arg);
                 case "bigmap" -> { if (!openMap(mc, arg)) { line--; wait = 20; } }
                 case "citycam" -> { CityScenes.camera(mc, arg.split("\\s+")); wait = 25; }
                 case "incam" -> { CityScenes.inside(mc, arg.split("\\s+")); wait = 25; }

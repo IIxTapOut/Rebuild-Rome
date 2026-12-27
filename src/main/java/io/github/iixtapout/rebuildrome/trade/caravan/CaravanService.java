@@ -293,7 +293,6 @@ public final class CaravanService {
         if (c.to != null) SettlementManager.get(level).get(c.to).ifPresent(t -> t.setProsperity(t.prosperity() + 0.3));
         SettlementManager.get(level).setDirty();
         if (c.to == null) {
-            Integrations.colonies().wake(level, c.toColony);
             var culture = CultureRegistry.INSTANCE.get(ResourceLocation.fromNamespaceAndPath(RebuildRome.MOD_ID, from.culture()));
             Random rnd = new Random(c.id.getMostSignificantBits());
             int coins = 4 + 2 * from.tier();

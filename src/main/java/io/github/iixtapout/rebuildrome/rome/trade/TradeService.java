@@ -278,17 +278,11 @@ public final class TradeService {
 
     /** Loads of a ware that lie in the storehouses of a city. */
     private static int home(ServerLevel level, int colony, Ware w) {
-        double own = Math.floor(IndustryState.get(level).of(colony).goods.getOrDefault(w.item(), 0.0));
-        return (int) (own + Integrations.colonies().countInStorage(level, colony, w.thing())) / w.pack();
+        return Integrations.colonies().countInStorage(level, colony, w.thing()) / w.pack();
     }
 
     private static void load(ServerLevel level, int colony, Ware w, int loads) {
-        Integrations.colonies().wake(level, colony);
-        int left = loads * w.pack();
-        var goods = IndustryState.get(level).of(colony).goods;
-        int own = Math.min(left, (int) Math.floor(goods.getOrDefault(w.item(), 0.0)));
-        if (own > 0) { goods.merge(w.item(), (double) -own, Double::sum); IndustryState.get(level).setDirty(); }
-        if (left > own) Integrations.colonies().takeFromStorage(level, colony, w.thing(), left - own);
+        Integrations.colonies().takeFromStorage(level, colony, w.thing(), loads * w.pack());
     }
 
     /** Camps of robbers so near to the way that they see every train. */
@@ -302,7 +296,6 @@ public final class TradeService {
         var rome = rome(level);
         var city = cities(p).stream().filter(c -> c.id() == colony).findFirst();
         House h = house(p);
-        if (toRome) Integrations.colonies().wake(level, colony);
         Map<String, Integer> real = new LinkedHashMap<>();
         cargo.forEach((id, n) -> {
             Ware w = Ware.Registry.INSTANCE.of(id);
@@ -458,7 +451,6 @@ public final class TradeService {
         t.putBoolean("market", RomeDays.today(level) == Calendar.Event.MARKET);
         t.putLong("earned", h.earned);
         t.putInt("served", h.served);
-        city.ifPresent(x -> Integrations.colonies().wake(level, x.id()));
         ListTag wares = new ListTag();
         for (Ware w : Ware.Registry.INSTANCE.all()) {
             Quote q = st.quote(w.id());

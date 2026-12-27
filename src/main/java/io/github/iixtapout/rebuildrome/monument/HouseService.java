@@ -29,8 +29,6 @@ import java.util.Optional;
  */
 public final class HouseService {
     private static final int INTERVAL = 100;
-    /** Share of the blocks that must fit exactly for a finished house. */
-    private static final double FINISHED = 0.85;
 
     private HouseService() {}
 
@@ -47,22 +45,7 @@ public final class HouseService {
         boolean verify = st.lastVerifyDay() != day;
         if (verify) st.setLastVerifyDay(day);
         for (ColonyAccess.ColonyInfo c : colonies) {
-            Map<BlockPos, ColonyAccess.StructureOrder> orders = new HashMap<>();
-            for (var o : Integrations.colonies().structureOrders(level, c.id())) {
-                if (o.pack() == null || !o.pack().toLowerCase(java.util.Locale.ROOT).contains("roma")) continue;
-                var h = HouseRules.parse(o.path());
-                if (h == null) continue;
-                orders.put(o.pos(), o);
-                var known = st.at(c.id(), o.pos());
-                st.put(c.id(), new HouseState.Entry(o.pos(), h.kind(), known == null ? 0 : known.level(), h.level(), o.pack(), o.orientation()));
-            }
-            int finished = 0;
-            for (var e : st.of(c.id())) {
-                if (!level.isLoaded(e.pos())) continue;                // looked at when somebody is there again
-                if (e.ordered() > 0 && !orders.containsKey(e.pos())) finished += close(level, c.id(), e) ? 1 : 0;
-                else if (verify && e.ordered() == 0 && !stands(level, e)) st.remove(c.id(), e.pos());
-            }
-            if (finished > 0) offer(level, c.id());
+            for (var e : st.of(c.id())) if (verify && level.isLoaded(e.pos()) && !stands(level, e)) st.remove(c.id(), e.pos());
         }
     }
 
@@ -72,20 +55,6 @@ public final class HouseService {
         Baseline now = Baseline.check(st.baseline(e.pos()), blueprint(e.kind(), e.level()).map(Blueprint::print).orElse(0), share(level, e, e.level(), 0));
         if (now != null) st.setBaseline(e.pos(), now);
         return now != null;
-    }
-
-    /** The order is gone: is the house finished, or was the order cancelled? */
-    private static boolean close(ServerLevel level, int colony, HouseState.Entry e) {
-        double done = share(level, e, e.ordered(), e.level());
-        RebuildRome.LOGGER.info("House {} at {}: level {} is {}% there", e.kind(), e.pos(), e.ordered(), Math.round(done * 100));
-        if (done >= FINISHED) {
-            HouseState.get(level).put(colony, e.with(e.ordered(), 0));
-            HouseState.get(level).setBaseline(e.pos(), null);
-            return true;
-        }
-        if (e.level() == 0) HouseState.get(level).remove(colony, e.pos());
-        else HouseState.get(level).put(colony, e.with(e.level(), 0));
-        return false;
     }
 
     /**
@@ -129,13 +98,10 @@ public final class HouseService {
         return n;
     }
 
-    /** Orders one house to the level of the city. */
+    /** Orders the next level of a house, paid by the town alone. */
     public static boolean upgrade(ServerLevel level, int colony, HouseState.Entry e) {
-        int allowed = HouseRules.allowed(EmpireState.get(level).tierOrder(colony));
-        var to = new ColonyAccess.StructureOrder(e.pack(), e.kind() + allowed + ".blueprint", e.pos(), e.orientation());
-        if (!Integrations.colonies().orderUpgrade(level, colony, to, "rebuildrome.house." + new HouseRules.House(e.kind(), allowed).name(), allowed - 1)) return false;
-        HouseState.get(level).put(colony, e.with(e.level(), allowed));
-        return true;
+        var town = io.github.iixtapout.rebuildrome.town.TownState.get(level).of(colony);
+        return town != null && io.github.iixtapout.rebuildrome.town.TownService.upgrade(level, town, null, e.pos()) == io.github.iixtapout.rebuildrome.town.TownService.Answer.ORDERED;
     }
 
     public static int prestige(ServerLevel level, int colony) {
@@ -147,7 +113,7 @@ public final class HouseService {
         int n = upgradable(level, colony).size();
         if (n == 0) return;
         var city = io.github.iixtapout.rebuildrome.city.CityState.get(level).of(colony);
-        if (city != null && city.grow) return;                           // the builders see to it by themselves
+        if (city != null && city.auto) return;                           // the builders see to it by themselves
         for (ServerPlayer p : level.players()) if (Integrations.colonies().isMember(level, colony, p)) p.sendSystemMessage(offer(level, colony, n));
     }
 

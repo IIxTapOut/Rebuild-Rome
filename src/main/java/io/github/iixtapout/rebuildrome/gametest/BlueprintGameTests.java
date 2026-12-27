@@ -21,86 +21,31 @@ import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import io.github.iixtapout.rebuildrome.settlement.build.PlacementQueue;
-import io.github.iixtapout.rebuildrome.terrain.BuildingTerrainPass;
 
 import java.util.List;
 import java.util.function.IntBinaryOperator;
 
-/** Terrain + blueprint end-to-end: a real Byzantine building on generated slopes, without a colony. */
+/** Terrain + blueprint end-to-end: a real building on generated slopes, without a colony. */
 @GameTestHolder(RebuildRome.MOD_ID)
 @PrefixGameTestTemplate(false)
 public final class BlueprintGameTests {
     private static final int SIZE = 44;
 
     @GameTest(template = "empty")
-    public static void byzantine_house_on_hillside(GameTestHelper helper) {
-        run(helper, "byzantine_house_on_hillside", "byzantine/Byzantine_for_1.20/fundamentals/house/classic1.blueprint", Rotation.NONE, (x, z) -> 2 + x / 3);
+    public static void roman_house_on_hillside(GameTestHelper helper) {
+        run(helper, "roman_house_on_hillside", "rebuildrome/roma/officina/casa1.blueprint", Rotation.NONE, (x, z) -> 2 + x / 3);
     }
 
     @GameTest(template = "empty")
-    public static void byzantine_house_rotated_on_meadow(GameTestHelper helper) {
-        run(helper, "byzantine_house_rotated_on_meadow", "byzantine/Byzantine_for_1.20/fundamentals/house/hillside1.blueprint", Rotation.CLOCKWISE_90,
+    public static void roman_house_rotated_on_meadow(GameTestHelper helper) {
+        run(helper, "roman_house_rotated_on_meadow", "rebuildrome/roma/officina/casa_b2.blueprint", Rotation.CLOCKWISE_90,
                 (x, z) -> 5 + (int) Math.round(2 * Math.sin(x / 4.0) + 2 * Math.cos(z / 5.0)));
     }
 
     @GameTest(template = "empty", timeoutTicks = 400)
     public static void placement_queue_builds_house_over_ticks(GameTestHelper helper) {
-        run(helper, "placement_queue_house", "byzantine/Byzantine_for_1.20/fundamentals/house/classic3.blueprint",
+        run(helper, "placement_queue_house", "rebuildrome/roma/officina/casa3.blueprint",
                 Rotation.CLOCKWISE_180, (x, z) -> 3 + z / 4, true);
-    }
-
-    /** Simulates a MineColonies builder: building placed as-is on a slope, then our terrain pass blends around it. */
-    @GameTest(template = "empty", timeoutTicks = 400)
-    public static void player_building_terrain_pass(GameTestHelper helper) {
-        Blueprint bp = BlueprintLocator.load("byzantine/Byzantine_for_1.20/fundamentals/house/classic3.blueprint").orElse(null);
-        helper.assertTrue(bp != null, "blueprint not found");
-        IntBinaryOperator height = (x, z) -> 2 + x / 2;
-        buildLand(helper, height);
-
-        int x0 = (SIZE - bp.sizeX()) / 2, z0 = (SIZE - bp.sizeZ()) / 2;
-        int floorRel = height.applyAsInt(SIZE / 2, SIZE / 2);
-        BlockPos base = helper.absolutePos(BlockPos.ZERO);
-        BlockPos anchor = new BlockPos(base.getX() + x0, base.getY() + floorRel, base.getZ() + z0);
-        BlueprintPlacer.Result res = BlueprintPlacer.place(helper.getLevel(), bp, anchor, Rotation.NONE);
-        BlockPos min = res.origin();
-        BlockPos max = res.origin().offset(res.sizeX() - 1, bp.sizeY() - 1, res.sizeZ() - 1);
-        java.util.Map<BlockPos, net.minecraft.world.level.block.state.BlockState> snapshot = new java.util.HashMap<>();
-        for (BlockPos q : BlockPos.betweenClosed(min, max)) snapshot.put(q.immutable(), helper.getLevel().getBlockState(q));
-
-        TerrainFitter.Params params = TerrainFitter.Params.DEFAULT;
-        PlacementQueue.Ticket ticket = BuildingTerrainPass.schedule(helper.getLevel(), min, max, anchor.getY(), params);
-
-        helper.succeedWhen(() -> {
-            helper.assertTrue(ticket.isDone(), "terrain pass still running");
-            SceneExporter.export(helper.getLevel(), base, base.offset(SIZE - 1, 0, SIZE - 1).atY(max.getY()), "player_building_terrain_pass");
-            int changed = 0; String example = "";
-            for (var en : snapshot.entrySet()) {
-                var now = helper.getLevel().getBlockState(en.getKey());
-                // Shape updates (walls/fences connecting to the new ground) are fine; replaced blocks are not.
-                if (now.getBlock() != en.getValue().getBlock()) {
-                    if (changed++ == 0) example = en.getKey().subtract(min) + ": " + en.getValue() + " -> " + now;
-                }
-            }
-            helper.assertTrue(changed == 0, "terrain pass modified the building itself: " + changed + " blocks, e.g. " + example);
-            BlockPos scanTop = new BlockPos(base.getX(), anchor.getY() + 20, base.getZ());
-            HeightGrid after = TerrainSampler.sample(helper.getLevel(), scanTop, SIZE, SIZE, base.getY());
-            int fx0 = min.getX() - base.getX(), fz0 = min.getZ() - base.getZ();
-            Footprint fp = new Footprint(fx0, fz0, fx0 + res.sizeX() - 1, fz0 + res.sizeZ() - 1);
-            for (int z = fp.minZ() - 1; z <= fp.maxZ() + 1; z++)
-                for (int x = fp.minX() - 1; x <= fp.maxX() + 1; x++)
-                    if (!fp.contains(x, z)) {
-                        int d = Math.abs(after.get(x, z) - anchor.getY());
-                        helper.assertTrue(d <= 1, "ground next to building at " + x + "," + z + " is at " + after.get(x, z)
-                                + ", floor " + anchor.getY() + " (fp " + fp + ")");
-                    }
-            for (int z = 0; z < SIZE; z++)
-                for (int x = 0; x < SIZE - 1; x++) {
-                    if (fp.contains(x, z) || fp.contains(x + 1, z)) continue;
-                    int diff = Math.abs(after.get(x, z) - after.get(x + 1, z));
-                    int natural = Math.abs(height.applyAsInt(x, z) - height.applyAsInt(x + 1, z));
-                    helper.assertTrue(diff <= Math.max(2, natural), "steep step " + diff + " at " + x + "," + z);
-                }
-        });
     }
 
     private static void buildLand(GameTestHelper helper, IntBinaryOperator relHeight) {
@@ -119,7 +64,7 @@ public final class BlueprintGameTests {
     private static void run(GameTestHelper helper, String sceneName, String path, Rotation rot, IntBinaryOperator relHeight,
                             boolean queued) {
         Blueprint bp = BlueprintLocator.load(path).orElse(null);
-        helper.assertTrue(bp != null, "blueprint not found (is the Byzantine style pack installed?): " + path);
+        helper.assertTrue(bp != null, "blueprint not found: " + path);
 
         buildLand(helper, relHeight);
 
@@ -186,7 +131,7 @@ public final class BlueprintGameTests {
             }
         }
         helper.assertTrue(huts == 0, "MineColonies hut block placed by AI building");
-        helper.assertTrue(domum > 0, "no Domum Ornamentum blocks – textures would be missing");
+        helper.assertTrue(domum > 0 || bp.palette().stream().noneMatch(t -> t.getString("Name").startsWith("domum_ornamentum:")), "no Domum Ornamentum blocks – textures would be missing");
         helper.assertTrue(unsupported == 0, unsupported + " floor blocks have air below (floating)");
         RebuildRome.LOGGER.info("[GameTest] {} rot={} placed={} domum={} floor={} ground={}",
                 path, rot, res.placed(), domum, plan.floorY(), bp.groundLevel());

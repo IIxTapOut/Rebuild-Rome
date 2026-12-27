@@ -3,7 +3,7 @@
 Finn (22.12.): legendäre Waffen und Rüstungen, zu finden in alten Gräbern und Ruinen mit Fallen und Schätzen.
 
 ## Gräber
-Sie entstehen beim Erkunden, höchstens eines je 700 × 700 Blöcke (Chance 60 %, `tombs.*`), mit Abstand zu Dörfern, Kolonien und Räuberlagern.
+Sie entstehen beim Erkunden, höchstens eines je 700 × 700 Blöcke (Chance 60 %, `tombs.*`), mit Abstand zu Dörfern, Städte und Räuberlagern.
 
 | Grab | Wo | Eigenart |
 |---|---|---|

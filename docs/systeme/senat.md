@@ -3,7 +3,7 @@
 Code: `senate/`, Menü `client/SenateScreen`. Regeln ohne Minecraft in `SenateRules`, Zahlen dort ändern. Öffnen: Konsul oder Senator in der Curia anklicken, `/senat`, Knopf im Brief.
 
 ## Ablauf
-1. **Start:** Tribun vor den Toren. Der Konsul gibt Gründungsauftrag, Groma, Bauwerkzeug, Vorratslager, Brot, Fackeln, Denare und vier Soldaten für zehn Tage (`RomeWelcome`).
+1. **Start:** Tribun vor den Toren. Der Konsul gibt Gründungsauftrag, Groma, Brot, Fackeln, Denare und vier Soldaten für zehn Tage (`RomeWelcome`).
 2. **Ansehen** 0 bis 100 und **Gunst** bei drei Gruppen (−50 bis 50): Optimaten 120 Sitze, Popularen 110, Feldherren 70. Taten zählen von selbst (`Deeds.count` → `SenateService.deed`).
 3. **Aufträge:** drei zur Wahl, zwei zugleich, neue alle drei Tage per Brief. Lieferungen gehen aus der Tasche oder dem Lager.
 4. **Ämter:** Quästor, Ädil, Prätor, Konsul. Nötig sind Stadtstufe 1 bis 4, Ansehen 20/35/50/65 und eine gewonnene Wahl in Rom.

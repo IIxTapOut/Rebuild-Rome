@@ -29,7 +29,7 @@ import java.util.concurrent.CompletableFuture;
 public final class CityCatalog extends SimpleJsonResourceReloadListener {
     public static final CityCatalog INSTANCE = new CityCatalog();
 
-    /** @param name of the pack in Structurize; {@code path} of its folder below {@code blueprints/} */
+    /** @param name of the pack; {@code path} of its folder below {@code blueprints/} */
     public record Pack(String name, String path) {
         static final Codec<Pack> CODEC = RecordCodecBuilder.create(i -> i.group(Codec.STRING.fieldOf("name").forGetter(Pack::name),
                 Codec.STRING.fieldOf("path").forGetter(Pack::path)).apply(i, Pack::new));
@@ -43,10 +43,11 @@ public final class CityCatalog extends SimpleJsonResourceReloadListener {
      * @param laid     the city lays it out by itself with the streets (fountains, gardens): no order, no costs
      * @param room     smallest radius of a city that has room for it
      * @param spread   how much farther out every further copy is wanted
+     * @param start    so many copies stand as soon as the streets are laid, for nothing
      * @param entrance "south" if it is known to be there; otherwise it is found by walking out of the building
      */
     public record Entry(String pack, String path, String site, List<Integer> tiers, int near, boolean leveled, Optional<String> entrance, int order, Optional<String> name,
-                        boolean laid, int room, int spread) {
+                        boolean laid, int room, int spread, int start) {
         static final Codec<Entry> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.STRING.fieldOf("pack").forGetter(Entry::pack),
                 Codec.STRING.fieldOf("path").forGetter(Entry::path),
@@ -59,7 +60,8 @@ public final class CityCatalog extends SimpleJsonResourceReloadListener {
                 Codec.STRING.optionalFieldOf("name").forGetter(Entry::name),
                 Codec.BOOL.optionalFieldOf("laid", false).forGetter(Entry::laid),
                 Codec.INT.optionalFieldOf("room", 0).forGetter(Entry::room),
-                Codec.INT.optionalFieldOf("spread", -1).forGetter(Entry::spread)
+                Codec.INT.optionalFieldOf("spread", -1).forGetter(Entry::spread),
+                Codec.INT.optionalFieldOf("start", 0).forGetter(Entry::start)
         ).apply(i, Entry::new));
 
         public String id() { return pack + ":" + path; }
@@ -141,9 +143,8 @@ public final class CityCatalog extends SimpleJsonResourceReloadListener {
     public static final String ROMAN = "roman";
     private Map<String, Pack> packs = Map.of();
     private List<Entry> entries = List.of();
-    /** Whose building an entry is, by position in {@link #entries}; and the packs of the Roman ones. */
+    /** Whose building an entry is, by position in {@link #entries}. */
     private List<String> peoples = List.of();
-    private List<String> roman = List.of();
     private volatile CompletableFuture<Map<String, Building>> measured;
 
     private CityCatalog() { super(new Gson(), "rebuildrome/city_plan"); }
@@ -152,7 +153,7 @@ public final class CityCatalog extends SimpleJsonResourceReloadListener {
     protected void apply(Map<ResourceLocation, JsonElement> files, ResourceManager manager, ProfilerFiller profiler) {
         Map<String, Pack> p = new LinkedHashMap<>();
         List<Entry> e = new ArrayList<>();
-        List<String> whose = new ArrayList<>(), names = new ArrayList<>();
+        List<String> whose = new ArrayList<>();
         Map<String, CityCore> middle = new LinkedHashMap<>();
         files.forEach((id, json) -> File.CODEC.parse(JsonOps.INSTANCE, json)
                 .resultOrPartial(err -> RebuildRome.LOGGER.error("Invalid city plan {}: {}", id, err))
@@ -161,19 +162,14 @@ public final class CityCatalog extends SimpleJsonResourceReloadListener {
                     f.core().ifPresent(c -> middle.put(f.people(), c));
                     e.addAll(f.buildings());
                     for (int i = 0; i < f.buildings().size(); i++) whose.add(f.people());
-                    if (f.people().equals(ROMAN)) f.packs().values().forEach(x -> names.add(x.name()));
                 }));
         packs = Map.copyOf(p);
         cores = Map.copyOf(middle);
         entries = List.copyOf(e);
         peoples = List.copyOf(whose);
-        roman = List.copyOf(names);
         measured = null;
         RebuildRome.LOGGER.info("Loaded city plan: {} kinds of buildings", e.size());
     }
-
-    /** Names of the Structurize packs the Roman city uses. */
-    public List<String> packNames() { return roman; }
 
     /** Measures all buildings once, in the background; reading a few hundred blueprints takes some seconds. */
     public CompletableFuture<Map<String, Building>> buildings() {
@@ -200,6 +196,11 @@ public final class CityCatalog extends SimpleJsonResourceReloadListener {
                 out.put(e.id(), new Building(e, pack, BuildingShape.measure(levels, e.entrance().filter("south"::equals).isPresent()), whose.get(i)));
             }
             RebuildRome.LOGGER.info("Measured {} kinds of buildings in {} ms", out.size(), (System.nanoTime() - t) / 1_000_000);
+            for (Building b : out.values()) if (b.people().equals(ROMAN) && !b.entry().laid()) {              // counted now, so that the first look at the plan does not stall
+                String base = b.pack().path() + "/" + b.entry().path();
+                if (!b.entry().leveled()) io.github.iixtapout.rebuildrome.town.BuildCost.of(base, null);
+                else for (int l = 1; l <= 5 && BlueprintLocator.exists(base + l + ".blueprint"); l++) io.github.iixtapout.rebuildrome.town.BuildCost.of(base + l, l == 1 ? null : base + (l - 1));
+            }
             return out;
         });
     }
@@ -209,7 +210,7 @@ public final class CityCatalog extends SimpleJsonResourceReloadListener {
         return new CityWish(b.entry().id(), b.entry().where(), s.sizeX(), s.sizeZ(), s.side(), s.door(), tier, b.entry().near());
     }
 
-    /** What a city of this radius should get up to {@code tier}, less what stands already ({@code have}: hut id → number). A small one has each large garden once. */
+    /** What a city of this radius should get up to {@code tier}, less what stands already ({@code have}: path → number). A small one has each large garden once. */
     public static List<CityWish> wishes(Map<String, Building> buildings, int tier, Map<String, Integer> have, int radius) { return wishes(buildings, tier, have, radius, ROMAN); }
 
     public static List<CityWish> wishes(Map<String, Building> buildings, int tier, Map<String, Integer> have, int radius, String people) {
@@ -220,7 +221,7 @@ public final class CityCatalog extends SimpleJsonResourceReloadListener {
             int n = 0;
             if (b.entry().room() > radius || !b.people().equals(people)) continue;
             for (int t : radius < 110 && b.entry().laid() && b.entry().where() == CityWish.Site.TOWN ? b.entry().tiers().subList(0, 1) : b.entry().tiers()) {
-                String key = s.hut() != null ? s.hut() : b.entry().path();
+                String key = b.entry().path();
                 if (left.getOrDefault(key, 0) > 0) { left.merge(key, -1, Integer::sum); continue; }
                 if (t > tier) continue;
                 out.add(new CityWish(b.entry().id(), b.entry().where(), s.sizeX(), s.sizeZ(), s.side(), s.door(), t, b.entry().near() + (b.entry().spread() >= 0 ? b.entry().spread() : b.entry().laid() ? 45 : 6) * n++));

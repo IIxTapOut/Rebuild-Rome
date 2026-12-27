@@ -25,6 +25,9 @@ public class TownsmanRenderer extends EntityRenderer<Townsman> {
     public static final ModelLayerLocation WIDE = new ModelLayerLocation(id("townsman"), "main"), SLIM = new ModelLayerLocation(id("townsman_slim"), "main");
     /** Number of textures per wardrobe, see tools/townsfolk.py. */
     private static final int[] LOOKS = {10, 10, 4, 4, 3, 4, 4, 2};
+    /** The same for man, woman, boy and girl of other peoples ({@link Townsman#FOLKS}). */
+    private static final int[][] FOLK = {null, {6, 5, 2, 2}, {5, 4, 2, 2}, {5, 4, 2, 2}};
+    private static final java.util.Map<String, ResourceLocation> FOREIGN = new java.util.HashMap<>();
     private static final ResourceLocation[][] TEXTURES = new ResourceLocation[Wardrobe.values().length][];
     static {
         for (Wardrobe w : Wardrobe.values()) {
@@ -48,6 +51,9 @@ public class TownsmanRenderer extends EntityRenderer<Townsman> {
 
     @Override
     public ResourceLocation getTextureLocation(Townsman t) {
+        int k = switch (t.wardrobe()) { case MAN -> 0; case WOMAN -> 1; case BOY -> 2; case GIRL -> 3; default -> -1; };
+        if (t.folk() > 0 && k >= 0)
+            return FOREIGN.computeIfAbsent("textures/entity/townsfolk/" + Townsman.FOLKS.get(t.folk()) + "_" + t.wardrobe().name().toLowerCase(java.util.Locale.ROOT) + "_" + t.variant() % FOLK[t.folk()][k] + ".png", TownsmanRenderer::id);
         ResourceLocation[] of = TEXTURES[t.wardrobe().ordinal()];
         return of[t.variant() % of.length];
     }

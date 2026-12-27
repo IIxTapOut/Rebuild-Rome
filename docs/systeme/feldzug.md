@@ -17,18 +17,18 @@ Autotest-Szene `castra`.
   `tools/roma/castra.py`), Haupttor zum Spieler. Wall mit Palisade und abgerundeten Ecken, 4 Tore mit Bannern,
   Laternen und Titulum, Via principalis/praetoria, Praetorium (rotes Zelt mit Kartentisch, Pult, Bett, Truhe),
   Feldzeichen an der Kreuzung, Lederzelte, Küche, Waffenkammer, Pferdereihe. Bäume auf dem Platz werden gefällt.
-- Abgelehnt bei: Höhenunterschied > 5, Wasser, < 64 Blöcke zu Lager/Kolonie, < 104 zu einer Siedlung.
+- Abgelehnt bei: Höhenunterschied > 5, Wasser, < 64 Blöcke zu Lager/Stadt, < 104 zu einer Siedlung.
 - Höchstens 6 Lager je Spieler, das älteste wird aufgegeben. Name „Castra I, II, …“, Chronik-Eintrag.
 - Im Lager: Spieler und eigene Soldaten bekommen Regeneration I.
 - **Marsch (Schnellreise):** `/castra list` bzw. Rechtsklick mit der Aquila zeigt anklickbare Ziele (eigene Lager
-  und Kolonien). Aufbruch nur aus einem eigenen Lager oder einer eigenen Kolonie; alle eigenen Soldaten in 20 Blöcken
+  und Städte). Aufbruch nur aus einem eigenen Lager oder einer eigenen Stadt; alle eigenen Soldaten in 20 Blöcken
   (auch Reiter samt Pferd) kommen mit. Danach 60 s Erholung. `/castra` braucht keine OP-Rechte.
 
 ## Triumphzug
 - Jede Eroberung (ConquestService) bringt einen ausstehenden Triumph (Meldung).
-- Betritt der Spieler danach eine eigene Kolonie (25–90 Blöcke vom Zentrum) mit ≥ 3 eigenen Soldaten, beginnt der Zug:
+- Betritt der Spieler danach eine eigene Stadt (25–90 Blöcke vom Zentrum) mit ≥ 3 eigenen Soldaten, beginnt der Zug:
   Titel „TRIUMPHUS“, Horn, die Soldaten marschieren in Zweierreihe zum Zentrum – durch den Triumphbogen, falls die
-  Kolonie einen hat (Prachtbau `arcus`) –, unterwegs Feuerwerk in Rot/Gold.
+  Stadt einen hat (Prachtbau `arcus`) –, unterwegs Feuerwerk in Rot/Gold.
 - Danach: Ruf bei allen Reichen + (4 + 3 × Siege, max. 15), durch den Triumphbogen doppelt; Chronik.
 - Test: `/rebuildrome triumph` gibt einen Triumph.
 
@@ -37,7 +37,7 @@ Autotest-Szene `castra`.
 `ArmyCamp` (Nachtlager), `military/ai/Gait` (echtes Marschtempo). Grundsatzentscheidung: ADR-0007.
 
 - **Aufbruch:** Reiche im Krieg schicken pro Tag mit 35–75 % Wahrscheinlichkeit ein Heer (6 + 3 × Stufe Mann, höchstens 24),
-  gegen andere Siedlungen oder ab Stufe 2 gegen die Kolonie des Spielers. Der Betroffene bekommt eine Warnung mit Kopfzahl,
+  gegen andere Siedlungen oder ab Stufe 2 gegen die Stadt des Spielers. Der Betroffene bekommt eine Warnung mit Kopfzahl,
   Richtung und Ankunft. Kleine und nur feindselige Reiche schicken weiter Plünderer (`military/raid/`).
 - **Marsch:** auf der Römerstraße 2,2 Blöcke/s, sonst 1,7 querfeldein. Ordnung: Reiter einzeln hintereinander, Fußvolk zu zweit,
   Packmaultiere. Die Spitze wartet, wenn mehr als ein Fünftel zurückhängt; wer 10 s festhängt, wird an seinen Platz geholt.
@@ -51,7 +51,7 @@ Autotest-Szene `castra`.
 - **Friede** unterwegs: Das Heer kehrt um.
 - **Vernichtet der Spieler ein Heer:** Beute (2 Denare je Mann) und +15 Ruf beim bedrohten Reich.
 - Gesehene Heere und solche gegen den Spieler stehen auf der Karte (JourneyMap).
-- **Testen:** `/rebuildrome campaign` (nächste Siedlung gegen die Kolonie, in der man steht, sonst gegen die zweitnächste);
+- **Testen:** `/rebuildrome campaign` (nächste Siedlung gegen die Stadt, in der man steht, sonst gegen die zweitnächste);
   Konsolen-Autotest `village …`, `village …`, `link`, `army 0.4`, `column`.
 
 ### Offen

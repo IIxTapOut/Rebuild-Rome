@@ -1,6 +1,6 @@
 # System: Terrain-Integration (TerrainFitter)
 
-**Ziel:** Jedes Gebäude – egal ob bei der Weltgenerierung, durch KI-Wachstum oder durch MineColonies-Bauarbeiter
+**Ziel:** Jedes Gebäude – egal ob bei der Weltgenerierung, durch KI-Wachstum oder durch die Bautrupps des Spielers
 entstanden – sieht aus, als hätte es schon immer dort gestanden.
 
 ## Verbotene Ergebnisse
@@ -32,10 +32,7 @@ entstanden – sieht aus, als hätte es schon immer dort gestanden.
 - `terrain/TerrainApplier` (M2) – wendet den Plan in der Welt an, über `PlacementQueue` auf Ticks verteilt.
 - Worldgen-Siedlungen: zusätzlich Vanilla-`terrain_adaptation: beard_thin` für den Kern; StructBlend im Paket
   als zweite Absicherung.
-- Spieler-Stadt: ✅ Hook auf `BuildingConstructionModEvent` (MineColonies, feuert bei jedem Bau *und* Upgrade) →
-  `BuildingTerrainPass`: Gebäude bleibt unangetastet, nur natürliches Gelände drumherum wird an die Bodenhöhe
-  (Hüttenblock-Y − 1) angeglichen; Straßen/andere Gebäude (nicht-natürliche Oberflächen) sind geschützt.
-  Optional später: Landschaftsgärtner-Beruf, der die Erdarbeiten sichtbar ausführt.
+- Spieler-Stadt: Der Stadtplaner ebnet Straßen und Bauplätze vorher (`stadtplaner.md`), frei gesetzte Gebäude bekommen ihr eigenes Fundament mit Böschung (`SettlementBuilder.plot`), Nachbarn und Straßen bleiben unberührt.
 
 ## Grenzwerte (Startwerte, in Config)
 | Wert | Start |

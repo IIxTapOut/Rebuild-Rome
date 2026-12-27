@@ -1,7 +1,6 @@
 package io.github.iixtapout.rebuildrome.life;
 
 import io.github.iixtapout.rebuildrome.core.Chunks;
-import io.github.iixtapout.rebuildrome.api.Leisure;
 import io.github.iixtapout.rebuildrome.core.RRConfig;
 import io.github.iixtapout.rebuildrome.core.RRRegistries;
 import io.github.iixtapout.rebuildrome.integration.Integrations;
@@ -29,7 +28,7 @@ import java.util.Random;
  * The people in the streets of one town, there only while a player is. They come out of the doors and through the gates,
  * each with an errand, and go home again; the number follows the hour, the weather and the size of the town.
  */
-public final class Crowd implements Leisure, Director {
+public final class Crowd implements Director {
     /** Players nearer to the town than this wake it up. */
     private static final int NEAR = 40;
     /** Ways longer than some 250 blocks nobody goes. */
@@ -107,7 +106,6 @@ public final class Crowd implements Leisure, Director {
             if (now % 10 == 0) populate(now);
             if (now % 20 == 7 && !place.alarm(level) && now >= fear) regulars.tick();
             if (RRConfig.LIFE_PATROLS.get()) patrols.tick();
-            if (now % 40 == 5 && place.colony() >= 0 && RRConfig.LIFE_CITIZENS.get()) Integrations.colonies().leisure(level, place.colony(), this);
             return true;
         } finally {
             spent += System.nanoTime() - t0;
@@ -402,6 +400,12 @@ public final class Crowd implements Leisure, Director {
             case CHILDREN -> rnd.nextBoolean() ? Wardrobe.BOY : Wardrobe.GIRL;
             case WATCH -> Wardrobe.WATCHMAN;
         };
+        String folk = place.folk();
+        if (!folk.isEmpty()) {
+            if (w == Wardrobe.TOGA) w = Wardrobe.MAN;
+            if (w == Wardrobe.ELDER || w == Wardrobe.WATCHMAN) w = Wardrobe.MAN;
+            t.folk(folk);
+        }
         t.look(w, rnd.nextInt(16), 0);
     }
 
@@ -592,47 +596,6 @@ public final class Crowd implements Leisure, Director {
     public static net.minecraft.network.chat.Component line(String topic, int n) {
         return net.minecraft.network.chat.Component.translatable("rebuildrome.life." + topic + "." + java.util.concurrent.ThreadLocalRandom.current().nextInt(n));
     }
-
-    // ------------------------------------------------------------------ places for the citizens of the colony
-
-    private static final Map<Spot.Kind, Leisure.Kind> OFFER = Map.of(Spot.Kind.SIT, Leisure.Kind.SIT, Spot.Kind.WATER, Leisure.Kind.WATER, Spot.Kind.VIEW, Leisure.Kind.VIEW,
-            Spot.Kind.BUY, Leisure.Kind.BUY, Spot.Kind.PRAY, Leisure.Kind.PRAY, Spot.Kind.TALK, Leisure.Kind.TALK);
-    private static final Spot.Kind[] TASTE = {Spot.Kind.SIT, Spot.Kind.SIT, Spot.Kind.SIT, Spot.Kind.TALK, Spot.Kind.TALK, Spot.Kind.TALK, Spot.Kind.WATER, Spot.Kind.BUY, Spot.Kind.VIEW, Spot.Kind.PRAY};
-
-    @Override
-    public Seat find(BlockPos from) {
-        long now = level.getGameTime();
-        if (!ready || place.alarm(level) || now < fear) return null;
-        Spot best = null;
-        // somebody is waiting for a chat
-        for (Spot s : spots(Spot.Kind.TALK)) if (s.visited(now) && s.guests.size() < 3 && s.people.isEmpty() && from.distToCenterSqr(s.x, s.y, s.z) < 70 * 70 && rnd.nextInt(3) > 0) { best = s; break; }
-        double least = 100;
-        for (int n = 0, seen = 0; n < 16 && seen < 5 && (best == null || least < 100); n++) {      // the nearest of a few that come to his mind
-            List<Spot> l = spots(TASTE[rnd.nextInt(TASTE.length)]);
-            if (l.isEmpty()) continue;
-            Spot s = l.get(rnd.nextInt(l.size()));
-            double far = Math.sqrt(from.distToCenterSqr(s.x, s.y, s.z));
-            if (!s.people.isEmpty() || s.visited(now)) continue;
-            seen++;
-            if (far < least) { least = far; best = s; }
-        }
-        Spot.Guest g = best == null ? null : best.welcome(now);
-        if (g == null) return null;
-        double x = best.x, z = best.z;
-        float yaw = best.yaw;
-        if (best.kind == Spot.Kind.TALK) {                               // two face to face, the third beside them
-            double a = Math.toRadians(best.yaw + new int[]{90, 270, 0}[g.slot]);
-            x -= Math.sin(a) * 0.75;
-            z += Math.cos(a) * 0.75;
-            yaw = (float) Mth.wrapDegrees(Math.toDegrees(a) + 180);
-        }
-        BlockPos walk = BlockPos.containing(place.x0() + best.access % map.w + 0.5, map.feet[best.access] + 0.1, place.z0() + best.access / map.w + 0.5);
-        return new Seat(OFFER.get(best.kind), walk, BlockPos.containing(best.x, best.y, best.z), x, best.y, z, yaw, g);
-    }
-
-    @Override public void keep(Seat s, int ticks) { ((Spot.Guest) s.mark()).until = level.getGameTime() + ticks; }
-    @Override public void leave(Seat s) { ((Spot.Guest) s.mark()).spot.guests.remove(s.mark()); }
-    @Override public int company(Seat s) { return ((Spot.Guest) s.mark()).spot.guests.size(); }
 
     // ------------------------------------------------------------------ one person, one tick
 

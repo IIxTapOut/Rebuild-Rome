@@ -222,7 +222,7 @@ public final class RecruitmentService {
         }
     }
 
-    static int takeFromPlayer(ServerPlayer player, Item item, int count) {
+    public static int takeFromPlayer(ServerPlayer player, Item item, int count) {
         int taken = 0;
         var inv = player.getInventory();
         for (int s = 0; s < inv.getContainerSize() && taken < count; s++) {

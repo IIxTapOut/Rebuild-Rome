@@ -3,8 +3,7 @@
 Finn (23.12.): „Können unsere NPCs auch natürliche Routinen haben, damit die Stadt auch bewohnt aussieht? Wichtig wäre, dass die sehr gut und glaubwürdig
 sind und das aber auch nicht zu viel Leistung kostet und flüssig läuft.“
 
-Es gibt zwei Gruppen: **Stadtbewohner** (eigene, sehr leichte Figuren, nur da, solange ein Spieler in der Stadt ist) und die **Bürger der Kolonie**
-(MineColonies), die ihre freie Zeit auf den Plätzen verbringen.
+**Bewohner** sind eigene, sehr leichte Figuren, nur da, solange ein Spieler in der Nähe ist: in der eigenen Stadt, in Rom, in den Hauptstädten und seit 27.12. auch **in den Dörfern der anderen Völker**.
 
 ## So wirkt es im Spiel
 | Tageszeit | Wer unterwegs ist |
@@ -31,18 +30,20 @@ Es gibt zwei Gruppen: **Stadtbewohner** (eigene, sehr leichte Figuren, nur da, s
 | `Door` | sucht den Weg von der Straße durch die Haustür ins Innere |
 | `Spot` | Bank, Brunnenrand, Marktstand, Treffpunkt; im Bauplan markiert (`spot(…)` in `tools/roma/squares.py`) |
 | `Place`, `CityPlace` | was eine Stadt liefern muss. Für fremde Dörfer genügt eine zweite Umsetzung |
-| `integration/minecolonies/CitizenLeisure` | zwei eigene Zustände in der KI der Bürger |
+| `VillagePlace` | dasselbe für Dörfer: Wege, Dorfplatz, Haustüren |
 | `client/life/` | Modell und Zeichnung, Kleidung aus `tools/townsfolk.py` (39 Texturen) |
 
 **Warum es wenig kostet:** Wege werden je Ziel einmal gerechnet statt je Person und Schritt. Weit entfernte Figuren werden seltener bewegt. Die Karte der
 Straßen wird über viele Ticks gelesen und nur neu, wenn sich die Stadt ändert. Ohne Spieler in der Stadt läuft nichts.
 Gemessen (`LifeGameTests`): 35 Menschen kosten **0,2 bis 0,35 ms je Tick**, das sind höchstens 0,7 % der 50 ms, die ein Tick dauern darf.
 
-**Bürger der Kolonie:** Arbeit, Essen, Schlaf, Krankheit und Überfälle gehen immer vor. MineColonies fragt sie zweimal je Sekunde ab und holt den Bürger aus
-jedem Zustand. Jeder Arbeiter bekommt eine Pause am Tag, über den Tag verteilt: 480 Ticks, jeden dritten Tag stattdessen einen Abendspaziergang von 760 Ticks.
-Das sind im Schnitt 4,5 % der Arbeitszeit, und nur an Tagen, an denen der Spieler in der Stadt ist. Wachen machen keine Pause.
-MineColonies hat Freizeit (`leisureTime`), bietet aber keinen Zugriff darauf; das Feld wird per Reflection gesetzt. Fehlt es nach einem Update, steht eine
-Warnung im Protokoll, und nur die Pausen fallen weg.
+## Dörfer der anderen Völker (27.12.)
+Finn (27.12. 13:02): „Hier im Dorf sind nur 2 Soldaten und 1 Händler, ist das normal.“
+- Je nach Größe 8 bis 30 Bewohner: Sie kommen aus den Häusern, stehen auf dem Dorfplatz, gehen zum Händler, beten, spielen. Kleidung je Volk aus `tools/townsfolk.py`: Norden (Hosen, Karos, Bärte; Gallier, Germanen, Thraker, Illyrer,
+  Skythen), Nil (Leinenschurz, Perücken, Halskragen), Punier (lange bunte Gewänder, Kappen), Griechen wie Römer ohne Toga.
+- Wer mit dem Volk im Krieg ist, sieht nur Soldaten. Bei schlechtem Ruf sind die Leute unfreundlich.
+- Garnison: 4 + 2 je Stufe Fußsoldaten (vorher 2 + 2).
+- Schalter `life.villages`.
 
 ## Streifen (`military/patrol/`)
 Finn (25.12. 11:01): „In meiner Stadt … als auch in Rom sollen da auch irgendwelche Einheiten irgendwie patrouillieren.“
@@ -61,12 +62,11 @@ Finn (25.12. 11:01): „In meiner Stadt … als auch in Rom sollen da auch irgen
 | `March` | schaltet die eigene KI eines Mannes und seines Pferds aus und wieder ein, auch nach dem Laden |
 
 ## Einstellungen
-`life.patrols` (Schalter „Streifen“), `life.factor` (Regler „Menschen in den Straßen“), `life.most` (höchstens 45 zugleich), `life.citizens` (Freizeit der Bürger auf den Plätzen).
+`life.patrols` (Schalter „Streifen“), `life.factor` (Regler „Menschen in den Straßen“), `life.most` (höchstens 45 zugleich), `life.villages` (Bewohner in fremden Dörfern).
 
 ## Prüfen
-- Unit `LifeTest`, GameTest `LifeGameTests` (ganzer Tag, Nacht, Gefahr, 14 Bürger, Kosten je Tick).
-- Konsole: `city people` (wer tut gerade was), `city watch <Haltung|Rolle|citizen> <nr> <abstand> [höhe]` (Kamera auf jemanden), `city settle <n>` (Kolonie
-  mit freien Bürgern).
+- Unit `LifeTest`, GameTest `LifeGameTests` (ganzer Tag, Nacht, Gefahr, Kosten je Tick).
+- Konsole: `city people` (wer tut gerade was), `city watch <Haltung|Rolle> <nr> <abstand> [höhe]` (Kamera auf jemanden), `city folk <nr> <abstand>` (Bewohner des nächsten Dorfs).
 
 ## Ideen für später
-Dieselben Menschen in fremden Dörfern (`Place` für Siedlungen, Kleidung je Volk), Feste nach einem Triumph, Marktschreier mit echten Preisen.
+Feste nach einem Triumph, Marktschreier mit echten Preisen.

@@ -55,7 +55,7 @@ public final class MusicService {
         if (t == null) { WHERE.remove(p.getUUID()); return Around.NOTHING; }
         WHERE.put(p.getUUID(), t);
         String tune = RomeDays.marching(p) ? "roman_eternal" : "";
-        return new Around(t.people, t.size, tune.isEmpty() && (fights(p) || RomeDays.loud(p) || t.key instanceof Integer c && Integrations.colonies().raided(level, c)), tune);
+        return new Around(t.people, t.size, tune.isEmpty() && (fights(p) || RomeDays.loud(p)), tune);
     }
 
     private static boolean fights(ServerPlayer p) {

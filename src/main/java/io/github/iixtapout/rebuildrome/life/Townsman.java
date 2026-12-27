@@ -115,10 +115,14 @@ public final class Townsman extends Entity {
     }
 
     /** @param people 1 = a speaker, whose words can be read from afar */
-    public void look(Wardrobe w, int variant, int people) { entityData.set(LOOK, w.ordinal() | variant << 4 | people << 8); }
+    public void look(Wardrobe w, int variant, int people) { entityData.set(LOOK, w.ordinal() | variant << 4 | people << 8 | entityData.get(LOOK) & ~0xFFF); }
+    /** Clothes of other peoples, first parts of the names of their textures. */
+    public static final java.util.List<String> FOLKS = java.util.List.of("", "north", "nile", "punic");
+    public void folk(String f) { entityData.set(LOOK, entityData.get(LOOK) & 0xFFF | Math.max(0, FOLKS.indexOf(f)) << 12); }
+    public int folk() { return (entityData.get(LOOK) >> 12) % FOLKS.size(); }
     public Wardrobe wardrobe() { return Wardrobe.values()[(entityData.get(LOOK) & 15) % Wardrobe.values().length]; }
     public int variant() { return entityData.get(LOOK) >> 4 & 15; }
-    public int people() { return entityData.get(LOOK) >> 8; }
+    public int people() { return entityData.get(LOOK) >> 8 & 15; }
 
     public Pose pose() { return Pose.values()[entityData.get(POSE)]; }
     public void pose(Pose p) { entityData.set(POSE, (byte) p.ordinal()); }

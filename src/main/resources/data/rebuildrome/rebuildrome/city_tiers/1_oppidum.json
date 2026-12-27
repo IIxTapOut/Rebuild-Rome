@@ -1,7 +1,7 @@
 {
   "id": "oppidum",
   "order": 1,
-  "min_citizens": 8,
+  "min_citizens": 12,
   "min_town_hall": 2,
   "required_buildings": {
     "barracks": 1

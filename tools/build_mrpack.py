@@ -3,7 +3,7 @@
 Builds the Rebuild Rome modpack as a Modrinth .mrpack (import in the Modrinth App: "Add instance" → "From file").
 
 - Modrinth mods are referenced by download URL + hashes (versions from gradle.properties, list in pack/modlist.json).
-- MineColonies & its LDTTeam libraries are not on Modrinth for 1.21.1 → their jars go into overrides/mods
+- Domum Ornamentum (LDTTeam) is not on Modrinth for 1.21.1 → its jar goes into overrides/mods
   (taken from the Gradle cache / LDTTeam maven). PRIVATE USE ONLY – do not redistribute the .mrpack.
 - Our own mod jar (build/libs) and pack/config/* go into overrides.
 

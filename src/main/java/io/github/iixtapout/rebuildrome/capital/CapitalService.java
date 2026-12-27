@@ -246,6 +246,7 @@ public final class CapitalService {
         SettlementManager.get(level).add(s);
         c.settlement = city.settlement = s.id();
         c.phase = Phase.STANDING;
+        io.github.iixtapout.rebuildrome.road.RoadService.founded(level, c.culture, s.id());
         CityState.get(level).setDirty();
         CapitalState.get(level).setDirty();
         CultureDefinition culture = CultureRegistry.INSTANCE.get(ResourceLocation.fromNamespaceAndPath(RebuildRome.MOD_ID, c.culture)).orElse(null);

@@ -1,11 +1,13 @@
 # Entwicklungsstand
 
-**Letzte Aktualisierung:** 2026-12-26 · **Meilenstein:** M10 Schritte 1–14 ✅, Schritt 15 (Features) läuft · **Mod-Version:** 0.7.0 · 176 GameTests, 357 Unit-Tests
+**Letzte Aktualisierung:** 2026-12-27 · **Meilenstein:** M10 Schritte 1–14 ✅, Schritt 15 (Features) läuft · **Mod-Version:** 0.8.0 · 175 GameTests, 359 Unit-Tests
 
 ## Kurzfassung
+**27.12.: MineColonies ist raus, die eigene Stadt hat ihr eigenes System** (`systeme/stadt.md`, ADR-0013): gründen, anklicken, bauen, in Minuten statt Stunden.
+
 Alle drei riskanten Integrationspunkte sind **im echten Spiel (kopfloser Testserver) bewiesen**:
 KI-Fraktionen in Recruits ohne Spieler-Anführer inkl. Krieg/Bündnis, Terrain-Anpassung in der Welt,
-Byzantine-Baupläne per Code platzieren (ohne Kolonie, auch gedreht, ohne Schweben).
+Baupläne per Code platzieren (auch gedreht, ohne Schweben).
 **29 GameTests + 45 Unit-Tests grün; echter Client-Autotest mit Screenshots grün.** Griechische Dörfer entstehen beim Erkunden (biomabhängig), mit Namen, Recruits-Fraktion und Garnison (Torwachen, Wachen auf der Agora, Patrouillen, Reiter zu Pferd); alles wird gespeichert. Nature's Spirit + Tectonic (eigenes Profil) laufen konfliktfrei mit. Bau-Warteschlange (über Ticks verteilt) und Terrain-Pass für die Spieler-Stadt fertig. Bild-Renderer für Szenen und Baupläne vorhanden. **M4:** Spieler-Kolonien steigen in Stadtstufen auf (Vicus → Caput Imperii, aus JSON), Denar als Währung, Rekrutierungstafel mit eigenem Menü: Einheiten je Stufe/Kaserne, Kosten aus Lager + Inventar, Armeelimit.
 Rahmen: Einzelspieler, Römer/Griechen/Barbaren, Griechen zuerst, Mythologie später, Byzantine als Römer-Stil,
 KI-gegen-KI-Kriege als Hintergrundsimulation (ADR-0005).
@@ -14,15 +16,14 @@ KI-gegen-KI-Kriege als Hintergrundsimulation (ADR-0005).
 | System | Paket | Stand | Getestet durch |
 |---|---|---|---|
 | Build / Gradle | – | ✅ | `./gradlew build` |
-| GameTest-Infrastruktur | `gametest/` | ✅ | `./gradlew runGameTestServer` (MineColonies, Recruits, Byzantine geladen) |
+| GameTest-Infrastruktur | `gametest/` | ✅ | `./gradlew runGameTestServer` (Recruits und alle anderen Mods geladen) |
 | Bild-Renderer | `tools/render_scene.py` | ✅ | Szenen + Baupläne, Texturfarben aus Client- und Domum-Jar |
 | Kulturen (JSON + Loader) | `culture/` | ✅ lädt im Spiel | GameTest `cultures_loaded` |
 | TerrainFitter (Planung) | `terrain/` | ✅ Prototyp | 6 Unit-Tests |
 | TerrainSampler/Applier (Welt) | `terrain/` | ✅ spaltenweise, über PlacementQueue | GameTests `terrain_hillside`, `terrain_plateau_edge`, `terrain_bumpy_meadow` |
 | Blueprint lesen/platzieren | `settlement/build/` | ✅ eigener Leser für .blueprint, Rotation, Hütten-Ersatz, Domum-Texturdaten, schrittweise | GameTests `byzantine_house_*` |
 | PlacementQueue | `settlement/build/` | ✅ Terrain + Gebäude über Ticks (`build.blocksPerTick`) | GameTest `placement_queue_builds_house_over_ticks` |
-| Terrain-Pass Spieler-Stadt | `terrain/BuildingTerrainPass` | ✅ an MineColonies-Bauevent gekoppelt | GameTest `player_building_terrain_pass` (simulierter Bau); echte Kolonie: Spieltest offen |
-| MineColonies-Brücke | `integration/minecolonies` | 🟡 Event-Abo → Terrain-Pass; Kolonie-Positionen für Abstand | GameTests `integrations_active`, `spawner_keeps_distance_to_player_colony` (echte Kolonie); Bau-Event selbst noch ungetestet |
+| **Eigene Stadt** (Gründung, Bautrupps, Preise, Einwohner, Steuern, Speicher, frei bauen) | `town/`, `city/{CityMenu,CityOrders,FreeBuild}`, `client/{TownScreen,FreePlacer}`, `tools/roma/town.py` | ✅ `docs/systeme/stadt.md` | Unit `TownRulesTest`, `GrowthRulesTest`; GameTests `CityGameTests`, `RomaPackTests`, `IndustryGameTests`; im Client angesehen |
 | Recruits-Brücke | `integration/recruits` | ✅ KI-Fraktion anlegen, Diplomatie, Entity zuordnen | GameTests `recruits_ai_factions`, `recruits_enemy_soldiers_fight`, `recruits_allied_soldiers_stay_peaceful` |
 | Stadtstufen | `empire/CityTier*`, `EmpireState`, `city_tiers/*.json` | ✅ Aufstieg mit Titel/Chat/Sound | Unit `CityTiersTest`; GameTest (echte Kolonie = Vicus) |
 | Denar (Währung) | `core/RRRegistries` | ✅ Item + Textur + Rezept (Eisenbarren + Goldnugget → 2, `docs/systeme/balance.md`) | – |
@@ -31,7 +32,7 @@ KI-gegen-KI-Kriege als Hintergrundsimulation (ADR-0005).
 | Barbaren-Siedlungen: Gallier (eigene Bauten `gallia/`, Hügelfestung + Palisade), Germanen (eigene Bauten `germania/`, verstreute Gehöfte) | `settlement/plan/OrganicPlanner`, `blueprint_pools/gallic|germanic.json` | ✅ | Unit `OrganicPlannerTest`; GameTests `gallic_village_on_hills`, `germanic_village_on_hills`; Client-Autotest |
 | Diplomatie (Ruf, Verträge, Krieg/Frieden, Recruits-Sync, Spieler-Fraktion) | `diplomacy/` | ✅ | Unit `DiplomacyRulesTest`; GameTest `diplomacy_actions_sync_with_recruits` |
 | Händler auf der Agora (Preise nach Status) | `trade/SettlementMarket` | ✅ | GameTest `merchant_prices_follow_diplomacy` |
-| Wohnhäuser (Domus, Insula) wachsen mit der Stadtstufe | `monument/House{Rules,State,Service}` | ✅ Auftrag an die Baumeister; Bau in laufender Kolonie noch ungeprüft | GameTest `houses_grow_with_the_city`, Unit `HouseRulesTest` |
+| Wohnhäuser (Domus, Insula) wachsen mit der Stadtstufe | `monument/House{Rules,State,Service}` | ✅ Auftrag an die Bautrupps | GameTest `houses_grow_with_the_city`, Unit `HouseRulesTest` |
 | Balance: Tagesvorrat der Händler, Nachschub der Garnison, Verwüstung | `trade/MarketRules`, `settlement/sim/MusterRules`, `diplomacy/WarRules` | ✅ `docs/systeme/balance.md` | GameTests `EconomyGameTests`, Unit `MarketRulesTest`; Messung `-PworldBalance` |
 | Eroberung + Tribut | `diplomacy/ConquestService` | ✅ | GameTest `conquest_makes_a_province_that_pays_tribute` |
 | KI-Kriege im Hintergrund + Chronik, KI erklärt Spieler Krieg | `diplomacy/WarSimulation`, `WarRules` | ✅ | Unit `WarRulesTest`; GameTest `ai_settlements_wage_background_wars` |
@@ -39,13 +40,13 @@ KI-gegen-KI-Kriege als Hintergrundsimulation (ADR-0005).
 | Legion: Übersicht + Befehle (Antreten/Folgen/Stillgestanden) | `RecruitmentService.armyCommand`, Reiter „Legion“ im Menü | ✅ | GameTest (Antreten erreicht Soldat, Übersicht); Client-Autotest Bild `autotest_legion.png` |
 | Annona (Rationen aus dem Lager) | `military/recruit/Annona` | ✅ alle 5 min (`army.rationIntervalMinutes`) | GameTest: Soldat 0 → 2 Brot, Lager −2 |
 | Anwerbung (Rekrutierungstafel + Menü) | `military/recruit/`, `client/RecruitmentScreen` | ✅ | Unit `RecruitmentRulesTest`; GameTest `recruitment_board_recruits_and_pays` (echte Kolonie mit Rathaus/Kaserne/Lager); Client-Autotest `-Pscene=recruit` (Menü-Screenshot) |
-| **Stadtplaner für die eigene Stadt** (Groma, Plan, Bau, Aufträge, Mauer) | `city/`, `city/plan/`, `client/CityPlanScreen` | ✅ `docs/systeme/stadtplaner.md`; Baumeister baut nach Plan (Client), ganze Stadt noch nicht erspielt | Unit `CityPlannerTest` (32 Gelände), 7 `CityGameTests`, Prüfstand `CityBench`, Bilder im Client |
+| **Stadtplaner für die eigene Stadt** (Groma, Plan, Bau, Aufträge, Mauer) | `city/`, `city/plan/`, `client/TownScreen` | ✅ `docs/systeme/stadtplaner.md` | Unit `CityPlannerTest` (32 Gelände), 7 `CityGameTests`, Prüfstand `CityBench`, Bilder im Client |
 | **Hilfstruppen** (Provinzen und Verbündete schicken Krieger) | `military/recruit/Auxilia*` | ✅ `docs/systeme/hilfstruppen.md` | Unit `AuxiliaRulesTest`, GameTest `AuxiliaGameTests`, Bilder im Client |
 | **Gladiatorenkämpfe** (Laufbahn, Herausforderung, Wetten, große Spiele) | `arena/`, `client/ArenaScreen` | ✅ `docs/systeme/arena.md` | Unit `ArenaRulesTest`, `ArenaGameTests` (ganze Laufbahn mit Testspieler), Messung `-ParenaBalance`, Bilder im Client |
 | **Alte Gräber und Legenden** (Fallen, Wächter, Alte Karte) | `tomb/`, `tools/roma/tombs.py` | ✅ `docs/systeme/graeber.md` | `TombGameTests` (Wege, Fallen, Wächter, Wirkung), Bilder im Client |
 | **Großwildjagd, Gefangene, Späher** | `hunt/`, `captive/`, `scout/` | ✅ `docs/systeme/jagd.md`, `gefangene.md`, `spaeher.md` | Unit `CaptiveRulesTest`, `HuntGameTests`, Bilder im Client |
 | **Zierplätze** (Brunnen, Gärten, Obelisk, Schrein, Markt) im Stadtplan | `tools/roma/squares.py`, `roma/horti/`, `city/` | ✅ Stadt legt sie selbst an, `docs/systeme/stadtplaner.md` | `CityPlannerTest`, `CityGameTests`, Bilder im Client |
-| **Lebendige Stadt** (Stadtbewohner, Freizeit der Kolonie-Bürger) | `life/`, `client/life/`, `integration/minecolonies/CitizenLeisure` | ✅ `docs/systeme/stadtleben.md`, 0,2–0,35 ms je Tick | Unit `LifeTest`, GameTest `LifeGameTests`, Bilder im Client |
+| **Lebendige Städte und Dörfer** (Bewohner, Tagesablauf, Kleidung je Volk) | `life/`, `client/life/`, `tools/townsfolk.py` | ✅ `docs/systeme/stadtleben.md`, 0,2–0,35 ms je Tick | Unit `LifeTest`, GameTests `LifeGameTests`, `SettlementGameTests` (Haustüren, Dorfplatz), Bilder im Client |
 | **Volksmodelle** (Soldaten, Händler, Leibwache als Menschen ihres Volks) | `people/`, `client/people/`, `integration/recruits/client/`, `tools/peoples.py` | ✅ `docs/systeme/volksmodelle.md` | GameTest `PeopleGameTests`, Bilder im Client |
 | **Erholung der Truppen** nach dem Kampf; Auxiliar und Eques Singularis | `military/recruit/Recovery`, `cultures/roman.json` | ✅ `docs/systeme/militaer.md` | GameTest `RecoveryGameTests`, `TacticsBalanceTests` `[new]` |
 | **Keil, Gruppenbefehle, Verstand der Formation** | `military/tactics/{BattleMind,FormationMind}`, `client/tactics/` | ✅ `docs/systeme/taktiken.md` | Unit `BattleMindTest`; GameTests `WedgeGameTests`, `FormationRosterTests`, `ArcherSupportTests` |
@@ -99,7 +100,7 @@ KI-gegen-KI-Kriege als Hintergrundsimulation (ADR-0005).
 | Römerstraßen | `road/` | ✅ Netz KI + Spieler, Hintergrund-Planung, Legen mit echten Höhen, Brücken, Meilensteine, Karawanen nutzen Straßen | Unit `RoadRulesTest`, GameTest `roman_road_crosses_hill_pond_and_wood`, Autotest `-Pscene=road` |
 | Aquila, Feldlager, Triumphzug | `military/field/` | ✅ Moral-Aura, Lager + Marsch, Triumph nach Eroberung | GameTest `field_camp_and_triumph`, Unit `CastraRulesTest`, Autotest `-Pscene=castra` |
 | Ausrüstung & Aufgebote | `military/gear/`, Kultur-JSONs, `pack/config/antiquelegacy/` | ✅ Balancing, Verzierungen, Varianten, Offiziere, Elite, Pferderüstung, Räuber-Beute | GameTest `ancient_gear_is_worth_wearing`, Unit `GearSpecTest`, Autotest `-Pscene=army` |
-| Modpack `.mrpack` | `tools/build_mrpack.py`, `pack/modlist.json` | ✅ 25 Modrinth-Mods (inkl. Better Combat, Small Ships, Supplementaries, Via Romana, JourneyMap, Chunky) + MineColonies-Jars als Overrides + Tectonic-Profil | Hash-Prüfung aller Downloads |
+| Modpack `.mrpack` | `tools/build_mrpack.py`, `pack/modlist.json` | ✅ 26 Modrinth-Mods + Domum Ornamentum als Override + Tectonic-Profil | Hash-Prüfung aller Downloads |
 | Weltgen-Vorschau | `gametest/WorldgenPreviewTests`, `tools/render_worldgen.py` | ✅ 4×4-km-Karte (Höhe + Biome inkl. Nature's Spirit) | nur mit `-PworldgenPreview` |
 | Hill-Fort/Streusiedlung (Barbaren) | – | ⬜ | M7 |
 | Diplomatie/Handel/Krieg | `diplomacy/` | ✅ `reich-diplomatie-krieg.md` | M6 |
@@ -143,7 +144,6 @@ Legende: ✅ fertig · 🟡 begonnen · ⬜ offen · 🔴 kaputt
 - Recruits-Sold (`RecruitsPayment`) ist standardmäßig aus; Recruits-Upkeep-Kisten funktionieren nicht mit dem
   MineColonies-Warenhaus (braucht vanilla `Container`) → eigene Annona-Versorgung. Recruits-Einheitenlimit (100) bleibt.
 - Natürliche Klippen innerhalb der Böschungszone bleiben bestehen (gewollt, aber noch nicht feinjustiert).
-- Im GameTest-Server erscheint eine harmlose MineColonies-Fehlermeldung „Missing loot table cavalry_horse“.
 - Fremd-Mods sind im `neoforge.mods.toml` noch `optional`.
 
 ## Letzter Testlauf

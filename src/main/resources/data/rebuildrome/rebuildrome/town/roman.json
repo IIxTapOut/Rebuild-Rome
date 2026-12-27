@@ -1,0 +1,398 @@
+{
+ "town/curia": {
+  "role": "townhall",
+  "icon": "minecraft:bell",
+  "tax": [
+   0,
+   8,
+   16,
+   24,
+   32
+  ]
+ },
+ "town/castra": {
+  "role": "barracks",
+  "icon": "minecraft:iron_sword"
+ },
+ "town/fundus": {
+  "role": "farm",
+  "icon": "minecraft:wheat",
+  "goods": {
+   "minecraft:bread": [
+    24,
+    40,
+    64
+   ]
+  }
+ },
+ "town/pascua": {
+  "role": "pasture",
+  "icon": "minecraft:white_wool",
+  "goods": {
+   "minecraft:cooked_beef": [
+    6,
+    12,
+    20
+   ],
+   "minecraft:leather": [
+    4,
+    8,
+    12
+   ],
+   "minecraft:white_wool": [
+    6,
+    10,
+    16
+   ]
+  }
+ },
+ "town/valetudinarium": {
+  "role": "hospital",
+  "icon": "minecraft:golden_apple",
+  "mood": [
+   5,
+   7,
+   9
+  ]
+ },
+ "town/schola": {
+  "role": "school",
+  "icon": "minecraft:writable_book",
+  "mood": [
+   3,
+   5,
+   7
+  ],
+  "tax": [
+   5,
+   8,
+   12
+  ]
+ },
+ "town/bibliotheca": {
+  "role": "library",
+  "icon": "minecraft:bookshelf",
+  "mood": [
+   4,
+   6,
+   8
+  ]
+ },
+ "officina/architectus": {
+  "role": "yard",
+  "icon": "minecraft:scaffolding",
+  "crews": [
+   1
+  ],
+  "yard": true
+ },
+ "officina/casa": {
+  "icon": "minecraft:oak_door",
+  "homes": [
+   3,
+   4,
+   6,
+   8,
+   10
+  ]
+ },
+ "officina/casa_b": {
+  "icon": "minecraft:oak_door",
+  "homes": [
+   3,
+   4,
+   6,
+   8,
+   10
+  ]
+ },
+ "civil/domus": {
+  "icon": "minecraft:dark_oak_door",
+  "homes": [
+   4,
+   5,
+   7,
+   9,
+   12
+  ]
+ },
+ "civil/insula": {
+  "icon": "minecraft:bricks",
+  "homes": [
+   8,
+   12,
+   16,
+   20,
+   24
+  ]
+ },
+ "officina/thermopolium": {
+  "icon": "minecraft:rabbit_stew",
+  "mood": [
+   4,
+   5,
+   6,
+   7,
+   8
+  ]
+ },
+ "officina/caupona": {
+  "icon": "minecraft:honey_bottle",
+  "mood": [
+   5,
+   7,
+   9
+  ]
+ },
+ "officina/pistor": {
+  "icon": "minecraft:bread",
+  "mood": [
+   2,
+   2,
+   3,
+   3,
+   4
+  ],
+  "goods": {
+   "minecraft:bread": [
+    16,
+    24,
+    32,
+    48,
+    64
+   ]
+  }
+ },
+ "officina/faber": {
+  "role": "smith",
+  "icon": "minecraft:anvil",
+  "goods": {
+   "minecraft:iron_ingot": [
+    3,
+    5,
+    8,
+    12,
+    16
+   ]
+  }
+ },
+ "officina/marmorarius": {
+  "icon": "minecraft:stonecutter",
+  "saves": {
+   "stone": [
+    10,
+    14,
+    18,
+    22,
+    26
+   ],
+   "marble": [
+    10,
+    14,
+    18,
+    22,
+    26
+   ]
+  }
+ },
+ "officina/materiarius": {
+  "icon": "minecraft:iron_axe",
+  "saves": {
+   "wood": [
+    10,
+    14,
+    18,
+    22,
+    26
+   ],
+   "brick": [
+    4,
+    6,
+    8,
+    10,
+    12
+   ]
+  }
+ },
+ "civic/forum": {
+  "icon": "minecraft:smooth_sandstone",
+  "mood": [
+   4
+  ],
+  "tax": [
+   5
+  ]
+ },
+ "civic/mercatus": {
+  "icon": "minecraft:emerald",
+  "mood": [
+   3
+  ],
+  "tax": [
+   10
+  ]
+ },
+ "civic/basilica": {
+  "icon": "minecraft:quartz_pillar",
+  "mood": [
+   3
+  ],
+  "tax": [
+   10
+  ]
+ },
+ "civic/moneta": {
+  "icon": "rebuildrome:denarius",
+  "tax": [
+   5
+  ]
+ },
+ "civic/macellum": {
+  "icon": "minecraft:melon_slice",
+  "mood": [
+   4
+  ],
+  "tax": [
+   10
+  ]
+ },
+ "civic/thermae": {
+  "icon": "minecraft:water_bucket",
+  "mood": [
+   12
+  ]
+ },
+ "civic/palatium": {
+  "icon": "minecraft:purple_wool",
+  "tax": [
+   15
+  ]
+ },
+ "religion/temple": {
+  "icon": "minecraft:campfire",
+  "mood": [
+   8
+  ]
+ },
+ "religion/pantheon": {
+  "icon": "minecraft:smooth_quartz",
+  "mood": [
+   8
+  ]
+ },
+ "entertainment/theatrum": {
+  "icon": "minecraft:jukebox",
+  "mood": [
+   9
+  ]
+ },
+ "entertainment/amphitheatrum": {
+  "icon": "minecraft:shield",
+  "mood": [
+   10
+  ]
+ },
+ "entertainment/circus": {
+  "icon": "minecraft:saddle",
+  "mood": [
+   10
+  ]
+ },
+ "military/campus": {
+  "icon": "minecraft:target"
+ },
+ "military/turris_limitis": {
+  "icon": "minecraft:crossbow",
+  "free": 0
+ },
+ "industry/horreum": {
+  "icon": "minecraft:barrel"
+ },
+ "industry/silva": {
+  "icon": "minecraft:oak_log"
+ },
+ "industry/lapicidina": {
+  "icon": "minecraft:stone"
+ },
+ "industry/figlina": {
+  "icon": "minecraft:brick"
+ },
+ "industry/arenaria": {
+  "icon": "minecraft:sand"
+ },
+ "industry/ferraria": {
+  "icon": "minecraft:iron_ingot"
+ },
+ "industry/marmor": {
+  "icon": "rebuildrome:marble"
+ },
+ "civil/villa_rustica": {
+  "icon": "minecraft:sweet_berries",
+  "goods": {
+   "minecraft:bread": [
+    32
+   ],
+   "minecraft:honey_bottle": [
+    4
+   ]
+  }
+ },
+ "harbour/horrea_portus": {
+  "icon": "minecraft:oak_boat",
+  "tax": [
+   10
+  ]
+ },
+ "monuments/arcus": {
+  "icon": "minecraft:chiseled_quartz_block",
+  "free": 2,
+  "raw": true
+ },
+ "aqueduct/castellum": {
+  "icon": "minecraft:cauldron",
+  "free": 1
+ },
+ "aqueduct/aquaeductus": {
+  "icon": "minecraft:water_bucket",
+  "free": 1,
+  "raw": true
+ },
+ "aqueduct/aquaeductus_altus": {
+  "icon": "minecraft:water_bucket",
+  "free": 1,
+  "raw": true
+ },
+ "bridge/pons": {
+  "icon": "minecraft:stone_brick_slab",
+  "free": 0,
+  "raw": true
+ },
+ "bridge/pons_caput": {
+  "icon": "minecraft:stone_brick_stairs",
+  "free": 0,
+  "raw": true
+ },
+ "harbour/crepido": {
+  "icon": "minecraft:oak_fence",
+  "free": 0,
+  "raw": true
+ },
+ "harbour/grus": {
+  "icon": "minecraft:chain",
+  "free": 1,
+  "raw": true
+ },
+ "harbour/pharos": {
+  "icon": "minecraft:lantern",
+  "free": 2
+ },
+ "military/castellum": {
+  "icon": "minecraft:iron_sword",
+  "free": 2
+ },
+ "military/vallum": {
+  "icon": "minecraft:stone_brick_wall",
+  "free": 1,
+  "raw": true
+ }
+}

@@ -65,27 +65,27 @@ public final class MarketScreen extends Screen {
         left = (width - W) / 2;
         top = Math.max(2, (height - H) / 2);
         int y = top + H - 24;
-        addRenderableWidget(Button.builder(Component.translatable("rebuildrome.market.amount", AMOUNTS[amount]), b -> {
+        addRenderableWidget(RomanButton.builder(Component.translatable("rebuildrome.market.amount", AMOUNTS[amount]), b -> {
             amount = (amount + 1) % AMOUNTS.length;
             rebuildWidgets();
         }).bounds(left + 6, y, 72, 18).build());
         boolean always = counter().getBoolean("pocket");
-        var to = addRenderableWidget(Button.builder(Component.translatable(always || pocket ? "rebuildrome.market.to_pocket" : "rebuildrome.market.to_store"), b -> {
+        var to = addRenderableWidget(RomanButton.builder(Component.translatable(always || pocket ? "rebuildrome.market.to_pocket" : "rebuildrome.market.to_store"), b -> {
             pocket = !pocket;
             rebuildWidgets();
         }).bounds(left + 81, y, 138, 18).build());
         to.active = !always;
-        Button stable = Button.builder(Component.translatable("rebuildrome.stable.open"), b -> PacketDistributor.sendToServer(new io.github.iixtapout.rebuildrome.retinue.RetinueNetwork.Order("stable")))
+        Button stable = RomanButton.builder(Component.translatable("rebuildrome.stable.open"), b -> PacketDistributor.sendToServer(new io.github.iixtapout.rebuildrome.retinue.RetinueNetwork.Order("stable")))
                 .bounds(left + 222, y, 46, 18).build();
         stable.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("rebuildrome.stable.open.hint")));
         addRenderableWidget(stable);
         if (data.getBoolean("rome")) {
-            Button rome = Button.builder(Component.translatable("rebuildrome.market.rome"), b -> PacketDistributor.sendToServer(new io.github.iixtapout.rebuildrome.rome.life.RomeNetwork.Act("trade")))
+            Button rome = RomanButton.builder(Component.translatable("rebuildrome.market.rome"), b -> PacketDistributor.sendToServer(new io.github.iixtapout.rebuildrome.rome.life.RomeNetwork.Act("trade")))
                     .bounds(left + 271, y, 46, 18).build();
             rome.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("rebuildrome.market.rome.hint")));
             addRenderableWidget(rome);
         }
-        addRenderableWidget(Button.builder(Component.translatable("gui.done"), b -> onClose()).bounds(left + W - 60, y, 54, 18).build());
+        addRenderableWidget(RomanButton.builder(Component.translatable("gui.done"), b -> onClose()).bounds(left + W - 60, y, 54, 18).build());
     }
 
     private CompoundTag lotAt(double mx, double my) {

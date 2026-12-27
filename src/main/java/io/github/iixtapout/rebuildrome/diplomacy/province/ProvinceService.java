@@ -303,7 +303,7 @@ public final class ProvinceService {
         Item i = BuiltInRegistries.ITEM.get(ResourceLocation.parse(item));
         ServerLevel level = p.server.overworld();
         double n = p.getInventory().countItem(i);
-        for (var c : colonies(p)) n += Math.floor(IndustryState.get(level).of(c.id()).goods.getOrDefault(item, 0.0)) + Integrations.colonies().countInStorage(level, c.id(), i);
+        for (var c : colonies(p)) n += Integrations.colonies().countInStorage(level, c.id(), i);
         return n;
     }
 
@@ -311,12 +311,7 @@ public final class ProvinceService {
         Item i = BuiltInRegistries.ITEM.get(ResourceLocation.parse(item));
         ServerLevel level = p.server.overworld();
         int left = count;
-        for (var c : colonies(p)) {
-            var goods = IndustryState.get(level).of(c.id()).goods;
-            int n = Math.min(left, (int) Math.floor(goods.getOrDefault(item, 0.0)));
-            if (n > 0) { goods.merge(item, (double) -n, Double::sum); IndustryState.get(level).setDirty(); left -= n; }
-            if (left > 0) left -= Integrations.colonies().takeFromStorage(level, c.id(), i, left);
-        }
+        for (var c : colonies(p)) if (left > 0) left -= Integrations.colonies().takeFromStorage(level, c.id(), i, left);
         if (left > 0) p.getInventory().clearOrCountMatchingItems(q -> q.is(i), left, p.inventoryMenu.getCraftSlots());
     }
 

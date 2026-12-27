@@ -8,5 +8,4 @@ Bauen:
 ./gradlew build
 python3 tools/build_mrpack.py   # → build/pack/RebuildRome-<version>.mrpack
 ```
-MineColonies & LDTTeam-Bibliotheken sind für 1.21.1 nur auf CurseForge und liegen deshalb als `overrides` im Paket –
-**nur für den privaten Gebrauch**, nicht weiterverteilen.
+Domum Ornamentum gibt es für 1.21.1 nicht auf Modrinth, seine Jar liegt deshalb als `override` im Paket. Nur für den privaten Gebrauch.

@@ -45,13 +45,15 @@ public final class MusicScreen extends Screen {
         }
 
         @Override protected void updateMessage() { setMessage(text.apply(value)); }
+        @Override public void renderWidget(net.minecraft.client.gui.GuiGraphics g, int mx, int my, float partial) { io.github.iixtapout.rebuildrome.client.RomanButton.slider(g, getX(), getY(), getWidth(), getHeight(), value, getMessage(), isHoveredOrFocused(), active); }
+
         @Override protected void applyValue() { set.accept(value); }
     }
 
     private static Component state(String key, ModConfigSpec.BooleanValue v) { return Component.translatable("rebuildrome.music." + key).append(": ").append(Component.translatable(v.get() ? "options.on" : "options.off")); }
 
     private Button toggle(String key, ModConfigSpec.BooleanValue v, int x, int y, int w) {
-        Button b = Button.builder(state(key, v), q -> { v.set(!v.get()); q.setMessage(state(key, v)); }).bounds(x, y, w, 17).build();
+        Button b = io.github.iixtapout.rebuildrome.client.RomanButton.builder(state(key, v), q -> { v.set(!v.get()); q.setMessage(state(key, v)); }).bounds(x, y, w, 17).build();
         b.setTooltip(Tooltip.create(Component.translatable("rebuildrome.music." + key + ".hint")));
         return b;
     }
@@ -84,13 +86,13 @@ public final class MusicScreen extends Screen {
             int w = (W - 12 - NAMES) / own.size();
             for (int i = 0; i < own.size(); i++) {
                 Tunes.Tune t = own.get(i);
-                Button b = Button.builder(TownMusic.title(t), q -> TownMusic.wish(t)).bounds(left + 4 + NAMES + i * w, top + LIST + row * ROW, w - 3, ROW - 2).build();
+                Button b = io.github.iixtapout.rebuildrome.client.RomanButton.builder(TownMusic.title(t), q -> TownMusic.wish(t)).bounds(left + 4 + NAMES + i * w, top + LIST + row * ROW, w - 3, ROW - 2).build();
                 b.setTooltip(Tooltip.create(Component.translatable("rebuildrome.music.listen")));
                 pieces.add(addRenderableWidget(b));
             }
             row++;
         }
-        addRenderableWidget(Button.builder(Component.translatable("gui.done"), q -> onClose()).bounds(left + W - 8 - 130, top + H - 13, 130, 18).build());
+        addRenderableWidget(io.github.iixtapout.rebuildrome.client.RomanButton.builder(Component.translatable("gui.done"), q -> onClose()).bounds(left + W - 8 - 130, top + H - 13, 130, 18).build());
     }
 
     @Override

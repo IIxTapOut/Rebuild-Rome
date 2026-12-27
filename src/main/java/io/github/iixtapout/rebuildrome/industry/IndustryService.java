@@ -22,7 +22,7 @@ import java.util.Map;
 
 /**
  * Resource buildings (Roma pack, industry/) bring building material all day long into the city's storehouse, which has room
- * for each kind of good of its own and keeps the MineColonies warehouse filled. See docs/systeme/rohstoffe.md.
+ * for each kind of good of its own. Everything the town has lies there. See docs/systeme/rohstoffe.md.
  */
 public final class IndustryService {
     private IndustryService() {}
@@ -41,11 +41,7 @@ public final class IndustryService {
     public static void onServerTick(ServerTickEvent.Post event) {
         if (event.getServer().getTickCount() % EVERY != 90) return;
         for (ServerLevel level : event.getServer().getAllLevels())
-            for (var c : Integrations.colonies().colonies(level)) {
-                produce(level, c.id());
-                refill(level, c);
-                Workshop.serve(level, c);
-            }
+            for (var c : Integrations.colonies().colonies(level)) produce(level, c.id());
     }
 
     /** Counts what was brought in since the last time. */
@@ -69,28 +65,6 @@ public final class IndustryService {
             });
         }
         st.setDirty();
-    }
-
-    /** Brings over what runs short in the warehouse; returns how many pieces. */
-    public static int refill(ServerLevel level, ColonyAccess.ColonyInfo c) {
-        IndustryState st = IndustryState.get(level);
-        IndustryState.Store s = st.of(c.id());
-        int warehouse = c.stats().level("warehouse"), moved = 0;
-        if (warehouse == 0 || s.goods.isEmpty() || !level.hasChunkAt(c.center())) return 0;
-        for (Map.Entry<String, Double> g : s.goods.entrySet()) {
-            Item item = item(g.getKey());
-            if (g.getValue() < 1 || item == Items.AIR) continue;
-            int want = IndustryRules.refill(warehouse, Integrations.colonies().countInStorage(level, c.id(), item), g.getValue());
-            while (want > 0) {
-                int n = Math.min(want, item.getDefaultMaxStackSize()), in = Integrations.colonies().putInStorage(level, c.id(), new ItemStack(item, n));
-                g.setValue(g.getValue() - in);
-                moved += in;
-                want -= n;
-                if (in < n) break;                                                  // full
-            }
-        }
-        if (moved > 0) st.setDirty();
-        return moved;
     }
 
     /** How much more of a good finds room. */
@@ -160,7 +134,6 @@ public final class IndustryService {
         out.putInt("storehouses", count(level, c.id(), STOREHOUSE));
         out.putInt("colony", c.id());
         out.putBoolean("market", io.github.iixtapout.rebuildrome.trade.market.CityMarket.site(level, c.id()).isPresent());
-        out.putInt("keep", IndustryRules.keep(c.stats().level("warehouse")));
         return out;
     }
 }

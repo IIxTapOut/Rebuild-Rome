@@ -67,7 +67,7 @@ public final class AffairScreen extends Screen {
         h = Math.max(150, y + (l.isEmpty() ? 26 : 5));
         left = (width - W) / 2;
         top = Math.max(4, (height - h) / 2);
-        if (l.isEmpty()) addRenderableWidget(Button.builder(Component.translatable("rebuildrome.affair.close"), b -> onClose()).bounds(left + W - 118, top + h - 24, 110, 18).build());
+        if (l.isEmpty()) addRenderableWidget(RomanButton.builder(Component.translatable("rebuildrome.affair.close"), b -> onClose()).bounds(left + W - 118, top + h - 24, 110, 18).build());
     }
 
     private boolean over(Row r, double mx, double my) { return mx >= left + SIDE + 8 && mx < left + W - 8 && my >= top + r.y && my < top + r.y + r.h; }

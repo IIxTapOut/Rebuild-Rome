@@ -62,7 +62,7 @@ public final class AudienceScreen extends Screen {
             Component label = war && sure ? Component.translatable("rebuildrome.audience.sure").withStyle(ChatFormatting.RED) : a.equals("GIFT") ? Component.translatable("rebuildrome.realms.action.gift", 10)
                     : a.equals("BUY_PEACE") ? Component.translatable("rebuildrome.realms.action.buy_peace", data.getInt("peacePrice"))
                     : Component.translatable("rebuildrome.realms.action." + a.toLowerCase(java.util.Locale.ROOT));
-            Button b = Button.builder(label, x -> {
+            Button b = RomanButton.builder(label, x -> {
                 if (war && !sure) { sure = true; rebuildWidgets(); return; }
                 PacketDistributor.sendToServer(new CapitalNetwork.Act(data.getUUID("id"), a));
             }).bounds(left + PICTURE + 12 + i % 2 * (bw + 4), top + H - 66 + i / 2 * 20, bw, 18).build();

@@ -30,12 +30,12 @@ public final class CityState extends SavedData {
     public enum Lot {
         /** Reserved, its tier has not come or nobody ordered it yet. */
         OPEN,
-        /** The builders have the order. */
+        /** A team is at work on it, or it waits for one. */
         ORDERED,
         BUILT,
         /** The player keeps this place free, or has called off the order. */
         CLOSED,
-        /** The hut is there, the order follows as soon as there is a builder for it. */
+        /** No longer used (old worlds). */
         WAITING
     }
 
@@ -53,10 +53,10 @@ public final class CityState extends SavedData {
         public boolean wall;
         /** Works under way (repeated after a restart). */
         public boolean working;
-        /** The builders get the lots one after the other without being asked. */
-        public boolean auto = true;
-        /** What stands is raised to the next level without being asked (see {@link CityGrowth}). */
-        public boolean grow = true;
+        /** The town builds by itself, one lot after the other, then the next levels, as long as its own store is enough. */
+        public boolean auto;
+        /** The first houses have been ordered. */
+        public boolean started;
         /** The land when it was surveyed, for the map (see {@link LandSurvey#picture}). */
         public byte[] ground = new byte[0];
         public final Map<Integer, Lot> lots = new HashMap<>();
@@ -132,7 +132,7 @@ public final class CityState extends SavedData {
             t.putBoolean("wall", c.wall);
             t.putBoolean("working", c.working);
             t.putBoolean("auto", c.auto);
-            t.putBoolean("grow", c.grow);
+            t.putBoolean("started", c.started);
             t.putByteArray("ground", c.ground);
             t.putBoolean("walled", c.walled);
             if (c.foreign()) t.putString("people", c.people);
@@ -200,7 +200,7 @@ public final class CityState extends SavedData {
                 c.wall = t.getBoolean("wall");
                 c.working = t.getBoolean("working");
                 c.auto = t.getBoolean("auto");
-                c.grow = !t.contains("grow") || t.getBoolean("grow");
+                c.started = t.getBoolean("started");
                 c.ground = t.getByteArray("ground");
                 c.walled = t.getBoolean("walled");
                 if (t.contains("people")) c.people = t.getString("people");

@@ -16,7 +16,7 @@ Ware kaufen, verkaufen und zwischen Rom und der eigenen Stadt verschicken (Konze
 - Lager in Rom für 8 Lasten, durch Mieten 20, 40, 80.
 - **Maultierzüge** mit bis zu 24 Lasten zwischen Rom und der eigenen Stadt, höchstens drei zugleich. Sie sind echte Karawanen (`trade/caravan`, Feld `owner`): Sie brauchen Zeit, nehmen fertige Straßen, erscheinen in der Nähe
   eines Spielers auf dem Weg und lassen sich begleiten.
-- Ware kommt aus Staatsspeicher und Lagerhaus der Stadt und geht in den Staatsspeicher. Lagerhäuser in ungeladenen Gegenden werden dafür kurz geladen (`ColonyAccess.wake`).
+- Ware kommt aus dem Staatsspeicher der Stadt und geht in den Staatsspeicher. Lagerhäuser in ungeladenen Gegenden werden dafür kurz geladen (`ColonyAccess.wake`).
 - **Räuber** überfallen Züge nur an echten Lagern am Weg (45 % ohne Bewacher, jeder Bewacher senkt das um knapp die Hälfte, bis vier). Wer das Lager aushebt oder den Zug begleitet, ist sicher.
 - Ist das Lager in Rom voll, verkauft der Schreiber den Rest sofort; die Denare gibt es beim nächsten Besuch.
 

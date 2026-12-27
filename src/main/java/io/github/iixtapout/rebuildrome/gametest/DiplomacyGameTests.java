@@ -84,6 +84,29 @@ public final class DiplomacyGameTests {
         helper.succeed();
     }
 
+    /** Every people has wares, Rome included (Finn, 27.12.: "Der Händler macht nichts wenn ich auf ihn klicke"), and nobody hires soldiers of others by a click. */
+    @GameTest(template = "empty_small")
+    public static void every_merchant_trades_and_no_soldier_is_for_hire(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        var p = player(level, 500);
+        BlockPos at = helper.absolutePos(new BlockPos(4, 1, 4));
+        for (String people : java.util.List.of("roman", "greek", "gallic", "germanic", "thracian", "scythian", "carthaginian", "egyptian", "illyrian")) {
+            SettlementState s = settlement(level, people, "Forum" + System.nanoTime() % 100000, at, 1);
+            var trader = SettlementMarket.spawnTrader(level, s, at).orElseThrow();
+            var click = new PlayerInteractEvent.EntityInteract(p, InteractionHand.MAIN_HAND, trader);
+            SettlementMarket.onInteract(click);
+            helper.assertTrue(!click.isCanceled() && trader.getOffers().size() >= 5, people + " merchant has " + trader.getOffers().size() + " offers");
+            trader.discard();
+            var culture = CultureRegistry.INSTANCE.get(ResourceLocation.fromNamespaceAndPath(RebuildRome.MOD_ID, people)).orElseThrow();
+            var soldier = io.github.iixtapout.rebuildrome.military.Garrison.spawnUnit(level, culture.unitRoles().getFirst(), at, s.factionId());
+            var hire = new PlayerInteractEvent.EntityInteract(p, InteractionHand.MAIN_HAND, soldier);
+            io.github.iixtapout.rebuildrome.military.NotForHire.onInteract(hire);
+            helper.assertTrue(hire.isCanceled() && !Integrations.units().owned(soldier), people + " soldier can be hired by a click");
+            soldier.discard();
+        }
+        helper.succeed();
+    }
+
     @GameTest(template = "empty_small")
     public static void merchant_prices_follow_diplomacy(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();

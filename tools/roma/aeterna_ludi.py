@@ -232,8 +232,17 @@ def colosseum():
                             m.set(x, y, z, GOLD if y in (1, 5) else PORPHYRY)
                     else:
                         m.set(x, 5, z, BARS)
-                if k in (22, 24, 25, 26) and h(k) <= 7:
-                    m.set(x, 7 if h(k) < 7 else h(k), z, MARBLE); m.set(x, 6, z, None) if w < 2 else None
+                if 20 <= k < 27 and h(k) <= 9:                             # where the seats are lower than the way it has a vault of its own
+                    for y in range(7, max(8, h(k)) + 1):
+                        m.set(x, y, z, MARBLE)
+                    m.set(x, 6, z, MARBLE if w == 2 else None)
+                elif k == 27:
+                    m.set(x, 8, z, slab("smooth_quartz") if w != 0 else GOLD)
+            side = abs(dz) if abs(dx) > A - K - 4 else abs(dx) if dz > 0 and abs(dz) > B - K - 4 else 9
+            if side == 3 and 20 <= k < K and h(k) <= 9:                       # cheeks beside it: nobody falls from his seat into the way of the lions
+                for y in range(1, 9):
+                    m.set(x, y, z, STONE if y < h(k) - 1 else MARBLE)
+                m.set(x, 9, z, slab("smooth_quartz"))
             # sails over every other bay, fixed to the masts
             if 1 <= kk < 15 and (bay // 4) % 2 == 0:
                 y = 33 - int((kk - 1) * 0.28)
@@ -281,6 +290,12 @@ def colosseum():
         for k, y in ((8, 6), (14, 11)):
             x, z = int(round(cx + (A - k) * math.cos(a))), int(round(cz + (B - k) * math.sin(a)))
             glow(m, x, y, z, x, y, z, 6, 12)
+    # lamps along the four ways to the sand, under their vaults
+    for k in range(9, 26, 4):
+        for x, z in ((cx, cz + B - k), (cx, cz - B + k), (cx + A - k, cz), (cx - A + k, cz)):
+            top = next((y for y in range(2, 9) if m.get(x, y, z) != AIR), None)
+            if top and top > 4:
+                m.set(x, top - 1, z, d.lantern())
     # sand: lifts, stage scenery
     for dx, dz in ((-12, 0), (12, 0), (-6, -6), (6, -6), (-6, 6), (6, 6), (0, 0)):
         m.set(cx + dx, 0, cz + dz, MC + "spruce_trapdoor[facing=north,half=top,open=false,powered=false,waterlogged=false]")

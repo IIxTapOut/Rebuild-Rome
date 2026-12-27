@@ -66,7 +66,7 @@ public final class TravelScreen extends Screen {
         for (int k = 0; k < goals().size(); k++) {
             CompoundTag g = goals().getCompound(k);
             int id = g.getInt("id");
-            Button b = Button.builder(t("board", g.getInt("fare")), q -> PacketDistributor.sendToServer(new RomeNetwork.Act("ride " + id))).bounds(left + W - 116, top + 50 + k * ROW, 108, 18).build();
+            Button b = RomanButton.builder(t("board", g.getInt("fare")), q -> PacketDistributor.sendToServer(new RomeNetwork.Act("ride " + id))).bounds(left + W - 116, top + 50 + k * ROW, 108, 18).build();
             b.active = minecraft.player != null && minecraft.player.getAbilities().instabuild || data.getInt("denarii") >= g.getInt("fare");
             addRenderableWidget(b);
         }

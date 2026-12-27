@@ -4,21 +4,34 @@ Stand 2026-12-21. Code: `road/` (`RoadRules` rein + Unit-Test, `RoadStyle`, `Roa
 
 ## Warum kein RoadWeaver
 RoadWeaver (MIT) verbindet nur Strukturen der Weltgenerierung, ist laut eigener Seite **inkompatibel mit Tectonic v3**
-(unser Paket) und baut nicht in schon geladenen Chunks. Unsere Siedlungen entstehen zur Laufzeit, Kolonien baut der
+(unser Paket) und baut nicht in schon geladenen Chunks. Unsere Siedlungen entstehen zur Laufzeit, Städte baut der
 Spieler – deshalb ein eigenes Netz.
 
-## Netz
-- **KI-Straßen:** jede Siedlung wird ~1 min nach ihrer Gründung mit ihren natürlichen Nachbarn verbunden
-  (Relative-Neighbourhood-Graph, max. 3, ≤ 1100 Blöcke) → dünnes Netz ohne Parallelstraßen. Sofort fertig.
-- **Spieler-Straßen:** jede Kolonie zu eigenen Kolonien und zu Reichen mit Handel/Bündnis bzw. eigenen Provinzen
-  (max. 3 je Kolonie, Prüfung jede Minute). Straßenbauer legen 240 Blöcke pro Spieltag, von beiden Enden her;
+## Netz (`RoadNet`, neu am 27.12.)
+Finn: „… dass die ganzen Ländereien, die ganzen Dörfer und Städte und auch die Hauptstädte verbunden werden.“ Ziel: Alles, was auf demselben Land liegt, hängt zusammen.
+
+1. **Fernstraßen** verbinden zuerst die Hauptstädte, sobald ihre Plätze feststehen, also bevor jemand sie gesehen hat (`k:<Volk>` als Knoten, Ende vor dem künftigen Bauland). Immer das kürzeste
+   Paar, das noch nicht zusammenhängt; geht es nicht, das nächste. Danach bekommt Rom bis zu drei. Steht die Stadt, heißt der Knoten `s:<id>` und die Straßen werden an ihre Tore gelegt (`RoadService.founded`).
+   Im Umkreis des Baulands wird vorher nichts gepflastert.
+2. **Jedes Dorf** und die eigene Stadt hängen sich dort an, wo es am nächsten ist: an einen Ort oder als **Abzweig** an eine Straße, die vorbeiführt (`j:<Straße>:<x>:<z>`, mindestens 130 Blöcke von deren Enden, bis
+   1.700 Blöcke, bis zu acht Versuche).
+3. **Querstraßen** zu den natürlichen Nachbarn (höchstens 3 je Dorf, 5 je Hauptstadt) nur, wenn der Weg über das Netz mehr als 1,6-mal so weit wäre. Vorher liefen Straßen nebeneinander her.
+
+Eine Straße wird nach der anderen geplant, das Land um den Spieler zuerst. Nur Orte jenseits von breitem Wasser bleiben ohne Straße: Führt ein Weg über mehr als 84 Blöcke Wasser, wird diese Stelle gesperrt und
+ein anderer gesucht (bis zu fünfmal).
+- **Reisen über mehrere Straßen:** `RoadNet.way` sucht den kürzesten Weg über das Netz samt Abzweigen. Karawanen und Fracht fahren auch durch andere Orte (über deren Platz), Heere nur daran vorbei (`RoadService.march`).
+- **Karte:** Die große JourneyMap-Karte zeigt die Straßen zu allen Orten, die man kennt, auch über unerforschtes Land (`JourneyMapRoads`).
+- **Prüfen:** `/rebuildrome roads net` zählt, wie viele Orte zusammenhängen. Im Testclient schreibt `roads <name> [Raster]` das Netz mit Gelände nach `run/rr_exports`, `tools/draw_roads.py` malt daraus eine Karte.
+  Testwelt vom 27.12.: 5 von 5 erreichbaren Hauptstädten und alle Dörfer zusammen, vier Reiche liegen dort jenseits des Meeres.
+- **Spieler-Straßen:** jede Stadt zu eigenen Städten und zu Reichen mit Handel/Bündnis bzw. eigenen Provinzen
+  (max. 4 je Stadt, Prüfung jede Minute, nur wo das Netz ein Umweg wäre). Straßenbauer legen 480 Blöcke pro Spieltag, von beiden Enden her;
   Meldung beim Start, Meldung + Chronik bei Fertigstellung. Immer römischer Stil.
 - Stil einer KI-Straße: der höher entwickelte der beiden Enden (Römer > Griechen > Barbaren).
 - Enden (seit 22.12.): das **Ende der Hauptstraße vor dem günstigsten Tor** (`MainStreets.exits`), danach 14 Blöcke
-  geradeaus. Hat die Kolonie einen Stadtplan (`stadtplaner.md`), das Ende ihrer Hauptstraße vor dem günstigsten Stadttor; ältere Straßen in die
-  Kolonie werden beim Annehmen des Plans dorthin umgelegt und in der Stadt zurückgebaut. Sonst das eigene Stadttor (`walls/porta` aus dem Roma-Paket, nächstes zum Ziel), sonst 26 Blöcke
-  vor dem Kolonie-Zentrum. Vorher endeten Straßen irgendwo am Planrand, ohne Verbindung zur Dorfstraße.
-- Gemieden: andere Siedlungen (+8), Kolonien (r 48), Räuberlager (r 30).
+  geradeaus. Hat die Stadt einen Stadtplan (`stadtplaner.md`), das Ende ihrer Hauptstraße vor dem günstigsten Stadttor; ältere Straßen in die
+  Stadt werden beim Annehmen des Plans dorthin umgelegt und in der Stadt zurückgebaut. Sonst das eigene Stadttor (`walls/porta` aus dem Roma-Paket, nächstes zum Ziel), sonst 26 Blöcke
+  vor dem Stadt-Zentrum. Vorher endeten Straßen irgendwo am Planrand, ohne Verbindung zur Dorfstraße.
+- Gemieden: andere Siedlungen (+8), Städte (r 48), Räuberlager (r 30).
 
 ## Planung (Hintergrund-Thread)
 **Schätzhöhe (24.12. berichtigt):** `roughGround` lag überall 6 bis 8 Blöcke zu tief, flache Wiesen galten als Wasser. Grund: Der Generator zieht von dieser Dichte 0,703125 ab, die Oberfläche liegt deshalb bei
@@ -31,10 +44,10 @@ Hauptstädte nutzen dieselbe Schätzung.
    **Serpentinen (Finn 21.12.):** ab 0,2 Steigung wird es schnell teuer, über 0,45 ist ein Schritt verboten
    (nur je 2 Rasterpunkte an den Enden dürfen steiler sein, wegen Siedlungsterrassen). Steile Hänge werden so schräg
    bzw. in Kehren erklommen. Findet sich gar kein Weg, wird mit Grenze 1,6 nachgeplant (Log-Meldung).
-2. Chaikin-Glättung, alle 1 Block abgetastet → Mittellinie in Achtelblöcken (`fx/fz`, glatte Diagonalen). Wasser > 56 Blöcke am Stück → keine Straße.
+2. Chaikin-Glättung, alle 1 Block abgetastet → Mittellinie in Achtelblöcken (`fx/fz`, glatte Diagonalen). Wasser > 84 Blöcke am Stück → außen herum.
 
 ## Legen (Server-Thread, nur geladene Chunks)
-Die Straße wird in **Abschnitten zu 32 Punkten** gelegt, sobald der Abschnitt ±64 Punkte samt 12 Blöcken Seitenraum
+Die Straße wird in **Abschnitten zu 32 Punkten** gelegt, sobald der Abschnitt ±90 Punkte samt 12 Blöcken Seitenraum
 geladen ist – mit den **echten Höhen** der Welt (auch vom Spieler veränderte). Höhenprofil: gleitender Mittelwert,
 Brücken (Deck 3 über Wasser, 2 Punkte Widerlager) und schon gelegte Nachbarn sind fest, Steigung ≤ 0,4
 (halbe Stufen als Platten). Querschnitt römisch: Pflaster ±1,5, Randstein bis 2,5, Bankett bis 3,5, außerhalb
@@ -52,10 +65,10 @@ Spielerbauten bleiben unberührt.
 ## Weitere Verknüpfungen
 - **Karawanen** fahren auf fertigen Straßen (Weg entlang der Mittellinie, ⅓ schneller).
 - **Via Romana** erkennt die Pflasterblöcke als Weg (Namen enthalten polished/basalt/cobble/_slab).
-- Befehle: `/rebuildrome roads list|here|finish`. Autotest-Szenen `road` (Straße zum höchsten Punkt in der Nähe,
+- Befehle: `/rebuildrome roads list|net|here|finish`. Autotest-Szenen `road` (Straße zum höchsten Punkt in der Nähe,
   Wegweiser, Nachtbild) und `road_hill` (künstlicher steiler Berg → Serpentinen), GameTest
   `roman_road_crosses_hill_pond_and_wood`.
 
 ## Offen
-Spieler gibt Straßen selbst in Auftrag (Denare), Wegweiser an Kreuzungen mitten auf der Strecke, Straßenbauer als
+Spieler gibt Straßen selbst in Auftrag (Denare), Wegweiser an Abzweigen, Straßenbauer als
 sichtbare NPCs, Einschnitt-Böschungen oben begrünen.

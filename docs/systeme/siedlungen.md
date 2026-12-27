@@ -117,15 +117,14 @@ kein Haus gemeldet werden, außer gewollt offene (Domus zum Hof, Kastell- und Ma
 `own_blueprints_use_only_existing_blocks` findet Blöcke, die es nicht gibt (so fehlten bis 22.12. alle Kronleuchter).
 
 ## Ausbaustufen
-MineColonies-Gebäude haben 5 Stufen, jede ist ein eigener Bauplan (`…1.blueprint` … `…5.blueprint`).
+Viele Gebäude haben 5 Stufen, jede ist ein eigener Bauplan (`…1.blueprint` … `…5.blueprint`).
 KI-Siedlungen nutzen dieselben Stufen: Gründung mit Stufe 1, Wachstum = Umbau auf die nächste Stufe auf derselben
 Parzelle (Parzelle wird bei Gründung für die größte Stufe reserviert). Nach jedem Umbau läuft der Terrain-Pass erneut.
 
 ## Blueprints
-- Format: Structurize-Blueprints (gleiches Format wie MineColonies-Stilpakete) → wir können vorhandene
+- Format: Structurize-Blueprints (eigener Leser, der Mod selbst ist nicht nötig) → wir können vorhandene
   Stile (Ancient Athens, Gaulish Village …) mitbenutzen und eigene ergänzen.
 - Pool-Dateien je Kultur und Rolle in `data/rebuildrome/rebuildrome/blueprint_pools/`.
-- Beim Platzieren ersetzt ein Processor MineColonies-Hüttenblöcke durch Deko-Blöcke.
 
 ## Umsetzung Raster-Layout (Stand 20.12.2026)
 - `GridPlanner.Params.DEFAULT`: Radius 60, Agora 25×25, Hauptstraßen 3 breit, Seitenstraßen 2 breit, Blockgröße 38
@@ -203,6 +202,6 @@ Generatoren in `tools/roma/`: `peoples_parts.py` (gemeinsame Bauteile), `peoples
 - **Wachen** (`Duty.alarm`): Garnisonssoldaten greifen Monster im Umkreis von 20 Blöcken an, auch Creeper.
 - **Reparaturen** (`RepairService`, `RepairState`): Explosionen in fremden Dörfern lassen nichts fallen. Alle zerstörten Blöcke
   werden mit Inhalt notiert; nach 15 s Ruhe und ohne Monster in der Nähe geht ein Mann der Garnison hin und setzt sie wieder ein,
-  Boden und Wände zuerst. In der eigenen Kolonie verhindert MineColonies solche Schäden schon selbst.
+  Boden und Wände zuerst. 
 - Tests: `SafeZoneTest`; GameTests `no_monsters_appear_inside_the_village`, `guards_hunt_monsters`,
   `villagers_close_the_holes_of_a_creeper`.

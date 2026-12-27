@@ -59,6 +59,20 @@ public final class MapService {
             boolean own = pf.isPresent() && pf.get().equals(s.factionId());
             Relation rel = pf.isPresent() && s.factionId() != null ? DiplomacyState.get(level).relation(pf.get(), s.factionId()) : Relation.NEUTRAL;
             t.putString("status", own ? "PROVINCE" : rel.status().name());
+            t.putBoolean("capital", s.capital());
+            list.add(t);
+        }
+        for (var o : io.github.iixtapout.rebuildrome.town.TownState.get(level).towns()) {
+            if (!io.github.iixtapout.rebuildrome.town.TownService.member(o, player)) continue;
+            CompoundTag t = tomb(level, java.util.UUID.nameUUIDFromBytes(("town " + o.id).getBytes()), o.name, o.center.getX(), o.center.getY(), o.center.getZ());
+            t.putString("culture", "roman");
+            t.putString("status", "OWN");
+            list.add(t);
+        }
+        net.minecraft.core.BlockPos spot = io.github.iixtapout.rebuildrome.city.CitySites.spot(player);
+        if (spot != null) {
+            CompoundTag t = tomb(level, java.util.UUID.nameUUIDFromBytes(("spot " + player.getUUID()).getBytes()), net.minecraft.network.chat.Component.translatable("rebuildrome.city.site.mark").getString(), spot.getX(), spot.getY(), spot.getZ());
+            t.putString("status", "SPOT");
             list.add(t);
         }
         for (var c : io.github.iixtapout.rebuildrome.bandits.BanditState.get(level).camps()) {
@@ -89,6 +103,7 @@ public final class MapService {
                 t.putString("culture", c.culture);
                 t.putInt("tier", 5);
                 t.putString("status", "NEUTRAL");
+                t.putBoolean("capital", true);
                 list.add(t);
             }
             if (c.wonderBuilt && c.wonder != null)
@@ -112,9 +127,12 @@ public final class MapService {
             t.putString("status", "ARMY");
             list.add(t);
         }
+        java.util.Set<String> known = new java.util.HashSet<>();                  // places whose roads belong on his map
+        for (int k = 0; k < list.size(); k++) known.add(list.getCompound(k).getInt("x") + " " + list.getCompound(k).getInt("z"));
         CompoundTag root = new CompoundTag();
         root.put("settlements", list);
         root.put("realms", realms(level));
+        root.put("roads", io.github.iixtapout.rebuildrome.road.RoadNet.known(level, known));
         return root;
     }
 

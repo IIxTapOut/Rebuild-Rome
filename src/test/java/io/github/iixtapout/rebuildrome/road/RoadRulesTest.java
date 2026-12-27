@@ -27,6 +27,18 @@ class RoadRulesTest {
         assertTrue(path.stream().filter(p -> p[0] >= 100 && p[0] <= 140).allMatch(p -> p[1] >= 30), "must pass the hill");
     }
 
+    /** A lake 300 blocks wide with a shore in the south: no way across it, one round it. */
+    @Test
+    void routeLeadsRoundALake() {
+        RoadRules.Terrain lake = new RoadRules.Terrain() {
+            @Override public int ground(int x, int z) { return x > 200 && x < 500 && z < 260 ? 50 : 65; }
+            @Override public int water(int x, int z) { return ground(x, z) == 50 ? 63 : Integer.MIN_VALUE; }
+        };
+        List<int[]> path = RoadRules.findPath(lake, 0, 0, 700, 0, 60000);
+        assertFalse(path.isEmpty(), "no way round the lake");
+        assertTrue(path.stream().filter(p -> p[0] > 250 && p[0] < 450).allMatch(p -> p[1] > 200), "through the lake");
+    }
+
     @Test
     void steepHillsideIsClimbedInSerpentines() {
         // a long hillside: 0.8 blocks up per block between z=40 and z=140

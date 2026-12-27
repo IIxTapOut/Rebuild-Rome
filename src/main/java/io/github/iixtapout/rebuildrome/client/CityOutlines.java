@@ -30,7 +30,7 @@ public final class CityOutlines {
     public static void render(RenderLevelStageEvent e) {
         CitySheet s = CitySheet.current;
         var mc = Minecraft.getInstance();
-        if (e.getStage() != RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS || s == null || mc.player == null || !CityPlanScreen.outlinesShown() || s.groma.asLong() != groma) return;
+        if (e.getStage() != RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS || s == null || mc.player == null || !TownScreen.outlinesShown() || s.groma.asLong() != groma) return;
         if (!proposal && !mc.player.isHolding(RRRegistries.GROMA_ITEM.get())) return;
         Vec3 cam = e.getCamera().getPosition();
         if (Math.abs(cam.x - s.groma.getX()) > 260 || Math.abs(cam.z - s.groma.getZ()) > 260) return;

@@ -1,6 +1,6 @@
 # ADR-0002: MineColonies als Stadtkern, eigene KI-Siedlungen statt Millénaire
 
-**Status:** angenommen · **Datum:** 2026-12-20
+**Status:** für die Stadt des Spielers ersetzt durch ADR-0013 · **Datum:** 2026-12-20
 
 ## Kontext
 Der Spieler soll ein Dorf mit NPCs aufbauen, die bauen und sammeln. Fremde Kulturen sollen eigene Siedlungen haben.

@@ -77,21 +77,21 @@ public final class RomeScreen extends Screen {
         top = Math.max(4, (height - h) / 2);
         switch (kind) {
             case "calendar" -> {
-                addRenderableWidget(Button.builder(t("people.button"), b -> send("people")).bounds(left + 8, top + h - 24, 74, 18).build());
-                addRenderableWidget(Button.builder(t("places.button"), b -> send("place")).bounds(left + 140, top + h - 24, 42, 18).build());
-                if (data.getBoolean("affair")) addRenderableWidget(Button.builder(t("affair.button"), b -> send("affair")).bounds(left + 185, top + h - 24, 66, 18).build());
-                addRenderableWidget(Button.builder(t("trade.button"), b -> send("trade")).bounds(left + 85, top + h - 24, 52, 18).build());
+                addRenderableWidget(RomanButton.builder(t("people.button"), b -> send("people")).bounds(left + 8, top + h - 24, 74, 18).build());
+                addRenderableWidget(RomanButton.builder(t("places.button"), b -> send("place")).bounds(left + 140, top + h - 24, 42, 18).build());
+                if (data.getBoolean("affair")) addRenderableWidget(RomanButton.builder(t("affair.button"), b -> send("affair")).bounds(left + 185, top + h - 24, 66, 18).build());
+                addRenderableWidget(RomanButton.builder(t("trade.button"), b -> send("trade")).bounds(left + 85, top + h - 24, 52, 18).build());
                 Event e = event(chosen);
                 int time = data.getInt("time");
                 if (chosen == 0 && data.getBoolean("here") && (e == Event.GAMES || e == Event.RACES) && !data.getBoolean("held") && time >= e.from - 1500 && time < e.to || data.getBoolean("running") && (e == Event.GAMES || e == Event.RACES) && chosen == 0)
-                    addRenderableWidget(Button.builder(t("seat"), b -> { send("seat " + (e == Event.RACES ? "circus" : "colosseum")); onClose(); }).bounds(left + w - 118, top + h - 24, 110, 18).build());
-                else if (data.getBoolean("desk")) addRenderableWidget(Button.builder(t("desk.button"), b -> send("desk")).bounds(left + w - 98, top + h - 24, 90, 18).build());
+                    addRenderableWidget(RomanButton.builder(t("seat"), b -> { send("seat " + (e == Event.RACES ? "circus" : "colosseum")); onClose(); }).bounds(left + w - 118, top + h - 24, 110, 18).build());
+                else if (data.getBoolean("desk")) addRenderableWidget(RomanButton.builder(t("desk.button"), b -> send("desk")).bounds(left + w - 98, top + h - 24, 90, 18).build());
             }
             case "bets" -> {
                 int on = data.getInt("on");
                 for (int k = 0; k < ArenaRules.STAKES.length; k++) {
                     int s = ArenaRules.STAKES[k];
-                    Button b = Button.builder(t("bet.stake", s), q -> { stake = s; rebuildWidgets(); }).bounds(left + 8 + k * 60, top + h - 24, 56, 18).build();
+                    Button b = RomanButton.builder(t("bet.stake", s), q -> { stake = s; rebuildWidgets(); }).bounds(left + 8 + k * 60, top + h - 24, 56, 18).build();
                     b.active = on < 0 && stake != s && data.getInt("denarii") >= s;
                     addRenderableWidget(b);
                 }
@@ -99,10 +99,10 @@ public final class RomeScreen extends Screen {
                 for (int k = 0; k < runners.size(); k++) {
                     int n = k;
                     if (races) {
-                        Button f = Button.builder(Component.literal(data.getInt("stable") == k ? "★" : "☆"), q -> send("stable " + n)).bounds(left + w - 92, top + 46 + k * 24, 18, 18).tooltip(net.minecraft.client.gui.components.Tooltip.create(t(data.getInt("stable") == k ? "stable.mine" : "stable.join"))).build();
+                        Button f = RomanButton.builder(Component.literal(data.getInt("stable") == k ? "★" : "☆"), q -> send("stable " + n)).bounds(left + w - 92, top + 46 + k * 24, 18, 18).tooltip(net.minecraft.client.gui.components.Tooltip.create(t(data.getInt("stable") == k ? "stable.mine" : "stable.join"))).build();
                         addRenderableWidget(f);
                     }
-                    Button b = Button.builder(t(on == k ? "bet.yours" : "bet.on"), q -> send("bet " + n + " " + stake)).bounds(left + w - 70, top + 46 + k * 24, 62, 18).build();
+                    Button b = RomanButton.builder(t(on == k ? "bet.yours" : "bet.on"), q -> send("bet " + n + " " + stake)).bounds(left + w - 70, top + 46 + k * 24, 62, 18).build();
                     b.active = on < 0 && data.getInt("denarii") >= stake;
                     addRenderableWidget(b);
                 }
@@ -111,7 +111,7 @@ public final class RomeScreen extends Screen {
                 String topic = data.getString("topic");
                 for (int k = 0; k < 3; k++) {
                     int n = k;
-                    addRenderableWidget(Button.builder(t("senate.topic." + topic + "." + PARTY[k]), b -> { send("advise " + n); onClose(); }).bounds(left + 8, top + 62 + k * 34, w - 16, 18).build());
+                    addRenderableWidget(RomanButton.builder(t("senate.topic." + topic + "." + PARTY[k]), b -> { send("advise " + n); onClose(); }).bounds(left + 8, top + 62 + k * 34, w - 16, 18).build());
                 }
             }
         }

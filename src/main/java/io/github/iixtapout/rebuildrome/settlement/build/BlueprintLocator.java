@@ -13,7 +13,7 @@ import java.util.Optional;
 /**
  * Finds blueprints inside installed style-pack mods. Style packs ship their files under
  * {@code blueprints/<namespace>/<pack>/...} in their jar, e.g.
- * {@code byzantine/Byzantine_for_1.20/fundamentals/house/classic1.blueprint}.
+ * {@code rebuildrome/roma/civil/domus1.blueprint}.
  */
 public final class BlueprintLocator {
     private BlueprintLocator() {}

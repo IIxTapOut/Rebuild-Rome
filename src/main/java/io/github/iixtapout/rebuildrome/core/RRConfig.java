@@ -135,7 +135,7 @@ public final class RRConfig {
             .comment("No settlements closer than this to the world spawn (room for the player's own city).")
             .defineInRange("settlements.minSpawnDistance", 400, 0, 10000);
     public static final ModConfigSpec.IntValue SETTLEMENT_MIN_COLONY_DISTANCE = BUILDER
-            .comment("No AI settlement closer than this to the centre of a player colony (MineColonies).")
+            .comment("No AI settlement closer than this to the centre of a player town.")
             .defineInRange("settlements.minColonyDistance", 300, 0, 10000);
     public static final ModConfigSpec.IntValue ARMY_RATION_MINUTES = BUILDER
             .comment("Every this many minutes recruited soldiers with little food get rations from the colony warehouse (Annona).")
@@ -221,25 +221,23 @@ public final class RRConfig {
     public static final ModConfigSpec.IntValue LIFE_MOST = BUILDER
             .comment("Never more townspeople than this at once in one city.")
             .defineInRange("life.most", 45, 0, 150);
-    public static final ModConfigSpec.BooleanValue LIFE_CITIZENS = BUILDER
-            .comment("Citizens of the colony spend their free time in the squares and gardens (benches, fountains, a chat).")
-            .define("life.citizens", true);
     public static final ModConfigSpec.BooleanValue LIFE_PATROLS = BUILDER
             .comment("Soldiers without a post walk their rounds through the streets of Rome and other capitals; in the player's city those he sends out.")
             .define("life.patrols", true);
+    public static final ModConfigSpec.BooleanValue LIFE_VILLAGES = BUILDER
+            .comment("People of their own in the villages of other peoples, there while a player is near.")
+            .define("life.villages", true);
 
     // --- Building / placement ---
+    public static final ModConfigSpec.DoubleValue BUILD_SPEED = BUILDER
+            .comment("How fast the builders of your town work and how fast people move in (1 = a cottage in one to two minutes).")
+            .defineInRange("build.speed", 1.0, 0.1, 50.0);
+    public static final ModConfigSpec.DoubleValue BUILD_COST = BUILDER
+            .comment("Factor on the wood, stone, brick and marble the buildings of your town need.")
+            .defineInRange("build.cost", 1.0, 0.0, 10.0);
     public static final ModConfigSpec.IntValue BLOCKS_PER_TICK = BUILDER
             .comment("World edits (terrain + buildings) per server tick done by the placement queue.")
             .defineInRange("build.blocksPerTick", 2048, 64, 65536);
-    public static final ModConfigSpec.BooleanValue PLAYER_BUILDING_TERRAIN = BUILDER
-            .comment("Blend the terrain around buildings finished by MineColonies builders.")
-            .define("build.playerBuildingTerrainPass", true);
-
-    public static final ModConfigSpec.BooleanValue ONLY_ROMAN_STYLES = BUILDER
-            .comment("Show only the building styles of the Roman city (Roma, Byzantine) in the build tool and when founding a colony.")
-            .define("build.onlyRomanStyles", true);
-
     public static final ModConfigSpec SPEC = BUILDER.build();
 
     private RRConfig() {}

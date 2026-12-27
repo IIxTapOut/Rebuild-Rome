@@ -64,6 +64,7 @@ Wer erst seine Dörfer nimmt, hat es an der Hauptstadt leichter.
   (`CapitalSites.World.floor`, `channel`), bevor die Stadt gegründet wird. Gemessen über sechs Welten: alle zwölf Häfen am Meer, Ausfahrt 0 bis 56 Blöcke.
   Messen über viele Welten: `RR_ARGS=-PcapitalSeeds=6 tools/gametests.sh WorldgenPreviewTests` (`[Census]`).
 - **Auf der Karte:** Der Platz steht fest, bleibt aber verborgen, bis ein Spieler in ein Dorf des Volks kommt (110 Blöcke). Dann ist die Hauptstadt markiert, auch in unerforschtem Land.
+- **Symbole auf beiden Karten** (27.12., `JourneyMapPlaces`, `tools/map_icons.py`): Rom, Hauptstädte, Städte, Dörfer, eigene Stadt, Gräber, Lager, Bestien und Heere als Bild mit Namen, unabhängig von den Wegpunkten.
 - **Reiche auf der Karte** (Finn, 24.12. 15:53): Sobald alle Plätze feststehen (`CapitalService.seats`, gut eine Minute nach dem Start einer neuen Welt), zeigt die große Karte jedes Reich
   mit Name und ungefährer Gegend. `settlement/gen/RealmMap` (rein, Unit-Test) legt die Mitte 300 bis 650 Blöcke neben die Hauptstadt, in jeder Welt in eine andere Richtung, und zieht darum einen
   unregelmäßigen Umriss von rund 1.550 Blöcken; zwischen Nachbarn liegt die Grenze auf halbem Weg. Die Hauptstadt liegt immer im eigenen Gebiet, nie in der Mitte. Gezeichnet wird in

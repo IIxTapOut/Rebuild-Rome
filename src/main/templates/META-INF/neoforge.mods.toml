@@ -29,13 +29,6 @@ side = "BOTH"
 # Kern-Mods des Pakets. Vorerst "optional", damit der Mod auch allein startet (Tests, Spikes).
 # Ab M4 auf "required" stellen.
 [[dependencies.${mod_id}]]
-modId = "minecolonies"
-type = "optional"
-versionRange = "[1.1.1400,)"
-ordering = "AFTER"
-side = "BOTH"
-
-[[dependencies.${mod_id}]]
 modId = "recruits"
 type = "optional"
 versionRange = "[1.15.2,)"

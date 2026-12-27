@@ -6,8 +6,7 @@ import net.minecraft.server.level.ServerLevel;
 import java.util.function.Consumer;
 
 /**
- * Everything the core needs from the player's city system. Implemented by integration/minecolonies.
- * Core modules must only use this interface, never MineColonies classes directly.
+ * Everything the rest of the mod needs from the player's towns. Implemented by {@code town/Towns}; up to 0.7 by MineColonies, hence the name.
  */
 public interface ColonyAccess {
 
@@ -60,46 +59,17 @@ public interface ColonyAccess {
     /** Two opposite corners of every finished building. */
     default java.util.List<BlockPos[]> buildingAreas(ServerLevel level, int colonyId) { return java.util.List.of(); }
 
-    /** A hut of the colony, finished or not. {@code hut} = id of the hut block, {@code level} 0 = not built yet. */
-    record Building(String hut, int level, BlockPos pos, BlockPos corner1, BlockPos corner2) {}
+    /** A building, finished or not: {@code path} of its blueprint without level, {@code level} 0 = not built yet. */
+    record Building(String path, int level, BlockPos pos, BlockPos corner1, BlockPos corner2) {}
 
-    /** All huts of the colony, those still under construction included. */
+    /** All buildings, those still under construction included. */
     default java.util.List<Building> buildings(ServerLevel level, int colonyId) { return java.util.List.of(); }
-
-    /** Names of all style packs the colonies of this level build with. */
-    default java.util.Set<String> stylePacks(ServerLevel level) { return java.util.Set.of(); }
 
     /** Does this place lie inside the colony's border? */
     default boolean claims(ServerLevel level, int colonyId, BlockPos pos) { return false; }
 
     /** Adds the land within {@code chunks} chunks around a place to the colony, as far as nobody else owns it. */
     default void claim(ServerLevel level, int colonyId, BlockPos around, int chunks) {}
-
-    /**
-     * What became of an order. {@code WAITING}: the hut is there, but nobody works in it yet (ask again later);
-     * {@code NO_BUILDER}: the colony has no builder with a finished hut; {@code NOT_YET}: research is missing.
-     */
-    enum Order { ORDERED, NO_COLONY, OUTSIDE, NOT_YET, BLOCKED, WAITING, NO_BUILDER }
-
-    /**
-     * Has the colony's builders put up a new building, the way the build tool does it.
-     *
-     * @param hut    id of the hut block, or null for a decoration
-     * @param path   blueprint of the first level inside the pack
-     * @param anchor where the hut block (or the anchor of the decoration) goes; {@code turns} = clockwise quarter turns
-     * @param name   translation key shown in the list of orders (decorations)
-     */
-    default Order orderNew(ServerLevel level, int colonyId, String hut, String pack, String path, BlockPos anchor, int turns, String name,
-                           net.minecraft.world.entity.player.Player player) { return Order.NO_COLONY; }
-
-    /**
-     * Has a hut raised by one level. {@code NOT_YET}: no builder is good enough or research is missing; {@code BLOCKED}: it has
-     * its highest level already, or there is no blueprint for the next one.
-     */
-    default Order upgradeHut(ServerLevel level, int colonyId, BlockPos hut, net.minecraft.world.entity.player.Player player) { return Order.NO_COLONY; }
-
-    /** Founds the player's colony with its town hall at {@code pos} (the hut is placed, its order follows once there is a builder); returns its id or −1. */
-    default int found(ServerLevel level, BlockPos pos, net.minecraft.world.entity.player.Player owner, String name, String pack, String path, int turns) { return -1; }
 
     /** Dev/test helper: founds a real colony (GameTests only); returns its id or -1. */
     int createColonyForTest(ServerLevel level, BlockPos pos, net.minecraft.world.entity.player.Player owner, String name);
@@ -108,46 +78,11 @@ public interface ColonyAccess {
     default boolean addBuildingForTest(ServerLevel level, BlockPos pos, String hut, int buildingLevel,
                                        net.minecraft.world.entity.player.Player placer) { return false; }
 
-    /** Loads the storehouses of a colony nobody is in, so that goods can be counted, fetched and brought there from afar. */
-    default void wake(ServerLevel level, int colonyId) {}
-
-    /** Raiders are in the colony. */
-    default boolean raided(ServerLevel level, int colonyId) { return false; }
-
-    /**
-     * The citizens spend their free time in this town. Called every other second while a player is about; every worker gets
-     * one short break a day. Never while they sleep, eat, are ill or the colony is raided.
-     */
-    default void leisure(ServerLevel level, int colonyId, Leisure town) {}
-
     /** All citizens are in a better mood for some days (great games). */
     default void cheer(ServerLevel level, int colonyId, int days) {}
 
-    /** Dev/test helper: what the workers wait for, with who is to bring it. */
-    default java.util.List<String> wantsForTest(ServerLevel level, int colonyId) { return java.util.List.of(); }
-
-    /** Dev/test helper: hands every worker what he has asked for; returns what that was. */
-    default java.util.List<String> supplyForTest(ServerLevel level, int colonyId) { return java.util.List.of(); }
-
     /** Dev/test helper: that many new citizens appear at the town centre; returns their entities. */
     default java.util.List<net.minecraft.world.entity.Entity> settleForTest(ServerLevel level, int colonyId, int count) { return java.util.List.of(); }
-
-    /** Dev/test helper: gives every builder's hut somebody to work there, and its first level if {@code finished}. */
-    default void staffBuildersForTest(ServerLevel level, int colonyId, boolean finished) {}
-
-    /** Makes things: returns how many of {@code count} pieces were made. */
-    interface Maker {
-        int make(net.minecraft.world.item.ItemStack thing, int count);
-
-        /** Could one piece be made right now? */
-        boolean can(net.minecraft.world.item.ItemStack thing);
-    }
-
-    /**
-     * Every thing a builder waits for and nobody in the colony brings is offered to {@code maker}. What he makes goes to the
-     * warehouse, or to the builder himself if there is none. Returns how many pieces that were.
-     */
-    default int serveBuilders(ServerLevel level, int colonyId, boolean warehouse, Maker maker) { return 0; }
 
     /** Puts items into the colony's first warehouse; returns how many fit. */
     default int putInStorage(ServerLevel level, int colonyId, net.minecraft.world.item.ItemStack stack) { return 0; }
@@ -158,12 +93,6 @@ public interface ColonyAccess {
     /** Turns a position relative to the anchor of a blueprint the way the builders do for this orientation. */
     default BlockPos turn(BlockPos relative, int orientation) { return relative; }
 
-    /**
-     * Orders the colony's builders to turn a decoration into another blueprint at the same place; false if that is not
-     * possible (no such colony, or an order for this place exists already). {@code name} = translation key.
-     */
-    default boolean orderUpgrade(ServerLevel level, int colonyId, StructureOrder to, String name, int fromLevel) { return false; }
-
     /** Gives every builder of the colony experience in his craft; returns how many learnt something. */
     default int trainBuilders(ServerLevel level, int colonyId, double experience) { return 0; }
 
@@ -173,7 +102,7 @@ public interface ColonyAccess {
     /** Dev/test helper: removes a colony created by {@link #createColonyForTest}. */
     void deleteColonyForTest(ServerLevel level, int colonyId);
 
-    /** No-op implementation when MineColonies is not installed. */
+    /** A world without towns. */
     ColonyAccess NONE = new ColonyAccess() {
         @Override public void onBuildingFinished(Consumer<BuildingFinished> listener) {}
         @Override public int citizenCount(int colonyId) { return 0; }

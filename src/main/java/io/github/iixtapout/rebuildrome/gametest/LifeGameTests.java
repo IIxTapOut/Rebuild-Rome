@@ -45,8 +45,6 @@ public final class LifeGameTests {
         var colonies = io.github.iixtapout.rebuildrome.integration.Integrations.colonies();
         var owner = net.neoforged.neoforge.common.util.FakePlayerFactory.get(level, new com.mojang.authlib.GameProfile(java.util.UUID.nameUUIDFromBytes("rr_life".getBytes()), "Otiosus"));
         int[] colony = {-1};
-        java.util.List<net.minecraft.world.entity.Entity> settlers = new java.util.ArrayList<>();
-        Map<String, Integer> idle = new java.util.TreeMap<>();
         java.util.List<net.minecraft.world.entity.Mob> legion = new java.util.ArrayList<>();
         int[] guard = new int[4];
         boolean[] steward = {false};
@@ -70,9 +68,7 @@ public final class LifeGameTests {
                 Crowd.observer = p;
                 level.setDayTime(2500);
                 clock[0] = 10;
-                BlockPos square = new BlockPos(c.x0 + c.plan.cx, c.plan.level[c.plan.cz * c.plan.w + c.plan.cx] + 1, c.z0 + c.plan.cz);
-                settlers.addAll(colonies.settleForTest(level, colony[0], 14));
-                settlers.forEach(e -> e.moveTo(square.getX() + 0.5, square.getY(), square.getZ() + 0.5));
+                colonies.settleForTest(level, colony[0], 14);
                 return;
             }
             Crowd k = crowd[0];
@@ -90,11 +86,6 @@ public final class LifeGameTests {
                     RebuildRome.LOGGER.info("[Life] off the ground: {}", m.describe());
             }
             most[0] = Math.max(most[0], k.people().size());
-            if (at < 2400 && at % 20 == 0) for (var e : settlers) {
-                Spot.Kind near = null;
-                for (Spot.Kind q : Spot.Kind.values()) for (Spot o : k.spots(q)) if (o.visited() && Math.hypot(o.x - e.getX(), o.z - e.getZ()) < 1.2) near = q;
-                idle.merge(!e.isAlive() ? "dead" : e.getVehicle() != null ? "sitting" : near != null ? "at " + near : e.getDeltaMovement().horizontalDistance() > 0.02 ? "walking" : "standing", 1, Integer::sum);
-            }
             if (at == 100) watch(level, c, colony[0], owner, legion, k);
             if (at == 100) {                                                 // a steward who works for the city is about near the town hall
                 CityPlace.master = owner;
@@ -126,7 +117,6 @@ public final class LifeGameTests {
                 cost[0] = k.cost();
                 RebuildRome.LOGGER.info("[Life] {} doors, {} people at most, {} seen in two minutes, roles {}, places used {}, {} µs per tick, off the ground {}", k.doors().size(), most[0], seen.size(), roles,
                         used, String.format(java.util.Locale.ROOT, "%.0f", cost[0]), air[0]);
-                RebuildRome.LOGGER.info("[Life] the {} colonists: {}", settlers.size(), idle);
                 level.setDayTime(18000);
             }
             if (at == 2400 + 2600) {
@@ -158,8 +148,6 @@ public final class LifeGameTests {
             require(most[0] >= 15, "only " + most[0] + " people out in the morning");
             require(seen.size() > most[0], "nobody new came out");
             for (Spot.Kind s : new Spot.Kind[]{Spot.Kind.SIT, Spot.Kind.WATER, Spot.Kind.BUY, Spot.Kind.SELL}) require(used.getOrDefault(s, 0) > 0, "nobody at " + s);
-            require(settlers.size() >= 10, "only " + settlers.size() + " colonists");
-            require(idle.getOrDefault("sitting", 0) > 0 && idle.getOrDefault("at TALK", 0) > 0, "the colonists do not use the squares: " + idle);
             require(air[0] < 60, air[0] + " times somebody walked in the air or in the ground");
             require(worst[0] <= Math.max(6, most[0] / 3), worst[0] + " people out at night");
             require(steward[0], "the steward is not at the town hall");

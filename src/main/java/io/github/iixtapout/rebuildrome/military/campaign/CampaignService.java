@@ -100,7 +100,7 @@ public final class CampaignService {
         if (st.campaigns().size() >= CampaignRules.MAX_CAMPAIGNS || inTheField(level, from.id()) || culture(from).isEmpty()) return Optional.empty();
         List<double[]> route = new ArrayList<>();
         route.add(new double[]{from.center().getX() + 0.5, from.center().getZ() + 0.5});
-        var road = RoadService.route(level, RoadState.settlementNode(from.id()), node);
+        var road = RoadService.march(level, RoadState.settlementNode(from.id()), node);
         road.ifPresent(route::addAll);
         route.add(new double[]{goal.getX() + 0.5, goal.getZ() + 0.5});
         Campaign c = new Campaign(UUID.randomUUID(), from.id(), to, colony, name, from.rank(), men, route, road.isPresent());

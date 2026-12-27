@@ -31,13 +31,21 @@ public final class LifeService {
 
     public static Crowd crowd(CityState.City c) { return CROWDS.get(c); }
 
+    /** The people of a village, by its id. */
+    public static Crowd crowd(java.util.UUID settlement) { return CROWDS.get(settlement); }
+
     public static void onServerTick(ServerTickEvent.Post event) {
         if (event.getServer().getTickCount() % 40 == 9)
             for (ServerLevel level : event.getServer().getAllLevels())
                 for (CityState.City c : CityState.get(level).cities())
                     if (c.opened >= 0 && !CROWDS.containsKey(c) && level.players().stream().anyMatch(p -> c.contains(p.blockPosition()))) CROWDS.put(c, new Crowd(level, new CityPlace(level, c, guests)));
+        if (event.getServer().getTickCount() % 40 == 29 && io.github.iixtapout.rebuildrome.core.RRConfig.LIFE_VILLAGES.get()) {
+            ServerLevel level = event.getServer().overworld();
+            for (var s : io.github.iixtapout.rebuildrome.settlement.sim.SettlementManager.get(level).all())
+                if (!s.capital() && s.roads() != null && !CROWDS.containsKey(s.id()) && level.players().stream().anyMatch(p -> VillagePlace.near(s, p))) CROWDS.put(s.id(), new Crowd(level, new VillagePlace(level, s)));
+        }
         CROWDS.entrySet().removeIf(e -> {
-            boolean gone = e.getKey() instanceof CityState.City c && (c.opened < 0 || !CityState.get(e.getValue().level).cities().contains(c)) || !tick(e.getValue());
+            boolean gone = e.getKey() instanceof java.util.UUID id && io.github.iixtapout.rebuildrome.settlement.sim.SettlementManager.get(e.getValue().level).all().stream().noneMatch(s -> s.id().equals(id)) || e.getKey() instanceof CityState.City c && (c.opened < 0 || !CityState.get(e.getValue().level).cities().contains(c)) || !tick(e.getValue());
             if (gone) { e.getValue().people().forEach(net.minecraft.world.entity.Entity::discard); e.getValue().patrols.sleep(); }
             return gone;
         });
@@ -68,7 +76,16 @@ public final class LifeService {
 
     // ------------------------------------------------------------------ what they say
 
+    private static boolean hostile(ServerLevel level, VillagePlace v, ServerPlayer p) {
+        DiplomacyState ds = DiplomacyState.get(level);
+        String mine = ds.playerFaction(p.getUUID()), theirs = v.village().factionId();
+        if (mine == null || theirs == null || mine.equals(theirs)) return false;
+        var s = ds.relation(mine, theirs).status();
+        return s == io.github.iixtapout.rebuildrome.diplomacy.Relation.Status.WAR || s == io.github.iixtapout.rebuildrome.diplomacy.Relation.Status.HOSTILE;
+    }
+
     static Component greeting(ServerLevel level, Place place, ServerPlayer p, boolean child) {
+        if (place instanceof VillagePlace v) return Crowd.line(child ? "village.child" : hostile(level, v, p) ? "village.hostile" : "village.greet", child ? 4 : hostile(level, v, p) ? 5 : 8);
         var office = OfficeService.officeTier(p);
         if (office.isPresent() && level.random.nextInt(3) > 0) return Component.translatable("rebuildrome.life.greet.office." + level.random.nextInt(3), Component.translatable(office.get().officeKey()));
         return Crowd.line(child ? "greet.child" : "greet", child ? 4 : 8);
@@ -78,6 +95,8 @@ public final class LifeService {
     static Component answer(ServerLevel level, Place place, ServerPlayer p, Townsman t) {
         var rnd = level.random;
         if (t.hurry) return Crowd.line("help", 4);
+        if (place instanceof VillagePlace v) return t.wardrobe().child() ? Crowd.line("village.child", 4) : hostile(level, v, p) ? Crowd.line("village.hostile", 5)
+                : level.isRaining() && rnd.nextInt(3) == 0 ? Crowd.line("rain", 3) : Crowd.line("village", 12);
         if (t.wardrobe().child()) return Crowd.line("child", 8);
         if (t.role == LifeRules.Role.SELLER && rnd.nextInt(2) == 0) return Crowd.line("sell", 10);
         if (t.role == LifeRules.Role.WATCH) return Crowd.line("watch", 4);

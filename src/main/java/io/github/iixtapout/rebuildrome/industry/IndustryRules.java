@@ -22,14 +22,4 @@ public final class IndustryRules {
     public static double produced(double perDay, long since, long now) {
         return perDay * Math.max(0, Math.min(DAY, now - since)) / DAY;
     }
-
-    /** So many of each kind are kept in the warehouse, by its level: small ones must not be clogged. */
-    public static int keep(int warehouseLevel) {
-        return switch (Math.max(0, warehouseLevel)) { case 0 -> 0; case 1 -> 256; case 2 -> 384; case 3 -> 640; case 4 -> 1024; default -> 1536; };
-    }
-
-    /** How many to bring over now. */
-    public static int refill(int warehouseLevel, int inWarehouse, double inStore) {
-        return (int) Math.max(0, Math.min(Math.floor(inStore), keep(warehouseLevel) - inWarehouse));
-    }
 }

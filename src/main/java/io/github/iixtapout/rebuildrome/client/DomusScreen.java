@@ -100,20 +100,20 @@ public final class DomusScreen extends Screen {
         String why = blocked(p);
         if (now < DomusRules.LEVELS) {
             Component label = t(now == 0 ? stands.containsKey(slot) ? "swap" : "build" : "gild", price(p, now + 1));
-            Button b = Button.builder(label, q -> PacketDistributor.sendToServer(new DomusNetwork.Act("build " + slot + " " + p))).bounds(x, y, here && slot.wing() ? w - 74 : w, 18).build();
+            Button b = RomanButton.builder(label, q -> PacketDistributor.sendToServer(new DomusNetwork.Act("build " + slot + " " + p))).bounds(x, y, here && slot.wing() ? w - 74 : w, 18).build();
             b.active = why.isEmpty();
             if (!why.isEmpty()) b.setTooltip(Tooltip.create(why.equals("not_yours") ? t("not_yours") : why.equals("come") ? t("come") : t("blocked." + why)));
             addRenderableWidget(b);
         }
         if (slot.wing() && here) {
-            Button raze = Button.builder(sure ? t("raze.sure").copy().withStyle(ChatFormatting.RED) : t("raze"), q -> {
+            Button raze = RomanButton.builder(sure ? t("raze.sure").copy().withStyle(ChatFormatting.RED) : t("raze"), q -> {
                 if (sure) PacketDistributor.sendToServer(new DomusNetwork.Act("raze " + slot)); else { sure = true; rebuildWidgets(); }
             }).bounds(now < DomusRules.LEVELS ? x + w - 70 : x, y, now < DomusRules.LEVELS ? 70 : w, 18).build();
             raze.active = data.getBoolean("mine") && data.getBoolean("here");
             raze.setTooltip(Tooltip.create(t("raze.hint")));
             addRenderableWidget(raze);
         }
-        if (slot.wing()) addRenderableWidget(Button.builder(t(here ? "others" : "back"), q -> { look = null; rebuildWidgets(); }).bounds(x + w - 58, top + 23, 58, 14).build());
+        if (slot.wing()) addRenderableWidget(RomanButton.builder(t(here ? "others" : "back"), q -> { look = null; rebuildWidgets(); }).bounds(x + w - 58, top + 23, 58, 14).build());
     }
 
     // ------------------------------------------------------------------ the ground

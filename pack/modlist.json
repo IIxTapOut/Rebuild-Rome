@@ -6,10 +6,6 @@
    "version_property": "recruits_modrinth_version"
   },
   {
-   "slug": "byzantine-styles-pack-for-minecolonies",
-   "version_property": "byzantine_modrinth_version"
-  },
-  {
    "slug": "architectury-api",
    "version_property": "architectury_modrinth_version"
   },
@@ -109,24 +105,8 @@
  ],
  "ldtteam": [
   {
-   "artifact": "minecolonies",
-   "version_property": "minecolonies_version"
-  },
-  {
-   "artifact": "structurize",
-   "version_property": "structurize_version"
-  },
-  {
-   "artifact": "blockui",
-   "version_property": "blockui_version"
-  },
-  {
    "artifact": "domum-ornamentum",
    "version_property": "domum_version"
-  },
-  {
-   "artifact": "multipiston",
-   "version_property": "multipiston_version"
   }
  ]
 }

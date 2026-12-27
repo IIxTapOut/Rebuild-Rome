@@ -103,14 +103,14 @@ public final class SkillScreen extends Screen {
         clampPan();
         Component again = Component.translatable("rebuildrome.skill.reset", data.getInt("reset"));
         int rw = font.width(again) + 14;
-        Button reset = Button.builder(again, b -> PacketDistributor.sendToServer(new SkillNetwork.Request("reset")))
+        Button reset = RomanButton.builder(again, b -> PacketDistributor.sendToServer(new SkillNetwork.Request("reset")))
                 .bounds(left + w - rw - 6, top + h - FOOTER + 3, rw, 16).build();
         reset.active = data.getBoolean("mayReset");
         reset.setTooltip(Tooltip.create(Component.translatable("rebuildrome.skill.reset.hint", data.getInt("reset"))));
         addRenderableWidget(reset);
         Component settings = Component.translatable("rebuildrome.settings.button");
         int sw = font.width(settings) + 14;
-        addRenderableWidget(Button.builder(settings, b -> minecraft.setScreen(new SettingsScreen(this))).bounds(left + w - rw - sw - 10, top + h - FOOTER + 3, sw, 16).build());
+        addRenderableWidget(RomanButton.builder(settings, b -> minecraft.setScreen(new SettingsScreen(this))).bounds(left + w - rw - sw - 10, top + h - FOOTER + 3, sw, 16).build());
     }
 
     // ------------------------------------------------------------------ the parchment

@@ -98,6 +98,8 @@ class Model:
                              "path": file, "pack": String("Roma"), "schematicName": String(h["name"]), "posTagMap": List[Compound](tags)})})
 
     def save(self, path, name, offset):
+        from steady import steady
+        steady(self)
         palette, index = [AIR], {AIR: 0}
         flat, tiles = [], []
         for y in range(self.sy):

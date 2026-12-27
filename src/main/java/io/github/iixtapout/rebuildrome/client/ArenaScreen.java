@@ -71,7 +71,7 @@ public final class ArenaScreen extends Screen {
         top = Math.max(2, (height - H) / 2);
         if (selected < 0 || selected >= rows()) selected = Math.min(stage(), bouts().size());
         boolean busy = data.getBoolean("busy");
-        Button fight = Button.builder(Component.translatable(selected < stage() ? "rebuildrome.arena.again" : "rebuildrome.arena.enter"),
+        Button fight = RomanButton.builder(Component.translatable(selected < stage() ? "rebuildrome.arena.again" : "rebuildrome.arena.enter"),
                 b -> send(selected == bouts().size() ? "challenge" : "fight " + selected)).bounds(left + 8, top + H - 28, LIST_W - 8, 20).build();
         fight.active = !busy && open(selected);
         fight.setTooltip(Tooltip.create(Component.translatable("rebuildrome.arena.enter.hint")));
@@ -80,16 +80,16 @@ public final class ArenaScreen extends Screen {
         for (int s = 0; s < Math.min(2, pair().size()); s++)
             for (int k = 0; k < ArenaRules.STAKES.length; k++) {
                 int side = s, stake = ArenaRules.STAKES[k], bw = (w - 34) / 3;
-                Button b = Button.builder(Component.literal(stake + " D"), q -> send("bet " + side + " " + stake)).bounds(x + 30 + k * (bw + 2), cardTop(s) + 27, bw, 16).build();
+                Button b = RomanButton.builder(Component.literal(stake + " D"), q -> send("bet " + side + " " + stake)).bounds(x + 30 + k * (bw + 2), cardTop(s) + 27, bw, 16).build();
                 b.active = !busy && data.getInt("denarii") >= stake;
                 b.setTooltip(Tooltip.create(Component.translatable("rebuildrome.arena.bet.hint", stake, ArenaRules.payout(stake, pair().getCompound(s).getInt("odds")))));
                 addRenderableWidget(b);
             }
-        Button watch = Button.builder(Component.translatable("rebuildrome.arena.just_watch"), b -> send("watch")).bounds(x, cardTop(2) + 2, w, 18).build();
+        Button watch = RomanButton.builder(Component.translatable("rebuildrome.arena.just_watch"), b -> send("watch")).bounds(x, cardTop(2) + 2, w, 18).build();
         watch.active = !busy;
         addRenderableWidget(watch);
         int rest = data.getInt("rest"), price = data.getInt("games");
-        Button games = Button.builder(rest > 0 ? Component.translatable("rebuildrome.arena.games.wait", rest) : Component.translatable("rebuildrome.arena.games.button", price), b -> send("games"))
+        Button games = RomanButton.builder(rest > 0 ? Component.translatable("rebuildrome.arena.games.wait", rest) : Component.translatable("rebuildrome.arena.games.button", price), b -> send("games"))
                 .bounds(x, top + H - 28, w, 20).build();
         games.active = !busy && rest == 0 && data.getInt("denarii") >= price;
         games.setTooltip(Tooltip.create(Component.translatable("rebuildrome.arena.games.hint")));

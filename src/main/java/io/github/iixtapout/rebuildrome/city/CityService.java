@@ -96,8 +96,6 @@ public final class CityService {
             if (advance(d)) DRAFTS.remove(d);
         }
         if (event.getServer().getTickCount() % 100 == 31) for (ServerLevel l : event.getServer().getAllLevels()) govern(l);
-        if (event.getServer().getTickCount() % 100 == 61 && io.github.iixtapout.rebuildrome.core.RRConfig.ONLY_ROMAN_STYLES.get()
-                && net.neoforged.fml.ModList.get().isLoaded("structurize")) onlyRoman(event.getServer());
         // while somebody is near, the whole building site stays loaded, however far he can see
         if (event.getServer().getTickCount() % 40 == 7)
             WORKS.values().forEach(w -> { if (w.watched() || w.foreign()) keepLoaded(w.survey.level, w.survey, 40); });
@@ -106,16 +104,6 @@ public final class CityService {
     public static void onServerStopped(ServerStoppedEvent event) {
         DRAFTS.clear();
         WORKS.clear();
-        CityOrders.clear();
-    }
-
-    /** The build tool offers only the styles of the city; what colonies use already stays. Packs are read anew with every world. */
-    private static void onlyRoman(net.minecraft.server.MinecraftServer server) {
-        var names = new java.util.HashSet<>(CityCatalog.INSTANCE.packNames());
-        if (names.isEmpty()) return;
-        for (ServerLevel l : server.getAllLevels()) names.addAll(Integrations.colonies().stylePacks(l));
-        int n = io.github.iixtapout.rebuildrome.integration.structurize.StructurizePacks.keepOnly(names);
-        if (n > 0) RebuildRome.LOGGER.info("{} foreign building styles taken out of the build tool, left: {}", n, names);
     }
 
     /** Every five seconds: orders for the builders, the next ring when the city has risen, works interrupted by a restart. */
@@ -127,7 +115,7 @@ public final class CityService {
             if (c.foreign()) continue;                                   // a king builds without builders (see CapitalWorks)
             CityOrders.update(level, c);
             if (!c.working && !squares(c, c.opened).isEmpty()) carryOut(level, c, c.opened, false);       // chosen or opened again by the player
-            if (c.auto && !c.working && c.opened < CityMenu.allowed(level, c)) {
+            if (!c.working && c.opened < CityMenu.allowed(level, c)) {
                 carryOut(level, c, c.opened + 1, false);
                 for (var p : level.players())
                     if (Integrations.colonies().isMember(level, c.colony, p))
@@ -160,7 +148,6 @@ public final class CityService {
                 c.variant = d.variant;
                 c.colony = d.colony;
                 c.people = d.people;
-                c.auto = !c.foreign();
                 c.ground = d.survey.picture();
                 CityState.get(d.level).put(c);
                 RebuildRome.LOGGER.info("City plan at {}: {} sites, {} gates, {} insulae", d.groma, p.lots.size(), p.wall.gates().size(), p.insulae.size());
@@ -195,12 +182,10 @@ public final class CityService {
             }
     }
 
-    /** What the colony has already: hut id → number, Roma buildings by path. */
+    /** What the town has already: path → number. */
     private static Map<String, Integer> standing(ServerLevel level, int colony) {
         Map<String, Integer> out = new HashMap<>();
-        if (colony < 0) return out;
-        for (var b : Integrations.colonies().buildings(level, colony)) out.merge(b.hut(), 1, Integer::sum);
-        for (var s : io.github.iixtapout.rebuildrome.monument.MonumentState.get(level).built(colony)) out.merge(s.path().replaceAll("[1-5]$", ""), 1, Integer::sum);
+        if (colony >= 0) for (var b : Integrations.colonies().buildings(level, colony)) out.merge(b.path(), 1, Integer::sum);
         return out;
     }
 
@@ -263,6 +248,12 @@ public final class CityService {
         return bp.map(x -> PlacementQueue.blueprint(placement(level, c, i, b, x))).orElse(null);
     }
 
+    /** Share of a building's blocks that stand on its lot (0–1). */
+    public static double likeness(ServerLevel level, CityState.City c, int i, CityCatalog.Building b, int buildingLevel) {
+        return io.github.iixtapout.rebuildrome.settlement.build.BlueprintLocator.load(b.pack().path() + "/" + b.entry().path() + (b.entry().leveled() ? buildingLevel : "") + ".blueprint")
+                .map(bp -> placement(level, c, i, b, bp).likeness(level, 0)).orElse(0.0);
+    }
+
     /** Puts a blueprint onto its lot. */
     static io.github.iixtapout.rebuildrome.settlement.build.BlueprintPlacer.Placement placement(ServerLevel level, CityState.City c, int i, CityCatalog.Building b,
                                                                                                io.github.iixtapout.rebuildrome.settlement.build.Blueprint bp) {
@@ -285,7 +276,7 @@ public final class CityService {
         return out;
     }
 
-    /** World position of the anchor (hut block) of the building on a lot. */
+    /** World position of the anchor of the building on a lot. */
     public static BlockPos anchor(CityState.City c, int i, CityCatalog.Building b) {
         var lot = c.plan.lots.get(i);
         int[] a = b.anchor(lot.turns());

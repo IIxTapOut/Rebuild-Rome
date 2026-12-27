@@ -64,31 +64,29 @@ final class CityScenes {
                 var p = level.getServer().getPlayerList().getPlayers().get(0);
                 io.github.iixtapout.rebuildrome.city.CityMenu.open(p, city.groma);
             }
-            case "wants" -> io.github.iixtapout.rebuildrome.RebuildRome.LOGGER.info("[City] builders wait for {}", io.github.iixtapout.rebuildrome.integration.Integrations.colonies().wantsForTest(level, city.colony));
-            case "workshop" -> {                                             // full storehouse; from now on the city supplies its builders itself (instead of "accept" handing out)
-                supplied = true;
+            case "stock" -> {                                                // full storehouse and purse
                 var goods = io.github.iixtapout.rebuildrome.industry.IndustryState.get(level).of(city.colony).goods;
                 io.github.iixtapout.rebuildrome.industry.Industry.Registry.INSTANCE.all().forEach(i -> i.products().keySet().forEach(g -> goods.put(g, 16000.0)));
-                io.github.iixtapout.rebuildrome.monument.MonumentState.get(level).addBuilt(city.colony, new io.github.iixtapout.rebuildrome.monument.MonumentState.Site(io.github.iixtapout.rebuildrome.industry.IndustryService.STOREHOUSE, city.groma));
+                goods.put(io.github.iixtapout.rebuildrome.town.TownService.COIN, 5000.0);
             }
-            case "accept" -> {                                               // as the button does; builders get their material for nothing
+            case "accept" -> io.github.iixtapout.rebuildrome.city.CityMenu.accept(level.getServer().getPlayerList().getPlayers().get(0), city);
+            case "order" -> {                                                // city order <path> [level]: that building, or its next level, on the first lot for it
                 var p = level.getServer().getPlayerList().getPlayers().get(0);
-                if (!supplied && !(a.length > 2 && a[2].equals("alone"))) net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.tick.ServerTickEvent.Post e) -> {
-                    if (e.getServer().getTickCount() % 20 != 7 || city == null || city.colony < 0) return;
-                    var given = io.github.iixtapout.rebuildrome.integration.Integrations.colonies().supplyForTest(e.getServer().overworld(), city.colony);
-                    if (!given.isEmpty()) io.github.iixtapout.rebuildrome.RebuildRome.LOGGER.info("[City] handed out {}", given);
-                });
-                supplied = true;
-                io.github.iixtapout.rebuildrome.city.CityMenu.accept(p, city);
+                for (int i = 0; i < city.plan.lots.size(); i++) if (city.plan.lots.get(i).wish().id().endsWith(a[2]) && city.lot(i) == CityState.Lot.OPEN) {
+                    RebuildRome.LOGGER.info("[City] {}: {}", a[2], io.github.iixtapout.rebuildrome.city.CityOrders.order(level, city, i, p));
+                    break;
+                }
             }
+            case "finish" -> io.github.iixtapout.rebuildrome.town.TownService.finishAll(level, io.github.iixtapout.rebuildrome.city.CityOrders.town(level, city));
+            case "live" -> io.github.iixtapout.rebuildrome.town.TownService.live(level, io.github.iixtapout.rebuildrome.city.CityOrders.town(level, city), Double.parseDouble(a[2]));
             case "report" -> {                                               // how far the builders are
-                var c = io.github.iixtapout.rebuildrome.integration.Integrations.colonies();
+                var t = io.github.iixtapout.rebuildrome.city.CityOrders.town(level, city);
                 var s = new java.util.TreeMap<String, Integer>();
                 for (int i = 0; i < city.plan.lots.size(); i++) s.merge(city.lot(i).name(), 1, Integer::sum);
-                io.github.iixtapout.rebuildrome.RebuildRome.LOGGER.info("[City] day time {}: {}, orders {}, {}", level.getGameTime(), s, c.structureOrders(level, city.colony).size(),
-                        c.buildings(level, city.colony).stream().map(b -> b.hut().replace("minecolonies:blockhut", "") + " " + b.level()).toList());
+                RebuildRome.LOGGER.info("[City] day time {}: {}, sites {}, {}", level.getGameTime(), s, t == null ? "-" : t.sites.stream().map(x -> x.house.path + " " + Math.round(100 * x.done / x.needs) + "%").toList(),
+                        t == null ? "-" : t.houses.stream().map(h -> h.path + " " + h.level).toList());
             }
-            case "select" -> Minecraft.getInstance().execute(() -> io.github.iixtapout.rebuildrome.client.CityPlanScreen.devSelect(Integer.parseInt(a[2])));
+            case "select" -> Minecraft.getInstance().execute(() -> io.github.iixtapout.rebuildrome.client.TownScreen.devSelect(a.length > 2 ? a[2] : ""));
             case "groma" -> level.setBlockAndUpdate(city.groma, io.github.iixtapout.rebuildrome.core.RRRegistries.GROMA.get().defaultBlockState());
             case "build" -> CityService.carryOut(level, city, Integer.parseInt(a[2]), a.length > 3);
             case "fill" -> RebuildRome.LOGGER.info("[City] {} buildings", CityService.fill(level, city, Integer.parseInt(a[2]), Integer.parseInt(a[3])));
@@ -97,21 +95,21 @@ final class CityScenes {
                 if (k == null) RebuildRome.LOGGER.info("[Life] nobody");
                 else { k.people().forEach(m -> RebuildRome.LOGGER.info("[Life] {}", m.describe())); RebuildRome.LOGGER.info("[Life] {} people, {} doors, {} µs per tick", k.people().size(), k.doors().size(), k.cost()); }
             }
-            case "settle" -> {                                               // a colony whose citizens have nothing to do
+            case "folk" -> {                                                 // city folk <number> <distance> [height]: looks at a villager of the village the player is in
                 var p = level.getServer().getPlayerList().getPlayers().get(0);
-                var colonies = io.github.iixtapout.rebuildrome.integration.Integrations.colonies();
-                LifeService.guests = colonies.createColonyForTest(level, city.groma.above(3), p, "Roma Otiosa");
-                BlockPos square = new BlockPos(city.x0 + city.plan.cx, city.plan.level[city.plan.cz * city.plan.w + city.plan.cx] + 1, city.z0 + city.plan.cz);
-                var l = colonies.settleForTest(level, LifeService.guests, Integer.parseInt(a[2]));
-                l.forEach(e -> e.moveTo(square.getX() + 0.5, square.getY(), square.getZ() + 0.5));
-                RebuildRome.LOGGER.info("[Life] colony {}, {} citizens", LifeService.guests, l.size());
+                var v = io.github.iixtapout.rebuildrome.settlement.sim.SettlementManager.get(level).nearest(p.blockPosition(), 200).orElse(null);
+                var k = v == null ? null : LifeService.crowd(v.id());
+                if (k == null || k.people().isEmpty()) return false;
+                var l = k.people().stream().filter(m -> !m.isInside()).toList();
+                RebuildRome.LOGGER.info("[Life] {}: {} people, {} outside, {} doors, {} µs per tick", v.name(), k.people().size(), l.size(), k.doors().size(), k.cost());
+                if (l.size() > Integer.parseInt(a[2])) look(level, p, l.get(Integer.parseInt(a[2])), Double.parseDouble(a[3]), a.length > 4 ? Double.parseDouble(a[4]) : 1.9);
             }
             case "watch" -> {                                                // watch <SIT|TALK|…|role|citizen> <number> <distance> [height]: looks at somebody from where he can be seen
                 var p = level.getServer().getPlayerList().getPlayers().get(0);
                 var k = LifeService.crowd(city);
                 if (k == null) return false;
                 java.util.List<net.minecraft.world.entity.Entity> l = new java.util.ArrayList<>();
-                if (a[2].equals("citizen")) level.getAllEntities().forEach(e -> { if (e.getType().toString().contains("citizen") && (e.getVehicle() != null || e.getDeltaMovement().horizontalDistance() < 0.01)) l.add(e); });
+                if (a[2].equals("xcitizen")) level.getAllEntities().forEach(e -> { if (e.getType().toString().contains("citizen") && (e.getVehicle() != null || e.getDeltaMovement().horizontalDistance() < 0.01)) l.add(e); });
                 else for (var m : k.people()) if (!m.isInside() && (m.pose().name().equals(a[2]) || m.role().name().equals(a[2]) || m.wardrobe().name().equals(a[2]) || m.regular() != null && m.regular().startsWith(a[2]))) l.add(m);
                 int n = Integer.parseInt(a[3]);
                 if (l.size() <= n) { RebuildRome.LOGGER.info("[Life] only {} {}", l.size(), a[2]); break; }

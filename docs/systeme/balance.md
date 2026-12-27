@@ -35,7 +35,7 @@ nur gerechnet, nicht in echt ausgefochten; Handel und Karawanen (+0,3 Wohlstand 
 |---|---|
 | Markt | je Angebot 2 + 2 × Stufe Geschäfte am Tag (4 … 12). Alles verkauft, was Griechen kaufen: 64 (Stufe 1) … 192 (Stufe 5) |
 | Lieferauftrag | etwa 12–48, Räuberlager 30–50, Geleit 15 |
-| Karawane zur Kolonie | 4 + 2 × Stufe, dazu 10 fürs Geleiten |
+| Karawane zur Stadt | 4 + 2 × Stufe, dazu 10 fürs Geleiten |
 | Tribut | 10 × Stufe je Provinz und Tag (bis 22.12.: 3) |
 | Überfall abgewehrt / Heer geschlagen | 8 je Angreifer (bis 22.12.: 2) |
 | Eroberung | Stadtkasse 260 / 540 / 940 / 1.460 / 2.100 (Stufe 1–5), dazu Waren des Volkes in den Staatsspeicher |
@@ -231,7 +231,7 @@ Jeden Morgen bekommt jeder Soldat ein Zwanzigstel dessen, was seine Anwerbung ko
 | Urbs | 34 | 26 | 10 % |
 | Caput Imperii | 57 | 46 | 12 % |
 
-- **Woher:** erst aus dem Lagerhaus, der Rest aus der Tasche des Stadtgründers. Ganz oder gar nicht: Reicht es nicht, bleibt alles liegen.
+- **Woher:** erst aus dem Staatsspeicher, der Rest aus der Tasche des Stadtgründers. Ganz oder gar nicht: Reicht es nicht, bleibt alles liegen.
 - **Kein Geld:** Der erste Tag ist verziehen. Ab dem zweiten schlagen die Soldaten 10 % schwächer zu, bis wieder gezahlt wird. Niemand läuft davon, Schulden gibt es nicht.
 - **Wer zählt:** Soldaten in geladenem Land, solange jemand aus der Stadt online ist. Leibwächter bekommen keinen Sold.
 - **Abschalten:** Einstellungen → „Tagessold“ (`army.dailyPay`). Anzeige: Rekrutierungstafel → Legion. Code: `military/recruit/Stipendium`, Tests `StipendRulesTest`,

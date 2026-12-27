@@ -87,7 +87,7 @@ public final class TradeGameTests {
             var same = copy.caravans().stream().filter(x -> x.id.equals(c.id)).findFirst().orElseThrow();
             helper.assertTrue(p.getUUID().equals(same.owner) && same.cargo.equals(c.cargo) && !same.toRome, "the train is forgotten when the game is saved");
             CaravanService.arrive(level, c, rome);
-            double there = IndustryState.get(level).of(colony).goods.getOrDefault("minecraft:wheat", 0.0) + Integrations.colonies().countInStorage(level, colony, Items.WHEAT);
+            double there = Integrations.colonies().countInStorage(level, colony, Items.WHEAT);
             helper.assertTrue(there == 4 * wheat.pack(), "in the city: " + there);
             // ---- and one back, more than there is room for: the clerk sells the rest
             IndustryState.get(level).of(colony).goods.put("minecraft:iron_ingot", 20.0 * iron.pack());

@@ -42,9 +42,9 @@ einfach nach `main` gepusht. Gespielt wird über die Modrinth App.
 - **Fremd-Mods: Decompilieren erlaubt, Kopieren nur bei privatem Repo.** Finn hat am 20.12.2026 erlaubt,
   Fremd-Mods zu decompilieren (z. B. CFR) und guten Code zu übernehmen – das Projekt ist reiner Eigengebrauch.
   **Aber:** Das GitHub-Repo ist derzeit **öffentlich**. Solange das so ist, keinen fremden Code wörtlich ins Repo
-  übernehmen (Recruits/Epic Knights sind „All Rights Reserved“, MineColonies GPL) – stattdessen deren Klassen als
+  übernehmen (Recruits/Epic Knights sind „All Rights Reserved“, Domum Ornamentum GPL) – stattdessen deren Klassen als
   Abhängigkeit aufrufen oder eigenen Code schreiben. Decompilierte Quellen nur außerhalb des Repos ablegen (/tmp).
-- **Soft-Dependencies kapseln:** Jeder Zugriff auf MineColonies, Recruits, Epic Knights usw. läuft
+- **Soft-Dependencies kapseln:** Jeder Zugriff auf Recruits, Epic Knights, JourneyMap usw. läuft
   ausschließlich über `integration/<mod>/`. Kernlogik (`settlement`, `terrain`, `culture`, `empire`)
   kennt nur eigene Interfaces. So bricht beim Update eines Fremd-Mods nur eine Stelle.
 - **Datengetrieben vor hartcodiert:** Kulturen, Einheiten-Rollen, Bauplanpools, Loot und Handelswaren
@@ -73,7 +73,7 @@ python3 tools/render_scene.py "run/rr_exports/*.scene" --out renders   # Bilder 
   → erstellt eine Welt, gründet eine Siedlung, macht Screenshots aus 4 Blickwinkeln nach `run/screenshots/autotest_*.png`
   und beendet sich (~5 min). Screenshots selbst ansehen! `-PpackTest` lädt zusätzlich JEI/Sodium/ModernFix/FerriteCore.
 - Modpack bauen: `./gradlew build && python3 tools/build_mrpack.py` → `build/pack/RebuildRome-<version>.mrpack` (nicht committen).
-- Kern-Mods + Byzantine-Stilpaket werden als `localRuntime` in `build.gradle` geladen (Versionen in `gradle.properties`).
+- Kern-Mods werden als `localRuntime` in `build.gradle` geladen (Versionen in `gradle.properties`).
 
 ## Wo was liegt
 ```

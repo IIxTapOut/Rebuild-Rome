@@ -107,6 +107,7 @@ public final class RRCommands {
                 }))
                 .then(Commands.literal("roads")
                         .then(Commands.literal("list").executes(RRCommands::roadsList))
+                        .then(Commands.literal("net").executes(RRCommands::roadsNet))
                         .then(Commands.literal("here").executes(RRCommands::roadsHere))
                         .then(Commands.literal("finish").executes(RRCommands::roadsFinish))));
     }
@@ -251,6 +252,13 @@ public final class RRCommands {
         for (var r : roads)
             ctx.getSource().sendSuccess(() -> Component.literal(" - ").append(io.github.iixtapout.rebuildrome.road.RoadService.describe(level, r)), false);
         return roads.size();
+    }
+
+    /** How many places hang together by roads. */
+    private static int roadsNet(com.mojang.brigadier.context.CommandContext<net.minecraft.commands.CommandSourceStack> ctx) {
+        int[] n = io.github.iixtapout.rebuildrome.road.RoadNet.survey(ctx.getSource().getLevel());
+        ctx.getSource().sendSuccess(() -> Component.translatable("rebuildrome.command.roads.net", n[1], n[0], n[2], n[3]), false);
+        return n[1];
     }
 
     /** Debug: plans (synchronously) a road from the nearest settlement to the player's position. */

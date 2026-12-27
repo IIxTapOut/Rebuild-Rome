@@ -22,10 +22,10 @@ Zusammen rund 40 Minuten, 22 MB.
 ## Wann was spielt
 
 - **Server** (`music/MusicService`): sieht einmal je Sekunde nach, in wessen Ort ein Spieler ist, und meldet nur Änderungen (`MusicNetwork.Around`: Volk, Größe, zu laut, bestimmtes Stück).
-  Die Musik beginnt 8 Blöcke vor dem Ort und bleibt bis 36 Blöcke dahinter, damit sie an der Grenze nicht flackert. In der eigenen Kolonie zählt die Nähe zu fertigen Häusern, nicht das ganze beanspruchte Land.
+  Die Musik beginnt 8 Blöcke vor dem Ort und bleibt bis 36 Blöcke dahinter, damit sie an der Grenze nicht flackert. In der eigenen Stadt zählt die Nähe zu fertigen Häusern, nicht das ganze beanspruchte Land.
 - **Größe:** Dorf, Stadt (ab Stufe 3, Hauptstädte, eigene Stadt ab Municipium), Rom. `music/Tunes` gewichtet danach: ruhige Stücke in Dörfern und nachts, große in Städten, `Nacht am Tiber` nur nachts. Nie zweimal dasselbe hintereinander.
 - **Client** (`client/music/TownMusic`, `Piece`): blendet ein (2,5 s) und aus (4,5 s). Wer umkehrt, bevor das Stück verklungen ist, hört es weiter. Zwischen zwei Stücken ist Pause (im Mittel 90 s).
-- **Still wird es** bei Kampf, Überfall, Spielen und Rennen, neben einem Plattenspieler und bei Musik von MineColonies (Taverne, Überfall).
+- **Still wird es** bei Kampf, Überfall, Spielen und Rennen, neben einem Plattenspieler.
 - **Triumphzug:** immer `Roma aeterna`.
 - **Minecrafts Musik** wird beim Betreten ausgeblendet und beginnt erst ein bis zwei Minuten nach dem Verlassen wieder. Endkampf, Abspann und Titelbild haben Vorrang.
 

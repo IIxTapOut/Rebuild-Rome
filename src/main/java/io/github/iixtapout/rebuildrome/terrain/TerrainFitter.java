@@ -19,23 +19,15 @@ public final class TerrainFitter {
     private TerrainFitter() {}
 
     public static TerrainPlan fit(HeightGrid grid, Footprint fp, Params p) {
-        return fit(grid, fp, p, chooseFloor(grid, fp, p.cutWeight()), true);
+        return fit(grid, fp, p, chooseFloor(grid, fp, p.cutWeight()));
     }
 
-    /**
-     * Variant for buildings that already exist (player city, MineColonies builder): the floor height is given and
-     * the footprint itself is left untouched – only the surroundings are blended to the building's ground level.
-     */
     /** Like {@link #fit} but with a given floor height (e.g. to align a temple with the plaza). */
     public static TerrainPlan fitWithFloor(HeightGrid grid, Footprint fp, int floorY, Params p) {
-        return fit(grid, fp, p, floorY, true);
+        return fit(grid, fp, p, floorY);
     }
 
-    public static TerrainPlan fitAroundExisting(HeightGrid grid, Footprint fp, int floorY, Params p) {
-        return fit(grid, fp, p, floorY, false);
-    }
-
-    private static TerrainPlan fit(HeightGrid grid, Footprint fp, Params p, int floorY, boolean shapeFootprint) {
+    private static TerrainPlan fit(HeightGrid grid, Footprint fp, Params p, int floorY) {
 
         // Largest height difference at the footprint border decides how wide the slope must be.
         int maxEdgeDiff = 0;
@@ -45,14 +37,6 @@ public final class TerrainFitter {
                     maxEdgeDiff = Math.max(maxEdgeDiff, Math.abs(grid.get(x, z) - floorY));
                 }
             }
-        }
-        if (!shapeFootprint) {
-            // Existing building: the footprint holds the building itself, so measure the ring just outside instead.
-            maxEdgeDiff = 0;
-            for (int z = fp.minZ() - 1; z <= fp.maxZ() + 1; z++)
-                for (int x = fp.minX() - 1; x <= fp.maxX() + 1; x++)
-                    if (!fp.contains(x, z) && grid.contains(x, z))
-                        maxEdgeDiff = Math.max(maxEdgeDiff, Math.abs(grid.get(x, z) - floorY));
         }
         // Smoothstep has a max derivative of 1.5/w, so w ≥ 1.5·diff/maxSlope keeps the slope walkable.
         int idealBlend = (int) Math.ceil(1.5 * maxEdgeDiff / Math.max(1, p.maxSlope())) + 1;
@@ -67,11 +51,6 @@ public final class TerrainFitter {
             for (int x = 0; x < w; x++) {
                 int i = z * w + x;
                 int orig = grid.get(x, z);
-                if (fp.contains(x, z) && !shapeFootprint) {
-                    target[i] = orig;
-                    kinds[i] = TerrainPlan.Kind.UNCHANGED;
-                    continue;
-                }
                 if (fp.contains(x, z)) {
                     target[i] = floorY;
                     int fill = floorY - orig;

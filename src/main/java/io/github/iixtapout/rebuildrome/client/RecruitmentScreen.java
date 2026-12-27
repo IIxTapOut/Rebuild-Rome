@@ -82,7 +82,7 @@ public final class RecruitmentScreen extends Screen {
 
     private void initRealms(BlockPos board) {
         if (data.getInt("tribute") > 0) {
-            addRenderableWidget(Button.builder(Component.translatable("rebuildrome.realms.collect"),
+            addRenderableWidget(RomanButton.builder(Component.translatable("rebuildrome.realms.collect"),
                             b -> PacketDistributor.sendToServer(new RecruitmentNetwork.Diplomacy(board, java.util.UUID.randomUUID(), "COLLECT_TRIBUTE")))
                     .bounds(left + W - 90, top + HEADER - 1, 82, 14).build());
         }
@@ -94,7 +94,7 @@ public final class RecruitmentScreen extends Screen {
         int bw = (W - 24) / 3;
         String noScout = r.getString("noScout");
         if (!noScout.equals("own")) {
-            Button scout = Button.builder(Component.translatable("rebuildrome.scout.send", r.getInt("scoutPrice")), btn -> PacketDistributor.sendToServer(new RecruitmentNetwork.Diplomacy(board, id, "SCOUT")))
+            Button scout = RomanButton.builder(Component.translatable("rebuildrome.scout.send", r.getInt("scoutPrice")), btn -> PacketDistributor.sendToServer(new RecruitmentNetwork.Diplomacy(board, id, "SCOUT")))
                     .bounds(left + W - 98, actionTop() + 43, 90, 14).build();
             scout.active = noScout.isEmpty();
             scout.setTooltip(Tooltip.create(Component.translatable(noScout.isEmpty() ? "rebuildrome.scout.hint" : "rebuildrome.scout.blocked." + noScout)));
@@ -105,7 +105,7 @@ public final class RecruitmentScreen extends Screen {
             Component label = a.equals("GIFT") ? Component.translatable("rebuildrome.realms.action.gift", 10)
                     : a.equals("BUY_PEACE") ? Component.translatable("rebuildrome.realms.action.buy_peace", r.getInt("peacePrice"))
                     : Component.translatable("rebuildrome.realms.action." + a.toLowerCase());
-            Button b = Button.builder(label, btn -> PacketDistributor.sendToServer(new RecruitmentNetwork.Diplomacy(board, id, a)))
+            Button b = RomanButton.builder(label, btn -> PacketDistributor.sendToServer(new RecruitmentNetwork.Diplomacy(board, id, a)))
                     .bounds(left + 8 + (i % 3) * (bw + 4), actionTop() + (i / 3) * 22, bw, 20).build();
             String why = blocked.getString(a);
             b.active = why.isEmpty();
@@ -202,7 +202,7 @@ public final class RecruitmentScreen extends Screen {
             for (int k = 3; k >= 0; k--) {
                 String order = "captive:" + c.getString("id") + ":" + what[k];
                 Component label = k == 0 ? Component.literal(c.getInt("ransom") + " D") : Component.translatable("rebuildrome.captive." + what[k]);
-                Button b = Button.builder(label, btn -> PacketDistributor.sendToServer(new RecruitmentNetwork.ArmyCommand(board, order))).bounds(x -= w[k], top + HEADER + INFO + i * CAPTIVE_ROW + 3, w[k] - 2, 18).build();
+                Button b = RomanButton.builder(label, btn -> PacketDistributor.sendToServer(new RecruitmentNetwork.ArmyCommand(board, order))).bounds(x -= w[k], top + HEADER + INFO + i * CAPTIVE_ROW + 3, w[k] - 2, 18).build();
                 b.active = k != 2 || !c.getBoolean("rests");
                 b.setTooltip(Tooltip.create(Component.translatable(b.active ? "rebuildrome.captive." + what[k] + ".hint" : "rebuildrome.captive.rests")));
                 addRenderableWidget(b);
@@ -242,7 +242,7 @@ public final class RecruitmentScreen extends Screen {
                 case "LIMIT" -> Component.translatable("rebuildrome.recruit.short_army");
                 default -> Component.translatable("rebuildrome.recruit.button");
             };
-            Button b = Button.builder(label, btn -> PacketDistributor.sendToServer(new RecruitmentNetwork.Recruit(board, id))).bounds(left + W - 84, top + HEADER + INFO + i * ROW + 5, 76, 20).build();
+            Button b = RomanButton.builder(label, btn -> PacketDistributor.sendToServer(new RecruitmentNetwork.Recruit(board, id))).bounds(left + W - 84, top + HEADER + INFO + i * ROW + 5, 76, 20).build();
             b.active = status.equals("OK");
             if (!b.active) b.setTooltip(Tooltip.create(Component.translatable("rebuildrome.auxilia.status." + status.toLowerCase(java.util.Locale.ROOT))));
             addRenderableWidget(b);
@@ -378,7 +378,6 @@ public final class RecruitmentScreen extends Screen {
     private void renderWorks(GuiGraphics g, int mouseX, int mouseY) {
         int iy = top + HEADER, stores = data.getInt("storehouses");
         g.drawString(font, Component.translatable(stores > 0 ? "rebuildrome.industry.store" : "rebuildrome.industry.no_store", data.getInt("capacity"), stores), left + 8, iy + 2, stores > 0 ? INK : RED, false);
-        g.drawString(font, Component.translatable("rebuildrome.industry.keep", data.getInt("keep")), left + 8, iy + 13, MUTED, false);
         ListTag works = data.getList("works", Tag.TAG_COMPOUND);
         CompoundTag hover = goodAt(mouseX, mouseY);
         for (int i = 0; i < works.size(); i++) {
@@ -425,7 +424,7 @@ public final class RecruitmentScreen extends Screen {
             return;
         }
         if (tab == 3) {
-            if (data.getBoolean("market")) addRenderableWidget(Button.builder(Component.translatable("rebuildrome.market.button"),
+            if (data.getBoolean("market")) addRenderableWidget(RomanButton.builder(Component.translatable("rebuildrome.market.button"),
                     b -> PacketDistributor.sendToServer(new io.github.iixtapout.rebuildrome.trade.market.MarketNetwork.Order(data.getInt("colony"), "open"))).bounds(left + W - 92, top + HEADER - 1, 86, 14).build());
             return;
         }
@@ -434,7 +433,7 @@ public final class RecruitmentScreen extends Screen {
             int bw = (W - 24) / 3;
             for (int i = 0; i < cmds.length; i++) {
                 String cmd = cmds[i];
-                Button b = Button.builder(Component.translatable("rebuildrome.legion.button." + cmd),
+                Button b = RomanButton.builder(Component.translatable("rebuildrome.legion.button." + cmd),
                                 btn -> PacketDistributor.sendToServer(new RecruitmentNetwork.ArmyCommand(board, cmd)))
                         .bounds(left + 8 + i * (bw + 4), top + HEADER + 14, bw, 20).build();
                 b.setTooltip(Tooltip.create(Component.translatable("rebuildrome.legion.tooltip." + cmd)));
@@ -448,7 +447,7 @@ public final class RecruitmentScreen extends Screen {
                 boolean loose = i == tactics.size();
                 CompoundTag t = loose ? null : tactics.getCompound(i);
                 String id = loose ? "loose" : t.getString("id");
-                Button b = Button.builder(Component.translatable(loose ? "rebuildrome.tactics.order.loose" : "rebuildrome.tactic." + id),
+                Button b = RomanButton.builder(Component.translatable(loose ? "rebuildrome.tactics.order.loose" : "rebuildrome.tactic." + id),
                                 btn -> PacketDistributor.sendToServer(new RecruitmentNetwork.ArmyCommand(board, id)))
                         .bounds(left + 8 + i * (tw + 4), top + HEADER + 37, tw, 20).build();
                 b.active = loose ? !legion().isEmpty() : t.getInt("men") >= t.getInt("min");
@@ -461,7 +460,7 @@ public final class RecruitmentScreen extends Screen {
             int dw = (W - 16 - 58 - drills.length * 4) / drills.length;
             for (int i = 0; i < drills.length; i++) {
                 String id = drills[i];
-                Button b = Button.builder(Component.translatable("rebuildrome.drill." + id), btn -> PacketDistributor.sendToServer(new RecruitmentNetwork.ArmyCommand(board, "drill:" + id)))
+                Button b = RomanButton.builder(Component.translatable("rebuildrome.drill." + id), btn -> PacketDistributor.sendToServer(new RecruitmentNetwork.ArmyCommand(board, "drill:" + id)))
                         .bounds(left + 8 + 58 + 4 + i * (dw + 4), top + HEADER + 60, dw, 20).build();
                 b.active = data.getBoolean("campus") && !legion().isEmpty();
                 b.setTooltip(Tooltip.create(Component.translatable("rebuildrome.drill." + id + ".hint").append(data.getBoolean("campus") ? Component.empty()
@@ -474,7 +473,7 @@ public final class RecruitmentScreen extends Screen {
             CompoundTag u = units().getCompound(i);
             String status = u.getString("status");
             int y = top + HEADER + INFO + i * ROW;
-            Button b = Button.builder(status.equals("OK") || status.equals("COST") ? Component.translatable("rebuildrome.recruit.button") : shortReason(u),
+            Button b = RomanButton.builder(status.equals("OK") || status.equals("COST") ? Component.translatable("rebuildrome.recruit.button") : shortReason(u),
                             btn -> PacketDistributor.sendToServer(new RecruitmentNetwork.Recruit(board, u.getString("id"))))
                     .bounds(left + W - 92, y + 5, 84, 20).build();
             b.active = status.equals("OK");

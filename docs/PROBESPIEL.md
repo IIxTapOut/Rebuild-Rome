@@ -1,27 +1,29 @@
 # Probespiel – Anleitung für Finn
 
-**Paket:** `RebuildRome-0.7.0.mrpack` (die KI baut es mit `./gradlew build && python3 tools/build_mrpack.py` und schickt es im Chat). Nur für den eigenen Gebrauch: Die MineColonies-Dateien darin dürfen nicht weiterverteilt werden.
+**Paket:** `RebuildRome-0.8.0.mrpack` (die KI baut es mit `./gradlew build && python3 tools/build_mrpack.py` und schickt es im Chat). Nur für den eigenen Gebrauch.
 
 ## Installieren (Modrinth App)
 1. Datei auf den PC laden. In der App in der Seitenleiste **neue Instanz erstellen → Modpack hochladen** und die `.mrpack` wählen. Die App lädt Minecraft 1.21.1, NeoForge, Java und alle Mods selbst.
 2. Instanz-Einstellungen → **Java und Speicher** → 6 bis 8 GB.
 3. **Spielen.** Der erste Start dauert länger.
 
-Neue Version: neue Datei genauso als eigene Instanz einrichten. Die Welt liegt in der alten Instanz unter `saves/` und lässt sich hinüberkopieren (vorher sichern).
+Neue Version: neue Datei genauso als eigene Instanz einrichten. **Von 0.7.0 auf 0.8.0 am besten eine neue Welt beginnen:** MineColonies ist weg, alte Städte müssen neu gegründet werden, und Roms neue Bauten entstehen nur in neuen Welten.
 
 ## Welt erstellen
 - **Neue Welt**, Welttyp Standard, Schwierigkeit mindestens Einfach (auf Friedlich kämpft keiner richtig). Cheats an, wenn man Dinge schnell ausprobieren will.
+- **Straßen:** Die Hauptstädte auf demselben Land sind von Anfang an verbunden, Dörfer und deine Stadt hängen sich an. Die große Karte zeigt die Straßen, die du kennst.
 - Das Erstellen dauert **ein bis zwei Minuten** (Platzsuche für Rom, auf dem langsamen Testrechner knapp zwei Minuten). Nicht abbrechen.
 - Man startet vor den Toren. Rom baut sich in den ersten Minuten vor einem auf, ein Balken zeigt den Fortschritt. So lange ruckelt es.
 
 ## Die ersten Schritte
 1. Durch das Tor zum Forum, in der **Curia** mit dem Konsul sprechen: Gründungsauftrag und Ausrüstung.
-2. Mindestens 220 Blöcke von Roms Mauern weggehen, eine flache Stelle suchen, die **Groma** aufstellen und den Stadtplan öffnen.
-3. Häuser baut man im Stil **Roma**. Die Bürger holen das Material aus dem Lager.
-4. Mit der Stadtstufe kommen Ämter, Soldaten und Gebäude. `/senat` zeigt Aufträge und Wahlen.
+2. Kurz danach steht ein **guter Bauplatz auf der Karte** (grüner Kranz). Dort die **Groma** aufstellen und den Stadtplan öffnen. Jeder andere Platz geht auch, mindestens 220 Blöcke von Roms Mauern; das Menü sagt, wie gut das Land ist.
+3. **Stadt gründen**: Straßen, Rathaus und die ersten Häuser entstehen von selbst.
+4. **Taste G**: Stadtplan. Bauplatz anklicken, **Bauen**. Material kommt aus dem Staatsspeicher, Fehlendes wird gekauft. „Frei bauen“ setzt Aquädukte, Brücken und weitere Häuser, wohin du willst.
+5. Mit dem Rang der Stadt kommen Ämter, Soldaten und Gebäude. `/senat` zeigt Aufträge und Wahlen.
 
 ## Tasten und Befehle
-`K` Fähigkeiten und Gefolge · `H` Legionsbefehle · `N` Pferd · `O` Leibwache. Alles unter Steuerung → „Rebuild Rome“ änderbar.
+`G` Stadtplan · `K` Fähigkeiten und Gefolge · `H` Legionsbefehle · `N` Pferd · `O` Leibwache. Alles unter Steuerung → „Rebuild Rome“ änderbar.
 `/senat` · `/rom leute` · `/rom orte` · `/rom ludus` · `/rom denkmal` · `/rom handel` · `/domus`
 
 ## Worauf ich Feedback brauche
@@ -35,5 +37,5 @@ Neue Version: neue Datei genauso als eigene Instanz einrichten. Die Welt liegt i
 - Via Romana kann beim Laden einer Welt selten abstürzen (einmal auf dem langsamen Testrechner gesehen). Neu starten hilft.
 - Belagerungen sind zurückgestellt: Tore und Mauern gehen im Krieg nicht kaputt.
 
-## Geprüft am 26.12.
-Paket wie in einem Launcher eingerichtet (echtes NeoForge, alle 32 Mods, Sodium an): startet, neue Welt entsteht, Rom steht vor dem Startpunkt.
+## Geprüft am 27.12.
+175 GameTests und 359 Unit-Tests ohne MineColonies. Im Testclient angesehen: Gründung auf Land mit 14, 26 und 34 Blöcken Höhenunterschied, Straßennetz einer ganzen Welt, Menüs, Karte, Dorfleben.

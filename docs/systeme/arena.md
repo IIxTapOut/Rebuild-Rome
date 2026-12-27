@@ -2,7 +2,7 @@
 
 Finn (22.12.): selbst kämpfen, zuschauen, wetten. Seit der Großwildjagd kämpfen auch Löwen, Bären und Gefangene.
 
-**Ort:** ein fertiges Amphitheater in der eigenen Kolonie. Am Eingang steht der **Lanista**, Rechtsklick öffnet die Spiele.
+**Ort:** ein fertiges Amphitheater in der eigenen Stadt. Am Eingang steht der **Lanista**, Rechtsklick öffnet die Spiele.
 
 ## Selbst kämpfen
 - **Laufbahn aus zwölf Kämpfen**, vom Tiro bis zum Primus Palus. Der nächste Kampf öffnet sich mit dem Sieg im letzten.
@@ -46,7 +46,7 @@ Eintrag in der Chronik.
 
 ## Technik
 - `arena/`: `Arena` (findet den Sand in jeder Drehung des Bauplans, Tore, Sitzplätze), `ArenaMatch` (ein Kampf vom Einzug bis zum Jubel), `ArenaService`
-  (Lanista, Aufträge, Ereignisse), `ArenaRules` (Quoten, Preisgeld, Gunst), `ArenaState` (je Kolonie gespeichert), Menü `client/ArenaScreen`.
+  (Lanista, Aufträge, Ereignisse), `ArenaRules` (Quoten, Preisgeld, Gunst), `ArenaState` (je Stadt gespeichert), Menü `client/ArenaScreen`.
 - Kämpfer und Publikum leben nur für den Kampf und werden nie gespeichert. Schaden von außen und nach außen zählt nicht.
 - **Neue Gladiatoren:** JSON in `data/rebuildrome/rebuildrome/gladiators/` (Ausrüstung wie jede Einheit, `rating`, `net`, `against`) und Texte
   `rebuildrome.unit.<id>`, `rebuildrome.arena.kind.<id>`. Laufbahn: `arena/career.json`.

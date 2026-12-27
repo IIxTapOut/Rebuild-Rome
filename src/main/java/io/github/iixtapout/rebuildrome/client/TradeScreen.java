@@ -96,7 +96,7 @@ public final class TradeScreen extends Screen {
     }
 
     private Button small(int x, int y, int w, Component label, boolean on, String command, Component tip) {
-        Button b = Button.builder(label, q -> send(command)).bounds(x, y, w, 15).build();
+        Button b = RomanButton.builder(label, q -> send(command)).bounds(x, y, w, 15).build();
         b.active = on;
         if (tip != null) b.setTooltip(Tooltip.create(tip));
         return addRenderableWidget(b);
@@ -124,18 +124,18 @@ public final class TradeScreen extends Screen {
         int x = left + LEFT + 8, y = top + 42;
         if (data.contains("more")) small(left + LEFT + 8, top + H - 21, 156, t("room.more", data.getInt("more")), data.getInt("denarii") >= data.getInt("more"), "room", t("room.tip", TradeRules.ROOM[data.getInt("rooms") + 1]));
         if (!data.contains("city")) return;
-        Button way = Button.builder(t(toRome ? "to_rome" : "to_home"), b -> { toRome = !toRome; CARGO.clear(); rebuildWidgets(); }).bounds(x, y, 156, 16).build();
+        Button way = RomanButton.builder(t(toRome ? "to_rome" : "to_home"), b -> { toRome = !toRome; CARGO.clear(); rebuildWidgets(); }).bounds(x, y, 156, 16).build();
         way.setTooltip(Tooltip.create(t("way.tip")));
         addRenderableWidget(way);
         for (int d : new int[]{-1, 1}) {
-            Button b = Button.builder(Component.literal(d < 0 ? "−" : "+"), q -> { guards = Math.clamp(guards + d, 0, TradeRules.GUARDS); rebuildWidgets(); }).bounds(x + (d < 0 ? 112 : 142), y + 20, 14, 14).build();
+            Button b = RomanButton.builder(Component.literal(d < 0 ? "−" : "+"), q -> { guards = Math.clamp(guards + d, 0, TradeRules.GUARDS); rebuildWidgets(); }).bounds(x + (d < 0 ? 112 : 142), y + 20, 14, 14).build();
             b.active = d < 0 ? guards > 0 : guards < TradeRules.GUARDS;
             addRenderableWidget(b);
         }
         StringJoiner c = new StringJoiner(",");
         CARGO.forEach((id, n) -> { if (n > 0) c.add(id + ":" + n); });
         int cost = freight();
-        Button go = Button.builder(t("send", cost), b -> { send("send " + (toRome ? "rome " : "home ") + data.getInt("city") + " " + guards + " " + c); CARGO.clear(); }).bounds(x, y + 84, 156, 18).build();
+        Button go = RomanButton.builder(t("send", cost), b -> { send("send " + (toRome ? "rome " : "home ") + data.getInt("city") + " " + guards + " " + c); CARGO.clear(); }).bounds(x, y + 84, 156, 18).build();
         go.active = loads() > 0 && cost <= data.getInt("denarii") && list("trains").size() < 3;
         addRenderableWidget(go);
     }

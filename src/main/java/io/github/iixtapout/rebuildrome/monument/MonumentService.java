@@ -27,10 +27,8 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * Prestige buildings of the Roma pack built by a colony's builders. MineColonies has no event for finished
- * decorations, so every 5 s the colony's work orders are read: a Roma order is remembered; when it is gone, the area
- * is checked against the blueprint (block counts, rotation does not matter). Finished buildings give the bonuses of
- * their {@link MonumentDefinition}. Once per in-game day every building is checked again (destroyed = bonus gone).
+ * Prestige buildings of the Roma pack: what the town's builders have finished gives the bonuses of its
+ * {@link MonumentDefinition}. Once per in-game day every building is compared with how it was (destroyed = bonus gone).
  */
 public final class MonumentService {
     private static final int INTERVAL = 100;
@@ -54,23 +52,6 @@ public final class MonumentService {
         Set<Integer> alive = new HashSet<>();
         for (ColonyAccess.ColonyInfo c : colonies) alive.add(c.id());
         for (int id : st.colonies()) if (!alive.contains(id)) st.forgetColony(id);
-        for (ColonyAccess.ColonyInfo c : colonies) {
-            Set<MonumentState.Site> current = new HashSet<>();
-            for (var o : Integrations.colonies().structureOrders(level, c.id())) {
-                if (o.pack() == null || !o.pack().toLowerCase(java.util.Locale.ROOT).contains("roma")) continue;
-                String path = MonumentRules.normalise(o.path());
-                if (MonumentRules.definitionFor(path, defs).isEmpty() && !wall(path)) continue;
-                MonumentState.Site s = new MonumentState.Site(path, o.pos());
-                current.add(s);
-                st.addPending(c.id(), s);
-            }
-            for (MonumentState.Site s : st.pending(c.id())) {
-                if (current.contains(s)) continue;
-                if (!loaded(level, s)) continue;            // check later when the area is loaded again
-                st.removePending(c.id(), s);
-                finish(level, c.id(), c.name(), s);
-            }
-        }
         long day = level.getDayTime() / 24000L;
         if (st.lastVerifyDay() != day) {
             st.setLastVerifyDay(day);
@@ -95,7 +76,18 @@ public final class MonumentService {
         return now != null;
     }
 
-    /** Checks a site now and records it if it is finished; returns whether it counts. Used by the tick and tests. */
+    /** A building has been finished: it counts from now on. {@code tell} = with a fanfare. */
+    public static void stands(ServerLevel level, int colonyId, String colonyName, MonumentState.Site s, boolean tell) {
+        if (wall(s.path())) MonumentState.get(level).addWall(colonyId, s);
+        if (!MonumentState.get(level).addBuilt(colonyId, s) || !tell) return;
+        announce(level, colonyId, colonyName, s);
+        io.github.iixtapout.rebuildrome.skill.Deeds.countForColony(level, colonyId, "monuments");
+        MonumentRules.definitionFor(s.path(), MonumentRegistry.INSTANCE.all()).ifPresent(d ->
+                io.github.iixtapout.rebuildrome.diplomacy.DiplomacyState.get(level).addChronicle(
+                        io.github.iixtapout.rebuildrome.diplomacy.DiplomacyService.day(level), "rebuildrome.chronicle.monument", colonyName, "#" + d.translationKey()));
+    }
+
+    /** Checks a site now and records it if it is finished; returns whether it counts. */
     public static boolean finish(ServerLevel level, int colonyId, String colonyName, MonumentState.Site s) {
         double done = measure(level, s);
         RebuildRome.LOGGER.info("Monument check {} at {} in colony {}: {}%", s.path(), s.pos(), colonyId, Math.round(done * 100));

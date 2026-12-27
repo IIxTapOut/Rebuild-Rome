@@ -122,7 +122,7 @@ public final class RetinueScreen extends Screen {
             int x = cardX(i), y = top + HEADER, bottom = y + CARD_H - 20;
             boolean owned = p.getBoolean("owned"), horse = p.getBoolean("horse");
             if (horse) {
-                Button stable = Button.builder(Component.translatable("rebuildrome.stable.open"), b -> send("stable")).bounds(x + 4, owned ? y + 54 : bottom, owned ? 38 : card - 8, owned ? 14 : 17).build();
+                Button stable = RomanButton.builder(Component.translatable("rebuildrome.stable.open"), b -> send("stable")).bounds(x + 4, owned ? y + 54 : bottom, owned ? 38 : card - 8, owned ? 14 : 17).build();
                 stable.setTooltip(Tooltip.create(Component.translatable("rebuildrome.stable.open.hint")));
                 addRenderableWidget(stable);
             }
@@ -137,7 +137,7 @@ public final class RetinueScreen extends Screen {
                 if (horse) continue;
                 String status = p.getString("status");
                 boolean rome = status.equals("ROME");
-                Button hire = Button.builder(Component.translatable(rome ? "rebuildrome.oath.find" : "rebuildrome.retinue.hire"), b -> send("hire " + id)).bounds(x + 4, bottom, card - 8, 17).build();
+                Button hire = RomanButton.builder(Component.translatable(rome ? "rebuildrome.oath.find" : "rebuildrome.retinue.hire"), b -> send("hire " + id)).bounds(x + 4, bottom, card - 8, 17).build();
                 hire.active = rome || status.equals("OK");
                 if (rome) hire.setTooltip(Tooltip.create(Component.translatable("rebuildrome.oath.find.hint")));
                 if (!hire.active) hire.setTooltip(Tooltip.create(Component.translatable("rebuildrome.retinue.status." + status.toLowerCase(java.util.Locale.ROOT), Component.translatable(p.getString("needTier")))));
@@ -163,8 +163,8 @@ public final class RetinueScreen extends Screen {
             addRenderableWidget(name);
             boolean well = p.getInt("left") == 0;
             int bw = (card - 12) / 2;
-            Button call = Button.builder(Component.translatable("rebuildrome.retinue.call"), b -> send("call " + id)).bounds(x + 4, bottom, bw, 17).build();
-            Button rest = Button.builder(Component.translatable("rebuildrome.retinue.rest"), b -> send("rest " + id)).bounds(x + 8 + bw, bottom, bw, 17).build();
+            Button call = RomanButton.builder(Component.translatable("rebuildrome.retinue.call"), b -> send("call " + id)).bounds(x + 4, bottom, bw, 17).build();
+            Button rest = RomanButton.builder(Component.translatable("rebuildrome.retinue.rest"), b -> send("rest " + id)).bounds(x + 8 + bw, bottom, bw, 17).build();
             call.active = well;
             rest.active = well && p.getInt("dist") >= 0;
             rest.setTooltip(Tooltip.create(Component.translatable("rebuildrome.retinue.rest.hint")));
@@ -172,8 +172,8 @@ public final class RetinueScreen extends Screen {
             addRenderableWidget(rest);
             if (horse) {
                 boolean coats = p.getString("id").equals("equus");
-                Button coat = Button.builder(Component.translatable("rebuildrome.retinue.coat"), b -> send("coat " + id)).bounds(x + 4, y + 22, 38, 14).build();
-                Button marks = Button.builder(Component.translatable("rebuildrome.retinue.marks"), b -> send("marks " + id)).bounds(x + 4, y + 38, 38, 14).build();
+                Button coat = RomanButton.builder(Component.translatable("rebuildrome.retinue.coat"), b -> send("coat " + id)).bounds(x + 4, y + 22, 38, 14).build();
+                Button marks = RomanButton.builder(Component.translatable("rebuildrome.retinue.marks"), b -> send("marks " + id)).bounds(x + 4, y + 38, 38, 14).build();
                 coat.active = marks.active = well && p.getInt("dist") >= 0;
                 coat.setTooltip(Tooltip.create(Component.translatable("rebuildrome.retinue.coat.hint")));
                 marks.setTooltip(Tooltip.create(Component.translatable("rebuildrome.retinue.marks.hint")));

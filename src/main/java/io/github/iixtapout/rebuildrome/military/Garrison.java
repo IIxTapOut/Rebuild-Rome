@@ -31,7 +31,7 @@ public final class Garrison {
 
     /** Number of foot soldiers for a settlement tier. */
     public static int footSoldiers(int tier) {
-        return tier > 5 ? CapitalRules.FOOT : 2 + 2 * tier;
+        return tier > 5 ? CapitalRules.FOOT : 4 + 2 * tier;
     }
 
     /** Number of riders for a settlement tier (only if the culture has cavalry at that tier). */

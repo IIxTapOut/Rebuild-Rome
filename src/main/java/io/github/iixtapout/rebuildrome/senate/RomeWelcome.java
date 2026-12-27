@@ -32,8 +32,7 @@ public final class RomeWelcome {
         if (!(event.getEntity() instanceof ServerPlayer p)) return;
         ServerLevel level = p.server.overworld();
         Capital rome = CapitalService.rome(level);
-        if (!SenateService.on(level) || rome == null || p.getPersistentData().getBoolean(GREETED)) return;
-        p.getPersistentData().putBoolean(GREETED, true);
+        if (!SenateService.on(level) || rome == null || greeted(p)) return;
         double far = Math.hypot(p.getX() - rome.site.getX(), p.getZ() - rome.site.getZ());
         if (far < 700) {
             SenateService.title(p, Component.translatable("rebuildrome.senate.welcome.title"), Component.translatable("rebuildrome.senate.welcome.sub"));
@@ -43,6 +42,16 @@ public final class RomeWelcome {
         rome.told = true;
     }
 
+    /** Whether he has been greeted before; from now on he has. Survives his death. */
+    private static boolean greeted(ServerPlayer p) {
+        String key = net.minecraft.world.entity.player.Player.PERSISTED_NBT_TAG;
+        var kept = p.getPersistentData().getCompound(key);
+        boolean was = kept.getBoolean(GREETED) || p.getPersistentData().getBoolean(GREETED);
+        kept.putBoolean(GREETED, true);
+        p.getPersistentData().put(key, kept);
+        return was;
+    }
+
     /** Before the consuls for the first time. */
     static void first(ServerPlayer p, Member m) {
         m.met = true;
@@ -50,8 +59,6 @@ public final class RomeWelcome {
         if (!city && !m.equipped && RRConfig.SENATE_OUTFIT.get()) {
             m.equipped = true;
             give(p, new ItemStack(RRRegistries.GROMA_ITEM.get()));
-            for (String id : new String[]{"structurize:sceptergold", "minecolonies:supplycampdeployer"})
-                BuiltInRegistries.ITEM.getOptional(ResourceLocation.parse(id)).filter(i -> p.getInventory().countItem(i) == 0).ifPresent(i -> give(p, new ItemStack(i)));
             give(p, new ItemStack(Items.BREAD, 24));
             give(p, new ItemStack(Items.TORCH, 32));
             give(p, new ItemStack(RRRegistries.DENARIUS.get(), Math.max(1, Pace.reward(30))));
@@ -63,6 +70,7 @@ public final class RomeWelcome {
             j.taken = true;
             m.jobs.add(j);
             p.sendSystemMessage(Component.translatable("rebuildrome.senate.charter").withStyle(ChatFormatting.GOLD));
+            io.github.iixtapout.rebuildrome.city.CitySites.search(p, p.blockPosition());              // the surveyors know a good place outside the city's land
         } else p.sendSystemMessage(Component.translatable("rebuildrome.senate.charter_late").withStyle(ChatFormatting.GOLD));
         SenateState.get(p.serverLevel()).setDirty();
     }

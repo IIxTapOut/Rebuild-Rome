@@ -81,7 +81,7 @@ public final class SenateScreen extends Screen {
     private CompoundTag ballot() { return data.contains("ballot") ? data.getCompound("ballot") : null; }
 
     private Button button(Component text, int x, int y, int w, Runnable does, boolean on, Component hint) {
-        Button b = Button.builder(text, q -> does.run()).bounds(x, y, w, 16).build();
+        Button b = RomanButton.builder(text, q -> does.run()).bounds(x, y, w, 16).build();
         b.active = on;
         if (hint != null) b.setTooltip(Tooltip.create(hint));
         return addRenderableWidget(b);
@@ -100,8 +100,9 @@ public final class SenateScreen extends Screen {
         int x = left + SIDE + 8, w = W - SIDE - 16, tw = (w - 6) / 4;
         for (int i = 0; i < 4; i++) {
             int k = i;
-            Button b = Button.builder(t("tab." + TABS[i]), q -> { tab = k; aimed = null; page = 0; rebuildWidgets(); }).bounds(x + i * (tw + 2), top + 23, tw, 16).build();
+            Button b = RomanButton.builder(t("tab." + TABS[i]), q -> { tab = k; aimed = null; page = 0; rebuildWidgets(); }).bounds(x + i * (tw + 2), top + 23, tw, 16).build();
             b.active = tab != i;
+            ((RomanButton) b).chosen = tab == i;
             addRenderableWidget(b);
         }
         if (!data.getBoolean("met")) return;

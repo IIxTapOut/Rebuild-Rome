@@ -55,7 +55,7 @@ In Welten mit Rom trifft man die beiden Leibwächter dort und muss sie überzeug
 | Pferd (`equus`) | – | ein gezähmtes Pferd oder eins aus dem Stall |
 | Elefant (`elephas`) | Colonia (Kauf) | 900 Denare oder einer aus der Schlacht |
 
-Nur in der eigenen Stadt; bezahlt wird aus den Taschen, dann aus dem Lagerhaus. Der Einstellwert „Preise“ gilt. Leibwächter zählen nicht zur
+Nur in der eigenen Stadt; bezahlt wird aus den Taschen, dann aus dem Staatsspeicher. Der Einstellwert „Preise“ gilt. Leibwächter zählen nicht zur
 Armee, brauchen kein Essen und gehorchen nicht den Taktik-Befehlen der Legion (sie bleiben beim Spieler).
 
 ## Werte (gemessen am 22.12., `[Guard]`)

@@ -121,7 +121,6 @@ public final class DeskService {
     private static void home(ServerPlayer p, ColonyAccess.ColonyInfo c, ListTag l) {
         ServerLevel level = p.server.overworld();
         var colonies = Integrations.colonies();
-        colonies.wake(level, c.id());
         // danger first
         var raid = RaidState.get(level).raids().stream().filter(r -> r.colony == c.id()).findFirst();
         raid.ifPresent(r -> line(l, p, "minecraft:iron_sword", DANGER, t(r.started ? "raid.now" : "raid.soon", SettlementManager.get(level).get(r.attacker).map(SettlementState::name).orElse("?")), ""));

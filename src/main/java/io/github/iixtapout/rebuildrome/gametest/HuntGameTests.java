@@ -123,7 +123,7 @@ public final class HuntGameTests {
             helper.assertTrue(!ScoutService.send(hero, town.id()), "one scout at a time");
             ScoutProbe.home(level, town, hero, false);
             var r = ScoutState.get(level).report(town.id());
-            helper.assertTrue(r != null && r.foot() == 8 && r.treasury() > 200 && r.plan() == 2, "report " + r);
+            helper.assertTrue(r != null && r.foot() == 10 && r.treasury() > 200 && r.plan() == 2, "report " + r);
             RebuildRome.LOGGER.info("[GameTest] scout: {}", r);
             hero.discard();
             helper.succeed();

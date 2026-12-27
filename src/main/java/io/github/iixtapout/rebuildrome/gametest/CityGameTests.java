@@ -6,6 +6,7 @@ import io.github.iixtapout.rebuildrome.city.CityCatalog;
 import io.github.iixtapout.rebuildrome.city.CityMenu;
 import io.github.iixtapout.rebuildrome.city.CityOrders;
 import io.github.iixtapout.rebuildrome.city.CityService;
+import io.github.iixtapout.rebuildrome.city.FreeBuild;
 import io.github.iixtapout.rebuildrome.city.CityState;
 import io.github.iixtapout.rebuildrome.city.CityWalls;
 import io.github.iixtapout.rebuildrome.city.TreeFeller;
@@ -30,8 +31,14 @@ import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
+import io.github.iixtapout.rebuildrome.industry.IndustryState;
+import io.github.iixtapout.rebuildrome.town.Stuff;
+import io.github.iixtapout.rebuildrome.town.TownService;
+import io.github.iixtapout.rebuildrome.town.TownState;
+
 import java.util.ArrayDeque;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.function.DoubleBinaryOperator;
 
@@ -73,7 +80,7 @@ public final class CityGameTests {
             all.join().forEach((id, b) -> {
                 var s = b.shape();
                 helper.assertTrue(s.lift() >= 1 && s.lift() <= 11, id + " anchor lift " + s.lift());
-                if (b.people().equals(CityCatalog.ROMAN)) helper.assertTrue((b.entry().pack().equals("roma") && !b.entry().path().startsWith("officina/")) == (s.hut() == null), id + " hut " + s.hut());
+                if (b.people().equals(CityCatalog.ROMAN) && !b.entry().laid()) helper.assertTrue(io.github.iixtapout.rebuildrome.town.TownBuilding.Registry.INSTANCE.all().containsKey(b.entry().path()), id + " is good for nothing");
                 helper.assertTrue(Math.max(s.sizeX(), s.sizeZ()) <= (b.people().equals("rome") ? 190 : 110), id + " size " + s);
             });
         });
@@ -221,14 +228,14 @@ public final class CityGameTests {
         return out;
     }
 
-    /** Accepting a plan founds the colony at the town hall; every order fits its lot exactly as MineColonies would build it. */
-    @GameTest(template = "empty_small", timeoutTicks = 24000, batch = "city_colony")
-    public static void city_founds_a_colony_and_orders(GameTestHelper helper) {
+    /** Accepting a plan founds the town: the first houses rise by themselves, exactly on their lots; people move in and pay; everything else is ordered, paid, raised, given up. */
+    @GameTest(template = "empty_small", timeoutTicks = 24000, batch = "city_town")
+    public static void a_town_is_founded_and_grows(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         BlockPos mid = middle(helper, 18000);
-        var colonies = Integrations.colonies();
         var player = FakePlayerFactory.get(level, new com.mojang.authlib.GameProfile(java.util.UUID.nameUUIDFromBytes("rr_city".getBytes()), "Conditor"));
         player.setPos(mid.getX(), mid.getY() + 20, mid.getZ());
+        player.getInventory().clearContent();
         CityState.City[] city = new CityState.City[1];
         boolean[] failed = new boolean[1];
         land(helper, mid, (x, z) -> 10 + 2 * Math.sin(x / 30.0) + 2 * Math.cos(z / 26.0), -99, 0, () -> CityService.propose(level, mid.above(12), RADIUS, 0, -1, (d, c) -> {
@@ -240,71 +247,131 @@ public final class CityGameTests {
             if (failed[0]) throw new IllegalStateException("no plan");
             helper.assertTrue(city[0] != null, "still planning");
             CityState.City c = city[0];
-            if (c.colony < 0) throw new IllegalStateException("no colony founded");
+            if (c.colony < 0) throw new IllegalStateException("no town founded");
             helper.assertTrue(!c.working, "still laying out the first ring");
-            finish(level, mid, "city_colony", 0, c, () -> {
+            finish(level, mid, "city_town", 0, c, () -> {
+                TownState.Town t = CityOrders.town(level, c);
                 try {
-                    var all = CityCatalog.INSTANCE.buildings().join();
-                    // nobody lives here yet: only the builder's hut is put up, everything else has to wait for him
-                    int given = CityOrders.update(level, c, player);
-                    require(given == 0 && colonies.structureOrders(level, c.colony).isEmpty(), "orders without a builder");
-                    require(c.lots.values().stream().filter(l -> l == CityState.Lot.WAITING).count() == 2, "town hall and builder's hut should be waiting: " + c.lots);
-                    colonies.staffBuildersForTest(level, c.colony, false);
-                    CityOrders.update(level, c, player);
-                    require(colonies.structureOrders(level, c.colony).size() == 1, "the builder should raise his own hut now: " + colonies.structureOrders(level, c.colony));
-                    colonies.staffBuildersForTest(level, c.colony, true);
-                    CityOrders.update(level, c, player);
-                    RebuildRome.LOGGER.info("[GameTest] city_colony: with a builder {}", colonies.structureOrders(level, c.colony));
-                    require(c.lots.values().stream().noneMatch(l -> l == CityState.Lot.WAITING), "still waiting with a builder at hand: " + c.lots);
-                    int hall = -1, ordered = 0;
-                    StringBuilder later = new StringBuilder();
+                    CityOrders.update(level, c);
+                    RebuildRome.LOGGER.info("[GameTest] city_town: starts with {}", t.sites.stream().map(s -> s.house.path).toList());
+                    require(t.sites.size() + t.houses.size() == 7, "first houses: " + t.sites.size());
+                    TownService.finishAll(level, t);
+                    CityOrders.update(level, c);
+                    require(t.sites.isEmpty() && t.level("townhall") == 1 && t.level("yard") == 1 && TownService.homes(t) == 9, "after the start: " + t.houses.stream().map(h -> h.path + " " + h.role() + " " + h.level).toList() + ", homes " + TownService.homes(t) + ", sites " + t.sites.size());
                     for (int i = 0; i < c.plan.lots.size(); i++) {
-                        Lot l = c.plan.lots.get(i);
-                        var b = all.get(l.wish().id());
-                        if ("minecolonies:blockhuttownhall".equals(b.shape().hut())) hall = i;
-                        if (l.opens() > 0) continue;
-                        var r = c.lot(i) == CityState.Lot.ORDERED || c.lot(i) == CityState.Lot.BUILT ? ColonyAccess.Order.ORDERED : CityOrders.order(level, c, i, player);
-                        if (r == ColonyAccess.Order.NOT_YET) { later.append(l.wish().id()).append(' '); continue; }
-                        require(r == ColonyAccess.Order.ORDERED, l.wish().id() + ": " + r);
-                        ordered++;
+                        var b = CityCatalog.INSTANCE.buildings().join().get(c.plan.lots.get(i).wish().id());
+                        if (b.entry().laid() || c.lot(i) != CityState.Lot.BUILT) continue;
+                        double like = CityService.likeness(level, c, i, b, 1);
+                        require(like > 0.97, b.entry().path() + " is only " + Math.round(like * 100) + "% there");
                     }
-                    RebuildRome.LOGGER.info("[GameTest] city_colony: {} ordered, research missing for: {}", ordered, later);
-                    require(hall >= 0 && c.lot(hall) == CityState.Lot.ORDERED, "town hall not ordered");
-                    require(ordered >= 5, "only " + ordered + " orders");
-                    Map<BlockPos, ColonyAccess.Building> huts = new HashMap<>();
-                    for (var h : colonies.buildings(level, c.colony)) huts.put(h.pos(), h);
-                    for (int i = 0; i < c.plan.lots.size(); i++) {
-                        if (c.lot(i) != CityState.Lot.ORDERED) continue;
-                        Lot l = c.plan.lots.get(i);
-                        var b = all.get(l.wish().id());
-                        BlockPos at = CityService.anchor(c, i, b);
-                        require(colonies.structureOrders(level, c.colony).stream().anyMatch(o -> o.pos().equals(at)), l.wish().id() + ": no order at " + at.toShortString());
-                        if (b.shape().hut() == null) continue;
-                        var h = huts.get(at);
-                        require(h != null, l.wish().id() + ": no hut at " + at.toShortString());
-                        int ax = Math.min(h.corner1().getX(), h.corner2().getX()) - c.x0, bx = Math.max(h.corner1().getX(), h.corner2().getX()) - c.x0;
-                        int az = Math.min(h.corner1().getZ(), h.corner2().getZ()) - c.z0, bz = Math.max(h.corner1().getZ(), h.corner2().getZ()) - c.z0;
-                        var s = l.rect();
-                        require(ax >= s.minX() && az >= s.minZ() && bx <= s.maxX() && bz <= s.maxZ(),
-                                l.wish().id() + " turned " + l.turns() + ": MineColonies builds on " + ax + "," + az + ".." + bx + "," + bz + ", the lot is " + s);
+                    // what everything costs, for the balance
+                    for (var x : FreeBuild.pieces()) for (int lv = 1; lv <= 5; lv++) {
+                        String bp = x.folder() + "/" + x.path() + (x.leveled() ? lv : "");
+                        if (lv > 1 && !x.leveled() || !io.github.iixtapout.rebuildrome.settlement.build.BlueprintLocator.exists(bp + ".blueprint")) break;
+                        var cost = io.github.iixtapout.rebuildrome.town.BuildCost.of(bp, lv > 1 ? x.folder() + "/" + x.path() + (lv - 1) : null);
+                        RebuildRome.LOGGER.info("[GameTest] cost {}{}: {} = {} coins, {} s", x.path(), x.leveled() ? " " + lv : "", cost, java.util.Arrays.stream(Stuff.values()).mapToInt(s -> io.github.iixtapout.rebuildrome.town.TownRules.buy(s, cost.of(s))).sum() + cost.coins(), io.github.iixtapout.rebuildrome.town.TownRules.seconds(cost.blocks(), 1));
                     }
-                    require(c.lots.containsValue(CityState.Lot.ORDERED), "nothing ordered");
-                    // what stands is raised by itself: the builder's own hut first, nobody can build higher than that
-                    var before = colonies.structureOrders(level, c.colony).stream().map(ColonyAccess.StructureOrder::pos).collect(java.util.stream.Collectors.toSet());
-                    var standing = colonies.buildings(level, c.colony);
-                    BlockPos lodge = standing.stream().filter(h -> h.hut().endsWith("blockhutbuilder") && h.level() == 1).findFirst().orElseThrow(() -> new IllegalStateException("no builder's hut")).pos();
-                    int raised = io.github.iixtapout.rebuildrome.city.CityGrowth.update(level, c, player, standing, before, 1, true);
-                    var more = colonies.structureOrders(level, c.colony).stream().filter(o -> !before.contains(o.pos())).toList();
-                    require(raised == 1 && more.size() == 1 && more.getFirst().pos().equals(lodge) && more.getFirst().path().endsWith("2.blueprint"), "the builder's hut should rise to level 2: " + raised + " " + more);
-                    require(colonies.upgradeHut(level, c.colony, huts.values().stream().filter(h -> h.level() == 0).findFirst().orElseThrow().pos(), player) == ColonyAccess.Order.BLOCKED, "a building site cannot be raised");
+                    // built where no lot is, on a slope; not into the town hall, nor onto a street
+                    {
+                        int n0 = t.sites.size();
+                        BlockPos at = new BlockPos(c.x0 + c.plan.w + 6, level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, c.x0 + c.plan.w + 12, mid.getZ()) - 1, mid.getZ() - 6);
+                        String why = FreeBuild.place(player, c, t, "officina/casa", at, 1);
+                        require(why == null && t.sites.size() == n0 + 1 && t.sites.getLast().rough, "free house: " + why);
+                        require("rebuildrome.town.free.taken".equals(FreeBuild.place(player, c, t, "officina/casa", at.offset(3, 0, 3), 0)), "two houses in one another");
+                        var hall0 = t.houses.stream().filter(h -> h.role().equals("townhall")).findFirst().orElseThrow();
+                        require("rebuildrome.town.free.taken".equals(FreeBuild.place(player, c, t, "officina/casa", hall0.low, 0)), "a house in the town hall");
+                        require("rebuildrome.town.free.street".equals(FreeBuild.place(player, c, t, "officina/casa", new BlockPos(c.x0 + c.plan.cx - 4, mid.getY() + 12, c.z0 + c.plan.cz - 45), 0)), "a house on the main street");
+                        require(TownService.cancel(level, t, t.sites.getLast().house.anchor, player) && t.sites.size() == n0, "free house not given up");
+                    }
+                    // people
+                    TownService.live(level, t, 600);
+                    require(t.people > 5 && t.people <= 9, "people: " + t.people);
+                    int due = TownService.tax(level, t);
+                    require(due > 0, "nobody pays");
+                    // an order takes stone and wood out of the store; without either, coins; without coins, nothing
+                    int lot = -1;
+                    for (int i : CityOrders.queue(c)) if (c.plan.lots.get(i).wish().id().endsWith("officina/casa")) { lot = i; break; }
+                    require(lot >= 0, "no lot for a house: " + CityOrders.queue(c).stream().map(i -> c.plan.lots.get(i).wish().id()).toList());
+                    int wood = TownService.stock(level, t, Stuff.WOOD), stone = TownService.stock(level, t, Stuff.STONE);
+                    var got = CityOrders.order(level, c, lot, player);
+                    require(got == TownService.Answer.ORDERED, "house not ordered: " + got);
+                    var site = t.sites.getFirst();
+                    require(TownService.stock(level, t, Stuff.WOOD) <= wood - site.paid.wood() + 4 && TownService.stock(level, t, Stuff.STONE) <= stone - site.paid.stone() + 4 && site.paid.wood() > 0,
+                            "paid " + site.paid + ", wood " + wood + " -> " + TownService.stock(level, t, Stuff.WOOD));
+                    require(site.needs > 20 && site.needs < 180, "a house takes " + site.needs + " seconds");
+                    for (int k = 0; k < 100; k++) TownService.build(level, t, site.needs / 200);
+                    require(site.done > site.needs * 0.45 && t.houses.size() == 7, "half way: " + site.done + " of " + site.needs);
+                    require(TownService.cancel(level, t, site.house.anchor, player) && t.sites.isEmpty() && TownService.stock(level, t, Stuff.WOOD) > wood - site.paid.wood(), "nothing came back");
+                    var goods = IndustryState.get(level).of(t.id).goods;
+                    goods.clear();
+                    CityOrders.update(level, c);
+                    require(c.lot(lot) == CityState.Lot.OPEN && CityOrders.order(level, c, lot, player) == TownService.Answer.POOR, "built for nothing");
+                    goods.put(TownService.COIN, 500.0);
+                    require(CityOrders.order(level, c, lot, player) == TownService.Answer.ORDERED && TownService.coins(level, t) < 500, "coins do not buy a house");
+                    TownService.finishAll(level, t);
+                    // the town hall: two levels now, the third waits for the next tier
+                    var hall = t.houses.stream().filter(h -> h.role().equals("townhall")).findFirst().orElseThrow();
+                    goods.put(TownService.COIN, 9000.0);
+                    require(TownService.upgrade(level, t, player, hall.anchor) == TownService.Answer.ORDERED, "town hall not raised");
+                    TownService.finishAll(level, t);
+                    require(hall.level == 2 && CityService.likeness(level, c, CityMenu.hall(c), CityCatalog.INSTANCE.buildings().join().get(c.plan.lots.get(CityMenu.hall(c)).wish().id()), 2) > 0.97, "town hall level 2");
+                    require(TownService.upgrade(level, t, player, hall.anchor) == TownService.Answer.TIER, "a village with the hall of a town");
+                    // left to itself the town builds what is left of the first ring
+                    c.auto = true;
+                    for (int k = 0; k < 60; k++) { CityOrders.update(level, c); TownService.finishAll(level, t); }
+                    CityOrders.update(level, c);
+                    require(CityOrders.queue(c).isEmpty() && t.level("barracks") >= 1, "barracks " + t.level("barracks") + ", still open: " + CityOrders.queue(c).stream().map(i -> c.plan.lots.get(i).wish().id()).toList());
+                    TownService.live(level, t, 2000);
+                    io.github.iixtapout.rebuildrome.empire.CityTierService.update(level);
+                    require(io.github.iixtapout.rebuildrome.empire.EmpireState.get(level).tierOrder(t.id) >= 1, "no oppidum with " + t.people + " people, " + t.houses.size() + " houses");
+                    // saved and read again
+                    var copy = TownState.copyForTest(TownState.get(level), level.registryAccess()).of(t.id);
+                    require(copy.houses.size() == t.houses.size() && copy.name.equals(t.name) && Math.abs(copy.people - t.people) < 0.01 && copy.owner.equals(t.owner), "not saved");
+                    theRest(level, mid, c, t, player);
+                    RebuildRome.LOGGER.info("[GameTest] city_town: {} houses, {} people of {}, mood {}, tax {}", t.houses.size(), (int) t.people, TownService.homes(t), TownService.mood(level, t), TownService.tax(level, t));
                 } finally {
-                    colonies.deleteColonyForTest(level, c.colony);
+                    Integrations.colonies().deleteColonyForTest(level, c.colony);
+                    io.github.iixtapout.rebuildrome.empire.EmpireState.get(level).forgetColony(c.colony);
                 }
             });
         });
     }
 
-    /** The old road into the middle of the colony is led through a gate, and one can walk from the forum to the neighbours. */
+    /** What the rest of the mod looks for in a town, in buildings the player has put there himself: market, mint, training ground, palace, storehouse, arena. */
+    private static void theRest(ServerLevel level, BlockPos mid, CityState.City c, TownState.Town t, net.minecraft.server.level.ServerPlayer player) {
+        var empire = io.github.iixtapout.rebuildrome.empire.EmpireState.get(level);
+        int rank = empire.tierOrder(t.id);
+        empire.setTierOrder(t.id, 5);
+        var goods = IndustryState.get(level).of(t.id).goods;
+        goods.put(TownService.COIN, 90000.0);
+        List<String> put = new java.util.ArrayList<>();
+        for (String path : List.of("entertainment/amphitheatrum", "military/campus", "civic/palatium", "civic/mercatus", "civic/moneta", "industry/horreum")) {
+            var bp = io.github.iixtapout.rebuildrome.settlement.build.BlueprintLocator.load("rebuildrome/roma/" + path + ".blueprint").orElseThrow();
+            String why = "no room";
+            for (int z = -148; z + bp.sizeZ() < 148 && why != null; z += 6) for (int x = -148; x + bp.sizeX() < 148 && why != null; x += 6) {     // wherever there is room
+                int wx = mid.getX() + x, wz = mid.getZ() + z;
+                player.setPos(wx, mid.getY() + 20, wz);
+                why = FreeBuild.place(player, c, t, path, new BlockPos(wx, level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, wx + bp.sizeX() / 2, wz + bp.sizeZ() / 2) - 1, wz), 0);
+            }
+            require(why == null, path + " (" + bp.sizeX() + "x" + bp.sizeZ() + "): " + why);
+            put.add(path);
+        }
+        TownService.finishAll(level, t);
+        io.github.iixtapout.rebuildrome.monument.MonumentService.update(level);
+        var stands = io.github.iixtapout.rebuildrome.monument.MonumentState.get(level).built(t.id).stream().map(m -> m.path()).toList();
+        for (String path : put) require(stands.stream().anyMatch(m -> m.contains(path)), path + " counts for nothing: " + stands);
+        require(io.github.iixtapout.rebuildrome.military.training.TrainingService.campus(level, t.id).isPresent(), "no training ground");
+        var stall = io.github.iixtapout.rebuildrome.trade.market.CityMarket.site(level, t.id).orElseThrow(() -> new IllegalStateException("no market"));
+        require(io.github.iixtapout.rebuildrome.trade.market.CityMarket.merchant(level, t.id, stall).isPresent(), "nobody trades at the market");
+        require(io.github.iixtapout.rebuildrome.arena.ArenaService.arena(level, t.id).isPresent(), "no arena");
+        require(Integrations.colonies().countInStorage(level, t.id, io.github.iixtapout.rebuildrome.core.RRRegistries.DENARIUS.get()) > 0, "the purse is empty");
+        double wood = goods.getOrDefault("minecraft:oak_log", 0.0);
+        require(Integrations.colonies().putInStorage(level, t.id, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.OAK_LOG, 64)) == 64 && goods.get("minecraft:oak_log") == wood + 64, "the storehouse takes nothing in");
+        RebuildRome.LOGGER.info("[GameTest] city_town: {} stand and are known, bonuses {}", stands.size(), io.github.iixtapout.rebuildrome.monument.MonumentService.bonuses(level, t.id));
+        empire.setTierOrder(t.id, rank);
+    }
+
+    /** The road to the neighbours begins at a gate, and one can walk there from the forum. */
     @GameTest(template = "empty_small", timeoutTicks = 24000, batch = "city_roads")
     public static void city_roads_lead_through_the_gates(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
@@ -313,16 +380,11 @@ public final class CityGameTests {
         var colonies = Integrations.colonies();
         var player = FakePlayerFactory.get(level, new com.mojang.authlib.GameProfile(java.util.UUID.nameUUIDFromBytes("rr_road".getBytes()), "Viator"));
         CityState.City[] city = new CityState.City[1];
-        RoadState.Road[] old = new RoadState.Road[1];
         SettlementState[] village = new SettlementState[1];
         boolean[] failed = new boolean[1];
         land(helper, mid, (x, z) -> 1 + 9 * Math.exp(-(x * x + z * z) / 9000.0), -99, east, () -> {
-            int id = colonies.createColonyForTest(level, mid.above(11), player, "Roma Portata");
             village[0] = DiplomacyGameTests.settlement(level, "greek", "Portopolis" + System.nanoTime() % 10000, mid.offset(290, 1, 30), 1);
-            old[0] = RoadService.planNow(level, RoadService.node(level, RoadState.colonyNode(id)).orElseThrow(), RoadService.node(level, RoadState.settlementNode(village[0].id())).orElseThrow(), false)
-                    .orElseThrow(() -> new IllegalStateException("no road planned"));
-            for (int n = 0; n < 50 && !old[0].complete(); n++) RoadService.build(level, 100000);
-            CityService.propose(level, mid.above(11), RADIUS, 0, id, (d, c) -> {
+            CityService.propose(level, mid.above(11), RADIUS, 0, -1, (d, c) -> {
                 city[0] = c;
                 failed[0] = c == null;
                 if (c == null) return;
@@ -337,8 +399,8 @@ public final class CityGameTests {
             finish(level, mid, "city_roads", east, c, () -> {
                 try {
                     String key = RoadState.colonyNode(c.colony);
-                    RoadState.Road r = RoadState.get(level).roads().stream().filter(o -> o.touches(key)).findFirst().orElseThrow(() -> new IllegalStateException("the road is gone"));
-                    require(r != old[0], "the road still ends in the middle of the city");
+                    RoadState.Road r = RoadService.planNow(level, RoadService.node(level, key).orElseThrow(), RoadService.node(level, RoadState.settlementNode(village[0].id())).orElseThrow(), false)
+                            .orElseThrow(() -> new IllegalStateException("no road planned"));
                     for (int n = 0; n < 50 && !r.complete(); n++) RoadService.build(level, 100000);
                     require(r.complete(), "road not laid again");
                     boolean atEnd = r.b.equals(key);

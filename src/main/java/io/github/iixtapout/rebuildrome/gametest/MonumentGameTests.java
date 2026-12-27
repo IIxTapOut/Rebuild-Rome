@@ -129,32 +129,35 @@ public final class MonumentGameTests {
             var bp = BlueprintLocator.load("rebuildrome/roma/civil/domus1.blueprint").orElseThrow();
             int[] a = bp.anchor();
             BlockPos origin = helper.absolutePos(new BlockPos(6, 1, 12)), door = origin.offset(bp.sizeZ() - 1 - a[2], a[1], a[0]);
-            var entry = new HouseState.Entry(door, "civil/domus", 0, 1, "Roma", 1);
-            HouseState.get(level).put(id, entry);
-            HouseService.update(level);
-            helper.assertTrue(HouseState.get(level).of(id).isEmpty(), "a cancelled order became a house");
-            HouseState.get(level).put(id, entry);
             BlueprintPlacer.place(level, bp, origin, Rotation.CLOCKWISE_90);
+            var town = io.github.iixtapout.rebuildrome.town.TownState.get(level).of(id);
+            var own = new io.github.iixtapout.rebuildrome.town.TownState.House("rebuildrome/roma", "civil/domus", 1, true, door, 1, origin.atY(door.getY() - 1), origin.offset(bp.sizeZ() - 1, 0, bp.sizeX() - 1).atY(door.getY() - 1));
+            town.houses.add(own);
+            HouseState.get(level).put(id, new HouseState.Entry(door, "civil/domus", 1, 0, "Roma", 1));
+            HouseState.get(level).setLastVerifyDay(-1);                       // looked at once a day
             HouseService.update(level);
-            var house = HouseState.get(level).at(id, door);
-            helper.assertTrue(house != null && house.level() == 1 && house.ordered() == 0, "domus not recognised: " + house);
+            helper.assertTrue(HouseState.get(level).at(id, door) != null, "a house that stands is taken for a ruin");
 
+            var goods = io.github.iixtapout.rebuildrome.industry.IndustryState.get(level).of(id).goods;
+            goods.put(io.github.iixtapout.rebuildrome.town.TownService.COIN, 5000.0);
             helper.assertTrue(HouseService.upgrade(level, id) == 0, "a village may not build level 2");
             EmpireState.get(level).setTierOrder(id, 2);
             helper.assertTrue(HouseService.upgrade(level, id) == 1, "no upgrade in a municipium");
             var orders = colonies.structureOrders(level, id);
-            helper.assertTrue(orders.size() == 1 && orders.get(0).path().contains("domus3") && orders.get(0).pos().equals(door) && orders.get(0).orientation() == 1,
-                    "wrong order: " + orders);
-            HouseService.update(level);
-            house = HouseState.get(level).at(id, door);
-            helper.assertTrue(house.level() == 1 && house.ordered() == 3, "order not followed: " + house);
+            helper.assertTrue(orders.size() == 1 && orders.get(0).path().contains("domus2") && orders.get(0).pos().equals(door) && orders.get(0).orientation() == 1, "wrong order: " + orders);
             helper.assertTrue(HouseService.upgrade(level, id) == 0, "ordered twice");
-            // the old house does not pass for the new one, the new one does
-            helper.assertTrue(HouseService.share(level, house, 3, 1) < 0.5, "level 1 taken for level 3: " + HouseService.share(level, house, 3, 1));
-            BlueprintPlacer.place(level, BlueprintLocator.load("rebuildrome/roma/civil/domus3.blueprint").orElseThrow(), origin, Rotation.CLOCKWISE_90);
-            double done = HouseService.share(level, house, 3, 1);
-            RebuildRome.LOGGER.info("[GameTest] domus 3 on the place of domus 1: {}", done);
-            helper.assertTrue(done > 0.85, "level 3 not recognised: " + done);
+            var old = HouseState.get(level).at(id, door);
+            helper.assertTrue(HouseService.share(level, old, 2, 1) < 0.5, "level 1 taken for level 2: " + HouseService.share(level, old, 2, 1));
+            io.github.iixtapout.rebuildrome.town.TownService.finishAll(level, town);
+            var house = HouseState.get(level).at(id, door);
+            double done = HouseService.share(level, house, 2, 1);
+            RebuildRome.LOGGER.info("[GameTest] domus 2 on the place of domus 1: {}", done);
+            helper.assertTrue(house.level() == 2 && own.level == 2 && done > 0.85, "level 2 not built: " + house + ", " + done);
+            // burnt down: the next look finds nothing
+            for (BlockPos q : BlockPos.betweenClosed(origin, origin.offset(bp.sizeZ() - 1, 20, bp.sizeX() - 1))) level.setBlock(q, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2 | 16);
+            HouseState.get(level).setLastVerifyDay(-1);
+            HouseService.update(level);
+            helper.assertTrue(HouseState.get(level).of(id).isEmpty(), "a ruin counts as a house");
             helper.succeed();
         } finally {
             HouseState.get(level).forgetColony(id);

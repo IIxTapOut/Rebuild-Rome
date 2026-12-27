@@ -23,7 +23,7 @@ import java.util.Map;
 public final class SettingsScreen extends Screen {
     private static final double[] STEPS = {0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 3, 4, 5}, FROM_ZERO = {0, 0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3};
     private static final int BORDER = 0xFF3B2414, GOLD = 0xFFC9A43A, PARCHMENT = 0xFFEFE2C0, DARK = 0xFFE2D1A6, CRIMSON = 0xFF7A1712, INK = 0x3B2414, MUTED = 0x7A6446;
-    private static final int ROW = 16, W = 420, H = 259;
+    private static final int ROW = 16, W = 420;
 
     /** What can be switched off altogether begins at 0. */
     private record Factor(String key, ModConfigSpec.DoubleValue value) {
@@ -34,7 +34,8 @@ public final class SettingsScreen extends Screen {
     private static final List<Factor> FACTORS = List.of(new Factor("glory", RRConfig.SKILLS_GLORY), new Factor("monsters", RRConfig.MONSTER_GLORY),
             new Factor("deeds", RRConfig.DEED_SPEED), new Factor("retinue", RRConfig.RETINUE_XP), new Factor("prices", RRConfig.PRICE_FACTOR),
             new Factor("rewards", RRConfig.REWARD_FACTOR), new Factor("industry", RRConfig.INDUSTRY_FACTOR), new Factor("recovery", RRConfig.RETINUE_RECOVERY), new Factor("growth", RRConfig.SETTLEMENT_GROWTH_SPEED),
-            new Factor("people", RRConfig.LIFE_FACTOR));
+            new Factor("people", RRConfig.LIFE_FACTOR),
+            new Factor("buildspeed", RRConfig.BUILD_SPEED), new Factor("buildcost", RRConfig.BUILD_COST));
     private static final List<Switch> SWITCHES = List.of(new Switch("spawn", RRConfig.SPAWN_PROTECTION), new Switch("repairs", RRConfig.VILLAGE_REPAIRS), new Switch("bandits", RRConfig.BANDITS_ENABLED), new Switch("tombs", RRConfig.TOMBS_ENABLED), new Switch("pay", RRConfig.ARMY_PAY), new Switch("patrols", RRConfig.LIFE_PATROLS));
     /** The second page: Rome and its senate. */
     private static final List<Factor> ROME_FACTORS = List.of(new Factor("standing", RRConfig.SENATE_SPEED), new Factor("houseprice", RRConfig.DOMUS_COST), new Factor("romepeople", RRConfig.ROME_PEOPLE), new Factor("rival", RRConfig.ROME_RIVAL), new Factor("affairs", RRConfig.ROME_AFFAIRS), new Factor("trade", RRConfig.ROME_TRADE), new Factor("unrest", RRConfig.PROVINCE_UNREST),
@@ -46,16 +47,16 @@ public final class SettingsScreen extends Screen {
     /** Ready-made mixtures, in the order of {@link #FACTORS}; what comes after them there stays as it is. */
     private static final Map<String, double[]> MIXTURES = new java.util.LinkedHashMap<>();
     static {
-        MIXTURES.put("easy", new double[]{2, 1.5, 2, 2, 0.5, 1.5, 2, 0.5, 1});
-        MIXTURES.put("normal", new double[]{1, 1, 1, 1, 1, 1, 1, 1, 1});
-        MIXTURES.put("hard", new double[]{0.5, 0.75, 0.5, 0.5, 1.5, 0.75, 0.5, 1.5, 1.25});
+        MIXTURES.put("easy", new double[]{2, 1.5, 2, 2, 0.5, 1.5, 2, 0.5, 1, 1, 2, 0.5});
+        MIXTURES.put("normal", new double[]{1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1});
+        MIXTURES.put("hard", new double[]{0.5, 0.75, 0.5, 0.5, 1.5, 0.75, 0.5, 1.5, 1.25, 1, 0.75, 1.5});
     }
 
     private final Screen before;
     private final boolean rome;
     private final List<Factor> factors;
     private final List<Switch> switches;
-    private int left, top;
+    private int left, top, H;
 
     public SettingsScreen(Screen before) { this(before, false); }
 
@@ -96,6 +97,8 @@ public final class SettingsScreen extends Screen {
 
         @Override protected void updateMessage() { setMessage(factor(f.value.get())); }
 
+        @Override public void renderWidget(net.minecraft.client.gui.GuiGraphics g, int mx, int my, float partial) { io.github.iixtapout.rebuildrome.client.RomanButton.slider(g, getX(), getY(), getWidth(), getHeight(), value, getMessage(), isHoveredOrFocused(), active); }
+
         @Override protected void applyValue() {
             double[] steps = f.steps();
             int i = (int) Math.round(value * (steps.length - 1));
@@ -107,10 +110,10 @@ public final class SettingsScreen extends Screen {
     /** The first page has a row of ready-made mixtures above. */
     private int from() { return rome ? 24 : 48; }
 
-    /** Rome has so many factors that they stand in two columns. */
-    private int rows() { return rome ? (factors.size() + 1) / 2 : factors.size(); }
-    private int factorX(int k) { return rome && k >= rows() ? W / 2 : 0; }
-    private int factorY(int k) { return (rome ? k % rows() : k) * ROW; }
+    /** The factors stand in two columns. */
+    private int rows() { return (factors.size() + 1) / 2; }
+    private int factorX(int k) { return k >= rows() ? W / 2 : 0; }
+    private int factorY(int k) { return k % rows() * ROW; }
 
     private void small(GuiGraphics g, Component c, int x, int y, int most) {
         float s = Math.min(1, most / (float) Math.max(1, font.width(c)));
@@ -123,12 +126,13 @@ public final class SettingsScreen extends Screen {
 
     @Override
     protected void init() {
+        H = from() + rows() * ROW + (switches.size() + 2) / 3 * 18 + (mine() ? 18 : 32);
         left = (width - W) / 2;
         top = Math.max(4, (height - H) / 2);
         boolean mine = mine();
         int bw = (W - 24) / 3, i = 0;
         if (!rome) for (var m : MIXTURES.entrySet()) {
-            Button b = Button.builder(Component.translatable("rebuildrome.settings.mix." + m.getKey()), x -> {
+            Button b = RomanButton.builder(Component.translatable("rebuildrome.settings.mix." + m.getKey()), x -> {
                 for (int k = 0; k < m.getValue().length; k++) FACTORS.get(k).value.set(m.getValue()[k]);
                 rebuildWidgets();
             }).bounds(left + 8 + i++ * (bw + 4), top + 24, bw, 18).build();
@@ -136,17 +140,17 @@ public final class SettingsScreen extends Screen {
             b.active = mine;
             addRenderableWidget(b);
         }
-        Button music = Button.builder(Component.translatable("rebuildrome.settings.music"), x -> minecraft.setScreen(new io.github.iixtapout.rebuildrome.client.music.MusicScreen(this))).bounds(left + W - 62, top + 1, 58, 16).build();
+        Button music = RomanButton.builder(Component.translatable("rebuildrome.settings.music"), x -> minecraft.setScreen(new io.github.iixtapout.rebuildrome.client.music.MusicScreen(this))).bounds(left + W - 62, top + 1, 58, 16).build();
         music.setTooltip(Tooltip.create(Component.translatable("rebuildrome.settings.music.hint")));
         addRenderableWidget(music);
         for (int k = 0; k < factors.size(); k++) {
-            Slider s = new Slider(factors.get(k), left + factorX(k) + (rome ? 108 : W - 168), top + from() + factorY(k), rome ? 92 : 160);
+            Slider s = new Slider(factors.get(k), left + factorX(k) + 108, top + from() + factorY(k), 92);
             s.active = mine;
             addRenderableWidget(s);
         }
         for (int k = 0; k < switches.size(); k++) {
             Switch s = switches.get(k);
-            Button b = Button.builder(label(s), x -> {
+            Button b = RomanButton.builder(label(s), x -> {
                 s.value.set(!s.value.get());
                 x.setMessage(label(s));
             }).bounds(left + 8 + k % 3 * (bw + 4), top + from() + 1 + rows() * ROW + k / 3 * 18, bw, 17).build();
@@ -154,15 +158,15 @@ public final class SettingsScreen extends Screen {
             b.active = mine;
             addRenderableWidget(b);
         }
-        Button all = Button.builder(Component.translatable("rebuildrome.settings.all"), x -> ModList.get().getModContainerById(RebuildRome.MOD_ID)
+        Button all = RomanButton.builder(Component.translatable("rebuildrome.settings.all"), x -> ModList.get().getModContainerById(RebuildRome.MOD_ID)
                 .ifPresent(c -> minecraft.setScreen(new ConfigurationScreen(c, this)))).bounds(left + 8, top + H - 13, bw, 18).build();
         all.active = mine;
         addRenderableWidget(all);
-        addRenderableWidget(Button.builder(Component.translatable(rome ? "rebuildrome.settings.page.back" : "rebuildrome.settings.page.rome"), x -> {
+        addRenderableWidget(RomanButton.builder(Component.translatable(rome ? "rebuildrome.settings.page.back" : "rebuildrome.settings.page.rome"), x -> {
             if (mine()) RRConfig.SPEC.save();
             minecraft.setScreen(new SettingsScreen(before, !rome));
         }).bounds(left + 12 + bw, top + H - 13, bw, 18).build());
-        addRenderableWidget(Button.builder(Component.translatable("gui.done"), x -> onClose()).bounds(left + W - 8 - bw, top + H - 13, bw, 18).build());
+        addRenderableWidget(RomanButton.builder(Component.translatable("gui.done"), x -> onClose()).bounds(left + W - 8 - bw, top + H - 13, bw, 18).build());
     }
 
     private static Component label(Switch s) {
@@ -193,7 +197,7 @@ public final class SettingsScreen extends Screen {
         super.render(g, mx, my, partial);
         g.drawCenteredString(font, title, left + W / 2, top + 6, 0xFFE8C766);
         for (int k = 0; k < factors.size(); k++)
-            small(g, Component.translatable("rebuildrome.settings." + factors.get(k).key), left + 10 + factorX(k), top + from() + 4 + factorY(k), rome ? 96 : 230);
+            small(g, Component.translatable("rebuildrome.settings." + factors.get(k).key), left + 10 + factorX(k), top + from() + 4 + factorY(k), 96);
         if (!mine()) g.drawCenteredString(font, Component.translatable("rebuildrome.settings.server").withColor(MUTED), left + W / 2, top + H - 24, MUTED);
     }
 }

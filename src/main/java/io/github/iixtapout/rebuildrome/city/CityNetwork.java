@@ -43,7 +43,7 @@ public final class CityNetwork {
             if (ctx.player() instanceof ServerPlayer p) CityMenu.run(p, payload.groma(), payload.command());
         }));
         // the handlers only touch client classes when a packet arrives on the client
-        r.playToClient(Menu.TYPE, Menu.CODEC, (payload, ctx) -> ctx.enqueueWork(() -> io.github.iixtapout.rebuildrome.client.CityPlanScreen.show(payload.data())));
+        r.playToClient(Menu.TYPE, Menu.CODEC, (payload, ctx) -> ctx.enqueueWork(() -> io.github.iixtapout.rebuildrome.client.TownScreen.show(payload.data())));
         r.playToClient(Sheet.TYPE, Sheet.CODEC, (payload, ctx) -> ctx.enqueueWork(() -> io.github.iixtapout.rebuildrome.client.CitySheet.receive(payload)));
     }
 }

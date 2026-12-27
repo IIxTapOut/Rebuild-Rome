@@ -15,6 +15,7 @@ public final class RRJourneyMapPlugin implements IClientPlugin {
         api = jmClientApi;
         RebuildRome.LOGGER.info("JourneyMap plugin ready");
         JourneyMapWaypoints.hook();
+        JourneyMapRoads.listen();
     }
 
     @Override

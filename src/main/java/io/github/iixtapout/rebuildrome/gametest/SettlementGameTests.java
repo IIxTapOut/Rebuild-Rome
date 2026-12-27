@@ -23,7 +23,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 public final class SettlementGameTests {
     private static final int SIZE = 150;
 
-    @GameTest(template = "village", timeoutTicks = 12000)
+    @GameTest(template = "village", timeoutTicks = 12000, skyAccess = true)
     public static void greek_village_on_hills(GameTestHelper helper) {
         village(helper, "greek", 3, 1234L, 8);       // of nine: own buildings are larger than those of the old pack, and every kind keeps to its share
     }
@@ -88,57 +88,43 @@ public final class SettlementGameTests {
     }
 
     /** Gallic hill fort (organic layout + palisade). */
-    @GameTest(template = "village", timeoutTicks = 12000)
+    @GameTest(template = "village", timeoutTicks = 12000, skyAccess = true)
     public static void gallic_village_on_hills(GameTestHelper helper) {
         village(helper, "gallic", 3, 4321L, 6);
     }
 
-    /** Villages founded before the Gauls and Germans had their own buildings keep growing in the old style. */
-    @GameTest(template = "empty_small")
-    public static void old_villages_keep_their_style(GameTestHelper helper) {
-        var pools = io.github.iixtapout.rebuildrome.settlement.plan.BlueprintPoolRegistry.INSTANCE;
-        helper.assertTrue(pools.get("gallic", java.util.List.of("house", "hut", "chief_hall")).orElseThrow().style().equals("rebuildrome/gallia"), "new village");
-        helper.assertTrue(pools.get("gallic", java.util.List.of("fundamentals/residence", "fundamentals/townhall")).orElseThrow().style().equals("minecolonies/caledonia"), "old village");
-        helper.assertTrue(pools.get("germanic", java.util.List.of("house", "hut", "mead_hall")).orElseThrow().style().equals("rebuildrome/germania"), "new Germanic village");
-        helper.assertTrue(pools.get("germanic", java.util.List.of("fundamentals/residencealt", "fundamentals/townhall")).orElseThrow().style().equals("minecolonies/nordic"), "old Germanic village");
-        helper.assertTrue(pools.get("greek", java.util.List.of("house", "hut", "townhall")).orElseThrow().style().equals("rebuildrome/greece"), "new Greek village");
-        helper.assertTrue(pools.get("greek", java.util.List.of("fundamentals/residence", "fundamentals/townhall")).orElseThrow().style().equals("minecolonies/ancientathens"), "old Greek village");
-        helper.assertTrue(pools.get("thracian", java.util.List.of("no/such/building")).isPresent(), "culture without a retired pool");
-        helper.succeed();
-    }
-
     /** Germanic scattered farmsteads (organic layout). */
-    @GameTest(template = "village", timeoutTicks = 12000)
+    @GameTest(template = "village", timeoutTicks = 12000, skyAccess = true)
     public static void germanic_village_on_hills(GameTestHelper helper) {
         village(helper, "germanic", 3, 777L, 5);
     }
 
     /** Dacian hill fort: own blueprints (thracia/), andesite ring wall. */
-    @GameTest(template = "village", timeoutTicks = 12000)
+    @GameTest(template = "village", timeoutTicks = 12000, skyAccess = true)
     public static void thracian_village_on_hills(GameTestHelper helper) {
         village(helper, "thracian", 3, 2468L, 6);
     }
 
     /** Scythian nomad camp: yurts, wagons, corral (scythia/). */
-    @GameTest(template = "village", timeoutTicks = 12000)
+    @GameTest(template = "village", timeoutTicks = 12000, skyAccess = true)
     public static void scythian_camp(GameTestHelper helper) {
         village(helper, "scythian", 3, 1357L, 6);
     }
 
     /** Illyrian stone village with dry-stone ring wall (illyria/). */
-    @GameTest(template = "village", timeoutTicks = 12000)
+    @GameTest(template = "village", timeoutTicks = 12000, skyAccess = true)
     public static void illyrian_village(GameTestHelper helper) {
         village(helper, "illyrian", 3, 9753L, 6);
     }
 
     /** Carthaginian town with byrsa, temple of Baal and elephant stable (carthage/). */
-    @GameTest(template = "village", timeoutTicks = 12000)
+    @GameTest(template = "village", timeoutTicks = 12000, skyAccess = true)
     public static void carthaginian_town(GameTestHelper helper) {
         village(helper, "carthaginian", 3, 8642L, 6);
     }
 
     /** Egyptian town of mud brick with pylon temple and obelisk (egypt/). */
-    @GameTest(template = "village", timeoutTicks = 12000)
+    @GameTest(template = "village", timeoutTicks = 12000, skyAccess = true)
     public static void egyptian_town(GameTestHelper helper) {
         village(helper, "egyptian", 3, 4321L, 6);
     }
@@ -158,15 +144,15 @@ public final class SettlementGameTests {
         long buildings = built.plan().plotsForTier(tier).stream().filter(p -> !p.spec().role().equals("decor")).count();
         helper.assertTrue(buildings >= minBuildings, "too few buildings planned: " + buildings);
 
-        java.util.Set<String> reported = new java.util.HashSet<>();
+        net.minecraft.gametest.framework.GameTestAssertException[] failed = {null};
         helper.succeedWhen(() -> {
+            if (failed[0] != null) throw failed[0];                    // the checks are expensive; once the village is done a failure is final
             helper.assertTrue(built.ticket().isDone(), "village still under construction");
             try {
                 checkVillage(helper, built, buildings);
             } catch (net.minecraft.gametest.framework.GameTestAssertException e) {
-                // the checks are expensive; once the village is done a failure is final
-                if (reported.add(e.getMessage())) RebuildRome.LOGGER.error("[GameTest] village check failed: {}", e.getMessage());
-                throw new IllegalStateException(e.getMessage()); // non-assert exception ends the test at once
+                RebuildRome.LOGGER.error("[GameTest] village check failed: {}", e.getMessage());
+                throw failed[0] = e;
             }
         });
     }
@@ -279,6 +265,15 @@ public final class SettlementGameTests {
             helper.assertTrue(doorsOk == doors, "only " + doorsOk + "/" + doors + " entrance doors found where expected");
             helper.assertTrue(doorsFacing >= doors * 0.8, "only " + doorsFacing + "/" + doors + " entrances face a street");
             RebuildRome.LOGGER.info("[GameTest] {} village: {}/{} entrances face a street or the plaza", built.plan().plaza().sizeX() < 20 ? "organic" : "grid", doorsFacing, doors);
+            // people can live here: they find most doors, the green and the ways out
+            var home = new io.github.iixtapout.rebuildrome.settlement.sim.SettlementState(java.util.UUID.randomUUID(), "gallic", "Test", new BlockPos(base.getX() + plan.centerX(), built.plazaFloor().get(), base.getZ() + plan.centerZ()), base, 3, null, 0);
+            home.setRoads(plan.width(), plan.depth(), plan.roads());
+            home.setPlaza(plan.plaza());
+            for (SettlementBuilder.Placed q : built.placed())
+                home.plots().add(new io.github.iixtapout.rebuildrome.settlement.sim.SettlementState.PlotState(q.plot().footprint(), q.plot().spec().id(), q.rotation().ordinal(), Math.max(1, q.level()), false, 1, io.github.iixtapout.rebuildrome.settlement.sim.SettlementState.PlotState.UNKNOWN_FLOOR));
+            int[] life = new io.github.iixtapout.rebuildrome.life.VillagePlace(level, home).survey();
+            RebuildRome.LOGGER.info("[GameTest] village life: {} houses, {} doors found, {} places on the green, {} ways out", life[0], life[1], life[2], life[3]);
+            helper.assertTrue(life[1] >= 2 && life[1] >= life[0] * 0.6 && life[2] >= 4 && life[3] >= 2, "nobody can live here: " + java.util.Arrays.toString(life));
             RebuildRome.LOGGER.info("[GameTest] village: {} plots built ({} buildings)", built.placed().size(), buildings);
             SceneExporter.export(level, helper.absolutePos(BlockPos.ZERO), helper.absolutePos(new BlockPos(SIZE - 1, 47, SIZE - 1)), "greek_village_on_hills");
         }

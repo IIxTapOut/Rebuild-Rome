@@ -629,8 +629,8 @@ public final class CityPlanner {
     private CityPlan finish(Outline outline) {
         List<Street> streets = streets(outline, sides, gate);
         List<CityWish> all = new ArrayList<>(wishes);
-        for (CityWish w : wishes)                                       // a palace that finds no room beside the forum (the town stands already) becomes a villa before the gates
-            if (giant(w) && lots.stream().noneMatch(l -> l.wish() == w)) all.add(new CityWish(w.id(), CityWish.Site.OUTSIDE, w.sizeX(), w.sizeZ(), w.side(), w.door(), w.tier(), 30));
+        for (CityWish w : wishes)                                       // a palace that finds no room beside the forum becomes a villa before the gates; barracks and what else a village needs go there too
+            if ((giant(w) || p.core() == null && w.tier() == 0 && w.site() == CityWish.Site.TOWN) && lots.stream().noneMatch(l -> l.wish() == w)) all.add(new CityWish(w.id(), CityWish.Site.OUTSIDE, w.sizeX(), w.sizeZ(), w.side(), w.door(), w.tier(), 30));
         List<CityPlan.Arch> arches = new ArrayList<>();
         if (p.core() != null) for (CityCore.Arch a : p.core().arches())
             if (a.at() < edge(outline, a.leg()) - 24) arches.add(new CityPlan.Arch(a.id(), cx + Lot.DX[a.leg()] * a.at(), cz + Lot.DZ[a.leg()] * a.at(), a.leg(), 0));

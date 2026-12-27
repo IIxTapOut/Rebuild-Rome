@@ -6,7 +6,7 @@ Baustein 3 aus `../konzept/rom-und-reich.md`. Finn (25.12.): keine einfachen Sol
 - In jeder Schenke Roms (`orte.md`) suchen immer drei Leute Arbeit, alle drei Tage neue. Sie sitzen auch wirklich dort und lassen sich ansprechen. `/rom fachleute` zeigt die eigenen von überall.
 - Jeder hat 1 bis 3 Sterne, eine Eigenart (sparsam, stolz, lernbegierig, bequem, treu) und einen Tageslohn (2, 4 oder 7 Denare, mal Eigenart und Preisregler). Fünf Tage zahlt man im Voraus. Mit jedem Amt kommen bessere.
 - **Plätze:** einer, mit jedem Amt einer mehr, ohne Senat zählt die Stadtstufe. Von jedem Beruf nur einer.
-- Der Lohn kommt morgens aus dem Lagerhaus der Stadt, sonst aus dem Beutel. Ohne Lohn arbeitet er nicht und geht nach dem dritten Tag (treue nach dem siebten).
+- Der Lohn kommt morgens aus dem Staatsspeicher der Stadt, sonst aus dem Beutel. Ohne Lohn arbeitet er nicht und geht nach dem dritten Tag (treue nach dem siebten).
 - Nach 10 und 20 Tagen Arbeit steigt er einen Stern auf. In der eigenen Stadt steht er tagsüber beim Rathaus.
 
 ## Was sie bringen (1 / 2 / 3 Sterne)
@@ -14,7 +14,7 @@ Baustein 3 aus `../konzept/rom-und-reich.md`. Finn (25.12.): keine einfachen Sol
 |---|---|
 | Centurio | Soldaten lernen täglich 4 / 7 / 11 Erfahrung (nie bis zur Beförderung), neue beginnen mit 8 / 20 / 40 |
 | Feldarzt | Soldaten heilen 40 / 80 / 140 % schneller, verwundete Leibwächter kommen 20 / 35 / 50 % früher zurück |
-| Baumeister | Bauarbeiter lernen täglich dazu, die Werkstatt braucht 8 / 16 / 25 % weniger Material |
+| Baumeister | Bautrupps lernen täglich dazu (bis 50 % schneller), jedes Gebäude braucht 8 / 16 / 25 % weniger Material |
 | Verwalter | Rohstoffgebäude liefern 8 / 16 / 25 % mehr, der Sold kostet 5 / 10 / 15 % weniger |
 | Spion | meldet angekündigte Überfälle und geht auf Reisen |
 

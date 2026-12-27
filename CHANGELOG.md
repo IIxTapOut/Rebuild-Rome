@@ -2,6 +2,22 @@
 
 Neueste Einträge oben. Format: `## JJJJ-MM-TT – Kurztitel` + Stichpunkte.
 
+## 2026-12-27 – Version 0.8.0: Eigene Stadt ohne MineColonies
+- **Neu gründen:** Groma aufstellen, Plan ansehen, „Stadt gründen“. Straßen, Rathaus, Bauhof und die ersten Häuser entstehen von selbst und kostenlos.
+- **Neu bauen:** Taste G, Bauplatz anklicken, Preis und Dauer sehen, „Bauen“. Ein Haus dauert knapp zwei Minuten, das Amphitheater acht. Niemand braucht mehr Werkzeug, Kuriere oder Forschung.
+- **Staatsspeicher** als gemeinsamer Vorrat, alle Waren einzeln zum Herausnehmen. Fehlendes kaufen die Trupps für Denare.
+- **Einwohner** ziehen ein, zahlen Steuern und wollen zufrieden sein. Neue Bauten: Rathaus und Kaserne (5 Stufen), Bauernhof, Weide, Hospital, Schule, Bibliothek (3 Stufen).
+- **Frei bauen:** Aquädukt, Brücke, Triumphbogen und jedes Haus stehen als Abbild in der Welt, du setzt sie, wohin du willst.
+- **Entfernt:** MineColonies, Structurize, BlockUI, MultiPiston, Byzantine. `docs/systeme/stadt.md`, ADR-0013.
+- **Dörfer leben:** 8 bis 30 Bewohner in der Kleidung ihres Volks, mehr Soldaten.
+- **Straßen verbinden alles:** Die Hauptstädte auf demselben Land sind von Anfang an durch Fernstraßen verbunden. Dörfer und deine Stadt hängen sich an den nächsten Ort oder als Abzweig an die nächste Straße.
+  Karawanen fahren über das ganze Netz. Die große Karte zeigt die Straßen, die du kennst. Nur über breites Meer führt keine.
+- **Guter Bauplatz:** Der Konsul zeigt dir einen auf der Karte. An der Groma siehst du, wie gut das Land ist, und kannst von dort aus suchen lassen.
+- **Karte:** Symbole für Rom, Hauptstädte, Städte, Dörfer, Gräber, Jagden, Heere und deine Stadt, auch auf der großen Karte.
+- **Menüs:** passen auf jeden Bildschirm und sehen einheitlich aus.
+- **Behoben:** Fackeln und Banner in der Luft, offene Seiten im Kolosseum, der stumme Händler in Rom, fremde Soldaten per Klick anwerben, Namen von Jagden auf der Karte, stehen gebliebene Bäume in der neuen Stadt,
+  Roms Fortschrittsbalken lief rückwärts und verschwand. Jetzt gibt es eine Meldung, wenn Rom steht.
+
 ## 2026-12-26 – Version 0.7.0
 Paket für Finns Probespiel, neue Anleitung in `docs/PROBESPIEL.md`.
 

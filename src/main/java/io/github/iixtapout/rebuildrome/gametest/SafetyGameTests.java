@@ -54,7 +54,7 @@ public final class SafetyGameTests {
         return ok;
     }
 
-    @GameTest(template = "empty")
+    @GameTest(template = "empty", batch = "safety")                           // by itself: towns of other tests next door are safe ground too
     public static void no_monsters_appear_inside_the_village(GameTestHelper h) {
         village(h);
         h.assertTrue(!appears(h, EntityType.ZOMBIE, 14, 14, MobSpawnType.NATURAL), "zombie in the village");

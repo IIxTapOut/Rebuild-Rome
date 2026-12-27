@@ -1,0 +1,25 @@
+# Projekt: Welttyp „Mare Nostrum“
+
+**Stand 27.12.2026:** Entwurf gezeichnet (`tools/world/mare_nostrum.py`), noch nichts im Spiel. Beginn nach 0.8.0.
+
+Finn (27.12. 18:22): „… ob du irgendwie eine qualitativ hochwertige Karte zeichnen kannst, wo dann eben die ganzen Städte schon vorgeneriert drin sind und alles durch Straßen verbunden ist … Karthago am Wasser mit Hafen,
+Memphis in irgendeiner Flussmündung in der Wüste … verschiedene Temperaturzonen … dazwischen noch Dörfer, die eben zu den jeweiligen Nationen passen … mehrere tausend Blöcke groß … Vegetation und Höhlen … natürliche Ressourcen,
+die soll auch im Survival spielbar sein.“ (18:33): „… ich hätte gerne auch eine Bergkette wie die Alpen.“
+
+**Zugesagt:** eigener Welttyp statt fertiger Weltdatei (mehrere Gigabyte, nach jedem Update veraltet), normale Zufallswelten bleiben. Entwurf von oben zuerst an Finn, dann bauen. Alpen nördlich von Rom mit Pässen.
+**Entschieden (27.12. 19:19):** „… das echte Mittelmeer finde ich richtig, richtig gut … ich finde auch die Entfernung gut, von der Größe finde ich super.“ Also echtes Mittelmeer, etwa 12.300 × 9.000 Blöcke.
+**Seine Bedingungen:** Geländegenerierung muss passen (alle Blöcke, Erze, im Survival spielbar), Klimazonen müssen stimmen, Dörfer gehören zu ihrer Nation („dass also ein römisches Dorf eben auch in Italien ist und nicht
+plötzlich irgendwie bei Memphis auftaucht“). Zugesagt: feste Plätze und Völker für alle Dörfer mit echten Namen, keine Zufallsdörfer auf dieser Karte, Stichprobe der Erze und Höhlen gegen eine Zufallswelt.
+
+## Technik (geprüft, was Tectonic 3.0 bietet)
+Tectonic ist ein Datenpaket aus Dichtefunktionen. Die Geländehöhe steckt in einer einzigen Zahl je Säule (`offset`): Oberfläche ≈ 128 + 128 · offset. Klima und Biome hängen an fünf weiteren (Temperatur, Feuchte, Kontinent, Erosion,
+Grate). Der Welttyp ersetzt genau diese sechs durch unsere Karte und behält den Rest (3D-Rauschen, Höhlen, Erze, Grundwasser, Oberflächenregeln, Biome von Nature's Spirit, Vegetation).
+1. **Karte als Daten:** Höhe, Temperatur, Feuchte, Küstenabstand, Fluss als Bilder im Mod (4 oder 8 Blöcke je Punkt, glatt interpoliert), dazu feines Rauschen, damit nichts gerastert aussieht.
+2. **Eigene Dichtefunktion** `rebuildrome:map` (`layer`), eigene `noise_settings` und `world_preset`, wählbar beim Erstellen der Welt.
+3. **Feste Orte:** Liste der Hauptstädte und Dörfer mit Volk und Namen je Welttyp; `CapitalSites` und `SettlementSpawner` nehmen sie statt zu suchen. Bauland ist in der Höhenkarte schon eben. `RoadNet` verbindet sie wie sonst,
+   die Schätzhöhe (`ColumnNoise`) funktioniert mit den eigenen Einstellungen unverändert.
+4. **Rand:** nach außen tiefes Meer, dahinter vielleicht die normale Zufallswelt.
+5. **Prüfen:** Karte aus dem Spiel gegen die Zeichnung, jede Hauptstadt und jedes Dorf passt, jede Straße kommt an, Flüsse fließen auf Meereshöhe, Erze und Höhlen wie in der Standardwelt (Stichprobe), Bauzeit je Chunk.
+
+## Quellen
+Küstenlinie: Natural Earth 1:10m (gemeinfrei) über das npm-Paket `world-atlas`. Berge, Flüsse, Klima, Orte sind von Hand gesetzt.

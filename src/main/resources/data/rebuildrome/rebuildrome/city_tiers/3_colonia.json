@@ -1,7 +1,7 @@
 {
   "id": "colonia",
   "order": 3,
-  "min_citizens": 25,
+  "min_citizens": 60,
   "min_town_hall": 4,
   "min_buildings": 16,
   "required_buildings": {

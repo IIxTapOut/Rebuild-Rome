@@ -15,9 +15,8 @@ import java.util.Map;
  * @param anchorX position of the anchor inside that footprint
  * @param lift    how many blocks the anchor lies above the top ground block outside
  * @param side    side of the entrance (0 north, 1 east, 2 south, 3 west), {@code door} its position along that side
- * @param hut     id of the hut block at the anchor, or null for a decoration
  */
-public record BuildingShape(int sizeX, int sizeZ, int anchorX, int anchorZ, int lift, int side, int door, String hut) {
+public record BuildingShape(int sizeX, int sizeZ, int anchorX, int anchorZ, int lift, int side, int door) {
 
     /** @param levels the building's blueprints, lowest level first; {@code south} = the entrance is known to face south, in line with the anchor */
     public static BuildingShape measure(List<Blueprint> levels, boolean south) {
@@ -32,7 +31,6 @@ public record BuildingShape(int sizeX, int sizeZ, int anchorX, int anchorZ, int 
         Blueprint first = levels.getFirst();
         int[] a = first.anchor();
         int ground = groundLevel(first);
-        String id = first.blockId(a[0], a[1], a[2]);
         // the way out, by majority over the levels; a building without one gets the side its anchor is nearest to
         int side = 2, door = 0;
         if (!south) {
@@ -56,8 +54,7 @@ public record BuildingShape(int sizeX, int sizeZ, int anchorX, int anchorZ, int 
             door = side % 2 == 0 ? exits[best][0] - x0 : exits[best][1] - z0;
         } else door = -x0;
         int length = side % 2 == 0 ? x1 - x0 : z1 - z0;
-        return new BuildingShape(x1 - x0 + 1, z1 - z0 + 1, -x0, -z0, a[1] - ground, side, Math.max(1, Math.min(length - 1, door)),
-                id.startsWith("minecolonies:blockhut") ? id : null);
+        return new BuildingShape(x1 - x0 + 1, z1 - z0 + 1, -x0, -z0, a[1] - ground, side, Math.max(1, Math.min(length - 1, door)));
     }
 
     /** Layer of the ground outside: what most columns along the edge of the first level end with. */

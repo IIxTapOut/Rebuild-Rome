@@ -1,7 +1,7 @@
 {
   "id": "urbs",
   "order": 4,
-  "min_citizens": 40,
+  "min_citizens": 110,
   "min_town_hall": 5,
   "min_buildings": 24,
   "army_limit": 32,

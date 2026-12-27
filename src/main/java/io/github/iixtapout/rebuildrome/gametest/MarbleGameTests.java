@@ -43,8 +43,6 @@ public final class MarbleGameTests {
                     .noneMatch(r -> r.value().getIngredients().stream().anyMatch(i -> i.test(new ItemStack(Items.QUARTZ)) || i.test(new ItemStack(Items.QUARTZ_BLOCK)))), "quartz in " + block);
         }
         h.assertTrue(level.registryAccess().registryOrThrow(Registries.PLACED_FEATURE).containsKey(id("marble")), "no marble in the mountains");
-        h.assertTrue(BuiltInRegistries.ITEM.get(id("marble_pillar")).getDefaultInstance().is(net.minecraft.tags.TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("minecolonies", "stonemason_product"))),
-                "the stonemason does not know marble");
         h.succeed();
     }
 

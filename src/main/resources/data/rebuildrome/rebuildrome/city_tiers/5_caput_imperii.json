@@ -1,7 +1,7 @@
 {
   "id": "caput_imperii",
   "order": 5,
-  "min_citizens": 60,
+  "min_citizens": 170,
   "min_town_hall": 5,
   "min_buildings": 34,
   "required_buildings": {

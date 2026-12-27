@@ -44,6 +44,9 @@ public interface Place {
     /** Whose garrison walks its rounds here; null = the soldiers the player has sent out. */
     default java.util.UUID settlement() { return null; }
 
+    /** Clothes of its people: the first part of the names of their textures, empty = tunic and toga. */
+    default String folk() { return ""; }
+
     /** Something is wrong: everybody runs home. */
     boolean alarm(ServerLevel level);
 

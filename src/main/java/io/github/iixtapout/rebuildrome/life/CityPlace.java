@@ -101,11 +101,11 @@ public final class CityPlace implements Place {
     }
 
     private static Use use(String id) {
-        if (id.contains("/house/") || id.contains("domus") || id.contains("insula")) return Use.HOME;
-        if (id.contains("curia") || id.contains("colosseum") || id.contains("circus") || id.contains("ludus")) return Use.HALL;
-        if (id.contains("tavern") || id.contains("restaurant")) return Use.INN;
+        if (id.contains("/house/") || id.contains("domus") || id.contains("insula") || id.contains("officina/casa")) return Use.HOME;
+        if (id.contains("curia") && !id.contains("town/") || id.contains("colosseum") || id.contains("circus") || id.contains("ludus")) return Use.HALL;
+        if (id.contains("tavern") || id.contains("caupona") || id.contains("thermopolium")) return Use.INN;
         if (id.contains("thermae")) return Use.BATHS;
-        if (id.contains("temple") || id.contains("pantheon") || id.contains("library") || id.contains("theatrum") || id.contains("basilica") || id.contains("/aedes_") || id.contains("capitolium") || id.contains("pantheum") || id.contains("atrium_vestae")) return Use.SIGHT;
+        if (id.contains("temple") || id.contains("pantheon") || id.contains("library") || id.contains("bibliotheca") || id.contains("theatrum") || id.contains("basilica") || id.contains("/aedes_") || id.contains("capitolium") || id.contains("pantheum") || id.contains("atrium_vestae")) return Use.SIGHT;
         if (id.contains("warehouse") || id.contains("horreum")) return Use.STORE;
         return Use.WORK;
     }
@@ -186,6 +186,7 @@ public final class CityPlace implements Place {
     @Override public int tier() { return Math.max(0, city.opened); }
     @Override public int colony() { return guests >= 0 ? guests : LifeService.guests >= 0 ? LifeService.guests : city.colony; }
     @Override public java.util.UUID settlement() { return city.settlement; }
+    @Override public String folk() { return city.people == null ? "" : VillagePlace.folk(city.people); }
     /** The great Rome of the world, not a city of the player's. */
     private boolean rome() { return "rome".equals(city.people); }
     @Override public double bustle() { return rome() ? io.github.iixtapout.rebuildrome.core.RRConfig.ROME_PEOPLE.get() : 1; }
@@ -200,7 +201,7 @@ public final class CityPlace implements Place {
     /** Town hall of a city of the player's, null as long as there is none. */
     private String hall() {
         if (colony() < 0) return null;
-        for (int i = 0; i < city.plan.lots.size(); i++) if (city.lot(i) == CityState.Lot.BUILT && city.plan.lots.get(i).wish().id().contains("townhall")) return city.plan.lots.get(i).wish().id();
+        for (int i = 0; i < city.plan.lots.size(); i++) if (city.lot(i) == CityState.Lot.BUILT && city.plan.lots.get(i).wish().id().contains("town/curia")) return city.plan.lots.get(i).wish().id();
         return null;
     }
 
@@ -230,6 +231,6 @@ public final class CityPlace implements Place {
     @Override
     public boolean alarm(ServerLevel level) {
         if (rome()) return io.github.iixtapout.rebuildrome.rome.civil.CivilService.fighting(level);
-        return city.colony >= 0 && (Integrations.colonies().raided(level, city.colony) || RaidState.get(level).raids().stream().anyMatch(r -> r.colony == city.colony && r.started && !r.retreating));
+        return city.colony >= 0 && (RaidState.get(level).raids().stream().anyMatch(r -> r.colony == city.colony && r.started && !r.retreating));
     }
 }

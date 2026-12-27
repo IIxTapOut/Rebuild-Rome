@@ -493,6 +493,22 @@ public final class SettlementBuilder {
         })));
     }
 
+    /**
+     * Ground for one building between others: level on {@code floor}, sloping into the land around it wherever {@code allowed} (world columns) says so,
+     * trees and hanging leaves taken away.
+     */
+    public static PlacementQueue.Job plot(ServerLevel level, Rect r, int floor, BlockState wall, java.util.function.BiPredicate<Integer, Integer> allowed) {
+        return PlacementQueue.lazy("plot", () -> {
+            int minY = Math.max(level.getMinBuildHeight(), floor - 48), top = Math.min(level.getMaxBuildHeight() - 1, floor + 64);
+            BlockPos base = new BlockPos(r.minX() - MARGIN, 0, r.minZ() - MARGIN);
+            Rect in = Rect.ofSize(MARGIN, MARGIN, r.sizeX(), r.sizeZ());
+            BlockPos[] sub = new BlockPos[1];
+            TerrainPlan plan = fitRect(level, base, in, minY, top, sub, floor, true);
+            return PlacementQueue.sequence(List.of(fell(sub[0], plan.original(), in.expand(2), top), PlacementQueue.terrain(sub[0], plan, wall, allowed),
+                    floatingLeavesCleanup(new BlockPos(r.minX() - 10, 0, r.minZ() - 10), Math.max(r.sizeX(), r.sizeZ()) + 20, minY, top)));
+        });
+    }
+
     /** Sand (or whatever it is) over a patch of the field; beyond its edge in drifts that become fewer. */
     private static PlacementQueue.Job cover(BlockPos base, TerrainPlan plan, Rect r, int sx, int sz, BlockState with) {
         return PlacementQueue.once("covering the ground", lvl -> {

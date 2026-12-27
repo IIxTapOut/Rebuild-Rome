@@ -100,4 +100,27 @@ public final class RoadGameTests {
         RoadState.get(level).roads().remove(road);
         helper.succeed();
     }
+
+    /** A village joins a road that leads past: whoever travels takes the road, then the fork. */
+    @GameTest(template = "village", timeoutTicks = 200)
+    public static void a_fork_leads_from_the_road_to_the_village(GameTestHelper helper) {
+        var level = helper.getLevel();
+        for (int z = 40; z < 140; z++) for (int x = 0; x < 150; x++) for (int y = 1; y <= 5; y++)
+            level.setBlock(helper.absolutePos(new BlockPos(x, y, z)), (y == 5 ? Blocks.GRASS_BLOCK : Blocks.DIRT).defaultBlockState(), 2);
+        var a = RoadService.pointNode(helper.absolutePos(new BlockPos(8, 5, 60)), "roman");
+        var b = RoadService.pointNode(helper.absolutePos(new BlockPos(140, 5, 60)), "roman");
+        var c = RoadService.pointNode(helper.absolutePos(new BlockPos(76, 5, 130)), "roman");
+        var road = RoadService.planNow(level, a, b, false).orElseThrow(() -> new IllegalStateException("no road"));
+        int mid = road.points() / 2;
+        var fork = RoadService.node(level, RoadState.junction(road.id, road.px[mid], road.pz[mid])).orElseThrow();
+        var branch = RoadService.planNow(level, c, fork, false).orElseThrow(() -> new IllegalStateException("no branch"));
+        var way = io.github.iixtapout.rebuildrome.road.RoadNet.way(level, a.key(), c.key(), true).orElseThrow(() -> new IllegalStateException("the fork is not found"));
+        double length = RoadRules.length(way);
+        RebuildRome.LOGGER.info("[GameTest] way over a fork: {} blocks, road {}, branch {}", (int) length, road.points(), branch.points());
+        helper.assertTrue(Math.abs(length - mid - branch.points()) < 14, "strange way: " + length);
+        helper.assertTrue(Math.hypot(way.getFirst()[0] - road.x(0), way.getFirst()[1] - road.z(0)) < 3, "it does not start at the start");
+        helper.assertTrue(io.github.iixtapout.rebuildrome.road.RoadNet.way(level, a.key(), c.key(), false).isPresent(), "a fork is no town: armies pass it");
+        RoadState.get(level).roads().removeAll(java.util.List.of(road, branch));
+        helper.succeed();
+    }
 }

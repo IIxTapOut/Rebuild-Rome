@@ -21,6 +21,10 @@ public final class RoadState extends SavedData {
     /** Node keys: {@code s:<settlement uuid>} or {@code c:<colony id>}. */
     public static String settlementNode(UUID id) { return "s:" + id; }
     public static String colonyNode(int id) { return "c:" + id; }
+    /** A capital that is not built yet: its place is known from the beginning. */
+    public static String capitalNode(String culture) { return "k:" + culture; }
+    /** A place on another road where this one branches off. */
+    public static String junction(UUID road, int x, int z) { return "j:" + road + ":" + x + ":" + z; }
 
     public static final class Road {
         /** Points per stretch that is laid at once (with the real terrain once its chunks are loaded). */
@@ -76,6 +80,16 @@ public final class RoadState extends SavedData {
 
     public List<Road> roads() { return roads; }
     public void add(Road r) { roads.add(r); setDirty(); }
+    /** An end of the net has a new name (a capital has been built). */
+    public void rename(String was, String now) {
+        for (int k = 0; k < roads.size(); k++) {
+            Road r = roads.get(k);
+            if (r.touches(was)) roads.set(k, new Road(r.id, r.a.equals(was) ? now : r.a, r.b.equals(was) ? now : r.b, r.style, r.player, r.fx, r.fz, r.ph, r.built, r.progress, r.announced, r.planned));
+        }
+        for (String f : List.copyOf(failed)) if (f.contains(was)) failed.remove(f);          // now there are gates to start from: worth another try
+        setDirty();
+    }
+
     public boolean linked(String node) { return linked.contains(node); }
     public void markLinked(String node) { if (linked.add(node)) setDirty(); }
     public boolean failed(String a, String b) { return failed.contains(pair(a, b)); }

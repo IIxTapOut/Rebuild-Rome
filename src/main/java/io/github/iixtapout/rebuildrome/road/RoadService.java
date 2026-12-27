@@ -45,9 +45,9 @@ public final class RoadService {
     private RoadService() {}
 
     private static final int LINK_CHECK = 200, PLAYER_CHECK = 1200, BUILD_CHECK = 10, BUILD_BUDGET = 900;
-    private static final int COLONY_END = 26, PLAYER_ROADS_PER_COLONY = 3;
+    private static final int COLONY_END = 26, PLAYER_ROADS_PER_COLONY = 4;
     /** Settlements get roads this long after founding (their construction and terrain must be done). */
-    private static final long SETTLE_DELAY = 1200;
+    static final long SETTLE_DELAY = 1200;
 
     private static final ExecutorService PLANNER = Executors.newSingleThreadExecutor(r -> {
         Thread t = new Thread(r, "RebuildRome road planner");
@@ -56,7 +56,7 @@ public final class RoadService {
         return t;
     });
     private static final ConcurrentLinkedQueue<Result> DONE = new ConcurrentLinkedQueue<>();
-    private static final Set<String> PENDING = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    static final Set<String> PENDING = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
     /** A node of the network: a settlement or a player colony. */
     public record Node(String key, String name, BlockPos center, String culture, String faction,
@@ -77,6 +77,11 @@ public final class RoadService {
             BlockPos p = c.center();
             out.add(new Node(RoadState.colonyNode(c.id()), c.name(), p, "roman", null, p.getX() - 40, p.getZ() - 40, p.getX() + 40, p.getZ() + 40, null));
         }
+        for (var c : io.github.iixtapout.rebuildrome.capital.CapitalState.get(level).all()) {                    // capitals still to be built
+            if (c.settlement != null || c.site == null || c.definition() == null || c.phase == io.github.iixtapout.rebuildrome.capital.CapitalState.Phase.NOWHERE) continue;
+            int r = c.definition().radius() + 30;
+            out.add(new Node(RoadState.capitalNode(c.culture), c.definition().name(), c.site, c.culture, null, c.site.getX() - r, c.site.getZ() - r, c.site.getX() + r, c.site.getZ() + r, null));
+        }
         return out;
     }
 
@@ -87,7 +92,16 @@ public final class RoadService {
     }
 
     public static Optional<Node> node(ServerLevel level, String key) {
+        if (key.startsWith("j:")) return junction(level, key);
         return nodes(level).stream().filter(n -> n.key.equals(key)).findFirst();
+    }
+
+    /** A fork: named after the road it lies on. */
+    private static Optional<Node> junction(ServerLevel level, String key) {
+        String[] a = key.split(":");
+        BlockPos at = new BlockPos(Integer.parseInt(a[2]), level.getSeaLevel(), Integer.parseInt(a[3]));
+        String name = RoadState.get(level).roads().stream().filter(r -> r.id.toString().equals(a[1])).findFirst().map(r -> name(level, r.a) + " / " + name(level, r.b)).orElse("?");
+        return Optional.of(new Node(key, name, at, "", null, at.getX(), at.getZ(), at.getX(), at.getZ(), null));
     }
 
     /** Blocks a road runs straight on after leaving a gate before it may turn. */
@@ -138,7 +152,16 @@ public final class RoadService {
             // no street at the edge: nearest point of the plan border
             return new int[]{Math.max(n.minX, Math.min(n.maxX, tx)), Math.max(n.minZ, Math.min(n.maxZ, tz)), 0, 0};
         }
-        if (n.key.startsWith("p:")) return new int[]{n.center.getX(), n.center.getZ(), 0, 0};
+        if (n.key.startsWith("p:") || n.key.startsWith("j:")) return new int[]{n.center.getX(), n.center.getZ(), 0, 0};
+        if (n.key.startsWith("k:")) {                                         // well before the walls that will stand here, on dry ground
+            var land = new Terrain(level);
+            double to = Math.atan2(tz - n.center.getZ(), tx - n.center.getX()), far = (n.maxX - n.minX) / 2.0 + 45;
+            for (int k = 0; k < 9; k++) {
+                double w = to + (k + 1) / 2 * (k % 2 == 0 ? 0.22 : -0.22);
+                int x = (int) Math.round(n.center.getX() + Math.cos(w) * far), z = (int) Math.round(n.center.getZ() + Math.sin(w) * far);
+                if (land.roughWater(x, z) == Integer.MIN_VALUE || k == 8) return new int[]{x, z, 0, 0};
+            }
+        }
         // a planned city: the end of the main street outside the gate that lies best
         int[] exit = null;
         double least = Double.MAX_VALUE;
@@ -165,9 +188,17 @@ public final class RoadService {
      * After a city plan was accepted: roads that ended in the middle of the colony now start at the gate that lies best.
      * The stretch inside the city is given up, the first part outside is routed anew up to where the old road is met.
      */
-    public static void throughGates(ServerLevel level, io.github.iixtapout.rebuildrome.city.CityState.City city) {
+    public static void throughGates(ServerLevel level, io.github.iixtapout.rebuildrome.city.CityState.City city) { throughGates(level, city, RoadState.colonyNode(city.colony)); }
+
+    /** A capital stands: the roads that waited before its place lead through its gates now. */
+    public static void founded(ServerLevel level, String culture, UUID settlement) {
+        RoadState.get(level).rename(RoadState.capitalNode(culture), RoadState.settlementNode(settlement));
+        var city = io.github.iixtapout.rebuildrome.city.CityState.get(level).of(settlement);
+        if (city != null) throughGates(level, city, RoadState.settlementNode(settlement));
+    }
+
+    private static void throughGates(ServerLevel level, io.github.iixtapout.rebuildrome.city.CityState.City city, String key) {
         RoadState st = RoadState.get(level);
-        String key = RoadState.colonyNode(city.colony);
         Node n = node(level, key).orElse(null);
         if (n == null) return;
         for (RoadState.Road r : List.copyOf(st.roads())) {
@@ -297,23 +328,40 @@ public final class RoadService {
     /** The route only: heights and the cross-section are worked out with the real terrain when a stretch is laid. */
     private static Result plan(RoadRules.Terrain t, String a, String b, RoadStyle style, boolean player, int[] ea, int[] eb) {
         int[] oa = outside(t, ea), ob = outside(t, eb);
-        List<int[]> path = RoadRules.findPath(t, oa[0], oa[1], ob[0], ob[1], 60000);
-        if (path.isEmpty()) {
-            RebuildRome.LOGGER.info("Road {} – {}: no gentle route, allowing steep ramps", a, b);
-            path = RoadRules.findPath(t, oa[0], oa[1], ob[0], ob[1], 60000, 1.6);   // only cliffs around: steep ramps
+        int most = (int) Math.min(420_000, 60_000 + 60 * Math.hypot(oa[0] - ob[0], oa[1] - ob[1]));
+        List<int[]> wide = new ArrayList<>();                                 // water no bridge can cross: tried once, then the way leads round it
+        RoadRules.Terrain land = new RoadRules.Terrain() {
+            @Override public int ground(int x, int z) { return t.ground(x, z); }
+            @Override public int water(int x, int z) { return t.water(x, z); }
+            @Override public int roughGround(int x, int z) { return t.roughGround(x, z); }
+            @Override public int roughWater(int x, int z) { return t.roughWater(x, z); }
+            @Override public boolean blocked(int x, int z) {
+                for (int[] w : wide) if (Math.hypot(x - w[0], z - w[1]) < 60) return true;
+                return t.blocked(x, z);
+            }
+        };
+        List<double[]> line = null;
+        for (int round = 0; round < 5 && line == null; round++) {
+            List<int[]> path = RoadRules.findPath(land, oa[0], oa[1], ob[0], ob[1], most);
+            if (path.isEmpty()) {
+                RebuildRome.LOGGER.info("Road {} – {}: no gentle route, allowing steep ramps", a, b);
+                path = RoadRules.findPath(land, oa[0], oa[1], ob[0], ob[1], most, 1.6);   // only cliffs around: steep ramps
+            }
+            if (path.isEmpty()) return new Result(a, b, style.id(), player, null, null, round == 0 ? "no route" : "water too wide");
+            path = new ArrayList<>(path);
+            if (oa != ea) path.add(0, ea);                                 // straight out of the gate
+            if (ob != eb) path.add(eb);
+            line = RoadRules.resample(RoadRules.smooth(path, 3), 1.0);
+            int run = 0, was = wide.size();
+            for (int k = 0; k <= line.size(); k += 2) {
+                boolean wet = k < line.size() && t.roughWater((int) Math.floor(line.get(k)[0]), (int) Math.floor(line.get(k)[1])) != Integer.MIN_VALUE;
+                if (wet) { run += 2; continue; }
+                if (run > RoadRules.MAX_BRIDGE) wide.add(new int[]{(int) line.get(k - 2 - run / 2)[0], (int) line.get(k - 2 - run / 2)[1]});
+                run = 0;
+            }
+            if (wide.size() > was) line = null;
         }
-        if (path.isEmpty()) return new Result(a, b, style.id(), player, null, null, "no route");
-        path = new ArrayList<>(path);
-        if (oa != ea) path.add(0, ea);                                     // straight out of the gate
-        if (ob != eb) path.add(eb);
-        List<double[]> line = RoadRules.resample(RoadRules.smooth(path, 3), 1.0);
-        int run = 0, longest = 0;
-        for (int k = 0; k < line.size(); k += 2) {
-            boolean wet = t.roughWater((int) Math.floor(line.get(k)[0]), (int) Math.floor(line.get(k)[1])) != Integer.MIN_VALUE;
-            run = wet ? run + 2 : 0;
-            longest = Math.max(longest, run);
-        }
-        if (longest > RoadRules.MAX_BRIDGE) return new Result(a, b, style.id(), player, null, null, "water too wide");
+        if (line == null) return new Result(a, b, style.id(), player, null, null, "water too wide");
         int n = line.size();
         int[] px = new int[n], pz = new int[n];
         for (int k = 0; k < n; k++) { px[k] = (int) Math.round((line.get(k)[0] + 0.5) * 8); pz[k] = (int) Math.round((line.get(k)[1] + 0.5) * 8); }
@@ -336,13 +384,14 @@ public final class RoadService {
         st.add(road);
         RebuildRome.LOGGER.info("Road {} – {} planned: {} blocks", r.a, r.b, r.px.length);
         if (r.player) announceStart(level, road);
+        level.players().forEach(io.github.iixtapout.rebuildrome.map.MapService::send);
         return Optional.of(road);
     }
 
     // ------------------------------------------------------------------ laying a stretch
 
     /** Extra points on each side of a stretch that shape its profile (bridges up to MAX_BRIDGE fit inside). */
-    private static final int WINDOW = 64;
+    private static final int WINDOW = 90;
     /** Half width of the land a stretch may touch (cross-section + banks). */
     private static final int REACH = 12;
 
@@ -535,17 +584,24 @@ public final class RoadService {
     /** The same for a generator without a world (tests over many seeds). */
     public static RoadRules.Terrain land(RandomState rs, int seaLevel, net.minecraft.world.level.LevelHeightAccessor heights) { return new Terrain(rs, seaLevel, heights); }
 
+    /** A capital with a plan of its own: {@link Terrain#cities} keeps roads out. */
+    private static boolean walled(ServerLevel level, Node n) { return n.settlement != null && io.github.iixtapout.rebuildrome.city.CityState.get(level).of(n.settlement.id()) != null; }
+
     private static Terrain terrain(ServerLevel level, Node a, Node b, int[] ea, int[] eb) {
         Terrain t = new Terrain(level);
-        for (var c : io.github.iixtapout.rebuildrome.city.CityState.get(level).cities()) if (c.opened >= 0) t.cities.add(c);
+        for (var c : io.github.iixtapout.rebuildrome.city.CityState.get(level).cities()) if (c.opened >= 0 || c.settlement != null) t.cities.add(c);
         for (Node n : nodes(level)) {
             if (n.key.equals(a.key) || n.key.equals(b.key)) continue;
-            if (n.settlement != null) t.rects.add(new int[]{n.minX - 8, n.minZ - 8, n.maxX + 8, n.maxZ + 8});
+            if (n.key.startsWith("k:")) t.circles.add(new int[]{n.center.getX(), n.center.getZ(), (n.maxX - n.minX) / 2 + 20});
+            else if (walled(level, n)) continue;                              // its walls count, not the square of land around them
+            else if (n.settlement != null) t.rects.add(new int[]{n.minX - 8, n.minZ - 8, n.maxX + 8, n.maxZ + 8});
             else t.circles.add(new int[]{n.center.getX(), n.center.getZ(), 48});
         }
         // the ends' own areas: the road may only touch them at the end point
         for (Node n : List.of(a, b)) {
-            if (n.key.startsWith("p:")) continue;
+            if (n.key.startsWith("p:") || n.key.startsWith("j:")) continue;
+            if (n.key.startsWith("k:")) { t.circles.add(new int[]{n.center.getX(), n.center.getZ(), (n.maxX - n.minX) / 2 + 15}); continue; }
+            if (walled(level, n)) continue;
             if (n.settlement != null) t.rects.add(new int[]{n.minX + 4, n.minZ + 4, n.maxX - 4, n.maxZ - 4});
             else t.circles.add(new int[]{n.center.getX(), n.center.getZ(), COLONY_END - 6});
         }
@@ -580,21 +636,6 @@ public final class RoadService {
 
     // ------------------------------------------------------------------ network rules
 
-    /** AI roads: a settlement links to its natural neighbours once, some time after founding. */
-    private static void linkSettlements(ServerLevel level) {
-        RoadState st = RoadState.get(level);
-        List<Node> settlements = nodes(level).stream().filter(n -> n.settlement != null).toList();
-        long now = level.getGameTime();
-        for (Node n : settlements) {
-            if (st.linked(n.key) || now - n.settlement.foundedGameTime() < SETTLE_DELAY) continue;
-            st.markLinked(n.key);
-            List<Node> others = settlements.stream().filter(o -> o != n).toList();
-            List<int[]> xz = others.stream().map(o -> new int[]{o.center.getX(), o.center.getZ()}).toList();
-            for (int k : RoadRules.neighbours(n.center.getX(), n.center.getZ(), xz, 3)) schedule(level, n, others.get(k), false);
-            return;   // one settlement per check keeps the planner thread calm
-        }
-    }
-
     /** Player roads: each colony to its other colonies and to friendly realms (trade, alliance, own provinces). */
     private static void linkColonies(ServerLevel level) {
         DiplomacyState ds = DiplomacyState.get(level);
@@ -613,7 +654,7 @@ public final class RoadService {
             for (Node n : all) {
                 if (n == cn) continue;
                 double d = Math.sqrt(n.center.distSqr(cn.center));
-                if (d > RoadRules.MAX_LENGTH || d < 60) continue;
+                if (d > RoadRules.MAX_LENGTH || d < 60 || n.key.startsWith("k:")) continue;
                 if (n.settlement == null) { friends.add(n); continue; }   // own colonies (singleplayer: all colonies are Finn's)
                 if (n.faction == null) continue;
                 for (String pf : factions) {
@@ -626,7 +667,7 @@ public final class RoadService {
             for (Node f : friends) {
                 if (have >= PLAYER_ROADS_PER_COLONY) break;
                 if (st.between(cn.key, f.key).isPresent()) continue;
-                if (schedule(level, cn, f, true)) have++;
+                if (RoadNet.worth(level, cn, f) && schedule(level, cn, f, true)) have++;
             }
         }
     }
@@ -639,7 +680,7 @@ public final class RoadService {
         Result r;
         while ((r = DONE.poll()) != null) accept(level, r);
         if (level.getServer() instanceof net.minecraft.gametest.framework.GameTestServer) return;   // tests drive roads themselves
-        if (now % LINK_CHECK == 0) linkSettlements(level);
+        if (now % LINK_CHECK == 0) RoadNet.tick(level);
         if (now % PLAYER_CHECK == 37) linkColonies(level);
         if (now % BUILD_CHECK == 0) build(level, BUILD_BUDGET);
     }
@@ -655,14 +696,23 @@ public final class RoadService {
     public static int build(ServerLevel level, int budget) {
         RoadState st = RoadState.get(level);
         int edits = 0;
+        List<int[]> sites = new ArrayList<>();                                // capitals still to be built: their ways are laid once the gates are known
+        for (var c : io.github.iixtapout.rebuildrome.capital.CapitalState.get(level).all())
+            if (c.settlement == null && c.site != null && c.definition() != null && c.phase != io.github.iixtapout.rebuildrome.capital.CapitalState.Phase.NOWHERE)
+                sites.add(new int[]{c.site.getX(), c.site.getZ(), c.definition().radius() + 150});
         for (RoadState.Road road : st.roads()) {
             int progress = progress(level, road);
             if (road.player && progress != road.progress) { road.progress = progress; st.setDirty(); }
             if (road.player && !road.announced && progress >= road.points()) announceDone(level, road);
             if (road.complete()) continue;
             int n = road.points();
+            List<int[]> near = new ArrayList<>();
+            for (ServerPlayer p : level.players()) near.add(new int[]{p.getBlockX(), p.getBlockZ()});
             for (int seg = 0; seg < road.segments(); seg++) {
                 if (road.built.get(seg)) continue;
+                int mid = Math.min(n - 1, seg * RoadState.Road.SEG + RoadState.Road.SEG / 2);
+                if (!near.isEmpty() && near.stream().allMatch(q -> Math.abs(q[0] - road.px[mid]) > 420 || Math.abs(q[1] - road.pz[mid]) > 420)) continue;      // far-off land is not there anyway
+                if (sites.stream().anyMatch(q -> Math.hypot(q[0] - road.px[mid], q[1] - road.pz[mid]) < q[2])) continue;
                 int k0 = seg * RoadState.Road.SEG, k1 = Math.min(n, k0 + RoadState.Road.SEG);
                 if (!RoadRules.ready(k0, n, progress) || !RoadRules.ready(k1 - 1, n, progress)) continue;
                 if (!loaded(level, road, Math.max(0, k0 - WINDOW), Math.min(n, k1 + WINDOW))) continue;   // the profile looks this far
@@ -706,16 +756,9 @@ public final class RoadService {
 
     /** Route along the road from node {@code from} to node {@code to}: x/z pairs, or empty if no road. */
     public static Optional<List<double[]>> route(ServerLevel level, String from, String to) {
-        return RoadState.get(level).between(from, to).filter(r -> progress(level, r) >= r.points()).map(r -> {
-            List<double[]> pts = new ArrayList<>();
-            boolean forward = r.a.equals(from);
-            for (int k = 0; k < r.points(); k += 4) {
-                int q = forward ? k : r.points() - 1 - k;
-                pts.add(new double[]{r.x(q), r.z(q)});
-            }
-            int last = forward ? r.points() - 1 : 0;
-            pts.add(new double[]{r.x(last), r.z(last)});
-            return pts;
-        });
+        return RoadNet.way(level, from, to, true);
     }
+
+    /** The same for armies: past the towns on the way, not through them. */
+    public static Optional<List<double[]>> march(ServerLevel level, String from, String to) { return RoadNet.way(level, from, to, false); }
 }

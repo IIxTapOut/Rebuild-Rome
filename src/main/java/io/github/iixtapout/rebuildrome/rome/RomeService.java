@@ -16,8 +16,10 @@ public final class RomeService {
     private RomeService() {}
 
     /** Within so many blocks of the city one sees how far it has got. */
-    private static final int SEEN = 650;
+    private static final int SEEN = 2600;
     private static ServerBossEvent bar;
+    /** The most that has been shown: land that is put away while the player is elsewhere is no step back. */
+    private static float most;
 
     public static void onServerTick(ServerTickEvent.Post event) {
         if (event.getServer().getTickCount() % 20 != 9) return;
@@ -29,12 +31,20 @@ public final class RomeService {
         }
         Capital rome = CapitalService.rome(level);
         if (rome == null || rome.phase != Phase.BUILDING) {
-            if (bar != null) bar.removeAllPlayers();
+            if (bar != null) {
+                bar.removeAllPlayers();
+                if (rome != null && rome.phase == Phase.STANDING) for (ServerPlayer p : level.players()) {
+                    double dx = rome.site.getX() - p.getX(), dz = rome.site.getZ() - p.getZ();
+                    p.sendSystemMessage(Component.translatable("rebuildrome.rome.stands", (int) Math.round(Math.hypot(dx, dz) / 10) * 10, io.github.iixtapout.rebuildrome.city.CitySites.side(dx, dz)).withStyle(net.minecraft.ChatFormatting.GOLD));
+                    level.playSound(null, p.blockPosition(), net.minecraft.sounds.SoundEvents.BELL_BLOCK, net.minecraft.sounds.SoundSource.RECORDS, 1.2f, 0.8f);
+                }
+            }
             bar = null;
+            most = 0;
             return;
         }
         if (bar == null) bar = new ServerBossEvent(Component.empty(), BossEvent.BossBarColor.RED, BossEvent.BossBarOverlay.NOTCHED_10);
-        float done = (float) Math.max(0, Math.min(1, CapitalService.progress(level, rome)));
+        float done = most = Math.max(most, (float) Math.max(0, Math.min(1, CapitalService.progress(level, rome))));
         bar.setProgress(done);
         bar.setName(Component.translatable("rebuildrome.rome.building", Math.round(done * 100)));
         for (ServerPlayer p : level.players()) {
@@ -55,15 +65,5 @@ public final class RomeService {
         p.displayClientMessage(Component.translatable("rebuildrome.senate.too_near", COUNTRY).withStyle(net.minecraft.ChatFormatting.RED), true);
     }
 
-    /** No town hall before the walls of Rome, unless the city is there already (Rome comes into an old world). */
-    public static void onPlace(net.neoforged.neoforge.event.level.BlockEvent.EntityPlaceEvent event) {
-        if (!(event.getEntity() instanceof ServerPlayer p) || !(event.getLevel() instanceof ServerLevel level)) return;
-        String id = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(event.getPlacedBlock().getBlock()).toString();
-        if (!id.equals("minecolonies:blockhuttownhall") || !tooNear(level, event.getPos())) return;
-        if (io.github.iixtapout.rebuildrome.integration.Integrations.colonies().colonyAt(level, event.getPos()).isPresent()) return;
-        event.setCanceled(true);
-        refuse(p);
-    }
-
-    public static void onServerStopped(ServerStoppedEvent event) { bar = null; }
+    public static void onServerStopped(ServerStoppedEvent event) { bar = null; most = 0; }
 }

@@ -311,6 +311,162 @@ def girl(n):
 SETS = {"man": (man, 10), "woman": (woman, 10), "toga": (toga, 4), "elder": (elder, 4), "watchman": (watchman, 3), "boy": (boy, 4), "girl": (girl, 4)}
 
 
+# ================================================================================================= other peoples
+
+FAIR = [(214, 172, 96), (186, 120, 58), (150, 84, 40), (112, 76, 44), (196, 148, 74), (92, 60, 36)]
+DARK = [(30, 24, 22), (22, 18, 18), (44, 30, 22)]
+LINEN = [(240, 236, 224), (230, 222, 202), (244, 240, 232), (222, 212, 188)]
+
+
+def trousers(s, b, colour, other=None):
+    """Long trousers, checked if there is a second colour, bound at the ankle."""
+    for leg in ("rleg", "lleg", "rpants", "lpants"):
+        s.fill(b[leg], (lambda side, x, y: mixc(colour, other, 0.55) if x % 3 == 0 and y % 3 == 0 else other if x % 3 == 0 or y % 3 == 0 else colour) if other else colour, 0, 10, folds=0.05, dark=0.08)
+        s.fill(b[leg], LEATHER, 10, 11, noise=0.06)
+        s.edge(b[leg], 8, shade(LEATHER, 0.8))
+
+
+def checks(s, b, colour, other):
+    """Checked cloth on chest and skirt."""
+    for part in ("body", "skirt"):
+        for side in ("front", "back", "left", "right"):
+            _, _, w, h = s.face(b[part], side)
+            for y in range(h if part == "body" else 7):
+                for x in range(w):
+                    if x % 4 == 1 or y % 4 == 2:
+                        s.put(b[part], side, x, y, shade(mixc(colour, other, 0.75 if x % 4 == 1 and y % 4 == 2 else 0.45), s.r.uniform(0.94, 1.04)))
+
+
+def north_man(n):
+    """Gauls, Germans, Thracians, Illyrians, Scythians: trousers, belted smock, cloak with a brooch, beards."""
+    s = Skin(1200 + n); b = boxes(False)
+    person(s, b, SKINS[[0, 1, 0, 2, 1, 0][n]], FAIR[n], [(84, 116, 140), (96, 110, 72), (76, 60, 40)][n % 3], beard=[2, 1, 2, 2, 0, 2][n])
+    c, o = [("gruen", "braun"), ("waid", "natur"), ("rost", "ocker"), ("grau", "braun"), ("oliv", "rot"), ("braun", "natur")][n]
+    trousers(s, b, WOOL[["braun", "grau", "gruen", "braun", "blau", "oliv"][n]], WOOL[["ocker", None, "natur", None, "natur", None][n]] if [1, 0, 1, 0, 1, 0][n] else None)
+    keep = s.im.copy()
+    tunic(s, b, WOOL[c], trim=WOOL[o], knee=4, sleeve=9)
+    for leg in ("rleg", "lleg"):                                          # the smock paints the thighs, the trousers stay
+        for side in ("front", "back", "left", "right"):
+            ox, oy, w, h = s.face(b[leg], side)
+            s.im.paste(keep.crop((ox, oy, ox + w, oy + h)), (ox, oy))
+    if n in (0, 2, 5):
+        checks(s, b, WOOL[c], WOOL[o])
+    if n in (1, 2, 3, 5):
+        cloak(s, b, WOOL[["rot", "braun", "waid", "gruen", "grau", "rost"][n]], over="right", full=n == 3)
+        s.put(b["drape"], "front", 6, 1, shade(GOLD, 1.1))
+    if n in (0, 4):                                                       # torc
+        for x in (2, 3, 4, 5):
+            s.put(b["body"], "front", x, 0, shade(GOLD, 1.05))
+    return s.im
+
+
+def north_woman(n):
+    s = Skin(1300 + n); b = boxes(True)
+    hair = FAIR[[0, 1, 4, 3, 2][n]]
+    person(s, b, SKINS[[0, 0, 1, 1, 0][n]], hair, [(84, 116, 140), (70, 96, 74), (78, 58, 38)][n % 3], female=True)
+    for x in (0, 1, 6, 7):                                                # two braids over the shoulders
+        for y in range(7):
+            s.put(b["coat"], "front", x if x < 4 else x, y, shade(hair, 0.8 + 0.25 * ((x + y) % 2))) if x in (1, 6) else None
+    sandals(s, b, boots=True)
+    c, o = [("krapp", "natur"), ("gruen", "ocker"), ("waid", "weiss"), ("braun", "safran"), ("rost", "natur")][n]
+    tunic(s, b, WOOL[c], trim=WOOL[o], long=True, belt=LEATHER, sleeve=9)
+    if n in (0, 1, 3):
+        checks(s, b, WOOL[c], WOOL[o])
+    s.put(b["body"], "front", 1, 1, shade(GOLD, 1.1)); s.put(b["body"], "front", 6, 1, shade(GOLD, 1.1))              # a brooch on each shoulder
+    if n in (2, 4):
+        cloak(s, b, WOOL[["", "", "grau", "", "oliv"][n]], over="left")
+    return s.im
+
+
+def nile_man(n):
+    """Egypt: linen kilt, broad collar, shaven or black hair."""
+    s = Skin(1400 + n); b = boxes(False)
+    skin = SKINS[[3, 4, 5, 4, 3][n]]
+    person(s, b, skin, DARK[n % 3], (48, 34, 24), bald=n in (1, 4))
+    sandals(s, b)
+    white = LINEN[n % 4]
+    s.fill(b["skirt"], white, 0, 6, folds=0.20, dark=0.10, sides=("front", "back", "left", "right", "top"))
+    s.fill(b["body"], white, 9, 11, folds=0.08); s.edge(b["body"], 8, [GOLD, WOOL["blau"], WOOL["rot"], GOLD, WOOL["blau"]][n])
+    for y in range(7):
+        s.put(b["skirt"], "front", 4, y, shade(white, 0.78)); s.put(b["skirt"], "front", 5, y, shade(white, 0.88))
+    if n in (2, 3):                                                       # a shirt of thin linen above it
+        s.fill(b["body"], white, 0, 7, folds=0.10); s.fill(b["rarm"], white, 0, 3); s.fill(b["larm"], white, 0, 3)
+    for y, c in ((0, GOLD), (1, [(40, 116, 130), (150, 46, 40), (40, 116, 130), (60, 84, 150), GOLD][n])):          # collar
+        for x in range(1 if y else 0, 7 if y else 8):
+            s.put(b["body"], "front", x, y, shade(c, s.r.uniform(0.92, 1.08))); s.put(b["body"], "back", x, y, shade(c, s.r.uniform(0.92, 1.08)))
+    s.edge(b["rarm"], 4, GOLD) if n in (0, 3) else None
+    for x in (1, 6):
+        s.put(b["head"], "front", x - (1 if x == 1 else -1), 4, (26, 20, 20, 255))                                # painted eyes
+    return s.im
+
+
+def nile_woman(n):
+    s = Skin(1500 + n); b = boxes(True)
+    hair = DARK[n % 3]
+    person(s, b, SKINS[[3, 4, 3, 5][n]], hair, (44, 32, 24), female=True)
+    s.fill(b["veil"], lambda side, x, y: None if side == "bottom" or side == "front" and 1 <= x <= 6 and y > 1 or y > 8 or side == "front" and y > 8 else hair, noise=0.10)      # the straight black wig
+    s.edge(b["veil"], 1, [GOLD, WOOL["rot"], (40, 116, 130), GOLD][n])
+    sandals(s, b)
+    tunic(s, b, LINEN[n], trim=[GOLD, WOOL["blau"], None, WOOL["rot"]][n], long=True, belt=None, sleeve=2 if n % 2 else 4)
+    for y, c in ((0, GOLD), (1, (40, 116, 130)), (2, WOOL["rot"])):
+        for x in range(8):
+            s.put(b["body"], "front", x, y, shade(c, s.r.uniform(0.92, 1.08)))
+    s.edge(b["body"], 6, [WOOL["rot"], GOLD, WOOL["blau"], GOLD][n])
+    s.put(b["head"], "front", 0, 4, (26, 20, 20, 255)); s.put(b["head"], "front", 7, 4, (26, 20, 20, 255))
+    return s.im
+
+
+def punic_man(n):
+    """Carthage: long robe with bright borders, beard, felt cap."""
+    s = Skin(1600 + n); b = boxes(False)
+    person(s, b, SKINS[[2, 3, 3, 4, 2][n]], HAIR[[0, 3, 0, 3, 1][n]], (56, 42, 30), beard=[2, 2, 1, 2, 0][n])
+    sandals(s, b)
+    c, o = [("violett", "safran"), ("natur", "violett"), ("rot", "natur"), ("safran", "rot"), ("waid", "ocker")][n]
+    tunic(s, b, WOOL[c], trim=WOOL[o], long=True, belt=None, sleeve=9)
+    s.edge(b["skirt"], 7, WOOL[o]); s.edge(b["skirt"], 9, WOOL[o]); s.edge(b["body"], 8, WOOL[o], n=2)
+    if n in (0, 1, 3):                                                    # the conical cap
+        s.fill(b["hat"], lambda side, x, y: WOOL[o] if side == "top" or side != "bottom" and y < 3 else None, noise=0.05); s.edge(b["hat"], 2, GOLD)
+    if n in (1, 2):
+        cloak(s, b, WOOL[["", "rot", "blau"][n]], border=GOLD, over="left")
+    return s.im
+
+
+def punic_woman(n):
+    s = Skin(1700 + n); b = boxes(True)
+    hair = HAIR[[3, 0, 3, 1][n]]
+    person(s, b, SKINS[[2, 3, 2, 4][n]], hair, (56, 42, 30), female=True)
+    s.fill(b["bun"], hair, noise=0.09)
+    sandals(s, b)
+    c, o = [("rosa", "violett"), ("violett", "safran"), ("weiss", "rot"), ("safran", "blau")][n]
+    tunic(s, b, WOOL[c], trim=WOOL[o], long=True, belt=None, sleeve=7)
+    s.edge(b["skirt"], 8, WOOL[o]); s.edge(b["body"], 4, GOLD); s.edge(b["coat"], 4, GOLD)
+    cloak(s, b, WOOL[o], border=GOLD, over="right" if n % 2 else "left", veil=n in (0, 2))
+    for x in (2, 3, 4, 5):
+        s.put(b["body"], "front", x, 1, shade(GOLD, 1.05))
+    return s.im
+
+
+def small(folk, n, female):
+    """Children wear what their elders wear, in short."""
+    s = Skin(1800 + n + 40 * female + 200 * ["north", "nile", "punic"].index(folk)); b = boxes(True)
+    skin, hair = {"north": (SKINS[n], FAIR[n * 3]), "nile": (SKINS[3 + n], DARK[n]), "punic": (SKINS[2 + n], HAIR[3 * n])}[folk]
+    person(s, b, skin, hair, (84, 116, 140) if folk == "north" else (48, 36, 26), female=female, child=True)
+    sandals(s, b)
+    c, o = {"north": [("ocker", "gruen"), ("waid", "rost")], "nile": [("weiss", "blau"), ("natur", "rot")], "punic": [("safran", "violett"), ("krapp", "natur")]}[folk][(n + female) % 2]
+    tunic(s, b, WOOL[c], trim=WOOL[o], knee=8 if female else 5, belt=WOOL[o], sleeve=4)
+    if female:
+        s.fill(b["bun"], hair, noise=0.09)
+    if folk == "north":
+        checks(s, b, WOOL[c], WOOL[o])
+    return s.im
+
+
+SETS.update({"north_man": (north_man, 6), "north_woman": (north_woman, 5), "nile_man": (nile_man, 5), "nile_woman": (nile_woman, 4), "punic_man": (punic_man, 5), "punic_woman": (punic_woman, 4)})
+for _f in ("north", "nile", "punic"):
+    SETS[_f + "_boy"] = (lambda n, f=_f: small(f, n, False), 2)
+    SETS[_f + "_girl"] = (lambda n, f=_f: small(f, n, True), 2)
+
+
 # ================================================================================================= what they carry
 
 

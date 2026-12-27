@@ -20,7 +20,7 @@ public final class RoadRules {
     /** Longest road the network plans (straight-line distance between the ends). */
     public static final int MAX_LENGTH = 1100;
     /** Longest bridge (blocks of water in a row). Longer crossings → no road. */
-    public static final int MAX_BRIDGE = 56;
+    public static final int MAX_BRIDGE = 84;
     /** Maximum grade of the finished road (blocks up per block along). */
     public static final double MAX_GRADE = 0.4;
     /** Deck of a bridge lies this high above the water surface. */
@@ -64,7 +64,7 @@ public final class RoadRules {
         int si = Math.round(x0 / (float) STEP), sj = Math.round(z0 / (float) STEP);
         int gi = Math.round(x1 / (float) STEP), gj = Math.round(z1 / (float) STEP);
         // search window: box around both ends plus a margin
-        int margin = 14;
+        int margin = Math.max(14, (Math.abs(si - gi) + Math.abs(sj - gj)) / 6);
         int minI = Math.min(si, gi) - margin, maxI = Math.max(si, gi) + margin;
         int minJ = Math.min(sj, gj) - margin, maxJ = Math.max(sj, gj) + margin;
         Map<Long, int[]> cache = new HashMap<>();
@@ -87,6 +87,7 @@ public final class RoadRules {
                     boolean end = (ni == gi && nj == gj);
                     if (!end && t.blocked(ni * STEP, nj * STEP)) continue;
                     int[] there = sample(t, cache, ni, nj);
+                    if (!end && there[1] != Integer.MIN_VALUE && open(t, cache, ni, nj)) continue;
                     double len = STEP * Math.sqrt(di * di + dj * dj);
                     // near the ends (settlement terraces, colony ground) a steeper ramp is fine
                     boolean nearEnd = Math.abs(n.i - si) + Math.abs(n.j - sj) <= 2 || Math.abs(ni - gi) + Math.abs(nj - gj) <= 2;
@@ -102,6 +103,12 @@ public final class RoadRules {
             }
         }
         return List.of();
+    }
+
+    /** Out on a lake or a sea, farther from every shore than a bridge can reach: the way leads round it. */
+    private static boolean open(Terrain t, Map<Long, int[]> cache, int i, int j) {
+        for (int[] d : new int[][]{{3, 0}, {-3, 0}, {0, 3}, {0, -3}}) if (sample(t, cache, i + d[0], j + d[1])[1] == Integer.MIN_VALUE) return false;
+        return true;
     }
 
     /** {ground, waterSurfaceOrMin} of a grid node. */
@@ -378,7 +385,15 @@ public final class RoadRules {
      * @param others {x, z} of the existing nodes
      * @return indices into {@code others}
      */
-    public static List<Integer> neighbours(int x, int z, List<int[]> others, int max) {
+    public static List<Integer> neighbours(int x, int z, List<int[]> others, int max) { return neighbours(x, z, others, max, MAX_LENGTH); }
+
+    /** The nearest of them within {@code reach}, whatever lies between. */
+    public static List<Integer> nearest(int x, int z, List<int[]> others, int max, int reach) {
+        return java.util.stream.IntStream.range(0, others.size()).boxed().filter(k -> d(x, z, others.get(k)) <= reach)
+                .sorted(java.util.Comparator.comparingDouble(k -> d(x, z, others.get(k)))).limit(max).toList();
+    }
+
+    public static List<Integer> neighbours(int x, int z, List<int[]> others, int max, int reach) {
         List<Integer> idx = new ArrayList<>();
         for (int k = 0; k < others.size(); k++) idx.add(k);
         idx.sort((a, b) -> Double.compare(d(x, z, others.get(a)), d(x, z, others.get(b))));
@@ -386,7 +401,7 @@ public final class RoadRules {
         for (int k : idx) {
             if (out.size() >= max) break;
             double dab = d(x, z, others.get(k));
-            if (dab > MAX_LENGTH || dab < 1) continue;
+            if (dab > reach || dab < 1) continue;
             boolean free = true;
             for (int w = 0; w < others.size() && free; w++) {
                 if (w == k) continue;
@@ -402,7 +417,7 @@ public final class RoadRules {
     }
 
     /** Blocks per in-game day that the road builders of a player road lay. */
-    public static final int BUILD_PER_DAY = 240;
+    public static final int BUILD_PER_DAY = 480;
 
     /** Is point {@code k} of {@code n} already laid when {@code progress} points are done (from both ends)? */
     public static boolean ready(int k, int n, int progress) {

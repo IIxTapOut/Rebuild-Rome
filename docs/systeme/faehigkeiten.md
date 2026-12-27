@@ -34,7 +34,7 @@ aktive einen in `ActiveSkills`.
 | Fernkampf | +30 % Bogen, Pfeile zurück 60 %, +48 % Pilum, lähmende Pfeile 4 s, weite Schüsse +30 %, Durchschlag bis +30 % | Pilumsalve mit bis zu 12 Soldaten (75 s) |
 | Reiter | +15 % Tempo, −60 % Fallschaden, 12 % Ausweichen, +32 % vom Pferd, Pferd −45 % Schaden, über Blöcke steigen | Donnerritt 9 s (50 s) |
 | Feldherr | eigene Soldaten in 24 Blöcken +15 % Schaden und −15 % erlittener Schaden, Werben −20 %, +8 Plätze, mehr Ruhm | Kriegsruf 15 s (90 s) |
-| Baumeister | +40 % Abbautempo, Marktpreise 15 % besser, 1 Block weiter bauen, +30 % Ansehen, Baumeister lernen täglich, +24 % Denare aus der Münze, 60 Ruhm je Gebäude, +45 % Lohn | – |
+| Baumeister | +40 % Abbautempo, Marktpreise 15 % besser, 1 Block weiter bauen, +30 % Ansehen, Bautrupps lernen täglich, +24 % Denare aus der Münze, 60 Ruhm je Gebäude, +45 % Lohn | – |
 
 **Wege** (Seite 2, ab 30 gesammelten Punkten, nur einer): Legat (Ruf des Adlers, +6 Plätze, −12 %/+12 % für Soldaten), Gladiator
 (Wirbelschlag, +3 % je Feind in der Nähe, größere Reichweite, −9 % Nahkampfschaden, Siege verkürzen Pausen), Reiterfürst (zwei Reiter für

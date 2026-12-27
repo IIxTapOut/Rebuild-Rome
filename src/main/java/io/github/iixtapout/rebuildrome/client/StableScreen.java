@@ -105,14 +105,14 @@ public final class StableScreen extends Screen {
         h = HEADER + 2 * CARD_H + GAP + 6;
         left = (width - w) / 2;
         top = Math.max(2, (height - h) / 2);
-        addRenderableWidget(Button.builder(Component.translatable("rebuildrome.skill.page.retinue"), b -> send("menu")).bounds(left + w - 78, top + 20, 70, 14).build());
+        addRenderableWidget(RomanButton.builder(Component.translatable("rebuildrome.skill.page.retinue"), b -> send("menu")).bounds(left + w - 78, top + 20, 70, 14).build());
         var cards = cards();
         for (int i = 0; i < cards.size(); i++) {
             CompoundTag c = cards.get(i);
             String id = c.getString("id"), status = c.getString("status");
             boolean owned = status.equals("OWNED"), saddled = c.getBoolean("saddled");
             Component label = Component.translatable(saddled ? "rebuildrome.stable.saddled" : owned ? "rebuildrome.stable.saddle" : "rebuildrome.stable.buy", c.getInt("price"));
-            Button b = Button.builder(label, x -> {
+            Button b = RomanButton.builder(label, x -> {
                 send(owned ? "saddle " + c.getString("mount") + (id.equals("own") ? "" : " " + id) : "buy " + id);
                 Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(owned ? SoundEvents.HORSE_SADDLE : SoundEvents.VILLAGER_YES, 1f));
             }).bounds(cardX(i) + 4, cardY(i) + CARD_H - 19, CARD_W - 8, 16).build();

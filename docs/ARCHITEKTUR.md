@@ -4,7 +4,7 @@
 1. **Schichten:** `core` → reine Fachlogik (`culture`, `terrain`, `settlement`, `empire`, `diplomacy`) →
    Adapter (`integration/*`) → Minecraft/NeoForge.
 2. **Fachlogik kennt keine Fremd-Mods.** Sie spricht über Interfaces aus `api/` (z. B. `ColonyAccess`,
-   `FactionAccess`). Die Implementierungen liegen in `integration/minecolonies`, `integration/recruits` usw.
+   `FactionAccess`). Die Implementierungen liegen in `integration/recruits` usw. (die eigene Stadt: `town/Towns`)
    und werden beim Start nur registriert, wenn der Mod geladen ist (`ModList.isLoaded`).
 3. **Daten statt Code:** Kulturen, Einheiten, Bauplanpools, Stadtstufen, Loot, Handelswaren = JSON im
    Datapack, geladen per Reload-Listener, validiert über Codecs.
@@ -23,7 +23,9 @@ io.github.iixtapout.rebuildrome
 │   ├── plan/                     SettlementPlanner: Straßennetz, Parzellen, Mauern (Masterplan)
 │   ├── gen/                      Worldgen-Struktur (Kern bei Gründung), Bauplatzwahl
 │   ├── sim/                      SettlementState, SettlementManager (SavedData), Tages-Simulation
-│   └── build/                    PlacementQueue, BlueprintPlacer (Structurize), Bau-Animation
+│   └── build/                    PlacementQueue, BlueprintPlacer (eigener Leser für das Structurize-Format)
+├── town/                         Die eigene Stadt: Häuser, Baustellen, Bautrupps, Preise, Einwohner (docs/systeme/stadt.md)
+├── city/                         Stadtplaner, Bauplätze, Stadtmenü, freies Bauen
 ├── empire/                       Stadtstufen des Spielers, Provinzen, Tribute, Freischaltungen
 ├── diplomacy/                    Ruf, Verträge, Handel, Karawanen, Kriegsziele, KI-Entscheidungen
 ├── military/                     Einheiten-Rollen je Kultur, Loadouts, Armee-Obergrenzen
@@ -31,10 +33,9 @@ io.github.iixtapout.rebuildrome
 ├── client/                       „Imperium“-Bildschirm, Karten-Overlays
 ├── gametest/                     Automatische In-Game-Tests (headless) + SceneExporter für Bild-Renders
 └── integration/
-    ├── minecolonies/             Events → Stadtstufen, Terrain-Pass nach Bau, Lager-Zugriff
     ├── recruits/                 KI-Fraktionen, Diplomatie-Sync, Anwerbe-Angebote
     ├── epicknights/              Ausrüstungs-Mapping für Loadouts
-    └── structurize/              Blueprint laden/platzieren für KI-Siedlungen
+    └── journeymap/               Symbole, Reiche und Wegpunkte auf der Karte
 ```
 
 ## Zentrale Datenflüsse
@@ -55,9 +56,9 @@ Täglicher Tick: SettlementState (Bevölkerung, Vorräte, Wohlstand, Bedrohung) 
 ```
 ### C) Spieler-Stadt entwickelt sich
 ```
-MineColonies-Event (BuildingConstructionModEvent) → integration/minecolonies
-  → TerrainFitter-Pass um das neue Gebäude (Böschungen, Fundament)
-  → empire.CityTierService berechnet Stadtstufe neu → Freischaltungen (Einheiten, Diplomatie, Limits)
+Stadtmenü (client/TownScreen) → city/CityMenu → town/TownService: Preis aus dem Bauplan, bezahlt aus IndustryState
+  → Site: town/Construction setzt den Bauplan Schicht für Schicht (sichtbar, geht nach dem Laden weiter)
+  → fertig: Prachtbau-Vorteile, Wohnhäuser, empire.CityTierService berechnet die Stufe neu → nächster Ring, Einheiten, Limits
 ```
 ### D) Diplomatie & Krieg
 ```
