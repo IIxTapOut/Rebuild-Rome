@@ -102,7 +102,7 @@ public final class RoadGameTests {
     }
 
     /** A village joins a road that leads past: whoever travels takes the road, then the fork. */
-    @GameTest(template = "village", timeoutTicks = 200)
+    @GameTest(template = "village", timeoutTicks = 200, skyAccess = true)
     public static void a_fork_leads_from_the_road_to_the_village(GameTestHelper helper) {
         var level = helper.getLevel();
         for (int z = 40; z < 140; z++) for (int x = 0; x < 150; x++) for (int y = 1; y <= 5; y++)
@@ -120,7 +120,19 @@ public final class RoadGameTests {
         helper.assertTrue(Math.abs(length - mid - branch.points()) < 14, "strange way: " + length);
         helper.assertTrue(Math.hypot(way.getFirst()[0] - road.x(0), way.getFirst()[1] - road.z(0)) < 3, "it does not start at the start");
         helper.assertTrue(io.github.iixtapout.rebuildrome.road.RoadNet.way(level, a.key(), c.key(), false).isPresent(), "a fork is no town: armies pass it");
-        RoadState.get(level).roads().removeAll(java.util.List.of(road, branch));
+        // a town is founded on the road, between its start and the fork: the road leads round it, the net still holds together
+        RoadState.get(level).roads().remove(branch);
+        for (int n = 0; n < 60 && !road.complete(); n++) RoadService.build(level, 100000);
+        BlockPos town = helper.absolutePos(new BlockPos(74, 5, 60));
+        helper.assertTrue(RoadService.goRound(level, "c:-77", (x, z) -> Math.abs(x - town.getX()) < 20 && Math.abs(z - town.getZ()) < 20) == 1, "the road is not moved");
+        var round = RoadState.get(level).roads().stream().filter(r -> r.id.equals(road.id)).findFirst().orElseThrow();
+        for (int k = 0; k < round.points(); k++) {
+            helper.assertTrue(Math.abs(round.px[k] - town.getX()) > 14 || Math.abs(round.pz[k] - town.getZ()) > 14, "still through the town at " + k);
+            if (k > 0) helper.assertTrue(Math.hypot(round.x(k) - round.x(k - 1), round.z(k) - round.z(k - 1)) < 3, "a gap at " + k);
+        }
+        java.util.Set<Block> stone = new java.util.HashSet<>(Arrays.asList(RoadStyle.ROMAN.paveBlocks()));
+        helper.assertTrue(!stone.contains(level.getBlockState(town.atY(level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, town.getX(), town.getZ()) - 1)).getBlock()), "old paving left in the town");
+        RoadState.get(level).roads().remove(round);
         helper.succeed();
     }
 }

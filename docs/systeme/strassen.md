@@ -19,6 +19,7 @@ Finn: „… dass die ganzen Ländereien, die ganzen Dörfer und Städte und auc
 
 Eine Straße wird nach der anderen geplant, das Land um den Spieler zuerst. Nur Orte jenseits von breitem Wasser bleiben ohne Straße: Führt ein Weg über mehr als 84 Blöcke Wasser, wird diese Stelle gesperrt und
 ein anderer gesucht (bis zu fünfmal).
+- **Ein neuer Ort auf einer alten Straße:** Dörfer suchen sich Plätze neben den Straßen. Gründest du deine Stadt auf einer, wird die Straße außen herumgelegt und das alte Pflaster aufgenommen (`RoadService.goRound`).
 - **Reisen über mehrere Straßen:** `RoadNet.way` sucht den kürzesten Weg über das Netz samt Abzweigen. Karawanen und Fracht fahren auch durch andere Orte (über deren Platz), Heere nur daran vorbei (`RoadService.march`).
 - **Karte:** Die große JourneyMap-Karte zeigt die Straßen zu allen Orten, die man kennt, auch über unerforschtes Land (`JourneyMapRoads`).
 - **Prüfen:** `/rebuildrome roads net` zählt, wie viele Orte zusammenhängen. Im Testclient schreibt `roads <name> [Raster]` das Netz mit Gelände nach `run/rr_exports`, `tools/draw_roads.py` malt daraus eine Karte.

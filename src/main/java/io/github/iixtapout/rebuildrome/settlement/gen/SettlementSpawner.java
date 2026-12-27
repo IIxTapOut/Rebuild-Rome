@@ -96,7 +96,7 @@ public final class SettlementSpawner {
         if (!scouted.isDone()) return;
         List<int[]> places;
         try {
-            places = scouted.join().stream().filter(c -> wanted(level, c)).limit(TRIES).toList();
+            places = scouted.join().stream().filter(c -> wanted(level, c)).sorted(java.util.Comparator.comparing(c -> onRoad(level, c))).limit(TRIES).toList();      // beside the great roads, not on them
         } catch (RuntimeException e) {
             RebuildRome.LOGGER.error("Cell {},{} could not be scouted", cx, cz, e);
             places = List.of();
@@ -119,6 +119,12 @@ public final class SettlementSpawner {
         BlockPos spawn = level.getSharedSpawnPos();
         return Math.hypot(c[0] - spawn.getX(), c[1] - spawn.getZ()) >= RRConfig.SETTLEMENT_MIN_SPAWN_DISTANCE.get()
                 && !io.github.iixtapout.rebuildrome.capital.CapitalService.reserved(level, c[0], c[1], 90) && !tooCloseToColony(level, c[0], c[1]);
+    }
+
+    private static boolean onRoad(ServerLevel level, int[] c) {
+        for (var r : io.github.iixtapout.rebuildrome.road.RoadState.get(level).roads())
+            for (int k = 0; k < r.points(); k += 16) if (Math.abs(r.px[k] - c[0]) < 90 && Math.abs(r.pz[k] - c[1]) < 90) return true;
+        return false;
     }
 
     /** Once a second: keeps the land loaded, founds the settlement as soon as all of it is there. @return false when done with it */

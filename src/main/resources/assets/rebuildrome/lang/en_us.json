@@ -3809,5 +3809,6 @@
   "rebuildrome.city.site.found": "A good place for your town: %s blocks towards %s (%s). It is marked on the map (%s, %s). Set up your groma there.",
   "rebuildrome.city.site.none": "There is no better place than this one nearby.",
   "rebuildrome.city.site.mark": "Place for your town",
-  "rebuildrome.command.roads.net": "%s of %s places hang together by roads (%s roads, %s blocks)"
+  "rebuildrome.command.roads.net": "%s of %s places hang together by roads (%s roads, %s blocks)",
+  "block.supplementaries.stone_tile": "Stone Tiles"
 }

@@ -3809,5 +3809,6 @@
   "rebuildrome.city.site.found": "Guter Platz für deine Stadt: %s Blöcke, Richtung %s (%s). Er ist auf der Karte markiert (%s, %s). Stell deine Groma dort auf.",
   "rebuildrome.city.site.none": "In der Nähe gibt es keinen besseren Platz als diesen.",
   "rebuildrome.city.site.mark": "Platz für deine Stadt",
-  "rebuildrome.command.roads.net": "%s von %s Orten hängen über Straßen zusammen (%s Straßen, %s Blöcke)"
+  "rebuildrome.command.roads.net": "%s von %s Orten hängen über Straßen zusammen (%s Straßen, %s Blöcke)",
+  "block.supplementaries.stone_tile": "Steinfliesen"
 }

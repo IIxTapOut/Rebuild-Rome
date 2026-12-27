@@ -166,6 +166,7 @@ public final class CityMenu {
         TownService.coin(level, t, STARTER_COINS);
         CityService.carryOut(level, c, 0, false);
         io.github.iixtapout.rebuildrome.road.RoadService.throughGates(level, c);
+        io.github.iixtapout.rebuildrome.road.RoadService.goRound(level, io.github.iixtapout.rebuildrome.road.RoadState.colonyNode(c.colony), (x, z) -> CityWalls.within(c, x, z, 14));
         p.sendSystemMessage(Component.translatable("rebuildrome.city.accepted").withStyle(ChatFormatting.GOLD));
     }
 

@@ -60,6 +60,8 @@ public final class SettlementService {
         s.setWorks(built.get().works());
         state[0] = s;
         manager.add(s);
+        int x0 = s.planOrigin().getX(), z0 = s.planOrigin().getZ(), x1 = x0 + s.gridWidth(), z1 = z0 + s.gridDepth();
+        io.github.iixtapout.rebuildrome.road.RoadService.goRound(level, io.github.iixtapout.rebuildrome.road.RoadState.settlementNode(s.id()), (x, z) -> x > x0 - 8 && z > z0 - 8 && x < x1 + 8 && z < z1 + 8);
         RebuildRome.LOGGER.info("Founded {} settlement '{}' at {} (faction {})", cultureId, name, center, faction);
         return Optional.of(new Founded(s, built.get()));
     }

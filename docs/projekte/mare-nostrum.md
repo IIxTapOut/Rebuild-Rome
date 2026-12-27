@@ -11,6 +11,15 @@ die soll auch im Survival spielbar sein.“ (18:33): „… ich hätte gerne auc
 **Seine Bedingungen:** Geländegenerierung muss passen (alle Blöcke, Erze, im Survival spielbar), Klimazonen müssen stimmen, Dörfer gehören zu ihrer Nation („dass also ein römisches Dorf eben auch in Italien ist und nicht
 plötzlich irgendwie bei Memphis auftaucht“). Zugesagt: feste Plätze und Völker für alle Dörfer mit echten Namen, keine Zufallsdörfer auf dieser Karte, Stichprobe der Erze und Höhlen gegen eine Zufallswelt.
 
+**Weitere Wünsche (27.12. 19:35 und 19:39):** echte Namen als Landmarken („wie Nil, Mittelmeer und auch die Alpen“): auf der großen Karte und als kurze Einblendung beim ersten Betreten einer Gegend. Hauptstadt der Griechen
+wird **Athen** statt Rhodos („ein bisschen passender und … näher noch an Rom“; Wahl zwischen Athen und Sparta war mir überlassen): Akropolis mit Parthenon als Weltwunder, Hafen Piräus. Sparta wird eine griechische Stadt,
+Rhodos bleibt Inselstadt mit Koloss. Das Straßennetz auf der Karte gefällt ihm.
+
+**Städte (27.12. 19:48):** „… wollen wir das mit den mehreren Städten auch bei den anderen Nationen machen? Und vielleicht auch Pompeji mit dem Vesuv? … müsste man schauen, dass die nicht alle gleich aussehen und die
+Hauptstadt die größte Stadt bleibt.“ Zugesagt: drei Größen. **Hauptstadt** (eine je Volk, Herrscher, große Mauer, Weltwunder), **Städte** (zwei bis vier je Volk, etwa halb so groß, ohne Herrscher und Weltwunder, wachsen nie darüber
+hinaus), **Dörfer**. Jede Stadt mit eigenem Grundriss und eigenem Wahrzeichen: Pompeji am rauchenden Vesuv (Theater), Ostia (Hafen, Speicher), Mediolanum; Sparta (Kasernen, keine Mauer), Rhodos (Koloss), Alexandria oder
+Syrakus; Utica, Neu-Karthago; Theben, Gizeh mit Pyramiden; Alesia (Hügel), Lutetia (Flussinsel); je zwei bei Germanen, Illyrern, Thrakern, Skythen (Hafen, Bergfestung, Zeltlager).
+
 ## Technik (geprüft, was Tectonic 3.0 bietet)
 Tectonic ist ein Datenpaket aus Dichtefunktionen. Die Geländehöhe steckt in einer einzigen Zahl je Säule (`offset`): Oberfläche ≈ 128 + 128 · offset. Klima und Biome hängen an fünf weiteren (Temperatur, Feuchte, Kontinent, Erosion,
 Grate). Der Welttyp ersetzt genau diese sechs durch unsere Karte und behält den Rest (3D-Rauschen, Höhlen, Erze, Grundwasser, Oberflächenregeln, Biome von Nature's Spirit, Vegetation).

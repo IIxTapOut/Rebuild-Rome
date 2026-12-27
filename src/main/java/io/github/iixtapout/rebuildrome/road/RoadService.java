@@ -248,6 +248,54 @@ public final class RoadService {
         }
     }
 
+    /** A piece of land. */
+    public interface Area { boolean has(int x, int z); }
+
+    /** Roads before and behind a new place begin to turn this far from it. */
+    private static final int TURN = 36;
+
+    /**
+     * A place has been founded on a road that leads elsewhere: that road goes round it from now on. Returns how many were moved.
+     *
+     * @param key the place itself; its own roads stay as they are
+     */
+    public static int goRound(ServerLevel level, String key, Area area) {
+        RoadState st = RoadState.get(level);
+        int moved = 0;
+        for (RoadState.Road r : List.copyOf(st.roads())) {
+            if (r.touches(key)) continue;
+            int n = r.points(), first = -1, last = -1;
+            for (int k = 0; k < n; k++) if (area.has(r.px[k], r.pz[k])) { if (first < 0) first = k; last = k; }
+            if (first < 0) continue;
+            int k0 = first - TURN, k1 = last + TURN;
+            if (k0 < 4 || k1 > n - 5) continue;                               // it ends here
+            int[] ea = {r.px[k0], r.pz[k0], 0, 0}, eb = {r.px[k1], r.pz[k1], 0, 0};
+            Terrain t = terrain(level, pointNode(new BlockPos(ea[0], 0, ea[1]), ""), pointNode(new BlockPos(eb[0], 0, eb[1]), ""), ea, eb);
+            t.live = level;
+            t.area = area;
+            List<int[]> path = RoadRules.findPath(t, ea[0], ea[1], eb[0], eb[1], 40000);
+            if (path.isEmpty()) path = RoadRules.findPath(t, ea[0], ea[1], eb[0], eb[1], 40000, 1.6);
+            if (path.isEmpty()) { RebuildRome.LOGGER.info("Road {} – {}: no way round {}", r.a, r.b, key); continue; }
+            for (int k = k0; k <= k1; k += 3) {                               // the stretch that is given up
+                if (!r.built.get(k / RoadState.Road.SEG) || !Chunks.readyAt(level, r.px[k], r.pz[k])) continue;
+                if (k % 2 == 0) RoadBuilder.clearFurniture(level, RoadStyle.byId(r.style), r.px[k], r.pz[k], 10);
+                RoadBuilder.takeUp(level, RoadStyle.byId(r.style), r.px[k], r.pz[k], 6);
+            }
+            List<int[]> all = new ArrayList<>();                              // {fx, fz, height}
+            for (int k = 0; k < k0; k++) all.add(new int[]{r.fx[k], r.fz[k], r.ph[k]});
+            for (double[] q : RoadRules.resample(RoadRules.smooth(new ArrayList<>(path), 3), 1.0)) all.add(new int[]{(int) Math.round((q[0] + 0.5) * 8), (int) Math.round((q[1] + 0.5) * 8), Integer.MIN_VALUE});
+            for (int k = k1 + 1; k < n; k++) all.add(new int[]{r.fx[k], r.fz[k], r.ph[k]});
+            int m = all.size();
+            int[] fx = new int[m], fz = new int[m], ph = new int[m];
+            for (int k = 0; k < m; k++) { fx[k] = all.get(k)[0]; fz[k] = all.get(k)[1]; ph[k] = all.get(k)[2]; }
+            st.roads().set(st.roads().indexOf(r), new RoadState.Road(r.id, r.a, r.b, r.style, r.player, fx, fz, ph, new BitSet(), r.player ? r.progress : m, r.announced, r.planned));
+            st.setDirty();
+            moved++;
+            RebuildRome.LOGGER.info("Road {} – {} leads round {} now: {} blocks instead of {}", r.a, r.b, key, m, n);
+        }
+        return moved;
+    }
+
     /** The colony's own city gate (Roma blueprint walls/porta) nearest to the goal: the road ends right before it. */
     private static int[] porta(ServerLevel level, Node n, int tx, int tz) {
         int[] best = null;
@@ -506,6 +554,8 @@ public final class RoadService {
         /** Planned cities: roads pass outside their walls. */
         final List<io.github.iixtapout.rebuildrome.city.CityState.City> cities = new ArrayList<>();
         final Map<Long, int[]> cache = new java.util.concurrent.ConcurrentHashMap<>();
+        /** A place no road may cross, or null. */
+        Area area;
         /** Set only for synchronous planning on the server thread: loaded chunks are read directly. */
         ServerLevel live;
 
@@ -571,6 +621,7 @@ public final class RoadService {
         @Override public int water(int x, int z) { return column(x, z)[1]; }
 
         @Override public boolean blocked(int x, int z) {
+            if (area != null && area.has(x, z)) return true;
             for (int[] r : rects) if (x >= r[0] && x <= r[2] && z >= r[1] && z <= r[3]) return true;
             for (int[] c : circles) if (Math.hypot(x - c[0], z - c[1]) < c[2]) return true;
             for (var c : cities) if (io.github.iixtapout.rebuildrome.city.CityWalls.within(c, x, z, 12)) return true;
