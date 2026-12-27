@@ -1,0 +1,642 @@
+{
+ "people": "mediolanum",
+ "packs": {
+  "mediolanum": {
+   "name": "Mediolanum",
+   "path": "rebuildrome/roma"
+  }
+ },
+ "style": "roman",
+ "buildings": [
+  {
+   "pack": "mediolanum",
+   "path": "civic/forum",
+   "site": "forum",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "mediolanum",
+   "path": "town/curia",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south"
+  },
+  {
+   "pack": "mediolanum",
+   "path": "horti/compitum",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "mediolanum",
+   "path": "horti/lacus",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "mediolanum",
+   "path": "religion/temple",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "mediolanum",
+   "path": "town/bibliotheca",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south"
+  },
+  {
+   "pack": "mediolanum",
+   "path": "horti/hortulus",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "spread": 2,
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "mediolanum",
+   "path": "civic/basilica",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "mediolanum",
+   "path": "town/valetudinarium",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south"
+  },
+  {
+   "pack": "mediolanum",
+   "path": "civic/thermae",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "mediolanum",
+   "path": "horti/viridarium",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "mediolanum",
+   "path": "civil/insula",
+   "site": "town",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "spread": 2
+  },
+  {
+   "pack": "mediolanum",
+   "path": "town/castra",
+   "site": "town",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south"
+  },
+  {
+   "pack": "mediolanum",
+   "path": "industry/horreum",
+   "site": "town",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "mediolanum",
+   "path": "officina/casa",
+   "site": "town",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "spread": 2
+  },
+  {
+   "pack": "mediolanum",
+   "path": "civic/macellum",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "mediolanum",
+   "path": "civil/domus",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south"
+  },
+  {
+   "pack": "mediolanum",
+   "path": "horti/exedra",
+   "site": "filler",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "mediolanum",
+   "path": "officina/thermopolium",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south"
+  },
+  {
+   "pack": "mediolanum",
+   "path": "officina/pistor",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south"
+  },
+  {
+   "pack": "mediolanum",
+   "path": "officina/materiarius",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south"
+  },
+  {
+   "pack": "mediolanum",
+   "path": "officina/casa_b",
+   "site": "town",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "spread": 2
+  },
+  {
+   "pack": "mediolanum",
+   "path": "officina/faber",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 45,
+   "entrance": "south"
+  },
+  {
+   "pack": "mediolanum",
+   "path": "officina/marmorarius",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 45,
+   "entrance": "south"
+  },
+  {
+   "pack": "mediolanum",
+   "path": "horti/rosarium",
+   "site": "filler",
+   "tiers": [
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "mediolanum",
+   "path": "town/fundus",
+   "site": "outside",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south"
+  },
+  {
+   "pack": "mediolanum",
+   "path": "town/pascua",
+   "site": "outside",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south"
+  }
+ ],
+ "core": {
+  "radius": 96,
+  "along": 2,
+  "across": 0,
+  "quarters": [
+   [
+    {
+     "depth": 39,
+     "blocks": [
+      {
+       "length": 39,
+       "lots": [
+        {
+         "id": "mediolanum:civic/forum",
+         "side": "south",
+         "at": 1
+        }
+       ]
+      },
+      {
+       "length": 25,
+       "lots": [
+        {
+         "id": "mediolanum:town/curia",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "mediolanum:horti/compitum",
+         "side": "north",
+         "at": 3
+        },
+        {
+         "id": "mediolanum:horti/lacus",
+         "side": "north",
+         "at": 12
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 39,
+     "blocks": [
+      {
+       "length": 23,
+       "lots": [
+        {
+         "id": "mediolanum:religion/temple",
+         "side": "south",
+         "at": 1
+        }
+       ]
+      },
+      {
+       "length": 22,
+       "lots": [
+        {
+         "id": "mediolanum:town/bibliotheca",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "mediolanum:horti/hortulus",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "mediolanum:horti/compitum",
+         "side": "north",
+         "at": 14
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    {
+     "depth": 41,
+     "blocks": [
+      {
+       "length": 36,
+       "lots": [
+        {
+         "id": "mediolanum:civic/basilica",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "mediolanum:horti/lacus",
+         "side": "south",
+         "at": 26
+        }
+       ]
+      },
+      {
+       "length": 23,
+       "lots": [
+        {
+         "id": "mediolanum:town/valetudinarium",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "mediolanum:horti/hortulus",
+         "side": "north",
+         "at": 6
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 41,
+     "blocks": [
+      {
+       "length": 35,
+       "lots": [
+        {
+         "id": "mediolanum:civic/thermae",
+         "side": "south",
+         "at": 1
+        }
+       ]
+      },
+      {
+       "length": 23,
+       "lots": [
+        {
+         "id": "mediolanum:horti/viridarium",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "mediolanum:civil/insula",
+         "side": "north",
+         "at": 3
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    {
+     "depth": 49,
+     "blocks": [
+      {
+       "length": 58,
+       "lots": [
+        {
+         "id": "mediolanum:town/castra",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "mediolanum:town/castra",
+         "side": "north",
+         "at": 30
+        },
+        {
+         "id": "mediolanum:industry/horreum",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "mediolanum:industry/horreum",
+         "side": "south",
+         "at": 30
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 35,
+     "blocks": [
+      {
+       "length": 58,
+       "lots": [
+        {
+         "id": "mediolanum:civil/insula",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "mediolanum:civil/insula",
+         "side": "north",
+         "at": 20
+        },
+        {
+         "id": "mediolanum:civil/insula",
+         "side": "north",
+         "at": 39
+        },
+        {
+         "id": "mediolanum:officina/casa",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "mediolanum:officina/casa",
+         "side": "south",
+         "at": 16
+        },
+        {
+         "id": "mediolanum:officina/casa",
+         "side": "south",
+         "at": 31
+        },
+        {
+         "id": "mediolanum:horti/hortulus",
+         "side": "south",
+         "at": 46
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    {
+     "depth": 43,
+     "blocks": [
+      {
+       "length": 41,
+       "lots": [
+        {
+         "id": "mediolanum:civic/macellum",
+         "side": "north",
+         "at": 1
+        }
+       ]
+      },
+      {
+       "length": 21,
+       "lots": [
+        {
+         "id": "mediolanum:civil/domus",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "mediolanum:horti/exedra",
+         "side": "south",
+         "at": 4
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 41,
+     "blocks": [
+      {
+       "length": 57,
+       "lots": [
+        {
+         "id": "mediolanum:civil/insula",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "mediolanum:civil/insula",
+         "side": "north",
+         "at": 20
+        },
+        {
+         "id": "mediolanum:officina/thermopolium",
+         "side": "north",
+         "at": 39
+        },
+        {
+         "id": "mediolanum:officina/pistor",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "mediolanum:officina/materiarius",
+         "side": "south",
+         "at": 20
+        },
+        {
+         "id": "mediolanum:civil/insula",
+         "side": "south",
+         "at": 39
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  ]
+ },
+ "rich": true
+}

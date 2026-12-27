@@ -1,0 +1,605 @@
+{
+ "people": "tanais",
+ "packs": {
+  "tanais": {
+   "name": "Tanais",
+   "path": "rebuildrome/scythia"
+  }
+ },
+ "style": "scythian",
+ "buildings": [
+  {
+   "pack": "tanais",
+   "path": "capital/agora",
+   "site": "forum",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "tanais",
+   "path": "capital/pasture",
+   "site": "town",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "tanais",
+   "path": "capital/wagon",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "spread": 2,
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "tanais",
+   "path": "capital/warrior",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "tanais",
+   "path": "capital/riders",
+   "site": "town",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "tanais",
+   "path": "corral",
+   "site": "town",
+   "tiers": [
+    1,
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "tanais",
+   "path": "capital/sword_mound",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "tanais",
+   "path": "royal_yurt",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south"
+  },
+  {
+   "pack": "tanais",
+   "path": "capital/fire",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "tanais",
+   "path": "stone_warriors",
+   "site": "filler",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "tanais",
+   "path": "yurt",
+   "site": "town",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "spread": 2
+  },
+  {
+   "pack": "tanais",
+   "path": "tent",
+   "site": "town",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "spread": 2
+  },
+  {
+   "pack": "tanais",
+   "path": "wagon",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "tanais",
+   "path": "smith",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "tanais",
+   "path": "hide_racks",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "tanais",
+   "path": "lookout",
+   "site": "town",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "tanais",
+   "path": "capital/well",
+   "site": "filler",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "tanais",
+   "path": "capital/standards",
+   "site": "filler",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "tanais",
+   "path": "corral",
+   "site": "outside",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "tanais",
+   "path": "kurgan",
+   "site": "outside",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  }
+ ],
+ "core": {
+  "radius": 92,
+  "along": 0,
+  "across": 0,
+  "quarters": [
+   [
+    {
+     "depth": 39,
+     "blocks": [
+      {
+       "length": 39,
+       "lots": [
+        {
+         "id": "tanais:capital/agora",
+         "side": "south",
+         "at": 1
+        }
+       ]
+      },
+      {
+       "length": 29,
+       "lots": [
+        {
+         "id": "tanais:capital/pasture",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "tanais:capital/wagon",
+         "side": "north",
+         "at": 4
+        },
+        {
+         "id": "tanais:capital/warrior",
+         "side": "north",
+         "at": 17
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 37,
+     "blocks": [
+      {
+       "length": 43,
+       "lots": [
+        {
+         "id": "tanais:capital/riders",
+         "side": "south",
+         "at": 1
+        }
+       ]
+      },
+      {
+       "length": 23,
+       "lots": [
+        {
+         "id": "tanais:corral",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "tanais:corral",
+         "side": "north",
+         "at": 1
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    {
+     "depth": 37,
+     "blocks": [
+      {
+       "length": 35,
+       "lots": [
+        {
+         "id": "tanais:capital/sword_mound",
+         "side": "south",
+         "at": 1
+        }
+       ]
+      },
+      {
+       "length": 31,
+       "lots": [
+        {
+         "id": "tanais:royal_yurt",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "tanais:capital/fire",
+         "side": "north",
+         "at": 5
+        },
+        {
+         "id": "tanais:stone_warriors",
+         "side": "north",
+         "at": 16
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 35,
+     "blocks": [
+      {
+       "length": 63,
+       "lots": [
+        {
+         "id": "tanais:yurt",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "tanais:yurt",
+         "side": "south",
+         "at": 22
+        },
+        {
+         "id": "tanais:yurt",
+         "side": "south",
+         "at": 43
+        },
+        {
+         "id": "tanais:tent",
+         "side": "north",
+         "at": 2
+        },
+        {
+         "id": "tanais:tent",
+         "side": "north",
+         "at": 17
+        },
+        {
+         "id": "tanais:tent",
+         "side": "north",
+         "at": 32
+        },
+        {
+         "id": "tanais:tent",
+         "side": "north",
+         "at": 47
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    {
+     "depth": 47,
+     "blocks": [
+      {
+       "length": 43,
+       "lots": [
+        {
+         "id": "tanais:capital/riders",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "tanais:capital/wagon",
+         "side": "south",
+         "at": 3
+        },
+        {
+         "id": "tanais:capital/wagon",
+         "side": "south",
+         "at": 16
+        },
+        {
+         "id": "tanais:capital/wagon",
+         "side": "south",
+         "at": 29
+        }
+       ]
+      },
+      {
+       "length": 21,
+       "lots": [
+        {
+         "id": "tanais:yurt",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "tanais:tent",
+         "side": "south",
+         "at": 4
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 35,
+     "blocks": [
+      {
+       "length": 63,
+       "lots": [
+        {
+         "id": "tanais:yurt",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "tanais:yurt",
+         "side": "north",
+         "at": 22
+        },
+        {
+         "id": "tanais:yurt",
+         "side": "north",
+         "at": 43
+        },
+        {
+         "id": "tanais:tent",
+         "side": "south",
+         "at": 2
+        },
+        {
+         "id": "tanais:tent",
+         "side": "south",
+         "at": 17
+        },
+        {
+         "id": "tanais:tent",
+         "side": "south",
+         "at": 32
+        },
+        {
+         "id": "tanais:tent",
+         "side": "south",
+         "at": 47
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    {
+     "depth": 33,
+     "blocks": [
+      {
+       "length": 29,
+       "lots": [
+        {
+         "id": "tanais:capital/pasture",
+         "side": "north",
+         "at": 1
+        }
+       ]
+      },
+      {
+       "length": 23,
+       "lots": [
+        {
+         "id": "tanais:corral",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "tanais:wagon",
+         "side": "south",
+         "at": 6
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 41,
+     "blocks": [
+      {
+       "length": 53,
+       "lots": [
+        {
+         "id": "tanais:smith",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "tanais:hide_racks",
+         "side": "north",
+         "at": 20
+        },
+        {
+         "id": "tanais:yurt",
+         "side": "north",
+         "at": 33
+        },
+        {
+         "id": "tanais:yurt",
+         "side": "south",
+         "at": 6
+        },
+        {
+         "id": "tanais:yurt",
+         "side": "south",
+         "at": 27
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  ]
+ }
+}

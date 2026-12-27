@@ -1,0 +1,8 @@
+{
+ "name": "Tanais",
+ "culture": "scythian",
+ "town": true,
+ "radius": 92,
+ "map_color": "#E67E2E",
+ "people": "tanais"
+}

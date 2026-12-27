@@ -1,0 +1,8 @@
+{
+ "name": "Seuthopolis",
+ "culture": "thracian",
+ "town": true,
+ "radius": 90,
+ "map_color": "#C8402F",
+ "people": "seuthopolis"
+}

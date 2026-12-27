@@ -1,0 +1,799 @@
+{
+ "people": "bibracte",
+ "packs": {
+  "bibracte": {
+   "name": "Bibracte",
+   "path": "rebuildrome/gallia"
+  }
+ },
+ "style": "gallic",
+ "buildings": [
+  {
+   "pack": "bibracte",
+   "path": "capital/agora",
+   "site": "forum",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "bibracte",
+   "path": "capital/carved",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "bibracte",
+   "path": "assembly_oak",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "bibracte",
+   "path": "capital/market",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "bibracte",
+   "path": "capital/orchard",
+   "site": "town",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "bibracte",
+   "path": "capital/menhir",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "bibracte",
+   "path": "capital/druids",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "bibracte",
+   "path": "house",
+   "site": "town",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "spread": 2
+  },
+  {
+   "pack": "bibracte",
+   "path": "capital/royal_hall",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "bibracte",
+   "path": "chief_hall",
+   "site": "town",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south"
+  },
+  {
+   "pack": "bibracte",
+   "path": "great_sanctuary",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "bibracte",
+   "path": "nemeton",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "bibracte",
+   "path": "capital/warriors",
+   "site": "town",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "bibracte",
+   "path": "smithy",
+   "site": "town",
+   "tiers": [
+    1,
+    1,
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "bibracte",
+   "path": "cooper",
+   "site": "town",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "bibracte",
+   "path": "dyer",
+   "site": "town",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "bibracte",
+   "path": "apple_orchard",
+   "site": "filler",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "bibracte",
+   "path": "hut",
+   "site": "town",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "spread": 2
+  },
+  {
+   "pack": "bibracte",
+   "path": "granary",
+   "site": "town",
+   "tiers": [
+    1,
+    1,
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "bibracte",
+   "path": "tower",
+   "site": "town",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "bibracte",
+   "path": "capital/fire",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "bibracte",
+   "path": "capital/well",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "bibracte",
+   "path": "capital/stacks",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "bibracte",
+   "path": "apple_orchard",
+   "site": "outside",
+   "tiers": [
+    1,
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "bibracte",
+   "path": "pig_yard",
+   "site": "outside",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  }
+ ],
+ "core": {
+  "radius": 128,
+  "along": 0,
+  "across": 0,
+  "quarters": [
+   [
+    {
+     "depth": 51,
+     "blocks": [
+      {
+       "length": 39,
+       "lots": [
+        {
+         "id": "bibracte:capital/agora",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "bibracte:capital/carved",
+         "side": "north",
+         "at": 5
+        },
+        {
+         "id": "bibracte:assembly_oak",
+         "side": "north",
+         "at": 14
+        },
+        {
+         "id": "bibracte:capital/carved",
+         "side": "north",
+         "at": 27
+        }
+       ]
+      },
+      {
+       "length": 41,
+       "lots": [
+        {
+         "id": "bibracte:capital/market",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "bibracte:capital/orchard",
+         "side": "north",
+         "at": 8
+        }
+       ]
+      },
+      {
+       "length": 35,
+       "lots": [
+        {
+         "id": "bibracte:capital/menhir",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "bibracte:assembly_oak",
+         "side": "south",
+         "at": 12
+        },
+        {
+         "id": "bibracte:capital/menhir",
+         "side": "south",
+         "at": 25
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 41,
+     "blocks": [
+      {
+       "length": 58,
+       "lots": [
+        {
+         "id": "bibracte:capital/druids",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "bibracte:capital/orchard",
+         "side": "south",
+         "at": 32
+        }
+       ]
+      },
+      {
+       "length": 42,
+       "lots": [
+        {
+         "id": "bibracte:house",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "bibracte:house",
+         "side": "south",
+         "at": 22
+        },
+        {
+         "id": "bibracte:house",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "bibracte:house",
+         "side": "north",
+         "at": 22
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    {
+     "depth": 49,
+     "blocks": [
+      {
+       "length": 51,
+       "lots": [
+        {
+         "id": "bibracte:capital/royal_hall",
+         "side": "south",
+         "at": 1
+        }
+       ]
+      },
+      {
+       "length": 27,
+       "lots": [
+        {
+         "id": "bibracte:capital/orchard",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "bibracte:capital/orchard",
+         "side": "north",
+         "at": 1
+        }
+       ]
+      },
+      {
+       "length": 21,
+       "lots": [
+        {
+         "id": "bibracte:house",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "bibracte:house",
+         "side": "north",
+         "at": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 41,
+     "blocks": [
+      {
+       "length": 31,
+       "lots": [
+        {
+         "id": "bibracte:chief_hall",
+         "side": "south",
+         "at": 1
+        }
+       ]
+      },
+      {
+       "length": 63,
+       "lots": [
+        {
+         "id": "bibracte:house",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "bibracte:house",
+         "side": "south",
+         "at": 22
+        },
+        {
+         "id": "bibracte:house",
+         "side": "south",
+         "at": 43
+        },
+        {
+         "id": "bibracte:house",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "bibracte:house",
+         "side": "north",
+         "at": 22
+        },
+        {
+         "id": "bibracte:house",
+         "side": "north",
+         "at": 43
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    {
+     "depth": 45,
+     "blocks": [
+      {
+       "length": 35,
+       "lots": [
+        {
+         "id": "bibracte:great_sanctuary",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "bibracte:capital/menhir",
+         "side": "south",
+         "at": 3
+        },
+        {
+         "id": "bibracte:capital/carved",
+         "side": "south",
+         "at": 14
+        },
+        {
+         "id": "bibracte:capital/menhir",
+         "side": "south",
+         "at": 23
+        }
+       ]
+      },
+      {
+       "length": 27,
+       "lots": [
+        {
+         "id": "bibracte:capital/orchard",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "bibracte:nemeton",
+         "side": "south",
+         "at": 5
+        }
+       ]
+      },
+      {
+       "length": 21,
+       "lots": [
+        {
+         "id": "bibracte:house",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "bibracte:house",
+         "side": "south",
+         "at": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 35,
+     "blocks": [
+      {
+       "length": 39,
+       "lots": [
+        {
+         "id": "bibracte:capital/warriors",
+         "side": "north",
+         "at": 1
+        }
+       ]
+      },
+      {
+       "length": 38,
+       "lots": [
+        {
+         "id": "bibracte:smithy",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "bibracte:cooper",
+         "side": "north",
+         "at": 20
+        },
+        {
+         "id": "bibracte:dyer",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "bibracte:smithy",
+         "side": "south",
+         "at": 20
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    {
+     "depth": 39,
+     "blocks": [
+      {
+       "length": 39,
+       "lots": [
+        {
+         "id": "bibracte:capital/warriors",
+         "side": "north",
+         "at": 1
+        }
+       ]
+      },
+      {
+       "length": 31,
+       "lots": [
+        {
+         "id": "bibracte:chief_hall",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "bibracte:apple_orchard",
+         "side": "south",
+         "at": 3
+        },
+        {
+         "id": "bibracte:apple_orchard",
+         "side": "south",
+         "at": 16
+        }
+       ]
+      },
+      {
+       "length": 19,
+       "lots": [
+        {
+         "id": "bibracte:cooper",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "bibracte:dyer",
+         "side": "south",
+         "at": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 35,
+     "blocks": [
+      {
+       "length": 63,
+       "lots": [
+        {
+         "id": "bibracte:house",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "bibracte:house",
+         "side": "north",
+         "at": 22
+        },
+        {
+         "id": "bibracte:house",
+         "side": "north",
+         "at": 43
+        },
+        {
+         "id": "bibracte:hut",
+         "side": "south",
+         "at": 2
+        },
+        {
+         "id": "bibracte:hut",
+         "side": "south",
+         "at": 17
+        },
+        {
+         "id": "bibracte:hut",
+         "side": "south",
+         "at": 32
+        },
+        {
+         "id": "bibracte:hut",
+         "side": "south",
+         "at": 47
+        }
+       ]
+      },
+      {
+       "length": 15,
+       "lots": [
+        {
+         "id": "bibracte:granary",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "bibracte:granary",
+         "side": "south",
+         "at": 1
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  ]
+ }
+}

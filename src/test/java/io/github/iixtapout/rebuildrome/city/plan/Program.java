@@ -73,28 +73,33 @@ final class Program {
     }
 
     /** Rome herself: city_plan/rome.json with the sizes measured by tools/roma/rome_plan.py. */
-    static List<CityWish> rome() {
+    static List<CityWish> rome() { return city("rome", "/rome_sizes.txt"); }
+
+    /** Any city with a plan of its own; sizes measured by the tool that wrote the plan. */
+    static List<CityWish> city(String name, String sizes) {
         java.util.Map<String, int[]> size = new java.util.HashMap<>();
-        try (var in = Program.class.getResourceAsStream("/rome_sizes.txt")) {
+        try (var in = Program.class.getResourceAsStream(sizes)) {
             for (String l : new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8).split("\n")) {
                 String[] t = l.split(" ");
                 size.put(t[0], new int[]{Integer.parseInt(t[1]), Integer.parseInt(t[2]), Integer.parseInt(t[3])});
             }
         } catch (java.io.IOException e) { throw new java.io.UncheckedIOException(e); }
         List<CityWish> w = new ArrayList<>();
-        for (var e : json().getAsJsonArray("buildings")) {
+        for (var e : json(name).getAsJsonArray("buildings")) {
             var o = e.getAsJsonObject();
             String id = o.get("pack").getAsString() + ":" + o.get("path").getAsString();
             int[] s = size.get(id);
             CityWish.Site site = CityWish.Site.valueOf(o.get("site").getAsString().toUpperCase(java.util.Locale.ROOT));
-            int step = o.has("laid") && o.get("laid").getAsBoolean() ? 45 : 6;
+            int step = o.has("spread") ? o.get("spread").getAsInt() : o.has("laid") && o.get("laid").getAsBoolean() ? 45 : 6;
             for (int i = 0; i < o.getAsJsonArray("tiers").size(); i++) w.add(new CityWish(id, site, s[0], s[1], 2, s[2], 1, o.get("near").getAsInt() + step * i));
         }
         return w;
     }
 
-    static CityCore romeCore() {
-        var o = json().getAsJsonObject("core");
+    static CityCore romeCore() { return core("rome"); }
+
+    static CityCore core(String name) {
+        var o = json(name).getAsJsonObject("core");
         List<String> sides = List.of("north", "east", "south", "west");
         List<List<CityCore.Strip>> quarters = new ArrayList<>();
         for (var q : o.getAsJsonArray("quarters")) {
@@ -114,13 +119,13 @@ final class Program {
             quarters.add(strips);
         }
         List<CityCore.Arch> arches = new ArrayList<>();
-        for (var a : o.getAsJsonArray("arches")) arches.add(new CityCore.Arch(a.getAsJsonObject().get("id").getAsString(), sides.indexOf(a.getAsJsonObject().get("leg").getAsString()), a.getAsJsonObject().get("at").getAsInt()));
+        if (o.has("arches")) for (var a : o.getAsJsonArray("arches")) arches.add(new CityCore.Arch(a.getAsJsonObject().get("id").getAsString(), sides.indexOf(a.getAsJsonObject().get("leg").getAsString()), a.getAsJsonObject().get("at").getAsInt()));
         return new CityCore(o.get("radius").getAsInt(), quarters, arches, o.get("along").getAsInt(), o.get("across").getAsInt());
     }
 
-    private static com.google.gson.JsonObject json() {
+    private static com.google.gson.JsonObject json(String name) {
         try {
-            return com.google.gson.JsonParser.parseString(java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/data/rebuildrome/rebuildrome/city_plan/rome.json"))).getAsJsonObject();
+            return com.google.gson.JsonParser.parseString(java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/data/rebuildrome/rebuildrome/city_plan/" + name + ".json"))).getAsJsonObject();
         } catch (java.io.IOException e) { throw new java.io.UncheckedIOException(e); }
     }
 

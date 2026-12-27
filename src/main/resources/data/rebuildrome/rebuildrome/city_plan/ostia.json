@@ -1,0 +1,647 @@
+{
+ "people": "ostia",
+ "packs": {
+  "ostia": {
+   "name": "Ostia",
+   "path": "rebuildrome/roma"
+  }
+ },
+ "style": "rome",
+ "buildings": [
+  {
+   "pack": "ostia",
+   "path": "civic/forum",
+   "site": "forum",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "ostia",
+   "path": "religion/temple",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "ostia",
+   "path": "horti/lacus",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "ostia",
+   "path": "industry/horreum",
+   "site": "town",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "ostia",
+   "path": "civil/insula",
+   "site": "town",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "spread": 2
+  },
+  {
+   "pack": "ostia",
+   "path": "civic/mercatus",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "ostia",
+   "path": "horti/exedra",
+   "site": "filler",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "ostia",
+   "path": "civic/thermae",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "ostia",
+   "path": "officina/thermopolium",
+   "site": "town",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south"
+  },
+  {
+   "pack": "ostia",
+   "path": "officina/pistor",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south"
+  },
+  {
+   "pack": "ostia",
+   "path": "horti/area_fontis",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "ostia",
+   "path": "entertainment/theatrum",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "ostia",
+   "path": "officina/caupona",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south"
+  },
+  {
+   "pack": "ostia",
+   "path": "horti/hortulus",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "spread": 2,
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "ostia",
+   "path": "officina/casa",
+   "site": "town",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "spread": 2
+  },
+  {
+   "pack": "ostia",
+   "path": "horti/rosarium",
+   "site": "filler",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "ostia",
+   "path": "town/castra",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south"
+  },
+  {
+   "pack": "ostia",
+   "path": "civil/domus",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south"
+  },
+  {
+   "pack": "ostia",
+   "path": "officina/casa_b",
+   "site": "town",
+   "tiers": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 45,
+   "entrance": "south"
+  },
+  {
+   "pack": "ostia",
+   "path": "officina/materiarius",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 45,
+   "entrance": "south"
+  },
+  {
+   "pack": "ostia",
+   "path": "horti/compitum",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "ostia",
+   "path": "harbour/horrea_portus",
+   "site": "shore",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "ostia",
+   "path": "town/fundus",
+   "site": "outside",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south"
+  }
+ ],
+ "core": {
+  "radius": 91,
+  "along": 3,
+  "across": 0,
+  "quarters": [
+   [
+    {
+     "depth": 39,
+     "blocks": [
+      {
+       "length": 39,
+       "lots": [
+        {
+         "id": "ostia:civic/forum",
+         "side": "south",
+         "at": 1
+        }
+       ]
+      },
+      {
+       "length": 34,
+       "lots": [
+        {
+         "id": "ostia:religion/temple",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "ostia:horti/lacus",
+         "side": "south",
+         "at": 24
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 39,
+     "blocks": [
+      {
+       "length": 58,
+       "lots": [
+        {
+         "id": "ostia:industry/horreum",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "ostia:industry/horreum",
+         "side": "south",
+         "at": 30
+        },
+        {
+         "id": "ostia:civil/insula",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "ostia:civil/insula",
+         "side": "north",
+         "at": 20
+        },
+        {
+         "id": "ostia:civil/insula",
+         "side": "north",
+         "at": 39
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    {
+     "depth": 37,
+     "blocks": [
+      {
+       "length": 29,
+       "lots": [
+        {
+         "id": "ostia:civic/mercatus",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "ostia:horti/lacus",
+         "side": "north",
+         "at": 2
+        },
+        {
+         "id": "ostia:horti/exedra",
+         "side": "north",
+         "at": 13
+        }
+       ]
+      },
+      {
+       "length": 35,
+       "lots": [
+        {
+         "id": "ostia:civic/thermae",
+         "side": "south",
+         "at": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 41,
+     "blocks": [
+      {
+       "length": 57,
+       "lots": [
+        {
+         "id": "ostia:civil/insula",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "ostia:civil/insula",
+         "side": "south",
+         "at": 20
+        },
+        {
+         "id": "ostia:officina/thermopolium",
+         "side": "south",
+         "at": 39
+        },
+        {
+         "id": "ostia:civil/insula",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "ostia:civil/insula",
+         "side": "north",
+         "at": 20
+        },
+        {
+         "id": "ostia:officina/pistor",
+         "side": "north",
+         "at": 39
+        }
+       ]
+      },
+      {
+       "length": 23,
+       "lots": [
+        {
+         "id": "ostia:horti/area_fontis",
+         "side": "south",
+         "at": 1
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    {
+     "depth": 38,
+     "blocks": [
+      {
+       "length": 49,
+       "lots": [
+        {
+         "id": "ostia:entertainment/theatrum",
+         "side": "north",
+         "at": 1
+        }
+       ]
+      },
+      {
+       "length": 19,
+       "lots": [
+        {
+         "id": "ostia:officina/caupona",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "ostia:horti/hortulus",
+         "side": "south",
+         "at": 4
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 35,
+     "blocks": [
+      {
+       "length": 57,
+       "lots": [
+        {
+         "id": "ostia:civil/insula",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "ostia:civil/insula",
+         "side": "north",
+         "at": 20
+        },
+        {
+         "id": "ostia:civil/insula",
+         "side": "north",
+         "at": 39
+        },
+        {
+         "id": "ostia:officina/casa",
+         "side": "south",
+         "at": 7
+        },
+        {
+         "id": "ostia:officina/casa",
+         "side": "south",
+         "at": 22
+        },
+        {
+         "id": "ostia:officina/casa",
+         "side": "south",
+         "at": 37
+        }
+       ]
+      },
+      {
+       "length": 15,
+       "lots": [
+        {
+         "id": "ostia:horti/rosarium",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "ostia:horti/hortulus",
+         "side": "south",
+         "at": 2
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    {
+     "depth": 41,
+     "blocks": [
+      {
+       "length": 48,
+       "lots": [
+        {
+         "id": "ostia:town/castra",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "ostia:officina/thermopolium",
+         "side": "north",
+         "at": 30
+        },
+        {
+         "id": "ostia:horti/hortulus",
+         "side": "south",
+         "at": 5
+        },
+        {
+         "id": "ostia:horti/hortulus",
+         "side": "south",
+         "at": 18
+        },
+        {
+         "id": "ostia:horti/hortulus",
+         "side": "south",
+         "at": 31
+        }
+       ]
+      },
+      {
+       "length": 21,
+       "lots": [
+        {
+         "id": "ostia:civil/domus",
+         "side": "north",
+         "at": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 37,
+     "blocks": [
+      {
+       "length": 57,
+       "lots": [
+        {
+         "id": "ostia:civil/insula",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "ostia:civil/insula",
+         "side": "north",
+         "at": 20
+        },
+        {
+         "id": "ostia:civil/insula",
+         "side": "north",
+         "at": 39
+        },
+        {
+         "id": "ostia:civil/insula",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "ostia:civil/insula",
+         "side": "south",
+         "at": 20
+        },
+        {
+         "id": "ostia:civil/insula",
+         "side": "south",
+         "at": 39
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  ]
+ },
+ "rich": true
+}

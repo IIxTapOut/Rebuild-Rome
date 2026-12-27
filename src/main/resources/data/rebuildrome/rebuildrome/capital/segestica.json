@@ -1,0 +1,8 @@
+{
+ "name": "Segestica",
+ "culture": "illyrian",
+ "town": true,
+ "radius": 93,
+ "map_color": "#23B5A4",
+ "people": "segestica"
+}

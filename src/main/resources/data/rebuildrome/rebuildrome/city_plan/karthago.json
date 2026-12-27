@@ -1,0 +1,780 @@
+{
+ "people": "karthago",
+ "packs": {
+  "karthago": {
+   "name": "Karthago",
+   "path": "rebuildrome/carthage"
+  }
+ },
+ "style": "carthaginian",
+ "buildings": [
+  {
+   "pack": "karthago",
+   "path": "capital/agora",
+   "site": "forum",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "karthago",
+   "path": "capital/melqart",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "karthago",
+   "path": "capital/cistern",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "karthago",
+   "path": "capital/market",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "karthago",
+   "path": "capital/gardens",
+   "site": "town",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "spread": 2,
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "karthago",
+   "path": "palm_garden",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "spread": 2,
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "karthago",
+   "path": "byrsa",
+   "site": "town",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south"
+  },
+  {
+   "pack": "karthago",
+   "path": "house",
+   "site": "town",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "spread": 2
+  },
+  {
+   "pack": "karthago",
+   "path": "capital/suffet_palace",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "karthago",
+   "path": "glassblower",
+   "site": "town",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "karthago",
+   "path": "dyer",
+   "site": "town",
+   "tiers": [
+    1,
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "karthago",
+   "path": "capital/eshmun_temple",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "karthago",
+   "path": "potter",
+   "site": "town",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "karthago",
+   "path": "baal_temple",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "karthago",
+   "path": "capital/barracks",
+   "site": "town",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "karthago",
+   "path": "elephant_stable",
+   "site": "town",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "karthago",
+   "path": "shipwright",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "karthago",
+   "path": "hut",
+   "site": "town",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "spread": 2
+  },
+  {
+   "pack": "karthago",
+   "path": "tophet",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "karthago",
+   "path": "tanit_well",
+   "site": "filler",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "karthago",
+   "path": "watch",
+   "site": "town",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "karthago",
+   "path": "capital/stele",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "karthago",
+   "path": "capital/bench",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "karthago",
+   "path": "capital/oven",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "karthago",
+   "path": "palm_garden",
+   "site": "outside",
+   "tiers": [
+    1,
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false
+  }
+ ],
+ "core": {
+  "radius": 117,
+  "along": 5,
+  "across": 2,
+  "quarters": [
+   [
+    {
+     "depth": 55,
+     "blocks": [
+      {
+       "length": 39,
+       "lots": [
+        {
+         "id": "karthago:capital/agora",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "karthago:capital/melqart",
+         "side": "north",
+         "at": 4
+        },
+        {
+         "id": "karthago:capital/cistern",
+         "side": "north",
+         "at": 15
+        },
+        {
+         "id": "karthago:capital/melqart",
+         "side": "north",
+         "at": 26
+        }
+       ]
+      },
+      {
+       "length": 37,
+       "lots": [
+        {
+         "id": "karthago:capital/market",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "karthago:capital/gardens",
+         "side": "north",
+         "at": 7
+        }
+       ]
+      },
+      {
+       "length": 25,
+       "lots": [
+        {
+         "id": "karthago:capital/gardens",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "karthago:palm_garden",
+         "side": "north",
+         "at": 6
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 41,
+     "blocks": [
+      {
+       "length": 58,
+       "lots": [
+        {
+         "id": "karthago:byrsa",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "karthago:capital/gardens",
+         "side": "south",
+         "at": 34
+        }
+       ]
+      },
+      {
+       "length": 42,
+       "lots": [
+        {
+         "id": "karthago:house",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "karthago:house",
+         "side": "south",
+         "at": 22
+        },
+        {
+         "id": "karthago:house",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "karthago:house",
+         "side": "north",
+         "at": 22
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    {
+     "depth": 49,
+     "blocks": [
+      {
+       "length": 51,
+       "lots": [
+        {
+         "id": "karthago:capital/suffet_palace",
+         "side": "south",
+         "at": 1
+        }
+       ]
+      },
+      {
+       "length": 30,
+       "lots": [
+        {
+         "id": "karthago:capital/gardens",
+         "side": "south",
+         "at": 3
+        },
+        {
+         "id": "karthago:palm_garden",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "karthago:palm_garden",
+         "side": "north",
+         "at": 16
+        }
+       ]
+      },
+      {
+       "length": 21,
+       "lots": [
+        {
+         "id": "karthago:glassblower",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "karthago:dyer",
+         "side": "north",
+         "at": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 41,
+     "blocks": [
+      {
+       "length": 63,
+       "lots": [
+        {
+         "id": "karthago:house",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "karthago:house",
+         "side": "south",
+         "at": 22
+        },
+        {
+         "id": "karthago:house",
+         "side": "south",
+         "at": 43
+        },
+        {
+         "id": "karthago:house",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "karthago:house",
+         "side": "north",
+         "at": 22
+        },
+        {
+         "id": "karthago:house",
+         "side": "north",
+         "at": 43
+        }
+       ]
+      },
+      {
+       "length": 33,
+       "lots": [
+        {
+         "id": "karthago:byrsa",
+         "side": "south",
+         "at": 1
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    {
+     "depth": 53,
+     "blocks": [
+      {
+       "length": 43,
+       "lots": [
+        {
+         "id": "karthago:capital/eshmun_temple",
+         "side": "north",
+         "at": 1
+        }
+       ]
+      },
+      {
+       "length": 25,
+       "lots": [
+        {
+         "id": "karthago:capital/gardens",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "karthago:capital/gardens",
+         "side": "south",
+         "at": 1
+        }
+       ]
+      },
+      {
+       "length": 21,
+       "lots": [
+        {
+         "id": "karthago:house",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "karthago:house",
+         "side": "south",
+         "at": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 39,
+     "blocks": [
+      {
+       "length": 42,
+       "lots": [
+        {
+         "id": "karthago:glassblower",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "karthago:potter",
+         "side": "north",
+         "at": 22
+        },
+        {
+         "id": "karthago:dyer",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "karthago:dyer",
+         "side": "south",
+         "at": 22
+        }
+       ]
+      },
+      {
+       "length": 27,
+       "lots": [
+        {
+         "id": "karthago:baal_temple",
+         "side": "north",
+         "at": 1
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    {
+     "depth": 45,
+     "blocks": [
+      {
+       "length": 41,
+       "lots": [
+        {
+         "id": "karthago:capital/barracks",
+         "side": "north",
+         "at": 1
+        }
+       ]
+      },
+      {
+       "length": 29,
+       "lots": [
+        {
+         "id": "karthago:elephant_stable",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "karthago:elephant_stable",
+         "side": "south",
+         "at": 1
+        }
+       ]
+      },
+      {
+       "length": 27,
+       "lots": [
+        {
+         "id": "karthago:shipwright",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "karthago:palm_garden",
+         "side": "south",
+         "at": 7
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 35,
+     "blocks": [
+      {
+       "length": 63,
+       "lots": [
+        {
+         "id": "karthago:house",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "karthago:house",
+         "side": "north",
+         "at": 22
+        },
+        {
+         "id": "karthago:house",
+         "side": "north",
+         "at": 43
+        },
+        {
+         "id": "karthago:hut",
+         "side": "south",
+         "at": 2
+        },
+        {
+         "id": "karthago:hut",
+         "side": "south",
+         "at": 17
+        },
+        {
+         "id": "karthago:hut",
+         "side": "south",
+         "at": 32
+        },
+        {
+         "id": "karthago:hut",
+         "side": "south",
+         "at": 47
+        }
+       ]
+      },
+      {
+       "length": 21,
+       "lots": [
+        {
+         "id": "karthago:tophet",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "karthago:tanit_well",
+         "side": "south",
+         "at": 5
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  ]
+ },
+ "rich": true
+}

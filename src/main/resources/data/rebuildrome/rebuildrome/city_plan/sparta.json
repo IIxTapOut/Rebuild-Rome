@@ -1,0 +1,617 @@
+{
+ "people": "sparta",
+ "packs": {
+  "sparta": {
+   "name": "Sparta",
+   "path": "rebuildrome/greece"
+  }
+ },
+ "style": "greek",
+ "buildings": [
+  {
+   "pack": "sparta",
+   "path": "capital/agora",
+   "site": "forum",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "sparta",
+   "path": "barracks",
+   "site": "town",
+   "tiers": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "sparta",
+   "path": "capital/herm",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "spread": 2,
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "sparta",
+   "path": "capital/altar",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "sparta",
+   "path": "capital/gymnasion",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "sparta",
+   "path": "capital/alsos",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "sparta",
+   "path": "capital/krene",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "sparta",
+   "path": "house",
+   "site": "town",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "spread": 2
+  },
+  {
+   "pack": "sparta",
+   "path": "hut",
+   "site": "town",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "spread": 2
+  },
+  {
+   "pack": "sparta",
+   "path": "temple",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "sparta",
+   "path": "townhall",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south"
+  },
+  {
+   "pack": "sparta",
+   "path": "capital/olive",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "spread": 2,
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "sparta",
+   "path": "capital/theatre",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "sparta",
+   "path": "olive_garden",
+   "site": "filler",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "sparta",
+   "path": "smithy",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "sparta",
+   "path": "pottery",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "sparta",
+   "path": "bakery",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "sparta",
+   "path": "olive_garden",
+   "site": "outside",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "sparta",
+   "path": "vineyard",
+   "site": "outside",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "sparta",
+   "path": "cemetery",
+   "site": "outside",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  }
+ ],
+ "core": {
+  "radius": 93,
+  "along": 0,
+  "across": 0,
+  "quarters": [
+   [
+    {
+     "depth": 39,
+     "blocks": [
+      {
+       "length": 39,
+       "lots": [
+        {
+         "id": "sparta:capital/agora",
+         "side": "south",
+         "at": 1
+        }
+       ]
+      },
+      {
+       "length": 29,
+       "lots": [
+        {
+         "id": "sparta:barracks",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "sparta:capital/herm",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "sparta:capital/altar",
+         "side": "north",
+         "at": 10
+        },
+        {
+         "id": "sparta:capital/herm",
+         "side": "north",
+         "at": 21
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 28,
+     "blocks": [
+      {
+       "length": 58,
+       "lots": [
+        {
+         "id": "sparta:barracks",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "sparta:barracks",
+         "side": "south",
+         "at": 30
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    {
+     "depth": 41,
+     "blocks": [
+      {
+       "length": 43,
+       "lots": [
+        {
+         "id": "sparta:capital/gymnasion",
+         "side": "south",
+         "at": 1
+        }
+       ]
+      },
+      {
+       "length": 25,
+       "lots": [
+        {
+         "id": "sparta:capital/alsos",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "sparta:capital/krene",
+         "side": "north",
+         "at": 3
+        },
+        {
+         "id": "sparta:capital/herm",
+         "side": "north",
+         "at": 14
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 35,
+     "blocks": [
+      {
+       "length": 63,
+       "lots": [
+        {
+         "id": "sparta:house",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "sparta:house",
+         "side": "south",
+         "at": 22
+        },
+        {
+         "id": "sparta:house",
+         "side": "south",
+         "at": 43
+        },
+        {
+         "id": "sparta:hut",
+         "side": "north",
+         "at": 10
+        },
+        {
+         "id": "sparta:hut",
+         "side": "north",
+         "at": 25
+        },
+        {
+         "id": "sparta:hut",
+         "side": "north",
+         "at": 40
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    {
+     "depth": 40,
+     "blocks": [
+      {
+       "length": 38,
+       "lots": [
+        {
+         "id": "sparta:temple",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "sparta:capital/altar",
+         "side": "north",
+         "at": 28
+        }
+       ]
+      },
+      {
+       "length": 35,
+       "lots": [
+        {
+         "id": "sparta:townhall",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "sparta:capital/herm",
+         "side": "south",
+         "at": 5
+        },
+        {
+         "id": "sparta:capital/olive",
+         "side": "south",
+         "at": 14
+        },
+        {
+         "id": "sparta:capital/herm",
+         "side": "south",
+         "at": 23
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 35,
+     "blocks": [
+      {
+       "length": 63,
+       "lots": [
+        {
+         "id": "sparta:house",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "sparta:house",
+         "side": "north",
+         "at": 22
+        },
+        {
+         "id": "sparta:house",
+         "side": "north",
+         "at": 43
+        },
+        {
+         "id": "sparta:hut",
+         "side": "south",
+         "at": 10
+        },
+        {
+         "id": "sparta:hut",
+         "side": "south",
+         "at": 25
+        },
+        {
+         "id": "sparta:hut",
+         "side": "south",
+         "at": 40
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    {
+     "depth": 47,
+     "blocks": [
+      {
+       "length": 45,
+       "lots": [
+        {
+         "id": "sparta:capital/theatre",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "sparta:capital/olive",
+         "side": "south",
+         "at": 5
+        },
+        {
+         "id": "sparta:capital/olive",
+         "side": "south",
+         "at": 14
+        },
+        {
+         "id": "sparta:capital/olive",
+         "side": "south",
+         "at": 23
+        },
+        {
+         "id": "sparta:capital/olive",
+         "side": "south",
+         "at": 32
+        }
+       ]
+      },
+      {
+       "length": 15,
+       "lots": [
+        {
+         "id": "sparta:olive_garden",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "sparta:olive_garden",
+         "side": "south",
+         "at": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 36,
+     "blocks": [
+      {
+       "length": 50,
+       "lots": [
+        {
+         "id": "sparta:barracks",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "sparta:smithy",
+         "side": "north",
+         "at": 30
+        },
+        {
+         "id": "sparta:capital/olive",
+         "side": "south",
+         "at": 8
+        },
+        {
+         "id": "sparta:capital/olive",
+         "side": "south",
+         "at": 17
+        },
+        {
+         "id": "sparta:capital/olive",
+         "side": "south",
+         "at": 26
+        },
+        {
+         "id": "sparta:capital/olive",
+         "side": "south",
+         "at": 35
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  ]
+ }
+}

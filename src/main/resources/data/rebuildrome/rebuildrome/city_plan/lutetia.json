@@ -1,0 +1,668 @@
+{
+ "people": "lutetia",
+ "packs": {
+  "lutetia": {
+   "name": "Lutetia",
+   "path": "rebuildrome/gallia"
+  }
+ },
+ "style": "gallic",
+ "buildings": [
+  {
+   "pack": "lutetia",
+   "path": "capital/agora",
+   "site": "forum",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "lutetia",
+   "path": "capital/market",
+   "site": "town",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "lutetia",
+   "path": "apple_orchard",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "spread": 2,
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "lutetia",
+   "path": "house",
+   "site": "town",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "spread": 2
+  },
+  {
+   "pack": "lutetia",
+   "path": "cooper",
+   "site": "town",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "lutetia",
+   "path": "dyer",
+   "site": "town",
+   "tiers": [
+    1,
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "lutetia",
+   "path": "chief_hall",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south"
+  },
+  {
+   "pack": "lutetia",
+   "path": "capital/orchard",
+   "site": "town",
+   "tiers": [
+    1,
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "lutetia",
+   "path": "capital/fire",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "lutetia",
+   "path": "assembly_oak",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "lutetia",
+   "path": "hut",
+   "site": "town",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "spread": 2
+  },
+  {
+   "pack": "lutetia",
+   "path": "capital/well",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "lutetia",
+   "path": "nemeton",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "lutetia",
+   "path": "capital/carved",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "lutetia",
+   "path": "smithy",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "lutetia",
+   "path": "granary",
+   "site": "town",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "lutetia",
+   "path": "tower",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "lutetia",
+   "path": "capital/stacks",
+   "site": "filler",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "lutetia",
+   "path": "capital/menhir",
+   "site": "filler",
+   "tiers": [
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "lutetia",
+   "path": "apple_orchard",
+   "site": "outside",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "lutetia",
+   "path": "pig_yard",
+   "site": "outside",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  }
+ ],
+ "core": {
+  "radius": 90,
+  "along": 0,
+  "across": 0,
+  "quarters": [
+   [
+    {
+     "depth": 39,
+     "blocks": [
+      {
+       "length": 39,
+       "lots": [
+        {
+         "id": "lutetia:capital/agora",
+         "side": "south",
+         "at": 1
+        }
+       ]
+      },
+      {
+       "length": 41,
+       "lots": [
+        {
+         "id": "lutetia:capital/market",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "lutetia:apple_orchard",
+         "side": "north",
+         "at": 2
+        },
+        {
+         "id": "lutetia:apple_orchard",
+         "side": "north",
+         "at": 15
+        },
+        {
+         "id": "lutetia:apple_orchard",
+         "side": "north",
+         "at": 28
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 37,
+     "blocks": [
+      {
+       "length": 61,
+       "lots": [
+        {
+         "id": "lutetia:house",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "lutetia:house",
+         "side": "south",
+         "at": 22
+        },
+        {
+         "id": "lutetia:cooper",
+         "side": "south",
+         "at": 43
+        },
+        {
+         "id": "lutetia:dyer",
+         "side": "north",
+         "at": 3
+        },
+        {
+         "id": "lutetia:dyer",
+         "side": "north",
+         "at": 22
+        },
+        {
+         "id": "lutetia:cooper",
+         "side": "north",
+         "at": 41
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    {
+     "depth": 39,
+     "blocks": [
+      {
+       "length": 31,
+       "lots": [
+        {
+         "id": "lutetia:chief_hall",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "lutetia:apple_orchard",
+         "side": "north",
+         "at": 3
+        },
+        {
+         "id": "lutetia:apple_orchard",
+         "side": "north",
+         "at": 16
+        }
+       ]
+      },
+      {
+       "length": 27,
+       "lots": [
+        {
+         "id": "lutetia:capital/orchard",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "lutetia:capital/fire",
+         "side": "north",
+         "at": 2
+        },
+        {
+         "id": "lutetia:assembly_oak",
+         "side": "north",
+         "at": 13
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 35,
+     "blocks": [
+      {
+       "length": 63,
+       "lots": [
+        {
+         "id": "lutetia:house",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "lutetia:house",
+         "side": "south",
+         "at": 22
+        },
+        {
+         "id": "lutetia:house",
+         "side": "south",
+         "at": 43
+        },
+        {
+         "id": "lutetia:hut",
+         "side": "north",
+         "at": 2
+        },
+        {
+         "id": "lutetia:hut",
+         "side": "north",
+         "at": 17
+        },
+        {
+         "id": "lutetia:hut",
+         "side": "north",
+         "at": 32
+        },
+        {
+         "id": "lutetia:hut",
+         "side": "north",
+         "at": 47
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    {
+     "depth": 35,
+     "blocks": [
+      {
+       "length": 41,
+       "lots": [
+        {
+         "id": "lutetia:capital/market",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "lutetia:assembly_oak",
+         "side": "south",
+         "at": 4
+        },
+        {
+         "id": "lutetia:capital/well",
+         "side": "south",
+         "at": 17
+        },
+        {
+         "id": "lutetia:assembly_oak",
+         "side": "south",
+         "at": 26
+        }
+       ]
+      },
+      {
+       "length": 19,
+       "lots": [
+        {
+         "id": "lutetia:nemeton",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "lutetia:capital/carved",
+         "side": "south",
+         "at": 6
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 35,
+     "blocks": [
+      {
+       "length": 63,
+       "lots": [
+        {
+         "id": "lutetia:house",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "lutetia:house",
+         "side": "north",
+         "at": 22
+        },
+        {
+         "id": "lutetia:house",
+         "side": "north",
+         "at": 43
+        },
+        {
+         "id": "lutetia:hut",
+         "side": "south",
+         "at": 2
+        },
+        {
+         "id": "lutetia:hut",
+         "side": "south",
+         "at": 17
+        },
+        {
+         "id": "lutetia:hut",
+         "side": "south",
+         "at": 32
+        },
+        {
+         "id": "lutetia:hut",
+         "side": "south",
+         "at": 47
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    {
+     "depth": 41,
+     "blocks": [
+      {
+       "length": 54,
+       "lots": [
+        {
+         "id": "lutetia:capital/orchard",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "lutetia:capital/orchard",
+         "side": "north",
+         "at": 28
+        },
+        {
+         "id": "lutetia:apple_orchard",
+         "side": "south",
+         "at": 8
+        },
+        {
+         "id": "lutetia:apple_orchard",
+         "side": "south",
+         "at": 21
+        },
+        {
+         "id": "lutetia:apple_orchard",
+         "side": "south",
+         "at": 34
+        }
+       ]
+      },
+      {
+       "length": 21,
+       "lots": [
+        {
+         "id": "lutetia:house",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "lutetia:house",
+         "side": "south",
+         "at": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 32,
+     "blocks": [
+      {
+       "length": 45,
+       "lots": [
+        {
+         "id": "lutetia:smithy",
+         "side": "north",
+         "at": 4
+        },
+        {
+         "id": "lutetia:dyer",
+         "side": "north",
+         "at": 23
+        },
+        {
+         "id": "lutetia:hut",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "lutetia:hut",
+         "side": "south",
+         "at": 16
+        },
+        {
+         "id": "lutetia:hut",
+         "side": "south",
+         "at": 31
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  ]
+ }
+}

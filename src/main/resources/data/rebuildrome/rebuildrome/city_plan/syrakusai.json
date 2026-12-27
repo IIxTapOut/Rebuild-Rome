@@ -1,0 +1,709 @@
+{
+ "people": "syrakusai",
+ "packs": {
+  "syrakusai": {
+   "name": "Syrakusai",
+   "path": "rebuildrome/greece"
+  }
+ },
+ "style": "greek",
+ "buildings": [
+  {
+   "pack": "syrakusai",
+   "path": "capital/agora",
+   "site": "forum",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "syrakusai",
+   "path": "temple",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "syrakusai",
+   "path": "capital/altar",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "syrakusai",
+   "path": "villa",
+   "site": "town",
+   "tiers": [
+    1,
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "syrakusai",
+   "path": "capital/alsos",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "syrakusai",
+   "path": "capital/krene",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "syrakusai",
+   "path": "capital/herm",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "syrakusai",
+   "path": "capital/theatre",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "syrakusai",
+   "path": "capital/olive",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "spread": 2,
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "syrakusai",
+   "path": "bath",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "syrakusai",
+   "path": "herb_garden",
+   "site": "filler",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "syrakusai",
+   "path": "house",
+   "site": "town",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "spread": 2
+  },
+  {
+   "pack": "syrakusai",
+   "path": "townhall",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south"
+  },
+  {
+   "pack": "syrakusai",
+   "path": "capital/exedra",
+   "site": "filler",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "syrakusai",
+   "path": "library",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "syrakusai",
+   "path": "barracks",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "syrakusai",
+   "path": "capital/stoa",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "syrakusai",
+   "path": "olive_garden",
+   "site": "filler",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "syrakusai",
+   "path": "tavern",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "syrakusai",
+   "path": "bakery",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "syrakusai",
+   "path": "pottery",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "syrakusai",
+   "path": "hut",
+   "site": "town",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "spread": 2
+  },
+  {
+   "pack": "syrakusai",
+   "path": "smithy",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "syrakusai",
+   "path": "oil_press",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "syrakusai",
+   "path": "tower",
+   "site": "town",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "syrakusai",
+   "path": "vineyard",
+   "site": "outside",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "syrakusai",
+   "path": "olive_garden",
+   "site": "outside",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "syrakusai",
+   "path": "cemetery",
+   "site": "outside",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  }
+ ],
+ "core": {
+  "radius": 103,
+  "along": 3,
+  "across": 0,
+  "quarters": [
+   [
+    {
+     "depth": 39,
+     "blocks": [
+      {
+       "length": 39,
+       "lots": [
+        {
+         "id": "syrakusai:capital/agora",
+         "side": "south",
+         "at": 1
+        }
+       ]
+      },
+      {
+       "length": 40,
+       "lots": [
+        {
+         "id": "syrakusai:temple",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "syrakusai:capital/altar",
+         "side": "south",
+         "at": 30
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 33,
+     "blocks": [
+      {
+       "length": 50,
+       "lots": [
+        {
+         "id": "syrakusai:villa",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "syrakusai:villa",
+         "side": "south",
+         "at": 26
+        }
+       ]
+      },
+      {
+       "length": 25,
+       "lots": [
+        {
+         "id": "syrakusai:capital/alsos",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "syrakusai:capital/krene",
+         "side": "north",
+         "at": 3
+        },
+        {
+         "id": "syrakusai:capital/herm",
+         "side": "north",
+         "at": 14
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    {
+     "depth": 49,
+     "blocks": [
+      {
+       "length": 45,
+       "lots": [
+        {
+         "id": "syrakusai:capital/theatre",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "syrakusai:capital/altar",
+         "side": "north",
+         "at": 4
+        },
+        {
+         "id": "syrakusai:capital/olive",
+         "side": "north",
+         "at": 15
+        },
+        {
+         "id": "syrakusai:capital/olive",
+         "side": "north",
+         "at": 24
+        },
+        {
+         "id": "syrakusai:capital/olive",
+         "side": "north",
+         "at": 33
+        }
+       ]
+      },
+      {
+       "length": 25,
+       "lots": [
+        {
+         "id": "syrakusai:bath",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "syrakusai:herb_garden",
+         "side": "north",
+         "at": 9
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 41,
+     "blocks": [
+      {
+       "length": 63,
+       "lots": [
+        {
+         "id": "syrakusai:house",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "syrakusai:house",
+         "side": "south",
+         "at": 22
+        },
+        {
+         "id": "syrakusai:house",
+         "side": "south",
+         "at": 43
+        },
+        {
+         "id": "syrakusai:house",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "syrakusai:house",
+         "side": "north",
+         "at": 22
+        },
+        {
+         "id": "syrakusai:house",
+         "side": "north",
+         "at": 43
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    {
+     "depth": 44,
+     "blocks": [
+      {
+       "length": 35,
+       "lots": [
+        {
+         "id": "syrakusai:townhall",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "syrakusai:capital/exedra",
+         "side": "south",
+         "at": 6
+        },
+        {
+         "id": "syrakusai:capital/krene",
+         "side": "south",
+         "at": 19
+        }
+       ]
+      },
+      {
+       "length": 25,
+       "lots": [
+        {
+         "id": "syrakusai:library",
+         "side": "north",
+         "at": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 41,
+     "blocks": [
+      {
+       "length": 29,
+       "lots": [
+        {
+         "id": "syrakusai:barracks",
+         "side": "north",
+         "at": 1
+        }
+       ]
+      },
+      {
+       "length": 42,
+       "lots": [
+        {
+         "id": "syrakusai:house",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "syrakusai:house",
+         "side": "north",
+         "at": 22
+        },
+        {
+         "id": "syrakusai:house",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "syrakusai:house",
+         "side": "south",
+         "at": 22
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    {
+     "depth": 48,
+     "blocks": [
+      {
+       "length": 45,
+       "lots": [
+        {
+         "id": "syrakusai:capital/stoa",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "syrakusai:villa",
+         "side": "south",
+         "at": 3
+        },
+        {
+         "id": "syrakusai:olive_garden",
+         "side": "south",
+         "at": 28
+        }
+       ]
+      },
+      {
+       "length": 21,
+       "lots": [
+        {
+         "id": "syrakusai:tavern",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "syrakusai:bakery",
+         "side": "south",
+         "at": 2
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 35,
+     "blocks": [
+      {
+       "length": 61,
+       "lots": [
+        {
+         "id": "syrakusai:house",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "syrakusai:house",
+         "side": "north",
+         "at": 22
+        },
+        {
+         "id": "syrakusai:pottery",
+         "side": "north",
+         "at": 43
+        },
+        {
+         "id": "syrakusai:hut",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "syrakusai:hut",
+         "side": "south",
+         "at": 16
+        },
+        {
+         "id": "syrakusai:hut",
+         "side": "south",
+         "at": 31
+        },
+        {
+         "id": "syrakusai:hut",
+         "side": "south",
+         "at": 46
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  ]
+ },
+ "rich": true
+}

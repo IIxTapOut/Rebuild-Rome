@@ -1,0 +1,756 @@
+{
+ "people": "skodra",
+ "packs": {
+  "skodra": {
+   "name": "Skodra",
+   "path": "rebuildrome/illyria"
+  }
+ },
+ "style": "illyrian",
+ "buildings": [
+  {
+   "pack": "skodra",
+   "path": "capital/agora",
+   "site": "forum",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "skodra",
+   "path": "capital/serpent_stone",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "skodra",
+   "path": "capital/cistern",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "skodra",
+   "path": "capital/market",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "skodra",
+   "path": "capital/olives",
+   "site": "town",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "spread": 2,
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "skodra",
+   "path": "capital/bench",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "skodra",
+   "path": "chief_tower",
+   "site": "town",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south"
+  },
+  {
+   "pack": "skodra",
+   "path": "house",
+   "site": "town",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "spread": 2
+  },
+  {
+   "pack": "skodra",
+   "path": "capital/castle",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "skodra",
+   "path": "royal_tombs",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "skodra",
+   "path": "shrine",
+   "site": "town",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "skodra",
+   "path": "capital/ship_shed",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "skodra",
+   "path": "fisher",
+   "site": "town",
+   "tiers": [
+    1,
+    1,
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "skodra",
+   "path": "smithy",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "skodra",
+   "path": "sabaia",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "skodra",
+   "path": "capital/shield_house",
+   "site": "town",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "skodra",
+   "path": "olive_grove",
+   "site": "town",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "skodra",
+   "path": "hut",
+   "site": "town",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "spread": 2
+  },
+  {
+   "pack": "skodra",
+   "path": "herder",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "skodra",
+   "path": "watchtower",
+   "site": "town",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "skodra",
+   "path": "capital/beacon",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "skodra",
+   "path": "capital/boat",
+   "site": "filler",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "skodra",
+   "path": "olive_grove",
+   "site": "outside",
+   "tiers": [
+    1,
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  }
+ ],
+ "core": {
+  "radius": 118,
+  "along": 0,
+  "across": 0,
+  "quarters": [
+   [
+    {
+     "depth": 51,
+     "blocks": [
+      {
+       "length": 39,
+       "lots": [
+        {
+         "id": "skodra:capital/agora",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "skodra:capital/serpent_stone",
+         "side": "north",
+         "at": 6
+        },
+        {
+         "id": "skodra:capital/cistern",
+         "side": "north",
+         "at": 15
+        },
+        {
+         "id": "skodra:capital/serpent_stone",
+         "side": "north",
+         "at": 26
+        }
+       ]
+      },
+      {
+       "length": 39,
+       "lots": [
+        {
+         "id": "skodra:capital/market",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "skodra:capital/olives",
+         "side": "north",
+         "at": 7
+        }
+       ]
+      },
+      {
+       "length": 27,
+       "lots": [
+        {
+         "id": "skodra:capital/olives",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "skodra:capital/bench",
+         "side": "north",
+         "at": 9
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 41,
+     "blocks": [
+      {
+       "length": 58,
+       "lots": [
+        {
+         "id": "skodra:chief_tower",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "skodra:capital/olives",
+         "side": "south",
+         "at": 32
+        }
+       ]
+      },
+      {
+       "length": 42,
+       "lots": [
+        {
+         "id": "skodra:house",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "skodra:house",
+         "side": "south",
+         "at": 22
+        },
+        {
+         "id": "skodra:house",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "skodra:house",
+         "side": "north",
+         "at": 22
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    {
+     "depth": 49,
+     "blocks": [
+      {
+       "length": 51,
+       "lots": [
+        {
+         "id": "skodra:capital/castle",
+         "side": "south",
+         "at": 1
+        }
+       ]
+      },
+      {
+       "length": 27,
+       "lots": [
+        {
+         "id": "skodra:capital/olives",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "skodra:capital/olives",
+         "side": "north",
+         "at": 1
+        }
+       ]
+      },
+      {
+       "length": 21,
+       "lots": [
+        {
+         "id": "skodra:house",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "skodra:house",
+         "side": "north",
+         "at": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 41,
+     "blocks": [
+      {
+       "length": 31,
+       "lots": [
+        {
+         "id": "skodra:chief_tower",
+         "side": "south",
+         "at": 1
+        }
+       ]
+      },
+      {
+       "length": 63,
+       "lots": [
+        {
+         "id": "skodra:house",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "skodra:house",
+         "side": "south",
+         "at": 22
+        },
+        {
+         "id": "skodra:house",
+         "side": "south",
+         "at": 43
+        },
+        {
+         "id": "skodra:house",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "skodra:house",
+         "side": "north",
+         "at": 22
+        },
+        {
+         "id": "skodra:house",
+         "side": "north",
+         "at": 43
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    {
+     "depth": 45,
+     "blocks": [
+      {
+       "length": 35,
+       "lots": [
+        {
+         "id": "skodra:royal_tombs",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "skodra:capital/bench",
+         "side": "south",
+         "at": 3
+        },
+        {
+         "id": "skodra:capital/serpent_stone",
+         "side": "south",
+         "at": 14
+        },
+        {
+         "id": "skodra:capital/bench",
+         "side": "south",
+         "at": 23
+        }
+       ]
+      },
+      {
+       "length": 27,
+       "lots": [
+        {
+         "id": "skodra:capital/olives",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "skodra:shrine",
+         "side": "south",
+         "at": 6
+        }
+       ]
+      },
+      {
+       "length": 21,
+       "lots": [
+        {
+         "id": "skodra:house",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "skodra:house",
+         "side": "south",
+         "at": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 38,
+     "blocks": [
+      {
+       "length": 39,
+       "lots": [
+        {
+         "id": "skodra:capital/ship_shed",
+         "side": "north",
+         "at": 1
+        }
+       ]
+      },
+      {
+       "length": 42,
+       "lots": [
+        {
+         "id": "skodra:fisher",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "skodra:smithy",
+         "side": "north",
+         "at": 22
+        },
+        {
+         "id": "skodra:sabaia",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "skodra:fisher",
+         "side": "south",
+         "at": 22
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    {
+     "depth": 31,
+     "blocks": [
+      {
+       "length": 39,
+       "lots": [
+        {
+         "id": "skodra:capital/shield_house",
+         "side": "north",
+         "at": 1
+        }
+       ]
+      },
+      {
+       "length": 39,
+       "lots": [
+        {
+         "id": "skodra:capital/shield_house",
+         "side": "north",
+         "at": 1
+        }
+       ]
+      },
+      {
+       "length": 17,
+       "lots": [
+        {
+         "id": "skodra:olive_grove",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "skodra:olive_grove",
+         "side": "south",
+         "at": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 35,
+     "blocks": [
+      {
+       "length": 63,
+       "lots": [
+        {
+         "id": "skodra:house",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "skodra:house",
+         "side": "north",
+         "at": 22
+        },
+        {
+         "id": "skodra:house",
+         "side": "north",
+         "at": 43
+        },
+        {
+         "id": "skodra:hut",
+         "side": "south",
+         "at": 2
+        },
+        {
+         "id": "skodra:hut",
+         "side": "south",
+         "at": 17
+        },
+        {
+         "id": "skodra:hut",
+         "side": "south",
+         "at": 32
+        },
+        {
+         "id": "skodra:hut",
+         "side": "south",
+         "at": 47
+        }
+       ]
+      },
+      {
+       "length": 25,
+       "lots": [
+        {
+         "id": "skodra:herder",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "skodra:hut",
+         "side": "south",
+         "at": 6
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  ]
+ }
+}

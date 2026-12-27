@@ -1,0 +1,640 @@
+{
+ "people": "asciburgium",
+ "packs": {
+  "asciburgium": {
+   "name": "Asciburgium",
+   "path": "rebuildrome/germania"
+  }
+ },
+ "style": "germanic",
+ "buildings": [
+  {
+   "pack": "asciburgium",
+   "path": "capital/agora",
+   "site": "forum",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "asciburgium",
+   "path": "capital/spring",
+   "site": "filler",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "asciburgium",
+   "path": "capital/picture_stone",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "asciburgium",
+   "path": "capital/traders",
+   "site": "town",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "asciburgium",
+   "path": "capital/hives",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "asciburgium",
+   "path": "house",
+   "site": "town",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "spread": 2
+  },
+  {
+   "pack": "asciburgium",
+   "path": "hut",
+   "site": "town",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "spread": 2
+  },
+  {
+   "pack": "asciburgium",
+   "path": "capital/paddock",
+   "site": "town",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "asciburgium",
+   "path": "capital/fire",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "asciburgium",
+   "path": "capital/post",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "asciburgium",
+   "path": "weavers",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "asciburgium",
+   "path": "smithy",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "asciburgium",
+   "path": "brewer",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "asciburgium",
+   "path": "mead_hall",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south"
+  },
+  {
+   "pack": "asciburgium",
+   "path": "flax_field",
+   "site": "filler",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "asciburgium",
+   "path": "boatwright",
+   "site": "town",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "asciburgium",
+   "path": "capital/retinue",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "asciburgium",
+   "path": "thing_place",
+   "site": "filler",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "asciburgium",
+   "path": "granary",
+   "site": "town",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "asciburgium",
+   "path": "lookout",
+   "site": "town",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "asciburgium",
+   "path": "cattle_pen",
+   "site": "outside",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "asciburgium",
+   "path": "flax_field",
+   "site": "outside",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  }
+ ],
+ "core": {
+  "radius": 96,
+  "along": 0,
+  "across": 0,
+  "quarters": [
+   [
+    {
+     "depth": 49,
+     "blocks": [
+      {
+       "length": 39,
+       "lots": [
+        {
+         "id": "asciburgium:capital/agora",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "asciburgium:capital/spring",
+         "side": "north",
+         "at": 5
+        },
+        {
+         "id": "asciburgium:capital/picture_stone",
+         "side": "north",
+         "at": 16
+        },
+        {
+         "id": "asciburgium:capital/spring",
+         "side": "north",
+         "at": 25
+        }
+       ]
+      },
+      {
+       "length": 39,
+       "lots": [
+        {
+         "id": "asciburgium:capital/traders",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "asciburgium:capital/hives",
+         "side": "north",
+         "at": 4
+        },
+        {
+         "id": "asciburgium:capital/hives",
+         "side": "north",
+         "at": 15
+        },
+        {
+         "id": "asciburgium:capital/hives",
+         "side": "north",
+         "at": 26
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 37,
+     "blocks": [
+      {
+       "length": 60,
+       "lots": [
+        {
+         "id": "asciburgium:house",
+         "side": "south",
+         "at": 4
+        },
+        {
+         "id": "asciburgium:house",
+         "side": "south",
+         "at": 31
+        },
+        {
+         "id": "asciburgium:hut",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "asciburgium:hut",
+         "side": "north",
+         "at": 16
+        },
+        {
+         "id": "asciburgium:hut",
+         "side": "north",
+         "at": 31
+        },
+        {
+         "id": "asciburgium:hut",
+         "side": "north",
+         "at": 46
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    {
+     "depth": 35,
+     "blocks": [
+      {
+       "length": 39,
+       "lots": [
+        {
+         "id": "asciburgium:capital/traders",
+         "side": "south",
+         "at": 1
+        }
+       ]
+      },
+      {
+       "length": 27,
+       "lots": [
+        {
+         "id": "asciburgium:capital/paddock",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "asciburgium:capital/fire",
+         "side": "north",
+         "at": 4
+        },
+        {
+         "id": "asciburgium:capital/post",
+         "side": "north",
+         "at": 15
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 40,
+     "blocks": [
+      {
+       "length": 57,
+       "lots": [
+        {
+         "id": "asciburgium:house",
+         "side": "south",
+         "at": 2
+        },
+        {
+         "id": "asciburgium:house",
+         "side": "south",
+         "at": 29
+        },
+        {
+         "id": "asciburgium:weavers",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "asciburgium:smithy",
+         "side": "north",
+         "at": 20
+        },
+        {
+         "id": "asciburgium:brewer",
+         "side": "north",
+         "at": 39
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    {
+     "depth": 39,
+     "blocks": [
+      {
+       "length": 31,
+       "lots": [
+        {
+         "id": "asciburgium:mead_hall",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "asciburgium:flax_field",
+         "side": "south",
+         "at": 3
+        },
+        {
+         "id": "asciburgium:flax_field",
+         "side": "south",
+         "at": 16
+        }
+       ]
+      },
+      {
+       "length": 19,
+       "lots": [
+        {
+         "id": "asciburgium:boatwright",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "asciburgium:boatwright",
+         "side": "south",
+         "at": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 37,
+     "blocks": [
+      {
+       "length": 60,
+       "lots": [
+        {
+         "id": "asciburgium:house",
+         "side": "north",
+         "at": 4
+        },
+        {
+         "id": "asciburgium:house",
+         "side": "north",
+         "at": 31
+        },
+        {
+         "id": "asciburgium:hut",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "asciburgium:hut",
+         "side": "south",
+         "at": 16
+        },
+        {
+         "id": "asciburgium:hut",
+         "side": "south",
+         "at": 31
+        },
+        {
+         "id": "asciburgium:hut",
+         "side": "south",
+         "at": 46
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    {
+     "depth": 37,
+     "blocks": [
+      {
+       "length": 39,
+       "lots": [
+        {
+         "id": "asciburgium:capital/retinue",
+         "side": "north",
+         "at": 1
+        }
+       ]
+      },
+      {
+       "length": 27,
+       "lots": [
+        {
+         "id": "asciburgium:capital/paddock",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "asciburgium:thing_place",
+         "side": "south",
+         "at": 8
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 37,
+     "blocks": [
+      {
+       "length": 60,
+       "lots": [
+        {
+         "id": "asciburgium:house",
+         "side": "north",
+         "at": 4
+        },
+        {
+         "id": "asciburgium:house",
+         "side": "north",
+         "at": 31
+        },
+        {
+         "id": "asciburgium:hut",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "asciburgium:hut",
+         "side": "south",
+         "at": 16
+        },
+        {
+         "id": "asciburgium:hut",
+         "side": "south",
+         "at": 31
+        },
+        {
+         "id": "asciburgium:hut",
+         "side": "south",
+         "at": 46
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  ]
+ }
+}

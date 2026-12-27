@@ -1,0 +1,630 @@
+{
+ "people": "neapolis",
+ "packs": {
+  "neapolis": {
+   "name": "Neapolis Skythika",
+   "path": "rebuildrome/scythia"
+  }
+ },
+ "style": "scythian",
+ "buildings": [
+  {
+   "pack": "neapolis",
+   "path": "capital/agora",
+   "site": "forum",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "neapolis",
+   "path": "capital/olbia_market",
+   "site": "town",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "neapolis",
+   "path": "capital/fire",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "neapolis",
+   "path": "capital/standards",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "neapolis",
+   "path": "yurt",
+   "site": "town",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "spread": 2
+  },
+  {
+   "pack": "neapolis",
+   "path": "tent",
+   "site": "town",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "spread": 2
+  },
+  {
+   "pack": "neapolis",
+   "path": "royal_yurt",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south"
+  },
+  {
+   "pack": "neapolis",
+   "path": "stone_warriors",
+   "site": "filler",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "neapolis",
+   "path": "capital/pasture",
+   "site": "town",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "neapolis",
+   "path": "capital/well",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "neapolis",
+   "path": "capital/warrior",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "neapolis",
+   "path": "capital/riders",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "neapolis",
+   "path": "sword_altar",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "neapolis",
+   "path": "corral",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "neapolis",
+   "path": "wagon",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "neapolis",
+   "path": "smith",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "neapolis",
+   "path": "hide_racks",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "neapolis",
+   "path": "lookout",
+   "site": "town",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "neapolis",
+   "path": "capital/wagon",
+   "site": "filler",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "neapolis",
+   "path": "corral",
+   "site": "outside",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "neapolis",
+   "path": "kurgan",
+   "site": "outside",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  }
+ ],
+ "core": {
+  "radius": 88,
+  "along": 0,
+  "across": 0,
+  "quarters": [
+   [
+    {
+     "depth": 39,
+     "blocks": [
+      {
+       "length": 39,
+       "lots": [
+        {
+         "id": "neapolis:capital/agora",
+         "side": "south",
+         "at": 1
+        }
+       ]
+      },
+      {
+       "length": 39,
+       "lots": [
+        {
+         "id": "neapolis:capital/olbia_market",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "neapolis:capital/fire",
+         "side": "north",
+         "at": 5
+        },
+        {
+         "id": "neapolis:capital/standards",
+         "side": "north",
+         "at": 16
+        },
+        {
+         "id": "neapolis:capital/fire",
+         "side": "north",
+         "at": 25
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 35,
+     "blocks": [
+      {
+       "length": 63,
+       "lots": [
+        {
+         "id": "neapolis:yurt",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "neapolis:yurt",
+         "side": "south",
+         "at": 22
+        },
+        {
+         "id": "neapolis:yurt",
+         "side": "south",
+         "at": 43
+        },
+        {
+         "id": "neapolis:tent",
+         "side": "north",
+         "at": 2
+        },
+        {
+         "id": "neapolis:tent",
+         "side": "north",
+         "at": 17
+        },
+        {
+         "id": "neapolis:tent",
+         "side": "north",
+         "at": 32
+        },
+        {
+         "id": "neapolis:tent",
+         "side": "north",
+         "at": 47
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    {
+     "depth": 37,
+     "blocks": [
+      {
+       "length": 31,
+       "lots": [
+        {
+         "id": "neapolis:royal_yurt",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "neapolis:stone_warriors",
+         "side": "north",
+         "at": 5
+        },
+        {
+         "id": "neapolis:stone_warriors",
+         "side": "north",
+         "at": 16
+        }
+       ]
+      },
+      {
+       "length": 29,
+       "lots": [
+        {
+         "id": "neapolis:capital/pasture",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "neapolis:capital/well",
+         "side": "north",
+         "at": 5
+        },
+        {
+         "id": "neapolis:capital/warrior",
+         "side": "north",
+         "at": 16
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 41,
+     "blocks": [
+      {
+       "length": 43,
+       "lots": [
+        {
+         "id": "neapolis:capital/riders",
+         "side": "south",
+         "at": 1
+        }
+       ]
+      },
+      {
+       "length": 21,
+       "lots": [
+        {
+         "id": "neapolis:yurt",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "neapolis:yurt",
+         "side": "north",
+         "at": 1
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    {
+     "depth": 39,
+     "blocks": [
+      {
+       "length": 39,
+       "lots": [
+        {
+         "id": "neapolis:capital/olbia_market",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "neapolis:capital/well",
+         "side": "south",
+         "at": 4
+        },
+        {
+         "id": "neapolis:capital/well",
+         "side": "south",
+         "at": 15
+        },
+        {
+         "id": "neapolis:capital/well",
+         "side": "south",
+         "at": 26
+        }
+       ]
+      },
+      {
+       "length": 19,
+       "lots": [
+        {
+         "id": "neapolis:sword_altar",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "neapolis:capital/warrior",
+         "side": "south",
+         "at": 6
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 35,
+     "blocks": [
+      {
+       "length": 63,
+       "lots": [
+        {
+         "id": "neapolis:yurt",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "neapolis:yurt",
+         "side": "north",
+         "at": 22
+        },
+        {
+         "id": "neapolis:yurt",
+         "side": "north",
+         "at": 43
+        },
+        {
+         "id": "neapolis:tent",
+         "side": "south",
+         "at": 2
+        },
+        {
+         "id": "neapolis:tent",
+         "side": "south",
+         "at": 17
+        },
+        {
+         "id": "neapolis:tent",
+         "side": "south",
+         "at": 32
+        },
+        {
+         "id": "neapolis:tent",
+         "side": "south",
+         "at": 47
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    {
+     "depth": 33,
+     "blocks": [
+      {
+       "length": 29,
+       "lots": [
+        {
+         "id": "neapolis:capital/pasture",
+         "side": "north",
+         "at": 1
+        }
+       ]
+      },
+      {
+       "length": 23,
+       "lots": [
+        {
+         "id": "neapolis:corral",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "neapolis:wagon",
+         "side": "south",
+         "at": 6
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 41,
+     "blocks": [
+      {
+       "length": 53,
+       "lots": [
+        {
+         "id": "neapolis:smith",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "neapolis:hide_racks",
+         "side": "north",
+         "at": 20
+        },
+        {
+         "id": "neapolis:yurt",
+         "side": "north",
+         "at": 33
+        },
+        {
+         "id": "neapolis:yurt",
+         "side": "south",
+         "at": 6
+        },
+        {
+         "id": "neapolis:yurt",
+         "side": "south",
+         "at": 27
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  ]
+ }
+}

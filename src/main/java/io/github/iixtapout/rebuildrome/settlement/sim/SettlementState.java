@@ -181,6 +181,12 @@ public final class SettlementState {
     public void setLastMuster(long t) { this.lastMuster = t; }
     public boolean capital() { return capital; }
     public void setCapital(boolean c) { this.capital = c; }
+    /** A lesser city of the drawn world, planned like a capital. */
+    private boolean town;
+    public boolean town() { return town; }
+    public void setTown(boolean t) { this.town = t; }
+    /** Laid out by the city planner, complete from the beginning: it does not grow. */
+    public boolean planned() { return capital || town; }
     /** What counts for soldiers, armies, spoils and tribute: the tier, and for a capital one more than the largest town has. */
     public int rank() { return capital ? io.github.iixtapout.rebuildrome.capital.CapitalRules.RANK : tier; }
     public Rect plaza() { return plaza; }
@@ -222,6 +228,7 @@ public final class SettlementState {
         if (lastMuster >= 0) t.putLong("lastMuster", lastMuster);
         t.putInt("builtTier", builtTier);
         if (capital) t.putBoolean("capital", true);
+        if (town) t.putBoolean("town", true);
         if (works != null) t.put("works", works.save());
         if (plaza != null) t.putIntArray("plaza", new int[]{plaza.minX(), plaza.minZ(), plaza.maxX(), plaza.maxZ()});
         if (roads != null) {
@@ -243,6 +250,7 @@ public final class SettlementState {
         if (t.contains("lastDefeat")) s.lastDefeat = t.getLong("lastDefeat");
         if (t.contains("lastMuster")) s.lastMuster = t.getLong("lastMuster");
         s.capital = t.getBoolean("capital");
+        s.town = t.getBoolean("town");
         s.builtTier = t.contains("builtTier") ? t.getInt("builtTier") : s.tier;
         if (t.contains("plaza")) {
             int[] r = t.getIntArray("plaza");
@@ -260,7 +268,7 @@ public final class SettlementState {
 
     /** Worlds before version 2: floors are written down when the last block is laid, so a house without one was never finished. */
     private Works leftBehind() {
-        if (capital) return null;
+        if (planned()) return null;
         Works w = new Works(plots.stream().allMatch(p -> p.builtLevel() == 0 || p.floor() == PlotState.UNKNOWN_FLOOR), id.getLeastSignificantBits());
         for (int i = 0; i < plots.size(); i++)
             if (plots.get(i).builtLevel() > 0 && plots.get(i).floor() == PlotState.UNKNOWN_FLOOR) w.open.put(i, PlotState.UNKNOWN_FLOOR);

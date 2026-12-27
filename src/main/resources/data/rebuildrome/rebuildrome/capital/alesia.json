@@ -1,0 +1,8 @@
+{
+ "name": "Alesia",
+ "culture": "gallic",
+ "town": true,
+ "radius": 90,
+ "map_color": "#46B04A",
+ "people": "alesia"
+}

@@ -1,0 +1,184 @@
+{
+ "style": "rebuildrome/roma",
+ "landmarks": [
+  {
+   "path": "town/curia",
+   "role": "townhall",
+   "weight": 1,
+   "min_tier": 1,
+   "leveled": true
+  },
+  {
+   "path": "religion/temple",
+   "role": "temple",
+   "weight": 1,
+   "min_tier": 2,
+   "leveled": false
+  }
+ ],
+ "buildings": [
+  {
+   "path": "officina/casa",
+   "role": "residential",
+   "weight": 7,
+   "min_tier": 1,
+   "leveled": true
+  },
+  {
+   "path": "officina/casa_b",
+   "role": "residential",
+   "weight": 7,
+   "min_tier": 1,
+   "leveled": true
+  },
+  {
+   "path": "civil/insula",
+   "role": "residential",
+   "weight": 2,
+   "min_tier": 3,
+   "leveled": true
+  },
+  {
+   "path": "civil/domus",
+   "role": "residential",
+   "weight": 1,
+   "min_tier": 3,
+   "leveled": true
+  },
+  {
+   "path": "officina/pistor",
+   "role": "craft",
+   "weight": 2,
+   "min_tier": 1,
+   "leveled": true
+  },
+  {
+   "path": "officina/faber",
+   "role": "craft",
+   "weight": 2,
+   "min_tier": 1,
+   "leveled": true
+  },
+  {
+   "path": "officina/materiarius",
+   "role": "craft",
+   "weight": 1,
+   "min_tier": 1,
+   "leveled": true
+  },
+  {
+   "path": "officina/thermopolium",
+   "role": "craft",
+   "weight": 2,
+   "min_tier": 1,
+   "leveled": true
+  },
+  {
+   "path": "officina/caupona",
+   "role": "craft",
+   "weight": 1,
+   "min_tier": 2,
+   "leveled": true
+  },
+  {
+   "path": "officina/marmorarius",
+   "role": "craft",
+   "weight": 1,
+   "min_tier": 2,
+   "leveled": true
+  },
+  {
+   "path": "town/fundus",
+   "role": "craft",
+   "weight": 2,
+   "min_tier": 1,
+   "leveled": true
+  },
+  {
+   "path": "town/schola",
+   "role": "culture",
+   "weight": 1,
+   "min_tier": 3,
+   "leveled": true
+  },
+  {
+   "path": "town/bibliotheca",
+   "role": "culture",
+   "weight": 1,
+   "min_tier": 4,
+   "leveled": true
+  },
+  {
+   "path": "town/valetudinarium",
+   "role": "culture",
+   "weight": 1,
+   "min_tier": 4,
+   "leveled": true
+  },
+  {
+   "path": "industry/horreum",
+   "role": "craft",
+   "weight": 1,
+   "min_tier": 3,
+   "leveled": false
+  },
+  {
+   "path": "civic/moneta",
+   "role": "craft",
+   "weight": 1,
+   "min_tier": 4,
+   "leveled": false
+  }
+ ],
+ "fillers": [
+  {
+   "path": "horti/hortulus",
+   "role": "decor",
+   "weight": 2,
+   "min_tier": 1,
+   "leveled": false
+  },
+  {
+   "path": "horti/rosarium",
+   "role": "decor",
+   "weight": 1,
+   "min_tier": 1,
+   "leveled": false
+  },
+  {
+   "path": "horti/exedra",
+   "role": "decor",
+   "weight": 1,
+   "min_tier": 1,
+   "leveled": false
+  },
+  {
+   "path": "horti/compitum",
+   "role": "decor",
+   "weight": 2,
+   "min_tier": 1,
+   "leveled": false
+  },
+  {
+   "path": "horti/lacus",
+   "role": "decor",
+   "weight": 1,
+   "min_tier": 1,
+   "leveled": false
+  }
+ ],
+ "plaza_center": "horti/lacus",
+ "plaza_decor": [],
+ "road_blocks": [
+  "minecraft:gravel",
+  "natures_spirit:cobbled_travertine",
+  "minecraft:gravel",
+  "minecraft:coarse_dirt"
+ ],
+ "plaza_blocks": [
+  "natures_spirit:travertine_tiles",
+  "minecraft:smooth_sandstone",
+  "natures_spirit:travertine_tiles",
+  "natures_spirit:travertine"
+ ]
+}

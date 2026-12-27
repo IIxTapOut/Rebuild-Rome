@@ -1,0 +1,8 @@
+{
+ "name": "Tomis",
+ "culture": "thracian",
+ "town": true,
+ "radius": 88,
+ "map_color": "#C8402F",
+ "people": "tomis"
+}

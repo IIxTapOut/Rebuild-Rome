@@ -1,0 +1,642 @@
+{
+ "people": "alexandreia",
+ "packs": {
+  "alexandreia": {
+   "name": "Alexandreia",
+   "path": "rebuildrome/egypt"
+  }
+ },
+ "style": "egyptian",
+ "buildings": [
+  {
+   "pack": "alexandreia",
+   "path": "capital/agora",
+   "site": "forum",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "alexandreia",
+   "path": "capital/house_of_life",
+   "site": "town",
+   "tiers": [
+    1,
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "alexandreia",
+   "path": "capital/garden_court",
+   "site": "town",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "spread": 2,
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "alexandreia",
+   "path": "capital/lake",
+   "site": "town",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "alexandreia",
+   "path": "house",
+   "site": "town",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "spread": 2
+  },
+  {
+   "pack": "alexandreia",
+   "path": "capital/great_palace",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "alexandreia",
+   "path": "papyrus_maker",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "alexandreia",
+   "path": "capital/dockyard",
+   "site": "town",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "alexandreia",
+   "path": "granary",
+   "site": "town",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "alexandreia",
+   "path": "capital/bazaar",
+   "site": "town",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "alexandreia",
+   "path": "hut",
+   "site": "town",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "spread": 2
+  },
+  {
+   "pack": "alexandreia",
+   "path": "pylon_temple",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "alexandreia",
+   "path": "nomarch",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south"
+  },
+  {
+   "pack": "alexandreia",
+   "path": "brewery",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "alexandreia",
+   "path": "weaver",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "alexandreia",
+   "path": "watch",
+   "site": "town",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "alexandreia",
+   "path": "capital/obelisk",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "alexandreia",
+   "path": "capital/well",
+   "site": "filler",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "alexandreia",
+   "path": "capital/statue",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "alexandreia",
+   "path": "capital/shrine",
+   "site": "filler",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "alexandreia",
+   "path": "capital/oven",
+   "site": "filler",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "alexandreia",
+   "path": "shaduf_garden",
+   "site": "outside",
+   "tiers": [
+    1,
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  }
+ ],
+ "core": {
+  "radius": 109,
+  "along": 5,
+  "across": 2,
+  "quarters": [
+   [
+    {
+     "depth": 43,
+     "blocks": [
+      {
+       "length": 37,
+       "lots": [
+        {
+         "id": "alexandreia:capital/agora",
+         "side": "south",
+         "at": 1
+        }
+       ]
+      },
+      {
+       "length": 50,
+       "lots": [
+        {
+         "id": "alexandreia:capital/house_of_life",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "alexandreia:capital/house_of_life",
+         "side": "south",
+         "at": 26
+        },
+        {
+         "id": "alexandreia:capital/garden_court",
+         "side": "north",
+         "at": 5
+        },
+        {
+         "id": "alexandreia:capital/lake",
+         "side": "north",
+         "at": 24
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 41,
+     "blocks": [
+      {
+       "length": 63,
+       "lots": [
+        {
+         "id": "alexandreia:house",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "alexandreia:house",
+         "side": "south",
+         "at": 22
+        },
+        {
+         "id": "alexandreia:house",
+         "side": "south",
+         "at": 43
+        },
+        {
+         "id": "alexandreia:house",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "alexandreia:house",
+         "side": "north",
+         "at": 22
+        },
+        {
+         "id": "alexandreia:house",
+         "side": "north",
+         "at": 43
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    {
+     "depth": 51,
+     "blocks": [
+      {
+       "length": 53,
+       "lots": [
+        {
+         "id": "alexandreia:capital/great_palace",
+         "side": "south",
+         "at": 1
+        }
+       ]
+      },
+      {
+       "length": 23,
+       "lots": [
+        {
+         "id": "alexandreia:capital/garden_court",
+         "side": "south",
+         "at": 3
+        },
+        {
+         "id": "alexandreia:capital/lake",
+         "side": "north",
+         "at": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 43,
+     "blocks": [
+      {
+       "length": 46,
+       "lots": [
+        {
+         "id": "alexandreia:papyrus_maker",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "alexandreia:capital/house_of_life",
+         "side": "south",
+         "at": 22
+        },
+        {
+         "id": "alexandreia:capital/garden_court",
+         "side": "north",
+         "at": 5
+        },
+        {
+         "id": "alexandreia:capital/garden_court",
+         "side": "north",
+         "at": 24
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    {
+     "depth": 43,
+     "blocks": [
+      {
+       "length": 58,
+       "lots": [
+        {
+         "id": "alexandreia:capital/dockyard",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "alexandreia:capital/dockyard",
+         "side": "north",
+         "at": 30
+        },
+        {
+         "id": "alexandreia:granary",
+         "side": "south",
+         "at": 9
+        },
+        {
+         "id": "alexandreia:granary",
+         "side": "south",
+         "at": 30
+        }
+       ]
+      },
+      {
+       "length": 27,
+       "lots": [
+        {
+         "id": "alexandreia:capital/bazaar",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "alexandreia:capital/garden_court",
+         "side": "south",
+         "at": 5
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 35,
+     "blocks": [
+      {
+       "length": 63,
+       "lots": [
+        {
+         "id": "alexandreia:house",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "alexandreia:house",
+         "side": "north",
+         "at": 22
+        },
+        {
+         "id": "alexandreia:house",
+         "side": "north",
+         "at": 43
+        },
+        {
+         "id": "alexandreia:hut",
+         "side": "south",
+         "at": 2
+        },
+        {
+         "id": "alexandreia:hut",
+         "side": "south",
+         "at": 17
+        },
+        {
+         "id": "alexandreia:hut",
+         "side": "south",
+         "at": 32
+        },
+        {
+         "id": "alexandreia:hut",
+         "side": "south",
+         "at": 47
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    {
+     "depth": 47,
+     "blocks": [
+      {
+       "length": 31,
+       "lots": [
+        {
+         "id": "alexandreia:pylon_temple",
+         "side": "north",
+         "at": 1
+        }
+       ]
+      },
+      {
+       "length": 27,
+       "lots": [
+        {
+         "id": "alexandreia:capital/bazaar",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "alexandreia:capital/garden_court",
+         "side": "south",
+         "at": 5
+        }
+       ]
+      },
+      {
+       "length": 33,
+       "lots": [
+        {
+         "id": "alexandreia:nomarch",
+         "side": "north",
+         "at": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 35,
+     "blocks": [
+      {
+       "length": 63,
+       "lots": [
+        {
+         "id": "alexandreia:house",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "alexandreia:house",
+         "side": "north",
+         "at": 22
+        },
+        {
+         "id": "alexandreia:house",
+         "side": "north",
+         "at": 43
+        },
+        {
+         "id": "alexandreia:hut",
+         "side": "south",
+         "at": 2
+        },
+        {
+         "id": "alexandreia:hut",
+         "side": "south",
+         "at": 17
+        },
+        {
+         "id": "alexandreia:hut",
+         "side": "south",
+         "at": 32
+        },
+        {
+         "id": "alexandreia:hut",
+         "side": "south",
+         "at": 47
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  ]
+ }
+}

@@ -29,22 +29,26 @@ public final class SettlementService {
 
     public record Founded(SettlementState state, SettlementBuilder.Built built) {}
 
+    public static Optional<Founded> found(ServerLevel level, BlockPos center, String cultureId, int tier, long seed, int minBuildings) { return found(level, center, cultureId, tier, seed, minBuildings, null); }
+
+    /** @param called its name, null = one of its people's that is still free */
     public static Optional<Founded> found(ServerLevel level, BlockPos center, String cultureId, int tier, long seed,
-                                          int minBuildings) {
+                                          int minBuildings, String called) {
         CultureDefinition culture = CultureRegistry.INSTANCE.get(ResourceLocation.fromNamespaceAndPath(RebuildRome.MOD_ID, cultureId)).orElse(null);
         if (culture == null) {
             RebuildRome.LOGGER.error("Unknown culture {}", cultureId);
             return Optional.empty();
         }
         SettlementManager manager = SettlementManager.get(level);
-        String name = pickName(culture, manager, seed);
+        String name = called != null ? called : pickName(culture, manager, seed);
         SettlementState[] state = new SettlementState[1];
 
         Optional<SettlementBuilder.Built> built = SettlementBuilder.build(level, center, cultureId, tier, seed,
                 GridPlanner.Params.DEFAULT, minBuildings, (lvl, b) -> onComplete(lvl, b, culture, state[0], seed));
         if (built.isEmpty()) return Optional.empty();
 
-        String faction = Integrations.factions().createAiFaction(name, cultureId).orElse(null);
+        String own = cultureId.equals("roman") ? io.github.iixtapout.rebuildrome.capital.CapitalService.romanFaction(level) : null;      // Roman villages belong to Rome
+        String faction = own != null ? own : Integrations.factions().createAiFaction(name, cultureId).orElse(null);
         SettlementState s = new SettlementState(UUID.randomUUID(), cultureId, name, center, built.get().origin(), tier,
                 faction, level.getGameTime());
         var plan = built.get().plan();

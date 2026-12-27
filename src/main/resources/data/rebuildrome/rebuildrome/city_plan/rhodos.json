@@ -1,0 +1,669 @@
+{
+ "people": "rhodos",
+ "packs": {
+  "rhodos": {
+   "name": "Rhodos",
+   "path": "rebuildrome/greece"
+  }
+ },
+ "style": "greek",
+ "buildings": [
+  {
+   "pack": "rhodos",
+   "path": "capital/agora",
+   "site": "forum",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "rhodos",
+   "path": "capital/exedra",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "rhodos",
+   "path": "capital/krene",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "rhodos",
+   "path": "capital/herm",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "rhodos",
+   "path": "capital/stoa",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "rhodos",
+   "path": "library",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "rhodos",
+   "path": "capital/gymnasion",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "rhodos",
+   "path": "villa",
+   "site": "town",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "rhodos",
+   "path": "capital/temple",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "rhodos",
+   "path": "capital/alsos",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "rhodos",
+   "path": "house",
+   "site": "town",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "spread": 2
+  },
+  {
+   "pack": "rhodos",
+   "path": "hut",
+   "site": "town",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "spread": 2
+  },
+  {
+   "pack": "rhodos",
+   "path": "capital/theatre",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "rhodos",
+   "path": "capital/olive",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "spread": 2,
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "rhodos",
+   "path": "school",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "rhodos",
+   "path": "well_yard",
+   "site": "filler",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "rhodos",
+   "path": "capital/neoria",
+   "site": "town",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "rhodos",
+   "path": "townhall",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south"
+  },
+  {
+   "pack": "rhodos",
+   "path": "capital/altar",
+   "site": "filler",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "rhodos",
+   "path": "bath",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "rhodos",
+   "path": "herb_garden",
+   "site": "filler",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "rhodos",
+   "path": "tavern",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "rhodos",
+   "path": "bakery",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "rhodos",
+   "path": "pottery",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "rhodos",
+   "path": "smithy",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "rhodos",
+   "path": "vineyard",
+   "site": "outside",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "rhodos",
+   "path": "olive_garden",
+   "site": "outside",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "rhodos",
+   "path": "cemetery",
+   "site": "outside",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  }
+ ],
+ "core": {
+  "radius": 107,
+  "along": 3,
+  "across": 0,
+  "quarters": [
+   [
+    {
+     "depth": 51,
+     "blocks": [
+      {
+       "length": 39,
+       "lots": [
+        {
+         "id": "rhodos:capital/agora",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "rhodos:capital/exedra",
+         "side": "north",
+         "at": 4
+        },
+        {
+         "id": "rhodos:capital/krene",
+         "side": "north",
+         "at": 17
+        },
+        {
+         "id": "rhodos:capital/herm",
+         "side": "north",
+         "at": 28
+        }
+       ]
+      },
+      {
+       "length": 45,
+       "lots": [
+        {
+         "id": "rhodos:capital/stoa",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "rhodos:library",
+         "side": "north",
+         "at": 11
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 41,
+     "blocks": [
+      {
+       "length": 43,
+       "lots": [
+        {
+         "id": "rhodos:capital/gymnasion",
+         "side": "south",
+         "at": 1
+        }
+       ]
+      },
+      {
+       "length": 25,
+       "lots": [
+        {
+         "id": "rhodos:villa",
+         "side": "south",
+         "at": 1
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    {
+     "depth": 55,
+     "blocks": [
+      {
+       "length": 43,
+       "lots": [
+        {
+         "id": "rhodos:capital/temple",
+         "side": "south",
+         "at": 1
+        }
+       ]
+      },
+      {
+       "length": 25,
+       "lots": [
+        {
+         "id": "rhodos:capital/alsos",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "rhodos:villa",
+         "side": "north",
+         "at": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 35,
+     "blocks": [
+      {
+       "length": 63,
+       "lots": [
+        {
+         "id": "rhodos:house",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "rhodos:house",
+         "side": "south",
+         "at": 22
+        },
+        {
+         "id": "rhodos:house",
+         "side": "south",
+         "at": 43
+        },
+        {
+         "id": "rhodos:hut",
+         "side": "north",
+         "at": 10
+        },
+        {
+         "id": "rhodos:hut",
+         "side": "north",
+         "at": 25
+        },
+        {
+         "id": "rhodos:hut",
+         "side": "north",
+         "at": 40
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    {
+     "depth": 49,
+     "blocks": [
+      {
+       "length": 45,
+       "lots": [
+        {
+         "id": "rhodos:capital/theatre",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "rhodos:capital/olive",
+         "side": "south",
+         "at": 4
+        },
+        {
+         "id": "rhodos:capital/krene",
+         "side": "south",
+         "at": 13
+        },
+        {
+         "id": "rhodos:capital/olive",
+         "side": "south",
+         "at": 24
+        },
+        {
+         "id": "rhodos:capital/herm",
+         "side": "south",
+         "at": 33
+        }
+       ]
+      },
+      {
+       "length": 25,
+       "lots": [
+        {
+         "id": "rhodos:school",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "rhodos:well_yard",
+         "side": "south",
+         "at": 9
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 45,
+     "blocks": [
+      {
+       "length": 62,
+       "lots": [
+        {
+         "id": "rhodos:capital/neoria",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "rhodos:capital/neoria",
+         "side": "north",
+         "at": 32
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    {
+     "depth": 44,
+     "blocks": [
+      {
+       "length": 35,
+       "lots": [
+        {
+         "id": "rhodos:townhall",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "rhodos:capital/exedra",
+         "side": "south",
+         "at": 6
+        },
+        {
+         "id": "rhodos:capital/altar",
+         "side": "south",
+         "at": 19
+        }
+       ]
+      },
+      {
+       "length": 25,
+       "lots": [
+        {
+         "id": "rhodos:bath",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "rhodos:herb_garden",
+         "side": "south",
+         "at": 9
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 41,
+     "blocks": [
+      {
+       "length": 50,
+       "lots": [
+        {
+         "id": "rhodos:villa",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "rhodos:villa",
+         "side": "north",
+         "at": 26
+        }
+       ]
+      },
+      {
+       "length": 21,
+       "lots": [
+        {
+         "id": "rhodos:tavern",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "rhodos:bakery",
+         "side": "south",
+         "at": 2
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  ]
+ },
+ "rich": true
+}

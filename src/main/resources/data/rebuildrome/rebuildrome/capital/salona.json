@@ -1,0 +1,8 @@
+{
+ "name": "Salona",
+ "culture": "illyrian",
+ "town": true,
+ "radius": 90,
+ "map_color": "#23B5A4",
+ "people": "salona"
+}

@@ -1,0 +1,8 @@
+{
+ "name": "Carthago Nova",
+ "culture": "carthaginian",
+ "town": true,
+ "radius": 92,
+ "map_color": "#9B4FC4",
+ "people": "carthagonova"
+}

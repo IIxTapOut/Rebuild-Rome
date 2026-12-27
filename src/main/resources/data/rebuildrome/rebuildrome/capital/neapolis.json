@@ -1,0 +1,8 @@
+{
+ "name": "Neapolis Skythika",
+ "culture": "scythian",
+ "town": true,
+ "radius": 88,
+ "map_color": "#E67E2E",
+ "people": "neapolis"
+}

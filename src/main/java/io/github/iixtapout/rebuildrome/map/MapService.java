@@ -97,13 +97,13 @@ public final class MapService {
             if (b.told) { CompoundTag t = tomb(level, b.id, b.title().getString(), b.lair.getX(), b.lair.getY(), b.lair.getZ()); t.putString("status", "HUNT"); t.putString("culture", "beast"); list.add(t); }
         for (var c : io.github.iixtapout.rebuildrome.capital.CapitalState.get(level).all()) {                       // capitals one has heard of, and their wonders
             if (c.definition() == null) continue;
-            java.util.UUID id = java.util.UUID.nameUUIDFromBytes(("capital " + c.culture).getBytes());
+            java.util.UUID id = java.util.UUID.nameUUIDFromBytes(("capital " + c.id).getBytes());
             if (c.told && c.settlement == null && c.phase != io.github.iixtapout.rebuildrome.capital.CapitalState.Phase.NOWHERE) {
                 CompoundTag t = tomb(level, id, c.definition().name(), c.site.getX(), c.site.getY(), c.site.getZ());
                 t.putString("culture", c.culture);
-                t.putInt("tier", 5);
+                t.putInt("tier", c.town() ? 4 : 5);
                 t.putString("status", "NEUTRAL");
-                t.putBoolean("capital", true);
+                t.putBoolean("capital", !c.town());
                 list.add(t);
             }
             if (c.wonderBuilt && c.wonder != null)
@@ -141,7 +141,7 @@ public final class MapService {
         ListTag out = new ListTag();
         var seats = io.github.iixtapout.rebuildrome.capital.CapitalService.seats(level);
         if (seats == null) return out;
-        for (var r : io.github.iixtapout.rebuildrome.settlement.gen.RealmMap.of(seats, level.getSeed())) {
+        for (var r : io.github.iixtapout.rebuildrome.mare.MareWorld.is(level) ? io.github.iixtapout.rebuildrome.mare.MareWorld.realms() : io.github.iixtapout.rebuildrome.settlement.gen.RealmMap.of(seats, level.getSeed())) {
             CompoundTag t = new CompoundTag();
             t.putString("culture", r.culture());
             t.putInt("color", io.github.iixtapout.rebuildrome.capital.CapitalDefinition.Registry.INSTANCE.of(r.culture()).mapColor());

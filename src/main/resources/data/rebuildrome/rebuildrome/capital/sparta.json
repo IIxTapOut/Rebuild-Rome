@@ -1,0 +1,9 @@
+{
+ "name": "Sparta",
+ "culture": "greek",
+ "town": true,
+ "radius": 93,
+ "map_color": "#3F82E0",
+ "people": "sparta",
+ "walls": false
+}

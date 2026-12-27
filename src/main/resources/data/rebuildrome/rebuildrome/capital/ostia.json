@@ -1,0 +1,8 @@
+{
+ "name": "Ostia",
+ "culture": "roman",
+ "town": true,
+ "radius": 91,
+ "map_color": "#B3202A",
+ "people": "ostia"
+}

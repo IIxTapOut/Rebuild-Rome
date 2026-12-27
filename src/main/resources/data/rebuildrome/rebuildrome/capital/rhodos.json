@@ -1,0 +1,27 @@
+{
+ "name": "Rhodos",
+ "culture": "greek",
+ "town": true,
+ "radius": 107,
+ "map_color": "#3F82E0",
+ "people": "rhodos",
+ "wonder": {
+  "name": "rebuildrome.wonder.rhodes",
+  "reach": 66,
+  "height": 90,
+  "mouth": 55,
+  "pieces": [
+   {
+    "path": "rebuildrome/greece/wonder/harbour",
+    "dx": 0,
+    "dz": 21
+   },
+   {
+    "path": "rebuildrome/greece/wonder/colossus",
+    "dx": 0,
+    "dz": -39,
+    "level": true
+   }
+  ]
+ }
+}

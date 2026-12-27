@@ -42,7 +42,7 @@ public final class LifeService {
         if (event.getServer().getTickCount() % 40 == 29 && io.github.iixtapout.rebuildrome.core.RRConfig.LIFE_VILLAGES.get()) {
             ServerLevel level = event.getServer().overworld();
             for (var s : io.github.iixtapout.rebuildrome.settlement.sim.SettlementManager.get(level).all())
-                if (!s.capital() && s.roads() != null && !CROWDS.containsKey(s.id()) && level.players().stream().anyMatch(p -> VillagePlace.near(s, p))) CROWDS.put(s.id(), new Crowd(level, new VillagePlace(level, s)));
+                if (!s.planned() && s.roads() != null && !CROWDS.containsKey(s.id()) && level.players().stream().anyMatch(p -> VillagePlace.near(s, p))) CROWDS.put(s.id(), new Crowd(level, new VillagePlace(level, s)));
         }
         CROWDS.entrySet().removeIf(e -> {
             boolean gone = e.getKey() instanceof java.util.UUID id && io.github.iixtapout.rebuildrome.settlement.sim.SettlementManager.get(e.getValue().level).all().stream().noneMatch(s -> s.id().equals(id)) || e.getKey() instanceof CityState.City c && (c.opened < 0 || !CityState.get(e.getValue().level).cities().contains(c)) || !tick(e.getValue());

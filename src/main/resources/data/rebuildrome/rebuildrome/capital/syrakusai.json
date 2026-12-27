@@ -1,0 +1,8 @@
+{
+ "name": "Syrakusai",
+ "culture": "greek",
+ "town": true,
+ "radius": 103,
+ "map_color": "#3F82E0",
+ "people": "syrakusai"
+}

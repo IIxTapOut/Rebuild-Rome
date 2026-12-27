@@ -192,8 +192,11 @@ public final class CityPlanner {
     /** Streets wider than others, behind these blocks. */
     private final Map<BlockPacker.Block, Integer> broad = new java.util.IdentityHashMap<>();
 
-    private int wish(String id) {
-        for (int i = 0; i < wishes.size(); i++) if (wishes.get(i).id().equals(id)) return i;
+    private int wish(String id) { return wish(id, java.util.Set.of()); }
+
+    /** The first building of this kind that has no place yet. */
+    private int wish(String id, java.util.Set<Integer> placed) {
+        for (int i = 0; i < wishes.size(); i++) if (wishes.get(i).id().equals(id) && !placed.contains(i)) return i;
         return -1;
     }
 
@@ -270,6 +273,7 @@ public final class CityPlanner {
 
     /** Puts the strips of the core down; behind them, and beside them where they end early, the city goes on by itself. */
     private void core(PriorityQueue<Strip> frontier) {
+        java.util.Set<Integer> placed = new java.util.HashSet<>();
         for (int q = 0; q < 4; q++) {
             Strip before = null;
             for (CityCore.Strip c : p.core().quarters().get(q)) {
@@ -283,13 +287,14 @@ public final class CityPlanner {
                     List<Lot> here = new ArrayList<>();
                     List<Integer> used = new ArrayList<>();
                     for (CityCore.Site site : b.lots()) {
-                        int i = wish(site.id());
+                        int i = wish(site.id(), placed);
                         if (i < 0) continue;
                         Rect r = CityCore.place(s.f, v0, s.depth, s.u, b.length(), wishes.get(i), site);
                         double[] e = map.in(r.expand(2)) ? map.earthwork(r, map.mean(r)) : new double[]{99, 99, 99};
                         if (map.blocked(r.expand(1)) > 0 || Math.max(e[1], e[2]) > CORE_EARTH || beyond(q, v0, r, site.side(), reach) || (before != null || !facesMain(q, site.side())) && s.u > shore) continue;
                         here.add(Lot.of(wishes.get(i), r, site.side(), wishes.get(i).tier()));
                         used.add(i);
+                        placed.add(i);
                     }
                     if (!here.isEmpty()) {
                         BlockPacker.Block made = new BlockPacker.Block(s.u, b.length(), here, used, 1);

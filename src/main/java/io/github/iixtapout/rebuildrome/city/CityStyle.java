@@ -75,7 +75,15 @@ public record CityStyle(RoadStyle road, Block step, Block threshold, List<Block>
     private static final Map<String, CityStyle> ALL = Map.of("egyptian", EGYPTIAN, "greek", GREEK, "carthaginian", PUNIC, "gallic", GALLIC, "germanic", GERMANIC,
             "scythian", SCYTHIAN, "thracian", THRACIAN, "illyrian", ILLYRIAN, "rome", ROME);
 
-    public static CityStyle of(String people) { return ALL.getOrDefault(people, ROMAN); }
+    public static CityStyle of(String people) {
+        CityStyle chosen = CityCatalog.INSTANCE.style(people);
+        return chosen != null ? chosen : named(people);
+    }
+
+    static CityStyle named(String name) { return ALL.getOrDefault(name, ROMAN); }
+
+    /** The same without a wild corner. */
+    CityStyle tended() { return rich ? this : new CityStyle(road, step, threshold, masonry, parapet, border, joint, field, pieces, soil, palms, true); }
 
     private static Block own(String id, Block otherwise) { return RoadStyle.own(id, otherwise); }
 

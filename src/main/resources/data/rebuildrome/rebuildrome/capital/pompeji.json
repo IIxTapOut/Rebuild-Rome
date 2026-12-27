@@ -1,0 +1,8 @@
+{
+ "name": "Pompeji",
+ "culture": "roman",
+ "town": true,
+ "radius": 111,
+ "map_color": "#B3202A",
+ "people": "pompeji"
+}

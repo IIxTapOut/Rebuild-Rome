@@ -1,0 +1,637 @@
+{
+ "people": "alesia",
+ "packs": {
+  "alesia": {
+   "name": "Alesia",
+   "path": "rebuildrome/gallia"
+  }
+ },
+ "style": "gallic",
+ "buildings": [
+  {
+   "pack": "alesia",
+   "path": "capital/agora",
+   "site": "forum",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "alesia",
+   "path": "chief_hall",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south"
+  },
+  {
+   "pack": "alesia",
+   "path": "assembly_oak",
+   "site": "filler",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "alesia",
+   "path": "capital/well",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "alesia",
+   "path": "capital/warriors",
+   "site": "town",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "alesia",
+   "path": "granary",
+   "site": "town",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "spread": 2,
+   "leveled": false
+  },
+  {
+   "pack": "alesia",
+   "path": "great_sanctuary",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "alesia",
+   "path": "capital/orchard",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "alesia",
+   "path": "capital/menhir",
+   "site": "filler",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "alesia",
+   "path": "capital/fire",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "alesia",
+   "path": "house",
+   "site": "town",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "spread": 2
+  },
+  {
+   "pack": "alesia",
+   "path": "hut",
+   "site": "town",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "spread": 2
+  },
+  {
+   "pack": "alesia",
+   "path": "apple_orchard",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "alesia",
+   "path": "smithy",
+   "site": "town",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "alesia",
+   "path": "capital/druids",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "alesia",
+   "path": "nemeton",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "alesia",
+   "path": "capital/carved",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "alesia",
+   "path": "cooper",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "alesia",
+   "path": "tower",
+   "site": "town",
+   "tiers": [
+    1,
+    1,
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "alesia",
+   "path": "capital/stacks",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "alesia",
+   "path": "apple_orchard",
+   "site": "outside",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "alesia",
+   "path": "pig_yard",
+   "site": "outside",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  }
+ ],
+ "core": {
+  "radius": 90,
+  "along": 0,
+  "across": 0,
+  "quarters": [
+   [
+    {
+     "depth": 39,
+     "blocks": [
+      {
+       "length": 39,
+       "lots": [
+        {
+         "id": "alesia:capital/agora",
+         "side": "south",
+         "at": 1
+        }
+       ]
+      },
+      {
+       "length": 31,
+       "lots": [
+        {
+         "id": "alesia:chief_hall",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "alesia:assembly_oak",
+         "side": "north",
+         "at": 5
+        },
+        {
+         "id": "alesia:capital/well",
+         "side": "north",
+         "at": 18
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 33,
+     "blocks": [
+      {
+       "length": 39,
+       "lots": [
+        {
+         "id": "alesia:capital/warriors",
+         "side": "south",
+         "at": 1
+        }
+       ]
+      },
+      {
+       "length": 30,
+       "lots": [
+        {
+         "id": "alesia:granary",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "alesia:granary",
+         "side": "south",
+         "at": 16
+        },
+        {
+         "id": "alesia:granary",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "alesia:granary",
+         "side": "north",
+         "at": 16
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    {
+     "depth": 35,
+     "blocks": [
+      {
+       "length": 35,
+       "lots": [
+        {
+         "id": "alesia:great_sanctuary",
+         "side": "south",
+         "at": 1
+        }
+       ]
+      },
+      {
+       "length": 27,
+       "lots": [
+        {
+         "id": "alesia:capital/orchard",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "alesia:capital/menhir",
+         "side": "north",
+         "at": 3
+        },
+        {
+         "id": "alesia:capital/fire",
+         "side": "north",
+         "at": 14
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 35,
+     "blocks": [
+      {
+       "length": 63,
+       "lots": [
+        {
+         "id": "alesia:house",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "alesia:house",
+         "side": "south",
+         "at": 22
+        },
+        {
+         "id": "alesia:house",
+         "side": "south",
+         "at": 43
+        },
+        {
+         "id": "alesia:hut",
+         "side": "north",
+         "at": 2
+        },
+        {
+         "id": "alesia:hut",
+         "side": "north",
+         "at": 17
+        },
+        {
+         "id": "alesia:hut",
+         "side": "north",
+         "at": 32
+        },
+        {
+         "id": "alesia:hut",
+         "side": "north",
+         "at": 47
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    {
+     "depth": 45,
+     "blocks": [
+      {
+       "length": 39,
+       "lots": [
+        {
+         "id": "alesia:capital/warriors",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "alesia:apple_orchard",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "alesia:apple_orchard",
+         "side": "south",
+         "at": 14
+        },
+        {
+         "id": "alesia:apple_orchard",
+         "side": "south",
+         "at": 27
+        }
+       ]
+      },
+      {
+       "length": 21,
+       "lots": [
+        {
+         "id": "alesia:house",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "alesia:smithy",
+         "side": "south",
+         "at": 2
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 35,
+     "blocks": [
+      {
+       "length": 63,
+       "lots": [
+        {
+         "id": "alesia:house",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "alesia:house",
+         "side": "north",
+         "at": 22
+        },
+        {
+         "id": "alesia:house",
+         "side": "north",
+         "at": 43
+        },
+        {
+         "id": "alesia:hut",
+         "side": "south",
+         "at": 2
+        },
+        {
+         "id": "alesia:hut",
+         "side": "south",
+         "at": 17
+        },
+        {
+         "id": "alesia:hut",
+         "side": "south",
+         "at": 32
+        },
+        {
+         "id": "alesia:hut",
+         "side": "south",
+         "at": 47
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    {
+     "depth": 31,
+     "blocks": [
+      {
+       "length": 31,
+       "lots": [
+        {
+         "id": "alesia:capital/druids",
+         "side": "north",
+         "at": 1
+        }
+       ]
+      },
+      {
+       "length": 20,
+       "lots": [
+        {
+         "id": "alesia:nemeton",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "alesia:capital/carved",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "alesia:capital/fire",
+         "side": "south",
+         "at": 10
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 32,
+     "blocks": [
+      {
+       "length": 38,
+       "lots": [
+        {
+         "id": "alesia:smithy",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "alesia:cooper",
+         "side": "north",
+         "at": 20
+        },
+        {
+         "id": "alesia:granary",
+         "side": "south",
+         "at": 5
+        },
+        {
+         "id": "alesia:granary",
+         "side": "south",
+         "at": 20
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  ]
+ }
+}

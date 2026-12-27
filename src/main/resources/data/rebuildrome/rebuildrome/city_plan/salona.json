@@ -1,0 +1,615 @@
+{
+ "people": "salona",
+ "packs": {
+  "salona": {
+   "name": "Salona",
+   "path": "rebuildrome/illyria"
+  }
+ },
+ "style": "illyrian",
+ "buildings": [
+  {
+   "pack": "salona",
+   "path": "capital/agora",
+   "site": "forum",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "salona",
+   "path": "capital/ship_shed",
+   "site": "town",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "salona",
+   "path": "capital/boat",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "salona",
+   "path": "capital/beacon",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "salona",
+   "path": "fisher",
+   "site": "town",
+   "tiers": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "salona",
+   "path": "house",
+   "site": "town",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "spread": 2
+  },
+  {
+   "pack": "salona",
+   "path": "chief_tower",
+   "site": "town",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south"
+  },
+  {
+   "pack": "salona",
+   "path": "capital/market",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "salona",
+   "path": "capital/cistern",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "salona",
+   "path": "capital/bench",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "salona",
+   "path": "capital/olives",
+   "site": "town",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "salona",
+   "path": "shrine",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "salona",
+   "path": "hut",
+   "site": "town",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "spread": 2
+  },
+  {
+   "pack": "salona",
+   "path": "olive_grove",
+   "site": "town",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "salona",
+   "path": "capital/serpent_stone",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "salona",
+   "path": "sabaia",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "salona",
+   "path": "smithy",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "salona",
+   "path": "watchtower",
+   "site": "town",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "salona",
+   "path": "olive_grove",
+   "site": "outside",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  }
+ ],
+ "core": {
+  "radius": 90,
+  "along": 0,
+  "across": 0,
+  "quarters": [
+   [
+    {
+     "depth": 43,
+     "blocks": [
+      {
+       "length": 39,
+       "lots": [
+        {
+         "id": "salona:capital/agora",
+         "side": "south",
+         "at": 1
+        }
+       ]
+      },
+      {
+       "length": 39,
+       "lots": [
+        {
+         "id": "salona:capital/ship_shed",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "salona:capital/boat",
+         "side": "north",
+         "at": 3
+        },
+        {
+         "id": "salona:capital/beacon",
+         "side": "north",
+         "at": 16
+        },
+        {
+         "id": "salona:capital/boat",
+         "side": "north",
+         "at": 25
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 37,
+     "blocks": [
+      {
+       "length": 42,
+       "lots": [
+        {
+         "id": "salona:fisher",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "salona:fisher",
+         "side": "south",
+         "at": 22
+        },
+        {
+         "id": "salona:house",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "salona:house",
+         "side": "north",
+         "at": 22
+        }
+       ]
+      },
+      {
+       "length": 31,
+       "lots": [
+        {
+         "id": "salona:chief_tower",
+         "side": "south",
+         "at": 1
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    {
+     "depth": 39,
+     "blocks": [
+      {
+       "length": 39,
+       "lots": [
+        {
+         "id": "salona:capital/market",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "salona:capital/cistern",
+         "side": "north",
+         "at": 4
+        },
+        {
+         "id": "salona:capital/bench",
+         "side": "north",
+         "at": 15
+        },
+        {
+         "id": "salona:capital/cistern",
+         "side": "north",
+         "at": 26
+        }
+       ]
+      },
+      {
+       "length": 27,
+       "lots": [
+        {
+         "id": "salona:capital/olives",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "salona:shrine",
+         "side": "north",
+         "at": 6
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 35,
+     "blocks": [
+      {
+       "length": 63,
+       "lots": [
+        {
+         "id": "salona:house",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "salona:house",
+         "side": "south",
+         "at": 22
+        },
+        {
+         "id": "salona:house",
+         "side": "south",
+         "at": 43
+        },
+        {
+         "id": "salona:hut",
+         "side": "north",
+         "at": 2
+        },
+        {
+         "id": "salona:hut",
+         "side": "north",
+         "at": 17
+        },
+        {
+         "id": "salona:hut",
+         "side": "north",
+         "at": 32
+        },
+        {
+         "id": "salona:hut",
+         "side": "north",
+         "at": 47
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    {
+     "depth": 31,
+     "blocks": [
+      {
+       "length": 39,
+       "lots": [
+        {
+         "id": "salona:capital/ship_shed",
+         "side": "north",
+         "at": 1
+        }
+       ]
+      },
+      {
+       "length": 21,
+       "lots": [
+        {
+         "id": "salona:fisher",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "salona:capital/boat",
+         "side": "south",
+         "at": 5
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 35,
+     "blocks": [
+      {
+       "length": 63,
+       "lots": [
+        {
+         "id": "salona:house",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "salona:house",
+         "side": "north",
+         "at": 22
+        },
+        {
+         "id": "salona:house",
+         "side": "north",
+         "at": 43
+        },
+        {
+         "id": "salona:hut",
+         "side": "south",
+         "at": 2
+        },
+        {
+         "id": "salona:hut",
+         "side": "south",
+         "at": 17
+        },
+        {
+         "id": "salona:hut",
+         "side": "south",
+         "at": 32
+        },
+        {
+         "id": "salona:hut",
+         "side": "south",
+         "at": 47
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    {
+     "depth": 39,
+     "blocks": [
+      {
+       "length": 34,
+       "lots": [
+        {
+         "id": "salona:chief_tower",
+         "side": "north",
+         "at": 2
+        },
+        {
+         "id": "salona:olive_grove",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "salona:olive_grove",
+         "side": "south",
+         "at": 18
+        }
+       ]
+      },
+      {
+       "length": 27,
+       "lots": [
+        {
+         "id": "salona:capital/olives",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "salona:capital/serpent_stone",
+         "side": "south",
+         "at": 4
+        },
+        {
+         "id": "salona:capital/bench",
+         "side": "south",
+         "at": 13
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 40,
+     "blocks": [
+      {
+       "length": 42,
+       "lots": [
+        {
+         "id": "salona:sabaia",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "salona:smithy",
+         "side": "north",
+         "at": 22
+        },
+        {
+         "id": "salona:house",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "salona:house",
+         "side": "south",
+         "at": 22
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  ]
+ }
+}

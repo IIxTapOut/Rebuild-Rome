@@ -117,24 +117,43 @@ RIVERS = [
     ('tyras', 22, [(24.5, 49.3), (27.0, 48.4), (30.5, 46.1)]), ('tanais', 32, [(39.0, 53.0), (40.5, 49.5), (42.5, 48.6), (40.0, 47.4), (38.6, 46.9)]), ('iberus', 24, [(-3.8, 42.8), (-0.9, 41.6), (1.1, 40.5)]),
     ('baetis', 22, [(-3.2, 38.0), (-5.6, 37.5), (-6.7, 36.6)]), ('liger', 28, [(4.0, 45.2), (3.1, 47.0), (0.6, 47.4), (-2.8, 47.1)]), ('sequana', 26, [(4.6, 47.7), (2.4, 48.8), (0.0, 49.8)]),
     ('garumna', 24, [(0.8, 42.9), (1.0, 44.0), (-0.9, 45.2), (-1.8, 45.8)]), ('savus', 22, [(14.6, 46.3), (17.0, 45.2), (20.4, 44.85)]), ('hebrus', 22, [(23.8, 42.1), (26.4, 41.7), (26.0, 40.4)]),
-    ('drilon', 18, [(20.6, 41.4), (20.4, 42.4), (19.2, 41.6)]), ('bagradas', 18, [(8.3, 36.2), (9.4, 36.9), (10.4, 37.4)]), ('orontes', 16, [(36.4, 34.2), (36.4, 36.0), (35.6, 36.1)]),
+    ('drilon', 18, [(21.4, 41.2), (20.9, 41.6), (20.3, 41.35), (19.0, 41.3)]), ('bagradas', 18, [(8.3, 36.2), (9.4, 36.9), (10.4, 37.4)]), ('orontes', 16, [(36.4, 34.2), (36.4, 36.0), (35.6, 36.1)]),
     ('euphrates', 30, [(39.5, 39.0), (38.4, 37.2), (40.5, 35.0), (44.8, 32.6)]),
 ]
 # lon, lat, half axes in blocks
 LAKES = [(6.55, 46.45, 75, 42), (9.4, 47.6, 75, 42), (10.7, 45.6, 42, 85), (18.9, 46.8, 110, 42), (12.0, 42.75, 36, 34), (20.75, 41.05, 34, 52), (35.5, 31.5, 26, 85), (19.3, 42.5, 50, 36)]
 # land that must be there, whatever the real coast says: lon, lat, radius in blocks
-FILL = [(23.75, 38.05, 330), (22.4, 37.05, 220), (28.0, 35.45, 270), (12.62, 41.98, 330), (14.5, 40.85, 260), (14.75, 40.4, 230), (10.1, 36.65, 330), (19.7, 42.1, 280), (15.15, 37.15, 200), (11.8, 41.35, 210), (-0.95, 37.75, 220), (30.0, 31.05, 230)]
+FILL = [(23.75, 38.05, 330), (22.4, 37.05, 220), (28.0, 35.45, 270), (12.62, 41.98, 330), (14.5, 40.85, 260), (14.75, 40.4, 230), (10.1, 36.65, 330), (19.7, 42.1, 280), (15.15, 37.15, 200), (11.8, 41.35, 210), (-0.95, 37.75, 220), (30.0, 31.05, 230),
+        (8.5, 37.0, 230), (24.2, 34.77, 190), (33.0, 34.93, 190), (14.4, 35.9, 165), (17.65, 40.5, 190), (16.7, 40.75, 200)]
 # name of the file, name on the map, people, lon, lat, rank (3 = capital, 2 = town)
 TOWNS = [
     ('roma', 'Roma', 'roman', 12.62, 41.95, 3), ('karthago', 'Karthago', 'carthaginian', 10.22, 36.72, 3), ('memphis', 'Memphis', 'egyptian', 30.35, 29.7, 3), ('athenai', 'Athenai', 'greek', 23.75, 38.05, 3),
     ('bibracte', 'Bibracte', 'gallic', 3.9, 47.0, 3), ('marobudum', 'Marobudum', 'germanic', 13.6, 50.0, 3), ('skodra', 'Skodra', 'illyrian', 19.75, 42.0, 3), ('sarmizegetusa', 'Sarmizegetusa', 'thracian', 23.9, 44.9, 3),
     ('gelonos', 'Gelonos', 'scythian', 34.4, 49.6, 3),
     ('pompeji', 'Pompeji', 'roman', 14.72, 40.42, 2), ('ostia', 'Ostia', 'roman', 11.75, 41.2, 2), ('mediolanum', 'Mediolanum', 'roman', 9.2, 45.45, 2), ('sparta', 'Sparta', 'greek', 22.42, 37.1, 2), ('rhodos', 'Rhodos', 'greek', 28.0, 35.5, 2),
-    ('syrakusai', 'Syrakusai', 'greek', 15.1, 37.15, 2), ('utica', 'Utica', 'carthaginian', 9.0, 36.95, 2), ('carthagonova', 'Carthago Nova', 'carthaginian', -1.0, 37.8, 2), ('thebai', 'Thebai', 'egyptian', 31.9, 27.3, 2),
-    ('gizeh', 'Gizeh', 'egyptian', 30.4, 30.45, 2), ('alesia', 'Alesia', 'gallic', 4.9, 48.0, 2), ('lutetia', 'Lutetia', 'gallic', 2.1, 48.5, 2), ('mattium', 'Mattium', 'germanic', 9.6, 50.9, 2), ('asciburgium', 'Asciburgium', 'germanic', 17.6, 51.4, 2),
-    ('salona', 'Salona', 'illyrian', 16.6, 43.75, 2), ('segestica', 'Segestica', 'illyrian', 16.3, 45.05, 2), ('seuthopolis', 'Seuthopolis', 'thracian', 25.4, 42.35, 2), ('kabyle', 'Tomis', 'thracian', 27.9, 44.0, 2),
+    ('syrakusai', 'Syrakusai', 'greek', 15.1, 37.15, 2), ('utica', 'Utica', 'carthaginian', 8.5, 37.0, 2), ('carthagonova', 'Carthago Nova', 'carthaginian', -1.0, 37.8, 2), ('thebai', 'Thebai', 'egyptian', 31.9, 27.3, 2),
+    ('alexandreia', 'Alexandreia', 'egyptian', 29.75, 31.05, 2), ('alesia', 'Alesia', 'gallic', 4.9, 48.0, 2), ('lutetia', 'Lutetia', 'gallic', 2.1, 48.5, 2), ('mattium', 'Mattium', 'germanic', 9.6, 50.9, 2), ('asciburgium', 'Asciburgium', 'germanic', 17.6, 51.4, 2),
+    ('salona', 'Salona', 'illyrian', 16.6, 43.75, 2), ('segestica', 'Segestica', 'illyrian', 16.3, 45.05, 2), ('seuthopolis', 'Seuthopolis', 'thracian', 25.4, 42.35, 2), ('tomis', 'Tomis', 'thracian', 27.9, 44.0, 2),
     ('neapolis', 'Neapolis Skythika', 'scythian', 34.2, 45.2, 2), ('tanais', 'Tanais', 'scythian', 39.6, 47.8, 2),
 ]
+# villages: people, then name, lon, lat; each is moved to the nearest good ground (see settle)
+VILLAGES = {
+    'roman': [('Arretium', 11.9, 43.5), ('Ariminum', 12.5, 44.1), ('Ancona', 13.4, 43.5), ('Genua', 8.6, 44.35), ('Aquileia', 13.3, 45.9), ('Bononia', 11.4, 44.5), ('Luna', 10.2, 44.0), ('Beneventum', 15.4, 41.4), ('Reate', 13.4, 42.7),
+              ('Cosentia', 16.3, 39.4), ('Caralis', 9.1, 39.3), ('Aleria', 9.4, 42.1), ('Volsinii', 11.6, 42.7), ('Aternum', 14.2, 42.4), ('Verona', 11.0, 45.7), ('Brundisium', 17.7, 40.5), ('Luceria', 15.4, 41.7), ('Tarraco', 1.1, 41.2), ('Rhegium', 16.0, 38.2)],
+    'greek': [('Olympia', 21.6, 37.7), ('Delphoi', 22.4, 38.6), ('Larissa', 22.3, 39.6), ('Pella', 22.4, 40.8), ('Philippoi', 24.3, 41.1), ('Byzantion', 28.6, 41.2), ('Ephesos', 27.6, 38.0), ('Miletos', 28.0, 37.4), ('Pergamon', 27.4, 39.1),
+              ('Knossos', 24.2, 34.77), ('Ambrakia', 20.9, 39.2), ('Taras', 16.7, 40.7), ('Kroton', 16.8, 39.1), ('Akragas', 13.6, 37.4), ('Massalia', 5.6, 43.5), ('Emporion', 2.8, 42.2), ('Kyrene', 21.8, 32.6), ('Kition', 33.0, 34.93), ('Sinope', 35.0, 41.7),
+              ('Trapezus', 39.6, 40.8), ('Tarsos', 34.9, 37.0), ('Antiocheia', 36.5, 36.4), ('Damaskos', 36.6, 33.5), ('Edessa', 39.4, 37.1), ('Lampsakos', 27.0, 40.2), ('Herakleia', 31.6, 41.1), ('Attaleia', 30.7, 37.0)],
+    'carthaginian': [('Hadrumetum', 10.4, 35.7), ('Hippo Regius', 7.2, 36.7), ('Saldae', 5.1, 36.6), ('Icosium', 3.0, 36.5), ('Siga', -1.3, 35.1), ('Rusaddir', -2.9, 35.0), ('Tingis', -5.7, 35.5), ('Gades', -6.0, 36.6), ('Malaka', -4.4, 36.9), ('Lilybaion', 12.7, 37.75),
+                     ('Leptis Magna', 14.3, 32.5), ('Oea', 13.1, 32.7), ('Takape', 10.0, 34.0), ('Melita', 14.4, 35.9), ('Tharros', 8.7, 39.9), ('Saguntum', -0.5, 39.6), ('Olisipo', -9.0, 38.8), ('Tyros', 35.4, 33.3), ('Byblos', 35.8, 34.2)],
+    'egyptian': [('Bubastis', 32.0, 30.3), ('Pelusion', 32.7, 30.9), ('Hermopolis', 30.4, 28.4), ('Abydos', 31.0, 26.9), ('Ammonion', 25.5, 29.2), ('Paraitonion', 27.2, 31.1), ('Gaza', 34.6, 31.5), ('Berenike', 33.6, 27.6), ('Oasis Maior', 28.5, 27.2)],
+    'gallic': [('Gergovia', 2.9, 45.9), ('Avaricum', 2.2, 47.1), ('Genava', 6.0, 46.0), ('Burdigala', -0.5, 44.8), ('Tolosa', 1.5, 43.6), ('Nemausus', 4.1, 43.9), ('Vesontio', 6.0, 47.3), ('Samarobriva', 2.4, 49.9), ('Durocortorum', 4.2, 49.4), ('Condate', -1.6, 48.1),
+               ('Lugdunum', 5.4, 45.6), ('Divodurum', 6.2, 49.2), ('Londinion', -0.2, 51.6), ('Numantia', -2.4, 41.7), ('Toletum', -4.0, 39.8), ('Bracara', -8.2, 41.5), ('Gordion', 31.9, 39.6), ('Ankyra', 33.6, 39.9), ('Limonum', 0.3, 46.5)],
+    'germanic': [('Treva', 10.2, 53.6), ('Idistaviso', 9.2, 52.3), ('Aliso', 7.6, 51.6), ('Eburodunum', 16.6, 49.3), ('Rugium', 15.4, 53.8), ('Siatutanda', 7.4, 53.1), ('Locoritum', 10.4, 49.7), ('Lupfurdum', 12.6, 51.2), ('Navalia', 6.2, 52.2), ('Ascaucalis', 18.6, 53.1), ('Vindobona', 16.0, 48.4),
+                 ('Carrodunum', 20.0, 50.2), ('Semnonum', 13.5, 52.6)],
+    'illyrian': [('Rhizon', 18.5, 42.8), ('Daorson', 17.7, 43.3), ('Iader', 15.4, 44.2), ('Nesactium', 13.95, 45.1), ('Sirmium', 19.4, 45.2), ('Emona', 14.6, 46.0), ('Bylazora', 21.6, 41.8), ('Ulpiana', 21.2, 42.7), ('Byllis', 19.9, 40.5), ('Naissos', 21.9, 43.4), ('Aquincum', 18.7, 47.4)],
+    'thracian': [('Kabyle', 26.6, 42.5), ('Serdika', 23.3, 42.7), ('Bizye', 27.8, 41.7), ('Ainos', 26.3, 40.9), ('Argidava', 21.8, 45.2), ('Piroboridava', 27.3, 46.2), ('Napoka', 23.5, 46.9), ('Odessos', 27.7, 43.2), ('Drobeta', 22.5, 44.5), ('Novae', 25.4, 43.5), ('Porolissum', 22.6, 47.4)],
+    'scythian': [('Olbia', 32.0, 46.8), ('Kamianka', 34.6, 47.4), ('Pantikapaion', 36.2, 45.3), ('Tyras', 30.0, 46.4), ('Amadoka', 30.9, 49.2), ('Metropolis', 36.4, 48.6), ('Naubaris', 37.6, 47.6), ('Exopolis', 41.2, 50.2), ('Serimon', 33.0, 51.6), ('Azagarion', 36.8, 51.2), ('Gorgippia', 38.2, 45.0)],
+}
 VOLCANOES = [('vesuvius', 14.42, 41.02, 122, 190, 24), ('aetna', 14.72, 37.9, 182, 290, 30)]          # height, radius at the foot, radius of the crater
 COLORS = dict(roman=(196, 44, 40), carthaginian=(150, 80, 190), egyptian=(226, 176, 40), greek=(50, 120, 220), gallic=(60, 160, 80), germanic=(120, 128, 140), illyrian=(30, 160, 160), thracian=(170, 70, 40), scythian=(216, 130, 50))
 
@@ -204,6 +223,7 @@ def build(path):
         f = smooth((grid(lon, lat) - r) / 230)
         high = high * f + np.minimum(high, 5 + 1.2 * np.clip(n1, -1, 2)) * (1 - f)
         rough = np.minimum(rough, f)
+    villages = settle(coast, river, high, rough)
     # climate
     lat = np.interp(1 - (np.arange(H) + 0.5) / H, CY, TY)[:, None] + 0.5 * noise(40, 150, 4)
     lon = np.interp((np.arange(W) + 0.5) / W, CX, TX)[None, :] + 0.6 * n1
@@ -212,7 +232,7 @@ def build(path):
     wet += 0.35 * np.exp(-((np.hypot(lon - 6.8, (lat - 36.9) * 1.6)) / 3.2) ** 2) - 0.12 * np.clip((lon - 34) / 5, 0, 1) * (lat < 41)
     nile = near([c for n, w, c in RIVERS if n == 'nil'], 2000)
     wet = np.maximum(wet, 0.62 * np.exp(-(nile / 150) ** 2)) + 0.06 * n1
-    return dict(coast=coast, high=high, river=river, warm=warm, wet=np.clip(wet, 0, 1), rough=rough, n=n2)
+    return dict(coast=coast, high=high, river=river, warm=warm, wet=np.clip(wet, 0, 1), rough=rough, n=n2, villages=villages)
 
 
 ORIGIN = (int(round(float(bx(12.62)))), int(round(float(bz(41.95)))))
@@ -228,9 +248,42 @@ def store(w, out):
     Image.fromarray(np.stack([b(w['warm']), b(w['wet']), b(w['rough'])], 2)).save(f'{out}/climate.png')
     at = lambda lon, lat: (int(round(float(bx(lon)))) - ORIGIN[0], int(round(float(bz(lat)))) - ORIGIN[1])
     d = {'step': PX, 'x': -ORIGIN[0], 'z': -ORIGIN[1],
-         'towns': [dict(id=i, name=n, culture=c, x=at(a, b)[0], z=at(a, b)[1], rank=r) for i, n, c, a, b, r in TOWNS],
+         'towns': [dict(id=i, name=n, culture=c, x=at(a, b)[0], z=at(a, b)[1], rank=r) for i, n, c, a, b, r in TOWNS]
+                  + [dict(id=n.lower().replace(' ', '_'), name=n, culture=c, x=int(x * PX + 4) - ORIGIN[0], z=int(z * PX + 4) - ORIGIN[1], rank=1) for n, c, x, z in w['villages']],
          'volcanoes': [dict(id=i, x=at(a, b)[0], z=at(a, b)[1], height=h, radius=r, crater=c) for i, a, b, h, r, c in VOLCANOES]}
     json.dump(d, open(f'{out}/places.json', 'w'), indent=1, ensure_ascii=False)
+
+
+def settle(coast, river, high, rough):
+    """Puts every village on the nearest dry and fairly even ground, clear of the towns and of each other, and evens out its land a little. Returns [(name, people, column, row)]."""
+    even = nd.maximum_filter(high, 17) - nd.minimum_filter(high, 17)
+    dry = nd.minimum_filter(np.minimum(coast - 6, river), 21)
+    taken = [(float(bx(a)) / PX, float(bz(b)) / PX, 345 if r == 3 else 235) for _, _, _, a, b, r in TOWNS] + [(float(bx(a)) / PX, float(bz(b)) / PX, r + 90) for _, a, b, _, r, _ in VOLCANOES]
+    out = []
+    yy, xx = np.mgrid[:H, :W]
+    for people, list_ in VILLAGES.items():
+        for name, lon, lat in list_:
+            cx, cz = float(bx(lon)) / PX, float(bz(lat)) / PX
+            x0, x1, z0, z1 = max(14, int(cx) - 62), min(W - 14, int(cx) + 63), max(14, int(cz) - 62), min(H - 14, int(cz) + 63)
+            box = np.s_[z0:z1, x0:x1]
+            far = np.hypot(xx[box] - cx, yy[box] - cz)
+            cost = far + 1.1 * np.maximum(0, even[box] - 9) + 0.12 * high[box]
+            cost = np.where((dry[box] < 12) | (far > 60), 1e6, cost)
+            for tx, tz, r in taken:
+                cost = np.where(np.hypot(xx[box] - tx, yy[box] - tz) * PX < r, 1e6, cost)
+            i = np.unravel_index(cost.argmin(), cost.shape)
+            if cost[i] >= 1e5:
+                print('no land for', name)
+                continue
+            col, row = x0 + int(i[1]), z0 + int(i[0])
+            taken.append((col, row, 250))
+            out.append((name, people, col, row))
+            d = np.hypot(xx - col, yy - row) * PX
+            f = smooth((d - 75) / 130)
+            level = float(high[row - 7:row + 8, col - 7:col + 8].mean())
+            high[:] = high * f + (0.8 * level + 0.2 * high) * (1 - f)
+            rough[:] = np.minimum(rough, 0.25 + 0.75 * f)
+    return out
 
 
 def picture(w, out):
@@ -258,6 +311,9 @@ def picture(w, out):
     im = Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8))
     dr = ImageDraw.Draw(im)
     bold = lambda s: ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', s)
+    for name, culture, x, y in w['villages']:
+        dr.ellipse([x - 4, y - 4, x + 4, y + 4], fill=COLORS[culture], outline='white', width=1)
+        dr.text((x, y + 5), name, font=bold(10), anchor='ma', fill='white', stroke_width=1, stroke_fill=(20, 16, 12))
     for _, name, culture, lon, lat, rank in sorted(TOWNS, key=lambda t: t[5]):
         x, y = float(bx(lon)) / PX, float(bz(lat)) / PX
         s = 11 if rank == 3 else 6

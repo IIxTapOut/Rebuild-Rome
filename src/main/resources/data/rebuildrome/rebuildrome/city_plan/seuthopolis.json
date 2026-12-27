@@ -1,0 +1,607 @@
+{
+ "people": "seuthopolis",
+ "packs": {
+  "seuthopolis": {
+   "name": "Seuthopolis",
+   "path": "rebuildrome/thracia"
+  }
+ },
+ "style": "thracian",
+ "buildings": [
+  {
+   "pack": "seuthopolis",
+   "path": "capital/agora",
+   "site": "forum",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "seuthopolis",
+   "path": "sanctuary",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "seuthopolis",
+   "path": "capital/basin",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "seuthopolis",
+   "path": "capital/sun_stone",
+   "site": "filler",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "seuthopolis",
+   "path": "chief_hall",
+   "site": "town",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south"
+  },
+  {
+   "pack": "seuthopolis",
+   "path": "house",
+   "site": "town",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "spread": 2
+  },
+  {
+   "pack": "seuthopolis",
+   "path": "capital/market",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "seuthopolis",
+   "path": "capital/dragon",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "seuthopolis",
+   "path": "capital/vines",
+   "site": "town",
+   "tiers": [
+    1,
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "seuthopolis",
+   "path": "orchard",
+   "site": "filler",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "seuthopolis",
+   "path": "hut",
+   "site": "town",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "spread": 2
+  },
+  {
+   "pack": "seuthopolis",
+   "path": "capital/falx_hall",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "seuthopolis",
+   "path": "capital/fire",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "seuthopolis",
+   "path": "capital/pillars",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "seuthopolis",
+   "path": "vineyard",
+   "site": "town",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "seuthopolis",
+   "path": "smithy",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "seuthopolis",
+   "path": "granary",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "seuthopolis",
+   "path": "tower",
+   "site": "town",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "seuthopolis",
+   "path": "vineyard",
+   "site": "outside",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "seuthopolis",
+   "path": "orchard",
+   "site": "outside",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  }
+ ],
+ "core": {
+  "radius": 90,
+  "along": 0,
+  "across": 0,
+  "quarters": [
+   [
+    {
+     "depth": 39,
+     "blocks": [
+      {
+       "length": 39,
+       "lots": [
+        {
+         "id": "seuthopolis:capital/agora",
+         "side": "south",
+         "at": 1
+        }
+       ]
+      },
+      {
+       "length": 25,
+       "lots": [
+        {
+         "id": "seuthopolis:sanctuary",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "seuthopolis:capital/basin",
+         "side": "north",
+         "at": 2
+        },
+        {
+         "id": "seuthopolis:capital/sun_stone",
+         "side": "north",
+         "at": 13
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 41,
+     "blocks": [
+      {
+       "length": 31,
+       "lots": [
+        {
+         "id": "seuthopolis:chief_hall",
+         "side": "south",
+         "at": 1
+        }
+       ]
+      },
+      {
+       "length": 21,
+       "lots": [
+        {
+         "id": "seuthopolis:house",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "seuthopolis:house",
+         "side": "north",
+         "at": 1
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    {
+     "depth": 37,
+     "blocks": [
+      {
+       "length": 39,
+       "lots": [
+        {
+         "id": "seuthopolis:capital/market",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "seuthopolis:capital/basin",
+         "side": "north",
+         "at": 5
+        },
+        {
+         "id": "seuthopolis:capital/dragon",
+         "side": "north",
+         "at": 16
+        },
+        {
+         "id": "seuthopolis:capital/basin",
+         "side": "north",
+         "at": 25
+        }
+       ]
+      },
+      {
+       "length": 27,
+       "lots": [
+        {
+         "id": "seuthopolis:capital/vines",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "seuthopolis:orchard",
+         "side": "north",
+         "at": 7
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 35,
+     "blocks": [
+      {
+       "length": 63,
+       "lots": [
+        {
+         "id": "seuthopolis:house",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "seuthopolis:house",
+         "side": "south",
+         "at": 22
+        },
+        {
+         "id": "seuthopolis:house",
+         "side": "south",
+         "at": 43
+        },
+        {
+         "id": "seuthopolis:hut",
+         "side": "north",
+         "at": 2
+        },
+        {
+         "id": "seuthopolis:hut",
+         "side": "north",
+         "at": 17
+        },
+        {
+         "id": "seuthopolis:hut",
+         "side": "north",
+         "at": 32
+        },
+        {
+         "id": "seuthopolis:hut",
+         "side": "north",
+         "at": 47
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    {
+     "depth": 35,
+     "blocks": [
+      {
+       "length": 39,
+       "lots": [
+        {
+         "id": "seuthopolis:capital/falx_hall",
+         "side": "north",
+         "at": 1
+        }
+       ]
+      },
+      {
+       "length": 27,
+       "lots": [
+        {
+         "id": "seuthopolis:capital/vines",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "seuthopolis:capital/fire",
+         "side": "south",
+         "at": 4
+        },
+        {
+         "id": "seuthopolis:capital/pillars",
+         "side": "south",
+         "at": 15
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 35,
+     "blocks": [
+      {
+       "length": 63,
+       "lots": [
+        {
+         "id": "seuthopolis:house",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "seuthopolis:house",
+         "side": "north",
+         "at": 22
+        },
+        {
+         "id": "seuthopolis:house",
+         "side": "north",
+         "at": 43
+        },
+        {
+         "id": "seuthopolis:hut",
+         "side": "south",
+         "at": 2
+        },
+        {
+         "id": "seuthopolis:hut",
+         "side": "south",
+         "at": 17
+        },
+        {
+         "id": "seuthopolis:hut",
+         "side": "south",
+         "at": 32
+        },
+        {
+         "id": "seuthopolis:hut",
+         "side": "south",
+         "at": 47
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    {
+     "depth": 41,
+     "blocks": [
+      {
+       "length": 34,
+       "lots": [
+        {
+         "id": "seuthopolis:chief_hall",
+         "side": "north",
+         "at": 2
+        },
+        {
+         "id": "seuthopolis:vineyard",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "seuthopolis:vineyard",
+         "side": "south",
+         "at": 18
+        }
+       ]
+      },
+      {
+       "length": 27,
+       "lots": [
+        {
+         "id": "seuthopolis:capital/vines",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "seuthopolis:orchard",
+         "side": "south",
+         "at": 7
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 37,
+     "blocks": [
+      {
+       "length": 42,
+       "lots": [
+        {
+         "id": "seuthopolis:smithy",
+         "side": "north",
+         "at": 3
+        },
+        {
+         "id": "seuthopolis:granary",
+         "side": "north",
+         "at": 22
+        },
+        {
+         "id": "seuthopolis:house",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "seuthopolis:house",
+         "side": "south",
+         "at": 22
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  ]
+ }
+}

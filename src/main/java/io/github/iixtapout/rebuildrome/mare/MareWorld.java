@@ -61,6 +61,15 @@ public final class MareWorld {
 
     public static List<Place> places() { map(); return places; }
 
+    private static List<io.github.iixtapout.rebuildrome.settlement.gen.RealmMap.Region> realms;
+
+    /** Whose land is whose, for the great map. */
+    public static synchronized List<io.github.iixtapout.rebuildrome.settlement.gen.RealmMap.Region> realms() {
+        if (realms == null) realms = io.github.iixtapout.rebuildrome.settlement.gen.RealmMap.drawn(places().stream().sorted(java.util.Comparator.comparingInt(p -> -p.rank()))
+                .map(p -> new io.github.iixtapout.rebuildrome.settlement.gen.Realms.Seat(p.culture(), p.x(), p.z())).toList(), map()::coast);
+        return realms;
+    }
+
     private static InputStream open(String file) { return MareWorld.class.getResourceAsStream("/data/rebuildrome/rebuildrome/mare/" + file); }
 
     private static void load() {

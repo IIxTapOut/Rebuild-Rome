@@ -41,6 +41,8 @@ public final class SettlementSpawner {
         final int cx, cz;
         /** Places that could do, the best first. */
         final List<int[]> places;
+        /** In the drawn world: whose village it is and what it is called. */
+        io.github.iixtapout.rebuildrome.mare.MareWorld.Place drawn;
         int x, z, tried;
         long since;
         io.github.iixtapout.rebuildrome.settlement.build.PlacementQueue.Ticket works;
@@ -68,12 +70,34 @@ public final class SettlementSpawner {
         if (now % CHECK_INTERVAL != 0) return;
         int spacing = RRConfig.SETTLEMENT_SPACING.get();
         SettlementManager manager = SettlementManager.get(level);
+        if (io.github.iixtapout.rebuildrome.mare.MareWorld.is(level)) { drawn(level, manager); return; }
         for (ServerPlayer player : level.players()) {
             int pcx = SettlementCells.cellOf(player.getBlockX(), spacing), pcz = SettlementCells.cellOf(player.getBlockZ(), spacing);
             for (int dz = -1; dz <= 1; dz++)
                 for (int dx = -1; dx <= 1; dx++) tryCell(level, manager, player, pcx + dx, pcz + dz, spacing);
         }
     }
+
+    /** Where a village of the drawn map may stand, blocks from its place: the first that does is taken. */
+    private static final int[][] ABOUT = {{0, 0}, {28, 0}, {-28, 0}, {0, 28}, {0, -28}, {40, 40}, {-40, 40}, {40, -40}, {-40, -40}};
+
+    /** The drawn world has its villages at fixed places, with their people and name (Finn, 27.12.: no Roman village at Memphis). */
+    private static void drawn(ServerLevel level, SettlementManager manager) {
+        var all = io.github.iixtapout.rebuildrome.mare.MareWorld.places();
+        for (int i = 0; i < all.size(); i++) {
+            var p = all.get(i);
+            long key = SettlementCells.key(DRAWN + i, DRAWN);
+            if (p.rank() > 1 || manager.isCellProcessed(key) || SITES.containsKey(key)) continue;
+            double near = level.players().stream().filter(q -> !q.isSpectator()).mapToDouble(q -> Math.hypot(q.getX() - p.x(), q.getZ() - p.z())).min().orElse(1e9);
+            if (near > REACH || near > 150 && SITES.values().stream().anyMatch(s -> s.works == null) || tooCloseToColony(level, p.x(), p.z())) continue;
+            Site s = new Site(DRAWN + i, DRAWN, java.util.Arrays.stream(ABOUT).map(o -> new int[]{p.x() + o[0], p.z() + o[1]}).toList(), level.getGameTime());
+            s.drawn = p;
+            SITES.put(key, s);
+        }
+    }
+
+    /** Far off all cells of a world. */
+    private static final int DRAWN = 4_000_000;
 
     private static void tryCell(ServerLevel level, SettlementManager manager, ServerPlayer player, int cx, int cz, int spacing) {
         long key = SettlementCells.key(cx, cz);
@@ -159,6 +183,11 @@ public final class SettlementSpawner {
         int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, s.x, s.z);
         BlockPos center = new BlockPos(s.x, y, s.z);
         Holder<Biome> biome = level.getBiome(center);
+        if (s.drawn != null) {
+            var founded = SettlementService.found(level, center, s.drawn.culture(), 1, seed ^ key, 4, s.drawn.name());
+            RebuildRome.LOGGER.info("{} ({}): {}", s.drawn.name(), s.drawn.culture(), founded.isPresent() ? "founded" : "no room at " + center.toShortString());
+            return founded.map(f -> f.built().ticket()).orElse(null);
+        }
         if (biome.is(BiomeTags.IS_OCEAN) || biome.is(BiomeTags.IS_RIVER) || biome.is(BiomeTags.IS_DEEP_OCEAN)) {
             RebuildRome.LOGGER.info("Cell {},{}: water", s.cx, s.cz);
             return null;

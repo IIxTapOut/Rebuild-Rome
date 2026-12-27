@@ -53,7 +53,7 @@ final class CapitalSites {
         /** In the drawn world every capital has its place. */
         private int[] fixed(CapitalDefinition d) {
             if (!drawn) return null;
-            return io.github.iixtapout.rebuildrome.mare.MareWorld.places().stream().filter(p -> p.rank() == 3 && p.culture().equals(d.culture())).findFirst().map(p -> new int[]{p.x(), p.z()}).orElse(null);
+            return io.github.iixtapout.rebuildrome.mare.MareWorld.places().stream().filter(p -> d.town() ? p.id().equals(d.id()) : p.rank() == 3 && p.culture().equals(d.culture())).findFirst().map(p -> new int[]{p.x(), p.z()}).orElse(null);
         }
 
         static World of(ServerLevel level) { return of(level, level.getSharedSpawnPos()); }
@@ -147,12 +147,12 @@ final class CapitalSites {
      * promising places are then moved about until the ground is as even as it gets.
      */
     static BlockPos city(World level, CapitalDefinition d, List<Avoid> avoid, long seed) {
+        int[] fixed = level.fixed(d);
+        if (fixed != null && !d.home()) return new BlockPos(fixed[0], level.floor.applyAsInt(fixed[0], fixed[1]), fixed[1]);
         if (CityCatalog.INSTANCE.core(d.people()) != null) {
             Home h = home(level, d, avoid, false);
             return h == null ? null : h.site;
         }
-        int[] fixed = level.fixed(d);
-        if (fixed != null) return new BlockPos(fixed[0], level.floor.applyAsInt(fixed[0], fixed[1]), fixed[1]);
         if (d.wonder().shore()) {                                               // a harbour town lies by the sea: rather on foreign ground than inland
             BlockPos at = city(level, d, avoid, seed, true, false);
             if (at == null) at = city(level, d, avoid, seed, true, true);

@@ -53,19 +53,27 @@ public final class CapitalService {
         ServerLevel level = event.getServer().overworld();
         if (level.players().isEmpty()) return;                                // nobody plays: nothing to look for (and tests stay among themselves)
         CapitalState st = CapitalState.get(level);
-        for (CapitalDefinition d : CapitalDefinition.Registry.INSTANCE.all()) {
-            Capital c = st.of(d.culture());
+        for (CapitalDefinition d : CapitalDefinition.Registry.INSTANCE.all(level)) {
+            Capital c = st.of(d.id());
             if (c == null) search(level, st, d);
             else if (c.phase == Phase.SITE) {
-                if (someone(level, c.site, APPROACH)) begin(level, c);
+                if (someone(level, c.site, APPROACH) && turn(st, d)) begin(level, c);
             } else if (c.phase == Phase.BUILDING || c.phase == Phase.STANDING && !c.wonderBuilt) works(level, c).tick();
             else if (c.phase == Phase.STANDING) {
-                siege(level, st, c);
-                if (event.getServer().getTickCount() % 400 == 23 && level.isLoaded(c.site) && someone(level, c.site, 90)) RulerService.enthrone(level, c);
+                if (!d.town()) siege(level, st, c);
+                if (!d.town() && event.getServer().getTickCount() % 400 == 23 && level.isLoaded(c.site) && someone(level, c.site, 90)) RulerService.enthrone(level, c);
             }
         }
         rumours(level, st);
         if (!st.realmsTold()) realms(level, st);
+    }
+
+    /** One great city after the other: the towns wait until the capitals near by stand, those of the Romans until there is a Rome they belong to. */
+    private static boolean turn(CapitalState st, CapitalDefinition d) {
+        if (!d.town()) return true;
+        for (Capital o : st.all()) if (o.phase == Phase.BUILDING) return false;
+        Capital seat = st.of(d.culture());
+        return seat == null || seat.phase == Phase.STANDING || seat.phase == Phase.NOWHERE || !seat.definition().home();
     }
 
     /** As soon as it is known where the kings sit, their realms are drawn on everybody's map, roughly. */
@@ -90,7 +98,7 @@ public final class CapitalService {
     }
 
     /** The works of this very capital; those of one that has been given up meanwhile are of no use to it. */
-    private static CapitalWorks works(ServerLevel level, Capital c) { return WORKS.compute(c.culture, (k, w) -> w != null && w.of(c) ? w : new CapitalWorks(level, c)); }
+    private static CapitalWorks works(ServerLevel level, Capital c) { return WORKS.compute(c.id, (k, w) -> w != null && w.of(c) ? w : new CapitalWorks(level, c)); }
 
     /** 0–1 while it is being built, 1 when it stands, −1 before. */
     public static double progress(ServerLevel level, Capital c) {
@@ -100,17 +108,17 @@ public final class CapitalService {
     // ------------------------------------------------------------------ the place
 
     private static void search(ServerLevel level, CapitalState st, CapitalDefinition d) {
-        var f = SEARCHES.get(d.culture());
+        var f = SEARCHES.get(d.id());
         if (f == null) {
             if (!SEARCHES.isEmpty()) return;                                    // one after the other, so that they keep their distance
             var avoid = avoid(level, st, null);
-            for (BlockPos p : TRIED.getOrDefault(d.culture(), List.of())) avoid.add(new CapitalSites.Avoid(p.getX(), p.getZ(), 90));
-            SEARCHES.put(d.culture(), CompletableFuture.supplyAsync(() -> CapitalSites.city(CapitalSites.World.of(level), d, avoid, level.getSeed()), io.github.iixtapout.rebuildrome.core.Surveyor.thread()));
+            for (BlockPos p : TRIED.getOrDefault(d.id(), List.of())) avoid.add(new CapitalSites.Avoid(p.getX(), p.getZ(), 90));
+            SEARCHES.put(d.id(), CompletableFuture.supplyAsync(() -> CapitalSites.city(CapitalSites.World.of(level), d, avoid, level.getSeed()), io.github.iixtapout.rebuildrome.core.Surveyor.thread()));
             return;
         }
         if (!f.isDone()) return;
-        SEARCHES.remove(d.culture());
-        Capital c = new Capital(d.culture());
+        SEARCHES.remove(d.id());
+        Capital c = new Capital(d.id());
         BlockPos at = null;
         try {
             at = f.join();
@@ -119,18 +127,26 @@ public final class CapitalService {
         }
         if (at == null) c.phase = Phase.NOWHERE;
         else c.site = at;
-        c.ruler = d.rulers().get(Math.floorMod(level.getSeed() ^ d.culture().hashCode(), d.rulers().size()));
+        c.ruler = d.rulers().isEmpty() ? "" : d.rulers().get(Math.floorMod(level.getSeed() ^ d.culture().hashCode(), d.rulers().size()));
         st.put(c);
     }
 
+    /** A world is opened: is it the drawn one, whose cities have plans of their own? */
+    public static void onLevelLoad(net.neoforged.neoforge.event.level.LevelEvent.Load event) {
+        if (event.getLevel() instanceof ServerLevel l && l.dimension() == net.minecraft.world.level.Level.OVERWORLD) world(l);
+    }
+
+    private static void world(ServerLevel level) { CapitalDefinition.Registry.INSTANCE.world(io.github.iixtapout.rebuildrome.mare.MareWorld.is(level)); }
+
     /** Finds the place of Rome round the start of a new world and puts it down; returns where one arrives, {x, y, z, side one looks to}, or null. */
     public static int[] home(ServerLevel level, BlockPos start) {
+        world(level);
         CapitalState st = CapitalState.get(level);
         for (CapitalDefinition d : CapitalDefinition.Registry.INSTANCE.all()) {
-            if (!d.home() || st.of(d.culture()) != null) continue;
+            if (!d.home() || st.of(d.id()) != null) continue;
             var h = CapitalSites.home(CapitalSites.World.of(level, start), d, List.of(), true);
             if (h == null) return null;
-            Capital c = new Capital(d.culture());
+            Capital c = new Capital(d.id());
             c.site = h.site();
             c.ruler = d.rulers().get(Math.floorMod(level.getSeed() ^ d.culture().hashCode(), d.rulers().size()));
             st.put(c);
@@ -146,6 +162,12 @@ public final class CapitalService {
         return null;
     }
 
+    /** The realm Rome is the head of, null as long as she does not stand. */
+    public static String romanFaction(ServerLevel level) {
+        Capital r = rome(level);
+        return r == null || r.settlement == null ? null : SettlementManager.get(level).get(r.settlement).map(SettlementState::factionId).orElse(null);
+    }
+
     /** How long villages wait for the capitals to be found, in ticks since the server started. */
     private static final int PATIENCE = 20 * 300;
 
@@ -154,8 +176,8 @@ public final class CapitalService {
         if (!RRConfig.CAPITALS.get()) return List.of();
         CapitalState st = CapitalState.get(level);
         List<io.github.iixtapout.rebuildrome.settlement.gen.Realms.Seat> out = new ArrayList<>();
-        for (CapitalDefinition d : CapitalDefinition.Registry.INSTANCE.all()) {
-            Capital c = st.of(d.culture());
+        for (CapitalDefinition d : CapitalDefinition.Registry.INSTANCE.all(level)) {
+            Capital c = st.of(d.id());
             if (c == null) { if (level.getServer().getTickCount() < PATIENCE) return null; }
             else if (c.phase != Phase.NOWHERE) out.add(new io.github.iixtapout.rebuildrome.settlement.gen.Realms.Seat(c.culture, c.site.getX(), c.site.getZ()));
         }
@@ -186,7 +208,7 @@ public final class CapitalService {
         for (BlockPos p : Integrations.colonies().colonyCenters(level))
             if (Math.hypot(p.getX() - c.site.getX(), p.getZ() - c.site.getZ()) < 300 + c.definition().radius()) {     // the player was faster
                 RebuildRome.LOGGER.info("[Capital] a colony stands where {} was to lie, looking for another place", c.definition().name());
-                CapitalState.get(level).remove(c.culture);
+                CapitalState.get(level).remove(c.id);
                 return;
             }
         c.phase = Phase.BUILDING;
@@ -195,13 +217,13 @@ public final class CapitalService {
     }
 
     /** Founds the capital at a given place at once (commands, tests, pictures). */
-    public static Capital found(ServerLevel level, String culture, BlockPos at) {
-        CapitalDefinition d = CapitalDefinition.Registry.INSTANCE.of(culture);
+    public static Capital found(ServerLevel level, String id, BlockPos at) {
+        CapitalDefinition d = CapitalDefinition.Registry.INSTANCE.of(id);
         if (d == null) return null;
-        WORKS.remove(culture);
-        Capital c = new Capital(culture);
+        WORKS.remove(id);
+        Capital c = new Capital(id);
         c.site = at;
-        c.ruler = d.rulers().getFirst();
+        c.ruler = d.rulers().isEmpty() ? "" : d.rulers().getFirst();
         c.phase = Phase.BUILDING;
         CapitalState.get(level).put(c);
         works(level, c);
@@ -217,11 +239,11 @@ public final class CapitalService {
     /** The place did not do: the next best one is looked for, in the background as before. */
     static void elsewhere(ServerLevel level, Capital c) {
         CapitalState st = CapitalState.get(level);
-        WORKS.remove(c.culture);
-        List<BlockPos> tried = TRIED.computeIfAbsent(c.culture, k -> new ArrayList<>());
+        WORKS.remove(c.id);
+        List<BlockPos> tried = TRIED.computeIfAbsent(c.id, k -> new ArrayList<>());
         tried.add(c.site);
-        if (tried.size() >= 6) c.phase = Phase.NOWHERE;
-        else st.remove(c.culture);
+        if (tried.size() >= 6 || io.github.iixtapout.rebuildrome.mare.MareWorld.is(level)) c.phase = Phase.NOWHERE;       // on the drawn map there is no other place
+        else st.remove(c.id);
         st.setDirty();
     }
 
@@ -233,37 +255,41 @@ public final class CapitalService {
         CityPlan plan = city.plan;
         Rect forum = plan.forum().rect();
         BlockPos center = new BlockPos(city.x0 + forum.centerX(), plan.forum().level() + 1, city.z0 + forum.centerZ());
-        String faction = Integrations.factions().createAiFaction(d.name(), c.culture).orElse(null);
-        SettlementState s = new SettlementState(UUID.randomUUID(), c.culture, d.name(), center, new BlockPos(city.x0, center.getY(), city.z0), 5, faction, level.getGameTime());
-        s.setCapital(true);
+        String faction = d.town() && c.culture.equals("roman") ? romanFaction(level) : null;       // the towns of the Romans are Rome's
+        if (faction == null) faction = Integrations.factions().createAiFaction(d.name(), c.culture).orElse(null);
+        SettlementState s = new SettlementState(UUID.randomUUID(), c.culture, d.name(), center, new BlockPos(city.x0, center.getY(), city.z0), d.town() ? CapitalRules.TOWN_TIER : 5, faction, level.getGameTime());
+        if (d.town()) s.setTown(true);
+        else s.setCapital(true);
         boolean[] streets = new boolean[plan.w * plan.d];
         for (int i = 0; i < streets.length; i++) streets[i] = plan.streetKind[i] >= 0;
         s.setRoads(plan.w, plan.d, streets);
         s.setPlaza(forum);
         s.setLastGrowthTick(level.getGameTime());
         for (var lot : plan.lots)
-            s.plots().add(new SettlementState.PlotState(lot.rect(), lot.wish().id(), lot.turns(), 5, lot == plan.forum(), 1, lot.level()));
+            s.plots().add(new SettlementState.PlotState(lot.rect(), lot.wish().id(), lot.turns(), s.tier(), lot == plan.forum(), 1, lot.level()));
         SettlementManager.get(level).add(s);
         c.settlement = city.settlement = s.id();
         c.phase = Phase.STANDING;
-        io.github.iixtapout.rebuildrome.road.RoadService.founded(level, c.culture, s.id());
+        io.github.iixtapout.rebuildrome.road.RoadService.founded(level, c.id, s.id());
         CityState.get(level).setDirty();
         CapitalState.get(level).setDirty();
         CultureDefinition culture = CultureRegistry.INSTANCE.get(ResourceLocation.fromNamespaceAndPath(RebuildRome.MOD_ID, c.culture)).orElse(null);
         GuardPlan guards = guards(level, s);
         if (culture != null && guards != null) {
-            var men = Garrison.deploy(level, s.planOrigin(), guards, culture, CapitalRules.RANK, faction, level.getSeed() ^ c.culture.hashCode(), s.id(), 0, 0, Integer.MAX_VALUE, Garrison.strength(level, s));
+            var men = Garrison.deploy(level, s.planOrigin(), guards, culture, s.rank(), faction, level.getSeed() ^ c.id.hashCode(), s.id(), 0, 0, Integer.MAX_VALUE, Garrison.strength(level, s));
             RebuildRome.LOGGER.info("[Capital] {} stands: {} soldiers, {} gates", d.name(), men.size(), guards.gates().size());
         }
-        for (int[] q : List.of(new int[]{forum.minX() + 3, forum.maxZ() - 3}, new int[]{forum.maxX() - 3, forum.minZ() + 3}))      // two merchants for a great city
+        for (int[] q : List.of(new int[]{forum.minX() + 3, forum.maxZ() - 3}, new int[]{forum.maxX() - 3, forum.minZ() + 3}).subList(0, d.town() ? 1 : 2))      // two merchants for a great city
             io.github.iixtapout.rebuildrome.trade.SettlementMarket.spawnTrader(level, s, io.github.iixtapout.rebuildrome.military.Duty.surface(level, city.x0 + q[0], city.z0 + q[1]));
-        RulerService.enthrone(level, c);
-        CapitalLoot.fillPalace(level, c);
+        if (!d.town()) {
+            RulerService.enthrone(level, c);
+            CapitalLoot.fillPalace(level, c);
+        }
         cattle(level, city);
-        DiplomacyState.get(level).addChronicle(io.github.iixtapout.rebuildrome.diplomacy.DiplomacyService.day(level), "rebuildrome.chronicle.capital", d.name());
+        DiplomacyState.get(level).addChronicle(io.github.iixtapout.rebuildrome.diplomacy.DiplomacyService.day(level), d.town() ? "rebuildrome.chronicle.town" : "rebuildrome.chronicle.capital", d.name());
         for (ServerPlayer p : level.players())
             if (p.blockPosition().distSqr(center) < 1000.0 * 1000.0)
-                p.sendSystemMessage(Component.translatable("rebuildrome.capital.near", d.name(), Component.translatable("rebuildrome.culture." + c.culture)).withStyle(ChatFormatting.GOLD));
+                p.sendSystemMessage(Component.translatable(d.town() ? "rebuildrome.capital.town_near" : "rebuildrome.capital.near", d.name(), Component.translatable("rebuildrome.culture." + c.culture)).withStyle(ChatFormatting.GOLD));
     }
 
     /** Whatever grazed here before the city stood does not stray through its streets. */
@@ -409,7 +435,7 @@ public final class CapitalService {
     /** In every town of its people one hears where the capital lies. */
     private static void rumours(ServerLevel level, CapitalState st) {
         for (Capital c : st.all()) {
-            if (c.told || c.phase == Phase.NOWHERE || c.definition() == null) continue;
+            if (c.told || c.phase == Phase.NOWHERE || c.definition() == null || c.town()) continue;
             for (SettlementState s : SettlementManager.get(level).all()) {
                 if (!s.culture().equals(c.culture) || s.capital()) continue;
                 for (ServerPlayer p : level.players()) {

@@ -1,0 +1,8 @@
+{
+ "name": "Mediolanum",
+ "culture": "roman",
+ "town": true,
+ "radius": 96,
+ "map_color": "#B3202A",
+ "people": "mediolanum"
+}

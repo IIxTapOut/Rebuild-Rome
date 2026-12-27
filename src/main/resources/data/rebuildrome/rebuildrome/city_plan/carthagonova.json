@@ -1,0 +1,625 @@
+{
+ "people": "carthagonova",
+ "packs": {
+  "carthagonova": {
+   "name": "Carthago Nova",
+   "path": "rebuildrome/carthage"
+  }
+ },
+ "style": "carthaginian",
+ "buildings": [
+  {
+   "pack": "carthagonova",
+   "path": "capital/agora",
+   "site": "forum",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "carthagonova",
+   "path": "byrsa",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south"
+  },
+  {
+   "pack": "carthagonova",
+   "path": "capital/cistern",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "carthagonova",
+   "path": "capital/stele",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "carthagonova",
+   "path": "capital/barracks",
+   "site": "town",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "carthagonova",
+   "path": "capital/gardens",
+   "site": "town",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "carthagonova",
+   "path": "palm_garden",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "carthagonova",
+   "path": "baal_temple",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "carthagonova",
+   "path": "capital/bench",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "carthagonova",
+   "path": "house",
+   "site": "town",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "spread": 2
+  },
+  {
+   "pack": "carthagonova",
+   "path": "elephant_stable",
+   "site": "town",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "carthagonova",
+   "path": "potter",
+   "site": "town",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "carthagonova",
+   "path": "dyer",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "carthagonova",
+   "path": "capital/market",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "carthagonova",
+   "path": "tanit_well",
+   "site": "filler",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "carthagonova",
+   "path": "capital/melqart",
+   "site": "filler",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "carthagonova",
+   "path": "glassblower",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "carthagonova",
+   "path": "hut",
+   "site": "town",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "spread": 2
+  },
+  {
+   "pack": "carthagonova",
+   "path": "watch",
+   "site": "town",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "carthagonova",
+   "path": "capital/oven",
+   "site": "filler",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "carthagonova",
+   "path": "palm_garden",
+   "site": "outside",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  }
+ ],
+ "core": {
+  "radius": 92,
+  "along": 2,
+  "across": 0,
+  "quarters": [
+   [
+    {
+     "depth": 41,
+     "blocks": [
+      {
+       "length": 39,
+       "lots": [
+        {
+         "id": "carthagonova:capital/agora",
+         "side": "south",
+         "at": 1
+        }
+       ]
+      },
+      {
+       "length": 33,
+       "lots": [
+        {
+         "id": "carthagonova:byrsa",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "carthagonova:capital/cistern",
+         "side": "north",
+         "at": 2
+        },
+        {
+         "id": "carthagonova:capital/stele",
+         "side": "north",
+         "at": 13
+        },
+        {
+         "id": "carthagonova:capital/cistern",
+         "side": "north",
+         "at": 22
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 39,
+     "blocks": [
+      {
+       "length": 41,
+       "lots": [
+        {
+         "id": "carthagonova:capital/barracks",
+         "side": "south",
+         "at": 1
+        }
+       ]
+      },
+      {
+       "length": 25,
+       "lots": [
+        {
+         "id": "carthagonova:capital/gardens",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "carthagonova:palm_garden",
+         "side": "north",
+         "at": 6
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    {
+     "depth": 39,
+     "blocks": [
+      {
+       "length": 27,
+       "lots": [
+        {
+         "id": "carthagonova:baal_temple",
+         "side": "south",
+         "at": 1
+        }
+       ]
+      },
+      {
+       "length": 25,
+       "lots": [
+        {
+         "id": "carthagonova:capital/gardens",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "carthagonova:palm_garden",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "carthagonova:capital/bench",
+         "side": "north",
+         "at": 16
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 41,
+     "blocks": [
+      {
+       "length": 63,
+       "lots": [
+        {
+         "id": "carthagonova:house",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "carthagonova:house",
+         "side": "south",
+         "at": 22
+        },
+        {
+         "id": "carthagonova:house",
+         "side": "south",
+         "at": 43
+        },
+        {
+         "id": "carthagonova:house",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "carthagonova:house",
+         "side": "north",
+         "at": 22
+        },
+        {
+         "id": "carthagonova:house",
+         "side": "north",
+         "at": 43
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    {
+     "depth": 41,
+     "blocks": [
+      {
+       "length": 58,
+       "lots": [
+        {
+         "id": "carthagonova:elephant_stable",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "carthagonova:elephant_stable",
+         "side": "north",
+         "at": 30
+        },
+        {
+         "id": "carthagonova:palm_garden",
+         "side": "south",
+         "at": 7
+        },
+        {
+         "id": "carthagonova:palm_garden",
+         "side": "south",
+         "at": 22
+        },
+        {
+         "id": "carthagonova:palm_garden",
+         "side": "south",
+         "at": 37
+        }
+       ]
+      },
+      {
+       "length": 21,
+       "lots": [
+        {
+         "id": "carthagonova:house",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "carthagonova:house",
+         "side": "south",
+         "at": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 37,
+     "blocks": [
+      {
+       "length": 41,
+       "lots": [
+        {
+         "id": "carthagonova:capital/barracks",
+         "side": "north",
+         "at": 1
+        }
+       ]
+      },
+      {
+       "length": 21,
+       "lots": [
+        {
+         "id": "carthagonova:potter",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "carthagonova:dyer",
+         "side": "south",
+         "at": 1
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    {
+     "depth": 43,
+     "blocks": [
+      {
+       "length": 37,
+       "lots": [
+        {
+         "id": "carthagonova:capital/market",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "carthagonova:tanit_well",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "carthagonova:capital/melqart",
+         "side": "south",
+         "at": 14
+        },
+        {
+         "id": "carthagonova:tanit_well",
+         "side": "south",
+         "at": 25
+        }
+       ]
+      },
+      {
+       "length": 21,
+       "lots": [
+        {
+         "id": "carthagonova:glassblower",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "carthagonova:potter",
+         "side": "south",
+         "at": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 35,
+     "blocks": [
+      {
+       "length": 63,
+       "lots": [
+        {
+         "id": "carthagonova:house",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "carthagonova:house",
+         "side": "north",
+         "at": 22
+        },
+        {
+         "id": "carthagonova:house",
+         "side": "north",
+         "at": 43
+        },
+        {
+         "id": "carthagonova:hut",
+         "side": "south",
+         "at": 2
+        },
+        {
+         "id": "carthagonova:hut",
+         "side": "south",
+         "at": 17
+        },
+        {
+         "id": "carthagonova:hut",
+         "side": "south",
+         "at": 32
+        },
+        {
+         "id": "carthagonova:hut",
+         "side": "south",
+         "at": 47
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  ]
+ },
+ "rich": true
+}

@@ -1,0 +1,607 @@
+{
+ "people": "utica",
+ "packs": {
+  "utica": {
+   "name": "Utica",
+   "path": "rebuildrome/carthage"
+  }
+ },
+ "style": "carthaginian",
+ "buildings": [
+  {
+   "pack": "utica",
+   "path": "capital/agora",
+   "site": "forum",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "utica",
+   "path": "baal_temple",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "utica",
+   "path": "house",
+   "site": "town",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "spread": 2
+  },
+  {
+   "pack": "utica",
+   "path": "hut",
+   "site": "town",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "spread": 2
+  },
+  {
+   "pack": "utica",
+   "path": "capital/market",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "utica",
+   "path": "capital/melqart",
+   "site": "filler",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "utica",
+   "path": "tanit_well",
+   "site": "filler",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "utica",
+   "path": "capital/gardens",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "utica",
+   "path": "capital/bench",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "utica",
+   "path": "byrsa",
+   "site": "town",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south"
+  },
+  {
+   "pack": "utica",
+   "path": "palm_garden",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "spread": 2,
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "utica",
+   "path": "dyer",
+   "site": "town",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "utica",
+   "path": "potter",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "utica",
+   "path": "glassblower",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "utica",
+   "path": "shipwright",
+   "site": "town",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "utica",
+   "path": "watch",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "utica",
+   "path": "capital/cistern",
+   "site": "filler",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "utica",
+   "path": "capital/stele",
+   "site": "filler",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "utica",
+   "path": "capital/oven",
+   "site": "filler",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "utica",
+   "path": "palm_garden",
+   "site": "outside",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "utica",
+   "path": "tophet",
+   "site": "outside",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  }
+ ],
+ "core": {
+  "radius": 96,
+  "along": 2,
+  "across": 0,
+  "quarters": [
+   [
+    {
+     "depth": 39,
+     "blocks": [
+      {
+       "length": 39,
+       "lots": [
+        {
+         "id": "utica:capital/agora",
+         "side": "south",
+         "at": 1
+        }
+       ]
+      },
+      {
+       "length": 27,
+       "lots": [
+        {
+         "id": "utica:baal_temple",
+         "side": "south",
+         "at": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 35,
+     "blocks": [
+      {
+       "length": 63,
+       "lots": [
+        {
+         "id": "utica:house",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "utica:house",
+         "side": "south",
+         "at": 22
+        },
+        {
+         "id": "utica:house",
+         "side": "south",
+         "at": 43
+        },
+        {
+         "id": "utica:hut",
+         "side": "north",
+         "at": 2
+        },
+        {
+         "id": "utica:hut",
+         "side": "north",
+         "at": 17
+        },
+        {
+         "id": "utica:hut",
+         "side": "north",
+         "at": 32
+        },
+        {
+         "id": "utica:hut",
+         "side": "north",
+         "at": 47
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    {
+     "depth": 43,
+     "blocks": [
+      {
+       "length": 37,
+       "lots": [
+        {
+         "id": "utica:capital/market",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "utica:capital/melqart",
+         "side": "north",
+         "at": 2
+        },
+        {
+         "id": "utica:tanit_well",
+         "side": "north",
+         "at": 13
+        },
+        {
+         "id": "utica:capital/melqart",
+         "side": "north",
+         "at": 26
+        }
+       ]
+      },
+      {
+       "length": 25,
+       "lots": [
+        {
+         "id": "utica:capital/gardens",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "utica:capital/bench",
+         "side": "north",
+         "at": 9
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 41,
+     "blocks": [
+      {
+       "length": 33,
+       "lots": [
+        {
+         "id": "utica:byrsa",
+         "side": "south",
+         "at": 1
+        }
+       ]
+      },
+      {
+       "length": 21,
+       "lots": [
+        {
+         "id": "utica:house",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "utica:house",
+         "side": "north",
+         "at": 1
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    {
+     "depth": 45,
+     "blocks": [
+      {
+       "length": 33,
+       "lots": [
+        {
+         "id": "utica:byrsa",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "utica:palm_garden",
+         "side": "south",
+         "at": 2
+        },
+        {
+         "id": "utica:palm_garden",
+         "side": "south",
+         "at": 17
+        }
+       ]
+      },
+      {
+       "length": 21,
+       "lots": [
+        {
+         "id": "utica:house",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "utica:house",
+         "side": "south",
+         "at": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 37,
+     "blocks": [
+      {
+       "length": 42,
+       "lots": [
+        {
+         "id": "utica:dyer",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "utica:potter",
+         "side": "north",
+         "at": 22
+        },
+        {
+         "id": "utica:dyer",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "utica:glassblower",
+         "side": "south",
+         "at": 22
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    {
+     "depth": 37,
+     "blocks": [
+      {
+       "length": 54,
+       "lots": [
+        {
+         "id": "utica:shipwright",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "utica:shipwright",
+         "side": "north",
+         "at": 28
+        },
+        {
+         "id": "utica:palm_garden",
+         "side": "south",
+         "at": 5
+        },
+        {
+         "id": "utica:palm_garden",
+         "side": "south",
+         "at": 20
+        },
+        {
+         "id": "utica:palm_garden",
+         "side": "south",
+         "at": 35
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 35,
+     "blocks": [
+      {
+       "length": 63,
+       "lots": [
+        {
+         "id": "utica:house",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "utica:house",
+         "side": "north",
+         "at": 22
+        },
+        {
+         "id": "utica:house",
+         "side": "north",
+         "at": 43
+        },
+        {
+         "id": "utica:hut",
+         "side": "south",
+         "at": 2
+        },
+        {
+         "id": "utica:hut",
+         "side": "south",
+         "at": 17
+        },
+        {
+         "id": "utica:hut",
+         "side": "south",
+         "at": 32
+        },
+        {
+         "id": "utica:hut",
+         "side": "south",
+         "at": 47
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  ]
+ },
+ "rich": true
+}

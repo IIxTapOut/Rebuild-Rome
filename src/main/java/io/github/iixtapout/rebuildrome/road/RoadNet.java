@@ -148,7 +148,9 @@ public final class RoadNet {
 
     // ------------------------------------------------------------------ what is linked next
 
-    static boolean capital(Node n) { return n.key().startsWith("k:") || n.settlement() != null && n.settlement().capital(); }
+    static boolean capital(Node n) { return n.key().startsWith("k:") || n.settlement() != null && n.settlement().planned(); }
+
+    private static boolean rome(Node n) { return n.key().equals("k:roman") || n.settlement() != null && io.github.iixtapout.rebuildrome.senate.SenateService.isRome(n.settlement()); }
 
     private static double far(Node a, Node b) { return Math.hypot(a.center().getX() - b.center().getX(), a.center().getZ() - b.center().getZ()); }
 
@@ -160,7 +162,7 @@ public final class RoadNet {
         moved(level, net);
         List<Node> capitals = net.nodes.stream().filter(RoadNet::capital).toList();
         if (trunk(level, net, capitals)) return;
-        Node rome = capitals.stream().filter(n -> n.culture().equals("roman")).findFirst().orElse(capitals.isEmpty() ? null : capitals.getFirst());
+        Node rome = capitals.stream().filter(RoadNet::rome).findFirst().orElse(capitals.isEmpty() ? null : capitals.getFirst());
         if (rome != null && spokes(level, net, rome, capitals)) return;
         List<Node> places = new ArrayList<>(net.nodes);
         places.sort(Comparator.comparingDouble(n -> level.players().stream().mapToDouble(p -> p.distanceToSqr(n.center().getCenter())).min().orElse(0)));

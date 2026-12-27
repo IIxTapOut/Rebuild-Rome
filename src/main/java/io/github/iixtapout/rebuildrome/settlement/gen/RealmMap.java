@@ -62,6 +62,43 @@ public final class RealmMap {
         return out;
     }
 
+    /** How far a realm of the drawn world reaches beyond its outermost village, and over the sea. */
+    private static final int FIELDS = 520, WATERS = 170;
+
+    /**
+     * Realms of the drawn world, where every place is known: a people's land is where its own places are nearer than those of the others. What lies apart
+     * (colonies overseas) is a region of its own.
+     *
+     * @param places all towns and villages, the capitals first; {@code coast} = blocks to the coast, land positive
+     */
+    public static List<Region> drawn(List<Realms.Seat> places, java.util.function.DoubleBinaryOperator coast) {
+        List<Region> out = new ArrayList<>();
+        for (Realms.Seat s : places) {
+            if (out.stream().anyMatch(r -> r.culture.equals(s.culture()) && r.contains(s.x(), s.z()))) continue;
+            double[] reach = new double[RAYS];
+            for (int i = 0; i < RAYS; i++) {
+                double a = -Math.PI * 2 * i / RAYS, dx = Math.cos(a), dz = Math.sin(a), r = 60;
+                for (; r < 4200; r += 30) {
+                    double x = s.x() + dx * r, z = s.z() + dz * r, own = Double.MAX_VALUE, others = Double.MAX_VALUE;
+                    for (Realms.Seat o : places) {
+                        double d = Math.hypot(o.x() - x, o.z() - z);
+                        if (o.culture().equals(s.culture())) own = Math.min(own, d); else others = Math.min(others, d);
+                    }
+                    if (own > others - GAP || own > FIELDS || coast.applyAsDouble(x, z) < -WATERS) break;
+                }
+                reach[i] = r;
+            }
+            int[] xs = new int[RAYS], zs = new int[RAYS];
+            for (int i = 0; i < RAYS; i++) {                                 // no spikes
+                double a = -Math.PI * 2 * i / RAYS, l = reach[(i + RAYS - 1) % RAYS], n = reach[(i + 1) % RAYS], r = Math.min(Math.max(l, n) * 1.15, 0.5 * reach[i] + 0.25 * (l + n));
+                xs[i] = (int) Math.round(s.x() + Math.cos(a) * r);
+                zs[i] = (int) Math.round(s.z() + Math.sin(a) * r);
+            }
+            out.add(new Region(s.culture(), s.x(), s.z(), xs, zs));
+        }
+        return out;
+    }
+
     /** Same world, same people, same region. */
     private static Random random(Realms.Seat s, long seed) {
         Random r = new Random(seed * 31 + s.culture().hashCode() * 0x9E3779B97F4A7C15L);

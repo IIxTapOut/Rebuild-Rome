@@ -67,7 +67,7 @@ public final class ProvinceWorks {
     public static Optional<Site> find(ServerLevel level, SettlementState s, Province v, Blueprint bp) {
         BlockPos c = s.center();
         int from = 20, wall = MainStreets.GATE_RADIUS;
-        if (s.capital()) {                                                                     // a planned city within walls: outside of them
+        if (s.planned()) {                                                                     // a planned city within walls: outside of them
             from = 14 + CapitalState.get(level).all().stream().filter(q -> s.id().equals(q.settlement) && q.definition() != null).mapToInt(q -> q.definition().radius()).findFirst().orElse(120);
             wall = 0;
         }

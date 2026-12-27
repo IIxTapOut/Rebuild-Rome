@@ -1,0 +1,8 @@
+{
+ "name": "Mattium",
+ "culture": "germanic",
+ "town": true,
+ "radius": 93,
+ "map_color": "#8A97A3",
+ "people": "mattium"
+}

@@ -6,6 +6,8 @@ public final class CapitalRules {
 
     /** Rank of a capital wherever a tier decides about soldiers, armies, spoils and tribute: one above the largest town. */
     public static final int RANK = 6;
+    /** Rank of a lesser city from the day it stands; it does not grow beyond that. */
+    public static final int TOWN_TIER = 4;
     /** Foot soldiers (one in five of the guard) and riders. */
     public static final int FOOT = 28, RIDERS = 8;
     /** Rome is the largest of all, and whoever crosses the Rubicon shall have to fight for it. */
@@ -17,7 +19,7 @@ public final class CapitalRules {
     /** Every town of its people the king has lost to another realm weakens him. */
     public static final double LOSS = 0.1, LOSS_MOST = 0.4;
     /** A place where fewer buildings than this find room is given up for a better one. */
-    public static final int LOTS = 30;
+    public static final int LOTS = 30, TOWN_LOTS = 12;
     /** Score below which a place is worse than none (see {@link #score}). */
     public static final double WORST = -5;
     /** Days until help comes again. */

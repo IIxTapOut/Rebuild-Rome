@@ -76,7 +76,7 @@ public final class Garrison {
     /** Every living soldier of its garrison that is loaded. */
     public static List<Mob> men(ServerLevel level, BlockPos center, java.util.UUID settlement) {
         var town = io.github.iixtapout.rebuildrome.settlement.sim.SettlementManager.get(level).get(settlement);
-        double far = town.isPresent() && town.get().capital() ? io.github.iixtapout.rebuildrome.senate.SenateService.isRome(town.get()) ? 230 : 170 : 100;
+        double far = town.isPresent() && town.get().town() ? 130 : town.isPresent() && town.get().capital() ? io.github.iixtapout.rebuildrome.senate.SenateService.isRome(town.get()) ? 230 : 170 : 100;
         var box = new net.minecraft.world.phys.AABB(center).inflate(far, 64, far);
         return level.getEntitiesOfClass(Mob.class, box, m -> m.isAlive() && m.getPersistentData().contains(GARRISON_KEY) && m.getPersistentData().getCompound(GARRISON_KEY).getString("s").equals(settlement.toString()));
     }

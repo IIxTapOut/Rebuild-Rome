@@ -1,0 +1,791 @@
+{
+ "people": "marobudum",
+ "packs": {
+  "marobudum": {
+   "name": "Marobudum",
+   "path": "rebuildrome/germania"
+  }
+ },
+ "style": "germanic",
+ "buildings": [
+  {
+   "pack": "marobudum",
+   "path": "capital/agora",
+   "site": "forum",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "marobudum",
+   "path": "capital/picture_stone",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "spread": 2,
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "marobudum",
+   "path": "thing_place",
+   "site": "filler",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "marobudum",
+   "path": "capital/traders",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "marobudum",
+   "path": "capital/paddock",
+   "site": "town",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "marobudum",
+   "path": "capital/spring",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "marobudum",
+   "path": "capital/fire",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "marobudum",
+   "path": "mead_hall",
+   "site": "town",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south"
+  },
+  {
+   "pack": "marobudum",
+   "path": "house",
+   "site": "town",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "spread": 2
+  },
+  {
+   "pack": "marobudum",
+   "path": "capital/kings_hall",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "marobudum",
+   "path": "great_grove",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "marobudum",
+   "path": "capital/post",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "marobudum",
+   "path": "flax_field",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "marobudum",
+   "path": "capital/retinue",
+   "site": "town",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "marobudum",
+   "path": "smithy",
+   "site": "town",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "marobudum",
+   "path": "weavers",
+   "site": "town",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "marobudum",
+   "path": "brewer",
+   "site": "town",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "marobudum",
+   "path": "cattle_pen",
+   "site": "filler",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "marobudum",
+   "path": "hut",
+   "site": "town",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "spread": 2
+  },
+  {
+   "pack": "marobudum",
+   "path": "granary",
+   "site": "town",
+   "tiers": [
+    1,
+    1,
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "marobudum",
+   "path": "boatwright",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "marobudum",
+   "path": "lookout",
+   "site": "town",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "marobudum",
+   "path": "capital/hives",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "marobudum",
+   "path": "cattle_pen",
+   "site": "outside",
+   "tiers": [
+    1,
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "marobudum",
+   "path": "flax_field",
+   "site": "outside",
+   "tiers": [
+    1,
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  }
+ ],
+ "core": {
+  "radius": 122,
+  "along": 0,
+  "across": 0,
+  "quarters": [
+   [
+    {
+     "depth": 51,
+     "blocks": [
+      {
+       "length": 39,
+       "lots": [
+        {
+         "id": "marobudum:capital/agora",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "marobudum:capital/picture_stone",
+         "side": "north",
+         "at": 5
+        },
+        {
+         "id": "marobudum:thing_place",
+         "side": "north",
+         "at": 14
+        },
+        {
+         "id": "marobudum:capital/picture_stone",
+         "side": "north",
+         "at": 27
+        }
+       ]
+      },
+      {
+       "length": 39,
+       "lots": [
+        {
+         "id": "marobudum:capital/traders",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "marobudum:capital/paddock",
+         "side": "north",
+         "at": 7
+        }
+       ]
+      },
+      {
+       "length": 22,
+       "lots": [
+        {
+         "id": "marobudum:thing_place",
+         "side": "south",
+         "at": 5
+        },
+        {
+         "id": "marobudum:capital/spring",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "marobudum:capital/fire",
+         "side": "north",
+         "at": 12
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 45,
+     "blocks": [
+      {
+       "length": 31,
+       "lots": [
+        {
+         "id": "marobudum:mead_hall",
+         "side": "south",
+         "at": 1
+        }
+       ]
+      },
+      {
+       "length": 54,
+       "lots": [
+        {
+         "id": "marobudum:house",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "marobudum:house",
+         "side": "south",
+         "at": 28
+        },
+        {
+         "id": "marobudum:house",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "marobudum:house",
+         "side": "north",
+         "at": 28
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    {
+     "depth": 49,
+     "blocks": [
+      {
+       "length": 51,
+       "lots": [
+        {
+         "id": "marobudum:capital/kings_hall",
+         "side": "south",
+         "at": 1
+        }
+       ]
+      },
+      {
+       "length": 27,
+       "lots": [
+        {
+         "id": "marobudum:capital/paddock",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "marobudum:capital/paddock",
+         "side": "north",
+         "at": 1
+        }
+       ]
+      },
+      {
+       "length": 31,
+       "lots": [
+        {
+         "id": "marobudum:mead_hall",
+         "side": "south",
+         "at": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 45,
+     "blocks": [
+      {
+       "length": 81,
+       "lots": [
+        {
+         "id": "marobudum:house",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "marobudum:house",
+         "side": "south",
+         "at": 28
+        },
+        {
+         "id": "marobudum:house",
+         "side": "south",
+         "at": 55
+        },
+        {
+         "id": "marobudum:house",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "marobudum:house",
+         "side": "north",
+         "at": 28
+        },
+        {
+         "id": "marobudum:house",
+         "side": "north",
+         "at": 55
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    {
+     "depth": 45,
+     "blocks": [
+      {
+       "length": 35,
+       "lots": [
+        {
+         "id": "marobudum:great_grove",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "marobudum:capital/picture_stone",
+         "side": "south",
+         "at": 5
+        },
+        {
+         "id": "marobudum:capital/post",
+         "side": "south",
+         "at": 14
+        },
+        {
+         "id": "marobudum:capital/picture_stone",
+         "side": "south",
+         "at": 23
+        }
+       ]
+      },
+      {
+       "length": 27,
+       "lots": [
+        {
+         "id": "marobudum:capital/paddock",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "marobudum:flax_field",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "marobudum:flax_field",
+         "side": "south",
+         "at": 14
+        }
+       ]
+      },
+      {
+       "length": 27,
+       "lots": [
+        {
+         "id": "marobudum:house",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "marobudum:house",
+         "side": "south",
+         "at": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 34,
+     "blocks": [
+      {
+       "length": 39,
+       "lots": [
+        {
+         "id": "marobudum:capital/retinue",
+         "side": "north",
+         "at": 1
+        }
+       ]
+      },
+      {
+       "length": 38,
+       "lots": [
+        {
+         "id": "marobudum:smithy",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "marobudum:weavers",
+         "side": "north",
+         "at": 20
+        },
+        {
+         "id": "marobudum:brewer",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "marobudum:weavers",
+         "side": "south",
+         "at": 20
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    {
+     "depth": 45,
+     "blocks": [
+      {
+       "length": 39,
+       "lots": [
+        {
+         "id": "marobudum:capital/retinue",
+         "side": "north",
+         "at": 1
+        }
+       ]
+      },
+      {
+       "length": 27,
+       "lots": [
+        {
+         "id": "marobudum:capital/paddock",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "marobudum:flax_field",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "marobudum:cattle_pen",
+         "side": "south",
+         "at": 14
+        }
+       ]
+      },
+      {
+       "length": 27,
+       "lots": [
+        {
+         "id": "marobudum:house",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "marobudum:house",
+         "side": "south",
+         "at": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 37,
+     "blocks": [
+      {
+       "length": 81,
+       "lots": [
+        {
+         "id": "marobudum:house",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "marobudum:house",
+         "side": "north",
+         "at": 28
+        },
+        {
+         "id": "marobudum:house",
+         "side": "north",
+         "at": 55
+        },
+        {
+         "id": "marobudum:hut",
+         "side": "south",
+         "at": 4
+        },
+        {
+         "id": "marobudum:hut",
+         "side": "south",
+         "at": 19
+        },
+        {
+         "id": "marobudum:hut",
+         "side": "south",
+         "at": 34
+        },
+        {
+         "id": "marobudum:hut",
+         "side": "south",
+         "at": 49
+        },
+        {
+         "id": "marobudum:hut",
+         "side": "south",
+         "at": 64
+        }
+       ]
+      },
+      {
+       "length": 15,
+       "lots": [
+        {
+         "id": "marobudum:granary",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "marobudum:granary",
+         "side": "south",
+         "at": 1
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  ]
+ }
+}

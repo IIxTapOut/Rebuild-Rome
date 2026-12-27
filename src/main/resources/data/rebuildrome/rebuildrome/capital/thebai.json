@@ -1,0 +1,8 @@
+{
+ "name": "Thebai",
+ "culture": "egyptian",
+ "town": true,
+ "radius": 105,
+ "map_color": "#E8BE3C",
+ "people": "thebai"
+}

@@ -1,0 +1,8 @@
+{
+ "name": "Utica",
+ "culture": "carthaginian",
+ "town": true,
+ "radius": 96,
+ "map_color": "#9B4FC4",
+ "people": "utica"
+}

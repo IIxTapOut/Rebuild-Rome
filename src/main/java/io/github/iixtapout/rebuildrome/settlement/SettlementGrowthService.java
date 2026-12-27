@@ -60,14 +60,14 @@ public final class SettlementGrowthService {
             manager.setDirty();
             if (!playerNear(level, s.center()) || !areaLoaded(level, s.center())) continue;
             if (s.works() != null && s.works().founding) continue;                                 // first things first
-            if ((s.builtTier() < s.tier() || s.works() != null && !s.works().running) && !s.capital()) startExpansion(level, s);
+            if ((s.builtTier() < s.tier() || s.works() != null && !s.works().running) && !s.planned()) startExpansion(level, s);
             else muster(level, s, now);
         }
     }
 
     /** Debug/command: lets the settlement grow one tier right now and starts construction immediately. */
     public static Optional<SettlementBuilder.Expansion> growNow(ServerLevel level, SettlementState s) {
-        if (s.tier() >= SettlementGrowth.MAX_TIER || s.capital() || s.works() != null && s.works().founding) return Optional.empty();
+        if (s.tier() >= SettlementGrowth.MAX_TIER || s.planned() || s.works() != null && s.works().founding) return Optional.empty();
         s.setTier(s.tier() + 1);
         s.setProsperity(0);
         SettlementManager.get(level).setDirty();
@@ -139,7 +139,7 @@ public final class SettlementGrowthService {
         var culture = CultureRegistry.INSTANCE.get(ResourceLocation.fromNamespaceAndPath(RebuildRome.MOD_ID, s.culture()));
         if (culture.isEmpty() || s.roads() == null || io.github.iixtapout.rebuildrome.rome.civil.CivilService.holds(level, s)) return 0;
         int[] have = Garrison.count(level, s.center(), s.id());
-        var guards = s.capital() ? io.github.iixtapout.rebuildrome.capital.CapitalService.guards(level, s) : GuardPlan.of(planOf(s));
+        var guards = s.planned() ? io.github.iixtapout.rebuildrome.capital.CapitalService.guards(level, s) : GuardPlan.of(planOf(s));
         if (guards == null) return 0;
         var added = Garrison.deploy(level, s.planOrigin(), guards, culture.get(), s.tier(), s.factionId(),
                 s.id().getLeastSignificantBits() ^ s.tier(), s.id(), have[0], have[1], most, Garrison.strength(level, s));

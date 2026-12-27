@@ -80,7 +80,7 @@ public final class RoadService {
         for (var c : io.github.iixtapout.rebuildrome.capital.CapitalState.get(level).all()) {                    // capitals still to be built
             if (c.settlement != null || c.site == null || c.definition() == null || c.phase == io.github.iixtapout.rebuildrome.capital.CapitalState.Phase.NOWHERE) continue;
             int r = c.definition().radius() + 30;
-            out.add(new Node(RoadState.capitalNode(c.culture), c.definition().name(), c.site, c.culture, null, c.site.getX() - r, c.site.getZ() - r, c.site.getX() + r, c.site.getZ() + r, null));
+            out.add(new Node(RoadState.capitalNode(c.id), c.definition().name(), c.site, c.culture, null, c.site.getX() - r, c.site.getZ() - r, c.site.getX() + r, c.site.getZ() + r, null));
         }
         return out;
     }
@@ -114,7 +114,7 @@ public final class RoadService {
      */
     static int[] endpoint(ServerLevel level, Node n, int tx, int tz) {
         SettlementState s = n.settlement;
-        if (s != null && s.capital()) {                                       // a planned city like the player's
+        if (s != null && s.planned()) {                                       // a planned city like the player's
             int[] gate = null;
             double least = Double.MAX_VALUE;
             for (int[] e : io.github.iixtapout.rebuildrome.city.CityWalls.exits(io.github.iixtapout.rebuildrome.city.CityState.get(level).of(s.id()))) {

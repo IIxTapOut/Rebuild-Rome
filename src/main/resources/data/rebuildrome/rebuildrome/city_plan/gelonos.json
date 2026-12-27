@@ -1,0 +1,774 @@
+{
+ "people": "gelonos",
+ "packs": {
+  "gelonos": {
+   "name": "Gelonos",
+   "path": "rebuildrome/scythia"
+  }
+ },
+ "style": "scythian",
+ "buildings": [
+  {
+   "pack": "gelonos",
+   "path": "capital/agora",
+   "site": "forum",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "gelonos",
+   "path": "capital/warrior",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "gelonos",
+   "path": "capital/fire",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "gelonos",
+   "path": "capital/olbia_market",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "gelonos",
+   "path": "capital/pasture",
+   "site": "town",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "gelonos",
+   "path": "wagon",
+   "site": "town",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "spread": 2,
+   "leveled": false
+  },
+  {
+   "pack": "gelonos",
+   "path": "royal_yurt",
+   "site": "town",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south"
+  },
+  {
+   "pack": "gelonos",
+   "path": "yurt",
+   "site": "town",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "spread": 2
+  },
+  {
+   "pack": "gelonos",
+   "path": "capital/royal_court",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "gelonos",
+   "path": "capital/sword_mound",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "gelonos",
+   "path": "capital/standards",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "gelonos",
+   "path": "sword_altar",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "gelonos",
+   "path": "capital/riders",
+   "site": "town",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "gelonos",
+   "path": "smith",
+   "site": "town",
+   "tiers": [
+    1,
+    1,
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "gelonos",
+   "path": "hide_racks",
+   "site": "town",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "gelonos",
+   "path": "corral",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "gelonos",
+   "path": "tent",
+   "site": "town",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "spread": 2
+  },
+  {
+   "pack": "gelonos",
+   "path": "lookout",
+   "site": "town",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "gelonos",
+   "path": "capital/well",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "gelonos",
+   "path": "capital/wagon",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "gelonos",
+   "path": "stone_warriors",
+   "site": "filler",
+   "tiers": [
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "gelonos",
+   "path": "corral",
+   "site": "outside",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "gelonos",
+   "path": "kurgan",
+   "site": "outside",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  }
+ ],
+ "core": {
+  "radius": 117,
+  "along": 0,
+  "across": 0,
+  "quarters": [
+   [
+    {
+     "depth": 53,
+     "blocks": [
+      {
+       "length": 39,
+       "lots": [
+        {
+         "id": "gelonos:capital/agora",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "gelonos:capital/warrior",
+         "side": "north",
+         "at": 6
+        },
+        {
+         "id": "gelonos:capital/fire",
+         "side": "north",
+         "at": 15
+        },
+        {
+         "id": "gelonos:capital/warrior",
+         "side": "north",
+         "at": 26
+        }
+       ]
+      },
+      {
+       "length": 39,
+       "lots": [
+        {
+         "id": "gelonos:capital/olbia_market",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "gelonos:capital/pasture",
+         "side": "north",
+         "at": 6
+        }
+       ]
+      },
+      {
+       "length": 26,
+       "lots": [
+        {
+         "id": "gelonos:wagon",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "gelonos:wagon",
+         "side": "south",
+         "at": 14
+        },
+        {
+         "id": "gelonos:wagon",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "gelonos:wagon",
+         "side": "north",
+         "at": 14
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 41,
+     "blocks": [
+      {
+       "length": 31,
+       "lots": [
+        {
+         "id": "gelonos:royal_yurt",
+         "side": "south",
+         "at": 1
+        }
+       ]
+      },
+      {
+       "length": 42,
+       "lots": [
+        {
+         "id": "gelonos:yurt",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "gelonos:yurt",
+         "side": "south",
+         "at": 22
+        },
+        {
+         "id": "gelonos:yurt",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "gelonos:yurt",
+         "side": "north",
+         "at": 22
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    {
+     "depth": 51,
+     "blocks": [
+      {
+       "length": 51,
+       "lots": [
+        {
+         "id": "gelonos:capital/royal_court",
+         "side": "south",
+         "at": 1
+        }
+       ]
+      },
+      {
+       "length": 29,
+       "lots": [
+        {
+         "id": "gelonos:capital/pasture",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "gelonos:capital/pasture",
+         "side": "north",
+         "at": 1
+        }
+       ]
+      },
+      {
+       "length": 21,
+       "lots": [
+        {
+         "id": "gelonos:yurt",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "gelonos:yurt",
+         "side": "north",
+         "at": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 41,
+     "blocks": [
+      {
+       "length": 31,
+       "lots": [
+        {
+         "id": "gelonos:royal_yurt",
+         "side": "south",
+         "at": 1
+        }
+       ]
+      },
+      {
+       "length": 63,
+       "lots": [
+        {
+         "id": "gelonos:yurt",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "gelonos:yurt",
+         "side": "south",
+         "at": 22
+        },
+        {
+         "id": "gelonos:yurt",
+         "side": "south",
+         "at": 43
+        },
+        {
+         "id": "gelonos:yurt",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "gelonos:yurt",
+         "side": "north",
+         "at": 22
+        },
+        {
+         "id": "gelonos:yurt",
+         "side": "north",
+         "at": 43
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    {
+     "depth": 45,
+     "blocks": [
+      {
+       "length": 35,
+       "lots": [
+        {
+         "id": "gelonos:capital/sword_mound",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "gelonos:capital/standards",
+         "side": "south",
+         "at": 5
+        },
+        {
+         "id": "gelonos:capital/warrior",
+         "side": "south",
+         "at": 14
+        },
+        {
+         "id": "gelonos:capital/standards",
+         "side": "south",
+         "at": 23
+        }
+       ]
+      },
+      {
+       "length": 29,
+       "lots": [
+        {
+         "id": "gelonos:capital/pasture",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "gelonos:sword_altar",
+         "side": "south",
+         "at": 6
+        }
+       ]
+      },
+      {
+       "length": 21,
+       "lots": [
+        {
+         "id": "gelonos:yurt",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "gelonos:yurt",
+         "side": "south",
+         "at": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 35,
+     "blocks": [
+      {
+       "length": 43,
+       "lots": [
+        {
+         "id": "gelonos:capital/riders",
+         "side": "north",
+         "at": 1
+        }
+       ]
+      },
+      {
+       "length": 32,
+       "lots": [
+        {
+         "id": "gelonos:smith",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "gelonos:hide_racks",
+         "side": "north",
+         "at": 20
+        },
+        {
+         "id": "gelonos:smith",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "gelonos:hide_racks",
+         "side": "south",
+         "at": 20
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    {
+     "depth": 43,
+     "blocks": [
+      {
+       "length": 43,
+       "lots": [
+        {
+         "id": "gelonos:capital/riders",
+         "side": "north",
+         "at": 1
+        }
+       ]
+      },
+      {
+       "length": 29,
+       "lots": [
+        {
+         "id": "gelonos:capital/pasture",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "gelonos:corral",
+         "side": "south",
+         "at": 4
+        }
+       ]
+      },
+      {
+       "length": 21,
+       "lots": [
+        {
+         "id": "gelonos:yurt",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "gelonos:yurt",
+         "side": "south",
+         "at": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 35,
+     "blocks": [
+      {
+       "length": 63,
+       "lots": [
+        {
+         "id": "gelonos:yurt",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "gelonos:yurt",
+         "side": "north",
+         "at": 22
+        },
+        {
+         "id": "gelonos:yurt",
+         "side": "north",
+         "at": 43
+        },
+        {
+         "id": "gelonos:tent",
+         "side": "south",
+         "at": 2
+        },
+        {
+         "id": "gelonos:tent",
+         "side": "south",
+         "at": 17
+        },
+        {
+         "id": "gelonos:tent",
+         "side": "south",
+         "at": 32
+        },
+        {
+         "id": "gelonos:tent",
+         "side": "south",
+         "at": 47
+        }
+       ]
+      },
+      {
+       "length": 13,
+       "lots": [
+        {
+         "id": "gelonos:wagon",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "gelonos:wagon",
+         "side": "south",
+         "at": 1
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  ]
+ }
+}

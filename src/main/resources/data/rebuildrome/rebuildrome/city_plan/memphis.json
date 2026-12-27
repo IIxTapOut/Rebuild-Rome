@@ -1,0 +1,780 @@
+{
+ "people": "memphis",
+ "packs": {
+  "memphis": {
+   "name": "Memphis",
+   "path": "rebuildrome/egypt"
+  }
+ },
+ "style": "egyptian",
+ "buildings": [
+  {
+   "pack": "memphis",
+   "path": "capital/agora",
+   "site": "forum",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "memphis",
+   "path": "capital/obelisk",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "memphis",
+   "path": "capital/statue",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "memphis",
+   "path": "capital/bazaar",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "memphis",
+   "path": "capital/garden_court",
+   "site": "town",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "spread": 2,
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "memphis",
+   "path": "capital/house_of_life",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "memphis",
+   "path": "capital/well",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "memphis",
+   "path": "house",
+   "site": "town",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "spread": 2
+  },
+  {
+   "pack": "memphis",
+   "path": "nomarch",
+   "site": "town",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south"
+  },
+  {
+   "pack": "memphis",
+   "path": "capital/great_palace",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "memphis",
+   "path": "capital/lake",
+   "site": "town",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "memphis",
+   "path": "capital/ptah_temple",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "memphis",
+   "path": "pylon_temple",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "memphis",
+   "path": "chapel",
+   "site": "town",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "memphis",
+   "path": "hut",
+   "site": "town",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "spread": 2
+  },
+  {
+   "pack": "memphis",
+   "path": "capital/barracks",
+   "site": "town",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "memphis",
+   "path": "granary",
+   "site": "town",
+   "tiers": [
+    1,
+    1,
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "memphis",
+   "path": "capital/dockyard",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "memphis",
+   "path": "papyrus_maker",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "memphis",
+   "path": "brewery",
+   "site": "town",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "memphis",
+   "path": "weaver",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "memphis",
+   "path": "coppersmith",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "memphis",
+   "path": "watch",
+   "site": "town",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "memphis",
+   "path": "capital/oven",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "memphis",
+   "path": "capital/shrine",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "memphis",
+   "path": "shaduf_garden",
+   "site": "outside",
+   "tiers": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  }
+ ],
+ "core": {
+  "radius": 115,
+  "along": 5,
+  "across": 0,
+  "quarters": [
+   [
+    {
+     "depth": 45,
+     "blocks": [
+      {
+       "length": 37,
+       "lots": [
+        {
+         "id": "memphis:capital/agora",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "memphis:capital/obelisk",
+         "side": "north",
+         "at": 6
+        },
+        {
+         "id": "memphis:capital/statue",
+         "side": "north",
+         "at": 15
+        },
+        {
+         "id": "memphis:capital/obelisk",
+         "side": "north",
+         "at": 24
+        }
+       ]
+      },
+      {
+       "length": 27,
+       "lots": [
+        {
+         "id": "memphis:capital/bazaar",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "memphis:capital/garden_court",
+         "side": "north",
+         "at": 5
+        }
+       ]
+      },
+      {
+       "length": 25,
+       "lots": [
+        {
+         "id": "memphis:capital/house_of_life",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "memphis:capital/well",
+         "side": "north",
+         "at": 4
+        },
+        {
+         "id": "memphis:capital/statue",
+         "side": "north",
+         "at": 13
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 41,
+     "blocks": [
+      {
+       "length": 63,
+       "lots": [
+        {
+         "id": "memphis:house",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "memphis:house",
+         "side": "south",
+         "at": 22
+        },
+        {
+         "id": "memphis:house",
+         "side": "south",
+         "at": 43
+        },
+        {
+         "id": "memphis:house",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "memphis:house",
+         "side": "north",
+         "at": 22
+        },
+        {
+         "id": "memphis:house",
+         "side": "north",
+         "at": 43
+        }
+       ]
+      },
+      {
+       "length": 33,
+       "lots": [
+        {
+         "id": "memphis:nomarch",
+         "side": "south",
+         "at": 1
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    {
+     "depth": 51,
+     "blocks": [
+      {
+       "length": 53,
+       "lots": [
+        {
+         "id": "memphis:capital/great_palace",
+         "side": "south",
+         "at": 1
+        }
+       ]
+      },
+      {
+       "length": 19,
+       "lots": [
+        {
+         "id": "memphis:capital/garden_court",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "memphis:capital/garden_court",
+         "side": "north",
+         "at": 1
+        }
+       ]
+      },
+      {
+       "length": 23,
+       "lots": [
+        {
+         "id": "memphis:capital/lake",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "memphis:capital/garden_court",
+         "side": "north",
+         "at": 3
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 41,
+     "blocks": [
+      {
+       "length": 52,
+       "lots": [
+        {
+         "id": "memphis:nomarch",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "memphis:capital/garden_court",
+         "side": "south",
+         "at": 34
+        }
+       ]
+      },
+      {
+       "length": 42,
+       "lots": [
+        {
+         "id": "memphis:house",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "memphis:house",
+         "side": "south",
+         "at": 22
+        },
+        {
+         "id": "memphis:house",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "memphis:house",
+         "side": "north",
+         "at": 22
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    {
+     "depth": 65,
+     "blocks": [
+      {
+       "length": 43,
+       "lots": [
+        {
+         "id": "memphis:capital/ptah_temple",
+         "side": "north",
+         "at": 1
+        }
+       ]
+      },
+      {
+       "length": 23,
+       "lots": [
+        {
+         "id": "memphis:capital/lake",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "memphis:capital/garden_court",
+         "side": "south",
+         "at": 3
+        }
+       ]
+      },
+      {
+       "length": 31,
+       "lots": [
+        {
+         "id": "memphis:pylon_temple",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "memphis:chapel",
+         "side": "south",
+         "at": 9
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 35,
+     "blocks": [
+      {
+       "length": 84,
+       "lots": [
+        {
+         "id": "memphis:house",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "memphis:house",
+         "side": "north",
+         "at": 22
+        },
+        {
+         "id": "memphis:house",
+         "side": "north",
+         "at": 43
+        },
+        {
+         "id": "memphis:house",
+         "side": "north",
+         "at": 64
+        },
+        {
+         "id": "memphis:hut",
+         "side": "south",
+         "at": 5
+        },
+        {
+         "id": "memphis:hut",
+         "side": "south",
+         "at": 20
+        },
+        {
+         "id": "memphis:hut",
+         "side": "south",
+         "at": 35
+        },
+        {
+         "id": "memphis:hut",
+         "side": "south",
+         "at": 50
+        },
+        {
+         "id": "memphis:hut",
+         "side": "south",
+         "at": 65
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    {
+     "depth": 47,
+     "blocks": [
+      {
+       "length": 58,
+       "lots": [
+        {
+         "id": "memphis:capital/barracks",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "memphis:capital/barracks",
+         "side": "north",
+         "at": 30
+        },
+        {
+         "id": "memphis:granary",
+         "side": "south",
+         "at": 9
+        },
+        {
+         "id": "memphis:granary",
+         "side": "south",
+         "at": 30
+        }
+       ]
+      },
+      {
+       "length": 29,
+       "lots": [
+        {
+         "id": "memphis:capital/dockyard",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "memphis:papyrus_maker",
+         "side": "south",
+         "at": 5
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 39,
+     "blocks": [
+      {
+       "length": 63,
+       "lots": [
+        {
+         "id": "memphis:brewery",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "memphis:weaver",
+         "side": "north",
+         "at": 20
+        },
+        {
+         "id": "memphis:coppersmith",
+         "side": "north",
+         "at": 43
+        },
+        {
+         "id": "memphis:house",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "memphis:house",
+         "side": "south",
+         "at": 22
+        },
+        {
+         "id": "memphis:house",
+         "side": "south",
+         "at": 43
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  ]
+ }
+}

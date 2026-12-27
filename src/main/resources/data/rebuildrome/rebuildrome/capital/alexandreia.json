@@ -1,0 +1,8 @@
+{
+ "name": "Alexandreia",
+ "culture": "egyptian",
+ "town": true,
+ "radius": 109,
+ "map_color": "#E8BE3C",
+ "people": "alexandreia"
+}

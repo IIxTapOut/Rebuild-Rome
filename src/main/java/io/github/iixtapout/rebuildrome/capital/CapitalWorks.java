@@ -82,8 +82,8 @@ final class CapitalWorks {
                 if (asked && CityService.draft(c.site) != null) return;             // a draft nobody answered is given up after some minutes: once more then
                 asked = true;
                 CityService.propose(level, c.site, d.radius(), 0, -1, d.people(), (draft, plan) -> {
-                    boolean palace = plan != null && plan.plan.lots.stream().anyMatch(l -> l.wish().id().equals(d.palace()) && !l.wish().site().outside());
-                    if (!palace || plan.plan.wall.gates().size() < 2 || plan.plan.lots.size() < CapitalRules.LOTS) {
+                    boolean palace = plan != null && d.palace().isEmpty() || plan != null && plan.plan.lots.stream().anyMatch(l -> l.wish().id().equals(d.palace()) && !l.wish().site().outside());
+                    if (!palace || plan.plan.wall.gates().size() < 2 || plan.plan.lots.size() < (d.town() ? CapitalRules.TOWN_LOTS : CapitalRules.LOTS)) {
                         RebuildRome.LOGGER.info("[Capital] {} does not fit at {}: {} buildings, palace {}", d.name(), c.site.toShortString(), plan == null ? 0 : plan.plan.lots.size(), palace);
                         if (plan != null) CityState.get(level).remove(plan);
                         CapitalService.elsewhere(level, c);
@@ -92,8 +92,8 @@ final class CapitalWorks {
             }
             case CITY -> {
                 CityService.keepLoaded(level, city);
-                if (city.walled && !city.working) step = Step.HOUSES;
-                else if (CityService.works(city) == null) CityService.carryOut(level, city, 5, true);
+                if ((city.walled || !d.walls() && city.opened >= 5) && !city.working) step = Step.HOUSES;
+                else if (CityService.works(city) == null) CityService.carryOut(level, city, 5, d.walls());
             }
             case HOUSES -> {
                 CityService.keepLoaded(level, city);
@@ -177,7 +177,7 @@ final class CapitalWorks {
         if (c.definition().home()) {
             jobs.add(PlacementQueue.lazy("avenues", () -> io.github.iixtapout.rebuildrome.city.Avenue.plant(level, city)));
             jobs.add(PlacementQueue.lazy("green", () -> CityService.evergreen(city)));
-        }
+        } else if (!city.plan.promenades.isEmpty()) jobs.add(PlacementQueue.lazy("avenues", () -> io.github.iixtapout.rebuildrome.city.Avenue.plant(level, city)));
         jobs.add(PlacementQueue.snow(c.site, city.radius + 40));
         jobs.add(PlacementQueue.once("light", l -> PlacementQueue.submit(l, PlacementQueue.light(c.site, city.radius + 40))));
         return PlacementQueue.sequence(jobs);

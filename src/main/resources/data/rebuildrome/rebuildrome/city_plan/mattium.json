@@ -1,0 +1,629 @@
+{
+ "people": "mattium",
+ "packs": {
+  "mattium": {
+   "name": "Mattium",
+   "path": "rebuildrome/germania"
+  }
+ },
+ "style": "germanic",
+ "buildings": [
+  {
+   "pack": "mattium",
+   "path": "capital/agora",
+   "site": "forum",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "mattium",
+   "path": "mead_hall",
+   "site": "town",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south"
+  },
+  {
+   "pack": "mattium",
+   "path": "thing_place",
+   "site": "filler",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "mattium",
+   "path": "house",
+   "site": "town",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "spread": 2
+  },
+  {
+   "pack": "mattium",
+   "path": "hut",
+   "site": "town",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "spread": 2
+  },
+  {
+   "pack": "mattium",
+   "path": "great_grove",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "mattium",
+   "path": "capital/paddock",
+   "site": "town",
+   "tiers": [
+    1,
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "mattium",
+   "path": "capital/hives",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "mattium",
+   "path": "capital/fire",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "mattium",
+   "path": "bog",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "mattium",
+   "path": "capital/spring",
+   "site": "filler",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "mattium",
+   "path": "capital/retinue",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "mattium",
+   "path": "flax_field",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "mattium",
+   "path": "weavers",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "mattium",
+   "path": "brewer",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "mattium",
+   "path": "smithy",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "mattium",
+   "path": "cattle_pen",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "mattium",
+   "path": "granary",
+   "site": "town",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "mattium",
+   "path": "lookout",
+   "site": "town",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "mattium",
+   "path": "capital/picture_stone",
+   "site": "filler",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "mattium",
+   "path": "capital/post",
+   "site": "filler",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "mattium",
+   "path": "cattle_pen",
+   "site": "outside",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "mattium",
+   "path": "flax_field",
+   "site": "outside",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  }
+ ],
+ "core": {
+  "radius": 93,
+  "along": 0,
+  "across": 0,
+  "quarters": [
+   [
+    {
+     "depth": 39,
+     "blocks": [
+      {
+       "length": 39,
+       "lots": [
+        {
+         "id": "mattium:capital/agora",
+         "side": "south",
+         "at": 1
+        }
+       ]
+      },
+      {
+       "length": 31,
+       "lots": [
+        {
+         "id": "mattium:mead_hall",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "mattium:thing_place",
+         "side": "north",
+         "at": 10
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 37,
+     "blocks": [
+      {
+       "length": 60,
+       "lots": [
+        {
+         "id": "mattium:house",
+         "side": "south",
+         "at": 4
+        },
+        {
+         "id": "mattium:house",
+         "side": "south",
+         "at": 31
+        },
+        {
+         "id": "mattium:hut",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "mattium:hut",
+         "side": "north",
+         "at": 16
+        },
+        {
+         "id": "mattium:hut",
+         "side": "north",
+         "at": 31
+        },
+        {
+         "id": "mattium:hut",
+         "side": "north",
+         "at": 46
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    {
+     "depth": 35,
+     "blocks": [
+      {
+       "length": 35,
+       "lots": [
+        {
+         "id": "mattium:great_grove",
+         "side": "south",
+         "at": 1
+        }
+       ]
+      },
+      {
+       "length": 27,
+       "lots": [
+        {
+         "id": "mattium:capital/paddock",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "mattium:capital/hives",
+         "side": "north",
+         "at": 3
+        },
+        {
+         "id": "mattium:capital/fire",
+         "side": "north",
+         "at": 14
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 29,
+     "blocks": [
+      {
+       "length": 31,
+       "lots": [
+        {
+         "id": "mattium:mead_hall",
+         "side": "south",
+         "at": 1
+        }
+       ]
+      },
+      {
+       "length": 19,
+       "lots": [
+        {
+         "id": "mattium:bog",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "mattium:capital/spring",
+         "side": "north",
+         "at": 5
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    {
+     "depth": 43,
+     "blocks": [
+      {
+       "length": 39,
+       "lots": [
+        {
+         "id": "mattium:capital/retinue",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "mattium:flax_field",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "mattium:flax_field",
+         "side": "south",
+         "at": 14
+        },
+        {
+         "id": "mattium:flax_field",
+         "side": "south",
+         "at": 27
+        }
+       ]
+      },
+      {
+       "length": 27,
+       "lots": [
+        {
+         "id": "mattium:house",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "mattium:hut",
+         "side": "south",
+         "at": 7
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 40,
+     "blocks": [
+      {
+       "length": 57,
+       "lots": [
+        {
+         "id": "mattium:house",
+         "side": "north",
+         "at": 2
+        },
+        {
+         "id": "mattium:house",
+         "side": "north",
+         "at": 29
+        },
+        {
+         "id": "mattium:weavers",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "mattium:brewer",
+         "side": "south",
+         "at": 20
+        },
+        {
+         "id": "mattium:smithy",
+         "side": "south",
+         "at": 39
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    {
+     "depth": 37,
+     "blocks": [
+      {
+       "length": 54,
+       "lots": [
+        {
+         "id": "mattium:capital/paddock",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "mattium:capital/paddock",
+         "side": "north",
+         "at": 28
+        },
+        {
+         "id": "mattium:cattle_pen",
+         "side": "south",
+         "at": 2
+        },
+        {
+         "id": "mattium:cattle_pen",
+         "side": "south",
+         "at": 15
+        },
+        {
+         "id": "mattium:cattle_pen",
+         "side": "south",
+         "at": 28
+        },
+        {
+         "id": "mattium:cattle_pen",
+         "side": "south",
+         "at": 41
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 37,
+     "blocks": [
+      {
+       "length": 60,
+       "lots": [
+        {
+         "id": "mattium:house",
+         "side": "north",
+         "at": 4
+        },
+        {
+         "id": "mattium:house",
+         "side": "north",
+         "at": 31
+        },
+        {
+         "id": "mattium:hut",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "mattium:hut",
+         "side": "south",
+         "at": 16
+        },
+        {
+         "id": "mattium:hut",
+         "side": "south",
+         "at": 31
+        },
+        {
+         "id": "mattium:hut",
+         "side": "south",
+         "at": 46
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  ]
+ }
+}

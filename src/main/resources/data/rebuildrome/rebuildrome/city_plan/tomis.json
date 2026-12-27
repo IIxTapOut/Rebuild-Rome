@@ -1,0 +1,609 @@
+{
+ "people": "tomis",
+ "packs": {
+  "tomis": {
+   "name": "Tomis",
+   "path": "rebuildrome/thracia"
+  }
+ },
+ "style": "thracian",
+ "buildings": [
+  {
+   "pack": "tomis",
+   "path": "capital/agora",
+   "site": "forum",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "tomis",
+   "path": "capital/market",
+   "site": "town",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "tomis",
+   "path": "vineyard",
+   "site": "town",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "tomis",
+   "path": "granary",
+   "site": "town",
+   "tiers": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "tomis",
+   "path": "house",
+   "site": "town",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "spread": 2
+  },
+  {
+   "pack": "tomis",
+   "path": "capital/vines",
+   "site": "town",
+   "tiers": [
+    1,
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "tomis",
+   "path": "capital/basin",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "tomis",
+   "path": "capital/fire",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "tomis",
+   "path": "hut",
+   "site": "town",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "spread": 2
+  },
+  {
+   "pack": "tomis",
+   "path": "chief_hall",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south"
+  },
+  {
+   "pack": "tomis",
+   "path": "orchard",
+   "site": "filler",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "tomis",
+   "path": "sanctuary",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "tomis",
+   "path": "andesite_sun",
+   "site": "filler",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "tomis",
+   "path": "smithy",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "tomis",
+   "path": "tower",
+   "site": "town",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "tomis",
+   "path": "capital/dragon",
+   "site": "filler",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "tomis",
+   "path": "capital/pillars",
+   "site": "filler",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "tomis",
+   "path": "capital/sun_stone",
+   "site": "filler",
+   "tiers": [
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "tomis",
+   "path": "vineyard",
+   "site": "outside",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "tomis",
+   "path": "orchard",
+   "site": "outside",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  }
+ ],
+ "core": {
+  "radius": 88,
+  "along": 0,
+  "across": 0,
+  "quarters": [
+   [
+    {
+     "depth": 41,
+     "blocks": [
+      {
+       "length": 39,
+       "lots": [
+        {
+         "id": "tomis:capital/agora",
+         "side": "south",
+         "at": 1
+        }
+       ]
+      },
+      {
+       "length": 39,
+       "lots": [
+        {
+         "id": "tomis:capital/market",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "tomis:vineyard",
+         "side": "north",
+         "at": 3
+        },
+        {
+         "id": "tomis:vineyard",
+         "side": "north",
+         "at": 20
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 37,
+     "blocks": [
+      {
+       "length": 63,
+       "lots": [
+        {
+         "id": "tomis:granary",
+         "side": "south",
+         "at": 4
+        },
+        {
+         "id": "tomis:granary",
+         "side": "south",
+         "at": 23
+        },
+        {
+         "id": "tomis:granary",
+         "side": "south",
+         "at": 42
+        },
+        {
+         "id": "tomis:house",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "tomis:house",
+         "side": "north",
+         "at": 22
+        },
+        {
+         "id": "tomis:house",
+         "side": "north",
+         "at": 43
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    {
+     "depth": 35,
+     "blocks": [
+      {
+       "length": 39,
+       "lots": [
+        {
+         "id": "tomis:capital/market",
+         "side": "south",
+         "at": 1
+        }
+       ]
+      },
+      {
+       "length": 27,
+       "lots": [
+        {
+         "id": "tomis:capital/vines",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "tomis:capital/basin",
+         "side": "north",
+         "at": 3
+        },
+        {
+         "id": "tomis:capital/fire",
+         "side": "north",
+         "at": 14
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 35,
+     "blocks": [
+      {
+       "length": 63,
+       "lots": [
+        {
+         "id": "tomis:house",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "tomis:house",
+         "side": "south",
+         "at": 22
+        },
+        {
+         "id": "tomis:house",
+         "side": "south",
+         "at": 43
+        },
+        {
+         "id": "tomis:hut",
+         "side": "north",
+         "at": 2
+        },
+        {
+         "id": "tomis:hut",
+         "side": "north",
+         "at": 17
+        },
+        {
+         "id": "tomis:hut",
+         "side": "north",
+         "at": 32
+        },
+        {
+         "id": "tomis:hut",
+         "side": "north",
+         "at": 47
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    {
+     "depth": 39,
+     "blocks": [
+      {
+       "length": 31,
+       "lots": [
+        {
+         "id": "tomis:chief_hall",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "tomis:orchard",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "tomis:orchard",
+         "side": "south",
+         "at": 16
+        }
+       ]
+      },
+      {
+       "length": 25,
+       "lots": [
+        {
+         "id": "tomis:sanctuary",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "tomis:andesite_sun",
+         "side": "south",
+         "at": 7
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 35,
+     "blocks": [
+      {
+       "length": 63,
+       "lots": [
+        {
+         "id": "tomis:house",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "tomis:house",
+         "side": "north",
+         "at": 22
+        },
+        {
+         "id": "tomis:house",
+         "side": "north",
+         "at": 43
+        },
+        {
+         "id": "tomis:hut",
+         "side": "south",
+         "at": 2
+        },
+        {
+         "id": "tomis:hut",
+         "side": "south",
+         "at": 17
+        },
+        {
+         "id": "tomis:hut",
+         "side": "south",
+         "at": 32
+        },
+        {
+         "id": "tomis:hut",
+         "side": "south",
+         "at": 47
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    {
+     "depth": 39,
+     "blocks": [
+      {
+       "length": 54,
+       "lots": [
+        {
+         "id": "tomis:capital/vines",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "tomis:capital/vines",
+         "side": "north",
+         "at": 28
+        },
+        {
+         "id": "tomis:vineyard",
+         "side": "south",
+         "at": 2
+        },
+        {
+         "id": "tomis:vineyard",
+         "side": "south",
+         "at": 19
+        },
+        {
+         "id": "tomis:vineyard",
+         "side": "south",
+         "at": 36
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 37,
+     "blocks": [
+      {
+       "length": 42,
+       "lots": [
+        {
+         "id": "tomis:smithy",
+         "side": "north",
+         "at": 3
+        },
+        {
+         "id": "tomis:granary",
+         "side": "north",
+         "at": 22
+        },
+        {
+         "id": "tomis:house",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "tomis:house",
+         "side": "south",
+         "at": 22
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  ]
+ }
+}

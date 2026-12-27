@@ -1,0 +1,776 @@
+{
+ "people": "pompeji",
+ "packs": {
+  "pompeji": {
+   "name": "Pompeji",
+   "path": "rebuildrome/roma"
+  }
+ },
+ "style": "rome",
+ "buildings": [
+  {
+   "pack": "pompeji",
+   "path": "civic/forum",
+   "site": "forum",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "pompeji",
+   "path": "horti/exedra",
+   "site": "filler",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "pompeji",
+   "path": "horti/lacus",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "pompeji",
+   "path": "religion/temple",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "pompeji",
+   "path": "civic/moneta",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "pompeji",
+   "path": "horti/hortulus",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "spread": 2,
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "pompeji",
+   "path": "horti/compitum",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "spread": 2,
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "pompeji",
+   "path": "civic/thermae",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "pompeji",
+   "path": "civil/domus",
+   "site": "town",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "spread": 2
+  },
+  {
+   "pack": "pompeji",
+   "path": "civic/basilica",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "pompeji",
+   "path": "town/curia",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south"
+  },
+  {
+   "pack": "pompeji",
+   "path": "horti/area_fontis",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "pompeji",
+   "path": "civil/insula",
+   "site": "town",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "spread": 2
+  },
+  {
+   "pack": "pompeji",
+   "path": "horti/viridarium",
+   "site": "town",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "pompeji",
+   "path": "officina/casa",
+   "site": "town",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "spread": 2
+  },
+  {
+   "pack": "pompeji",
+   "path": "entertainment/theatrum",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "pompeji",
+   "path": "horti/nymphaeum",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "pompeji",
+   "path": "horti/rosarium",
+   "site": "filler",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "pompeji",
+   "path": "officina/thermopolium",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south"
+  },
+  {
+   "pack": "pompeji",
+   "path": "officina/caupona",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south"
+  },
+  {
+   "pack": "pompeji",
+   "path": "officina/pistor",
+   "site": "town",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south"
+  },
+  {
+   "pack": "pompeji",
+   "path": "town/schola",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south"
+  },
+  {
+   "pack": "pompeji",
+   "path": "entertainment/amphitheatrum",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "pompeji",
+   "path": "officina/casa_b",
+   "site": "town",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "spread": 2
+  },
+  {
+   "pack": "pompeji",
+   "path": "officina/faber",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 45,
+   "entrance": "south"
+  },
+  {
+   "pack": "pompeji",
+   "path": "civil/villa_rustica",
+   "site": "outside",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "pompeji",
+   "path": "town/fundus",
+   "site": "outside",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south"
+  },
+  {
+   "pack": "pompeji",
+   "path": "industry/figlina",
+   "site": "outside",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  }
+ ],
+ "core": {
+  "radius": 111,
+  "along": 3,
+  "across": 0,
+  "quarters": [
+   [
+    {
+     "depth": 49,
+     "blocks": [
+      {
+       "length": 41,
+       "lots": [
+        {
+         "id": "pompeji:civic/forum",
+         "side": "south",
+         "at": 2
+        },
+        {
+         "id": "pompeji:horti/exedra",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "pompeji:horti/lacus",
+         "side": "north",
+         "at": 16
+        },
+        {
+         "id": "pompeji:horti/exedra",
+         "side": "north",
+         "at": 27
+        }
+       ]
+      },
+      {
+       "length": 44,
+       "lots": [
+        {
+         "id": "pompeji:religion/temple",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "pompeji:civic/moneta",
+         "side": "south",
+         "at": 26
+        },
+        {
+         "id": "pompeji:horti/hortulus",
+         "side": "north",
+         "at": 5
+        },
+        {
+         "id": "pompeji:horti/compitum",
+         "side": "north",
+         "at": 18
+        },
+        {
+         "id": "pompeji:horti/hortulus",
+         "side": "north",
+         "at": 27
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 37,
+     "blocks": [
+      {
+       "length": 35,
+       "lots": [
+        {
+         "id": "pompeji:civic/thermae",
+         "side": "south",
+         "at": 1
+        }
+       ]
+      },
+      {
+       "length": 42,
+       "lots": [
+        {
+         "id": "pompeji:civil/domus",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "pompeji:civil/domus",
+         "side": "south",
+         "at": 22
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    {
+     "depth": 53,
+     "blocks": [
+      {
+       "length": 50,
+       "lots": [
+        {
+         "id": "pompeji:civic/basilica",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "pompeji:town/curia",
+         "side": "south",
+         "at": 26
+        },
+        {
+         "id": "pompeji:horti/hortulus",
+         "side": "north",
+         "at": 8
+        },
+        {
+         "id": "pompeji:horti/compitum",
+         "side": "north",
+         "at": 21
+        },
+        {
+         "id": "pompeji:horti/hortulus",
+         "side": "north",
+         "at": 30
+        }
+       ]
+      },
+      {
+       "length": 23,
+       "lots": [
+        {
+         "id": "pompeji:horti/area_fontis",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "pompeji:civil/insula",
+         "side": "north",
+         "at": 3
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 39,
+     "blocks": [
+      {
+       "length": 57,
+       "lots": [
+        {
+         "id": "pompeji:civil/insula",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "pompeji:civil/insula",
+         "side": "south",
+         "at": 20
+        },
+        {
+         "id": "pompeji:civil/insula",
+         "side": "south",
+         "at": 39
+        },
+        {
+         "id": "pompeji:civil/insula",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "pompeji:civil/insula",
+         "side": "north",
+         "at": 20
+        },
+        {
+         "id": "pompeji:civil/insula",
+         "side": "north",
+         "at": 39
+        }
+       ]
+      },
+      {
+       "length": 23,
+       "lots": [
+        {
+         "id": "pompeji:horti/viridarium",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "pompeji:officina/casa",
+         "side": "north",
+         "at": 5
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    {
+     "depth": 54,
+     "blocks": [
+      {
+       "length": 49,
+       "lots": [
+        {
+         "id": "pompeji:entertainment/theatrum",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "pompeji:horti/nymphaeum",
+         "side": "south",
+         "at": 5
+        },
+        {
+         "id": "pompeji:horti/rosarium",
+         "side": "south",
+         "at": 30
+        }
+       ]
+      },
+      {
+       "length": 38,
+       "lots": [
+        {
+         "id": "pompeji:officina/thermopolium",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "pompeji:officina/caupona",
+         "side": "north",
+         "at": 20
+        },
+        {
+         "id": "pompeji:officina/pistor",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "pompeji:officina/pistor",
+         "side": "south",
+         "at": 20
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 35,
+     "blocks": [
+      {
+       "length": 58,
+       "lots": [
+        {
+         "id": "pompeji:civil/insula",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "pompeji:civil/insula",
+         "side": "north",
+         "at": 20
+        },
+        {
+         "id": "pompeji:civil/insula",
+         "side": "north",
+         "at": 39
+        },
+        {
+         "id": "pompeji:officina/casa",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "pompeji:officina/casa",
+         "side": "south",
+         "at": 16
+        },
+        {
+         "id": "pompeji:officina/casa",
+         "side": "south",
+         "at": 31
+        },
+        {
+         "id": "pompeji:horti/hortulus",
+         "side": "south",
+         "at": 46
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    {
+     "depth": 45,
+     "blocks": [
+      {
+       "length": 57,
+       "lots": [
+        {
+         "id": "pompeji:civil/domus",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "pompeji:civil/domus",
+         "side": "north",
+         "at": 22
+        },
+        {
+         "id": "pompeji:horti/rosarium",
+         "side": "north",
+         "at": 43
+        },
+        {
+         "id": "pompeji:horti/hortulus",
+         "side": "south",
+         "at": 11
+        },
+        {
+         "id": "pompeji:horti/lacus",
+         "side": "south",
+         "at": 24
+        },
+        {
+         "id": "pompeji:horti/hortulus",
+         "side": "south",
+         "at": 35
+        }
+       ]
+      },
+      {
+       "length": 21,
+       "lots": [
+        {
+         "id": "pompeji:town/schola",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "pompeji:officina/casa",
+         "side": "south",
+         "at": 4
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 53,
+     "blocks": [
+      {
+       "length": 63,
+       "lots": [
+        {
+         "id": "pompeji:entertainment/amphitheatrum",
+         "side": "north",
+         "at": 1
+        }
+       ]
+      },
+      {
+       "length": 23,
+       "lots": [
+        {
+         "id": "pompeji:horti/viridarium",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "pompeji:civil/insula",
+         "side": "south",
+         "at": 3
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  ]
+ },
+ "rich": true
+}

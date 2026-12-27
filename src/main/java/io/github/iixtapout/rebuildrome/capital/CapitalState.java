@@ -28,6 +28,8 @@ public final class CapitalState extends SavedData {
     }
 
     public static final class Capital {
+        /** Name of its definition; that of a capital is the name of its people. */
+        public final String id;
         public final String culture;
         public Phase phase = Phase.SITE;
         /** The crossing of its main streets. */
@@ -47,9 +49,16 @@ public final class CapitalState extends SavedData {
         /** The players have heard of it. */
         public boolean told;
 
-        public Capital(String culture) { this.culture = culture; }
+        public Capital(String id) {
+            this.id = id;
+            CapitalDefinition d = definition();
+            culture = d == null ? id : d.culture();
+        }
 
-        public CapitalDefinition definition() { return CapitalDefinition.Registry.INSTANCE.of(culture); }
+        public CapitalDefinition definition() { return CapitalDefinition.Registry.INSTANCE.of(id); }
+
+        /** A lesser city, not the seat of a king. */
+        public boolean town() { return definition() != null && definition().town(); }
     }
 
     private final Map<String, Capital> all = new LinkedHashMap<>();
@@ -69,7 +78,7 @@ public final class CapitalState extends SavedData {
 
     public Collection<Capital> all() { return java.util.List.copyOf(all.values()); }
 
-    public Capital of(String culture) { return all.get(culture); }
+    public Capital of(String id) { return all.get(id); }
 
     public Capital of(UUID settlement) {
         for (Capital c : all.values()) if (settlement.equals(c.settlement)) return c;
@@ -77,18 +86,18 @@ public final class CapitalState extends SavedData {
     }
 
     public void put(Capital c) {
-        all.put(c.culture, c);
+        all.put(c.id, c);
         setDirty();
     }
 
-    public void remove(String culture) { if (all.remove(culture) != null) setDirty(); }
+    public void remove(String id) { if (all.remove(id) != null) setDirty(); }
 
     @Override
     public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
         ListTag l = new ListTag();
         for (Capital c : all.values()) {
             CompoundTag t = new CompoundTag();
-            t.putString("culture", c.culture);
+            t.putString("culture", c.id);
             t.putString("phase", c.phase.name());
             t.putLong("site", c.site.asLong());
             t.putString("ruler", c.ruler);
@@ -124,7 +133,7 @@ public final class CapitalState extends SavedData {
             c.piecesDone = t.getInt("piecesDone");
             c.helped = t.getLong("helped");
             c.told = t.getBoolean("told");
-            s.all.put(c.culture, c);
+            s.all.put(c.id, c);
         }
         return s;
     }

@@ -1,0 +1,679 @@
+{
+ "people": "thebai",
+ "packs": {
+  "thebai": {
+   "name": "Thebai",
+   "path": "rebuildrome/egypt"
+  }
+ },
+ "style": "egyptian",
+ "buildings": [
+  {
+   "pack": "thebai",
+   "path": "capital/agora",
+   "site": "forum",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "thebai",
+   "path": "square_obelisk",
+   "site": "filler",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "thebai",
+   "path": "capital/statue",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "spread": 2,
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "thebai",
+   "path": "capital/garden_court",
+   "site": "town",
+   "tiers": [
+    1,
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "thebai",
+   "path": "house",
+   "site": "town",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "spread": 2
+  },
+  {
+   "pack": "thebai",
+   "path": "hut",
+   "site": "town",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "spread": 2
+  },
+  {
+   "pack": "thebai",
+   "path": "pylon_temple",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "thebai",
+   "path": "capital/obelisk",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "thebai",
+   "path": "capital/shrine",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "thebai",
+   "path": "nomarch",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south"
+  },
+  {
+   "pack": "thebai",
+   "path": "capital/ptah_temple",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "thebai",
+   "path": "capital/lake",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "thebai",
+   "path": "capital/house_of_life",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "thebai",
+   "path": "capital/bazaar",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "thebai",
+   "path": "granary",
+   "site": "town",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "thebai",
+   "path": "papyrus_maker",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "thebai",
+   "path": "chapel",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "thebai",
+   "path": "brewery",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "thebai",
+   "path": "weaver",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "thebai",
+   "path": "coppersmith",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "thebai",
+   "path": "watch",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "thebai",
+   "path": "capital/well",
+   "site": "filler",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "thebai",
+   "path": "capital/oven",
+   "site": "filler",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "thebai",
+   "path": "shaduf_garden",
+   "site": "outside",
+   "tiers": [
+    1,
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  }
+ ],
+ "core": {
+  "radius": 105,
+  "along": 4,
+  "across": 0,
+  "quarters": [
+   [
+    {
+     "depth": 37,
+     "blocks": [
+      {
+       "length": 37,
+       "lots": [
+        {
+         "id": "thebai:capital/agora",
+         "side": "south",
+         "at": 1
+        }
+       ]
+      },
+      {
+       "length": 22,
+       "lots": [
+        {
+         "id": "thebai:square_obelisk",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "thebai:capital/statue",
+         "side": "south",
+         "at": 14
+        },
+        {
+         "id": "thebai:capital/garden_court",
+         "side": "north",
+         "at": 2
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 35,
+     "blocks": [
+      {
+       "length": 63,
+       "lots": [
+        {
+         "id": "thebai:house",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "thebai:house",
+         "side": "south",
+         "at": 22
+        },
+        {
+         "id": "thebai:house",
+         "side": "south",
+         "at": 43
+        },
+        {
+         "id": "thebai:hut",
+         "side": "north",
+         "at": 2
+        },
+        {
+         "id": "thebai:hut",
+         "side": "north",
+         "at": 17
+        },
+        {
+         "id": "thebai:hut",
+         "side": "north",
+         "at": 32
+        },
+        {
+         "id": "thebai:hut",
+         "side": "north",
+         "at": 47
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    {
+     "depth": 47,
+     "blocks": [
+      {
+       "length": 31,
+       "lots": [
+        {
+         "id": "thebai:pylon_temple",
+         "side": "south",
+         "at": 1
+        }
+       ]
+      },
+      {
+       "length": 28,
+       "lots": [
+        {
+         "id": "thebai:capital/statue",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "thebai:capital/obelisk",
+         "side": "south",
+         "at": 10
+        },
+        {
+         "id": "thebai:capital/statue",
+         "side": "south",
+         "at": 19
+        },
+        {
+         "id": "thebai:capital/garden_court",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "thebai:capital/shrine",
+         "side": "north",
+         "at": 20
+        }
+       ]
+      },
+      {
+       "length": 33,
+       "lots": [
+        {
+         "id": "thebai:nomarch",
+         "side": "south",
+         "at": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 41,
+     "blocks": [
+      {
+       "length": 63,
+       "lots": [
+        {
+         "id": "thebai:house",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "thebai:house",
+         "side": "south",
+         "at": 22
+        },
+        {
+         "id": "thebai:house",
+         "side": "south",
+         "at": 43
+        },
+        {
+         "id": "thebai:house",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "thebai:house",
+         "side": "north",
+         "at": 22
+        },
+        {
+         "id": "thebai:house",
+         "side": "north",
+         "at": 43
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    {
+     "depth": 65,
+     "blocks": [
+      {
+       "length": 43,
+       "lots": [
+        {
+         "id": "thebai:capital/ptah_temple",
+         "side": "north",
+         "at": 1
+        }
+       ]
+      },
+      {
+       "length": 23,
+       "lots": [
+        {
+         "id": "thebai:capital/lake",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "thebai:capital/statue",
+         "side": "south",
+         "at": 3
+        },
+        {
+         "id": "thebai:capital/obelisk",
+         "side": "south",
+         "at": 12
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 15,
+     "blocks": [
+      {
+       "length": 75,
+       "lots": [
+        {
+         "id": "thebai:hut",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "thebai:hut",
+         "side": "north",
+         "at": 16
+        },
+        {
+         "id": "thebai:hut",
+         "side": "north",
+         "at": 31
+        },
+        {
+         "id": "thebai:hut",
+         "side": "north",
+         "at": 46
+        },
+        {
+         "id": "thebai:hut",
+         "side": "north",
+         "at": 61
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    {
+     "depth": 41,
+     "blocks": [
+      {
+       "length": 25,
+       "lots": [
+        {
+         "id": "thebai:capital/house_of_life",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "thebai:capital/obelisk",
+         "side": "south",
+         "at": 4
+        },
+        {
+         "id": "thebai:capital/statue",
+         "side": "south",
+         "at": 13
+        }
+       ]
+      },
+      {
+       "length": 27,
+       "lots": [
+        {
+         "id": "thebai:capital/bazaar",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "thebai:capital/garden_court",
+         "side": "south",
+         "at": 5
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 37,
+     "blocks": [
+      {
+       "length": 42,
+       "lots": [
+        {
+         "id": "thebai:granary",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "thebai:granary",
+         "side": "north",
+         "at": 22
+        },
+        {
+         "id": "thebai:papyrus_maker",
+         "side": "south",
+         "at": 4
+        },
+        {
+         "id": "thebai:chapel",
+         "side": "south",
+         "at": 25
+        }
+       ]
+      },
+      {
+       "length": 21,
+       "lots": [
+        {
+         "id": "thebai:house",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "thebai:hut",
+         "side": "south",
+         "at": 4
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  ]
+ }
+}

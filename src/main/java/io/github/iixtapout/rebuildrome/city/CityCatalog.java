@@ -82,13 +82,17 @@ public final class CityCatalog extends SimpleJsonResourceReloadListener {
         }
     }
 
-    /** {@code people}: whose city it is; the player builds the Roman one, the others are the capitals of foreign kings. */
-    private record File(String people, Map<String, Pack> packs, List<Entry> buildings, Optional<CityCore> core) {
+    /**
+     * {@code people}: whose city it is; the player builds the Roman one, the others are the capitals of foreign kings and the towns of the drawn world, each
+     * with a plan of its own. {@code style}: whose streets, walls and gardens it has ({@link CityStyle}), {@code rich}: no wild corner inside the walls.
+     */
+    private record File(String people, Map<String, Pack> packs, List<Entry> buildings, Optional<CityCore> core, Optional<String> style, boolean rich) {
         static final Codec<File> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.STRING.optionalFieldOf("people", ROMAN).forGetter(File::people),
                 Codec.unboundedMap(Codec.STRING, Pack.CODEC).optionalFieldOf("packs", Map.of()).forGetter(File::packs),
                 Entry.CODEC.listOf().fieldOf("buildings").forGetter(File::buildings),
-                CORE.optionalFieldOf("core").forGetter(File::core)).apply(i, File::new));
+                CORE.optionalFieldOf("core").forGetter(File::core), Codec.STRING.optionalFieldOf("style").forGetter(File::style),
+                Codec.BOOL.optionalFieldOf("rich", false).forGetter(File::rich)).apply(i, File::new));
     }
 
     private static final List<String> SIDES = List.of("north", "east", "south", "west");
@@ -112,6 +116,10 @@ public final class CityCatalog extends SimpleJsonResourceReloadListener {
     }
 
     private Map<String, CityCore> cores = Map.of();
+    private Map<String, CityStyle> styles = Map.of();
+
+    /** Style a plan has chosen for its city, or null. */
+    CityStyle style(String people) { return styles.get(people); }
 
     /** The middle laid down beforehand for the city of this people, or null. */
     public CityCore core(String people) { return cores.get(people); }
@@ -155,16 +163,22 @@ public final class CityCatalog extends SimpleJsonResourceReloadListener {
         List<Entry> e = new ArrayList<>();
         List<String> whose = new ArrayList<>();
         Map<String, CityCore> middle = new LinkedHashMap<>();
+        Map<String, CityStyle> look = new LinkedHashMap<>();
         files.forEach((id, json) -> File.CODEC.parse(JsonOps.INSTANCE, json)
                 .resultOrPartial(err -> RebuildRome.LOGGER.error("Invalid city plan {}: {}", id, err))
                 .ifPresent(f -> {
                     p.putAll(f.packs());
                     f.core().ifPresent(c -> middle.put(f.people(), c));
+                    if (f.style().isPresent() || f.rich()) {
+                        CityStyle s = CityStyle.named(f.style().orElse(f.people()));
+                        look.put(f.people(), f.rich() ? s.tended() : s);
+                    }
                     e.addAll(f.buildings());
                     for (int i = 0; i < f.buildings().size(); i++) whose.add(f.people());
                 }));
         packs = Map.copyOf(p);
         cores = Map.copyOf(middle);
+        styles = Map.copyOf(look);
         entries = List.copyOf(e);
         peoples = List.copyOf(whose);
         measured = null;
@@ -181,19 +195,22 @@ public final class CityCatalog extends SimpleJsonResourceReloadListener {
         return measured = CompletableFuture.supplyAsync(() -> {
             long t = System.nanoTime();
             Map<String, Building> out = new LinkedHashMap<>();
+            Map<String, BuildingShape> known = new java.util.HashMap<>();                // the towns share their houses
             for (int i = 0; i < list.size(); i++) {
                 Entry e = list.get(i);
                 Pack pack = folders.get(e.pack());
                 if (pack == null) { RebuildRome.LOGGER.error("City plan: unknown pack {}", e.pack()); continue; }
                 List<Blueprint> levels = new ArrayList<>();
-                String base = pack.path() + "/" + e.path();
+                String base = pack.path() + "/" + e.path(), same = base + e.leveled() + e.entrance();
+                if (known.containsKey(same)) { out.put(e.id(), new Building(e, pack, known.get(same), whose.get(i))); continue; }
                 if (!e.leveled()) BlueprintLocator.load(base + ".blueprint").ifPresent(levels::add);
                 else for (int l = 1; l <= 5; l++) {
                     if (l > 1 && !BlueprintLocator.exists(base + l + ".blueprint")) break;
                     BlueprintLocator.load(base + l + ".blueprint").ifPresent(levels::add);
                 }
                 if (levels.isEmpty()) { RebuildRome.LOGGER.warn("City plan: no blueprint for {}", e.id()); continue; }
-                out.put(e.id(), new Building(e, pack, BuildingShape.measure(levels, e.entrance().filter("south"::equals).isPresent()), whose.get(i)));
+                known.put(same, BuildingShape.measure(levels, e.entrance().filter("south"::equals).isPresent()));
+                out.put(e.id(), new Building(e, pack, known.get(same), whose.get(i)));
             }
             RebuildRome.LOGGER.info("Measured {} kinds of buildings in {} ms", out.size(), (System.nanoTime() - t) / 1_000_000);
             for (Building b : out.values()) if (b.people().equals(ROMAN) && !b.entry().laid()) {              // counted now, so that the first look at the plan does not stall

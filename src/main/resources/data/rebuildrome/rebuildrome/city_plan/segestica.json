@@ -1,0 +1,550 @@
+{
+ "people": "segestica",
+ "packs": {
+  "segestica": {
+   "name": "Segestica",
+   "path": "rebuildrome/illyria"
+  }
+ },
+ "style": "illyrian",
+ "buildings": [
+  {
+   "pack": "segestica",
+   "path": "capital/agora",
+   "site": "forum",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "segestica",
+   "path": "capital/shield_house",
+   "site": "town",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "segestica",
+   "path": "olive_grove",
+   "site": "town",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "segestica",
+   "path": "chief_tower",
+   "site": "town",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south"
+  },
+  {
+   "pack": "segestica",
+   "path": "smithy",
+   "site": "town",
+   "tiers": [
+    1,
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "segestica",
+   "path": "capital/olives",
+   "site": "town",
+   "tiers": [
+    1,
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "segestica",
+   "path": "capital/cistern",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "segestica",
+   "path": "capital/bench",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "segestica",
+   "path": "house",
+   "site": "town",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "spread": 2
+  },
+  {
+   "pack": "segestica",
+   "path": "hut",
+   "site": "town",
+   "tiers": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "spread": 2
+  },
+  {
+   "pack": "segestica",
+   "path": "shrine",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "segestica",
+   "path": "capital/serpent_stone",
+   "site": "filler",
+   "tiers": [
+    1,
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "segestica",
+   "path": "herder",
+   "site": "town",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "segestica",
+   "path": "sabaia",
+   "site": "town",
+   "tiers": [
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "segestica",
+   "path": "watchtower",
+   "site": "town",
+   "tiers": [
+    1,
+    1,
+    1
+   ],
+   "near": 45,
+   "entrance": "south",
+   "leveled": false
+  },
+  {
+   "pack": "segestica",
+   "path": "capital/beacon",
+   "site": "filler",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 20,
+   "entrance": "south",
+   "leveled": false,
+   "laid": true
+  },
+  {
+   "pack": "segestica",
+   "path": "olive_grove",
+   "site": "outside",
+   "tiers": [
+    1,
+    1
+   ],
+   "near": 60,
+   "entrance": "south",
+   "leveled": false
+  }
+ ],
+ "core": {
+  "radius": 93,
+  "along": 0,
+  "across": 0,
+  "quarters": [
+   [
+    {
+     "depth": 43,
+     "blocks": [
+      {
+       "length": 39,
+       "lots": [
+        {
+         "id": "segestica:capital/agora",
+         "side": "south",
+         "at": 1
+        }
+       ]
+      },
+      {
+       "length": 39,
+       "lots": [
+        {
+         "id": "segestica:capital/shield_house",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "segestica:olive_grove",
+         "side": "north",
+         "at": 3
+        },
+        {
+         "id": "segestica:olive_grove",
+         "side": "north",
+         "at": 20
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 37,
+     "blocks": [
+      {
+       "length": 31,
+       "lots": [
+        {
+         "id": "segestica:chief_tower",
+         "side": "south",
+         "at": 1
+        }
+       ]
+      },
+      {
+       "length": 21,
+       "lots": [
+        {
+         "id": "segestica:smithy",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "segestica:smithy",
+         "side": "north",
+         "at": 1
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    {
+     "depth": 35,
+     "blocks": [
+      {
+       "length": 39,
+       "lots": [
+        {
+         "id": "segestica:capital/shield_house",
+         "side": "south",
+         "at": 1
+        }
+       ]
+      },
+      {
+       "length": 27,
+       "lots": [
+        {
+         "id": "segestica:capital/olives",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "segestica:capital/cistern",
+         "side": "north",
+         "at": 3
+        },
+        {
+         "id": "segestica:capital/bench",
+         "side": "north",
+         "at": 14
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 35,
+     "blocks": [
+      {
+       "length": 63,
+       "lots": [
+        {
+         "id": "segestica:house",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "segestica:house",
+         "side": "south",
+         "at": 22
+        },
+        {
+         "id": "segestica:house",
+         "side": "south",
+         "at": 43
+        },
+        {
+         "id": "segestica:hut",
+         "side": "north",
+         "at": 2
+        },
+        {
+         "id": "segestica:hut",
+         "side": "north",
+         "at": 17
+        },
+        {
+         "id": "segestica:hut",
+         "side": "north",
+         "at": 32
+        },
+        {
+         "id": "segestica:hut",
+         "side": "north",
+         "at": 47
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    {
+     "depth": 41,
+     "blocks": [
+      {
+       "length": 31,
+       "lots": [
+        {
+         "id": "segestica:chief_tower",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "segestica:shrine",
+         "side": "south",
+         "at": 3
+        },
+        {
+         "id": "segestica:capital/serpent_stone",
+         "side": "south",
+         "at": 20
+        }
+       ]
+      },
+      {
+       "length": 27,
+       "lots": [
+        {
+         "id": "segestica:capital/olives",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "segestica:capital/bench",
+         "side": "south",
+         "at": 9
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 35,
+     "blocks": [
+      {
+       "length": 63,
+       "lots": [
+        {
+         "id": "segestica:house",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "segestica:house",
+         "side": "north",
+         "at": 22
+        },
+        {
+         "id": "segestica:house",
+         "side": "north",
+         "at": 43
+        },
+        {
+         "id": "segestica:hut",
+         "side": "south",
+         "at": 2
+        },
+        {
+         "id": "segestica:hut",
+         "side": "south",
+         "at": 17
+        },
+        {
+         "id": "segestica:hut",
+         "side": "south",
+         "at": 32
+        },
+        {
+         "id": "segestica:hut",
+         "side": "south",
+         "at": 47
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    {
+     "depth": 43,
+     "blocks": [
+      {
+       "length": 50,
+       "lots": [
+        {
+         "id": "segestica:herder",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "segestica:herder",
+         "side": "north",
+         "at": 26
+        },
+        {
+         "id": "segestica:capital/olives",
+         "side": "south",
+         "at": 12
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 40,
+     "blocks": [
+      {
+       "length": 42,
+       "lots": [
+        {
+         "id": "segestica:sabaia",
+         "side": "north",
+         "at": 1
+        },
+        {
+         "id": "segestica:smithy",
+         "side": "north",
+         "at": 22
+        },
+        {
+         "id": "segestica:house",
+         "side": "south",
+         "at": 1
+        },
+        {
+         "id": "segestica:house",
+         "side": "south",
+         "at": 22
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  ]
+ }
+}

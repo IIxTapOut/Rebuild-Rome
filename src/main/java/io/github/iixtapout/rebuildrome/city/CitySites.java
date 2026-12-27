@@ -56,7 +56,7 @@ public final class CitySites {
     /** Land that belongs to others: {x, z, distance to keep}. */
     private static List<int[]> others(ServerLevel level, int radius) {
         List<int[]> out = new ArrayList<>();
-        for (var s : io.github.iixtapout.rebuildrome.settlement.sim.SettlementManager.get(level).all()) if (!s.capital()) out.add(new int[]{s.center().getX(), s.center().getZ(), radius + 130});
+        for (var s : io.github.iixtapout.rebuildrome.settlement.sim.SettlementManager.get(level).all()) if (!s.planned()) out.add(new int[]{s.center().getX(), s.center().getZ(), radius + 130});
         for (var t : io.github.iixtapout.rebuildrome.town.TownState.get(level).towns()) out.add(new int[]{t.center.getX(), t.center.getZ(), radius + 260});
         for (var c : io.github.iixtapout.rebuildrome.capital.CapitalState.get(level).all())
             if (c.site != null && c.definition() != null) out.add(new int[]{c.site.getX(), c.site.getZ(), c.definition().radius() + radius + 160});

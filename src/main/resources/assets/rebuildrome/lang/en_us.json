@@ -3812,5 +3812,8 @@
   "rebuildrome.command.roads.net": "%s of %s places hang together by roads (%s roads, %s blocks)",
   "block.supplementaries.stone_tile": "Stone Tiles",
   "generator.rebuildrome.mare_nostrum": "Mare Nostrum",
-  "biome.rebuildrome.nile_valley": "Nile Valley"
+  "biome.rebuildrome.nile_valley": "Nile Valley",
+  "rebuildrome.chronicle.town": "%s, a city, has been discovered.",
+  "rebuildrome.capital.town_near": "%s, a city of the %s, lies before you.",
+  "rebuildrome.wonder.rhodes": "Colossus of Rhodes"
 }
