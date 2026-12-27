@@ -10,6 +10,9 @@ etwas Eigenes, vielleicht Intuitiveres und Schöneres entwerfen.“ → Eigenes 
 4. Einwohner ziehen von selbst in die Häuser, zahlen jeden Morgen Steuern und beleben die Straßen (`stadtleben.md`).
 5. Rathaus, Kaserne und Einwohner bringen den nächsten **Rang** (Vicus, Oppidum, Municipium, Colonia, Urbs, Caput Imperii), der den nächsten Ring mit neuen Bauplätzen öffnet.
 
+**Freies Bauland ist bepflanzt** (`city/LotGreen`, Finn 27.12.: „… wichtig ist nur, dass danach sauber darauf gebaut wird“): Gemüse, Wein, Wiese, Koppel oder Obstgarten, auch auf schon geebnetem Land späterer Ringe. Alles bleibt samt Kronen
+im Bauplatz. Vor dem ersten Stein räumt `clearFor` ihn bis zum letzten Blatt. Bäume von außerhalb, deren Krone über einen Bauplatz oder eine Straße reicht, fallen im Ganzen (`TreeFeller.trunkOf`), damit keine halben stehen bleiben.
+
 Niemand muss versorgt werden: kein Werkzeug, keine Kuriere, keine Forschung, kein Inventar von Bürgern.
 
 ## Das Menü (`client/TownScreen`)

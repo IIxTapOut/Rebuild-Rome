@@ -50,7 +50,7 @@ def main():
         v = fetch_json(f"https://api.modrinth.com/v2/version/{vid}")
         f = next(x for x in v["files"] if x["primary"]) if any(x["primary"] for x in v["files"]) else v["files"][0]
         files.append({
-            "path": f"mods/{f['filename']}",
+            "path": f"{mod.get('folder', 'mods')}/{f['filename']}",
             "hashes": {"sha1": f["hashes"]["sha1"], "sha512": f["hashes"]["sha512"]},
             "env": {"client": mod.get("client", "required"), "server": mod.get("server", "required")},
             "downloads": [f["url"]],
@@ -92,6 +92,10 @@ def main():
             rel = os.path.relpath(cfg, cfgroot).replace(os.sep, "/")
             z.write(cfg, f"overrides/config/{rel}")
             print(f"  config    {rel}")
+        # settings of the shader packs, one text file beside each pack
+        for txt in sorted(glob.glob(os.path.join(ROOT, "pack", "shaderpacks", "*.txt"))):
+            z.write(txt, f"overrides/shaderpacks/{os.path.basename(txt)}")
+            print(f"  shader    {os.path.basename(txt)}")
     sha = hashlib.sha1(open(out, "rb").read()).hexdigest()[:10]
     print(f"\n{out}  ({os.path.getsize(out) // 1024} KiB, sha1 {sha})")
 

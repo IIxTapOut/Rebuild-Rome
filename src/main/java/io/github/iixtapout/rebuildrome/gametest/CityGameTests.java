@@ -7,6 +7,7 @@ import io.github.iixtapout.rebuildrome.city.CityMenu;
 import io.github.iixtapout.rebuildrome.city.CityOrders;
 import io.github.iixtapout.rebuildrome.city.CityService;
 import io.github.iixtapout.rebuildrome.city.FreeBuild;
+import io.github.iixtapout.rebuildrome.city.LotGreen;
 import io.github.iixtapout.rebuildrome.city.CityState;
 import io.github.iixtapout.rebuildrome.city.CityWalls;
 import io.github.iixtapout.rebuildrome.city.TreeFeller;
@@ -119,6 +120,7 @@ public final class CityGameTests {
         boolean old = name.equals("city_hills");
         land(helper, mid, height, sea, 0, () -> {
             if (old) ruin(level, ruin);
+            if (old) crowns(level, mid);
             CityService.propose(level, mid.above((int) height.applyAsDouble(0, 0) + 1), RADIUS, 0, -1, (d, c) -> {
                 city[0] = c;
                 failed[0] = c == null;
@@ -131,12 +133,51 @@ public final class CityGameTests {
             finish(level, mid, name, 0, city[0], () -> {
                 check(level, city[0], name, true);
                 if (!old) return;
+                wholeTrees(level, city[0]);
                 java.util.List<String> left = new java.util.ArrayList<>();
                 for (BlockPos p : BlockPos.betweenClosed(ruin.offset(-2, -8, -2), ruin.offset(10, 12, 12)))
                     if (level.getBlockState(p).is(Blocks.NETHERRACK) || level.getBlockState(p).is(Blocks.CRYING_OBSIDIAN)) left.add(p.subtract(ruin).toShortString() + " below " + level.getBlockState(p.above()).getBlock());
                 require(left.isEmpty(), left.size() + " blocks of the old ruin are left: " + left);
             });
         });
+    }
+
+    /** Leaves for the bare trunks of {@link #land}. */
+    private static void crowns(ServerLevel level, BlockPos mid) {
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+        for (int z = 0; z <= 2 * HALF; z++) for (int x = 0; x <= 2 * HALF; x++) {
+            if ((x * 7 + z * 13) % 211 != 0) continue;
+            int wx = mid.getX() - HALF + x, wz = mid.getZ() - HALF + z, top = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, wx, wz) - 1;
+            if (!level.getBlockState(p.set(wx, top, wz)).is(Blocks.OAK_LOG)) continue;
+            for (int dy = -2; dy <= 1; dy++) for (int dz = -2; dz <= 2; dz++) for (int dx = -2; dx <= 2; dx++)
+                if (Math.abs(dx) + Math.abs(dz) + Math.max(0, dy) < 4 && level.getBlockState(p.set(wx + dx, top + dy, wz + dz)).isAir()) level.setBlock(p, Blocks.OAK_LEAVES.defaultBlockState(), 2 | 16);
+        }
+    }
+
+    /** No crown without a trunk, no trunk without a crown, neither in the city nor around it. */
+    private static void wholeTrees(ServerLevel level, CityState.City c) {
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+        int trees = 0, loose = 0, bare = 0;
+        String where = "";
+        for (int z = c.z0 - 6; z < c.z0 + c.plan.d + 6; z++) for (int x = c.x0 - 6; x < c.x0 + c.plan.w + 6; x++) {
+            int top = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, x, z);
+            for (int y = top; y > top - 9; y--) {
+                var s = level.getBlockState(p.set(x, y, z));
+                if (TreeFeller.wild(s) && TreeFeller.trunkOf(level, p) == null) { if (loose++ == 0) where += " leaf " + p.toShortString(); }
+                else if (s.is(Blocks.OAK_LOG) && !level.getBlockState(p.set(x, y + 1, z)).is(Blocks.OAK_LOG)) {
+                    trees++;
+                    int leaves = 0, planted = 0;
+                    for (int dz = -2; dz <= 2; dz++) for (int dx = -2; dx <= 2; dx++) for (int dy = -2; dy <= 1; dy++) {
+                        var l = level.getBlockState(p.set(x + dx, y + dy, z + dz));
+                        if (TreeFeller.wild(l)) leaves++;
+                        else if (l.is(net.minecraft.tags.BlockTags.LEAVES)) planted++;
+                    }
+                    if (planted == 0 && leaves < 40) { bare++; where += " trunk " + x + ", " + y + ", " + z + " with " + leaves; }
+                }
+            }
+        }
+        RebuildRome.LOGGER.info("[GameTest] city_hills: {} trees, {} loose leaves, {} trunks with half a crown", trees, loose, bare);
+        require(loose == 0 && bare == 0, loose + " loose leaves, " + bare + " of " + trees + " trees cut in half:" + where);
     }
 
     /** A broken portal of the world generator: rubble in the ground, two pillars, a chest nobody has opened. */
@@ -316,6 +357,7 @@ public final class CityGameTests {
                     TownService.finishAll(level, t);
                     require(hall.level == 2 && CityService.likeness(level, c, CityMenu.hall(c), CityCatalog.INSTANCE.buildings().join().get(c.plan.lots.get(CityMenu.hall(c)).wish().id()), 2) > 0.97, "town hall level 2");
                     require(TownService.upgrade(level, t, player, hall.anchor) == TownService.Answer.TIER, "a village with the hall of a town");
+                    greens(level, c, t);
                     // left to itself the town builds what is left of the first ring
                     c.auto = true;
                     for (int k = 0; k < 60; k++) { CityOrders.update(level, c); TownService.finishAll(level, t); }
@@ -335,6 +377,35 @@ public final class CityGameTests {
                 }
             });
         });
+    }
+
+    /** Free lots are planted; when somebody builds there, nothing of it is left over, neither in the house nor in the air. */
+    private static void greens(ServerLevel level, CityState.City c, TownState.Town t) {
+        for (int n = 0; n < 60; n++) LotGreen.tend(level, c);
+        require(c.green.size() >= 5, "only " + c.green.size() + " lots planted");
+        var pos = new BlockPos.MutableBlockPos();
+        java.util.Map<Integer, Integer> crowns = new java.util.TreeMap<>();
+        for (int i : List.copyOf(c.green)) {
+            var l = c.plan.lots.get(i);
+            int plants = 0, leaves = 0;
+            for (int z = l.rect().minZ() - 3; z <= l.rect().maxZ() + 3; z++) for (int x = l.rect().minX() - 3; x <= l.rect().maxX() + 3; x++) for (int y = 1; y < 14; y++) {
+                var s = level.getBlockState(pos.set(c.x0 + x, l.level() + y, c.z0 + z));
+                if (l.rect().contains(x, z) && !s.isAir()) plants++;
+                if (l.rect().contains(x, z) && s.is(net.minecraft.tags.BlockTags.LEAVES)) leaves++;
+            }
+            require(plants > 5, "hardly anything grows on lot " + i + ": " + plants);
+            crowns.put(i, leaves);
+        }
+        RebuildRome.LOGGER.info("[GameTest] city_town: {} lots planted, leaves {}", c.green.size(), crowns);
+        // the one with the most leaves, whatever it is for: cleared as for a building, to the last leaf
+        int full = crowns.entrySet().stream().max(java.util.Map.Entry.comparingByValue()).orElseThrow().getKey();
+        var l = c.plan.lots.get(full);
+        LotGreen.clearFor(level, t, new TownState.House("rebuildrome/roma", "test", 0, false, c.ground(full), 0, c.ground(full), new BlockPos(c.x0 + l.rect().maxX(), l.level(), c.z0 + l.rect().maxZ())));
+        for (int z = l.rect().minZ(); z <= l.rect().maxZ(); z++) for (int x = l.rect().minX(); x <= l.rect().maxX(); x++) {
+            for (int y = 1; y < 20; y++) require(level.getBlockState(pos.set(c.x0 + x, l.level() + y, c.z0 + z)).isAir(), "left over after clearing: " + level.getBlockState(pos) + " at height " + y);
+            require(level.getBlockState(pos.set(c.x0 + x, l.level(), c.z0 + z)).blocksMotion(), "a hole in the ground");
+        }
+        require(!c.green.contains(full) && LotGreen.plant(level, c, full), "cannot be planted again");
     }
 
     /** What the rest of the mod looks for in a town, in buildings the player has put there himself: market, mint, training ground, palace, storehouse, arena. */

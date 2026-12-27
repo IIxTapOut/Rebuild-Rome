@@ -30,6 +30,7 @@ public final class ClientSetup {
         });
         io.github.iixtapout.rebuildrome.client.tactics.TacticsClient.register(modBus);
         io.github.iixtapout.rebuildrome.client.music.TownMusic.register();
+        if (net.neoforged.fml.ModList.get().isLoaded("iris")) io.github.iixtapout.rebuildrome.integration.iris.ShaderKeys.register();
     }
 
     private static void renderers(EntityRenderersEvent.RegisterRenderers e) {

@@ -51,6 +51,29 @@ public final class TreeFeller {
         return trunk;
     }
 
+    /** The trunk a wild leaf hangs on, null if there is none (left) within reach. */
+    public static BlockPos trunkOf(ServerLevel level, BlockPos leaf) {
+        LongOpenHashSet seen = new LongOpenHashSet();
+        LongArrayFIFOQueue q = new LongArrayFIFOQueue();
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+        seen.add(leaf.asLong());
+        q.enqueue(leaf.asLong());
+        for (int ring = 0; ring < LEAF; ring++) for (int n = q.size(); n > 0; n--) {
+            long at = q.dequeueLong();
+            for (Direction d : Direction.values()) {
+                long l = BlockPos.offset(at, d);
+                if (!seen.add(l) || !level.isLoaded(p.set(l))) continue;
+                BlockState s = level.getBlockState(p);
+                if (s.is(BlockTags.LOGS)) return p.immutable();
+                if (wild(s)) q.enqueue(l);
+            }
+        }
+        return null;
+    }
+
+    /** A leaf nobody has put there. */
+    public static boolean wild(BlockState s) { return s.is(BlockTags.LEAVES) && !(s.hasProperty(LeavesBlock.PERSISTENT) && s.getValue(LeavesBlock.PERSISTENT)); }
+
     /** @param keep columns (packed position) whose logs belong to somebody's house; returns how many blocks were removed (none if it is no tree) */
     public static int fell(ServerLevel level, BlockPos start, LongPredicate keep) {
         boolean cap = mushroom(level.getBlockState(start));
@@ -110,7 +133,7 @@ public final class TreeFeller {
                 long l = BlockPos.offset(at, d);
                 if (own.contains(l) || other.contains(l) || !level.isLoaded(p.set(l))) continue;
                 BlockState s = level.getBlockState(p);
-                boolean leaf = s.is(BlockTags.LEAVES) && !(s.hasProperty(LeavesBlock.PERSISTENT) && s.getValue(LeavesBlock.PERSISTENT));
+                boolean leaf = wild(s);
                 if (!leaf && !s.is(Blocks.VINE) && !s.is(Blocks.COCOA) && !s.is(Blocks.BEE_NEST) && !s.is(Blocks.SNOW)
                         && !(s.is(io.github.iixtapout.rebuildrome.road.RoadBuilder.NATURAL_GROWTH) && !s.isCollisionShapeFullBlock(level, p))) continue;
                 own.add(l);

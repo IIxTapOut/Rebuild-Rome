@@ -1,9 +1,9 @@
 # Übergabe
 
-**Stand:** 2026-12-27 · zuletzt bearbeitet von: Claude (Opus 5.6) · Version 0.8.0
+**Stand:** 2026-12-27 · zuletzt bearbeitet von: Claude (Opus 5.6) · Version 0.8.1
 
 ## Nächste Aufgaben
-1. **Finns Probespiel mit 0.8.0**: Was er zur neuen Stadt sagt, geht vor (`systeme/stadt.md`).
+1. **Finns Probespiel mit 0.8.1**: Was er zur neuen Stadt sagt, geht vor (`systeme/stadt.md`).
 2. **Welttyp „Mare Nostrum“** (`projekte/mare-nostrum.md`): Finn hat am 27.12. um 19:19 zugesagt, das echte Mittelmeer in der gezeichneten Größe. Als Nächstes die Technik mit kleiner Karte im Spiel beweisen.
 3. Noch ungespielt: eine Stadt über viele Stunden bis Caput Imperii (Tempo der Steuern und Preise), Ausbau der Mauer mit der Stadt.
 4. Insula Stufe 3 unterscheidet sich kaum von Stufe 2 (8 Blöcke) → Bauplan verschönern.
@@ -19,6 +19,8 @@
   (`systeme/stadt.md`). Der Durchgang fand: drei Tests mit alten Erwartungen, die alte Geländeangleichung um fertige Häuser hätte neben frei gesetzten Bauten gegraben (entfernt). `CityGameTests.theRest` prüft Markt, Münze,
   Übungsplatz, Palast, Speicher und Arena in einer echten eigenen Stadt. Bilder an Finn: Straßennetz, Entwurf der Weltkarte.
   Merken: Der erste Lauf neuer Welten im Testclient dauert acht Minuten. `roads <name>` schreibt das Netz, `tools/draw_roads.py` malt es.
+- **27.12. – Paket 0.8.1 an Finn geschickt** (bepflanzte Bauplätze, Shader und Purescale zum Vergleichen, beide anfangs aus), wie installiert getestet → Feedback _offen_.
+- **27.12. – Paket 0.8.0 an Finn geschickt**, wie installiert getestet → Feedback _offen_.
 - **26.12. – Paket 0.7.0 an Finn geschickt**, er testet heute das ganze Modpack (`PROBESPIEL.md`) → Feedback _offen_.
 - **26.12. – Leibwächter mit Geschichte** (Finn 25.12. 23:36/23:38, `systeme/leibwache.md`). Bild an Finn → Feedback _offen_.
 - **25.12. nachts – Gladiatorenschule und eigene Spuren** (`systeme/gladiatorenschule.md`, `systeme/spuren.md`). Menüs, Hof, Kämpfe, Denkmäler, Bogen, Trophäen und dritter Leibwächter im Client angesehen. Bild an Finn → Feedback _offen_.

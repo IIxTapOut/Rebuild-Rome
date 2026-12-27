@@ -2,6 +2,12 @@
 
 Neueste Einträge oben. Format: `## JJJJ-MM-TT – Kurztitel` + Stichpunkte.
 
+## 2026-12-27 – Version 0.8.1: Gärten auf freien Bauplätzen, Shader und Purescale zum Ausprobieren
+- **Bepflanzte Bauplätze:** Freies Bauland in deiner Stadt trägt jetzt Obstgärten, Gemüsebeete, Weinreben, Blumenwiesen und Koppeln. Kommen die Bautrupps, räumen sie alles bis zum letzten Blatt ab.
+- **Shader liegt bei** (Complementary Reimagined über Iris), anfangs aus: **F10** schaltet ihn an und aus, **F8** öffnet die Auswahl. Eingestellt ist „Mittel“, damit auch in Rom genug Bilder pro Sekunde bleiben.
+- **Purescale liegt bei**, anfangs aus: **F6** schaltet es an und aus, **F9** öffnet die Einstellungen, **F7** zeigt die Bilder pro Sekunde.
+- Die Tasten von Iris lagen auf K, O und R und damit auf den Fähigkeiten, dem Gefolge und den Truppenbefehlen. Sie sind jetzt aus dem Weg.
+
 ## 2026-12-27 – Version 0.8.0: Eigene Stadt ohne MineColonies
 - **Neu gründen:** Groma aufstellen, Plan ansehen, „Stadt gründen“. Straßen, Rathaus, Bauhof und die ersten Häuser entstehen von selbst und kostenlos.
 - **Neu bauen:** Taste G, Bauplatz anklicken, Preis und Dauer sehen, „Bauen“. Ein Haus dauert knapp zwei Minuten, das Amphitheater acht. Niemand braucht mehr Werkzeug, Kuriere oder Forschung.

@@ -59,6 +59,8 @@ public final class TownState extends SavedData {
         public TownRules.Cost paid = TownRules.Cost.FREE;
         /** Coins given for goods that were missing. */
         public int bought;
+        /** What grew here has been cleared away. */
+        boolean cleared;
         /** Its ground still has to be levelled (buildings set by hand). */
         public boolean rough;
         io.github.iixtapout.rebuildrome.settlement.build.PlacementQueue.Ticket earth;

@@ -28,6 +28,7 @@ public final class RebuildRome {
         container.registerConfig(ModConfig.Type.COMMON, RRConfig.SPEC);
         container.registerConfig(ModConfig.Type.CLIENT, io.github.iixtapout.rebuildrome.core.RRClientConfig.SPEC);
         io.github.iixtapout.rebuildrome.core.RRRegistries.register(modBus);
+        io.github.iixtapout.rebuildrome.mare.MareWorld.register(modBus);
         modBus.addListener(io.github.iixtapout.rebuildrome.military.recruit.RecruitmentNetwork::register);
         modBus.addListener(io.github.iixtapout.rebuildrome.map.MapNetwork::register);
 

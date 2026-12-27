@@ -1,6 +1,6 @@
 # Entwicklungsstand
 
-**Letzte Aktualisierung:** 2026-12-27 · **Meilenstein:** M10 Schritte 1–14 ✅, Schritt 15 (Features) läuft · **Mod-Version:** 0.8.0 · 175 GameTests, 359 Unit-Tests
+**Letzte Aktualisierung:** 2026-12-27 · **Meilenstein:** M10 Schritte 1–14 ✅, Schritt 15 (Features) läuft · **Mod-Version:** 0.8.1 · 175 GameTests, 363 Unit-Tests
 
 ## Kurzfassung
 **27.12.: MineColonies ist raus, die eigene Stadt hat ihr eigenes System** (`systeme/stadt.md`, ADR-0013): gründen, anklicken, bauen, in Minuten statt Stunden.
@@ -11,6 +11,9 @@ Baupläne per Code platzieren (auch gedreht, ohne Schweben).
 **29 GameTests + 45 Unit-Tests grün; echter Client-Autotest mit Screenshots grün.** Griechische Dörfer entstehen beim Erkunden (biomabhängig), mit Namen, Recruits-Fraktion und Garnison (Torwachen, Wachen auf der Agora, Patrouillen, Reiter zu Pferd); alles wird gespeichert. Nature's Spirit + Tectonic (eigenes Profil) laufen konfliktfrei mit. Bau-Warteschlange (über Ticks verteilt) und Terrain-Pass für die Spieler-Stadt fertig. Bild-Renderer für Szenen und Baupläne vorhanden. **M4:** Spieler-Kolonien steigen in Stadtstufen auf (Vicus → Caput Imperii, aus JSON), Denar als Währung, Rekrutierungstafel mit eigenem Menü: Einheiten je Stufe/Kaserne, Kosten aus Lager + Inventar, Armeelimit.
 Rahmen: Einzelspieler, Römer/Griechen/Barbaren, Griechen zuerst, Mythologie später, Byzantine als Römer-Stil,
 KI-gegen-KI-Kriege als Hintergrundsimulation (ADR-0005).
+
+**27.12. abends:** Freie Bauplätze sind bepflanzt (`city/LotGreen`), Shader und Purescale liegen im Paket (aus). Der Welttyp „Mare Nostrum“ (`mare/`, `projekte/mare-nostrum.md`) läuft im Spiel, ist aber unfertig und deshalb nur
+mit gedrückter Alt-Taste bei der Weltauswahl zu sehen.
 
 ## Stand je System
 | System | Paket | Stand | Getestet durch |

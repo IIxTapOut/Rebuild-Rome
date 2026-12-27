@@ -1,6 +1,7 @@
 # Projekt: Welttyp „Mare Nostrum“
 
-**Stand 27.12.2026:** Entwurf gezeichnet (`tools/world/mare_nostrum.py`), noch nichts im Spiel. Beginn nach 0.8.0.
+**Stand 27.12.2026:** Der Welttyp läuft im Spiel (`mare/`): Küsten, Höhen, Flüsse, Klima, Biome, Vulkane mit Lavasee, Rom an seinem Platz. Er steht im Tag `extended`, also nur mit Alt in der Weltauswahl, bis er fertig ist.
+Offen: feste Städte je Volk, Landschaftsnamen, Rauch, gezeichnete Grundrisse, Prüfung der ganzen Karte.
 
 Finn (27.12. 18:22): „… ob du irgendwie eine qualitativ hochwertige Karte zeichnen kannst, wo dann eben die ganzen Städte schon vorgeneriert drin sind und alles durch Straßen verbunden ist … Karthago am Wasser mit Hafen,
 Memphis in irgendeiner Flussmündung in der Wüste … verschiedene Temperaturzonen … dazwischen noch Dörfer, die eben zu den jeweiligen Nationen passen … mehrere tausend Blöcke groß … Vegetation und Höhlen … natürliche Ressourcen,
@@ -20,6 +21,17 @@ Hauptstadt die größte Stadt bleibt.“ Zugesagt: drei Größen. **Hauptstadt**
 hinaus), **Dörfer**. Jede Stadt mit eigenem Grundriss und eigenem Wahrzeichen: Pompeji am rauchenden Vesuv (Theater), Ostia (Hafen, Speicher), Mediolanum; Sparta (Kasernen, keine Mauer), Rhodos (Koloss), Alexandria oder
 Syrakus; Utica, Neu-Karthago; Theben, Gizeh mit Pyramiden; Alesia (Hügel), Lutetia (Flussinsel); je zwei bei Germanen, Illyrern, Thrakern, Skythen (Hafen, Bergfestung, Zeltlager).
 
+**Vulkane (27.12. 20:05):** „… vielleicht noch den Ätna mit rein, aber die Vulkane sollen schon beeindruckend sein, also auch von der Größe zu den anderen Bergen passen, eine realistische Form haben und auch Lava drinnen und
+auch Rauch aus dem Krater.“ Zugesagt: Alpen gut 220 Blöcke über dem Land, Ätna rund 180, Vesuv rund 120; hohle Kegel mit Rinnen und gezacktem Rand, dunkles Gestein und Asche oben, Lavasee im Krater, erstarrte Lavaströme am
+Ätna, Rauchsäule von Weitem sichtbar.
+
+**Städte von Hand (27.12. 21:01):** „… dass du die fertigen Städte, die ja immer gleich in der Welt spawnen, quasi per Hand perfekt und schön baust mit Gärten, Plätzen, Brunnen etc., je nach Nation … die Städte sollen möglichst
+gut aussehen.“ Zugesagt: jede feste Stadt bekommt einen gezeichneten Grundriss wie Rom (`core` im Stadtplan), Stadt für Stadt mit Bild an Finn: Athen (Agora, Säulenhallen, Olivenhaine unter der Akropolis), Karthago (runder
+Kriegshafen, Palmengärten), Memphis (Tempelallee mit Sphingen, Wasserbecken), Gallier und Germanen (Haine, Holzhallen, Dorfteiche).
+
+**Start, Chunky, Shader (27.12. 20:22 bis 20:48):** Start vor dem Südtor von Rom (Rom liegt bei 0/0). Chunky ist im Paket; Tempo messen und Befehl nennen (Umkreis 3.000 Blöcke etwa 140.000 Chunks und 1 GB, ganze Karte 430.000 und
+3 GB). Purescale, Iris und Complementary Reimagined will er im Paket haben („nimm den Mod mal mit rein … und den Shader auch gerne so, wie du es denkst“) → 0.8.1, beides anfangs aus.
+
 ## Technik (geprüft, was Tectonic 3.0 bietet)
 Tectonic ist ein Datenpaket aus Dichtefunktionen. Die Geländehöhe steckt in einer einzigen Zahl je Säule (`offset`): Oberfläche ≈ 128 + 128 · offset. Klima und Biome hängen an fünf weiteren (Temperatur, Feuchte, Kontinent, Erosion,
 Grate). Der Welttyp ersetzt genau diese sechs durch unsere Karte und behält den Rest (3D-Rauschen, Höhlen, Erze, Grundwasser, Oberflächenregeln, Biome von Nature's Spirit, Vegetation).
@@ -29,6 +41,11 @@ Grate). Der Welttyp ersetzt genau diese sechs durch unsere Karte und behält den
    die Schätzhöhe (`ColumnNoise`) funktioniert mit den eigenen Einstellungen unverändert.
 4. **Rand:** nach außen tiefes Meer, dahinter vielleicht die normale Zufallswelt.
 5. **Prüfen:** Karte aus dem Spiel gegen die Zeichnung, jede Hauptstadt und jedes Dorf passt, jede Straße kommt an, Flüsse fließen auf Meereshöhe, Erze und Höhlen wie in der Standardwelt (Stichprobe), Bauzeit je Chunk.
+
+## Biome (`mare/MareClimate`, rein, Unit-Test `MareClimateTest`)
+Eigene Biomquelle statt der Klimatabelle des Spiels, die am Vesuv Dschungel und in den Alpen Pilzwald ergab. Wärme, Feuchte, Höhe, Küste und Fluss der gezeichneten Karte bestimmen die Zone, unregelmäßige Flecken von etwa 200 Blöcken das
+Biom darin: Zypressen, Oliven und Lavendel am Mittelmeer, Laub- und Tannenwald mit Heide im Norden, Steppe am Schwarzen Meer, Zedern an Taurus, Libanon und Atlas, Wüste mit grünem Streifen am Nil, Schnee über der Baumgrenze. Fehlt Nature's
+Spirit, tritt je ein Biom des Spiels an die Stelle. Höhlenbiome (`below`) ab 24 Blöcken Tiefe.
 
 ## Quellen
 Küstenlinie: Natural Earth 1:10m (gemeinfrei) über das npm-Paket `world-atlas`. Berge, Flüsse, Klima, Orte sind von Hand gesetzt.

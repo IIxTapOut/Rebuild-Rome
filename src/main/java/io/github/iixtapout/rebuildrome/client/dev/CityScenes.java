@@ -86,6 +86,13 @@ final class CityScenes {
                 RebuildRome.LOGGER.info("[City] day time {}: {}, sites {}, {}", level.getGameTime(), s, t == null ? "-" : t.sites.stream().map(x -> x.house.path + " " + Math.round(100 * x.done / x.needs) + "%").toList(),
                         t == null ? "-" : t.houses.stream().map(h -> h.path + " " + h.level).toList());
             }
+            case "lots" -> {                                                 // what stands or grows on every lot
+                for (int i = 0; i < city.plan.lots.size(); i++) {
+                    var l = city.plan.lots.get(i);
+                    RebuildRome.LOGGER.info("[City] lot {} ring {} {} {} level {} {} {}", i, l.tier(), l.wish().id(), l.rect(), l.level(), city.lot(i), io.github.iixtapout.rebuildrome.city.LotGreen.describe(level, city, i));
+                }
+                RebuildRome.LOGGER.info("[City] opened {}", city.opened);
+            }
             case "select" -> Minecraft.getInstance().execute(() -> io.github.iixtapout.rebuildrome.client.TownScreen.devSelect(a.length > 2 ? a[2] : ""));
             case "groma" -> level.setBlockAndUpdate(city.groma, io.github.iixtapout.rebuildrome.core.RRRegistries.GROMA.get().defaultBlockState());
             case "build" -> CityService.carryOut(level, city, Integer.parseInt(a[2]), a.length > 3);

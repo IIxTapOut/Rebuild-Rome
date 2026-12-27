@@ -68,6 +68,10 @@ public final class CityState extends SavedData {
         public boolean walled;
         /** Up to this ring the free ground has been planted. */
         int greened = -1;
+        /** Lots that are still free and planted for the time being (see {@link LotGreen}). */
+        public final java.util.Set<Integer> green = new java.util.TreeSet<>();
+        /** Lots nothing can be planted on; looked at again after a restart. */
+        final java.util.Set<Integer> bare = new java.util.HashSet<>();
         /** Ground level of every column the works have shaped ({@link #NONE} elsewhere): how the city knows its own streets again. */
         short[] laid;
         byte[] packed;
@@ -138,6 +142,7 @@ public final class CityState extends SavedData {
             if (c.foreign()) t.putString("people", c.people);
             if (c.settlement != null) t.putUUID("settlement", c.settlement);
             t.putInt("greened", c.greened);
+            t.putIntArray("green", c.green.stream().mapToInt(Integer::intValue).toArray());
             if (c.laid != null) t.putByteArray("laid", pack(c.laid));
             int[] lots = new int[c.lots.size() * 2];
             int k = 0;
@@ -206,6 +211,7 @@ public final class CityState extends SavedData {
                 if (t.contains("people")) c.people = t.getString("people");
                 if (t.hasUUID("settlement")) c.settlement = t.getUUID("settlement");
                 c.greened = t.getInt("greened");
+                for (int i : t.getIntArray("green")) c.green.add(i);
                 if (t.contains("laid")) c.laid = shorts(t.getByteArray("laid"), c.plan.w * c.plan.d);
                 int[] lots = t.getIntArray("lots");
                 for (int k = 0; k + 1 < lots.length; k += 2) c.lots.put(lots[k], Lot.values()[lots[k + 1]]);

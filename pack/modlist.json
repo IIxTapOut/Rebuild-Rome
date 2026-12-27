@@ -101,6 +101,22 @@
   {
    "slug": "chunky",
    "version_property": "chunky_modrinth_version"
+  },
+  {
+   "slug": "purescale",
+   "version_property": "purescale_modrinth_version",
+   "server": "unsupported"
+  },
+  {
+   "slug": "iris",
+   "version_property": "iris_modrinth_version",
+   "server": "unsupported"
+  },
+  {
+   "slug": "complementary-reimagined",
+   "version_property": "complementary_modrinth_version",
+   "server": "unsupported",
+   "folder": "shaderpacks"
   }
  ],
  "ldtteam": [

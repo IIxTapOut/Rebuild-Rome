@@ -1,13 +1,13 @@
 # Probespiel – Anleitung für Finn
 
-**Paket:** `RebuildRome-0.8.0.mrpack` (die KI baut es mit `./gradlew build && python3 tools/build_mrpack.py` und schickt es im Chat). Nur für den eigenen Gebrauch.
+**Paket:** `RebuildRome-0.8.1.mrpack` (die KI baut es mit `./gradlew build && python3 tools/build_mrpack.py` und schickt es im Chat). Nur für den eigenen Gebrauch.
 
 ## Installieren (Modrinth App)
 1. Datei auf den PC laden. In der App in der Seitenleiste **neue Instanz erstellen → Modpack hochladen** und die `.mrpack` wählen. Die App lädt Minecraft 1.21.1, NeoForge, Java und alle Mods selbst.
 2. Instanz-Einstellungen → **Java und Speicher** → 6 bis 8 GB.
 3. **Spielen.** Der erste Start dauert länger.
 
-Neue Version: neue Datei genauso als eigene Instanz einrichten. **Von 0.7.0 auf 0.8.0 am besten eine neue Welt beginnen:** MineColonies ist weg, alte Städte müssen neu gegründet werden, und Roms neue Bauten entstehen nur in neuen Welten.
+Neue Version: neue Datei genauso als eigene Instanz einrichten. **Von 0.7.0 auf 0.8.0 am besten eine neue Welt beginnen:** MineColonies ist weg, alte Städte müssen neu gegründet werden, und Roms neue Bauten entstehen nur in neuen Welten. **Von 0.8.0 auf 0.8.1 geht die alte Welt weiter:** den Ordner der Welt aus `saves` der alten Instanz in `saves` der neuen kopieren (Instanz → Ordner öffnen).
 
 ## Welt erstellen
 - **Neue Welt**, Welttyp Standard, Schwierigkeit mindestens Einfach (auf Friedlich kämpft keiner richtig). Cheats an, wenn man Dinge schnell ausprobieren will.
@@ -26,6 +26,12 @@ Neue Version: neue Datei genauso als eigene Instanz einrichten. **Von 0.7.0 auf 
 `G` Stadtplan · `K` Fähigkeiten und Gefolge · `H` Legionsbefehle · `N` Pferd · `O` Leibwache. Alles unter Steuerung → „Rebuild Rome“ änderbar.
 `/senat` · `/rom leute` · `/rom orte` · `/rom ludus` · `/rom denkmal` · `/rom handel` · `/domus`
 
+## Shader und Purescale vergleichen
+Beides liegt bei und ist aus. Am besten in Rom auf der Hauptstraße testen, Bildrate mit `F7` oder `F3`.
+1. **`F10`** schaltet den Shader an und aus (das erste Mal dauert es einige Sekunden). Er steht auf „Mittel“. `F8` → „Shader-Einstellungen“ (geht, wenn er an ist) → Profil „Niedrig“, wenn es ruckelt, „Hoch“, wenn noch Luft ist.
+2. **`F6`** schaltet Purescale an und aus, `F9` öffnet seine Einstellungen. Es rechnet das Bild kleiner und vergrößert es wieder. Das hilft nur, wenn die Grafikkarte bremst, also vor allem mit Shader.
+3. Interessant ist: ohne alles, nur Shader, Shader und Purescale.
+
 ## Worauf ich Feedback brauche
 - Wie lange dauert das Erstellen der Welt, und wie flüssig läuft es in Rom?
 - Ist Dentatus im Zweikampf zu leicht oder zu schwer?
@@ -38,4 +44,4 @@ Neue Version: neue Datei genauso als eigene Instanz einrichten. **Von 0.7.0 auf 
 - Belagerungen sind zurückgestellt: Tore und Mauern gehen im Krieg nicht kaputt.
 
 ## Geprüft am 27.12.
-175 GameTests und 359 Unit-Tests ohne MineColonies. Im Testclient angesehen: Gründung auf Land mit 14, 26 und 34 Blöcken Höhenunterschied, Straßennetz einer ganzen Welt, Menüs, Karte, Dorfleben.
+175 GameTests und 363 Unit-Tests ohne MineColonies. Im Testclient angesehen: Gründung auf Land mit 14, 26 und 34 Blöcken Höhenunterschied, Straßennetz einer ganzen Welt, Menüs, Karte, Dorfleben. Das fertige Paket installiert wie mit einer Startsoftware: Welt erstellt, Rom steht nach dreizehn Minuten auf dem langsamen Testrechner.

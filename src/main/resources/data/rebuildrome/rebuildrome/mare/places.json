@@ -1,0 +1,257 @@
+{
+ "step": 8,
+ "x": -4744,
+ "z": -3881,
+ "towns": [
+  {
+   "id": "roma",
+   "name": "Roma",
+   "culture": "roman",
+   "x": 0,
+   "z": 0,
+   "rank": 3
+  },
+  {
+   "id": "karthago",
+   "name": "Karthago",
+   "culture": "carthaginian",
+   "x": -689,
+   "z": 2096,
+   "rank": 3
+  },
+  {
+   "id": "memphis",
+   "name": "Memphis",
+   "culture": "egyptian",
+   "x": 5012,
+   "z": 4216,
+   "rank": 3
+  },
+  {
+   "id": "athenai",
+   "name": "Athenai",
+   "culture": "greek",
+   "x": 3481,
+   "z": 1596,
+   "rank": 3
+  },
+  {
+   "id": "bibracte",
+   "name": "Bibracte",
+   "culture": "gallic",
+   "x": -2162,
+   "z": -1799,
+   "rank": 3
+  },
+  {
+   "id": "marobudum",
+   "name": "Marobudum",
+   "culture": "germanic",
+   "x": 301,
+   "z": -2662,
+   "rank": 3
+  },
+  {
+   "id": "skodra",
+   "name": "Skodra",
+   "culture": "illyrian",
+   "x": 2294,
+   "z": -20,
+   "rank": 3
+  },
+  {
+   "id": "sarmizegetusa",
+   "name": "Sarmizegetusa",
+   "culture": "thracian",
+   "x": 3522,
+   "z": -1117,
+   "rank": 3
+  },
+  {
+   "id": "gelonos",
+   "name": "Gelonos",
+   "culture": "scythian",
+   "x": 5776,
+   "z": -2551,
+   "rank": 3
+  },
+  {
+   "id": "pompeji",
+   "name": "Pompeji",
+   "culture": "roman",
+   "x": 656,
+   "z": 632,
+   "rank": 2
+  },
+  {
+   "id": "ostia",
+   "name": "Ostia",
+   "culture": "roman",
+   "x": -258,
+   "z": 308,
+   "rank": 2
+  },
+  {
+   "id": "mediolanum",
+   "name": "Mediolanum",
+   "culture": "roman",
+   "x": -959,
+   "z": -1304,
+   "rank": 2
+  },
+  {
+   "id": "sparta",
+   "name": "Sparta",
+   "culture": "greek",
+   "x": 3108,
+   "z": 1957,
+   "rank": 2
+  },
+  {
+   "id": "rhodos",
+   "name": "Rhodos",
+   "culture": "greek",
+   "x": 4521,
+   "z": 2519,
+   "rank": 2
+  },
+  {
+   "id": "syrakusai",
+   "name": "Syrakusai",
+   "culture": "greek",
+   "x": 778,
+   "z": 1939,
+   "rank": 2
+  },
+  {
+   "id": "utica",
+   "name": "Utica",
+   "culture": "carthaginian",
+   "x": -1011,
+   "z": 2012,
+   "rank": 2
+  },
+  {
+   "id": "carthagonova",
+   "name": "Carthago Nova",
+   "culture": "carthaginian",
+   "x": -3084,
+   "z": 1693,
+   "rank": 2
+  },
+  {
+   "id": "thebai",
+   "name": "Thebai",
+   "culture": "egyptian",
+   "x": 5313,
+   "z": 4864,
+   "rank": 2
+  },
+  {
+   "id": "gizeh",
+   "name": "Gizeh",
+   "culture": "egyptian",
+   "x": 5022,
+   "z": 4011,
+   "rank": 2
+  },
+  {
+   "id": "alesia",
+   "name": "Alesia",
+   "culture": "gallic",
+   "x": -1957,
+   "z": -2097,
+   "rank": 2
+  },
+  {
+   "id": "lutetia",
+   "name": "Lutetia",
+   "culture": "gallic",
+   "x": -2513,
+   "z": -2241,
+   "rank": 2
+  },
+  {
+   "id": "mattium",
+   "name": "Mattium",
+   "culture": "germanic",
+   "x": -855,
+   "z": -2909,
+   "rank": 2
+  },
+  {
+   "id": "asciburgium",
+   "name": "Asciburgium",
+   "culture": "germanic",
+   "x": 1597,
+   "z": -3045,
+   "rank": 2
+  },
+  {
+   "id": "salona",
+   "name": "Salona",
+   "culture": "illyrian",
+   "x": 1268,
+   "z": -704,
+   "rank": 2
+  },
+  {
+   "id": "segestica",
+   "name": "Segestica",
+   "culture": "illyrian",
+   "x": 1170,
+   "z": -1169,
+   "rank": 2
+  },
+  {
+   "id": "seuthopolis",
+   "name": "Seuthopolis",
+   "culture": "thracian",
+   "x": 3912,
+   "z": -161,
+   "rank": 2
+  },
+  {
+   "id": "kabyle",
+   "name": "Tomis",
+   "culture": "thracian",
+   "x": 4499,
+   "z": -796,
+   "rank": 2
+  },
+  {
+   "id": "neapolis",
+   "name": "Neapolis Skythika",
+   "culture": "scythian",
+   "x": 5740,
+   "z": -1220,
+   "rank": 2
+  },
+  {
+   "id": "tanais",
+   "name": "Tanais",
+   "culture": "scythian",
+   "x": 6694,
+   "z": -2038,
+   "rank": 2
+  }
+ ],
+ "volcanoes": [
+  {
+   "id": "vesuvius",
+   "x": 560,
+   "z": 383,
+   "height": 122,
+   "radius": 190,
+   "crater": 24
+  },
+  {
+   "id": "aetna",
+   "x": 656,
+   "z": 1655,
+   "height": 182,
+   "radius": 290,
+   "crater": 30
+  }
+ ]
+}

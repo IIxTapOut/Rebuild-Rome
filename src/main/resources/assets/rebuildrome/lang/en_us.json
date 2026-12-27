@@ -3810,5 +3810,6 @@
   "rebuildrome.city.site.none": "There is no better place than this one nearby.",
   "rebuildrome.city.site.mark": "Place for your town",
   "rebuildrome.command.roads.net": "%s of %s places hang together by roads (%s roads, %s blocks)",
-  "block.supplementaries.stone_tile": "Stone Tiles"
+  "block.supplementaries.stone_tile": "Stone Tiles",
+  "generator.rebuildrome.mare_nostrum": "Mare Nostrum"
 }

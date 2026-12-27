@@ -559,8 +559,12 @@ public final class RoadService {
         /** Set only for synchronous planning on the server thread: loaded chunks are read directly. */
         ServerLevel live;
 
+        /** The drawn world, whose heights are known without asking the generator; null in others. */
+        private io.github.iixtapout.rebuildrome.mare.MareMap drawn;
+
         Terrain(ServerLevel level) {
             this(level.getChunkSource().randomState(), level.getSeaLevel(), net.minecraft.world.level.LevelHeightAccessor.create(level.getMinBuildHeight(), level.getHeight()));
+            if (io.github.iixtapout.rebuildrome.mare.MareWorld.is(level)) drawn = io.github.iixtapout.rebuildrome.mare.MareWorld.map();
         }
 
         Terrain(RandomState rs, int seaLevel, net.minecraft.world.level.LevelHeightAccessor heights) {
@@ -597,6 +601,7 @@ public final class RoadService {
             if (r != null) return r[0];
             if (live != null && Chunks.readyAt(live, x, z)) return column(x, z)[0];
             return rough.computeIfAbsent(k, q -> {
+                if (drawn != null) return (int) Math.floor(drawn.surface(x + 0.5, z + 0.5));
                 var f = io.github.iixtapout.rebuildrome.core.ColumnNoise.surface(rs);
                 int top = heights.getMaxBuildHeight() - 8, bottom = heights.getMinBuildHeight() + 8;
                 int y = top;

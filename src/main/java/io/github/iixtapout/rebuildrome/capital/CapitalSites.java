@@ -49,13 +49,19 @@ final class CapitalSites {
     }
 
     /** What the search knows of a world: biomes and heights as its generator will make them. */
-    record World(BiomeSource source, Climate.Sampler sampler, RoadRules.Terrain land, int sea, BlockPos spawn, IntBinaryOperator floor) {
+    record World(BiomeSource source, Climate.Sampler sampler, RoadRules.Terrain land, int sea, BlockPos spawn, IntBinaryOperator floor, boolean drawn) {
+        /** In the drawn world every capital has its place. */
+        private int[] fixed(CapitalDefinition d) {
+            if (!drawn) return null;
+            return io.github.iixtapout.rebuildrome.mare.MareWorld.places().stream().filter(p -> p.rank() == 3 && p.culture().equals(d.culture())).findFirst().map(p -> new int[]{p.x(), p.z()}).orElse(null);
+        }
+
         static World of(ServerLevel level) { return of(level, level.getSharedSpawnPos()); }
 
         static World of(ServerLevel level, BlockPos start) {
             var src = level.getChunkSource();
             return new World(src.getGenerator().getBiomeSource(), src.randomState().sampler(), RoadService.land(level), level.getSeaLevel(), start,
-                    floor(src.getGenerator(), src.randomState(), LevelHeightAccessor.create(level.getMinBuildHeight(), level.getHeight())));
+                    floor(src.getGenerator(), src.randomState(), LevelHeightAccessor.create(level.getMinBuildHeight(), level.getHeight())), io.github.iixtapout.rebuildrome.mare.MareWorld.is(level));
         }
 
         /**
@@ -145,6 +151,8 @@ final class CapitalSites {
             Home h = home(level, d, avoid, false);
             return h == null ? null : h.site;
         }
+        int[] fixed = level.fixed(d);
+        if (fixed != null) return new BlockPos(fixed[0], level.floor.applyAsInt(fixed[0], fixed[1]), fixed[1]);
         if (d.wonder().shore()) {                                               // a harbour town lies by the sea: rather on foreign ground than inland
             BlockPos at = city(level, d, avoid, seed, true, false);
             if (at == null) at = city(level, d, avoid, seed, true, true);
@@ -177,6 +185,11 @@ final class CapitalSites {
         var wishes = CityCatalog.wishes(CityCatalog.INSTANCE.buildings().join(), 5, java.util.Map.of(), d.radius(), d.people());
         var params = new CityPlanner.Params(d.radius(), true, true, 0, CityCatalog.INSTANCE.core(d.people()));
         int half = d.radius() + CityService.AROUND, all = params.core().size(), from = 0;
+        int[] fixed = w.fixed(d);
+        if (fixed != null) {
+            Tried r = trial(w, d, new Place(fixed[0], fixed[1], 0), wishes, params);
+            if (r.home != null) return r.home;
+        }
         double farther = free ? 0.004 : 0.04, most = -1e9;
         Home best = null;
         for (int reach : free ? FREE_REACH : HOME_REACH) {

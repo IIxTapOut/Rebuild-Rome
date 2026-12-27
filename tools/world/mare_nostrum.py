@@ -123,19 +123,19 @@ RIVERS = [
 # lon, lat, half axes in blocks
 LAKES = [(6.55, 46.45, 75, 42), (9.4, 47.6, 75, 42), (10.7, 45.6, 42, 85), (18.9, 46.8, 110, 42), (12.0, 42.75, 36, 34), (20.75, 41.05, 34, 52), (35.5, 31.5, 26, 85), (19.3, 42.5, 50, 36)]
 # land that must be there, whatever the real coast says: lon, lat, radius in blocks
-FILL = [(23.75, 38.05, 330), (22.4, 37.05, 220), (28.0, 35.45, 270), (12.62, 41.98, 330), (14.5, 40.85, 260), (10.1, 36.65, 330), (19.7, 42.1, 280), (15.15, 37.15, 200), (11.8, 41.35, 210), (-0.95, 37.75, 220), (30.0, 31.05, 230)]
+FILL = [(23.75, 38.05, 330), (22.4, 37.05, 220), (28.0, 35.45, 270), (12.62, 41.98, 330), (14.5, 40.85, 260), (14.75, 40.4, 230), (10.1, 36.65, 330), (19.7, 42.1, 280), (15.15, 37.15, 200), (11.8, 41.35, 210), (-0.95, 37.75, 220), (30.0, 31.05, 230)]
 # name of the file, name on the map, people, lon, lat, rank (3 = capital, 2 = town)
 TOWNS = [
     ('roma', 'Roma', 'roman', 12.62, 41.95, 3), ('karthago', 'Karthago', 'carthaginian', 10.22, 36.72, 3), ('memphis', 'Memphis', 'egyptian', 30.35, 29.7, 3), ('athenai', 'Athenai', 'greek', 23.75, 38.05, 3),
     ('bibracte', 'Bibracte', 'gallic', 3.9, 47.0, 3), ('marobudum', 'Marobudum', 'germanic', 13.6, 50.0, 3), ('skodra', 'Skodra', 'illyrian', 19.75, 42.0, 3), ('sarmizegetusa', 'Sarmizegetusa', 'thracian', 23.9, 44.9, 3),
     ('gelonos', 'Gelonos', 'scythian', 34.4, 49.6, 3),
-    ('pompeji', 'Pompeji', 'roman', 14.62, 40.6, 2), ('ostia', 'Ostia', 'roman', 11.75, 41.2, 2), ('mediolanum', 'Mediolanum', 'roman', 9.2, 45.45, 2), ('sparta', 'Sparta', 'greek', 22.42, 37.1, 2), ('rhodos', 'Rhodos', 'greek', 28.0, 35.5, 2),
+    ('pompeji', 'Pompeji', 'roman', 14.72, 40.42, 2), ('ostia', 'Ostia', 'roman', 11.75, 41.2, 2), ('mediolanum', 'Mediolanum', 'roman', 9.2, 45.45, 2), ('sparta', 'Sparta', 'greek', 22.42, 37.1, 2), ('rhodos', 'Rhodos', 'greek', 28.0, 35.5, 2),
     ('syrakusai', 'Syrakusai', 'greek', 15.1, 37.15, 2), ('utica', 'Utica', 'carthaginian', 9.0, 36.95, 2), ('carthagonova', 'Carthago Nova', 'carthaginian', -1.0, 37.8, 2), ('thebai', 'Thebai', 'egyptian', 31.9, 27.3, 2),
     ('gizeh', 'Gizeh', 'egyptian', 30.4, 30.45, 2), ('alesia', 'Alesia', 'gallic', 4.9, 48.0, 2), ('lutetia', 'Lutetia', 'gallic', 2.1, 48.5, 2), ('mattium', 'Mattium', 'germanic', 9.6, 50.9, 2), ('asciburgium', 'Asciburgium', 'germanic', 17.6, 51.4, 2),
-    ('salona', 'Salona', 'illyrian', 16.6, 43.75, 2), ('segestica', 'Segestica', 'illyrian', 16.4, 45.5, 2), ('seuthopolis', 'Seuthopolis', 'thracian', 25.4, 42.35, 2), ('kabyle', 'Tomis', 'thracian', 27.9, 44.0, 2),
+    ('salona', 'Salona', 'illyrian', 16.6, 43.75, 2), ('segestica', 'Segestica', 'illyrian', 16.3, 45.05, 2), ('seuthopolis', 'Seuthopolis', 'thracian', 25.4, 42.35, 2), ('kabyle', 'Tomis', 'thracian', 27.9, 44.0, 2),
     ('neapolis', 'Neapolis Skythika', 'scythian', 34.2, 45.2, 2), ('tanais', 'Tanais', 'scythian', 39.6, 47.8, 2),
 ]
-VOLCANOES = [('vesuvius', 14.42, 40.98, 105, 150, 22), ('aetna', 14.95, 37.8, 175, 260, 24)]          # height, radius at the foot, radius of the crater
+VOLCANOES = [('vesuvius', 14.42, 41.02, 122, 190, 24), ('aetna', 14.72, 37.9, 182, 290, 30)]          # height, radius at the foot, radius of the crater
 COLORS = dict(roman=(196, 44, 40), carthaginian=(150, 80, 190), egyptian=(226, 176, 40), greek=(50, 120, 220), gallic=(60, 160, 80), germanic=(120, 128, 140), illyrian=(30, 160, 160), thracian=(170, 70, 40), scythian=(216, 130, 50))
 
 
@@ -211,7 +211,7 @@ def build(path):
     wet = 0.62 - 0.55 * np.clip((36.5 - lat) / 4.5, 0, 1) - 0.36 * np.clip((lon - 27) / 6, 0, 1) * np.clip((lat - 43) / 3, 0, 1) + 0.2 * np.clip((lat - 45) / 4, 0, 1) * np.clip((22 - lon) / 8, 0, 1)
     wet += 0.35 * np.exp(-((np.hypot(lon - 6.8, (lat - 36.9) * 1.6)) / 3.2) ** 2) - 0.12 * np.clip((lon - 34) / 5, 0, 1) * (lat < 41)
     nile = near([c for n, w, c in RIVERS if n == 'nil'], 2000)
-    wet = np.maximum(wet, 0.62 * np.exp(-(nile / 110) ** 2)) + 0.06 * n1
+    wet = np.maximum(wet, 0.62 * np.exp(-(nile / 150) ** 2)) + 0.06 * n1
     return dict(coast=coast, high=high, river=river, warm=warm, wet=np.clip(wet, 0, 1), rough=rough, n=n2)
 
 

@@ -63,6 +63,8 @@ Alle Baupläne sind eigene (`tools/roma/`, `src/main/resources/blueprints/`). Mi
 |---|---|
 | JEI (+ mezzconfig) | Rezepte |
 | Sodium | Bessere FPS (Client); mit Recruits im Client-Autotest gestartet |
+| Iris + Complementary Reimagined | Shader, anfangs aus (F10); Profil „Mittel“, wie installiert mit Sodium 0.8.15 getestet |
+| Purescale | Rechnet kleiner und vergrößert, anfangs aus (F6); hilft nur, wenn die Grafikkarte bremst |
 | ModernFix, FerriteCore | Ladezeit/RAM |
 
 ## Paketverteilung

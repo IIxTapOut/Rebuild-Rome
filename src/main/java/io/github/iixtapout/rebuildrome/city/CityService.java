@@ -114,6 +114,7 @@ public final class CityService {
             if (c.working && !WORKS.containsKey(c)) carryOut(level, c, c.opened, c.wall);
             if (c.foreign()) continue;                                   // a king builds without builders (see CapitalWorks)
             CityOrders.update(level, c);
+            LotGreen.tend(level, c);
             if (!c.working && !squares(c, c.opened).isEmpty()) carryOut(level, c, c.opened, false);       // chosen or opened again by the player
             if (!c.working && c.opened < CityMenu.allowed(level, c)) {
                 carryOut(level, c, c.opened + 1, false);
@@ -191,6 +192,7 @@ public final class CityService {
 
     /** Lays out everything up to {@code tier}, and the wall if asked for; after what is under way at the moment. */
     public static CityWorks carryOut(ServerLevel level, CityState.City c, int tier, boolean wall) {
+        LotGreen.clearRings(level, c, c.opened, tier);
         c.opened = Math.max(c.opened, tier);
         c.wall |= wall;
         c.working = true;

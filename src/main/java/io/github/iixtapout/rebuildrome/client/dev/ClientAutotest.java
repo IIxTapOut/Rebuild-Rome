@@ -116,7 +116,8 @@ public final class ClientAutotest {
         long seed = Long.getLong("rebuildrome.autotest.seed", 20261220L);
         WorldOptions options = new WorldOptions(seed, true, false);
         mc.createWorldOpenFlows().createFreshLevel(settings.levelName(), settings, options,
-                reg -> reg.registryOrThrow(Registries.WORLD_PRESET).getHolderOrThrow(WorldPresets.NORMAL).value().createWorldDimensions(),
+                reg -> reg.registryOrThrow(Registries.WORLD_PRESET).getHolderOrThrow(Boolean.getBoolean("rebuildrome.autotest.mare")
+                        ? net.minecraft.resources.ResourceKey.create(Registries.WORLD_PRESET, net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("rebuildrome", "mare_nostrum")) : WorldPresets.NORMAL).value().createWorldDimensions(),
                 event.getScreen());
     }
 

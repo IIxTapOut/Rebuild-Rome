@@ -77,6 +77,7 @@ public final class TownService {
             if (teams-- <= 0) break;
             if (level.getGameTime() % 40 < 2) CityService.keepLoaded(level, s.house.low.getX(), s.house.low.getZ(), s.house.high.getX() - s.house.low.getX() + 1, s.house.high.getZ() - s.house.low.getZ() + 1);
             if (!Construction.loaded(level, s.house)) continue;
+            clear(level, t, s);
             if (s.rough) {
                 if (s.earth == null) s.earth = io.github.iixtapout.rebuildrome.settlement.build.PlacementQueue.submitUrgent(level, io.github.iixtapout.rebuildrome.city.FreeBuild.ground(level, t, s.house));
                 if (!s.earth.isDone()) continue;
@@ -93,9 +94,16 @@ public final class TownService {
         TownState.get(level).setDirty();
     }
 
+    /** Before the first stone: orchards and beds make way. */
+    private static void clear(ServerLevel level, Town t, Site s) {
+        if (!s.cleared && s.cursor == 0 && !s.upgrade()) io.github.iixtapout.rebuildrome.city.LotGreen.clearFor(level, t, s.house);
+        s.cleared = true;
+    }
+
     /** Debug, tests and the creative mode: everything ordered stands at once. */
     public static void finishAll(ServerLevel level, Town t) {
         for (int n = 0; n < 4000 && !t.sites.isEmpty(); n++) for (Site s : List.copyOf(t.sites)) {
+            clear(level, t, s);
             if (s.work == null) s.work = Construction.of(level, s);
             s.done = s.needs;
             if (s.work == null) t.sites.remove(s);

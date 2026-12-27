@@ -228,12 +228,12 @@ public final class CityWorks implements PlacementQueue.Job {
     /** A quarter that is laid out now for the first time: its wild trees go, gardens take their place. */
     private boolean cleared(int i) { return plan.inside[i] && plan.stage(i) <= tier && plan.stage(i) > city.greened && !now.fixed[i]; }
 
-    /** Ground of a world column in or beside a cleared quarter, {@link Integer#MIN_VALUE} elsewhere. */
+    /** Ground of a world column in or beside a cleared quarter, a street or a building site, {@link Integer#MIN_VALUE} elsewhere. */
     private int swept(int x, int z) {
         int gx = x - x0, gz = z - z0, w = plan.w;
         for (int dz = -FRINGE; dz <= FRINGE; dz += FRINGE) for (int dx = -FRINGE; dx <= FRINGE; dx += FRINGE) {
             int a = gx + dx, b = gz + dz;
-            if (a < 0 || b < 0 || a >= w || b >= plan.d || !cleared(b * w + a)) continue;
+            if (a < 0 || b < 0 || a >= w || b >= plan.d || !cleared(b * w + a) && use[b * w + a] == CityPlan.NATURAL) continue;
             int c = Math.clamp(gx, 0, w - 1), e = Math.clamp(gz, 0, plan.d - 1);
             return Math.min(ground[e * w + c], now.g(c, e));
         }
@@ -285,6 +285,11 @@ public final class CityWorks implements PlacementQueue.Job {
             if (s.isAir()) continue;
             if (!RoadBuilder.natural(s) && !s.is(Blocks.MOSSY_COBBLESTONE)) break;         // (the survey has told boulders from walls)
             if (TreeFeller.trunk(s)) { if (given || wild || t != g || TreeFeller.mushroom(s)) TreeFeller.fell(level, p.immutable(), this::keep); }
+            else if (given && TreeFeller.wild(s)) {                      // a crown that reaches over from outside: the whole tree goes, not half of it
+                BlockPos trunk = TreeFeller.trunkOf(level, p);
+                if (trunk != null) TreeFeller.fell(level, trunk, this::keep);
+                level.setBlock(p.set(x, y, z), Blocks.AIR.defaultBlockState(), FLAGS);
+            }
             else if (!s.getFluidState().isEmpty() && s.getBlock() instanceof net.minecraft.world.level.block.LiquidBlock && y > t) continue;
             else if (given || wild && s.is(BlockTags.LEAVES) || !s.is(BlockTags.LEAVES) && (t != g || y <= t || now.pond(i))) level.setBlock(p, Blocks.AIR.defaultBlockState(), FLAGS);
         }

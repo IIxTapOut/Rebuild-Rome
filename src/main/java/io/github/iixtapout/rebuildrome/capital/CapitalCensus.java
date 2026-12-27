@@ -17,7 +17,7 @@ public final class CapitalCensus {
 
     private static CapitalSites.World world(ChunkGenerator gen, RandomState rs) {
         var heights = LevelHeightAccessor.create(-64, 384);
-        return new CapitalSites.World(gen.getBiomeSource(), rs.sampler(), RoadService.land(rs, 63, heights), 63, new BlockPos(0, 70, 0), CapitalSites.World.floor(gen, rs, heights));
+        return new CapitalSites.World(gen.getBiomeSource(), rs.sampler(), RoadService.land(rs, 63, heights), 63, new BlockPos(0, 70, 0), CapitalSites.World.floor(gen, rs, heights), gen instanceof io.github.iixtapout.rebuildrome.mare.MareGenerator);
     }
 
     /** @param harbours only the capitals by the sea; returns how many harbours have none */
