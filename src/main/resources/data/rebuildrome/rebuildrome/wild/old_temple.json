@@ -1,0 +1,18 @@
+{
+ "blueprint": "rebuildrome/wild/old_temple.blueprint",
+ "biomes": [
+  "natures_spirit:cypress_fields",
+  "natures_spirit:xeric_plains",
+  "natures_spirit:oak_savanna",
+  "natures_spirit:lavender_fields",
+  "natures_spirit:carnation_fields",
+  "natures_spirit:floral_ridges",
+  "natures_spirit:cedar_thicket",
+  "natures_spirit:flowering_shrubland",
+  "minecraft:plains",
+  "minecraft:meadow",
+  "rebuildrome:nile_valley"
+ ],
+ "weight": 9,
+ "span": 4
+}

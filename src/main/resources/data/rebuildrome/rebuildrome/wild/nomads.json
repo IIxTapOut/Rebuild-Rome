@@ -1,0 +1,17 @@
+{
+ "blueprint": "rebuildrome/wild/nomads.blueprint",
+ "biomes": [
+  "minecraft:plains",
+  "minecraft:sunflower_plains",
+  "minecraft:savanna",
+  "natures_spirit:prairie",
+  "natures_spirit:shrubland",
+  "natures_spirit:arid_savanna",
+  "natures_spirit:flowering_shrubland"
+ ],
+ "weight": 14,
+ "span": 4,
+ "animals": {
+  "minecraft:horse": 3
+ }
+}

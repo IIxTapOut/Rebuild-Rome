@@ -35,7 +35,9 @@ import java.util.List;
 final class AutotestConsole {
     private AutotestConsole() {}
 
-    private static int line, wait;
+    private static int line, wait, late;
+    /** Where the camera has been sent: no picture before it has got there. */
+    private static net.minecraft.world.phys.Vec3 seat;
 
     /** Returns true when the session is over. */
     static boolean tick(Minecraft mc, MinecraftServer server) {
@@ -65,11 +67,23 @@ final class AutotestConsole {
                     for (int i = 0; i < 6; i++) v[i] = Double.parseDouble(c[i]);
                     var o = TacticsScenes.origin;
                     double x = o.x + v[0], y = o.y + v[1], z = o.z + v[2], dx = v[3] - v[0], dy = v[4] - v[1], dz = v[5] - v[2];
+                    seat = new net.minecraft.world.phys.Vec3(x, y, z);
                     mc.player.connection.sendCommand(String.format(java.util.Locale.ROOT, "tp @s %.2f %.2f %.2f %.1f %.1f", x, y - mc.player.getEyeHeight(), z,
                             Math.toDegrees(Math.atan2(-dx, dz)), -Math.toDegrees(Math.atan2(dy, Math.hypot(dx, dz)))));
                 }
                 case "village", "link", "walk", "gate", "centre", "grow", "roadpoint", "gallery", "building", "army", "column" -> server.submit(() -> VillageScenes.run(server.overworld(), server.getPlayerList().getPlayers().get(0), s)).join();
                 case "city" -> { if (!server.submit(() -> CityScenes.run(server.overworld(), s.split("\\s+"))).join()) { line--; wait = 20; } }
+                case "wild" -> {                                                         // wild <kind> <x> <z> [turn]: a small place there, the camera before it
+                    String[] w = arg.split("\\s+");
+                    int wx = Integer.parseInt(w[1]), wz = Integer.parseInt(w[2]);
+                    var at = server.submit(() -> io.github.iixtapout.rebuildrome.wild.WildService.found(server.overworld(), new BlockPos(wx, 0, wz), new java.util.Random(5) {
+                        @Override public int nextInt(int n) { return n == 4 ? 0 : super.nextInt(n); }
+                    }, w[0])).join();
+                    RebuildRome.LOGGER.info("[Console] {} at {}", w[0], at);
+                    BlockPos b = at.map(io.github.iixtapout.rebuildrome.wild.WildState.Place::at).orElse(new BlockPos(wx, server.overworld().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, wx, wz), wz));
+                    seat = new net.minecraft.world.phys.Vec3(b.getX() + 13, b.getY() + 10, b.getZ() + 23);
+                    mc.player.connection.sendCommand(String.format(java.util.Locale.ROOT, "tp @s %.2f %.2f %.2f %.1f %.1f", seat.x, seat.y - mc.player.getEyeHeight(), seat.z, 150.5, 14.0));
+                }
                 case "road" -> { if (!server.submit(() -> BridgeScenes.run(server.overworld(), s.split("\\s+"))).join()) { line--; wait = 20; } }
                 case "people" -> server.submit(() -> PeopleScenes.run(server.overworld(), server.getPlayerList().getPlayers().get(0), s.split("\\s+"))).join();
                 case "lightcheck" -> {                                     // dark spots right beside daylight, as the client and as the server see them
@@ -103,7 +117,7 @@ final class AutotestConsole {
                 }
                 case "busy" -> { if (server.submit(io.github.iixtapout.rebuildrome.settlement.build.PlacementQueue::pending).join() > 0) { line--; wait = 20; } }
                 case "wait" -> wait = Integer.parseInt(arg);
-                case "ready" -> { if (!ClientAutotest.pictureReady(mc, arg.isEmpty() ? 6 : Integer.parseInt(arg))) { line--; wait = 1; } }
+                case "ready" -> { if (seat != null && mc.player.getEyePosition().distanceTo(seat) > 3 && late++ < 2400 || !ClientAutotest.pictureReady(mc, arg.isEmpty() ? 6 : Integer.parseInt(arg))) { line--; wait = 1; } else { late = 0; seat = null; } }
                 case "shot" -> Screenshot.grab(mc.gameDirectory, arg + ".png", mc.getMainRenderTarget(), m -> RebuildRome.LOGGER.info("[Console] {}", m.getString()));
                 case "order" -> PacketDistributor.sendToServer(new TacticsNetwork.Order(arg));
                 case "skill" -> PacketDistributor.sendToServer(new io.github.iixtapout.rebuildrome.skill.SkillNetwork.Request(arg));

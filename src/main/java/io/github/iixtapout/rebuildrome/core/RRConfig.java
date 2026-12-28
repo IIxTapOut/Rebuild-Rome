@@ -212,6 +212,17 @@ public final class RRConfig {
     public static final ModConfigSpec.BooleanValue TOMBS_ENABLED = BUILDER
             .comment("Generate old tombs and ruins while exploring.")
             .define("tombs.enabled", true);
+    // --- Small places (docs/systeme/unterwegs.md) ---
+    public static final ModConfigSpec.BooleanValue WILD_PLACES = BUILDER
+            .comment("Wells, camps, ruins, huts and shrines in the empty country between the towns.")
+            .define("wild.enabled", true);
+    public static final ModConfigSpec.IntValue WILD_SPACING = BUILDER
+            .comment("Size of a world cell in blocks; at most one small place per cell.")
+            .defineInRange("wild.spacing", 300, 150, 5000);
+    public static final ModConfigSpec.DoubleValue WILD_CHANCE = BUILDER
+            .comment("Chance that a cell gets one.")
+            .defineInRange("wild.chance", 0.75, 0.0, 1.0);
+
     public static final ModConfigSpec.IntValue TOMB_SPACING = BUILDER
             .comment("Size of a tomb world cell in blocks; at most one tomb per cell.")
             .defineInRange("tombs.spacing", 700, 250, 10000);

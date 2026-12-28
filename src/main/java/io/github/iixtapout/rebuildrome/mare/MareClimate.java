@@ -59,6 +59,9 @@ public final class MareClimate {
         return (n ^ n >>> 16) * 0x9E3779B1;
     }
 
+    /** Reeds and pools belong on the level of the stream, not on the hillside above it. */
+    private boolean low(double x, double z) { return map.surface(x, z) < MareMap.SEA + 3.5; }
+
     /** The landscape at a column. */
     public String surface(double x, double z) {
         double c = map.coast(x, z), warm = map.warm(x, z) + 0.022 * MareMap.fbm(x / 240, z / 240, 2, 97);
@@ -89,12 +92,12 @@ public final class MareClimate {
             if (warm < 0.5) return pick(n, "fir_forest", 3, "alpine_clearings", 1.4, "meadow", 1, "alpine_highlands", 1.6);
             return pick(n, "cedar_thicket", 3, "xeric_plains", 1.4, "alpine_clearings", 0.8);
         }
-        if (nile) return river < 34 && n > 0.45 && map.coast(x, z) < 900 ? name("marsh") : "rebuildrome:nile_valley";
-        if (river < 18 + 8 * n && n > 0.55 && wet > 0.4 && edge < 26 && warm < 0.6) return name("marsh");                              // wet meadows and reeds along the streams
+        if (nile) return river < 34 && n > 0.45 && map.coast(x, z) < 900 && low(x, z) ? name("marsh") : "rebuildrome:nile_valley";
+        if (river < 18 + 8 * n && n > 0.55 && wet > 0.4 && warm < 0.6 && low(x, z)) return name("marsh");                              // wet meadows and reeds along the streams
         if (warm < 0.36) {
             if (wet < 0.44) return pick(n, "prairie", 3, "plains", 2, "sunflower_plains", 1);
             if (edge > 30) return pick(n, "fir_forest", 2, "forest", 2, "heather_fields", 1.2, "meadow", 0.8);
-            if (warm < 0.13) return pick(n, "marsh", 0.7, "fir_forest", 1.6, "forest", 1.4, "heather_fields", 1.3, "taiga", 1);
+            if (warm < 0.13) return pick(n, low(x, z) ? "marsh" : "fir_forest", 0.7, "fir_forest", 1.6, "forest", 1.4, "heather_fields", 1.3, "taiga", 1);
             return pick(n, "fir_forest", 1, "forest", 2.6, "old_growth_birch_forest", 1, "plains", 1.8, "flower_forest", 0.6, "heather_fields", 0.7);
         }
         if (warm < 0.4) return edge > 30 ? pick(n, "forest", 2, "meadow", 1, "floral_ridges", 1) : pick(n, "birch_forest", 0.8, "forest", 1.6, "plains", 2, "lavender_fields", 1.1, "flower_forest", 0.7);

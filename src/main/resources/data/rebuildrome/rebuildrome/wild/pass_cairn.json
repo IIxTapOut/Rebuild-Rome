@@ -1,0 +1,17 @@
+{
+ "blueprint": "rebuildrome/wild/pass_cairn.blueprint",
+ "biomes": [
+  "minecraft:meadow",
+  "minecraft:grove",
+  "minecraft:snowy_slopes",
+  "minecraft:snowy_plains",
+  "minecraft:stony_peaks",
+  "natures_spirit:alpine_clearings",
+  "natures_spirit:alpine_highlands",
+  "natures_spirit:snowy_fir_forest",
+  "minecraft:windswept_hills",
+  "minecraft:windswept_forest"
+ ],
+ "weight": 10,
+ "span": 5
+}

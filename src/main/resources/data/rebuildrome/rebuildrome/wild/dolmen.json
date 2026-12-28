@@ -1,0 +1,17 @@
+{
+ "blueprint": "rebuildrome/wild/dolmen.blueprint",
+ "biomes": [
+  "minecraft:forest",
+  "minecraft:birch_forest",
+  "minecraft:old_growth_birch_forest",
+  "minecraft:dark_forest",
+  "minecraft:flower_forest",
+  "#minecraft:is_taiga",
+  "natures_spirit:fir_forest",
+  "natures_spirit:snowy_fir_forest",
+  "natures_spirit:heather_fields",
+  "natures_spirit:maple_woodlands"
+ ],
+ "weight": 9,
+ "span": 5
+}

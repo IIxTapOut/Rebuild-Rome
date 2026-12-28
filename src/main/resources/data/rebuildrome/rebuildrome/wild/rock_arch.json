@@ -1,0 +1,16 @@
+{
+ "blueprint": "rebuildrome/wild/rock_arch.blueprint",
+ "biomes": [
+  "#c:is_desert",
+  "minecraft:desert",
+  "minecraft:badlands",
+  "natures_spirit:drylands",
+  "natures_spirit:wooded_drylands",
+  "natures_spirit:dusty_slopes",
+  "natures_spirit:arid_highlands",
+  "natures_spirit:lively_dunes",
+  "natures_spirit:blooming_dunes"
+ ],
+ "weight": 9,
+ "span": 7
+}

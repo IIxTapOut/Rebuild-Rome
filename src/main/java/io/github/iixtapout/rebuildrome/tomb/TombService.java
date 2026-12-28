@@ -204,7 +204,7 @@ public final class TombService {
     }
 
     /** Takes away whole trees, row by row, so that no trunk is cut in half. */
-    private static PlacementQueue.Job trees(BlockPos origin, HeightGrid grid) {
+    public static PlacementQueue.Job trees(BlockPos origin, HeightGrid grid) {
         return new PlacementQueue.Job() {
             private int row;
 

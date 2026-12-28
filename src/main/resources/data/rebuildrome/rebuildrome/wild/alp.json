@@ -1,0 +1,20 @@
+{
+ "blueprint": "rebuildrome/wild/alp.blueprint",
+ "biomes": [
+  "minecraft:meadow",
+  "minecraft:grove",
+  "minecraft:snowy_slopes",
+  "minecraft:snowy_plains",
+  "minecraft:stony_peaks",
+  "natures_spirit:alpine_clearings",
+  "natures_spirit:alpine_highlands",
+  "natures_spirit:snowy_fir_forest",
+  "minecraft:windswept_hills",
+  "minecraft:windswept_forest"
+ ],
+ "weight": 11,
+ "span": 5,
+ "animals": {
+  "minecraft:goat": 3
+ }
+}

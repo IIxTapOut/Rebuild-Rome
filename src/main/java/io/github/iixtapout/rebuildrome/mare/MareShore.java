@@ -53,6 +53,38 @@ final class MareShore {
         }
     }
 
+    /**
+     * No springs of lava above the sea, but for the volcanoes, and none of water either where the walls are steep: they would come out as curtains. In the
+     * high mountains the springs stay, there they are waterfalls.
+     *
+     * @param springs only what the plants and springs have brought, a single source in solid rock; otherwise the pools in the caves of steep walls
+     */
+    static void dry(ChunkAccess chunk, boolean springs) {
+        MareMap map = MareWorld.map();
+        int x0 = chunk.getPos().getMinBlockX(), z0 = chunk.getPos().getMinBlockZ();
+        boolean steep = map.steep(x0 + 8, z0 + 8, 24);
+        if (!springs && !steep) return;
+        for (MareMap.Volcano v : map.volcanoes()) if (Math.hypot(x0 + 8 - v.x(), z0 + 8 - v.z()) < v.radius() + 12) return;
+        boolean falls = !steep && map.high(x0 + 8, z0 + 8) > 70;
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+        for (int i = chunk.getSectionIndex(MareMap.SEA + 1); i < chunk.getSectionsCount(); i++) {
+            var section = chunk.getSection(i);
+            if (section.hasOnlyAir() || !section.maybeHas(s -> !s.getFluidState().isEmpty())) continue;
+            int y0 = net.minecraft.core.SectionPos.sectionToBlockCoord(chunk.getSectionYFromSectionIndex(i));
+            for (int y = Math.max(y0, MareMap.SEA + 1); y < y0 + 16; y++) for (int z = z0; z < z0 + 16; z++) for (int x = x0; x < x0 + 16; x++) {
+                BlockState s = chunk.getBlockState(p.set(x, y, z));
+                if (!s.is(Blocks.WATER) && !s.is(Blocks.LAVA)) continue;
+                boolean lone = springs && solid(chunk, p.set(x, y + 1, z)) && solid(chunk, p.set(x, y - 1, z));
+                if (steep ? s.is(Blocks.LAVA) || lone || !springs : lone && (s.is(Blocks.LAVA) || !falls)) chunk.setBlockState(p.set(x, y, z), lone ? STONE : Blocks.CAVE_AIR.defaultBlockState(), false);
+            }
+        }
+    }
+
+    private static boolean solid(ChunkAccess chunk, BlockPos p) {
+        BlockState s = chunk.getBlockState(p);
+        return !s.isAir() && s.getFluidState().isEmpty();
+    }
+
     private static final BlockState[] ROCK = {STONE, STONE, STONE, Blocks.ANDESITE.defaultBlockState(), Blocks.TUFF.defaultBlockState(), Blocks.CALCITE.defaultBlockState(), Blocks.DIORITE.defaultBlockState()};
 
     /** Bare rock in layers wherever a gorge or a rock is too steep for earth. */

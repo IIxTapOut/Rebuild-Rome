@@ -97,6 +97,8 @@ public final class RRCommands {
                 .then(Commands.literal("campaign").executes(RRCommands::campaign))
                 .then(Commands.literal("tomb").then(Commands.argument("kind", com.mojang.brigadier.arguments.StringArgumentType.word())
                         .suggests((c, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(io.github.iixtapout.rebuildrome.tomb.TombType.Registry.INSTANCE.all().keySet(), b)).executes(RRCommands::tombSpawn)))
+                .then(Commands.literal("wild").then(Commands.argument("kind", StringArgumentType.word())
+                        .suggests((c, b) -> SharedSuggestionProvider.suggest(io.github.iixtapout.rebuildrome.wild.WildType.Registry.INSTANCE.all().keySet(), b)).executes(RRCommands::wildSpawn)))
                 .then(Commands.literal("bandits")
                         .then(Commands.literal("spawn").executes(RRCommands::banditsSpawn))
                         .then(Commands.literal("list").executes(RRCommands::banditsList)))
@@ -216,6 +218,17 @@ public final class RRCommands {
         var tomb = io.github.iixtapout.rebuildrome.tomb.TombService.found(ctx.getSource().getLevel(), at, new java.util.Random(), com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "kind"), 20);
         if (tomb.isEmpty()) { ctx.getSource().sendFailure(Component.translatable("rebuildrome.bandits.unsuitable")); return 0; }
         ctx.getSource().sendSuccess(() -> Component.literal("Tomb at " + tomb.get().center.toShortString()), true);
+        return 1;
+    }
+
+    /** Debug: builds a small place 30 blocks in front of whoever asks. */
+    private static int wildSpawn(com.mojang.brigadier.context.CommandContext<net.minecraft.commands.CommandSourceStack> ctx) {
+        double yaw = Math.toRadians(ctx.getSource().getRotation().y);
+        var pos = ctx.getSource().getPosition();
+        var place = io.github.iixtapout.rebuildrome.wild.WildService.found(ctx.getSource().getLevel(), BlockPos.containing(pos.x - Math.sin(yaw) * 30, 0, pos.z + Math.cos(yaw) * 30), new java.util.Random(),
+                StringArgumentType.getString(ctx, "kind"));
+        if (place.isEmpty()) { ctx.getSource().sendFailure(Component.translatable("rebuildrome.bandits.unsuitable")); return 0; }
+        ctx.getSource().sendSuccess(() -> Component.literal(place.get().type() + " at " + place.get().at().toShortString()), true);
         return 1;
     }
 
