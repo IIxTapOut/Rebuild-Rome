@@ -107,24 +107,50 @@ MOUNTAINS = [
     ((85, 75), [(9.0, 42.4), (9.2, 41.8)]), ((60, 90), [(9.2, 40.4), (9.4, 39.8)]), ((85, 60), [(22.9, 34.85), (24.3, 34.75)]), ((70, 60), [(32.6, 34.85), (33.1, 34.85)]), ((55, 60), [(27.55, 35.2), (27.5, 34.95)]),
     ((70, 60), [(22.25, 37.0), (22.35, 36.6)]),                                                                                                     # Taygetos
 ]
-# name, width in blocks, course
+# name, width in blocks, course. Those of 50 and more are streams: with islands, banks full of life, and a bend here and there
 RIVERS = [
-    ('nil', 44, [(31.4, 26.0), (30.9, 27.6), (31.35, 29.2), (31.35, 30.1)]), ('nil', 26, [(31.35, 30.1), (30.5, 31.6)]), ('nil', 26, [(31.35, 30.1), (32.0, 31.6)]), ('nil', 18, [(31.35, 30.1), (31.25, 31.8)]),
-    ('tiber', 26, [(12.1, 43.6), (12.3, 42.8), (12.15, 42.0), (11.5, 41.75), (10.9, 41.5)]), ('padus', 30, [(7.3, 44.8), (9.0, 45.1), (11.0, 45.05), (12.9, 44.95)]),
-    ('rhodanus', 28, [(8.2, 46.5), (6.3, 46.3), (4.85, 45.8), (4.7, 44.4), (4.7, 43.1)]), ('rhenus', 34, [(9.4, 46.9), (8.6, 47.6), (7.7, 48.0), (8.3, 49.6), (6.9, 51.0), (5.0, 52.0), (3.6, 52.0)]),
-    ('danuvius', 38, [(8.6, 48.0), (11.5, 48.8), (14.5, 48.3), (17.0, 48.0), (19.0, 47.6), (19.0, 45.9), (21.0, 44.9), (23.0, 43.9), (26.0, 44.0), (28.0, 45.2), (30.2, 45.1)]),
-    ('albis', 28, [(14.9, 49.6), (14.7, 50.6), (12.4, 51.9), (10.0, 53.4), (8.2, 54.2)]), ('borysthenes', 36, [(31.5, 54.6), (30.6, 50.5), (33.6, 48.8), (35.1, 48.0), (33.5, 46.9), (31.4, 46.3)]),
-    ('tyras', 22, [(24.5, 49.3), (27.0, 48.4), (30.5, 46.1)]), ('tanais', 32, [(39.0, 53.0), (40.5, 49.5), (42.5, 48.6), (40.0, 47.4), (38.6, 46.9)]), ('iberus', 24, [(-3.8, 42.8), (-0.9, 41.6), (1.1, 40.5)]),
-    ('baetis', 22, [(-3.2, 38.0), (-5.6, 37.5), (-6.7, 36.6)]), ('liger', 28, [(4.0, 45.2), (3.1, 47.0), (0.6, 47.4), (-2.8, 47.1)]), ('sequana', 26, [(4.6, 47.7), (2.4, 48.8), (0.0, 49.8)]),
-    ('garumna', 24, [(0.8, 42.9), (1.0, 44.0), (-0.9, 45.2), (-1.8, 45.8)]), ('savus', 22, [(14.6, 46.3), (17.0, 45.2), (20.4, 44.85)]), ('hebrus', 22, [(23.8, 42.1), (26.4, 41.7), (26.0, 40.4)]),
-    ('drilon', 18, [(21.4, 41.2), (20.9, 41.6), (20.3, 41.35), (19.0, 41.3)]), ('bagradas', 18, [(8.3, 36.2), (9.4, 36.9), (10.4, 37.4)]), ('orontes', 16, [(36.4, 34.2), (36.4, 36.0), (35.6, 36.1)]),
-    ('euphrates', 30, [(39.5, 39.0), (38.4, 37.2), (40.5, 35.0), (44.8, 32.6)]),
+    ('nil', 108, [(31.4, 26.0), (30.9, 27.6), (31.35, 29.2), (31.35, 30.02)]),
+    # the delta: seven arms, as Herodotus counted them, and channels between them
+    ('nil', 46, [(31.35, 29.95), (30.98, 30.4), (30.72, 30.95), (30.5, 31.5), (30.55, 32.4), (30.5, 33.6)]), ('nil', 32, [(31.02, 30.35), (31.0, 30.9), (30.86, 31.5), (30.98, 32.4), (30.95, 33.6)]),
+    ('nil', 62, [(31.35, 29.95), (31.42, 30.5), (31.3, 31.1), (31.42, 31.8), (31.38, 33.7)]), ('nil', 36, [(31.42, 30.5), (31.78, 31.0), (31.8, 31.6), (31.95, 32.3), (32.0, 33.5)]),
+    ('nil', 48, [(31.35, 29.95), (31.85, 30.35), (32.3, 30.85), (32.45, 31.4), (32.62, 32.2), (32.7, 33.4)]), ('nil', 36, [(32.2, 30.7), (32.75, 31.05), (33.3, 31.45), (34.2, 32.3)]),
+    ('nil', 28, [(32.4, 31.1), (32.85, 31.45), (33.15, 32.1), (33.3, 32.9)]),
+    ('nil', 16, [(30.72, 30.95), (31.0, 31.02), (31.3, 31.1), (31.8, 31.2)]), ('nil', 16, [(30.55, 31.5), (30.9, 31.42), (31.4, 31.6)]), ('nil', 16, [(31.78, 31.35), (32.1, 31.2), (32.4, 31.2)]), ('nil', 14, [(31.6, 30.72), (31.95, 30.75), (32.25, 30.8)]), ('nil', 14, [(31.8, 31.75), (32.2, 31.7), (32.5, 31.65)]),
+    ('tiber', 28, [(12.1, 43.6), (12.3, 42.8), (12.15, 42.0), (11.5, 41.75), (10.9, 41.5)]), ('padus', 62, [(7.3, 44.8), (9.0, 45.1), (11.0, 45.05), (12.9, 44.95)]), ('padus', 30, [(11.7, 45.0), (12.7, 44.6)]), ('padus', 26, [(11.9, 45.05), (12.9, 45.3)]),
+    ('rhodanus', 58, [(8.2, 46.5), (6.3, 46.3), (4.85, 45.8), (4.7, 44.4), (4.7, 43.1)]), ('rhodanus', 30, [(4.7, 44.1), (4.3, 43.2)]), ('rhenus', 78, [(9.4, 46.9), (8.6, 47.6), (7.7, 48.0), (8.3, 49.6), (6.9, 51.0), (5.0, 52.0), (3.6, 52.0)]),
+    ('rhenus', 40, [(5.6, 51.7), (4.6, 52.7), (3.9, 53.2)]),
+    ('danuvius', 88, [(8.6, 48.0), (11.5, 48.8), (14.5, 48.3), (17.0, 48.0), (19.0, 47.6), (19.0, 45.9), (21.0, 44.9), (22.0, 44.55), (23.2, 43.9), (26.0, 44.0), (28.0, 45.2), (30.2, 45.1)]), ('danuvius', 40, [(28.4, 45.1), (29.2, 44.75), (30.1, 44.5)]), ('danuvius', 34, [(28.6, 45.12), (29.4, 45.45), (30.3, 45.6)]),
+    ('albis', 52, [(14.9, 49.6), (14.7, 50.6), (12.4, 51.9), (10.0, 53.4), (8.2, 54.2)]), ('borysthenes', 84, [(31.5, 54.6), (30.6, 50.5), (33.6, 48.8), (35.1, 48.0), (33.5, 46.9), (31.4, 46.3)]),
+    ('tyras', 42, [(24.5, 49.3), (27.0, 48.4), (30.5, 46.1), (31.3, 45.6)]), ('tanais', 66, [(39.0, 53.0), (40.5, 49.5), (42.5, 48.6), (40.0, 47.4), (38.6, 46.9)]), ('iberus', 44, [(-3.8, 42.8), (-0.9, 41.6), (1.1, 40.5)]),
+    ('baetis', 40, [(-3.2, 38.0), (-5.6, 37.5), (-6.7, 36.6)]), ('liger', 54, [(4.0, 45.2), (3.1, 47.0), (0.6, 47.4), (-2.8, 47.1)]), ('sequana', 42, [(4.6, 47.7), (2.4, 48.8), (0.0, 49.8)]),
+    ('garumna', 46, [(0.8, 42.9), (1.0, 44.0), (-0.9, 45.2), (-1.8, 45.8)]), ('savus', 38, [(14.6, 46.3), (17.0, 45.2), (20.4, 44.85)]), ('hebrus', 40, [(23.8, 42.1), (26.4, 41.7), (26.0, 40.4)]),
+    ('drilon', 22, [(21.4, 41.2), (20.9, 41.6), (20.3, 41.35), (19.0, 41.3)]), ('bagradas', 22, [(8.3, 36.2), (9.4, 36.9), (10.4, 37.4)]), ('orontes', 26, [(36.4, 34.2), (36.4, 36.0), (35.6, 36.1)]),
+    ('euphrates', 76, [(39.5, 39.0), (38.4, 37.2), (40.5, 35.0), (43.2, 33.0), (44.0, 30.6)]), ('tigris', 60, [(40.4, 38.4), (42.6, 36.8), (43.6, 34.6), (44.1, 32.2), (44.0, 30.6)]),
+    ('tagus', 48, [(-2.2, 40.5), (-4.6, 39.7), (-7.4, 39.5), (-9.2, 38.5)]), ('durius', 44, [(-2.7, 41.9), (-5.2, 41.5), (-8.9, 41.1)]), ('arnus', 22, [(11.7, 43.75), (10.9, 43.75), (10.0, 43.6)]), ('axius', 30, [(21.2, 42.2), (22.2, 41.4), (22.75, 40.3)]),
+    ('halys', 46, [(37.6, 39.9), (34.8, 38.9), (33.7, 39.9), (35.4, 41.0), (36.0, 42.0)]), ('maeander', 24, [(30.0, 38.2), (28.6, 37.7), (27.0, 37.4)]), ('iordanes', 18, [(35.7, 33.2), (35.6, 32.3), (35.5, 31.7)]),
+    ('viadrus', 46, [(17.7, 49.8), (16.4, 51.3), (14.6, 52.6), (14.3, 54.3)]), ('vistula', 58, [(18.9, 49.6), (21.2, 50.9), (20.4, 52.6), (18.9, 53.6), (19.0, 54.7)]), ('tamesis', 38, [(-2.0, 51.7), (-0.8, 51.4), (1.4, 51.5)]),
+    ('hypanis', 40, [(28.0, 49.4), (30.4, 48.0), (31.6, 46.4)]), ('phasis', 26, [(43.4, 42.6), (42.3, 42.1), (41.0, 42.1)]), ('tisia', 42, [(23.4, 48.1), (21.0, 47.6), (20.4, 46.0), (20.6, 45.0)]), ('anas', 34, [(-3.4, 39.0), (-6.2, 38.9), (-7.2, 37.0)]),
 ]
+# where a stream breaks through mountains: name, river, lon, lat, half length in blocks, height of the walls
+GORGES = [('porta_ferrea', 'danuvius', 21.75, 44.62, 210, 105), ('vallis_rheni', 'rhenus', 7.65, 50.25, 250, 72)]
+# single rocks, drawn block by block: name, lon, lat, height, half axes east and south, kind (mountain, rock, tower)
+CRAGS = [('calpe', -5.36, 36.4, 128, 46, 92, 'rock'), ('abila', -5.42, 35.32, 150, 92, 60, 'rock'), ('olympus', 22.45, 40.12, 214, 175, 190, 'mountain')]
+METEORA = (21.0, 39.95)                                                       # pillars of rock with a meadow on top
+CRAGS += [('meteora', METEORA[0] + dx / 260, METEORA[1] - dz / 370, h, r, r + e, 'tower') for dx, dz, h, r, e in
+          ((0, 0, 82, 27, 5), (74, -18, 66, 21, 3), (-62, 32, 73, 24, 0), (30, 66, 58, 17, 4), (-22, -72, 63, 19, 2), (112, 38, 52, 15, 2), (-108, -22, 57, 18, 5), (60, 118, 45, 13, 0), (-82, 98, 49, 15, 3), (52, -92, 47, 14, 2), (-8, 124, 38, 11, 0))]
+OASES = [(25.6, 29.2, 105), (25.95, 29.12, 80), (25.2, 29.35, 60), (30.2, 31.3, 190)]                                # lon, lat, how far it is green: Siwa, and the west of the delta
+# villages in the desert live by a spring: a pool, palms and gardens around them
+SPRINGS = {'Garama', 'Cydamus', 'Augila', 'Alele', 'Debris', 'Boin', 'Tabudium', 'Maxalla', 'Capsa', 'Vescera', 'Palmyra', 'Dumatha', 'Thaima', 'Zerzura', 'Oasis Minor', 'Oasis Maior'}
+# water where the real map has land or is too narrow: lon, lat, radius
+OPEN_SEA = [(18.9, 54.75, 250), (16.6, 54.85, 230), (14.4, 54.85, 230), (21.2, 54.95, 230), (-5.35, 35.98, 66), (-5.7, 35.95, 60), (-5.0, 36.0, 60), (44.4, 30.4, 330), (44.6, 29.0, 300)]                 # the strait; the end of the Persian Gulf, moved into the corner of the map; the Baltic
+# straits, which the map would close: half width, course. Bosporus, Hellespont, the Cimmerian Bosporus, Messina
+STRAITS = [(26, [(28.8, 40.8), (28.95, 41.1), (29.15, 41.6)]), (26, [(25.9, 39.95), (26.4, 40.25), (27.4, 40.6)]), (42, [(36.45, 44.9), (36.55, 45.3), (36.7, 45.8)]), (34, [(15.15, 38.3), (15.47, 38.0), (15.8, 37.75)])]
 # lon, lat, half axes in blocks
-LAKES = [(6.55, 46.45, 75, 42), (9.4, 47.6, 75, 42), (10.7, 45.6, 42, 85), (18.9, 46.8, 110, 42), (12.0, 42.75, 36, 34), (20.75, 41.05, 34, 52), (35.5, 31.5, 26, 85), (19.3, 42.5, 50, 36)]
+LAKES = [(6.55, 46.45, 75, 42), (9.4, 47.6, 75, 42), (10.7, 45.6, 42, 85), (18.9, 46.8, 110, 42), (12.0, 42.75, 36, 34), (20.75, 41.05, 34, 52), (35.5, 31.5, 26, 85), (19.3, 42.5, 50, 36),
+         (25.95, 29.2, 46, 24), (31.15, 31.98, 70, 26), (32.2, 31.95, 74, 28), (32.98, 31.72, 46, 24), (30.3, 30.95, 56, 26)]          # Siwa; the lagoons of the delta
 # land that must be there, whatever the real coast says: lon, lat, radius in blocks
-FILL = [(23.75, 38.05, 330), (22.4, 37.05, 220), (28.0, 35.45, 270), (12.62, 41.98, 330), (14.5, 40.85, 260), (14.75, 40.4, 230), (10.1, 36.65, 330), (19.7, 42.1, 280), (15.15, 37.15, 200), (11.8, 41.35, 210), (-0.95, 37.75, 220), (30.0, 31.05, 230),
-        (8.5, 37.0, 230), (24.2, 34.77, 190), (33.0, 34.93, 190), (14.4, 35.9, 165), (17.65, 40.5, 190), (16.7, 40.75, 200)]
+FILL = [(23.75, 38.05, 330), (22.4, 37.05, 220), (28.0, 35.45, 270), (12.62, 41.98, 330), (14.5, 40.85, 260), (14.75, 40.4, 230), (10.1, 36.65, 330), (19.7, 42.1, 280), (15.15, 37.15, 200), (11.8, 41.35, 210), (-0.95, 37.75, 220), (31.35, 31.5, 300), (30.1, 31.5, 230), (32.2, 31.3, 230), (15.2, 38.8, 118), (-5.36, 36.45, 100), (-5.42, 35.2, 120), (32.7, 31.2, 230),
+        (8.5, 37.0, 230), (24.2, 34.77, 190), (33.0, 34.93, 190), (14.4, 35.9, 165), (2.95, 39.6, 185), (17.65, 40.5, 190), (16.7, 40.75, 200)]
 # name of the file, name on the map, people, lon, lat, rank (3 = capital, 2 = town)
 TOWNS = [
     ('roma', 'Roma', 'roman', 12.62, 41.95, 3), ('karthago', 'Karthago', 'carthaginian', 10.22, 36.72, 3), ('memphis', 'Memphis', 'egyptian', 30.35, 29.7, 3), ('athenai', 'Athenai', 'greek', 23.75, 38.05, 3),
@@ -132,29 +158,38 @@ TOWNS = [
     ('gelonos', 'Gelonos', 'scythian', 34.4, 49.6, 3),
     ('pompeji', 'Pompeji', 'roman', 14.72, 40.42, 2), ('ostia', 'Ostia', 'roman', 11.75, 41.2, 2), ('mediolanum', 'Mediolanum', 'roman', 9.2, 45.45, 2), ('sparta', 'Sparta', 'greek', 22.42, 37.1, 2), ('peiraieus', 'Peiraieus', 'greek', 23.88, 37.34, 2), ('rhodos', 'Rhodos', 'greek', 28.0, 35.5, 2),
     ('syrakusai', 'Syrakusai', 'greek', 15.1, 37.15, 2), ('utica', 'Utica', 'carthaginian', 8.5, 37.0, 2), ('carthagonova', 'Carthago Nova', 'carthaginian', -1.0, 37.8, 2), ('thebai', 'Thebai', 'egyptian', 31.9, 27.3, 2),
-    ('alexandreia', 'Alexandreia', 'egyptian', 29.75, 31.05, 2), ('alesia', 'Alesia', 'gallic', 4.9, 48.0, 2), ('lutetia', 'Lutetia', 'gallic', 2.1, 48.5, 2), ('mattium', 'Mattium', 'germanic', 9.6, 50.9, 2), ('asciburgium', 'Asciburgium', 'germanic', 17.6, 51.4, 2),
+    ('alexandreia', 'Alexandreia', 'egyptian', 29.9, 31.45, 2), ('alesia', 'Alesia', 'gallic', 4.9, 48.0, 2), ('lutetia', 'Lutetia', 'gallic', 2.1, 48.5, 2), ('mattium', 'Mattium', 'germanic', 9.6, 50.9, 2), ('asciburgium', 'Asciburgium', 'germanic', 17.6, 51.4, 2),
     ('salona', 'Salona', 'illyrian', 16.6, 43.75, 2), ('segestica', 'Segestica', 'illyrian', 16.3, 45.05, 2), ('seuthopolis', 'Seuthopolis', 'thracian', 25.4, 42.35, 2), ('tomis', 'Tomis', 'thracian', 27.9, 44.0, 2),
     ('neapolis', 'Neapolis Skythika', 'scythian', 34.2, 45.2, 2), ('tanais', 'Tanais', 'scythian', 39.6, 47.8, 2),
 ]
 # villages: people, then name, lon, lat; each is moved to the nearest good ground (see settle)
 VILLAGES = {
     'roman': [('Arretium', 11.9, 43.5), ('Ariminum', 12.5, 44.1), ('Ancona', 13.4, 43.5), ('Genua', 8.6, 44.35), ('Aquileia', 13.3, 45.9), ('Bononia', 11.4, 44.5), ('Luna', 10.2, 44.0), ('Beneventum', 15.4, 41.4), ('Reate', 13.4, 42.7),
-              ('Cosentia', 16.3, 39.4), ('Caralis', 9.1, 39.3), ('Aleria', 9.4, 42.1), ('Volsinii', 11.6, 42.7), ('Aternum', 14.2, 42.4), ('Verona', 11.0, 45.7), ('Brundisium', 17.7, 40.5), ('Luceria', 15.4, 41.7), ('Tarraco', 1.1, 41.2), ('Rhegium', 16.0, 38.2)],
+              ('Cosentia', 16.3, 39.4), ('Caralis', 9.1, 39.3), ('Aleria', 9.4, 42.1), ('Volsinii', 11.6, 42.7), ('Aternum', 14.2, 42.4), ('Verona', 11.0, 45.7), ('Brundisium', 17.7, 40.5), ('Luceria', 15.4, 41.7), ('Tarraco', 1.1, 41.2), ('Rhegium', 16.0, 38.2),
+        ('Salduba', -0.9, 41.75), ('Emerita', -6.3, 38.8), ('Iuvavum', 13.0, 47.85), ('Augusta Vindelicum', 10.9, 48.35), ('Veldidena', 11.4, 47.3)],
     'greek': [('Olympia', 21.6, 37.7), ('Delphoi', 22.4, 38.6), ('Larissa', 22.3, 39.6), ('Pella', 22.4, 40.8), ('Philippoi', 24.3, 41.1), ('Byzantion', 28.6, 41.2), ('Ephesos', 27.6, 38.0), ('Miletos', 28.0, 37.4), ('Pergamon', 27.4, 39.1),
               ('Knossos', 24.2, 34.77), ('Ambrakia', 20.9, 39.2), ('Taras', 16.7, 40.7), ('Kroton', 16.8, 39.1), ('Akragas', 13.6, 37.4), ('Massalia', 5.6, 43.5), ('Emporion', 2.8, 42.2), ('Kyrene', 21.8, 32.6), ('Kition', 33.0, 34.93), ('Sinope', 35.0, 41.7),
-              ('Trapezus', 39.6, 40.8), ('Tarsos', 34.9, 37.0), ('Antiocheia', 36.5, 36.4), ('Damaskos', 36.6, 33.5), ('Edessa', 39.4, 37.1), ('Lampsakos', 27.0, 40.2), ('Herakleia', 31.6, 41.1), ('Attaleia', 30.7, 37.0)],
+              ('Trapezus', 39.6, 40.8), ('Tarsos', 34.9, 37.0), ('Antiocheia', 36.5, 36.4), ('Damaskos', 36.6, 33.5), ('Edessa', 39.4, 37.1), ('Lampsakos', 27.0, 40.2), ('Herakleia', 31.6, 41.1), ('Attaleia', 30.7, 37.0),
+        ('Dura', 41.0, 35.3), ('Hatra', 43.2, 35.7), ('Artaxata', 43.9, 39.9), ('Melitene', 38.2, 38.4), ('Tigranokerta', 41.2, 37.9), ('Phasis', 41.7, 42.35), ('Pityus', 40.2, 43.4), ('Ikonion', 32.6, 37.9), ('Tyana', 34.6, 38.0), ('Amaseia', 36.0, 40.6), ('Nikaia', 29.8, 40.2), ('Harmozike', 43.9, 41.8), ('Antipyrgos', 24.0, 32.0), ('Euesperides', 20.1, 32.0), ('Babylon', 43.0, 32.2), ('Ninos', 43.3, 36.8)],
     'carthaginian': [('Hadrumetum', 10.4, 35.7), ('Hippo Regius', 7.2, 36.7), ('Saldae', 5.1, 36.6), ('Icosium', 3.0, 36.5), ('Siga', -1.3, 35.1), ('Rusaddir', -2.9, 35.0), ('Tingis', -5.7, 35.5), ('Gades', -6.0, 36.6), ('Malaka', -4.4, 36.9), ('Lilybaion', 12.7, 37.75),
-                     ('Leptis Magna', 14.3, 32.5), ('Oea', 13.1, 32.7), ('Takape', 10.0, 34.0), ('Melita', 14.4, 35.9), ('Tharros', 8.7, 39.9), ('Saguntum', -0.5, 39.6), ('Olisipo', -9.0, 38.8), ('Tyros', 35.4, 33.3), ('Byblos', 35.8, 34.2)],
-    'egyptian': [('Bubastis', 32.0, 30.3), ('Pelusion', 32.7, 30.9), ('Hermopolis', 30.4, 28.4), ('Abydos', 31.0, 26.9), ('Ammonion', 25.5, 29.2), ('Paraitonion', 27.2, 31.1), ('Gaza', 34.6, 31.5), ('Berenike', 33.6, 27.6), ('Oasis Maior', 28.5, 27.2)],
+                     ('Leptis Magna', 14.3, 32.5), ('Oea', 13.1, 32.7), ('Takape', 10.0, 34.0), ('Melita', 14.4, 35.9), ('Tharros', 8.7, 39.9), ('Saguntum', -0.5, 39.6), ('Olisipo', -9.0, 38.8), ('Tyros', 35.4, 33.3), ('Byblos', 35.8, 34.2),
+        ('Garama', 13.1, 27.0), ('Cydamus', 9.5, 30.1), ('Augila', 21.3, 29.2), ('Alele', 15.4, 30.2), ('Cilliba', 17.4, 30.7), ('Debris', 14.7, 28.2), ('Thelge', 5.9, 29.4), ('Boin', 3.5, 27.5), ('Tabudium', 4.3, 31.7), ('Balla', -8.5, 29.1), ('Maxalla', -5.9, 31.0), ('Capsa', 8.8, 34.4), ('Vescera', 5.6, 34.2), ('Volubilis', -5.6, 33.9), ('Karikon Teichos', -9.0, 31.7), ('Sala', -7.7, 33.4), ('Palma', 2.95, 39.6), ('Palmyra', 38.3, 34.8), ('Petra', 35.8, 30.3), ('Dumatha', 40.0, 30.2), ('Thaima', 40.4, 27.9), ('Hegra', 37.6, 27.0), ('Salma', 43.2, 27.4), ('Alata', 41.2, 32.6), ('Makomades', 16.4, 31.4)],
+    'egyptian': [('Bubastis', 32.3, 30.15), ('Pelusion', 33.1, 30.9), ('Hermopolis', 30.4, 28.4), ('Abydos', 31.0, 26.9), ('Ammonion', 25.5, 29.2), ('Paraitonion', 27.2, 31.1), ('Gaza', 34.6, 31.5), ('Berenike', 33.6, 27.6), ('Oasis Maior', 27.7, 27.3),
+        ('Zerzura', 24.4, 27.3), ('Oasis Minor', 28.7, 28.75), ('Aelana', 35.3, 28.9)],
     'gallic': [('Gergovia', 2.9, 45.9), ('Avaricum', 2.2, 47.1), ('Genava', 6.0, 46.0), ('Burdigala', -0.5, 44.8), ('Tolosa', 1.5, 43.6), ('Nemausus', 4.1, 43.9), ('Vesontio', 6.0, 47.3), ('Samarobriva', 2.4, 49.9), ('Durocortorum', 4.2, 49.4), ('Condate', -1.6, 48.1),
-               ('Lugdunum', 5.4, 45.6), ('Divodurum', 6.2, 49.2), ('Londinion', -0.2, 51.6), ('Numantia', -2.4, 41.7), ('Toletum', -4.0, 39.8), ('Bracara', -8.2, 41.5), ('Gordion', 31.9, 39.6), ('Ankyra', 33.6, 39.9), ('Limonum', 0.3, 46.5)],
+               ('Lugdunum', 5.4, 45.6), ('Divodurum', 6.2, 49.2), ('Londinion', -0.2, 51.6), ('Numantia', -2.4, 41.7), ('Toletum', -4.0, 39.8), ('Bracara', -8.2, 41.5), ('Gordion', 31.9, 39.6), ('Ankyra', 33.6, 39.9), ('Limonum', 0.3, 46.5),
+        ('Vesunna', 0.8, 45.3), ('Rotomagus', 1.1, 49.3), ('Darioritum', -2.6, 47.7), ('Argentorate', 8.4, 48.7), ('Isca', -3.7, 50.9), ('Deva', -2.9, 53.2), ('Eburacum', -1.2, 53.9), ('Camulodunum', 0.8, 52.4), ('Iuernis', -9.0, 52.0), ('Regia', -8.8, 53.9), ('Brigantium', -8.2, 43.0), ('Asturica', -5.8, 42.9), ('Salmantica', -5.6, 41.0), ('Pompelo', -2.0, 42.9), ('Conimbriga', -7.9, 40.2), ('Curia', 9.8, 47.2), ('Lauriacum', 14.5, 47.9)],
     'germanic': [('Treva', 10.2, 53.6), ('Idistaviso', 9.2, 52.3), ('Aliso', 7.6, 51.6), ('Eburodunum', 16.6, 49.3), ('Rugium', 15.4, 53.8), ('Siatutanda', 7.4, 53.1), ('Locoritum', 10.4, 49.7), ('Lupfurdum', 12.6, 51.2), ('Navalia', 6.2, 52.2), ('Ascaucalis', 18.6, 53.1), ('Vindobona', 16.0, 48.4),
-                 ('Carrodunum', 20.0, 50.2), ('Semnonum', 13.5, 52.6)],
-    'illyrian': [('Rhizon', 18.5, 42.8), ('Daorson', 17.7, 43.3), ('Iader', 15.4, 44.2), ('Nesactium', 13.95, 45.1), ('Sirmium', 19.4, 45.2), ('Emona', 14.6, 46.0), ('Bylazora', 21.6, 41.8), ('Ulpiana', 21.2, 42.7), ('Byllis', 19.9, 40.5), ('Naissos', 21.9, 43.4), ('Aquincum', 18.7, 47.4)],
-    'thracian': [('Kabyle', 26.6, 42.5), ('Serdika', 23.3, 42.7), ('Bizye', 27.8, 41.7), ('Ainos', 26.3, 40.9), ('Argidava', 21.8, 45.2), ('Piroboridava', 27.3, 46.2), ('Napoka', 23.5, 46.9), ('Odessos', 27.7, 43.2), ('Drobeta', 22.5, 44.5), ('Novae', 25.4, 43.5), ('Porolissum', 22.6, 47.4)],
-    'scythian': [('Olbia', 32.0, 46.8), ('Kamianka', 34.6, 47.4), ('Pantikapaion', 36.2, 45.3), ('Tyras', 30.0, 46.4), ('Amadoka', 30.9, 49.2), ('Metropolis', 36.4, 48.6), ('Naubaris', 37.6, 47.6), ('Exopolis', 41.2, 50.2), ('Serimon', 33.0, 51.6), ('Azagarion', 36.8, 51.2), ('Gorgippia', 38.2, 45.0)],
+                 ('Carrodunum', 20.0, 50.2), ('Semnonum', 13.5, 52.6),
+        ('Kalisia', 18.2, 51.9), ('Truso', 20.4, 53.9), ('Galindia', 22.6, 54.0), ('Eraktion', 22.8, 51.2), ('Setuia', 18.5, 49.4), ('Arsonion', 20.6, 52.4), ('Marionis', 12.2, 53.8)],
+    'illyrian': [('Rhizon', 18.5, 42.8), ('Daorson', 17.7, 43.3), ('Iader', 15.4, 44.2), ('Nesactium', 13.95, 45.1), ('Sirmium', 19.4, 45.2), ('Emona', 14.6, 46.0), ('Bylazora', 21.6, 41.8), ('Ulpiana', 21.2, 42.7), ('Byllis', 19.9, 40.5), ('Naissos', 21.9, 43.4), ('Aquincum', 18.7, 47.4),
+        ('Partiskon', 19.9, 46.5), ('Singone', 20.2, 48.2)],
+    'thracian': [('Kabyle', 26.6, 42.5), ('Serdika', 23.3, 42.7), ('Bizye', 27.8, 41.7), ('Ainos', 26.3, 40.9), ('Argidava', 21.8, 45.2), ('Piroboridava', 27.3, 46.2), ('Napoka', 23.5, 46.9), ('Odessos', 27.7, 43.2), ('Drobeta', 22.5, 44.5), ('Novae', 25.4, 43.5), ('Porolissum', 22.6, 47.4),
+        ('Zargidava', 26.4, 44.9), ('Ziridava', 22.0, 46.5), ('Klepidava', 27.9, 48.8), ('Patridava', 25.2, 47.6)],
+    'scythian': [('Olbia', 32.0, 46.8), ('Kamianka', 34.6, 47.4), ('Pantikapaion', 36.2, 45.3), ('Tyras', 30.0, 46.4), ('Amadoka', 30.9, 49.2), ('Metropolis', 36.4, 48.6), ('Naubaris', 37.6, 47.6), ('Exopolis', 41.2, 50.2), ('Serimon', 33.0, 51.6), ('Azagarion', 36.8, 51.2), ('Gorgippia', 38.2, 45.0),
+        ('Maitonion', 25.7, 50.0), ('Vibantavarion', 25.0, 51.9), ('Neuris', 25.3, 53.9), ('Saron', 28.5, 51.4), ('Boudinon', 29.6, 53.9), ('Androphagoi', 34.6, 53.9), ('Melanchlainoi', 38.8, 53.9), ('Thyssagetai', 43.6, 53.7), ('Hexapolis', 43.7, 51.4), ('Sauromatis', 43.7, 48.6), ('Uspe', 43.8, 46.0), ('Leukon', 40.7, 52.3), ('Ampsalis', 43.6, 44.2)],
 }
-VOLCANOES = [('vesuvius', 14.42, 41.02, 122, 190, 24), ('aetna', 14.72, 37.9, 182, 290, 30)]          # height, radius at the foot, radius of the crater
+VOLCANOES = [('vesuvius', 14.42, 41.02, 122, 190, 24), ('aetna', 14.72, 37.9, 182, 290, 30), ('strongyle', 15.2, 38.8, 98, 112, 13)]          # height, radius at the foot, radius of the crater
 COLORS = dict(roman=(196, 44, 40), carthaginian=(150, 80, 190), egyptian=(226, 176, 40), greek=(50, 120, 220), gallic=(60, 160, 80), germanic=(120, 128, 140), illyrian=(30, 160, 160), thracian=(170, 70, 40), scythian=(216, 130, 50))
 
 
@@ -173,6 +208,23 @@ def grid(lon, lat, shape=(H, W), s=PX):
     return np.hypot((xx + 0.5) * s - bx(lon), (yy + 0.5) * s - bz(lat)).astype(np.float32)
 
 
+def river_line(name, wide, fine, sea, water):
+    """Sees to it that a river ends where rivers end: in the sea, in a lake or in another river. Returns its line and whether it springs up here (and not
+    outside the map, from a lake, or from another arm)."""
+    at = lambda a, q: a[int(np.clip(round(q[1]), 0, SHAPE[0] - 1)), int(np.clip(round(q[0]), 0, SHAPE[1] - 1))]
+    rim = lambda q: not (6 < q[0] < SHAPE[1] - 6 and 6 < q[1] < SHAPE[0] - 6)
+    end = fine[-1]
+    parts = any(n == name and np.hypot(float(fx(c[0][0])) - end[0], float(fz(c[0][1])) - end[1]) * FINE < 60 for n, _, c in RIVERS)      # goes on in its arms
+    if not parts and not rim(end) and at(sea, end) > -45 and at(water, end) > 0:
+        there = (sea < -45) | (water < -4)
+        yy, xx = np.nonzero(there[::2, ::2])
+        k = np.hypot(xx * 2 - end[0], yy * 2 - end[1]).argmin()
+        print(f'  {name}: led on for {np.hypot(xx[k] * 2 - end[0], yy[k] * 2 - end[1]) * FINE:.0f} blocks')
+        fine = np.concatenate([fine, np.linspace(end, (xx[k] * 2, yy[k] * 2), 30)[1:]])
+    start = fine[0]
+    return fine, not (rim(start) or at(water, start) < 6 or at(sea, start) < 0)
+
+
 def build(path):
     raw = land_mask(path)
     n1 = noise(1, 60)
@@ -180,29 +232,77 @@ def build(path):
     ragged = nd.zoom(noise(70, 34), K, order=1)
     for lon, lat, r in FILL:
         coast = np.maximum(coast, np.minimum(r * (1.08 + 0.13 * ragged) - grid(lon, lat, SHAPE, FINE), r * 0.9))
+    for lon, lat, r in OPEN_SEA:
+        coast = np.minimum(coast, grid(lon, lat, SHAPE, FINE) - r * (1 + 0.12 * ragged))
+    for half, line in STRAITS:
+        im = Image.new('L', SHAPE[::-1], 0)
+        ImageDraw.Draw(im).line([(float(fx(a)), float(fz(b))) for a, b in line], fill=255, width=1)
+        coast = np.minimum(coast, (nd.distance_transform_edt(np.asarray(im) == 0) * FINE - half * (1 + 0.15 * ragged)).astype(np.float32))
     lab, k = nd.label(coast > 0)
     size = nd.sum_labels(np.ones_like(lab, np.uint8), lab, np.arange(k + 1)) * FINE * FINE
     rocks = (lab > 0) & (size[lab] < 9000)                                  # rocks of a few blocks are left out
     solid = (coast > 0) & ~rocks
     coast = ((nd.distance_transform_edt(solid) - nd.distance_transform_edt(~solid)) * FINE).astype(np.float32)
+    lab, k = nd.label(coast < 0)                                            # bays that are cut off are no sea: a river runs on through them
+    size = nd.sum_labels(np.ones_like(lab, np.uint8), lab, np.arange(k + 1)) * FINE * FINE
+    sea = np.where((lab > 0) & (size[lab] > 3e6), coast, np.abs(coast) + 1)
     coast = down(coast)
     # rivers and lakes
     im = Image.new('L', SHAPE[::-1], 0)
     dr = ImageDraw.Draw(im)
-    river = np.full(SHAPE, 1e9, np.float32)
+    river, gorges = np.full(SHAPE, 1e9, np.float32), {}
+    for lon, lat, a, b in LAKES:
+        q = np.hypot((np.arange(SHAPE[1])[None, :] - fx(lon)) * FINE / a, (np.arange(SHAPE[0])[:, None] - fz(lat)) * FINE / b)
+        river = np.minimum(river, ((q - 1) * min(a, b)).astype(np.float32))
     for name, wide, course in RIVERS:
         pts = np.array([(float(fx(a)), float(fz(b))) for a, b in course])
         fine = np.concatenate([np.linspace(pts[i], pts[i + 1], 60, endpoint=False) for i in range(len(pts) - 1)] + [pts[-1:]])
         fine = nd.gaussian_filter1d(fine, 20, axis=0, mode='nearest')
         rng = np.random.default_rng(len(name) * 31 + int(wide * 7 + pts[0, 0]))
-        side = nd.gaussian_filter1d(rng.normal(size=len(fine)), 7) * 70 / FINE
+        side = nd.gaussian_filter1d(rng.normal(size=len(fine)), 7) * (52 + 0.65 * wide) / FINE
+        for _, _, _, tx, tz, rank in TOWNS:                                    # it does not wander into a town
+            if rank > 1:
+                side *= smooth((np.hypot(fine[:, 0] - fx(tx), fine[:, 1] - fz(tz)) * FINE - 250) / 160)
         t = np.gradient(fine, axis=0)
         t /= np.maximum(1e-6, np.hypot(t[:, 0], t[:, 1]))[:, None]
         ends = np.minimum(np.arange(len(fine)), np.arange(len(fine))[::-1])
         fine = fine + np.stack([-t[:, 1], t[:, 0]], 1) * side[:, None] * np.minimum(1, ends / 24)[:, None]
-        im = Image.new('L', SHAPE[::-1], 0)
-        ImageDraw.Draw(im).line([tuple(q) for q in fine], fill=255, width=1)
-        river = np.minimum(river, nd.distance_transform_edt(np.asarray(im) == 0).astype(np.float32) * FINE - wide / 2)
+        fine, spring = river_line(name, wide, fine, sea, river)
+        along = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(fine, axis=0).T))])
+        even = np.arange(0, along[-1], 0.5)
+        fine = np.stack([np.interp(even, along, fine[:, 0]), np.interp(even, along, fine[:, 1])], 1)
+        t = np.gradient(nd.gaussian_filter1d(fine, 6, axis=0), axis=0)
+        t /= np.maximum(1e-6, np.hypot(t[:, 0], t[:, 1]))[:, None]
+        grown = smooth(even * FINE / min(1500, 0.5 * along[-1] * FINE)) if spring else np.ones(len(even))
+        width = np.maximum(min(15, wide), wide * (0.2 + 0.8 * grown))                # a brook where it springs, a stream where it ends
+        mask, broad = np.zeros(SHAPE, bool), np.zeros(SHAPE, np.float32)
+        q = np.round(fine).astype(int)
+        inside = (q[:, 0] >= 0) & (q[:, 0] < SHAPE[1]) & (q[:, 1] >= 0) & (q[:, 1] < SHAPE[0])
+        mask[q[inside, 1], q[inside, 0]] = True
+        broad[q[inside, 1], q[inside, 0]] = width[inside]
+        dist, (iy, ix) = nd.distance_transform_edt(~mask, return_indices=True)
+        one = dist.astype(np.float32) * FINE - broad[iy, ix] / 2
+        for id_, of, lon, lat, half, _ in GORGES:
+            if of == name:
+                at_ = np.array([float(fx(lon)), float(fz(lat))])
+                q = fine[np.hypot(*(fine - at_).T).argmin()]
+                if np.hypot(*(q - at_)) * FINE < 150:
+                    gorges[id_] = q
+                    one += 0.2 * wide * smooth(1.25 - np.hypot(np.arange(SHAPE[1])[None, :] - q[0], np.arange(SHAPE[0])[:, None] - q[1]) * FINE / half)
+        if wide >= 50:                                                          # long islands, now on this side, now on that
+            along = even * FINE
+            im = Image.new('L', SHAPE[::-1], 0)
+            dr = ImageDraw.Draw(im)
+            reach, at_ = 0.115 * wide, (1300 if spring else 160) + 200 * rng.random()
+            while at_ < along[-1] - 200:
+                i, k = np.searchsorted(along, at_), np.searchsorted(along, at_ + (70 + 130 * rng.random()) * wide / 80)
+                off = rng.uniform(-0.13, 0.13) * wide / FINE
+                if all(np.hypot(*(fine[i] - q)) * FINE > 330 for q in gorges.values()):
+                    dr.line([tuple(fine[j] + np.array([-t[j, 1], t[j, 0]]) * off) for j in range(i, max(k, i + 2)) if j < len(fine)], fill=255, width=1)
+                at_ += (330 + 420 * rng.random()) * max(1, wide / 70)
+            if np.asarray(im).any():
+                one = np.maximum(one, reach - nd.distance_transform_edt(np.asarray(im) == 0).astype(np.float32) * FINE)
+        river = np.minimum(river, one)
     n2 = noise(20, 24)
     river = down(river)
     yy, xx = np.ogrid[:H, :W]
@@ -214,9 +314,20 @@ def build(path):
     for (height, wide), course in MOUNTAINS:
         dist = near([course], 6 * wide) * (1 + 0.22 * n1)
         m = np.maximum(m, height * np.exp(-(dist / wide) ** 2) * (1 + 0.24 * n2 + 0.12 * n1))
+    ravine = np.zeros((H, W), np.float32)
+    places = {}
+    for id_, _, _, _, half, height in GORGES:
+        gx, gz = gorges[id_] / K
+        d = np.hypot(xx - gx, yy - gz) * PX
+        ravine = np.maximum(ravine, smooth(1.35 - d / half))
+        m = np.maximum(m, height * smooth(1.5 - d / half) * (1 + 0.16 * n2))
+        places[id_] = int(gx * PX), int(gz * PX), half
+    low = near([c for n, w, c in RIVERS[:1]], 1500)                          # the edge of the desert above the valley of Upper Egypt
+    south = smooth((bz(29.25) - (yy + 0.5) * PX) / -240)
+    m = np.maximum(m, 36 * south * smooth((low - 165 - 14 * n1) / 34) * np.exp(-(np.maximum(0, low - 230) / 330) ** 2) * (1 + 0.12 * n2))
     hills = 4 + 6 * np.clip(n1 + 0.5 * n2, -0.6, 3) + 4 * np.clip(noise(40, 150, 4), 0, 3)
     high = np.maximum(0, hills + m)
-    high = np.minimum(high, 1 + np.maximum(0, river - 10) * 0.16 + np.maximum(0, river - 90) * 0.55)           # its valley
+    high = np.minimum(high, 1 + np.maximum(0, river - 10) * 0.16 + np.maximum(0, river - 90) * 0.55 + 400 * ravine)           # its valley
     rough = np.ones((H, W), np.float32)
     for _, _, _, lon, lat, rank in TOWNS:                                   # level land for the towns
         r = 215 if rank == 3 else 140
@@ -224,6 +335,12 @@ def build(path):
         high = high * f + np.minimum(high, 5 + 1.2 * np.clip(n1, -1, 2)) * (1 - f)
         rough = np.minimum(rough, f)
     villages = settle(coast, river, high, rough)
+    springs = [(col, row, a) for a, (name, _, col, row) in enumerate(villages) if name in SPRINGS]
+    for col, row, a in springs:                                             # the pool lies just before the houses
+        best = min(((float(high[int(row + 13 * np.sin(k)), int(col + 13 * np.cos(k))]) + 0.01 * ((k * 7 + a) % 3), k) for k in np.arange(0, 6.28, 0.7) if 14 < row + 13 * np.sin(k) < H - 14 and 14 < col + 13 * np.cos(k) < W - 14))[1]
+        px_, pz_ = col + 13.5 * np.cos(best), row + 13.5 * np.sin(best)
+        q = np.hypot((xx - px_) * PX / 34, (yy - pz_) * PX / 24)
+        river = np.minimum(river, (q - 1) * 24 + 4 * n1)
     # climate
     lat = np.interp(1 - (np.arange(H) + 0.5) / H, CY, TY)[:, None] + 0.5 * noise(40, 150, 4)
     lon = np.interp((np.arange(W) + 0.5) / W, CX, TX)[None, :] + 0.6 * n1
@@ -231,8 +348,23 @@ def build(path):
     wet = 0.62 - 0.55 * np.clip((36.5 - lat) / 4.5, 0, 1) - 0.36 * np.clip((lon - 27) / 6, 0, 1) * np.clip((lat - 43) / 3, 0, 1) + 0.2 * np.clip((lat - 45) / 4, 0, 1) * np.clip((22 - lon) / 8, 0, 1)
     wet += 0.35 * np.exp(-((np.hypot(lon - 6.8, (lat - 36.9) * 1.6)) / 3.2) ** 2) - 0.12 * np.clip((lon - 34) / 5, 0, 1) * (lat < 41)
     nile = near([c for n, w, c in RIVERS if n == 'nil'], 2000)
-    wet = np.maximum(wet, 0.62 * np.exp(-(nile / 150) ** 2)) + 0.06 * n1
-    return dict(coast=coast, high=high, river=river, warm=warm, wet=np.clip(wet, 0, 1), rough=rough, n=n2, villages=villages)
+    wet = np.maximum(wet, 0.62 * np.exp(-(np.maximum(0, nile - 40) / 135) ** 2))
+    n3 = noise(60, 11, 3)
+    green = np.zeros((H, W), np.float32)
+    for lon_, lat_, r in OASES:
+        green = np.maximum(green, 1.55 - grid(lon_, lat_) / r)
+    for col, row, a in springs:                                             # an old valley under the sand: gardens along it, broad here and narrow there, no two alike
+        rng = np.random.default_rng(900 + a)
+        turn, bend = rng.uniform(0, 2 * np.pi), rng.uniform(-0.5, 0.5)
+        u, v = float(col), float(row)
+        for step in range(rng.integers(3, 6)):
+            r = (rng.uniform(78, 112) if step == 0 else rng.uniform(34, 74)) / PX
+            green = np.maximum(green, 1.55 - np.hypot(xx - u, yy - v) / r)
+            u, v = u + np.cos(turn) * r * 1.25, v + np.sin(turn) * r * 1.25
+            turn += bend + rng.uniform(-0.45, 0.45)
+    wet = np.maximum(wet, 0.62 * smooth(green - 0.34 * np.abs(n3) - 0.22 * np.abs(n2)))
+    wet = wet + 0.06 * n1
+    return dict(coast=coast, high=high, river=river, warm=warm, wet=np.clip(wet, 0, 1), rough=rough, n=n2, villages=villages, gorges=places)
 
 
 ORIGIN = (int(round(float(bx(12.62)))), int(round(float(bz(41.95)))))
@@ -250,7 +382,9 @@ def store(w, out):
     d = {'step': PX, 'x': -ORIGIN[0], 'z': -ORIGIN[1],
          'towns': [dict(id=i, name=n, culture=c, x=at(a, b)[0], z=at(a, b)[1], rank=r) for i, n, c, a, b, r in TOWNS]
                   + [dict(id=n.lower().replace(' ', '_'), name=n, culture=c, x=int(x * PX + 4) - ORIGIN[0], z=int(z * PX + 4) - ORIGIN[1], rank=1) for n, c, x, z in w['villages']],
-         'volcanoes': [dict(id=i, x=at(a, b)[0], z=at(a, b)[1], height=h, radius=r, crater=c) for i, a, b, h, r, c in VOLCANOES]}
+         'volcanoes': [dict(id=i, x=at(a, b)[0], z=at(a, b)[1], height=h, radius=r, crater=c) for i, a, b, h, r, c in VOLCANOES],
+         'crags': [dict(id=i, x=at(a, b)[0], z=at(a, b)[1], height=h, rx=rx, rz=rz, kind=k) for i, a, b, h, rx, rz, k in CRAGS],
+         'gorges': [dict(id=i, x=x - ORIGIN[0], z=z - ORIGIN[1], half=r) for i, (x, z, r) in w['gorges'].items()]}
     json.dump(d, open(f'{out}/places.json', 'w'), indent=1, ensure_ascii=False)
 
 
@@ -258,7 +392,7 @@ def settle(coast, river, high, rough):
     """Puts every village on the nearest dry and fairly even ground, clear of the towns and of each other, and evens out its land a little. Returns [(name, people, column, row)]."""
     even = nd.maximum_filter(high, 17) - nd.minimum_filter(high, 17)
     dry = nd.minimum_filter(np.minimum(coast - 6, river), 21)
-    taken = [(float(bx(a)) / PX, float(bz(b)) / PX, 345 if r == 3 else 235) for _, _, _, a, b, r in TOWNS] + [(float(bx(a)) / PX, float(bz(b)) / PX, r + 90) for _, a, b, _, r, _ in VOLCANOES]
+    taken = [(float(bx(a)) / PX, float(bz(b)) / PX, 345 if r == 3 else 235) for _, _, _, a, b, r in TOWNS] + [(float(bx(a)) / PX, float(bz(b)) / PX, r + 90) for _, a, b, _, r, _ in VOLCANOES] + [(float(bx(a)) / PX, float(bz(b)) / PX, max(rx, rz) + 95) for _, a, b, _, rx, rz, _ in CRAGS]
     out = []
     yy, xx = np.mgrid[:H, :W]
     for people, list_ in VILLAGES.items():
@@ -281,6 +415,8 @@ def settle(coast, river, high, rough):
             d = np.hypot(xx - col, yy - row) * PX
             f = smooth((d - 75) / 130)
             level = float(high[row - 7:row + 8, col - 7:col + 8].mean())
+            if name in SPRINGS:                                                 # an oasis lies in a hollow
+                level = min(level, 5)
             if coast[row, col] < 190:                                           # by the sea no village stands on a cliff
                 level = min(level, 3 + 0.12 * float(coast[row, col]))
             high[:] = high * f + (0.9 * level + 0.1 * high) * (1 - f)

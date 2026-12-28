@@ -19,7 +19,7 @@ enum MareLayer implements DensityFunction.SimpleFunction {
         MareMap m = MareWorld.map();
         double x = c.blockX() + 0.5, z = c.blockZ() + 0.5;
         return switch (this) {
-            case OFFSET -> (m.surface(x, z) + 0.5 - 128) / 128;
+            case OFFSET -> (m.surface(x, z) - 0.8 - 128) / 128;                 // the finished ground lies a little above the formula's own zero (measured)
             case FACTOR -> m.firm(x, z);
             case CONTINENT -> m.continent(x, z);
             case EROSION -> m.erosion(x, z);

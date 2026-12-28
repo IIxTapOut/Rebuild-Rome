@@ -18,6 +18,7 @@ public final class ClientSetup {
         modBus.addListener(io.github.iixtapout.rebuildrome.client.legend.LegendModels::baked);
         modBus.addListener((EntityRenderersEvent.AddLayers e) -> io.github.iixtapout.rebuildrome.client.elephant.HowdahLayer.attach(e));
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(CityOutlines::render);
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(SmokeColumns::render);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(MenuFit::onFrame);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(FreePlacer::onClick);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(FreePlacer::onKey);

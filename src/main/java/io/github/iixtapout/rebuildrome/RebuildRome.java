@@ -31,6 +31,7 @@ public final class RebuildRome {
         io.github.iixtapout.rebuildrome.mare.MareWorld.register(modBus);
         modBus.addListener(io.github.iixtapout.rebuildrome.military.recruit.RecruitmentNetwork::register);
         modBus.addListener(io.github.iixtapout.rebuildrome.map.MapNetwork::register);
+        modBus.addListener(io.github.iixtapout.rebuildrome.mare.MareTravel::register);
 
         modBus.addListener(io.github.iixtapout.rebuildrome.military.tactics.TacticsNetwork::register);
         modBus.addListener(io.github.iixtapout.rebuildrome.skill.SkillNetwork::register);
@@ -125,6 +126,7 @@ public final class RebuildRome {
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.monument.MonumentService::onServerTick);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.monument.HouseService::onServerTick);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.map.MapService::onServerTick);
+        NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.mare.MareTravel::onServerTick);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.bandits.BanditService::onServerTick);
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOW, io.github.iixtapout.rebuildrome.captive.CaptiveService::onDeath);
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGHEST, io.github.iixtapout.rebuildrome.captive.CaptiveService::onDrops);

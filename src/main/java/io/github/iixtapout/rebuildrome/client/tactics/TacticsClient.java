@@ -49,6 +49,7 @@ public final class TacticsClient {
         modBus.addListener((RegisterGuiLayersEvent e) -> {
             e.registerAbove(VanillaGuiLayers.HOTBAR, ResourceLocation.fromNamespaceAndPath(RebuildRome.MOD_ID, "formation"), FormationHud::render);
             e.registerAbove(VanillaGuiLayers.HOTBAR, ResourceLocation.fromNamespaceAndPath(RebuildRome.MOD_ID, "skills"), io.github.iixtapout.rebuildrome.client.SkillBar::render);
+            e.registerAbove(VanillaGuiLayers.TITLE, ResourceLocation.fromNamespaceAndPath(RebuildRome.MOD_ID, "land"), io.github.iixtapout.rebuildrome.client.LandBanner::render);
         });
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> {
             if (Minecraft.getInstance().player == null) return;

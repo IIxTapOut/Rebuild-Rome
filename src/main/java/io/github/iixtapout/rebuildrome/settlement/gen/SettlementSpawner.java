@@ -86,11 +86,11 @@ public final class SettlementSpawner {
         var all = io.github.iixtapout.rebuildrome.mare.MareWorld.places();
         for (int i = 0; i < all.size(); i++) {
             var p = all.get(i);
-            long key = SettlementCells.key(DRAWN + i, DRAWN);
+            long key = SettlementCells.key(DRAWN + (p.id().hashCode() & 0xFFFFF), DRAWN);
             if (p.rank() > 1 || manager.isCellProcessed(key) || SITES.containsKey(key)) continue;
             double near = level.players().stream().filter(q -> !q.isSpectator()).mapToDouble(q -> Math.hypot(q.getX() - p.x(), q.getZ() - p.z())).min().orElse(1e9);
             if (near > REACH || near > 150 && SITES.values().stream().anyMatch(s -> s.works == null) || tooCloseToColony(level, p.x(), p.z())) continue;
-            Site s = new Site(DRAWN + i, DRAWN, java.util.Arrays.stream(ABOUT).map(o -> new int[]{p.x() + o[0], p.z() + o[1]}).toList(), level.getGameTime());
+            Site s = new Site(DRAWN + (p.id().hashCode() & 0xFFFFF), DRAWN, java.util.Arrays.stream(ABOUT).map(o -> new int[]{p.x() + o[0], p.z() + o[1]}).toList(), level.getGameTime());
             s.drawn = p;
             SITES.put(key, s);
         }

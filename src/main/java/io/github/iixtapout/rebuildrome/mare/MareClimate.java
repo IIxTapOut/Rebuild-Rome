@@ -62,6 +62,12 @@ public final class MareClimate {
     /** The landscape at a column. */
     public String surface(double x, double z) {
         double c = map.coast(x, z), warm = map.warm(x, z) + 0.022 * MareMap.fbm(x / 240, z / 240, 2, 97);
+        MareMap.Crag rock = map.crag(x, z);
+        if (rock != null) {
+            double t = rock.at(x, z) + 0.10 * MareMap.fbm(x / 40, z / 40, 2, 157);
+            if (rock.kind().equals("mountain") && t < 0.62 && c > 30) return name(t < 0.24 ? "jagged_peaks" : t < 0.38 ? "snowy_slopes" : "alpine_highlands");
+            if (rock.kind().equals("rock") && t < 0.9) return name(t < 0.34 ? "xeric_plains" : "stony_shore");
+        }
         if (c < 0) return sea(c, warm);
         double hi = map.high(x, z), wet = map.wet(x, z) + 0.05 * MareMap.fbm(x / 210, z / 210, 3, 101), n = patch(x, z, warm > 0.7 ? 330 : 210, 103), river = map.river(x, z);
         for (MareMap.Volcano v : map.volcanoes()) {
@@ -83,7 +89,8 @@ public final class MareClimate {
             if (warm < 0.5) return pick(n, "fir_forest", 3, "alpine_clearings", 1.4, "meadow", 1, "alpine_highlands", 1.6);
             return pick(n, "cedar_thicket", 3, "xeric_plains", 1.4, "alpine_clearings", 0.8);
         }
-        if (nile) return river < 20 && n > 0.72 ? name("marsh") : "rebuildrome:nile_valley";
+        if (nile) return river < 34 && n > 0.45 && map.coast(x, z) < 900 ? name("marsh") : "rebuildrome:nile_valley";
+        if (river < 18 + 8 * n && n > 0.55 && wet > 0.4 && edge < 26 && warm < 0.6) return name("marsh");                              // wet meadows and reeds along the streams
         if (warm < 0.36) {
             if (wet < 0.44) return pick(n, "prairie", 3, "plains", 2, "sunflower_plains", 1);
             if (edge > 30) return pick(n, "fir_forest", 2, "forest", 2, "heather_fields", 1.2, "meadow", 0.8);

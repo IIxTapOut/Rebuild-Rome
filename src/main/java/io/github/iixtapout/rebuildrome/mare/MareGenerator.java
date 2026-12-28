@@ -29,8 +29,17 @@ public final class MareGenerator extends NoiseBasedChunkGenerator {
 
     @Override
     public void buildSurface(net.minecraft.server.level.WorldGenRegion level, net.minecraft.world.level.StructureManager structures, net.minecraft.world.level.levelgen.RandomState random, net.minecraft.world.level.chunk.ChunkAccess chunk) {
+        MareGround.level(chunk);
         super.buildSurface(level, structures, random, chunk);
+        MareShore.surface(chunk);
         Volcanoes.surface(chunk);
+    }
+
+    /** No ravine through a town. */
+    @Override
+    public void applyCarvers(net.minecraft.server.level.WorldGenRegion level, long seed, net.minecraft.world.level.levelgen.RandomState random, net.minecraft.world.level.biome.BiomeManager biomes,
+                             net.minecraft.world.level.StructureManager structures, net.minecraft.world.level.chunk.ChunkAccess chunk, net.minecraft.world.level.levelgen.GenerationStep.Carving step) {
+        if (!MareGround.town(chunk)) super.applyCarvers(level, seed, random, biomes, structures, chunk, step);
     }
 
     /** The settings of the ordinary world under their own name, with the formulas exchanged. */

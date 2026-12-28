@@ -1,6 +1,8 @@
 package io.github.iixtapout.rebuildrome.mare;
 
 import javax.imageio.ImageIO;
+import com.google.gson.JsonObject;
+
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferByte;
 import java.awt.image.DataBufferUShort;
@@ -22,12 +24,39 @@ public final class MareMap {
     private final short[] coast, high, river;
     private final byte[] climate;
     private final Volcano[] volcanoes;
+    private final Crag[] crags;
+    private final Gorge[] gorges;
 
     /** @param height of the rim above the plain, {@code radius} of the foot, {@code crater} radius of the crater */
     public record Volcano(String id, int x, int z, int height, int radius, int crater) {}
 
-    /** @param open the files of {@code data/rebuildrome/rebuildrome/mare/} by name */
-    public MareMap(Function<String, InputStream> open, int step, int x0, int z0, Volcano... volcanoes) throws IOException {
+    /** A single rock. {@code kind}: mountain = many ridges up to one summit, rock = a cliff on all sides, tower = a pillar with a meadow on top; {@code rx}, {@code rz} half axes. */
+    public record Crag(String id, int x, int z, int height, int rx, int rz, String kind) {
+        /** 0 in the middle, 1 at its foot. */
+        double at(double px, double pz) { return Math.hypot((px - x) / rx, (pz - z) / rz); }
+    }
+
+    /** Where a river breaks through mountains: its banks are walls. */
+    public record Gorge(String id, int x, int z, int half) {}
+
+    /** @param open the files of {@code data/rebuildrome/rebuildrome/mare/} by name; {@code places} = places.json */
+    public static MareMap of(Function<String, InputStream> open, JsonObject places) throws IOException {
+        return new MareMap(open, places.get("step").getAsInt(), places.get("x").getAsInt(), places.get("z").getAsInt(),
+                all(places, "volcanoes", o -> new Volcano(text(o, "id"), number(o, "x"), number(o, "z"), number(o, "height"), number(o, "radius"), number(o, "crater"))).toArray(new Volcano[0]),
+                all(places, "crags", o -> new Crag(text(o, "id"), number(o, "x"), number(o, "z"), number(o, "height"), number(o, "rx"), number(o, "rz"), text(o, "kind"))).toArray(new Crag[0]),
+                all(places, "gorges", o -> new Gorge(text(o, "id"), number(o, "x"), number(o, "z"), number(o, "half"))).toArray(new Gorge[0]));
+    }
+
+    private static <T> java.util.List<T> all(JsonObject o, String list, Function<JsonObject, T> read) {
+        java.util.List<T> out = new java.util.ArrayList<>();
+        for (var e : o.getAsJsonArray(list)) out.add(read.apply(e.getAsJsonObject()));
+        return out;
+    }
+
+    private static String text(JsonObject o, String k) { return o.get(k).getAsString(); }
+    private static int number(JsonObject o, String k) { return o.get(k).getAsInt(); }
+
+    private MareMap(Function<String, InputStream> open, int step, int x0, int z0, Volcano[] volcanoes, Crag[] crags, Gorge[] gorges) throws IOException {
         BufferedImage c = read(open, "coast.png"), k = read(open, "climate.png");
         w = c.getWidth();
         h = c.getHeight();
@@ -35,6 +64,8 @@ public final class MareMap {
         this.x0 = x0;
         this.z0 = z0;
         this.volcanoes = volcanoes;
+        this.crags = crags;
+        this.gorges = gorges;
         coast = ((DataBufferUShort) c.getRaster().getDataBuffer()).getData();
         high = ((DataBufferUShort) read(open, "high.png").getRaster().getDataBuffer()).getData();
         river = ((DataBufferUShort) read(open, "river.png").getRaster().getDataBuffer()).getData();
@@ -52,6 +83,12 @@ public final class MareMap {
     }
 
     public Volcano[] volcanoes() { return volcanoes; }
+
+    /** The rock this place belongs to, or null. */
+    public Crag crag(double x, double z) {
+        for (Crag c : crags) if (Math.abs(x - c.x) < c.rx * 1.25 && Math.abs(z - c.z) < c.rz * 1.25 && c.at(x, z) < 1) return c;
+        return null;
+    }
 
     public int minX() { return x0; }
     public int minZ() { return z0; }
@@ -118,15 +155,41 @@ public final class MareMap {
             y = SEA + 1.2 + Math.min(c, 14) * 0.13 + rise * Math.max(0, hi + rough * (hills + ridge));
         } else {
             double d = -c;
-            y = SEA - 0.6 - Math.min(d, 50) * 0.13 - Math.max(0, Math.min(d - 50, 330)) * 0.075 + Math.min(1, d / 40) * 2.2 * fbm(x / 55, z / 55, 3, 43);
+            y = SEA - 0.8 - Math.min(d, 9) * 0.26 - Math.min(d, 50) * 0.1 - Math.max(0, Math.min(d - 50, 330)) * 0.075 + Math.min(1, d / 40) * 2.2 * fbm(x / 55, z / 55, 3, 43);
         }
         for (Volcano v : volcanoes) if (Math.hypot(x - v.x, z - v.z) < 1.25 * v.radius) y = cone(v, x, z, y);
         if (c > -25) {
             double r = river(x, z);
-            if (r < 0) y = Math.min(y, SEA - 1.2 - Math.min(6, -r * 0.42));
-            else if (r < 160) y = Math.min(y, SEA + 1.3 + 0.11 * r + r * r / 60);
+            if (r < 0) y = Math.min(y, SEA - 1.2 - Math.min(8.5, -r * 0.42));
+            else if (r < 160) y = Math.min(y, SEA + 1.3 + 0.11 * r + r * r / 60 + Math.max(0, r - 3) * 5 * wall(x, z));
+        }
+        for (Crag k : crags) if (Math.abs(x - k.x) < k.rx * 1.3 && Math.abs(z - k.z) < k.rz * 1.3) {
+            double up = Math.max(0, rock(k, x, z, y) - y);
+            y += k.kind.equals("mountain") ? up * ease((c + 4) / 45) * ease((river(x, z) - 4) / 40) : up;      // a mountain leaves shore and river free, a rock stands in the sea
         }
         return Math.min(y, ROOF);
+    }
+
+    /** 1 = in a gorge the banks rise like walls, 0 = elsewhere they are gentle. */
+    private double wall(double x, double z) {
+        double g = 0;
+        for (Gorge o : gorges) if (Math.abs(x - o.x) < 1.4 * o.half && Math.abs(z - o.z) < 1.4 * o.half) g = Math.max(g, ease(1.35 - Math.hypot(x - o.x, z - o.z) / o.half));
+        return g;
+    }
+
+    /** Height of a single rock at a column. */
+    private static double rock(Crag k, double x, double z, double land) {
+        double a = Math.atan2((z - k.z) / k.rz, (x - k.x) / k.rx), t = k.at(x, z) / (1 + 0.15 * fbm(Math.cos(a) * 1.6 + k.x, Math.sin(a) * 1.6 + k.z, 3, 131));
+        if (t >= 1) return land;
+        double rough = fbm(x / 26, z / 26, 3, 137);
+        return switch (k.kind) {
+            case "tower" -> Math.max(land, SEA) + k.height * (0.93 * ease((1 - t) / 0.30) + 0.07 * (1 - t)) * (1 + 0.05 * rough) + 1.4 * rough;                     // walls and a flat top
+            case "rock" -> SEA + 1 + k.height * (0.62 * ease((1 - t) / 0.34) + 0.38 * Math.pow(1 - t, 0.9)) * (1 + 0.10 * rough) + 2 * fbm(x / 9, z / 9, 2, 139);
+            default -> {                                                       // ridges run down from the summit, with ravines between them
+                double ridge = 1 - Math.min(1, Math.abs(fbm(Math.cos(a) * 2.2 + k.z, Math.sin(a) * 2.2 + t * 1.2, 3, 149)) * 2.6), up = Math.pow(1 - t, 1.35);
+                yield land * (1 - Math.min(1, 2 * up)) + (SEA + 3) * Math.min(1, 2 * up) + k.height * up * (0.80 + 0.20 * ridge) + 7 * rough * Math.min(1, 3 * (1 - t)) * Math.min(1, 3 * up);
+            }
+        };
     }
 
     /** Depth of the crater below its rim, and of the lava below that. */
@@ -197,7 +260,8 @@ public final class MareMap {
     /** How closely the ground keeps to the drawn height: high for towns, so that their land is level. */
     public double firm(double x, double z) {
         for (Volcano v : volcanoes) if (Math.hypot(x - v.x, z - v.z) < v.radius) return 13;                  // the shape of a crater is not left to chance
-        return 6.2 + 11 * (1 - rough(x, z));
+        if (crag(x, z) != null) return 13;
+        return 6.2 + 11 * Math.max(1 - rough(x, z), 0.7 * wall(x, z));
     }
 
     // ------------------------------------------------------------------ noise

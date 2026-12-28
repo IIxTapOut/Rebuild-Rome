@@ -90,6 +90,12 @@ COLOSSUS = {"name": "rebuildrome.wonder.rhodes", "reach": 66, "height": 90, "mou
             "pieces": [HARBOUR, {"path": "rebuildrome/greece/wonder/colossus", "dx": 0, "dz": -39, "level": True}]}
 
 
+# Where the wonders of the drawn world stand, each found on the finished land and then laid down: x, z, quarter turns (south first), half the side of its land.
+# Harbours look out on the open sea (HarboursTest).
+SITES = {"karthago": (-466, 2071, 3, 88), "peiraieus": (3680, 1864, 3, 66), "rhodos": (4304, 2518, 1, 66), "memphis": (4791, 4147, 0, 92), "bibracte": (-2288, -2029, 0, 90), "marobudum": (291, -2856, 0, 60),
+         "skodra": (2262, 172, 0, 62), "sarmizegetusa": (3505, -926, 0, 66), "gelonos": (5675, -2748, 0, 68)}
+
+
 class Town:
     """One city: people, radius, its four quarters, and what stands wherever there is room: {name: number}."""
 
@@ -220,5 +226,8 @@ if __name__ == "__main__":
             c["drawn"] = {"plan": t.id, **({"name": t.name} if t.name != c["name"] else {}), **({"wonder": t.wonder} if t.wonder else {})}
             write(cap, c)
         print(f"{t.name:18s} radius {t.radius}, {sum(len(x['tiers']) for x in d['buildings'])} buildings")
+    places = json.load(open(f"{DATA}/mare/places.json", encoding="utf-8"))
+    places["wonders"] = [dict(town=k, x=x, z=z, turns=t, reach=r) for k, (x, z, t, r) in SITES.items()]
+    write(f"{DATA}/mare/places.json", places)
     with open(os.path.join(ROOT, "src/test/resources/town_sizes.txt"), "w") as f:
         f.write("\n".join(lines) + "\n")

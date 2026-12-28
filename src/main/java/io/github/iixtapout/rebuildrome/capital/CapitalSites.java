@@ -483,7 +483,7 @@ final class CapitalSites {
             for (int k = 0; k < (shore ? 36 : 28); k++) {
                 double a = k * 2 * Math.PI / (shore ? 36 : 28);
                 int x = city.getX() + (int) (Math.cos(a) * r), z = city.getZ() + (int) (Math.sin(a) * r);
-                if (near(avoid, x, z, reach)) continue;
+                if (Math.max(Math.abs(x - city.getX()), Math.abs(z - city.getZ())) < d.radius() + reach + 8 || near(avoid, x, z, reach)) continue;     // not into a corner of the walls either
                 int[] sea = shore ? sea(world, d, x, z) : new int[]{0, 0};
                 if (sea == null) continue;
                 int wet = 0, low = Integer.MAX_VALUE, high = Integer.MIN_VALUE;
@@ -503,7 +503,7 @@ final class CapitalSites {
                 double cost = rough * 5 + (high - low) * 0.6 + wet * 4 + (r - cityReach - reach) * 0.03 + 8 * (1 - fits(biome(world, x, z), tags)) + (biome(world, x, z).is(BiomeTags.IS_FOREST) ? 12 : 0);
                 if (shore) {                                             // on the level of the sea: neither a pit in the hills nor an island of rubble
                     if (wet > n * 45 / 100 || sum / n > world.sea + 9 || high > world.sea + 26) continue;
-                    cost = rough * 2 + Math.max(0, high - world.sea) * 0.8 + wet * 1.2 + (r - cityReach - reach) * 0.03 + sea[1] * 0.4 + (sea[1] == 0 ? 6 : 0);
+                    cost = rough * 2 + Math.max(0, high - world.sea) * 0.8 + wet * 1.2 + (r - cityReach - reach) * (world.drawn ? 0.2 : 0.03) + sea[1] * 0.4 + (sea[1] == 0 ? 6 : 0);
                 }
                 offers.add(new Offer(new Spot(new BlockPos(x, shore ? world.sea : (int) Math.round(sum / n), z), sea[0], sea[1]), cost));
             }

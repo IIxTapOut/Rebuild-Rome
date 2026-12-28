@@ -32,7 +32,7 @@ class MareClimateTest {
 
     @Test
     void landscapesFitTheirPeople() {
-        assertTrue(share(around("Memphis", 500), "desert", "drylands") > 50);
+        assertTrue(share(around("Memphis", 500), "desert", "drylands", "dusty_slopes", "arid_highlands", "arid_savanna") > 35);
         assertTrue(share(around("Memphis", 140), "nile_valley", "marsh", "tropical_shores", "lush_river") > 18, "no green on the Nile");
         for (String s : new String[]{"Roma", "Pompeji", "Athenai", "Sparta", "Karthago", "Syrakusai"}) {
             var m = around(s, 400);

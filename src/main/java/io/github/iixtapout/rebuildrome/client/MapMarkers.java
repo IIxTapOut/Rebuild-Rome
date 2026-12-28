@@ -81,6 +81,15 @@ public final class MapMarkers {
         return roads;
     }
 
+    private static int[] volcanoes = new int[0];
+    private static boolean mare;
+
+    /** Craters that smoke: x, height of the rim, z and radius in turn; only in the drawn world. */
+    public static int[] volcanoes() { return volcanoes; }
+
+    /** Is it the drawn world, whose seas and mountains have names? */
+    public static boolean mare() { return mare; }
+
     public static void listen(Consumer<List<Marker>> l) {
         LISTENERS.add(l);
         l.accept(markers);
@@ -107,6 +116,8 @@ public final class MapMarkers {
             ways.add(new Road(t.getUUID("id").toString(), t.getString("style"), Arrays.stream(t.getIntArray("xz")).boxed().toList(), t.getString("dim")));
         }
         roads = List.copyOf(ways);
+        volcanoes = data.getIntArray("volcanoes");
+        mare = data.getBoolean("mare");
         if (!jmChecked) {
             jmChecked = true;
             if (ModList.get().isLoaded("journeymap")) io.github.iixtapout.rebuildrome.integration.journeymap.JourneyMapWaypoints.hook();

@@ -132,6 +132,10 @@ public final class MapService {
         CompoundTag root = new CompoundTag();
         root.put("settlements", list);
         root.put("realms", realms(level));
+        if (io.github.iixtapout.rebuildrome.mare.MareWorld.is(level)) {
+            root.putBoolean("mare", true);
+            root.putIntArray("volcanoes", io.github.iixtapout.rebuildrome.mare.MareWorld.craters());
+        }
         root.put("roads", io.github.iixtapout.rebuildrome.road.RoadNet.known(level, known));
         return root;
     }

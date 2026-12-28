@@ -26,6 +26,7 @@ public final class JourneyMapWaypoints {
         MapMarkers.listen(JourneyMapPlaces::redraw);
         MapMarkers.listen(m -> JourneyMapRealms.redraw(MapMarkers.realms()));
         MapMarkers.listen(m -> JourneyMapRoads.redraw(MapMarkers.roads()));
+        MapMarkers.listen(m -> JourneyMapLands.redraw(MapMarkers.mare()));
     }
 
     private static void redraw(List<MapMarkers.Marker> markers) {

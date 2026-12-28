@@ -87,7 +87,15 @@ final class CapitalWorks {
                         RebuildRome.LOGGER.info("[Capital] {} does not fit at {}: {} buildings, palace {}", d.name(), c.site.toShortString(), plan == null ? 0 : plan.plan.lots.size(), palace);
                         if (plan != null) CityState.get(level).remove(plan);
                         CapitalService.elsewhere(level, c);
-                    } else city = plan;
+                    } else {
+                        city = plan;
+                        int h = 1;
+                        for (var l : plan.plan.lots) h = h * 31 + (l.wish().id() + l.rect() + l.turns() + l.level()).hashCode();
+                        RebuildRome.LOGGER.info("[Capital] plan of {}: {} lots, {}", d.name(), plan.plan.lots.size(), Integer.toHexString(h));       // in the drawn world the same whatever the seed
+                        var core = CityCatalog.INSTANCE.core(d.people());
+                        var missing = core == null ? List.of() : core.missing(plan.plan.lots.stream().map(l -> l.wish().id()).toList());
+                        if (!missing.isEmpty()) RebuildRome.LOGGER.warn("[Capital] {}: no room for {}", d.name(), missing);
+                    }
                 });
             }
             case CITY -> {
@@ -121,10 +129,23 @@ final class CapitalWorks {
                     return;
                 }
                 if (c.wonder != null) { step = Step.LAND; return; }
+                for (var w : io.github.iixtapout.rebuildrome.mare.MareWorld.is(level) ? io.github.iixtapout.rebuildrome.mare.MareWorld.wonders() : List.<io.github.iixtapout.rebuildrome.mare.MareWorld.Wonder>of())
+                    if (w.town().equals(d.town() ? d.id() : d.drawn().plan())) {                 // chosen by hand, the same in every world
+                        c.wonder = new BlockPos(w.x(), d.wonder().shore() ? level.getSeaLevel() : (int) io.github.iixtapout.rebuildrome.mare.MareWorld.map().surface(w.x(), w.z()) + 1, w.z());
+                        c.wonderTurns = w.turns();
+                        CapitalState.get(level).setDirty();
+                        step = Step.LAND;
+                        return;
+                    }
                 if (search == null) {
                     var avoid = CapitalService.avoid(level, CapitalState.get(level), c);
                     int reach = d.radius() + CityService.AROUND;
-                    search = CompletableFuture.supplyAsync(() -> CapitalSites.wonder(CapitalSites.World.of(level), d, c.site, reach, avoid), io.github.iixtapout.rebuildrome.core.Surveyor.thread());
+                    if (city != null && io.github.iixtapout.rebuildrome.mare.MareWorld.is(level)) {      // laid out by hand: the harbour lies right by its town, only the yards outside the walls are in the way
+                        reach = d.radius() + 12;
+                        for (var l : city.plan.lots) if (l.wish().site().outside()) avoid.add(new CapitalSites.Avoid(city.x0 + l.rect().centerX(), city.z0 + l.rect().centerZ(), 18));
+                    }
+                    int from = reach;
+                    search = CompletableFuture.supplyAsync(() -> CapitalSites.wonder(CapitalSites.World.of(level), d, c.site, from, avoid), io.github.iixtapout.rebuildrome.core.Surveyor.thread());
                     return;
                 }
                 if (!search.isDone()) return;

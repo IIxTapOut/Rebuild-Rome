@@ -31,10 +31,7 @@ class TownPlansTest {
     private static JsonObject json(String file) { return JsonParser.parseReader(new InputStreamReader(open(file), StandardCharsets.UTF_8)).getAsJsonObject(); }
 
     static MareMap map() throws IOException {
-        var o = json("mare/places.json");
-        var v = o.getAsJsonArray("volcanoes").asList().stream().map(e -> e.getAsJsonObject()).map(q -> new MareMap.Volcano(q.get("id").getAsString(), q.get("x").getAsInt(), q.get("z").getAsInt(),
-                q.get("height").getAsInt(), q.get("radius").getAsInt(), q.get("crater").getAsInt())).toArray(MareMap.Volcano[]::new);
-        return new MareMap(f -> open("mare/" + f), o.get("step").getAsInt(), o.get("x").getAsInt(), o.get("z").getAsInt(), v);
+        return MareMap.of(f -> open("mare/" + f), json("mare/places.json"));
     }
 
     @Test

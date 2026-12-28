@@ -231,6 +231,18 @@ public final class LandSurvey {
         return b;
     }
 
+    /** What is taken: that of others, and in the drawn world the land where the harbour or the pyramids of the city are to stand. */
+    private boolean[] wonders() {
+        if (!io.github.iixtapout.rebuildrome.mare.MareWorld.is(level)) return fixed;
+        boolean[] out = null;
+        for (var t : io.github.iixtapout.rebuildrome.mare.MareWorld.wonders()) {
+            if (t.x() + t.reach() < x0 || t.z() + t.reach() < z0 || t.x() - t.reach() >= x0 + w || t.z() - t.reach() >= z0 + d) continue;
+            if (out == null) out = fixed.clone();
+            for (int z = 0; z < d; z++) for (int x = 0; x < w; x++) if (t.on(x0 + x, z0 + z, 4)) out[z * w + x] = true;
+        }
+        return out == null ? fixed : out;
+    }
+
     /** The land as the planner sees it. Under a house the ground of the surroundings is assumed, not its roof. */
     public CityMap map() {
         int[] g = ground.clone();
@@ -250,6 +262,6 @@ public final class LandSurvey {
                 q.add(nz * w + nx);
             }
         }
-        return new CityMap(new HeightGrid(w, d, g), ravines(g), fixed);
+        return new CityMap(new HeightGrid(w, d, g), ravines(g), wonders());
     }
 }

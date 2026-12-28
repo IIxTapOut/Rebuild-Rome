@@ -22,9 +22,7 @@ class MareMapTest {
 
     static MareMap map() {
         try {
-            var v = PLACES.getAsJsonArray("volcanoes").asList().stream().map(e -> e.getAsJsonObject()).map(o -> new MareMap.Volcano(o.get("id").getAsString(), o.get("x").getAsInt(), o.get("z").getAsInt(),
-                    o.get("height").getAsInt(), o.get("radius").getAsInt(), o.get("crater").getAsInt())).toArray(MareMap.Volcano[]::new);
-            return new MareMap(MareMapTest::open, PLACES.get("step").getAsInt(), PLACES.get("x").getAsInt(), PLACES.get("z").getAsInt(), v);
+            return MareMap.of(MareMapTest::open, PLACES);
         } catch (IOException e) { throw new RuntimeException(e); }
     }
 

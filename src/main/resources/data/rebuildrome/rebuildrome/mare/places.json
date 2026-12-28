@@ -159,8 +159,8 @@
    "id": "alexandreia",
    "name": "Alexandreia",
    "culture": "egyptian",
-   "x": 4891,
-   "z": 3846,
+   "x": 4921,
+   "z": 3735,
    "rank": 2
   },
   {
@@ -256,14 +256,14 @@
    "name": "Ariminum",
    "culture": "roman",
    "x": -196,
-   "z": -925,
+   "z": -885,
    "rank": 1
   },
   {
    "id": "ancona",
    "name": "Ancona",
    "culture": "roman",
-   "x": 76,
+   "x": 100,
    "z": -597,
    "rank": 1
   },
@@ -287,7 +287,7 @@
    "id": "bononia",
    "name": "Bononia",
    "culture": "roman",
-   "x": -420,
+   "x": -396,
    "z": -1037,
    "rank": 1
   },
@@ -295,8 +295,8 @@
    "id": "luna",
    "name": "Luna",
    "culture": "roman",
-   "x": -764,
-   "z": -949,
+   "x": -748,
+   "z": -941,
    "rank": 1
   },
   {
@@ -396,6 +396,46 @@
    "rank": 1
   },
   {
+   "id": "salduba",
+   "name": "Salduba",
+   "culture": "roman",
+   "x": -2980,
+   "z": 35,
+   "rank": 1
+  },
+  {
+   "id": "emerita",
+   "name": "Emerita",
+   "culture": "roman",
+   "x": -4060,
+   "z": 1227,
+   "rank": 1
+  },
+  {
+   "id": "iuvavum",
+   "name": "Iuvavum",
+   "culture": "roman",
+   "x": 76,
+   "z": -2397,
+   "rank": 1
+  },
+  {
+   "id": "augusta_vindelicum",
+   "name": "Augusta Vindelicum",
+   "culture": "roman",
+   "x": -588,
+   "z": -2317,
+   "rank": 1
+  },
+  {
+   "id": "veldidena",
+   "name": "Veldidena",
+   "culture": "roman",
+   "x": -724,
+   "z": -2005,
+   "rank": 1
+  },
+  {
    "id": "olympia",
    "name": "Olympia",
    "culture": "greek",
@@ -415,16 +455,16 @@
    "id": "larissa",
    "name": "Larissa",
    "culture": "greek",
-   "x": 2948,
-   "z": 931,
+   "x": 2916,
+   "z": 963,
    "rank": 1
   },
   {
    "id": "pella",
    "name": "Pella",
    "culture": "greek",
-   "x": 3108,
-   "z": 475,
+   "x": 3268,
+   "z": 443,
    "rank": 1
   },
   {
@@ -455,8 +495,8 @@
    "id": "miletos",
    "name": "Miletos",
    "culture": "greek",
-   "x": 4612,
-   "z": 1771,
+   "x": 4652,
+   "z": 1387,
    "rank": 1
   },
   {
@@ -479,8 +519,8 @@
    "id": "ambrakia",
    "name": "Ambrakia",
    "culture": "greek",
-   "x": 2500,
-   "z": 851,
+   "x": 2452,
+   "z": 755,
    "rank": 1
   },
   {
@@ -511,7 +551,7 @@
    "id": "massalia",
    "name": "Massalia",
    "culture": "greek",
-   "x": -2148,
+   "x": -1860,
    "z": -725,
    "rank": 1
   },
@@ -567,7 +607,7 @@
    "id": "antiocheia",
    "name": "Antiocheia",
    "culture": "greek",
-   "x": 6276,
+   "x": 6268,
    "z": 2291,
    "rank": 1
   },
@@ -583,16 +623,16 @@
    "id": "edessa",
    "name": "Edessa",
    "culture": "greek",
-   "x": 6748,
-   "z": 2019,
+   "x": 6740,
+   "z": 2011,
    "rank": 1
   },
   {
    "id": "lampsakos",
    "name": "Lampsakos",
    "culture": "greek",
-   "x": 4316,
-   "z": 771,
+   "x": 4324,
+   "z": 779,
    "rank": 1
   },
   {
@@ -609,6 +649,134 @@
    "culture": "greek",
    "x": 5188,
    "z": 1547,
+   "rank": 1
+  },
+  {
+   "id": "dura",
+   "name": "Dura",
+   "culture": "greek",
+   "x": 6964,
+   "z": 2579,
+   "rank": 1
+  },
+  {
+   "id": "hatra",
+   "name": "Hatra",
+   "culture": "greek",
+   "x": 7412,
+   "z": 2403,
+   "rank": 1
+  },
+  {
+   "id": "artaxata",
+   "name": "Artaxata",
+   "culture": "greek",
+   "x": 7428,
+   "z": 851,
+   "rank": 1
+  },
+  {
+   "id": "melitene",
+   "name": "Melitene",
+   "culture": "greek",
+   "x": 6508,
+   "z": 1147,
+   "rank": 1
+  },
+  {
+   "id": "tigranokerta",
+   "name": "Tigranokerta",
+   "culture": "greek",
+   "x": 6996,
+   "z": 2011,
+   "rank": 1
+  },
+  {
+   "id": "phasis",
+   "name": "Phasis",
+   "culture": "greek",
+   "x": 7164,
+   "z": 67,
+   "rank": 1
+  },
+  {
+   "id": "pityus",
+   "name": "Pityus",
+   "culture": "greek",
+   "x": 7036,
+   "z": -981,
+   "rank": 1
+  },
+  {
+   "id": "ikonion",
+   "name": "Ikonion",
+   "culture": "greek",
+   "x": 5412,
+   "z": 1659,
+   "rank": 1
+  },
+  {
+   "id": "tyana",
+   "name": "Tyana",
+   "culture": "greek",
+   "x": 5772,
+   "z": 1411,
+   "rank": 1
+  },
+  {
+   "id": "amaseia",
+   "name": "Amaseia",
+   "culture": "greek",
+   "x": 5916,
+   "z": 747,
+   "rank": 1
+  },
+  {
+   "id": "nikaia",
+   "name": "Nikaia",
+   "culture": "greek",
+   "x": 4908,
+   "z": 731,
+   "rank": 1
+  },
+  {
+   "id": "harmozike",
+   "name": "Harmozike",
+   "culture": "greek",
+   "x": 7428,
+   "z": 195,
+   "rank": 1
+  },
+  {
+   "id": "antipyrgos",
+   "name": "Antipyrgos",
+   "culture": "greek",
+   "x": 3532,
+   "z": 3675,
+   "rank": 1
+  },
+  {
+   "id": "euesperides",
+   "name": "Euesperides",
+   "culture": "greek",
+   "x": 2476,
+   "z": 3651,
+   "rank": 1
+  },
+  {
+   "id": "babylon",
+   "name": "Babylon",
+   "culture": "greek",
+   "x": 7212,
+   "z": 3675,
+   "rank": 1
+  },
+  {
+   "id": "ninos",
+   "name": "Ninos",
+   "culture": "greek",
+   "x": 7340,
+   "z": 2067,
    "rank": 1
   },
   {
@@ -663,24 +831,24 @@
    "id": "tingis",
    "name": "Tingis",
    "culture": "carthaginian",
-   "x": -3884,
-   "z": 2651,
+   "x": -3908,
+   "z": 2763,
    "rank": 1
   },
   {
    "id": "gades",
    "name": "Gades",
    "culture": "carthaginian",
-   "x": -4052,
-   "z": 1803,
+   "x": -3956,
+   "z": 1715,
    "rank": 1
   },
   {
    "id": "malaka",
    "name": "Malaka",
    "culture": "carthaginian",
-   "x": -3764,
-   "z": 1619,
+   "x": -3740,
+   "z": 1587,
    "rank": 1
   },
   {
@@ -743,16 +911,16 @@
    "id": "olisipo",
    "name": "Olisipo",
    "culture": "carthaginian",
-   "x": -4372,
-   "z": 1299,
+   "x": -4300,
+   "z": 1387,
    "rank": 1
   },
   {
    "id": "tyros",
    "name": "Tyros",
    "culture": "carthaginian",
-   "x": 5972,
-   "z": 3443,
+   "x": 6108,
+   "z": 3403,
    "rank": 1
   },
   {
@@ -764,10 +932,210 @@
    "rank": 1
   },
   {
+   "id": "garama",
+   "name": "Garama",
+   "culture": "carthaginian",
+   "x": 148,
+   "z": 4947,
+   "rank": 1
+  },
+  {
+   "id": "cydamus",
+   "name": "Cydamus",
+   "culture": "carthaginian",
+   "x": -876,
+   "z": 4107,
+   "rank": 1
+  },
+  {
+   "id": "augila",
+   "name": "Augila",
+   "culture": "carthaginian",
+   "x": 2780,
+   "z": 4355,
+   "rank": 1
+  },
+  {
+   "id": "alele",
+   "name": "Alele",
+   "culture": "carthaginian",
+   "x": 876,
+   "z": 4083,
+   "rank": 1
+  },
+  {
+   "id": "cilliba",
+   "name": "Cilliba",
+   "culture": "carthaginian",
+   "x": 1524,
+   "z": 3963,
+   "rank": 1
+  },
+  {
+   "id": "debris",
+   "name": "Debris",
+   "culture": "carthaginian",
+   "x": 652,
+   "z": 4627,
+   "rank": 1
+  },
+  {
+   "id": "thelge",
+   "name": "Thelge",
+   "culture": "carthaginian",
+   "x": -1740,
+   "z": 4299,
+   "rank": 1
+  },
+  {
+   "id": "boin",
+   "name": "Boin",
+   "culture": "carthaginian",
+   "x": -2236,
+   "z": 4811,
+   "rank": 1
+  },
+  {
+   "id": "tabudium",
+   "name": "Tabudium",
+   "culture": "carthaginian",
+   "x": -2076,
+   "z": 3667,
+   "rank": 1
+  },
+  {
+   "id": "balla",
+   "name": "Balla",
+   "culture": "carthaginian",
+   "x": -4396,
+   "z": 4379,
+   "rank": 1
+  },
+  {
+   "id": "maxalla",
+   "name": "Maxalla",
+   "culture": "carthaginian",
+   "x": -3956,
+   "z": 3915,
+   "rank": 1
+  },
+  {
+   "id": "capsa",
+   "name": "Capsa",
+   "culture": "carthaginian",
+   "x": -1092,
+   "z": 2947,
+   "rank": 1
+  },
+  {
+   "id": "vescera",
+   "name": "Vescera",
+   "culture": "carthaginian",
+   "x": -1804,
+   "z": 2979,
+   "rank": 1
+  },
+  {
+   "id": "volubilis",
+   "name": "Volubilis",
+   "culture": "carthaginian",
+   "x": -3876,
+   "z": 3011,
+   "rank": 1
+  },
+  {
+   "id": "karikon_teichos",
+   "name": "Karikon Teichos",
+   "culture": "carthaginian",
+   "x": -4468,
+   "z": 3683,
+   "rank": 1
+  },
+  {
+   "id": "sala",
+   "name": "Sala",
+   "culture": "carthaginian",
+   "x": -4268,
+   "z": 3275,
+   "rank": 1
+  },
+  {
+   "id": "palma",
+   "name": "Palma",
+   "culture": "carthaginian",
+   "x": -2348,
+   "z": 979,
+   "rank": 1
+  },
+  {
+   "id": "palmyra",
+   "name": "Palmyra",
+   "culture": "carthaginian",
+   "x": 6468,
+   "z": 2747,
+   "rank": 1
+  },
+  {
+   "id": "petra",
+   "name": "Petra",
+   "culture": "carthaginian",
+   "x": 6028,
+   "z": 4059,
+   "rank": 1
+  },
+  {
+   "id": "dumatha",
+   "name": "Dumatha",
+   "culture": "carthaginian",
+   "x": 6764,
+   "z": 4083,
+   "rank": 1
+  },
+  {
+   "id": "thaima",
+   "name": "Thaima",
+   "culture": "carthaginian",
+   "x": 6836,
+   "z": 4707,
+   "rank": 1
+  },
+  {
+   "id": "hegra",
+   "name": "Hegra",
+   "culture": "carthaginian",
+   "x": 6348,
+   "z": 4947,
+   "rank": 1
+  },
+  {
+   "id": "salma",
+   "name": "Salma",
+   "culture": "carthaginian",
+   "x": 7332,
+   "z": 4843,
+   "rank": 1
+  },
+  {
+   "id": "alata",
+   "name": "Alata",
+   "culture": "carthaginian",
+   "x": 6996,
+   "z": 3411,
+   "rank": 1
+  },
+  {
+   "id": "makomades",
+   "name": "Makomades",
+   "culture": "carthaginian",
+   "x": 1212,
+   "z": 3891,
+   "rank": 1
+  },
+  {
    "id": "bubastis",
    "name": "Bubastis",
    "culture": "egyptian",
-   "x": 5380,
+   "x": 5460,
    "z": 4051,
    "rank": 1
   },
@@ -775,23 +1143,23 @@
    "id": "pelusion",
    "name": "Pelusion",
    "culture": "egyptian",
-   "x": 5604,
-   "z": 3939,
+   "x": 5668,
+   "z": 3907,
    "rank": 1
   },
   {
    "id": "hermopolis",
    "name": "Hermopolis",
    "culture": "egyptian",
-   "x": 5028,
-   "z": 4571,
+   "x": 4884,
+   "z": 4643,
    "rank": 1
   },
   {
    "id": "abydos",
    "name": "Abydos",
    "culture": "egyptian",
-   "x": 5044,
+   "x": 4884,
    "z": 4963,
    "rank": 1
   },
@@ -799,7 +1167,7 @@
    "id": "ammonion",
    "name": "Ammonion",
    "culture": "egyptian",
-   "x": 3940,
+   "x": 3900,
    "z": 4355,
    "rank": 1
   },
@@ -815,8 +1183,8 @@
    "id": "gaza",
    "name": "Gaza",
    "culture": "egyptian",
-   "x": 5860,
-   "z": 3827,
+   "x": 5788,
+   "z": 4131,
    "rank": 1
   },
   {
@@ -831,15 +1199,39 @@
    "id": "oasis_maior",
    "name": "Oasis Maior",
    "culture": "egyptian",
-   "x": 4636,
-   "z": 4899,
+   "x": 4460,
+   "z": 4867,
+   "rank": 1
+  },
+  {
+   "id": "zerzura",
+   "name": "Zerzura",
+   "culture": "egyptian",
+   "x": 3660,
+   "z": 4867,
+   "rank": 1
+  },
+  {
+   "id": "oasis_minor",
+   "name": "Oasis Minor",
+   "culture": "egyptian",
+   "x": 4684,
+   "z": 4363,
+   "rank": 1
+  },
+  {
+   "id": "aelana",
+   "name": "Aelana",
+   "culture": "egyptian",
+   "x": 5964,
+   "z": 4435,
    "rank": 1
   },
   {
    "id": "gergovia",
    "name": "Gergovia",
    "culture": "gallic",
-   "x": -2068,
+   "x": -2092,
    "z": -1453,
    "rank": 1
   },
@@ -847,15 +1239,15 @@
    "id": "avaricum",
    "name": "Avaricum",
    "culture": "gallic",
-   "x": -2532,
-   "z": -1701,
+   "x": -2484,
+   "z": -1965,
    "rank": 1
   },
   {
    "id": "genava",
    "name": "Genava",
    "culture": "gallic",
-   "x": -1812,
+   "x": -1796,
    "z": -1629,
    "rank": 1
   },
@@ -863,7 +1255,7 @@
    "id": "burdigala",
    "name": "Burdigala",
    "culture": "gallic",
-   "x": -3012,
+   "x": -3028,
    "z": -933,
    "rank": 1
   },
@@ -871,16 +1263,16 @@
    "id": "tolosa",
    "name": "Tolosa",
    "culture": "gallic",
-   "x": -2572,
-   "z": -669,
+   "x": -2556,
+   "z": -677,
    "rank": 1
   },
   {
    "id": "nemausus",
    "name": "Nemausus",
    "culture": "gallic",
-   "x": -2548,
-   "z": -941,
+   "x": -2276,
+   "z": -709,
    "rank": 1
   },
   {
@@ -919,8 +1311,8 @@
    "id": "lugdunum",
    "name": "Lugdunum",
    "culture": "gallic",
-   "x": -1724,
-   "z": -1189,
+   "x": -1820,
+   "z": -1277,
    "rank": 1
   },
   {
@@ -936,7 +1328,7 @@
    "name": "Londinion",
    "culture": "gallic",
    "x": -2932,
-   "z": -3093,
+   "z": -3173,
    "rank": 1
   },
   {
@@ -944,7 +1336,7 @@
    "name": "Numantia",
    "culture": "gallic",
    "x": -3332,
-   "z": 107,
+   "z": 115,
    "rank": 1
   },
   {
@@ -952,15 +1344,15 @@
    "name": "Toletum",
    "culture": "gallic",
    "x": -3580,
-   "z": 931,
+   "z": 955,
    "rank": 1
   },
   {
    "id": "bracara",
    "name": "Bracara",
    "culture": "gallic",
-   "x": -4316,
-   "z": 187,
+   "x": -4308,
+   "z": 163,
    "rank": 1
   },
   {
@@ -975,7 +1367,7 @@
    "id": "ankyra",
    "name": "Ankyra",
    "culture": "gallic",
-   "x": 5636,
+   "x": 5564,
    "z": 851,
    "rank": 1
   },
@@ -988,11 +1380,147 @@
    "rank": 1
   },
   {
+   "id": "vesunna",
+   "name": "Vesunna",
+   "culture": "gallic",
+   "x": -2796,
+   "z": -1133,
+   "rank": 1
+  },
+  {
+   "id": "rotomagus",
+   "name": "Rotomagus",
+   "culture": "gallic",
+   "x": -2780,
+   "z": -2357,
+   "rank": 1
+  },
+  {
+   "id": "darioritum",
+   "name": "Darioritum",
+   "culture": "gallic",
+   "x": -3444,
+   "z": -2125,
+   "rank": 1
+  },
+  {
+   "id": "argentorate",
+   "name": "Argentorate",
+   "culture": "gallic",
+   "x": -1020,
+   "z": -2453,
+   "rank": 1
+  },
+  {
+   "id": "isca",
+   "name": "Isca",
+   "culture": "gallic",
+   "x": -3324,
+   "z": -2957,
+   "rank": 1
+  },
+  {
+   "id": "deva",
+   "name": "Deva",
+   "culture": "gallic",
+   "x": -3420,
+   "z": -3453,
+   "rank": 1
+  },
+  {
+   "id": "eburacum",
+   "name": "Eburacum",
+   "culture": "gallic",
+   "x": -3132,
+   "z": -3717,
+   "rank": 1
+  },
+  {
+   "id": "camulodunum",
+   "name": "Camulodunum",
+   "culture": "gallic",
+   "x": -2732,
+   "z": -3325,
+   "rank": 1
+  },
+  {
+   "id": "iuernis",
+   "name": "Iuernis",
+   "culture": "gallic",
+   "x": -4484,
+   "z": -3229,
+   "rank": 1
+  },
+  {
+   "id": "regia",
+   "name": "Regia",
+   "culture": "gallic",
+   "x": -4444,
+   "z": -3701,
+   "rank": 1
+  },
+  {
+   "id": "brigantium",
+   "name": "Brigantium",
+   "culture": "gallic",
+   "x": -4372,
+   "z": -389,
+   "rank": 1
+  },
+  {
+   "id": "asturica",
+   "name": "Asturica",
+   "culture": "gallic",
+   "x": -3796,
+   "z": -165,
+   "rank": 1
+  },
+  {
+   "id": "salmantica",
+   "name": "Salmantica",
+   "culture": "gallic",
+   "x": -3972,
+   "z": 59,
+   "rank": 1
+  },
+  {
+   "id": "pompelo",
+   "name": "Pompelo",
+   "culture": "gallic",
+   "x": -3236,
+   "z": -405,
+   "rank": 1
+  },
+  {
+   "id": "conimbriga",
+   "name": "Conimbriga",
+   "culture": "gallic",
+   "x": -4364,
+   "z": 851,
+   "rank": 1
+  },
+  {
+   "id": "curia",
+   "name": "Curia",
+   "culture": "gallic",
+   "x": -844,
+   "z": -2245,
+   "rank": 1
+  },
+  {
+   "id": "lauriacum",
+   "name": "Lauriacum",
+   "culture": "gallic",
+   "x": 588,
+   "z": -2341,
+   "rank": 1
+  },
+  {
    "id": "treva",
    "name": "Treva",
    "culture": "germanic",
-   "x": -668,
-   "z": -3693,
+   "x": -660,
+   "z": -3717,
    "rank": 1
   },
   {
@@ -1008,7 +1536,7 @@
    "name": "Aliso",
    "culture": "germanic",
    "x": -1348,
-   "z": -3093,
+   "z": -3101,
    "rank": 1
   },
   {
@@ -1063,8 +1591,8 @@
    "id": "ascaucalis",
    "name": "Ascaucalis",
    "culture": "germanic",
-   "x": 1932,
-   "z": -3501,
+   "x": 1940,
+   "z": -3493,
    "rank": 1
   },
   {
@@ -1079,16 +1607,72 @@
    "id": "carrodunum",
    "name": "Carrodunum",
    "culture": "germanic",
-   "x": 2388,
-   "z": -2797,
+   "x": 2332,
+   "z": -2869,
    "rank": 1
   },
   {
    "id": "semnonum",
    "name": "Semnonum",
    "culture": "germanic",
-   "x": 276,
-   "z": -3365,
+   "x": 380,
+   "z": -3277,
+   "rank": 1
+  },
+  {
+   "id": "kalisia",
+   "name": "Kalisia",
+   "culture": "germanic",
+   "x": 1796,
+   "z": -3173,
+   "rank": 1
+  },
+  {
+   "id": "truso",
+   "name": "Truso",
+   "culture": "germanic",
+   "x": 2412,
+   "z": -3685,
+   "rank": 1
+  },
+  {
+   "id": "galindia",
+   "name": "Galindia",
+   "culture": "germanic",
+   "x": 3164,
+   "z": -3741,
+   "rank": 1
+  },
+  {
+   "id": "eraktion",
+   "name": "Eraktion",
+   "culture": "germanic",
+   "x": 3220,
+   "z": -2989,
+   "rank": 1
+  },
+  {
+   "id": "setuia",
+   "name": "Setuia",
+   "culture": "germanic",
+   "x": 1716,
+   "z": -2621,
+   "rank": 1
+  },
+  {
+   "id": "arsonion",
+   "name": "Arsonion",
+   "culture": "germanic",
+   "x": 2636,
+   "z": -3357,
+   "rank": 1
+  },
+  {
+   "id": "marionis",
+   "name": "Marionis",
+   "culture": "germanic",
+   "x": -124,
+   "z": -3685,
    "rank": 1
   },
   {
@@ -1119,32 +1703,32 @@
    "id": "nesactium",
    "name": "Nesactium",
    "culture": "illyrian",
-   "x": 36,
-   "z": -1461,
+   "x": 812,
+   "z": -1237,
    "rank": 1
   },
   {
    "id": "sirmium",
    "name": "Sirmium",
    "culture": "illyrian",
-   "x": 2148,
-   "z": -1269,
+   "x": 2140,
+   "z": -1253,
    "rank": 1
   },
   {
    "id": "emona",
    "name": "Emona",
    "culture": "illyrian",
-   "x": 1044,
-   "z": -1533,
+   "x": 1052,
+   "z": -1549,
    "rank": 1
   },
   {
    "id": "bylazora",
    "name": "Bylazora",
    "culture": "illyrian",
-   "x": 2876,
-   "z": 59,
+   "x": 2932,
+   "z": -109,
    "rank": 1
   },
   {
@@ -1159,8 +1743,8 @@
    "id": "byllis",
    "name": "Byllis",
    "culture": "illyrian",
-   "x": 2348,
-   "z": 603,
+   "x": 2324,
+   "z": 539,
    "rank": 1
   },
   {
@@ -1175,8 +1759,24 @@
    "id": "aquincum",
    "name": "Aquincum",
    "culture": "illyrian",
-   "x": 1828,
-   "z": -1853,
+   "x": 1796,
+   "z": -1829,
+   "rank": 1
+  },
+  {
+   "id": "partiskon",
+   "name": "Partiskon",
+   "culture": "illyrian",
+   "x": 2348,
+   "z": -1637,
+   "rank": 1
+  },
+  {
+   "id": "singone",
+   "name": "Singone",
+   "culture": "illyrian",
+   "x": 2420,
+   "z": -2021,
    "rank": 1
   },
   {
@@ -1207,8 +1807,8 @@
    "id": "ainos",
    "name": "Ainos",
    "culture": "thracian",
-   "x": 3988,
-   "z": 323,
+   "x": 3980,
+   "z": 315,
    "rank": 1
   },
   {
@@ -1216,7 +1816,7 @@
    "name": "Argidava",
    "culture": "thracian",
    "x": 2844,
-   "z": -1221,
+   "z": -1357,
    "rank": 1
   },
   {
@@ -1247,8 +1847,8 @@
    "id": "drobeta",
    "name": "Drobeta",
    "culture": "thracian",
-   "x": 3212,
-   "z": -965,
+   "x": 2740,
+   "z": -709,
    "rank": 1
   },
   {
@@ -1263,23 +1863,55 @@
    "id": "porolissum",
    "name": "Porolissum",
    "culture": "thracian",
-   "x": 3124,
-   "z": -1901,
+   "x": 3140,
+   "z": -1933,
+   "rank": 1
+  },
+  {
+   "id": "zargidava",
+   "name": "Zargidava",
+   "culture": "thracian",
+   "x": 4164,
+   "z": -1117,
+   "rank": 1
+  },
+  {
+   "id": "ziridava",
+   "name": "Ziridava",
+   "culture": "thracian",
+   "x": 2972,
+   "z": -1661,
+   "rank": 1
+  },
+  {
+   "id": "klepidava",
+   "name": "Klepidava",
+   "culture": "thracian",
+   "x": 4500,
+   "z": -2325,
+   "rank": 1
+  },
+  {
+   "id": "patridava",
+   "name": "Patridava",
+   "culture": "thracian",
+   "x": 4004,
+   "z": -2133,
    "rank": 1
   },
   {
    "id": "olbia",
    "name": "Olbia",
    "culture": "scythian",
-   "x": 5428,
-   "z": -1821,
+   "x": 5420,
+   "z": -1877,
    "rank": 1
   },
   {
    "id": "kamianka",
    "name": "Kamianka",
    "culture": "scythian",
-   "x": 5876,
+   "x": 5892,
    "z": -1853,
    "rank": 1
   },
@@ -1354,6 +1986,110 @@
    "x": 6708,
    "z": -1189,
    "rank": 1
+  },
+  {
+   "id": "maitonion",
+   "name": "Maitonion",
+   "culture": "scythian",
+   "x": 3988,
+   "z": -2661,
+   "rank": 1
+  },
+  {
+   "id": "vibantavarion",
+   "name": "Vibantavarion",
+   "culture": "scythian",
+   "x": 3812,
+   "z": -3173,
+   "rank": 1
+  },
+  {
+   "id": "neuris",
+   "name": "Neuris",
+   "culture": "scythian",
+   "x": 3892,
+   "z": -3717,
+   "rank": 1
+  },
+  {
+   "id": "saron",
+   "name": "Saron",
+   "culture": "scythian",
+   "x": 4636,
+   "z": -3037,
+   "rank": 1
+  },
+  {
+   "id": "boudinon",
+   "name": "Boudinon",
+   "culture": "scythian",
+   "x": 4868,
+   "z": -3709,
+   "rank": 1
+  },
+  {
+   "id": "androphagoi",
+   "name": "Androphagoi",
+   "culture": "scythian",
+   "x": 5812,
+   "z": -3717,
+   "rank": 1
+  },
+  {
+   "id": "melanchlainoi",
+   "name": "Melanchlainoi",
+   "culture": "scythian",
+   "x": 6556,
+   "z": -3717,
+   "rank": 1
+  },
+  {
+   "id": "thyssagetai",
+   "name": "Thyssagetai",
+   "culture": "scythian",
+   "x": 7396,
+   "z": -3661,
+   "rank": 1
+  },
+  {
+   "id": "hexapolis",
+   "name": "Hexapolis",
+   "culture": "scythian",
+   "x": 7412,
+   "z": -3037,
+   "rank": 1
+  },
+  {
+   "id": "sauromatis",
+   "name": "Sauromatis",
+   "culture": "scythian",
+   "x": 7412,
+   "z": -2269,
+   "rank": 1
+  },
+  {
+   "id": "uspe",
+   "name": "Uspe",
+   "culture": "scythian",
+   "x": 7428,
+   "z": -1477,
+   "rank": 1
+  },
+  {
+   "id": "leukon",
+   "name": "Leukon",
+   "culture": "scythian",
+   "x": 6892,
+   "z": -3285,
+   "rank": 1
+  },
+  {
+   "id": "ampsalis",
+   "name": "Ampsalis",
+   "culture": "scythian",
+   "x": 7388,
+   "z": -877,
+   "rank": 1
   }
  ],
  "volcanoes": [
@@ -1372,6 +2108,221 @@
    "height": 182,
    "radius": 290,
    "crater": 30
+  },
+  {
+   "id": "strongyle",
+   "x": 811,
+   "z": 1299,
+   "height": 98,
+   "radius": 112,
+   "crater": 13
+  }
+ ],
+ "crags": [
+  {
+   "id": "calpe",
+   "x": -3852,
+   "z": 2210,
+   "height": 128,
+   "rx": 46,
+   "rz": 92,
+   "kind": "rock"
+  },
+  {
+   "id": "abila",
+   "x": -3862,
+   "z": 2579,
+   "height": 150,
+   "rx": 92,
+   "rz": 60,
+   "kind": "rock"
+  },
+  {
+   "id": "olympus",
+   "x": 3116,
+   "z": 757,
+   "height": 214,
+   "rx": 175,
+   "rz": 190,
+   "kind": "mountain"
+  },
+  {
+   "id": "meteora",
+   "x": 2685,
+   "z": 828,
+   "height": 82,
+   "rx": 27,
+   "rz": 32,
+   "kind": "tower"
+  },
+  {
+   "id": "meteora",
+   "x": 2771,
+   "z": 808,
+   "height": 66,
+   "rx": 21,
+   "rz": 24,
+   "kind": "tower"
+  },
+  {
+   "id": "meteora",
+   "x": 2611,
+   "z": 864,
+   "height": 73,
+   "rx": 24,
+   "rz": 24,
+   "kind": "tower"
+  },
+  {
+   "id": "meteora",
+   "x": 2720,
+   "z": 902,
+   "height": 58,
+   "rx": 17,
+   "rz": 21,
+   "kind": "tower"
+  },
+  {
+   "id": "meteora",
+   "x": 2659,
+   "z": 747,
+   "height": 63,
+   "rx": 19,
+   "rz": 21,
+   "kind": "tower"
+  },
+  {
+   "id": "meteora",
+   "x": 2815,
+   "z": 870,
+   "height": 52,
+   "rx": 15,
+   "rz": 17,
+   "kind": "tower"
+  },
+  {
+   "id": "meteora",
+   "x": 2557,
+   "z": 803,
+   "height": 57,
+   "rx": 18,
+   "rz": 23,
+   "kind": "tower"
+  },
+  {
+   "id": "meteora",
+   "x": 2755,
+   "z": 960,
+   "height": 45,
+   "rx": 13,
+   "rz": 13,
+   "kind": "tower"
+  },
+  {
+   "id": "meteora",
+   "x": 2588,
+   "z": 937,
+   "height": 49,
+   "rx": 15,
+   "rz": 18,
+   "kind": "tower"
+  },
+  {
+   "id": "meteora",
+   "x": 2746,
+   "z": 724,
+   "height": 47,
+   "rx": 14,
+   "rz": 16,
+   "kind": "tower"
+  },
+  {
+   "id": "meteora",
+   "x": 2675,
+   "z": 966,
+   "height": 38,
+   "rx": 11,
+   "rz": 11,
+   "kind": "tower"
+  }
+ ],
+ "gorges": [
+  {
+   "id": "porta_ferrea",
+   "x": 2918,
+   "z": -1029,
+   "half": 210
+  },
+  {
+   "id": "vallis_rheni",
+   "x": -1346,
+   "z": -2731,
+   "half": 250
+  }
+ ],
+ "wonders": [
+  {
+   "town": "karthago",
+   "x": -466,
+   "z": 2071,
+   "turns": 3,
+   "reach": 88
+  },
+  {
+   "town": "peiraieus",
+   "x": 3680,
+   "z": 1864,
+   "turns": 3,
+   "reach": 66
+  },
+  {
+   "town": "rhodos",
+   "x": 4304,
+   "z": 2518,
+   "turns": 1,
+   "reach": 66
+  },
+  {
+   "town": "memphis",
+   "x": 4791,
+   "z": 4147,
+   "turns": 0,
+   "reach": 92
+  },
+  {
+   "town": "bibracte",
+   "x": -2288,
+   "z": -2029,
+   "turns": 0,
+   "reach": 90
+  },
+  {
+   "town": "marobudum",
+   "x": 291,
+   "z": -2856,
+   "turns": 0,
+   "reach": 60
+  },
+  {
+   "town": "skodra",
+   "x": 2262,
+   "z": 172,
+   "turns": 0,
+   "reach": 62
+  },
+  {
+   "town": "sarmizegetusa",
+   "x": 3505,
+   "z": -926,
+   "turns": 0,
+   "reach": 66
+  },
+  {
+   "town": "gelonos",
+   "x": 5675,
+   "z": -2748,
+   "turns": 0,
+   "reach": 68
   }
  ]
 }

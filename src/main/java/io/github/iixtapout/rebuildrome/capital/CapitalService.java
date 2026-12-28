@@ -190,6 +190,14 @@ public final class CapitalService {
         for (SettlementState s : SettlementManager.get(level).all()) if (but == null || !s.id().equals(but.settlement)) out.add(new CapitalSites.Avoid(s.center().getX(), s.center().getZ(), 190));
         for (BlockPos p : Integrations.colonies().colonyCenters(level)) out.add(new CapitalSites.Avoid(p.getX(), p.getZ(), 420));
         for (var t : io.github.iixtapout.rebuildrome.tomb.TombState.get(level).tombs()) out.add(new CapitalSites.Avoid(t.center.getX(), t.center.getZ(), 60));
+        if (io.github.iixtapout.rebuildrome.mare.MareWorld.is(level)) {             // every place has its name there, also those nobody has seen: a wonder comes to lie between them
+            for (var p : io.github.iixtapout.rebuildrome.mare.MareWorld.places()) {
+                if (but != null && Math.hypot(p.x() - but.site.getX(), p.z() - but.site.getZ()) < 40) continue;
+                var d = p.rank() < 2 ? null : CapitalDefinition.Registry.INSTANCE.all(level).stream().filter(x -> x.town() ? x.id().equals(p.id()) : p.rank() == 3 && x.culture().equals(p.culture())).findFirst().orElse(null);
+                out.add(new CapitalSites.Avoid(p.x(), p.z(), d == null ? 110 : d.radius() + 30));
+            }
+            return out;
+        }
         for (Capital c : st.all()) if (c != but && c.phase != Phase.NOWHERE) out.add(new CapitalSites.Avoid(c.site.getX(), c.site.getZ(), CapitalRules.APART));
         return out;
     }

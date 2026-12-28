@@ -35,6 +35,11 @@ public final class RRConfig {
             .comment("Every people has one great capital with the seat of its ruler and a wonder of the world near it")
             .define("settlements.capitals", true);
 
+    // --- The drawn world (docs/projekte/mare-nostrum.md) ---
+    public static final ModConfigSpec.BooleanValue PLACE_NAMES = BUILDER
+            .comment("Mare Nostrum: the name of a sea, a river, a mountain range, a country or a town is shown when somebody gets there for the first time.")
+            .define("mare.placeNames", true);
+
     // --- Rome (docs/systeme/rom.md) ---
     public static final ModConfigSpec.BooleanValue ROME = BUILDER
             .comment("Rome itself lies in the world, near the start: the largest city of all, with the senate. Off = the world knows no Rome but the one you build.")

@@ -41,6 +41,16 @@ public final class MareWorld {
     /** A town of the map; rank 3 = capital, 2 = town, 1 = village. */
     public record Place(String id, String name, String culture, int x, int z, int rank) {}
 
+    /** Where the wonder of a town stands: middle, quarter turns, half the side of its land. */
+    public record Wonder(String town, int x, int z, int turns, int reach) {
+        /** Does the column lie on its land? */
+        public boolean on(int px, int pz, int more) { return Math.abs(px - x) <= reach + more && Math.abs(pz - z) <= reach + more; }
+    }
+
+    private static List<Wonder> wonders = List.of();
+
+    public static List<Wonder> wonders() { map(); return wonders; }
+
     private static volatile MareMap map;
     private static MareClimate climate;
     private static List<Place> places = List.of();
@@ -55,6 +65,11 @@ public final class MareWorld {
             if (map == null) load();
             return map;
         }
+    }
+
+    /** The craters that smoke: x, height of the rim, z, radius in turn. */
+    public static int[] craters() {
+        return java.util.Arrays.stream(map().volcanoes()).flatMapToInt(v -> java.util.stream.IntStream.of(v.x(), (int) Math.round(MareMap.rim(v)), v.z(), v.crater())).toArray();
     }
 
     static MareClimate climate() { map(); return climate; }
@@ -76,18 +91,19 @@ public final class MareWorld {
         long t = System.nanoTime();
         try (var in = new InputStreamReader(open("places.json"), StandardCharsets.UTF_8)) {
             JsonObject o = JsonParser.parseReader(in).getAsJsonObject();
-            List<MareMap.Volcano> v = new ArrayList<>();
-            for (var e : o.getAsJsonArray("volcanoes")) {
-                var q = e.getAsJsonObject();
-                v.add(new MareMap.Volcano(q.get("id").getAsString(), q.get("x").getAsInt(), q.get("z").getAsInt(), q.get("height").getAsInt(), q.get("radius").getAsInt(), q.get("crater").getAsInt()));
-            }
             List<Place> l = new ArrayList<>();
             for (var e : o.getAsJsonArray("towns")) {
                 var q = e.getAsJsonObject();
                 l.add(new Place(q.get("id").getAsString(), q.get("name").getAsString(), q.get("culture").getAsString(), q.get("x").getAsInt(), q.get("z").getAsInt(), q.get("rank").getAsInt()));
             }
             places = List.copyOf(l);
-            MareMap m = new MareMap(MareWorld::open, o.get("step").getAsInt(), o.get("x").getAsInt(), o.get("z").getAsInt(), v.toArray(MareMap.Volcano[]::new));
+            List<Wonder> great = new ArrayList<>();
+            for (var e : o.getAsJsonArray("wonders")) {
+                var q = e.getAsJsonObject();
+                great.add(new Wonder(q.get("town").getAsString(), q.get("x").getAsInt(), q.get("z").getAsInt(), q.get("turns").getAsInt(), q.get("reach").getAsInt()));
+            }
+            wonders = List.copyOf(great);
+            MareMap m = MareMap.of(MareWorld::open, o);
             climate = new MareClimate(m);
             map = m;
         } catch (IOException e) {

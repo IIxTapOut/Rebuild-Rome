@@ -33,6 +33,12 @@ public record CityCore(int radius, List<List<Strip>> quarters, List<Arch> arches
     /** Number of its buildings. */
     public int size() { return (int) sites().count(); }
 
+    /** What of it is not among these buildings, each as often as it is missing. */
+    public List<String> missing(List<String> there) {
+        List<String> left = new java.util.ArrayList<>(there);
+        return sites().map(Site::id).filter(id -> !left.remove(id)).toList();
+    }
+
     private java.util.stream.Stream<Site> sites() { return quarters.stream().flatMap(List::stream).flatMap(s -> s.blocks.stream()).flatMap(b -> b.lots.stream()); }
 
     /** The forum comes first: its quarter. */
