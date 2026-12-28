@@ -10,6 +10,7 @@ a bench on 5x3; crowns may reach further.
 import os
 import sys
 
+from urbs import PORPHYRY
 from squares import new, spot, bench, olive_tree, WET, SIT
 from peoples_parts import MC, NS, SU, st, sl, fence, wall, mix, put, banner
 from peoples import log
@@ -177,7 +178,7 @@ def punic_column(top):
     for dx, dz, f in STEP:
         m.set(1 + dx, 1, 1 + dz, st(SAND, f))
     for y in range(2, 6):
-        m.set(1, y, 1, R + "porphyry" if y in (2, 5) else MC + "quartz_pillar[axis=y]")
+        m.set(1, y, 1, PORPHYRY if y in (2, 5) else MC + "quartz_pillar[axis=y]")
     m.set(1, 6, 1, GOLD)
     for dx, dz, f in STEP:
         m.set(1 + dx, 6, 1 + dz, st(MC + "smooth_quartz", f, "top"))
@@ -290,7 +291,8 @@ def spring(stone, wood):
             e = x in (0, 4) or z in (0, 4)
             m.set(x, 0, z, mix(stone, x, 0, z) if e else MC + "water[level=0]")
             if e and (x * 3 + z * 5) % 4 != 1:
-                m.set(x, 1, z, sl(mix(stone, x, 1, z)))
+                b = mix(stone, x, 1, z).replace("bricks", "brick")
+                m.set(x, 1, z, sl(MC + "smooth_quartz" if b.endswith("calcite") else b))
     m.set(2, 0, 2, stone[0]); m.set(2, 1, 2, MC + f"stripped_{wood}_log[axis=y]"); m.set(2, 2, 2, MC + f"stripped_{wood}_log[axis=y]"); m.set(2, 3, 2, sl(MC + wood))
     m.set(1, 1, 1, MC + "lily_pad"); m.set(3, 1, 3, MC + "lily_pad")
     return m, (2, 1, 2)
@@ -424,7 +426,7 @@ PIECES = {
                  "statua1": lambda: sphinx("king"), "statua2": lambda: sphinx("ram"), "statua3": nile_obelisk, "statua4": falcon, "candelabrum": lotus_fire, "fons": lambda: lotus_pool(CUT, GOLD, CHIS),
                  "sedes": lambda: stone_bench("smooth_sandstone", SAND, CHIS)},
     "punic": {"pinus1": lambda: palms(7, CUT), "pinus2": lambda: palms(8, CUT), "pinus3": lambda: palms(6, CUT), "cupressus1": pomegranate, "cupressus2": lambda: palms(5, CUT), "cupressus_parva": pomegranate,
-                     "statua1": tanit, "statua2": lambda: punic_column("horse"), "statua3": tanit, "statua4": lambda: punic_column("rod"), "candelabrum": lambda: bowl(CUT, R + "porphyry", SAND), "fons": lambda: lotus_pool(CUT, GOLD, R + "porphyry"),
+                     "statua1": tanit, "statua2": lambda: punic_column("horse"), "statua3": tanit, "statua4": lambda: punic_column("rod"), "candelabrum": lambda: bowl(CUT, PORPHYRY, SAND), "fons": lambda: lotus_pool(CUT, GOLD, PORPHYRY),
                      "sedes": lambda: stone_bench("smooth_sandstone", SAND, CHIS)},
     "gallic": {**north, "statua4": boar_standard},
     "germanic": {**north, "statua4": lambda: idol(5), "pinus3": birches},

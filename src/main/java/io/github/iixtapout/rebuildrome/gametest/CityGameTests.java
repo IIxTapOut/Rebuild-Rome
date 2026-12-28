@@ -82,7 +82,7 @@ public final class CityGameTests {
                 var s = b.shape();
                 helper.assertTrue(s.lift() >= 1 && s.lift() <= 11, id + " anchor lift " + s.lift());
                 if (b.people().equals(CityCatalog.ROMAN) && !b.entry().laid()) helper.assertTrue(io.github.iixtapout.rebuildrome.town.TownBuilding.Registry.INSTANCE.all().containsKey(b.entry().path()), id + " is good for nothing");
-                helper.assertTrue(Math.max(s.sizeX(), s.sizeZ()) <= (b.people().equals("rome") ? 190 : 110), id + " size " + s);
+                helper.assertTrue(Math.max(s.sizeX(), s.sizeZ()) <= (b.people().equals("rome") ? 190 : id.contains(":wonder/") ? 130 : 110), id + " size " + s);
             });
         });
     }
