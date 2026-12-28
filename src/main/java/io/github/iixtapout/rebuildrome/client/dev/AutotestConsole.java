@@ -52,7 +52,7 @@ final class AutotestConsole {
         while (line < lines.size() && wait <= 0) {
             String s = lines.get(line++).trim();
             if (s.isEmpty() || s.startsWith("#")) continue;
-            if (!s.startsWith("ready") && !s.startsWith("busy") && !s.startsWith("city capital")) RebuildRome.LOGGER.info("[Console] {}", s);
+            if (!s.startsWith("ready") && !s.startsWith("busy") && !s.startsWith("city capital") && !s.startsWith("road wait")) RebuildRome.LOGGER.info("[Console] {}", s);
             String[] p = s.split(" ", 2);
             String arg = p.length > 1 ? p[1].trim() : "";
             try {
@@ -70,6 +70,7 @@ final class AutotestConsole {
                 }
                 case "village", "link", "walk", "gate", "centre", "grow", "roadpoint", "gallery", "building", "army", "column" -> server.submit(() -> VillageScenes.run(server.overworld(), server.getPlayerList().getPlayers().get(0), s)).join();
                 case "city" -> { if (!server.submit(() -> CityScenes.run(server.overworld(), s.split("\\s+"))).join()) { line--; wait = 20; } }
+                case "road" -> { if (!server.submit(() -> BridgeScenes.run(server.overworld(), s.split("\\s+"))).join()) { line--; wait = 20; } }
                 case "people" -> server.submit(() -> PeopleScenes.run(server.overworld(), server.getPlayerList().getPlayers().get(0), s.split("\\s+"))).join();
                 case "lightcheck" -> {                                     // dark spots right beside daylight, as the client and as the server see them
                     BlockPos at = mc.player.blockPosition();

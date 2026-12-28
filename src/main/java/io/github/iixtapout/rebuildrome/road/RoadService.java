@@ -66,7 +66,9 @@ public final class RoadService {
         }
     }
 
-    private record Result(String a, String b, String style, boolean player, int[] px, int[] pz, String error) {}
+    private record Result(String a, String b, String style, boolean player, int[] px, int[] pz, String error, List<BridgeRules.Span> spans) {
+        Result(String a, String b, String style, boolean player, int[] px, int[] pz, String error) { this(a, b, style, player, px, pz, error, List.of()); }
+    }
 
     // ------------------------------------------------------------------ nodes
 
@@ -399,7 +401,7 @@ public final class RoadService {
             path = new ArrayList<>(path);
             if (oa != ea) path.add(0, ea);                                 // straight out of the gate
             if (ob != eb) path.add(eb);
-            line = RoadRules.resample(RoadRules.smooth(path, 3), 1.0);
+            line = BridgeRules.straighten(land, RoadRules.resample(RoadRules.smooth(path, 3), 1.0));
             int run = 0, was = wide.size();
             for (int k = 0; k <= line.size(); k += 2) {
                 boolean wet = k < line.size() && t.roughWater((int) Math.floor(line.get(k)[0]), (int) Math.floor(line.get(k)[1])) != Integer.MIN_VALUE;
@@ -413,7 +415,7 @@ public final class RoadService {
         int n = line.size();
         int[] px = new int[n], pz = new int[n];
         for (int k = 0; k < n; k++) { px[k] = (int) Math.round((line.get(k)[0] + 0.5) * 8); pz[k] = (int) Math.round((line.get(k)[1] + 0.5) * 8); }
-        return new Result(a, b, style.id(), player, px, pz, null);
+        return new Result(a, b, style.id(), player, px, pz, null, BridgeRules.spans(t, line));
     }
 
     private static Optional<RoadState.Road> accept(ServerLevel level, Result r) {
@@ -429,6 +431,7 @@ public final class RoadService {
         java.util.Arrays.fill(ph, Integer.MIN_VALUE);
         var road = new RoadState.Road(UUID.randomUUID(), r.a, r.b, r.style, r.player, r.px, r.pz, ph,
                 new BitSet(), r.player ? 0 : r.px.length, !r.player, level.getGameTime());
+        road.spans = r.spans;
         st.add(road);
         RebuildRome.LOGGER.info("Road {} – {} planned: {} blocks", r.a, r.b, r.px.length);
         if (r.player) announceStart(level, road);
@@ -460,10 +463,38 @@ public final class RoadService {
         return true;
     }
 
-    /** Works out heights and cells of stretch {@code seg} with the real terrain and lays it. Returns the edits. */
+    /** The bridges a stretch has a part in are measured on the finished land as a whole; false while that is not there yet. */
+    private static boolean measure(ServerLevel level, RoadState.Road road, int k0, int k1) {
+        int n = road.points();
+        for (int i = 0; i < road.spans.size(); i++) {
+            BridgeRules.Span s = road.spans.get(i);
+            if (s.measured() || s.k1() + 20 < k0 || s.k0() - 20 >= k1) continue;
+            int from = Math.max(0, s.k0() - 18), to = Math.min(n - 1, s.k1() + 18), a = -1, b = -1, w = Integer.MIN_VALUE;
+            if (!loaded(level, road, from, to + 1)) return false;
+            LiveTerrain t = new LiveTerrain(level);
+            for (int k = from; k <= to; k++) {
+                int here = t.water(road.px[k], road.pz[k]);
+                if (here == Integer.MIN_VALUE) continue;
+                if (a < 0 || k - b > 24 && k < s.k0() + s.length() / 2) a = k;
+                b = k;
+                w = Math.max(w, here);
+            }
+            List<BridgeRules.Span> all = new ArrayList<>(road.spans);
+            if (a < 0) all.remove(i--);
+            else {
+                all.set(i, new BridgeRules.Span(a, b, w, true));
+                if (b - a > 20) RebuildRome.LOGGER.info("[Roads] bridge of {} blocks from {} {} to {} {}", b - a + 1, road.px[a], road.pz[a], road.px[b], road.pz[b]);
+            }
+            road.spans = all;
+        }
+        return true;
+    }
+
+    /** Works out heights and cells of stretch {@code seg} with the real terrain and lays it. Returns the edits, −1 if the land for one of its bridges is not there yet. */
     static int laySegment(ServerLevel level, RoadState.Road road, int seg) {
         int n = road.points();
         int k0 = seg * RoadState.Road.SEG, k1 = Math.min(n, k0 + RoadState.Road.SEG);
+        if (!measure(level, road, k0, k1)) return -1;
         int w0 = Math.max(0, k0 - WINDOW), w1 = Math.min(n, k1 + WINDOW);
         RoadStyle style = RoadStyle.byId(road.style);
         LiveTerrain t = new LiveTerrain(level);
@@ -473,7 +504,36 @@ public final class RoadService {
             pts.add(new double[]{road.x(k), road.z(k)});
             preset[k - w0] = road.ph[k];
         }
-        int[][] prof = RoadRules.profile(t, pts, preset, w0 == 0, w1 == n);
+        int[] deck = null;
+        int[][] along = new int[w1 - w0][];
+        for (BridgeRules.Span s : road.spans) {
+            if (!s.measured() || s.k1() < w0 || s.k0() >= w1) continue;
+            if (deck == null) { deck = new int[w1 - w0]; java.util.Arrays.fill(deck, Integer.MIN_VALUE); }
+            for (int k = Math.max(w0, s.k0()); k <= Math.min(w1 - 1, s.k1()); k++) {
+                deck[k - w0] = BridgeRules.deck(s, k);
+                along[k - w0] = new int[]{k - s.k0(), s.length()};
+            }
+            for (int side = -1; side <= 1; side += 2) {                          // up to the bridge between walls of stone, not on a heap of earth
+                int end = side < 0 ? s.k0() : s.k1(), top = BridgeRules.deck(s, end);
+                for (int d = 1; d <= BridgeRules.RAMP; d++) {
+                    final int k = end + side * d;
+                    if (k < 1 || k >= n - 1) break;
+                    int h = top - (int) Math.floor(0.8 * d), g = t.ground(road.px[k], road.pz[k]);
+                    if (h <= 2 * g + 2 || road.spans.stream().anyMatch(o -> o != s && o.holds(k))) break;
+                    if (k < w0 || k >= w1) continue;
+                    deck[k - w0] = h;
+                    along[k - w0] = new int[]{side < 0 ? -d : s.length() - 1 + d, s.length()};
+                }
+            }
+        }
+        int[][] prof = RoadRules.profile(t, pts, preset, w0 == 0, w1 == n, deck);
+        for (int k = 0; k < along.length; k++) {                                // brooks nobody knew of
+            if (prof[1][k] == 0 || along[k] != null) continue;
+            int b = k;
+            while (b < along.length - 1 && prof[1][b + 1] == 1 && along[b + 1] == null) b++;
+            for (int q = k; q <= b; q++) along[q] = new int[]{q - k, b - k + 1};
+            k = b;
+        }
         for (int k = k0; k < k1; k++) road.ph[k] = prof[0][k - w0];
         if (RebuildRome.LOGGER.isDebugEnabled() || Boolean.getBoolean("rebuildrome.roadDebug")) {
             int wet = 0;
@@ -483,7 +543,7 @@ public final class RoadService {
             RebuildRome.LOGGER.info("Road {} stretch {}: {} wet, ground/water/road: {}", road.id.toString().substring(0, 8), seg, wet, sb);
         }
         List<int[]> cells = new ArrayList<>();
-        for (int[] c : RoadRules.cells(t, pts, prof[0], prof[1], style.pave(), style.curb(), style.shoulder())) {
+        for (int[] c : RoadRules.cells(t, pts, prof[0], prof[1], style.pave(), style.curb(), style.shoulder(), along)) {
             int k = c[4] + w0;
             if (k < k0 || k >= k1) continue;
             c[4] = k;
@@ -538,8 +598,18 @@ public final class RoadService {
         int[] column(int x, int z) {
             return cache.computeIfAbsent(((long) x << 32) ^ (z & 0xFFFFFFFFL), k -> realColumn(level, x, z));
         }
-        @Override public int ground(int x, int z) { return column(x, z)[0]; }
-        @Override public int water(int x, int z) { return column(x, z)[1]; }
+        @Override public int ground(int x, int z) { return puddle(x, z) ? column(x, z)[1] : column(x, z)[0]; }
+        @Override public int water(int x, int z) { return puddle(x, z) ? Integer.MIN_VALUE : column(x, z)[1]; }
+
+        /** Shallow water in a marsh, or a hole of a block or two: the road goes over on a dam. */
+        private boolean puddle(int x, int z) {
+            int[] c = column(x, z);
+            if (c[1] == Integer.MIN_VALUE || c[1] - c[0] > 2) return false;
+            if (level.getBiome(new BlockPos(x, c[1], z)).unwrapKey().map(k -> k.location().getPath()).filter(p -> p.contains("marsh") || p.contains("swamp") || p.contains("nile") || p.contains("bog")).isPresent()) return true;
+            return dry(x + 3, z) && dry(x - 3, z) || dry(x, z + 3) && dry(x, z - 3);
+        }
+
+        private boolean dry(int x, int z) { return column(x, z)[1] == Integer.MIN_VALUE; }
     }
 
     // ------------------------------------------------------------------ terrain for the planner
@@ -772,7 +842,9 @@ public final class RoadService {
                 int k0 = seg * RoadState.Road.SEG, k1 = Math.min(n, k0 + RoadState.Road.SEG);
                 if (!RoadRules.ready(k0, n, progress) || !RoadRules.ready(k1 - 1, n, progress)) continue;
                 if (!loaded(level, road, Math.max(0, k0 - WINDOW), Math.min(n, k1 + WINDOW))) continue;   // the profile looks this far
-                edits += laySegment(level, road, seg);
+                int laid = laySegment(level, road, seg);
+                if (laid < 0) continue;
+                edits += laid;
                 st.setDirty();
                 if (edits >= budget) return edits;
             }

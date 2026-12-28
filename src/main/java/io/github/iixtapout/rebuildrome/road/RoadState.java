@@ -42,6 +42,8 @@ public final class RoadState extends SavedData {
         public final int[] ph;
         /** Stretches already laid. */
         public final BitSet built;
+        /** Its bridges in order of the points; measured once their land is there. */
+        public List<BridgeRules.Span> spans = List.of();
         public int progress;
         public boolean announced;
         public long planned;
@@ -84,7 +86,11 @@ public final class RoadState extends SavedData {
     public void rename(String was, String now) {
         for (int k = 0; k < roads.size(); k++) {
             Road r = roads.get(k);
-            if (r.touches(was)) roads.set(k, new Road(r.id, r.a.equals(was) ? now : r.a, r.b.equals(was) ? now : r.b, r.style, r.player, r.fx, r.fz, r.ph, r.built, r.progress, r.announced, r.planned));
+            if (r.touches(was)) {
+                Road n = new Road(r.id, r.a.equals(was) ? now : r.a, r.b.equals(was) ? now : r.b, r.style, r.player, r.fx, r.fz, r.ph, r.built, r.progress, r.announced, r.planned);
+                n.spans = r.spans;
+                roads.set(k, n);
+            }
         }
         for (String f : List.copyOf(failed)) if (f.contains(was)) failed.remove(f);          // now there are gates to start from: worth another try
         setDirty();
@@ -115,6 +121,7 @@ public final class RoadState extends SavedData {
             t.putIntArray("fz", r.fz);
             t.putIntArray("ph", r.ph);
             t.putLongArray("built", r.built.toLongArray());
+            t.putIntArray("spans", r.spans.stream().flatMapToInt(s -> java.util.stream.IntStream.of(s.k0(), s.k1(), s.water(), s.measured() ? 1 : 0)).toArray());
             t.putInt("progress", r.progress);
             t.putBoolean("announced", r.announced);
             t.putLong("planned", r.planned);
@@ -142,9 +149,14 @@ public final class RoadState extends SavedData {
         RoadState s = new RoadState();
         for (Tag e : tag.getList("roads", Tag.TAG_COMPOUND)) {
             CompoundTag t = (CompoundTag) e;
-            s.roads.add(new Road(t.getUUID("id"), t.getString("a"), t.getString("b"), t.getString("style"), t.getBoolean("player"),
+            Road r = new Road(t.getUUID("id"), t.getString("a"), t.getString("b"), t.getString("style"), t.getBoolean("player"),
                     fine(t, "fx", "px"), fine(t, "fz", "pz"), t.getIntArray("ph"),
-                    BitSet.valueOf(t.getLongArray("built")), t.getInt("progress"), t.getBoolean("announced"), t.getLong("planned")));
+                    BitSet.valueOf(t.getLongArray("built")), t.getInt("progress"), t.getBoolean("announced"), t.getLong("planned"));
+            int[] over = t.getIntArray("spans");
+            List<BridgeRules.Span> spans = new ArrayList<>();
+            for (int k = 0; k + 3 < over.length; k += 4) spans.add(new BridgeRules.Span(over[k], over[k + 1], over[k + 2], over[k + 3] == 1));
+            r.spans = spans;
+            s.roads.add(r);
         }
         for (Tag e : tag.getList("linked", Tag.TAG_STRING)) s.linked.add(e.getAsString());
         for (Tag e : tag.getList("failed", Tag.TAG_STRING)) s.failed.add(e.getAsString());

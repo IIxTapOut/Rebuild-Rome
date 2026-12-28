@@ -170,6 +170,13 @@ public final class MareMap {
         return Math.min(y, ROOF);
     }
 
+    /** Is there a gorge or a single rock within so many blocks? */
+    boolean steep(double x, double z, int near) {
+        for (Gorge o : gorges) if (Math.hypot(x - o.x, z - o.z) < 1.4 * o.half + near) return true;
+        for (Crag k : crags) if (Math.abs(x - k.x) < 1.2 * k.rx + near && Math.abs(z - k.z) < 1.2 * k.rz + near) return true;
+        return false;
+    }
+
     /** 1 = in a gorge the banks rise like walls, 0 = elsewhere they are gentle. */
     private double wall(double x, double z) {
         double g = 0;

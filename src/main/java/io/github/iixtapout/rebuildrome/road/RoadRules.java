@@ -20,7 +20,7 @@ public final class RoadRules {
     /** Longest road the network plans (straight-line distance between the ends). */
     public static final int MAX_LENGTH = 1100;
     /** Longest bridge (blocks of water in a row). Longer crossings → no road. */
-    public static final int MAX_BRIDGE = 84;
+    public static final int MAX_BRIDGE = 124;
     /** Maximum grade of the finished road (blocks up per block along). */
     public static final double MAX_GRADE = 0.4;
     /** Deck of a bridge lies this high above the water surface. */
@@ -107,7 +107,7 @@ public final class RoadRules {
 
     /** Out on a lake or a sea, farther from every shore than a bridge can reach: the way leads round it. */
     private static boolean open(Terrain t, Map<Long, int[]> cache, int i, int j) {
-        for (int[] d : new int[][]{{3, 0}, {-3, 0}, {0, 3}, {0, -3}}) if (sample(t, cache, i + d[0], j + d[1])[1] == Integer.MIN_VALUE) return false;
+        for (int[] d : new int[][]{{4, 0}, {-4, 0}, {0, 4}, {0, -4}}) if (sample(t, cache, i + d[0], j + d[1])[1] == Integer.MIN_VALUE) return false;
         return true;
     }
 
@@ -241,13 +241,19 @@ public final class RoadRules {
      * point is a real end of the road and keeps its ground height.
      */
     public static int[][] profile(Terrain t, List<double[]> pts, int[] preset, boolean startIsEnd, boolean endIsEnd) {
+        return profile(t, pts, preset, startIsEnd, endIsEnd, null);
+    }
+
+    /** @param deck height of a bridge whose place is known already, in half blocks; {@link Integer#MIN_VALUE} where there is none */
+    public static int[][] profile(Terrain t, List<double[]> pts, int[] preset, boolean startIsEnd, boolean endIsEnd, int[] deck) {
         int n = pts.size();
         double[] raw = new double[n];
         int[] bridge = new int[n];
         for (int k = 0; k < n; k++) {
             int x = (int) Math.floor(pts.get(k)[0]), z = (int) Math.floor(pts.get(k)[1]);
             int w = t.water(x, z);
-            if (w != Integer.MIN_VALUE) { raw[k] = w + BRIDGE_CLEARANCE; bridge[k] = 1; }
+            if (deck != null && deck[k] != Integer.MIN_VALUE) { raw[k] = deck[k] / 2.0; bridge[k] = 1; }
+            else if (w != Integer.MIN_VALUE) { raw[k] = w + BRIDGE_CLEARANCE; bridge[k] = 1; }
             else raw[k] = t.ground(x, z);
         }
         // widen bridges by 2 points on each side (abutments)
@@ -256,6 +262,12 @@ public final class RoadRules {
         double[] h = new double[n];
         int win = 4;
         for (int k = 0; k < n; k++) {
+            if (deck != null && bridge[k] == 1 && deck[k] != Integer.MIN_VALUE) { h[k] = raw[k]; continue; }
+            if (deck != null && wide[k] == 1) {                                 // the abutments are as high as the bridge begins
+                int q = -1;
+                for (int d = -2; d <= 2; d++) if (k + d >= 0 && k + d < n && deck[k + d] != Integer.MIN_VALUE && (q < 0 || Math.abs(d) < Math.abs(q - k))) q = k + d;
+                if (q >= 0) { h[k] = raw[q]; continue; }
+            }
             if (wide[k] == 1) { h[k] = bridgeDeck(raw, bridge, k); continue; }
             double s = 0; int c = 0;
             for (int d = -win; d <= win; d++) {
@@ -317,14 +329,32 @@ public final class RoadRules {
     // ------------------------------------------------------------------ cross-section
 
     /** Parts of the cross-section. */
-    public static final int PAVE = 0, CURB = 1, SHOULDER = 2, BANK = 3, PARAPET = 4, MILESTONE = 5, LANTERN = 6, SIGN = 7;
+    public static final int PAVE = 0, CURB = 1, SHOULDER = 2, BANK = 3, PARAPET = 4, MILESTONE = 5, LANTERN = 6, SIGN = 7, OUTSIDE = 8;
 
     /**
      * Cells of the finished road: for each block column the nearest road point decides the part (by lateral
      * distance) and the height. Banks (embankment/cutting slopes) are added outside the shoulder where the road
-     * lies above or below the ground. Each cell: {x, z, heightHalf, part, pointIndex, bridge(0/1)}.
+     * lies above or below the ground. Each cell: {x, z, heightHalf, part, pointIndex, bridge(0/1)}; those of a bridge go on with: point along the
+     * bridge, its length, distance from the middle line in half blocks (signed), and the direction towards the positive side times 100.
      */
     public static List<int[]> cells(Terrain t, List<double[]> pts, int[] half, int[] bridge, double pave, double curb, double shoulder) {
+        int[][] span = new int[pts.size()][];
+        for (int k = 0; k < span.length; k++) {
+            if (bridge[k] == 0) continue;
+            int a = k, b = k;
+            while (a > 0 && bridge[a - 1] == 1) a--;
+            while (b < span.length - 1 && bridge[b + 1] == 1) b++;
+            for (int q = a; q <= b; q++) span[q] = new int[]{q - a, b - a + 1};
+            k = b;
+        }
+        return cells(t, pts, half, bridge, pave, curb, shoulder, span);
+    }
+
+    /** From this length on every bridge is as broad as a Roman road. */
+    private static final int BROAD = 14;
+
+    /** @param span for every point of a bridge: how far along it, and its length; else null */
+    public static List<int[]> cells(Terrain t, List<double[]> pts, int[] half, int[] bridge, double pave, double curb, double shoulder, int[][] span) {
         Map<Long, int[]> map = new HashMap<>();
         Map<Long, Double> dist = new HashMap<>();
         int n = pts.size();
@@ -340,7 +370,9 @@ public final class RoadRules {
                 int g = t.ground((int) Math.floor(p[0]), (int) Math.floor(p[1]));
                 extra = Math.min(6, (int) Math.abs(Math.floor(y) - g));
             }
-            double reach = (bridge[k] == 1 ? curb + 1 : shoulder) + extra;
+            boolean broad = bridge[k] == 1 && span[k] != null && span[k][1] >= BROAD;
+            double pv = broad ? Math.max(1.5, pave) : pave, cb = broad ? Math.max(2.5, curb) : curb;
+            double reach = (bridge[k] == 1 ? cb + 2 : shoulder) + extra;
             for (double o = -reach; o <= reach + 1e-6; o += 0.5) {
                 double x = p[0] + nx * o, z = p[1] + nz * o;
                 int bx = (int) Math.floor(x), bz = (int) Math.floor(z);
@@ -351,7 +383,7 @@ public final class RoadRules {
                 double score = lat + along * 0.5;
                 if (score >= dist.getOrDefault(key, Double.MAX_VALUE)) continue;
                 int part;
-                if (bridge[k] == 1) part = lat <= curb ? (lat <= pave ? PAVE : CURB) : PARAPET;
+                if (bridge[k] == 1) part = lat <= cb ? (lat <= pv ? PAVE : CURB) : lat <= cb + 1 ? PARAPET : OUTSIDE;
                 else if (lat <= pave) part = PAVE;
                 else if (lat <= curb) part = CURB;
                 else if (lat <= shoulder) part = SHOULDER;
@@ -367,7 +399,8 @@ public final class RoadRules {
                     else continue;
                 }
                 dist.put(key, score);
-                map.put(key, new int[]{bx, bz, h, part, k, bridge[k]});
+                map.put(key, bridge[k] == 0 || span[k] == null ? new int[]{bx, bz, h, part, k, bridge[k]}
+                        : new int[]{bx, bz, h, part, k, 1, span[k][0], span[k][1], (int) Math.round((cx * nx + cz * nz) * 2), (int) Math.round(nx * 100), (int) Math.round(nz * 100)});
             }
         }
         List<int[]> out = new ArrayList<>(map.values());

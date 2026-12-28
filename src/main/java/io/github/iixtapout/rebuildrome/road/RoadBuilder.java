@@ -35,6 +35,7 @@ public final class RoadBuilder {
         boolean slab = (h & 1) == 1;
         long seed = (x * 3129871L) ^ (z * 116129781L) ^ salt;
         int r = (int) ((seed ^ (seed >>> 17)) & 0x7FFFFFFF);
+        if (bridge && cell.length > 8) return BridgeBuilder.build(level, style, cell, r);
         return switch (part) {
             case RoadRules.BANK -> bank(level, x, z, y);
             case RoadRules.MILESTONE -> milestone(level, style, x, z, y);
@@ -301,7 +302,7 @@ public final class RoadBuilder {
      * Opens the sky above a road column: leaves, vines and branches up to 24 blocks overhead (jungle canopies too).
      * Trunks standing beside the road are kept; only the parts reaching over it go.
      */
-    private static int clearCanopy(ServerLevel level, int x, int from, int z) {
+    static int clearCanopy(ServerLevel level, int x, int from, int z) {
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos(x, from, z);
         int edits = 0;
         for (int yy = from; yy <= from + 24; yy++) {
@@ -322,7 +323,7 @@ public final class RoadBuilder {
 
     // ------------------------------------------------------------------ helpers
 
-    private static int fillBelow(ServerLevel level, int x, int y, int z, Block filler) {
+    static int fillBelow(ServerLevel level, int x, int y, int z, Block filler) {
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos(x, y - 1, z);
         int edits = 0;
         for (int n = 0; n < MAX_FILL && p.getY() > level.getMinBuildHeight(); n++) {
@@ -337,7 +338,7 @@ public final class RoadBuilder {
         return edits;
     }
 
-    private static int clearAbove(ServerLevel level, int x, int from, int z, int to) {
+    static int clearAbove(ServerLevel level, int x, int from, int z, int to) {
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos(x, from, z);
         int edits = 0;
         for (int yy = from; yy <= to; yy++) {
@@ -419,7 +420,7 @@ public final class RoadBuilder {
                 || s.is(Blocks.FLOWERING_AZALEA) || s.is(Blocks.BIG_DRIPLEAF) || s.is(Blocks.BIG_DRIPLEAF_STEM);
     }
 
-    private static Block pick(Block[] blocks, int r) {
+    static Block pick(Block[] blocks, int r) {
         return blocks[Math.floorMod(r, blocks.length)];
     }
 }
