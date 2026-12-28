@@ -1,15 +1,19 @@
 # Übergabe
 
-**Stand:** 2026-12-27 · zuletzt bearbeitet von: Claude (Opus 5.6) · Version 0.8.1
+**Stand:** 2026-12-28 · zuletzt bearbeitet von: Claude (Opus 5.6) · Version 0.9.0
 
 ## Nächste Aufgaben
-1. **Finns Probespiel mit 0.8.1**: Was er zur neuen Stadt sagt, geht vor (`systeme/stadt.md`).
-2. **Welttyp „Mare Nostrum“** (`projekte/mare-nostrum.md`): Finn hat am 27.12. um 19:19 zugesagt, das echte Mittelmeer in der gezeichneten Größe. Als Nächstes die Technik mit kleiner Karte im Spiel beweisen.
+1. **Finns Probespiel mit 0.9.0**: Was er zum Mittelmeer, zu den Städten und zur eigenen Stadt sagt, geht vor (`projekte/mare-nostrum.md`, `systeme/stadt.md`).
+2. Ideen für das Mittelmeer: Leuchtturm für Alexandria, Handelsschiffe zwischen den Häfen, mehr Leben an den großen Flüssen.
 3. Noch ungespielt: eine Stadt über viele Stunden bis Caput Imperii (Tempo der Steuern und Preise), Ausbau der Mauer mit der Stadt.
 4. Insula Stufe 3 unterscheidet sich kaum von Stufe 2 (8 Blöcke) → Bauplan verschönern.
 5. **Belagerungen sind zurückgestellt** (Finn, 25.12. 03:00): halb fertig auf dem Branch `projekt/belagerungen`, nicht auf `main`. Stand und offene Fehler: `projekte/belagerungen.md`. Der Branch kennt noch MineColonies.
 
 ## Zuletzt erledigt
+- **28.12. – Welttyp „Mare Nostrum“ fertig, Version 0.9.0** (`projekte/mare-nostrum.md`, `systeme/unterwegs.md`, Brücken in `systeme/strassen.md`). Alle neun Hauptstädte und vierzehn Städte im Spiel angesehen.
+  Merken: Ein Garten, der innerhalb und außerhalb der Mauern gewünscht war, fiel innen weg, weil beide Wünsche denselben Schlüssel hatten (`CityCatalog.enter`). Der GameTest `drawn_cities_get_everything_drawn` passt jetzt darauf auf.
+  Gezeichnete Städte heißen im Code nach sich selbst (`people` = „memphis“), ihr Volk steckt im Straßenstil (`CityStyle.of(people).road().id()`). Karte ändern: `mare_nostrum.py` → `landmarks.py` → `towns.py`, danach `TownPlansTest`.
+  Konsole: `city capital <volk oder stadt> 0 0 [city]`, `citycam`, `road x0 z0 x1 z1 <volk>`, `wild <art> <x> <z>`, `ready` wartet jetzt, bis die Kamera angekommen ist.
 - **27.12. – Eigenes Stadtsystem statt MineColonies** (Finn 16:02, `systeme/stadt.md`, ADR-0013) und **seine Fehlerliste von 13:02:** Fackeln und Banner in der Luft (97 Baupläne, `tools/roma/check_hanging.py` und `steady.py`),
   Eingänge des Kolosseums zu und beleuchtet, Händler von Rom hat Waren, Soldaten lassen sich nicht mehr per Klick anwerben, alle Menüs passen auf den Bildschirm (`client/MenuFit`) und haben eine gemeinsame Optik (`client/RomanButton`),
   Symbole auf beiden Karten (`JourneyMapPlaces`, `tools/map_icons.py`), Dörfer mit Bewohnern (`life/VillagePlace`) und mehr Soldaten, Bäume in der neuen Stadt weg, Roms Balken läuft nicht mehr rückwärts.

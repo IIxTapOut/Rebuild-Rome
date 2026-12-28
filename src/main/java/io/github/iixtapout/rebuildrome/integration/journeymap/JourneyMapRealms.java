@@ -43,7 +43,8 @@ final class JourneyMapRealms {
             for (MapMarkers.Realm r : realms) {
                 ResourceKey<net.minecraft.world.level.Level> dim = ResourceKey.create(Registries.DIMENSION, ResourceLocation.parse(r.dim()));
                 boolean named = true;                                         // a people that lives in many places is named where it has most land, and not on every island
-                for (MapMarkers.Realm o : realms) named &= !o.culture().equals(r.culture()) || size(o) * 0.4 < size(r);
+                for (MapMarkers.Realm o : realms) if (o != r && o.culture().equals(r.culture()))
+                    named &= size(o) * 0.4 < size(r) && (Math.hypot(o.x() - r.x(), o.z() - r.z()) > 1600 || size(o) < size(r) || size(o) == size(r) && realms.indexOf(o) > realms.indexOf(r));
                 String name = named ? I18n.get("rebuildrome.realm." + r.culture()) : "";
                 for (int k = 0; k < LAYERS.length; k++) {
                     List<BlockPos> line = new ArrayList<>();
