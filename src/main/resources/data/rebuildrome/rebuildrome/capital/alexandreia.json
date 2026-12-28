@@ -4,5 +4,16 @@
  "town": true,
  "radius": 109,
  "map_color": "#E8BE3C",
- "people": "alexandreia"
+ "people": "alexandreia",
+ "wonder": {
+  "name": "rebuildrome.wonder.alexandria",
+  "reach": 66,
+  "height": 72,
+  "mouth": 57,
+  "pieces": [
+   {
+    "path": "rebuildrome/egypt/wonder/alexandria"
+   }
+  ]
+ }
 }

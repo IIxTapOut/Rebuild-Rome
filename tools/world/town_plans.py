@@ -2,7 +2,7 @@
 
 
 
-def TOWNS(T, ACROPOLIS, PIRAEUS, COLOSSUS):
+def TOWNS(T, ACROPOLIS, PIRAEUS, COLOSSUS, PORTUS, ALEXANDRIA, SYRACUSE):
     return [
         # ------------------------------------------------------------------ Romans
         # A rich country town under the mountain: forum with temple and mint, two theatres in the south, the arena in the far corner, gardens behind every house.
@@ -26,7 +26,7 @@ def TOWNS(T, ACROPOLIS, PIRAEUS, COLOSSUS):
              insula*3 / casa*3 | roses / garden""",
           """castra bar / garden*3 | domus
              insula*3 / insula*3""",
-          dict(insula=6, casa=6, casab=4, joiner=1), dict(lacus=2, shrine=3, garden=3), dict(quay=2, farm=1), along=3, style="rome", rich=True),
+          dict(insula=6, casa=6, casab=4, joiner=1), dict(lacus=2, shrine=3, garden=3), dict(quay=2, farm=1), along=3, style="rome", rich=True, wonder=PORTUS),
         # Gate to the Alps: soldiers in the west, scholars and a hospital in the east, the great market hall beside the forum.
         T("mediolanum", "Mediolanum", "roman", 82,
           """forum | curia / shrine lacus
@@ -94,7 +94,7 @@ def TOWNS(T, ACROPOLIS, PIRAEUS, COLOSSUS):
              barracks | house*2 / house*2""",
           """stoa / villa olives | tavern / bakery
              house*2 pottery / hut*4""",
-          dict(house=6, hut=6, smithy=1, oil_press=1, tower=2), dict(krene=2, herm=3, olive=4, altar=1), dict(vines=2, olives=2, cemetery=1), along=3, rich=True),
+          dict(house=6, hut=6, smithy=1, oil_press=1, tower=2), dict(krene=2, herm=3, olive=4, altar=1), dict(vines=2, olives=2, cemetery=1), along=3, rich=True, wonder=SYRACUSE),
         # ------------------------------------------------------------------ Carthaginians
         # Queen of the sea: council palace and Eshmun's temple face each other over the main street, palm gardens in every quarter, elephants in the south-east.
         T("karthago", "Karthago", "carthaginian", 115,
@@ -162,7 +162,7 @@ def TOWNS(T, ACROPOLIS, PIRAEUS, COLOSSUS):
              house*3 / hut*4""",
           """pylon | bazaar / court | nomarch
              house*3 / hut*4""",
-          dict(house=6, hut=6, brewery=1, weaver=1, watch=2), dict(obelisk=3, well=2, statue=3, shrine=2, oven=2), dict(garden=3), along=5, across=2),
+          dict(house=6, hut=6, brewery=1, weaver=1, watch=2), dict(obelisk=3, well=2, statue=3, shrine=2, oven=2), dict(garden=3), along=5, across=2, wonder=ALEXANDRIA),
         # ------------------------------------------------------------------ Gauls
         # Seat of the high king: his hall beside the great sanctuary, the druids behind the market, orchards between the houses.
         T("bibracte", "Bibracte", "gallic", 115,

@@ -241,6 +241,7 @@ final class CapitalWorks {
         boolean levelled = c.pieces[0] != Integer.MIN_VALUE;
         if (levelled) floor.set(c.pieces[0]);
         io.github.iixtapout.rebuildrome.settlement.plan.Rect land = null;                  // one plateau for everything that keeps to one height
+        List<io.github.iixtapout.rebuildrome.settlement.plan.Rect> built = new java.util.ArrayList<>();
         for (CapitalDefinition.Piece p : d.wonder().pieces()) {
             var bp = BlueprintLocator.load(p.path() + ".blueprint");
             if (bp.isEmpty() || !p.level() && land != null) continue;
@@ -248,11 +249,12 @@ final class CapitalWorks {
             int[] off = turned(p);
             int sx = turned ? bp.get().sizeZ() : bp.get().sizeX(), sz = turned ? bp.get().sizeX() : bp.get().sizeZ();
             var r = io.github.iixtapout.rebuildrome.settlement.plan.Rect.ofSize(c.wonder.getX() + off[0] - sx / 2 - 5, c.wonder.getZ() + off[1] - sz / 2 - 5, sx + 10, sz + 10);
+            built.add(r.expand(-5));
             land = land == null ? r : new io.github.iixtapout.rebuildrome.settlement.plan.Rect(Math.min(land.minX(), r.minX()), Math.min(land.minZ(), r.minZ()), Math.max(land.maxX(), r.maxX()), Math.max(land.maxZ(), r.maxZ()));
         }
         if (land != null && !levelled) {
             Block sand = d.wonder().ground().isEmpty() ? null : BuiltInRegistries.BLOCK.getOptional(ResourceLocation.parse(d.wonder().ground())).orElse(null);
-            jobs.add(SettlementBuilder.field(level, land, c.wonder.getY(), wall, sand == null ? null : sand.defaultBlockState(), floor));
+            jobs.add(SettlementBuilder.field(level, land, c.wonder.getY(), wall, sand == null ? null : sand.defaultBlockState(), floor, d.wonder().shore() ? (x, z) -> built.stream().anyMatch(r -> r.contains(x, z)) : null));
             jobs.add(PlacementQueue.once("height of the wonder", l -> { c.wonder = c.wonder.atY(floor.get() + 1); c.pieces[0] = floor.get(); CapitalState.get(l).setDirty(); }));
         }
         for (int i = 0; i < d.wonder().pieces().size(); i++) {

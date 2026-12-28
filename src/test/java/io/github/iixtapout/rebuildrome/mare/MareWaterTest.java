@@ -83,7 +83,7 @@ class MareWaterTest {
         int harbours = 0;
         for (var e : places.getAsJsonArray("wonders")) {
             JsonObject w = e.getAsJsonObject();
-            int mouth = switch (w.get("town").getAsString()) { case "karthago" -> 74; case "peiraieus", "rhodos" -> 55; default -> 0; };
+            int mouth = switch (w.get("town").getAsString()) { case "karthago" -> 74; case "peiraieus", "rhodos", "syrakusai" -> 55; case "ostia", "alexandreia" -> 57; default -> 0; };
             int x = w.get("x").getAsInt(), z = w.get("z").getAsInt(), reach = w.get("reach").getAsInt(), wet = 0, n = 0;
             double high = 0;
             for (int dz = -reach; dz <= reach; dz += 8) for (int dx = -reach; dx <= reach; dx += 8) {
@@ -108,6 +108,6 @@ class MareWaterTest {
                 assertTrue(c >= 0 && open.get(c), w.get("town") + ": " + s + " blocks before the harbour there is no open sea");
             }
         }
-        assertTrue(harbours == 3);
+        assertTrue(harbours == 6);
     }
 }

@@ -1497,11 +1497,11 @@ def neoria():
     return m, (c, 1, WZ - 1)
 
 
-def harbour():
-    """The harbour before the Colossus: a basin between two moles, quays with stores and columns, warships and a merchantman at
-    anchor, two fires at the mouth. The ground lies four blocks above its bed."""
+def harbour(engines=None):
+    """The harbour before the Colossus: a basin between two moles, quays with stores and columns, warships at their jetties, in the middle a pier for the
+    ships that come and go, two fires at the mouth. The ground lies four blocks above its bed. `engines` = the claw and the mirror of Archimedes."""
     WX, WZ, G = 91, 79, 5
-    m = Model(WX, 34, WZ)
+    m = Model(WX, 46 if engines else 34, WZ)
     c = WX // 2
     bx0, bx1, bz0, bz1 = 13, WX - 14, 9, WZ - 7                          # water
     for x in range(WX):
@@ -1517,7 +1517,7 @@ def harbour():
                 e = min(x, z, WX - 1 - x, WZ - 1 - z)
                 near = any(bx0 <= x + dx <= bx1 and bz0 <= z + dz <= bz1 and math.hypot(max(0, max(bx0 + r - x - dx, x + dx - bx1 + r)), max(0, max(bz0 + r - z - dz, z + dz - bz1 + r))) <= r + 0.3
                            for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (1, -1), (-1, 1), (-1, -1)))
-                if near:
+                if near or e == 0:
                     for y in range(0, G):
                         m.set(x, y, z, STONE if y < 3 else QUARTZ if y == G - 1 else pick(LIME, x, y, z))
                 else:
@@ -1566,12 +1566,9 @@ def harbour():
         for z in range(bz1 - 16, bz1 - 12, 3):
             for x in range(c + 20 * s, (bx1 if s > 0 else bx0), 8 * s):
                 put(m, x, y0, z, o.post("up", "turned", MARBLE)); put(m, x, y0 + 1, z, d.lantern(False))
-    # chain across the mouth
-    for x in range(c - 8, c + 9):
-        m.set(x, G - 1, bz1 - 14, MC + "chain[axis=x,waterlogged=true]")
     # jetties and ships
-    for s, bow in ((-1, 1), (1, 1)):
-        jx = c + 22 * s
+    for s, bow in ((-1, 1), (1, 1))[:1 if engines else 2]:
+        jx = c + 27 * s
         for z in range(bz0, bz0 + 24):
             for x in (jx, jx + 1):
                 m.set(x, G - 1, z, MC + "spruce_planks")
@@ -1581,31 +1578,13 @@ def harbour():
             if z % 8 == 4:
                 m.set(jx, G, z, d.fence("spruce")); m.set(jx, G + 1, z, d.lantern(False))
         trireme(m, jx - 6 * s + (1 if s < 0 else 0) * 0, bz0 + 3, G - 1, n=33, bow=bow)
-    # merchantman in the middle: round and broad, a square sail, amphorae on deck
-    zc, xc = bz0 + 34, c + 1
-    hull = MC + "oak_planks"
-    for i in range(-11, 12):
-        w = 4 if abs(i) < 6 else 3 if abs(i) < 8 else 2 if abs(i) < 10 else 0
-        for dz in range(-w, w + 1):
-            e = abs(dz) == w or abs(i) == 11
-            m.set(xc + i, G - 2, zc + dz, hull if w > 1 or dz == 0 else m.get(xc + i, G - 2, zc + dz)); m.set(xc + i, G - 1, zc + dz, hull)
-            m.set(xc + i, G, zc + dz, (RED if e else MC + "spruce_planks"))
-            m.set(xc + i, G + 1, zc + dz, MC + "dark_oak_planks" if e and abs(i) > 7 else MC + "spruce_slab[type=bottom,waterlogged=false]" if e else None)
-    for i, z in ((0, 0),):
-        for k in range(1, 15):
-            m.set(xc, G + k, zc, MC + "stripped_spruce_log[axis=y]")
-        for dz in range(-6, 7):
-            m.set(xc + 1, G + 13, zc + dz, MC + "stripped_spruce_log[axis=z]")
-            for k in range(5, 13):
-                if abs(dz) < 6:
-                    m.set(xc + 1, G + k, zc + dz, MC + ("orange_wool" if abs(dz) in (1, 4) else "white_wool"))
-        m.set(xc, G + 15, zc, MC + "blue_wool")
-    for i, (dx, dz) in enumerate(((-3, -2), (-3, 0), (-4, 1), (3, 2), (4, -1), (5, 0), (-6, 1), (6, 2), (3, -2))):
-        m.set(xc + dx, G + 1, zc + dz, [URN, POT, BARREL, SACK, JAR][i % 5])
-    for dz in (-1, 0, 1):                                                # cabin at the stern
-        for dx in (-9, -8):
-            m.set(xc + dx, G + 1, zc + dz, hull if dz else None); m.set(xc + dx, G + 2, zc + dz, MC + "dark_oak_slab[type=bottom,waterlogged=false]")
-    m.set(xc - 11, G + 2, zc, hull); m.set(xc - 11, G + 3, zc, GOLD); m.set(xc + 11, G + 1, zc, hull); m.set(xc + 11, G + 2, zc, RED)
+    from harbours import pier
+    pier(m, c, bz0, bz0 + 21)                                             # one step above the quay
+    for x in range(c - 2, c + 3):
+        m.set(x, G, bz0 - 1, stairs("spruce", "south"))
+    if engines:
+        engines[0](m, c, bx1, bz0, y0)
+        engines[1](m, c + 26, bz1 - 15, y0)
     # stores along the quays: open halls with columns, goods inside; columns with lamps, cranes
     for s in (-1, 1):
         a, b = (1, 7) if s < 0 else (WX - 8, WX - 2)

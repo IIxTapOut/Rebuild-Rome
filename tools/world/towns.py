@@ -84,6 +84,10 @@ LAID = {"horti/lacus", "horti/hortulus", "horti/rosarium", "horti/exedra", "hort
         "capital/pasture", "capital/warrior", "capital/standards", "capital/wagon", "stone_warriors", "corral"}
 CAPITALS = {"athenai", "karthago", "memphis", "bibracte", "marobudum", "skodra", "sarmizegetusa", "gelonos"}             # capital/<culture>.json names them as "drawn"
 HARBOUR = {"path": "rebuildrome/greece/wonder/harbour", "dx": 0, "dz": 21}
+PORTUS = {"name": "rebuildrome.wonder.portus", "reach": 66, "height": 46, "mouth": 57, "pieces": [{"path": "rebuildrome/roma/wonder/portus"}]}
+ALEXANDRIA = {"name": "rebuildrome.wonder.alexandria", "reach": 66, "height": 72, "mouth": 57, "pieces": [{"path": "rebuildrome/egypt/wonder/alexandria"}]}
+SYRACUSE = {"name": "rebuildrome.wonder.syracuse", "reach": 66, "height": 42, "mouth": 55,
+            "pieces": [{"path": "rebuildrome/greece/wonder/syracuse", "dx": 0, "dz": 21}, {"path": "rebuildrome/greece/capital/neoria", "dx": 0, "dz": -41, "level": True}]}
 PIRAEUS = {"name": "rebuildrome.wonder.piraeus", "reach": 66, "height": 24, "mouth": 55, "pieces": [HARBOUR]}
 ACROPOLIS = {"name": "rebuildrome.wonder.acropolis", "reach": 66, "height": 52, "pieces": [{"path": "rebuildrome/greece/wonder/acropolis"}]}    # stands within the walls
 COLOSSUS = {"name": "rebuildrome.wonder.rhodes", "reach": 66, "height": 90, "mouth": 55,
@@ -93,7 +97,8 @@ COLOSSUS = {"name": "rebuildrome.wonder.rhodes", "reach": 66, "height": 90, "mou
 # Where the wonders of the drawn world stand, each found on the finished land and then laid down: x, z, quarter turns (south first), half the side of its land.
 # Harbours look out on the open sea (HarboursTest).
 SITES = {"karthago": (-466, 2071, 3, 88), "peiraieus": (3680, 1864, 3, 66), "rhodos": (4304, 2518, 1, 66), "memphis": (4791, 4147, 0, 92), "bibracte": (-2288, -2029, 0, 90), "marobudum": (291, -2856, 0, 60),
-         "skodra": (2262, 172, 0, 62), "sarmizegetusa": (3505, -926, 0, 66), "gelonos": (5675, -2748, 0, 68)}
+         "skodra": (2262, 172, 0, 62), "sarmizegetusa": (3505, -926, 0, 66), "gelonos": (5675, -2748, 0, 68),
+         "ostia": (-437, 289, 1, 66), "alexandreia": (4912, 3550, 2, 66), "syrakusai": (971, 1900, 3, 66)}
 
 
 class Town:
@@ -206,7 +211,7 @@ def write(path, d):
 if __name__ == "__main__":
     only = sys.argv[1:]
     lines = []
-    for t in TOWNS(Town, ACROPOLIS, PIRAEUS, COLOSSUS):
+    for t in TOWNS(Town, ACROPOLIS, PIRAEUS, COLOSSUS, PORTUS, ALEXANDRIA, SYRACUSE):
         d = t.plan()
         lines += [f"{t.id}:{x['path']} {' '.join(map(str, size(t.folder, x['path'])))}" for x in d["buildings"]]
         if only and t.id not in only:

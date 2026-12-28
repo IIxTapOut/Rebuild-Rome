@@ -458,6 +458,11 @@ public final class SettlementBuilder {
      * @param floor its height, known when the job has run; whatever is in it before (not MIN_VALUE) is the height that is wanted
      */
     public static PlacementQueue.Job field(ServerLevel level, Rect r, int about, BlockState wall, @org.jetbrains.annotations.Nullable BlockState cover, java.util.concurrent.atomic.AtomicInteger floor) {
+        return field(level, r, about, wall, cover, floor, null);
+    }
+
+    /** @param quay a harbour: columns of its own buildings (in the world); around them the sea stays as it is, no beach is heaped up before its walls. Null = everywhere the same */
+    public static PlacementQueue.Job field(ServerLevel level, Rect r, int about, BlockState wall, @org.jetbrains.annotations.Nullable BlockState cover, java.util.concurrent.atomic.AtomicInteger floor, @org.jetbrains.annotations.Nullable java.util.function.BiPredicate<Integer, Integer> quay) {
         int minY = Math.max(level.getMinBuildHeight(), about - 60), top = Math.min(level.getMaxBuildHeight() - 1, about + 70), sx = r.sizeX() + 2 * FIELD_EDGE, sz = r.sizeZ() + 2 * FIELD_EDGE;
         BlockPos o = new BlockPos(r.minX() - FIELD_EDGE, top, r.minZ() - FIELD_EDGE), base = new BlockPos(o.getX(), 0, o.getZ());
         HeightGrid[] land = new HeightGrid[1];
@@ -486,7 +491,16 @@ public final class SettlementBuilder {
             floor.set(plan.floorY());
             List<PlacementQueue.Job> jobs = new ArrayList<>();
             for (int z = 0; z < sz; z += 24) for (int x = 0; x < sx; x += 24) jobs.add(fell(base, g, Rect.ofSize(x, z, Math.min(24, sx - x), Math.min(24, sz - z)), top));
-            jobs.add(PlacementQueue.terrain(base, plan, wall));
+            if (quay == null) jobs.add(PlacementQueue.terrain(base, plan, wall));
+            else {
+                java.util.Set<Long> sea = new java.util.HashSet<>();
+                BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+                for (int z = -1; z <= sz; z++) for (int x = -1; x <= sx; x++) {
+                    int wx = base.getX() + x, wz = base.getZ() + z;
+                    if (!quay.test(wx, wz) && level.isLoaded(p.set(wx, plan.floorY(), wz)) && level.getFluidState(p).is(net.minecraft.tags.FluidTags.WATER)) sea.add(net.minecraft.world.level.ChunkPos.asLong(wx, wz));
+                }
+                jobs.add(PlacementQueue.terrain(base, plan, wall, (x, z) -> !sea.contains(net.minecraft.world.level.ChunkPos.asLong(x, z))));
+            }
             if (cover != null) for (int z = 0; z < sz; z += 24) for (int x = 0; x < sx; x += 24) jobs.add(cover(base, plan, Rect.ofSize(x, z, Math.min(24, sx - x), Math.min(24, sz - z)), r.sizeX(), r.sizeZ(), cover));
             for (int z = -14; z < sz + 14; z += 48) for (int x = -14; x < sx + 14; x += 48) jobs.add(floatingLeavesCleanup(base.offset(x, 0, z), 64, minY, top));
             return PlacementQueue.sequence(jobs);

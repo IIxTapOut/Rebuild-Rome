@@ -277,7 +277,12 @@ def cothon():
     # ---- ships
     for s in (-1, 1):
         trireme(m, c + 30 * s, c - 13, G - 1, n=27, bow=1, cloth=("purple_wool", "white_wool", "yellow_wool"))
-    merchantman(m, c - 24, bz0 + 12, G - 1); merchantman(m, c + 26, bz0 + 22, G - 1, sail=("orange_wool", "white_wool"))
+    merchantman(m, c - 31, bz0 + 12, G - 1); merchantman(m, c + 31, bz0 + 22, G - 1, sail=("orange_wool", "white_wool"))
+    from harbours import pier                                             # berths for the ships that sail between the harbours
+    for s in (-1, 1):
+        pier(m, c + 12 * s, bz0, bz0 + 20, planks=f"{CEDAR}_planks", half=1)
+        for x in range(c + 12 * s - 1, c + 12 * s + 2):
+            m.set(x, G, bz0 - 1, st(CEDAR, "south"))
     # ---- channel: two towers and a chain; bridge is not needed, the quays meet round the basin
     for s in (-1, 1):
         tx, tz = c + s * (chan + 4), c + RS + 3

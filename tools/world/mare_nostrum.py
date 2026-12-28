@@ -322,6 +322,9 @@ def build(path):
             fade = smooth(1 - np.arange(len(fine)) / 45) if e == 0 else smooth(1 - np.arange(len(fine))[::-1] / 45)
             fine = fine + (q - fine[e]) * fade[:, None]
         drawn.setdefault(name, []).append((bed, fine))
+        edge = lambda q: not (6 < q[0] < SHAPE[1] - 6 and 6 < q[1] < SHAPE[0] - 6)
+        if edge(pts[0]) and not edge(fine[0]):                                  # it comes from beyond the map: no spring at the rim
+            fine = np.concatenate([np.linspace(pts[0], fine[0], 12, endpoint=False), fine])
         fine, spring = river_line(name, wide, fine, sea, river)
         along = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(fine, axis=0).T))])
         even = np.arange(0, along[-1], 0.5)

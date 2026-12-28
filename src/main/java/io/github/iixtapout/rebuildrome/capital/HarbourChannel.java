@@ -18,7 +18,7 @@ final class HarbourChannel {
     private HarbourChannel() {}
 
     /** Columns from the edge of the basin to the last one that is dug; half width of the water; depth. */
-    static final int LONGEST = 84, HALF = 4, DEEP = 5;
+    static final int LONGEST = 84, HALF = 8, DEEP = 5;
 
     /**
      * @param middle of the wonder, one block above its ground: the ground is the level of the water

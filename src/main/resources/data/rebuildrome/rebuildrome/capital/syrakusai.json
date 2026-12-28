@@ -4,5 +4,24 @@
  "town": true,
  "radius": 103,
  "map_color": "#3F82E0",
- "people": "syrakusai"
+ "people": "syrakusai",
+ "wonder": {
+  "name": "rebuildrome.wonder.syracuse",
+  "reach": 66,
+  "height": 42,
+  "mouth": 55,
+  "pieces": [
+   {
+    "path": "rebuildrome/greece/wonder/syracuse",
+    "dx": 0,
+    "dz": 21
+   },
+   {
+    "path": "rebuildrome/greece/capital/neoria",
+    "dx": 0,
+    "dz": -41,
+    "level": true
+   }
+  ]
+ }
 }
