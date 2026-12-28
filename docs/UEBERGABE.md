@@ -23,6 +23,7 @@
   (`systeme/stadt.md`). Der Durchgang fand: drei Tests mit alten Erwartungen, die alte Geländeangleichung um fertige Häuser hätte neben frei gesetzten Bauten gegraben (entfernt). `CityGameTests.theRest` prüft Markt, Münze,
   Übungsplatz, Palast, Speicher und Arena in einer echten eigenen Stadt. Bilder an Finn: Straßennetz, Entwurf der Weltkarte.
   Merken: Der erste Lauf neuer Welten im Testclient dauert acht Minuten. `roads <name>` schreibt das Netz, `tools/draw_roads.py` malt es.
+- **28.12. – Paket 0.9.0 an Finn geschickt**, wie installiert getestet → Feedback _offen_.
 - **27.12. – Paket 0.8.1 an Finn geschickt** (bepflanzte Bauplätze, Shader und Purescale zum Vergleichen, beide anfangs aus), wie installiert getestet → Feedback _offen_.
 - **27.12. – Paket 0.8.0 an Finn geschickt**, wie installiert getestet → Feedback _offen_.
 - **26.12. – Paket 0.7.0 an Finn geschickt**, er testet heute das ganze Modpack (`PROBESPIEL.md`) → Feedback _offen_.
