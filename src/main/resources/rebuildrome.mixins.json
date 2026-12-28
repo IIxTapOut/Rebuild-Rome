@@ -6,7 +6,8 @@
     "client.HumanoidModelMixin",
     "client.ItemInHandLayerMixin",
     "client.SoundEngineAccessor",
-    "client.SoundManagerAccessor"
+    "client.SoundManagerAccessor",
+    "client.WorldOpenFlowsMixin"
   ],
   "injectors": {
     "defaultRequire": 1

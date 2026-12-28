@@ -281,7 +281,7 @@ final class CapitalSites {
         RebuildRome.LOGGER.info(String.format(java.util.Locale.ROOT, "[Capital] %s at %d %d: %.0f before the trial, %.0f after it; %d of %d great buildings, %s", d.name(), q.x, q.z, q.score, v, great, all, check));
         if (p.lots.stream().noneMatch(l -> l.wish().id().equals(d.palace()))) return new Tried(null, 0, false);
         boolean good = great == all && check.faults.isEmpty() && p.wall.gates().size() > 1 && p.lots.size() > 80 && v > -240;
-        return new Tried(new Home(new BlockPos(q.x, w.floor.applyAsInt(q.x, q.z), q.z), arrival(w, p, q.x - half, q.z - half)), good ? v + 50 : v, good);
+        return new Tried(new Home(new BlockPos(q.x, w.floor.applyAsInt(q.x, q.z), q.z), arrival(w, p, q.x - half, q.z - half, w.fixed(d) != null)), good ? v + 50 : v, good);
     }
 
     /** A river in the west, as it should be. */
@@ -292,7 +292,7 @@ final class CapitalSites {
     }
 
     /** A few steps beside the road that leaves the gate with the gentlest land before it. */
-    private static int[] arrival(World w, CityPlan p, int x0, int z0) {
+    private static int[] arrival(World w, CityPlan p, int x0, int z0, boolean drawn) {
         int[] best = null;
         double least = Double.MAX_VALUE;
         for (var g : p.wall.gates()) {
@@ -303,7 +303,7 @@ final class CapitalSites {
                 if (w.land.roughWater(x, z) > w.land.roughGround(x, z)) wet++;
                 rough += Math.abs(w.land.roughGround(x, z) - w.land.roughGround(x + dx * 10, z + dz * 10));
             }
-            double cost = rough + wet * 25 + (g.side() == 2 ? 0 : g.side() == 1 ? 2 : 4);              // rather from the south, on the Appian Way
+            double cost = rough + wet * 25 + (g.side() == 2 ? 0 : (g.side() == 1 ? 2 : 4) + (drawn ? 60 : 0));              // rather from the south, on the Appian Way
             if (cost >= least) continue;
             least = cost;
             int r = 105, x = x0 + g.x() + dx * r - dz * 5, z = z0 + g.z() + dz * r + dx * 5;

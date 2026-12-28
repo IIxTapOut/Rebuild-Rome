@@ -14,14 +14,19 @@ final class MareGround {
     private MareGround() {}
 
     /** Radius of the exact ground by rank of the place, breadth of the seam around it, how far down nothing is hollow. */
-    private static final int[] EXACT = {0, 78, 132, 205};
+    private static final int[] EXACT = {0, 78, 132, 232};
     private static final int SEAM = 30, SOLID = 14;
     private static final BlockState STONE = Blocks.STONE.defaultBlockState(), WATER = Blocks.WATER.defaultBlockState(), AIR = Blocks.AIR.defaultBlockState();
+
+    /** Distance from the middle of a place. Cities are squares, and in Rome the mausoleum of Augustus stands in a corner. */
+    private static double far(MareWorld.Place t, double x, double z) {
+        return t.rank() >= 2 ? Math.max(Math.abs(x - t.x()), Math.abs(z - t.z())) : Math.hypot(x - t.x(), z - t.z());
+    }
 
     /** Does this chunk lie under a town or village? */
     static boolean town(ChunkAccess chunk) {
         int x = chunk.getPos().getMiddleBlockX(), z = chunk.getPos().getMiddleBlockZ();
-        for (MareWorld.Place t : MareWorld.places()) if (Math.hypot(t.x() - x, t.z() - z) < EXACT[t.rank()] + 14) return true;
+        for (MareWorld.Place t : MareWorld.places()) if (far(t, x, z) < EXACT[t.rank()] + 14) return true;
         for (MareWorld.Wonder w : MareWorld.wonders()) if (w.on(x, z, 14)) return true;
         return false;
     }
@@ -36,7 +41,7 @@ final class MareGround {
             if (Math.abs(x0 + 8 - t.x()) > r + SEAM + 8 || Math.abs(z0 + 8 - t.z()) > r + SEAM + 8) continue;
             if (map == null) map = MareWorld.map();
             for (int x = x0; x < x0 + 16; x++) for (int z = z0; z < z0 + 16; z++) {
-                double d = Math.hypot(x + 0.5 - t.x(), z + 0.5 - t.z()), w = Math.clamp((r + SEAM - d) / SEAM, 0, 1);
+                double d = far(t, x + 0.5, z + 0.5), w = Math.clamp((r + SEAM - d) / SEAM, 0, 1);
                 if (w > 0) column(chunk, p, x, z, map.surface(x + 0.5, z + 0.5), w * w * (3 - 2 * w));
             }
         }

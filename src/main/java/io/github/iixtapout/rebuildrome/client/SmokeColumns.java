@@ -33,12 +33,15 @@ public final class SmokeColumns {
         Vec3 cam = e.getCamera().getPosition();
         double time = mc.level.getGameTime() + e.getPartialTick().getGameTimeDeltaPartialTick(false);
         float day = Mth.clamp(Mth.cos(mc.level.getTimeOfDay(1) * Mth.TWO_PI) * 2 + 0.5f, 0, 1), rain = 1 - 0.25f * mc.level.getRainLevel(1);
+        // a shader pack hides everything near the end of the view in haze: there the smoke is drawn closer to the eye, and smaller
+        double limit = mc.gameRenderer.getDepthFar() * 0.8;
+        if (io.github.iixtapout.rebuildrome.integration.iris.Shaders.on()) limit = Math.min(limit, mc.options.getEffectiveRenderDistance() * 16 * 0.45);
         BufferBuilder out = null;
         for (int i = 0; i + 3 < v.length; i += 4) {
             double far = Math.hypot(v[i] - cam.x, v[i + 2] - cam.z);
             if (far > FAR) continue;
             if (out == null) out = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
-            column(out, e, cam, v[i], v[i + 1], v[i + 2], v[i + 3], time, day, rain * (float) Mth.clamp((FAR - far) / (FAR - FADE), 0, 1), mc.gameRenderer.getDepthFar() * 0.8);
+            column(out, e, cam, v[i], v[i + 1], v[i + 2], v[i + 3], time, day, rain * (float) Mth.clamp((FAR - far) / (FAR - FADE), 0, 1), limit);
         }
         if (out == null) return;
         var mesh = out.build();
@@ -62,12 +65,13 @@ public final class SmokeColumns {
         double cx = Math.cos(wind), cz = Math.sin(wind);
         double toX = x + 60 * cx - cam.x, toZ = z + 60 * cz - cam.z;
         boolean near = toX * cx + toZ * cz > 0;                                // seen from windward: the far end of the plume first
+        double low = Math.hypot(x - cam.x, z - cam.z) > limit ? 0 : -14;          // drawn closer it would come out of the slope
         for (int n = 0; n < COUNT; n++) {
             int i = near ? COUNT - 1 - n : n;
             double turn = time / LIFE * COUNT, age = (turn - Math.floor(turn) + i) / COUNT;                 // i-th youngest puff
             long born = (long) Math.floor(turn) - i;
             double a = hash(born, 1) * Math.PI * 2, off = Math.sqrt(hash(born, 2)) * crater * 0.55, sway = Math.sin(time / 210 + born * 1.7) * 7 * age;
-            double drift = 150 * Math.pow(age, 1.55), high = -14 + 205 * Math.pow(age, 0.72);
+            double drift = 150 * Math.pow(age, 1.55), high = low + 205 * Math.pow(age, 0.72);
             double px = x + Math.cos(a) * off * (1 - 0.5 * age) + cx * drift - cz * sway - cam.x, pz = z + Math.sin(a) * off * (1 - 0.5 * age) + cz * drift + cx * sway - cam.z, py = rim + high - cam.y;
             double size = crater * 0.62 + 52 * Math.pow(age, 0.8) + 8 * hash(born, 3), d = Math.sqrt(px * px + py * py + pz * pz);
             double alpha = Math.min(1, age / 0.05) * Math.pow(1 - age, 1.15) * 0.82 * seen * Mth.clamp((d - size * 0.5) / size, 0, 1);

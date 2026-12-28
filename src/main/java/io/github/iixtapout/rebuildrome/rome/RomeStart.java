@@ -25,4 +25,11 @@ public final class RomeStart {
             RebuildRome.LOGGER.error("[Rome] no start before its gates", e);
         }
     }
+
+    /** The game lets everybody look south at first, whatever has been asked for: whoever comes for the first time shall see the gate before him, not behind him. */
+    public static void onFirstLogin(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent event) {
+        if (!(event.getEntity() instanceof net.minecraft.server.level.ServerPlayer p) || p.level().dimension() != Level.OVERWORLD) return;
+        if (p.getStats().getValue(net.minecraft.stats.Stats.CUSTOM.get(net.minecraft.stats.Stats.PLAY_TIME)) > 0 || !p.blockPosition().closerThan(p.serverLevel().getSharedSpawnPos(), 40)) return;
+        p.connection.teleport(p.getX(), p.getY(), p.getZ(), p.serverLevel().getSharedSpawnAngle(), 0);
+    }
 }

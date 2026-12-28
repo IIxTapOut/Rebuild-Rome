@@ -1,6 +1,6 @@
 # Entwicklungsstand
 
-**Letzte Aktualisierung:** 2026-12-28 · **Meilenstein:** M10 Schritte 1–14 ✅, Schritt 15 (Features) läuft · **Mod-Version:** 0.9.0 · GAMETESTS GameTests, 369 Unit-Tests
+**Letzte Aktualisierung:** 2026-12-28 · **Meilenstein:** M10 Schritte 1–14 ✅, Schritt 15 (Features) läuft · **Mod-Version:** 0.9.0 · 177 GameTests, 369 Unit-Tests
 
 ## Kurzfassung
 **27.12.: MineColonies ist raus, die eigene Stadt hat ihr eigenes System** (`systeme/stadt.md`, ADR-0013): gründen, anklicken, bauen, in Minuten statt Stunden.

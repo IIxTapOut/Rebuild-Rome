@@ -89,9 +89,9 @@ final class CapitalWorks {
                         CapitalService.elsewhere(level, c);
                     } else {
                         city = plan;
-                        int h = 1;
-                        for (var l : plan.plan.lots) h = h * 31 + (l.wish().id() + l.rect() + l.turns() + l.level()).hashCode();
-                        RebuildRome.LOGGER.info("[Capital] plan of {}: {} lots, {}", d.name(), plan.plan.lots.size(), Integer.toHexString(h));       // in the drawn world the same whatever the seed
+                        int h = 1, inside = 0;
+                        for (var l : plan.plan.lots) if (!l.wish().site().outside()) { h = h * 31 + (l.wish().id() + l.rect() + l.turns() + l.level()).hashCode(); inside++; }
+                        RebuildRome.LOGGER.info("[Capital] plan of {}: {} lots, {} inside the walls: {}", d.name(), plan.plan.lots.size(), inside, Integer.toHexString(h));       // in the drawn world the same whatever the seed
                         var core = CityCatalog.INSTANCE.core(d.people());
                         var missing = core == null ? List.of() : core.missing(plan.plan.lots.stream().map(l -> l.wish().id()).toList());
                         if (!missing.isEmpty()) RebuildRome.LOGGER.warn("[Capital] {}: no room for {}", d.name(), missing);

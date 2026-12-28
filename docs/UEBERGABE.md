@@ -10,7 +10,7 @@
 5. **Belagerungen sind zurückgestellt** (Finn, 25.12. 03:00): halb fertig auf dem Branch `projekt/belagerungen`, nicht auf `main`. Stand und offene Fehler: `projekte/belagerungen.md`. Der Branch kennt noch MineColonies.
 
 ## Zuletzt erledigt
-- **28.12. – Welttyp „Mare Nostrum“ fertig, Version 0.9.0** (`projekte/mare-nostrum.md`, `systeme/unterwegs.md`, Brücken in `systeme/strassen.md`). Alle neun Hauptstädte und vierzehn Städte im Spiel angesehen.
+- **28.12. – Welttyp „Mare Nostrum“ fertig, Version 0.9.0** (`projekte/mare-nostrum.md`, `systeme/unterwegs.md`, Brücken in `systeme/strassen.md`). Alle neun Hauptstädte und alle 21 Städte im Spiel angesehen, das Straßennetz aus dem Spiel geprüft (31 von 31 Orten verbunden).
   Merken: Ein Garten, der innerhalb und außerhalb der Mauern gewünscht war, fiel innen weg, weil beide Wünsche denselben Schlüssel hatten (`CityCatalog.enter`). Der GameTest `drawn_cities_get_everything_drawn` passt jetzt darauf auf.
   Gezeichnete Städte heißen im Code nach sich selbst (`people` = „memphis“), ihr Volk steckt im Straßenstil (`CityStyle.of(people).road().id()`). Karte ändern: `mare_nostrum.py` → `landmarks.py` → `towns.py`, danach `TownPlansTest`.
   Konsole: `city capital <volk oder stadt> 0 0 [city]`, `citycam`, `road x0 z0 x1 z1 <volk>`, `wild <art> <x> <z>`, `ready` wartet jetzt, bis die Kamera angekommen ist.

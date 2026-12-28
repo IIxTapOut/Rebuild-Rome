@@ -14,8 +14,17 @@ Neue Version: neue Datei genauso als eigene Instanz einrichten. **Von 0.7.0 auf 
 - Reiter „Spiel“: Schwierigkeit mindestens Einfach (auf Friedlich kämpft keiner richtig). Cheats an, wenn man Dinge schnell ausprobieren will.
 - **Karte vorher erzeugen (empfohlen):** siehe unten, „Welt vorab erzeugen“.
 - **Straßen:** Die Hauptstädte auf demselben Land sind von Anfang an verbunden, Dörfer und deine Stadt hängen sich an. Die große Karte zeigt die Straßen, die du kennst.
-- Das Erstellen dauert **ein bis zwei Minuten** (Platzsuche für Rom, auf dem langsamen Testrechner knapp zwei Minuten). Nicht abbrechen.
+- „Mare Nostrum“ ist in unter einer Minute erstellt, eine zufällige Welt braucht **ein bis zwei Minuten** (Platzsuche für Rom). Nicht abbrechen.
 - Man startet vor den Toren. Rom baut sich in den ersten Minuten vor einem auf, ein Balken zeigt den Fortschritt. So lange ruckelt es.
+
+## Welt vorab erzeugen (Chunky, einmalig, empfohlen)
+Damit es beim Reisen nicht ruckelt. Befehle müssen erlaubt sein. Im Chat, wenn Rom steht:
+1. `/chunky center 0 0`
+2. `/chunky radius 3000` (Italien, Sizilien, Alpen, Karthago, ein Stück Griechenland; 142.000 Chunks, etwa 1 GB) oder `/chunky radius 2000` (63.000 Chunks, etwa 0,5 GB)
+3. `/chunky start`, und das Spiel einfach offen lassen. Anhalten mit `/chunky pause`, weiter mit `/chunky continue`, Stand mit `/chunky progress`.
+
+Der Testrechner (2 Kerne, die nebenbei auch das Bild rechnen) schafft 8 Chunks je Sekunde. Ein PC mit 6 Kernen und Grafikkarte sollte ein Mehrfaches schaffen; die Anzeige im Chat sagt nach einer Minute, wie lange es noch dauert.
+Die ganze Karte braucht niemand auf einmal. Städte und Dörfer entstehen erst, wenn du in ihre Nähe kommst.
 
 ## Die ersten Schritte
 1. Durch das Tor zum Forum, in der **Curia** mit dem Konsul sprechen: Gründungsauftrag und Ausrüstung.
@@ -45,5 +54,7 @@ Beides liegt bei und ist aus. Am besten in Rom auf der Hauptstraße testen, Bild
 - Via Romana kann beim Laden einer Welt selten abstürzen (einmal auf dem langsamen Testrechner gesehen). Neu starten hilft.
 - Belagerungen sind zurückgestellt: Tore und Mauern gehen im Krieg nicht kaputt.
 
-## Geprüft am 27.12.
-175 GameTests und 363 Unit-Tests ohne MineColonies. Im Testclient angesehen: Gründung auf Land mit 14, 26 und 34 Blöcken Höhenunterschied, Straßennetz einer ganzen Welt, Menüs, Karte, Dorfleben. Das fertige Paket installiert wie mit einer Startsoftware: Welt erstellt, Rom steht nach dreizehn Minuten auf dem langsamen Testrechner.
+## Geprüft am 28.12.
+177 GameTests und 369 Unit-Tests. Im Testclient angesehen: alle neun Hauptstädte, alle 21 Städte, die Häfen von Karthago, Piräus und Rhodos, Brücken über Nil, Donau, Po und Axius, Nildelta, Rheinschlucht, Gibraltar, Olymp, Meteora, Vesuv, Ätna,
+Stromboli, 21 der 23 kleinen Orte, die große Karte. Straßennetz: 31 von 31 Orten verbunden. Das fertige Paket installiert wie mit einer Startsoftware: Die neue Welt ist nach 40 Sekunden da, Rom steht nach acht Minuten (langsamer Testrechner). Rauch der
+Vulkane auch mit Shader sichtbar.
