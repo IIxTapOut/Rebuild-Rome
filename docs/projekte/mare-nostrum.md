@@ -63,8 +63,7 @@ Geprüft: ganze Karte in 16er-Schritten ausgerechnet (Landschaft, Gefälle, Abst
 - **Leer ist nur die Sahara:** Wüste ist ein Viertel des Landes, 58 % davon liegen über 300 Blöcke vom nächsten Ort. Größter Kreis ohne Ort und Straße: 1.200 Blöcke um −3408/5071. Überall sonst höchstens 700, meist unter 500. Die Wüste hat keine Dünen und keine Felsen.
 - **Kleine Orte (`wild`):** an Küsten keine, auf Gipfeln keine, im Gebirge drei Arten, für die es meist zu steil ist.
 - **Erze** wie in einer Zufallswelt (Stichprobe 59 Chunks), aber überall gleich verteilt. **Tiere:** am Nil keine Krokodile und Flusspferde (`nile_valley` steht in keinem Schlagwort von Naturalist), in der Steppe keine Wildpferde in der Stichprobe.
-- **Vorschläge an Finn (28.12. abends, Antwort _offen_):** 1 Wüste mit Dünenmeer, Tafelbergen, Wadis, Salzsee. 2 die vier fehlenden der Sieben Weltwunder (Zeus, Artemis, Mausoleum, Hängende Gärten) und Sagenorte (Labyrinth, Troja, Delphi, Carnac).
-  3 Naturwunder (Kappadokien, Pamukkale, Plitvice, Rheinfall, Dover, Verdon, Blaue Grotte, Weiße Wüste). 4 kleine Orte für Küste und Gebirge, Tiere je Gegend. 5 Bergbau-Gegenden und ein Reisebuch mit Belohnungen.
+- **Vorschläge an Finn (28.12. abends):** Wüste, Weltwunder, Sagenorte, Naturwunder, Küste/Gebirge/Tiere, Bergbau und Reisebuch. Seine Antwort (21:16): alles außer Bergbau und Reisebuch → `landschaft-0.10.md`.
 
 ## Technik (geprüft, was Tectonic 3.0 bietet)
 Tectonic ist ein Datenpaket aus Dichtefunktionen. Die Geländehöhe steckt in einer einzigen Zahl je Säule (`offset`): Oberfläche ≈ 128 + 128 · offset. Klima und Biome hängen an fünf weiteren (Temperatur, Feuchte, Kontinent, Erosion,

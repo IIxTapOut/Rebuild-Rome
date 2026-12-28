@@ -3,7 +3,8 @@
 **Stand:** 2026-12-28 · zuletzt bearbeitet von: Claude (Opus 5.6) · Version 0.9.2
 
 ## Nächste Aufgaben
-1. **Finns Antwort auf die Vorschläge zur Landschaft** (28.12. abends, `projekte/mare-nostrum.md` „0.9.2“): Wüste, Weltwunder, Naturwunder, Küste und Gebirge, Bergbau und Reisebuch. Erst bauen, wenn er etwas auswählt.
+1. **Landschaft und Landmarken, Version 0.10.0** (Finn, 28.12. 21:16: „alles machen, außer Nummer 6“): Plan mit Plätzen und Technik in **`projekte/landschaft-0.10.md`**. Reihenfolge: Wüste, Naturwunder, Weltwunder, Sagenorte, Küste/Gebirge/Tiere. Noch nichts davon gebaut.
+   Testwerkzeuge der KI zum Ansehen im Spiel: **`tools/testkit/README.md`**.
 2. **Finns Probespiel mit 0.9.2**: Was er zum Mittelmeer, zu den Städten und zur eigenen Stadt sagt, geht vor (`projekte/mare-nostrum.md`, `systeme/stadt.md`).
 3. Ideen für das Wasser: Hafenarbeiter, die sichtbar be- und entladen; Warenpreise, die mit den Schiffen schwanken. Nicht beauftragt.
 4. Noch ungespielt: eine Stadt über viele Stunden bis Caput Imperii (Tempo der Steuern und Preise), Ausbau der Mauer mit der Stadt.

@@ -1,0 +1,1 @@
+cd /tmp/leer; R=/home/claude/rebuild-rome/build; o=$1; shift; java -cp out:$R/classes/java/main:$R/resources/main:$(cat gson) io.github.iixtapout.rebuildrome.mare.Relief $o ${@:--1376 3599  1648 -1489  6960 -1617  -388 -418  5700 1100  2561 700} 2>&1 | grep -v Picked
