@@ -11,6 +11,7 @@ Schiffe und die neue Landschaft gibt es nur in **neuen** Welten mit dem Welttyp 
 - **Neue Häfen:** Ostia mit den Speichern des Portus, Alexandria mit dem Leuchtturm Pharos, Syrakus mit der Kralle und dem Spiegel des Archimedes. Alle sechs Häfen sind 17 Blöcke breit offen zum Meer.
 - **Landschaft:** Die Alpen sind ein durchgehender Bogen mit Tälern und Pässen. Hügel ohne Stufen, Felsen und Geröll, Felswände mit Vorsprüngen, Rissen und Bewuchs. Flüsse mit Schleifen, Sandbänken und Nebenarmen. Die Böschungen um Häfen und Wunder sind unregelmäßig statt wie mit dem Lineal gezogen.
 - **Behoben:** Der Jordan endet jetzt wirklich im Toten Meer. In 0.9.0 floss dort noch der Euphrat hinein.
+- **Behoben:** Berittene Bogenschützen, die im Kampf ihr Pferd verlieren, holen den Bogen wieder hervor, sobald sie neue Pfeile haben. Vorher behielten sie das Schwert für immer.
 - Schalter „Schiffe“ in den Einstellungen. `docs/systeme/schiffe.md`.
 
 ## 2026-12-28 – Version 0.9.0: „Mare Nostrum“, das echte Mittelmeer

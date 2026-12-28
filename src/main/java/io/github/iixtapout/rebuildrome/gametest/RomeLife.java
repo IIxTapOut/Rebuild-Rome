@@ -161,11 +161,22 @@ final class RomeLife {
     private int off;
 
     /** A husk appears before a patrol near the player. */
+    /** A monster on the street, where a patrol near by can see it: five steps ahead of a man there may be a wall. */
     private void wolf() {
-        var man = crowd.patrols.marching().stream().min(java.util.Comparator.comparingDouble(m -> m.distanceToSqr(p))).orElseThrow();
         foe = new net.minecraft.world.entity.monster.Husk(net.minecraft.world.entity.EntityType.HUSK, level);
-        foe.moveTo(net.minecraft.world.phys.Vec3.atBottomCenterOf(man.blockPosition().relative(man.getDirection(), 5)));
-        require(level.addFreshEntity(foe), "no monster");
+        var men = crowd.patrols.marching().stream().sorted(java.util.Comparator.comparingDouble(m -> m.distanceToSqr(p))).toList();
+        for (var man : men) for (int away = 5; away <= 8; away++) for (int k = 0; k < 8; k++) {
+            double turn = Math.toRadians(man.getYRot() + 45 * (k % 2 == 0 ? k / 2 : -(k + 1) / 2));      // ahead first, then to both sides
+            Vec3 at = man.position().add(-Math.sin(turn) * away, 0, Math.cos(turn) * away);
+            int c = crowd.column(at.x, at.z);
+            if (c < 0 || !crowd.map().open(c % crowd.map().w, c / crowd.map().w)) continue;
+            foe.moveTo(Vec3.atBottomCenterOf(net.minecraft.core.BlockPos.containing(at)));
+            if (!level.noCollision(foe) || !man.hasLineOfSight(foe)) continue;
+            RebuildRome.LOGGER.info("[GameTest] patrols: a monster at {}, {} blocks from a man", foe.blockPosition().toShortString(), away);
+            require(level.addFreshEntity(foe), "no monster");
+            return;
+        }
+        require(false, "no patrol on an open street among " + men.size() + " men");
     }
 
     private void next2() { act++; since = 0; }

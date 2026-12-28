@@ -171,6 +171,7 @@ public final class RiderService {
             return;
         }
         if (goal != null) release(m, goal);
+        if (slow) RiderGoal.stow(m, now);                               // his horse is gone: he shoots on foot as soon as there are new arrows
         // the commander may have ordered his own men to dismount; everybody else wants his horse back
         if (slow && enabled && !Integrations.units().owned(m)) remount(level, m);
     }

@@ -102,7 +102,7 @@ public final class RoadGameTests {
     }
 
     /** A place is founded on a road: it leads round it, and its bridge beyond is still known as a bridge, at the right points. */
-    @GameTest(template = "village", timeoutTicks = 400)
+    @GameTest(template = "village", timeoutTicks = 400, batch = "road_moved")
     public static void a_road_keeps_its_bridge_when_it_is_moved(GameTestHelper helper) {
         var level = helper.getLevel();
         for (int z = 20; z < 130; z++) for (int x = 0; x < 150; x++) for (int y = 1; y <= 5; y++) {
@@ -115,7 +115,10 @@ public final class RoadGameTests {
         int x0 = helper.absolutePos(BlockPos.ZERO).getX(), z0 = helper.absolutePos(BlockPos.ZERO).getZ(), k0 = 0, k1 = 0;
         for (int k = 0; k < road.points(); k++) { if (road.px[k] <= x0 + 112) k0 = k; if (road.px[k] <= x0 + 130) k1 = k; }
         road.spans = java.util.List.of(new io.github.iixtapout.rebuildrome.road.BridgeRules.Span(k0, k1, helper.absolutePos(new BlockPos(0, 5, 0)).getY(), true, 2, 9.5));        // as measured for the boats
-        int moved = RoadService.goRound(level, "s:test", (x, z) -> Math.abs(x - x0 - 62) < 6 && Math.abs(z - z0 - 75) < 12);
+        int mid = 0;
+        while (road.px[mid] < x0 + 62) mid++;
+        double mx = road.px[mid], mz = road.pz[mid];                               // on the road itself, wherever it runs: the village of a test next door may have pushed it aside
+        int moved = RoadService.goRound(level, "s:test", (x, z) -> Math.abs(x - mx) < 6 && Math.abs(z - mz) < 12);
         var now = RoadState.get(level).roads().stream().filter(r -> r.id.equals(road.id)).findFirst().orElseThrow();
         helper.assertTrue(moved >= 1 && now != road, "the road was not moved");
         helper.assertTrue(now.spans.size() == 1, "its bridge is gone: " + now.spans);

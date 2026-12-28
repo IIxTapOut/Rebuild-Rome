@@ -14,6 +14,8 @@
   Ausfahrt, Durchfahrten unter Brücken an Donau, Oder und Nil, Mitfahren und Abkürzen, Menüs. Straßennetz: alle Orte auf einem Netz, keine Straße über einen Seeweg.
   Merken: Nach jeder Änderung der Karte auch `seaways.py` laufen lassen (50 s). Es prüft Tiefe, Kurven, Zusammenstöße und die Häfen selbst. Neue Modelle: `tools/ships/shipyard.py`, Bild ohne Spiel mit `--look`.
   Konsole: `hour <Linie> <Schiff> <Tick>` stellt die Weltzeit so, dass das Schiff dort ist, `chase <Linie> <Schiff> x y z` hält die Kamera daneben, `chase off`, `ships cost` misst, `bell <Hafen>`, `act <Befehl>`.
+  Drei GameTests hingen vom Zufall ab (Monster hinter einer Mauer, Straße neben einem fremden Dorf, Köcher der Reiter) und sind fest. Beim dritten steckte ein echter Fehler dahinter: abgeworfene Schützen behielten das Schwert.
+  Paket testen: Städte entstehen nur für Spieler im Überlebens- oder Kreativmodus. Als Zuschauer wartet man vergeblich auf Ostia.
   Neue Bauplätze, Häfen und Seewege sperrt `RoadService.Terrain.blocked` für Straßen, auch bevor etwas gebaut ist: Vorher lief eine Straße durch den Hafen von Alexandria.
 - **28.12. – Welttyp „Mare Nostrum“ fertig, Version 0.9.0** (`projekte/mare-nostrum.md`, `systeme/unterwegs.md`, Brücken in `systeme/strassen.md`). Alle neun Hauptstädte und alle 21 Städte im Spiel angesehen, das Straßennetz aus dem Spiel geprüft (31 von 31 Orten verbunden).
   Merken: Ein Garten, der innerhalb und außerhalb der Mauern gewünscht war, fiel innen weg, weil beide Wünsche denselben Schlüssel hatten (`CityCatalog.enter`). Der GameTest `drawn_cities_get_everything_drawn` passt jetzt darauf auf.
@@ -28,6 +30,7 @@
   (`systeme/stadt.md`). Der Durchgang fand: drei Tests mit alten Erwartungen, die alte Geländeangleichung um fertige Häuser hätte neben frei gesetzten Bauten gegraben (entfernt). `CityGameTests.theRest` prüft Markt, Münze,
   Übungsplatz, Palast, Speicher und Arena in einer echten eigenen Stadt. Bilder an Finn: Straßennetz, Entwurf der Weltkarte.
   Merken: Der erste Lauf neuer Welten im Testclient dauert acht Minuten. `roads <name>` schreibt das Netz, `tools/draw_roads.py` malt es.
+- **28.12. abends – Paket 0.9.1 an Finn geschickt**, wie installiert getestet (neue Welt, Rom und Ostia gebaut, Hafenmenü über die Glocke) → Feedback _offen_.
 - **28.12. – Paket 0.9.0 an Finn geschickt**, wie installiert getestet → Feedback _offen_.
 - **27.12. – Paket 0.8.1 an Finn geschickt** (bepflanzte Bauplätze, Shader und Purescale zum Vergleichen, beide anfangs aus), wie installiert getestet → Feedback _offen_.
 - **27.12. – Paket 0.8.0 an Finn geschickt**, wie installiert getestet → Feedback _offen_.

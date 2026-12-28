@@ -65,16 +65,26 @@ public final class RiderGameTests {
         });
         // the quiver runs out: they draw the sword and come within reach, until there are new arrows
         boolean[] sword = new boolean[2];
-        for (int t = 520; t <= 1590; t += 10) h.runAfterDelay(t, () -> {
-            for (Mob a : archers) {
-                boolean bow = a.getMainHandItem().getItem() instanceof net.minecraft.world.item.BowItem;
-                if (!bow && a.isAlive()) sword[0] = true;
-                else if (bow && sword[0]) sword[1] = true;
-            }
-        });
+        int[] drawn = new int[archers.size()], back = new int[archers.size()];
+        for (int t = 520; t <= 1590; t += 10) {
+            int now = t;
+            h.runAfterDelay(t, () -> {
+                for (int i = 0; i < archers.size(); i++) {
+                    Mob a = archers.get(i);
+                    if (!a.isAlive()) continue;
+                    boolean bow = a.getMainHandItem().getItem() instanceof net.minecraft.world.item.BowItem;
+                    if (!bow && drawn[i] == 0) { sword[0] = true; drawn[i] = now; }
+                    else if (bow && drawn[i] > 0 && back[i] == 0) { sword[1] = true; back[i] = now; }
+                }
+            });
+        }
         h.runAfterDelay(1600, () -> {
+            RebuildRome.LOGGER.info("[GameTest] horse archers: sword drawn at {}, bow again at {}, health {}, enemies {}", java.util.Arrays.toString(drawn), java.util.Arrays.toString(back),
+                    archers.stream().map(m -> (int) m.getHealth()).toList(), foot.stream().filter(Mob::isAlive).count());
             h.assertTrue(sword[0], "their arrows never run out");
             h.assertTrue(sword[1], "they never get new arrows");
+            for (int i = 0; i < drawn.length; i++)                         // also those whose horse has been killed meanwhile
+                h.assertTrue(!archers.get(i).isAlive() || drawn[i] == 0 || drawn[i] > 1000 || back[i] > 0, "one keeps the sword for good: " + java.util.Arrays.toString(back));
             clear(archers, foot);
             h.succeed();
         });

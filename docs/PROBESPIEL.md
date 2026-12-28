@@ -7,7 +7,7 @@
 2. Instanz-Einstellungen → **Java und Speicher** → 6 bis 8 GB.
 3. **Spielen.** Der erste Start dauert länger.
 
-Neue Version: neue Datei genauso als eigene Instanz einrichten. **Von 0.7.0 auf 0.8.0 am besten eine neue Welt beginnen:** MineColonies ist weg, alte Städte müssen neu gegründet werden, und Roms neue Bauten entstehen nur in neuen Welten. **Von 0.8.x auf 0.9.0 geht die alte Welt weiter:** den Ordner der Welt aus `saves` der alten Instanz in `saves` der neuen kopieren (Instanz → Ordner öffnen). Das gezeichnete Mittelmeer gibt es nur in einer neuen Welt.
+Neue Version: neue Datei genauso als eigene Instanz einrichten. **Von 0.7.0 auf 0.8.0 am besten eine neue Welt beginnen:** MineColonies ist weg, alte Städte müssen neu gegründet werden, und Roms neue Bauten entstehen nur in neuen Welten. **Von 0.8.x auf 0.9.0 geht die alte Welt weiter:** den Ordner der Welt aus `saves` der alten Instanz in `saves` der neuen kopieren (Instanz → Ordner öffnen). Das gezeichnete Mittelmeer gibt es nur in einer neuen Welt. **Von 0.9.0 auf 0.9.1:** Zufallswelten gehen weiter. Für „Mare Nostrum“ eine neue Welt beginnen: Die Karte hat sich geändert, in einer Welt aus 0.9.0 gäbe es Kanten zwischen altem und neuem Land, und Schiffe fahren dort nicht.
 
 ## Welt erstellen
 - **Neue Welt**, Reiter „Welt“ → **Welttyp „Mare Nostrum“** (der letzte in der Reihe: mit **Umschalt+Klick** auf den Knopf kommt er sofort). „Standard“ gibt weiter eine zufällige Welt.
@@ -61,6 +61,6 @@ Beides liegt bei und ist aus. Am besten in Rom auf der Hauptstraße testen, Bild
 - Belagerungen sind zurückgestellt: Tore und Mauern gehen im Krieg nicht kaputt.
 
 ## Geprüft am 28.12.
-177 GameTests und 369 Unit-Tests. Im Testclient angesehen: alle neun Hauptstädte, alle 21 Städte, die Häfen von Karthago, Piräus und Rhodos, Brücken über Nil, Donau, Po und Axius, Nildelta, Rheinschlucht, Gibraltar, Olymp, Meteora, Vesuv, Ätna,
-Stromboli, 21 der 23 kleinen Orte, die große Karte. Straßennetz: 31 von 31 Orten verbunden. Das fertige Paket installiert wie mit einer Startsoftware: Die neue Welt ist nach 40 Sekunden da, Rom steht nach acht Minuten (langsamer Testrechner). Rauch der
-Vulkane auch mit Shader sichtbar.
+180 GameTests und 375 Unit-Tests. Im Testclient angesehen: alle neun Hauptstädte, alle 21 Städte, alle sechs großen Häfen mit offener Einfahrt, neun Schiffsmodelle, Durchfahrten unter den Brücken an Donau und Oder, Mitfahren und Abkürzen, Brücken über
+Nil, Donau, Po und Axius, Nildelta, Rheinschlucht, Gibraltar, Olymp, Meteora, Vesuv, Ätna, Stromboli, 21 der 23 kleinen Orte, die große Karte. Straßennetz: alle Orte verbunden, keine Straße kreuzt einen Seeweg. Das fertige Paket installiert wie mit
+einer Startsoftware: Die neue Welt ist nach 40 Sekunden da, Rom steht nach knapp acht Minuten, Ostia mit Hafen zwei Minuten nach der Ankunft dort (langsamer Testrechner). Rauch der Vulkane auch mit Shader sichtbar (0.9.0).
