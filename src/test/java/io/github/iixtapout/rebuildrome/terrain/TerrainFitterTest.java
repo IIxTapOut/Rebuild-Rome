@@ -49,6 +49,25 @@ class TerrainFitterTest {
         }
     }
 
+    /** Slopes with steps that wander: never beyond floor and land, never a cliff, and no longer in one straight line. */
+    @Test
+    void frayedSlopesStayBetweenFloorAndLand() {
+        HeightGrid g = HeightGrid.of(120, 100, (x, z) -> 64 + z / 8);
+        Footprint fp = new Footprint(40, 40, 79, 59);
+        TerrainFitter.Params wide = new TerrainFitter.Params(96, 10, 28, 1, 1.2);
+        TerrainPlan plain = TerrainFitter.fitWithFloor(g, fp, 64, wide), plan = plain.frayed(1000, -500);
+        int moved = 0, steep = 0;
+        for (int z = 0; z < g.depth(); z++) for (int x = 0; x < g.width(); x++) {
+            int t = plan.targetHeight(x, z);
+            assertTrue(t >= Math.min(64, g.get(x, z)) && t <= Math.max(64, g.get(x, z)), "beyond floor and land at " + x + "," + z);
+            if (x >= fp.minX() && x <= fp.maxX() && z >= fp.minZ() && z <= fp.maxZ()) assertEquals(64, t);
+            if (t != plain.targetHeight(x, z)) moved++;
+            if (x > 0 && Math.abs(t - plan.targetHeight(x - 1, z)) > 2) steep++;
+        }
+        assertTrue(steep < 12, steep + " cliffs");
+        assertTrue(moved > 200, "still as with a ruler: " + moved);
+    }
+
     @Test
     void singleSpikeDoesNotRaiseTheFloor() {
         HeightGrid g = HeightGrid.of(40, 40, (x, z) -> (x == 20 && z == 20) ? 80 : 64);

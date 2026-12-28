@@ -662,6 +662,8 @@ public final class RoadService {
          */
         private static final double SURFACE = -0.703125;
 
+        /** Wonders right beside one of the ends. */
+        final java.util.Set<io.github.iixtapout.rebuildrome.mare.MareWorld.Wonder> near = new java.util.HashSet<>();
         final Map<Long, Integer> rough = new java.util.concurrent.ConcurrentHashMap<>();
 
         /**
@@ -703,7 +705,9 @@ public final class RoadService {
             for (int[] r : rects) if (x >= r[0] && x <= r[2] && z >= r[1] && z <= r[3]) return true;
             for (int[] c : circles) if (Math.hypot(x - c[0], z - c[1]) < c[2]) return true;
             for (var c : cities) if (io.github.iixtapout.rebuildrome.city.CityWalls.within(c, x, z, 12)) return true;
-            return drawn != null && io.github.iixtapout.rebuildrome.sea.Seaways.berth(x, z);              // no bridge where the boats lie
+            if (drawn == null) return false;
+            for (var w : io.github.iixtapout.rebuildrome.mare.MareWorld.wonders()) if (w.on(x, z, near.contains(w) ? -18 : 4)) return true;                  // the great harbours and other wonders have their place before they are built
+            return io.github.iixtapout.rebuildrome.sea.Seaways.berth(x, z) || io.github.iixtapout.rebuildrome.sea.Seaways.lane(x, z);              // no bridge where the boats lie, none over the ways of the great ships
         }
     }
 
@@ -726,6 +730,7 @@ public final class RoadService {
             else if (n.settlement != null) t.rects.add(new int[]{n.minX - 8, n.minZ - 8, n.maxX + 8, n.maxZ + 8});
             else t.circles.add(new int[]{n.center.getX(), n.center.getZ(), 48});
         }
+        for (var w : io.github.iixtapout.rebuildrome.mare.MareWorld.wonders()) if (w.on(ea[0], ea[1], 24) || w.on(eb[0], eb[1], 24)) t.near.add(w);
         // the ends' own areas: the road may only touch them at the end point
         for (Node n : List.of(a, b)) {
             if (n.key.startsWith("p:") || n.key.startsWith("j:")) continue;

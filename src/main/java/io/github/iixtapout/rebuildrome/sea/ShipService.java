@@ -240,6 +240,7 @@ public final class ShipService {
 
     /** Surface of quay or jetty nearest to a place: where one can stand. */
     static BlockPos footing(ServerLevel level, int x, int z) {
+        if (!level.hasChunk(x >> 4, z >> 4)) return null;
         BlockPos p = level.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, new BlockPos(x, 0, z));
         return level.getFluidState(p.below()).isEmpty() ? p : null;
     }

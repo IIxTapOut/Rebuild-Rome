@@ -41,6 +41,7 @@ public final class MareGenerator extends NoiseBasedChunkGenerator {
                              net.minecraft.world.level.StructureManager structures, net.minecraft.world.level.chunk.ChunkAccess chunk, net.minecraft.world.level.levelgen.GenerationStep.Carving step) {
         if (!MareGround.town(chunk)) super.applyCarvers(level, seed, random, biomes, structures, chunk, step);
         MareShore.dry(chunk);
+        MareShore.crumbs(chunk);
     }
 
     /** Pools of lava in the meadows, and springs that would run down a wall of rock as a curtain. In the high mountains springs of water stay, there they are waterfalls. */

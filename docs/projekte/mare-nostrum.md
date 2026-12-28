@@ -47,6 +47,14 @@ Brücken „richtig schön und passend zur Umgebung“, weniger Oasen und nicht 
 - **Namen** (`MareLands`, `MareTravel`, `client/LandBanner`, `integration/journeymap/JourneyMapLands`): auf der großen Karte und beim ersten Betreten. Einstellung `mare.placeNames`.
 - **Rauch** (`client/SmokeColumns`): aus großer Entfernung sichtbar, auch wenn der Berg selbst noch nicht geladen ist.
 
+### 0.9.1 (28.12., Finn 10:31): Landschaft, Häfen, Leben auf dem Wasser
+- **Flüsse** (`mare_nostrum.py`): Schleifen, wechselnde Breite, Sandbänke, Inseln und Nebenarme, dazwischen bleibt immer eine tiefe Fahrrinne. Fluss- und Uferhöhe gelten im Spiel auf den Block genau (`MareGround.loose`, `shift`);
+  vorher hob das Rauschen des Generators das Bett stellenweise um bis zu 9 Blöcke. **Jordan:** In 0.9.0 lief der Euphrat bis zum Toten Meer weiter, das ist behoben.
+- **Alpen** als Bogen mit Haupttälern und Pässen, Schnee nur oben. **Hügel** mit ausgefransten Stufen (`MareMap.surface`), Felsen und Geröll. **Felswände** (`MareRock`, `MareShore.cliffs`) in Schichten mit Vorsprüngen, Rissen und
+  Bewuchs, je Gegend eine andere Gesteinsart.
+- **Häfen** Ostia, Alexandria, Syrakus (`systeme/hauptstaedte.md`), **Schiffe, Boote, Stege** (`systeme/schiffe.md`).
+- Reihenfolge nach einer Änderung der Karte: `mare_nostrum.py` → `landmarks.py` → `towns.py` → **`seaways.py`**, danach `TownPlansTest`, `MareWaterTest`, `SeawaysTest`.
+
 ## Technik (geprüft, was Tectonic 3.0 bietet)
 Tectonic ist ein Datenpaket aus Dichtefunktionen. Die Geländehöhe steckt in einer einzigen Zahl je Säule (`offset`): Oberfläche ≈ 128 + 128 · offset. Klima und Biome hängen an fünf weiteren (Temperatur, Feuchte, Kontinent, Erosion,
 Grate). Der Welttyp ersetzt genau diese sechs durch unsere Karte und behält den Rest (3D-Rauschen, Höhlen, Erze, Grundwasser, Oberflächenregeln, Biome von Nature's Spirit, Vegetation).

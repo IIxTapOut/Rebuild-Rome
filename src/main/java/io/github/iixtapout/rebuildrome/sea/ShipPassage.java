@@ -43,14 +43,14 @@ public final class ShipPassage {
 
     /** Where he wants to go ashore. */
     private record Ticket(int ship, String goal) {}
-    private record Trip(ServerPlayer p, String goal, int at, ChunkPos land) {}
+    private record Trip(ServerPlayer p, String goal, int at) {}
 
     private static final Map<UUID, Ticket> TICKETS = new HashMap<>();
     private static final List<Trip> TRIPS = new ArrayList<>();
     /** Ships whose arrival has been rung in. */
     private static final Set<Integer> RUNG = new HashSet<>();
     private static final TicketType<ChunkPos> WAY = TicketType.create("rebuildrome_passage", Comparator.comparingLong(ChunkPos::toLong), 200);
-    private static final int DARK = 28, LATEST = 600, AROUND = 4;
+    private static final int DARK = 28, LATEST = 2400, AROUND = 4;
 
     static void clear() { TICKETS.clear(); TRIPS.clear(); RUNG.clear(); }
 
@@ -96,6 +96,25 @@ public final class ShipPassage {
         return landing(level, key(c));
     }
 
+    /** The land that has to be there before somebody can be put ashore: the pier or jetty, or the meadow behind a harbour that has not been built yet. */
+    private static ChunkPos land(ServerLevel level, String key) {
+        double[] m = middle(key);
+        Seaways.Harbour h = key.startsWith("port:") ? Seaways.harbour(key.substring(5)) : null;
+        if (h == null || ShipService.stands(level, h.id())) return ShipService.chunk(m[0], m[1]);
+        int[] b = beach(h);
+        return ShipService.chunk(b[0], b[1]);
+    }
+
+    /** Beside the building site of a harbour, near the sea: the first dry place on the drawn map (behind it lies the city). */
+    private static int[] beach(Seaways.Harbour h) {
+        for (int out = 40; out >= -80; out -= 10) for (int side = -1; side <= 1; side += 2) {
+            int x = h.x() + h.fx() * out - h.fz() * side * 84, z = h.z() + h.fz() * out + h.fx() * side * 84;
+            double g = MareWorld.map().ground(x, z);
+            if (g >= 64 && g < 74) return new int[]{x, z};
+        }
+        return new int[]{h.x() - h.fx() * 84, h.z() - h.fz() * 84};
+    }
+
     /** Where a traveller stands who arrives at this place without his ship. */
     private static BlockPos landing(ServerLevel level, String key) {
         double[] m = middle(key);
@@ -112,11 +131,12 @@ public final class ShipPassage {
             BlockPos p = ShipService.footing(level, h.bell()[0] + 3 * h.fx(), h.bell()[1] + 3 * h.fz());
             if (p != null) return p;
         }
-        for (int k = 70; k < 160; k += 6) {                                                      // still a meadow: on dry land behind it
-            BlockPos p = ShipService.footing(level, h.x() - h.fx() * k, h.z() - h.fz() * k);
+        int[] b = beach(h);
+        for (int r = 0; r < 24; r += 4) for (int e = 0; e < 4; e++) {
+            BlockPos p = ShipService.footing(level, b[0] + (e == 0 ? r : e == 1 ? -r : 0), b[1] + (e == 2 ? r : e == 3 ? -r : 0));
             if (p != null) return p;
         }
-        return Duty.surface(level, (int) m[0], (int) m[1]);
+        return Duty.surface(level, b[0], b[1]);
     }
 
     // ------------------------------------------------------------------ the page
@@ -171,8 +191,11 @@ public final class ShipPassage {
         return RomeNetwork.page(p, "harbour", t);
     }
 
+    /** The page of a harbour as its bell shows it. */
+    public static boolean bell(ServerPlayer p, String harbour) { return page(p, "port:" + harbour); }
+
     /** Somebody has clicked at a ship. */
-    static void open(ServerPlayer p, ShipEntity s) {
+    public static void open(ServerPlayer p, ShipEntity s) {
         if (p.getVehicle() == s) { aboard(p, s); return; }
         Seaways.Call c = s.call();
         if (c != null && goal(c)) page(p, key(c));
@@ -259,18 +282,23 @@ public final class ShipPassage {
         }
         if (p.getLastHurtByMob() != null && p.tickCount - p.getLastHurtByMobTimestamp() < 160) return no(p, "fight");
         if (pays && !pay(p, fare(from, goal))) return false;
-        TICKETS.remove(p.getUUID());
+        depart(p, goal);
+        return true;
+    }
+
+    /** The curtain falls; he goes ashore as soon as the land over there is ready. */
+    private static void depart(ServerPlayer p, String goal) {
+        ServerLevel level = p.server.overworld();
+        if (TICKETS.containsKey(p.getUUID())) TICKETS.remove(p.getUUID());
         if (p.getVehicle() instanceof ShipEntity) p.stopRiding();
-        double[] to = middle(goal);
-        ChunkPos at = ShipService.chunk(to[0], to[1]);
+        ChunkPos at = land(level, goal);
         level.getChunkSource().addRegionTicket(WAY, at, AROUND, at);
         CompoundTag t = new CompoundTag();
         t.putString("to", Component.Serializer.toJson(name(goal), level.registryAccess()));
         t.putBoolean("sea", true);
         RomeNetwork.page(p, "ride", t);
         TRIPS.removeIf(x -> x.p == p);
-        TRIPS.add(new Trip(p, goal, p.server.getTickCount() + DARK, at));
-        return true;
+        TRIPS.add(new Trip(p, goal, p.server.getTickCount() + DARK));
     }
 
     private static boolean leave(ServerPlayer p, ShipEntity s) {
@@ -300,8 +328,9 @@ public final class ShipPassage {
             Trip t = it.next();
             boolean gone = t.p.hasDisconnected() || !t.p.isAlive();
             t.p.invulnerableTime = 30;
-            if (!gone && (now < t.at || now < t.at + LATEST && !level.isPositionEntityTicking(t.land.getMiddleBlockPosition(64)))) {
-                level.getChunkSource().addRegionTicket(WAY, t.land, AROUND, t.land);
+            ChunkPos land = land(level, t.goal);
+            if (!gone && (now < t.at || now < t.at + LATEST && !level.isPositionEntityTicking(land.getMiddleBlockPosition(64)))) {
+                level.getChunkSource().addRegionTicket(WAY, land, AROUND, land);
                 continue;
             }
             it.remove();
@@ -324,8 +353,7 @@ public final class ShipPassage {
                 double[] m = middle(goal);
                 if (Math.hypot(m[0] - s.getX(), m[1] - s.getZ()) > 260) continue;
                 it.remove();                                                                    // no harbour yet: a boat takes him to the beach
-                p.stopRiding();
-                CarriageService.bring(p, landing(level, goal), p.getYRot());
+                depart(p, goal);
                 p.sendSystemMessage(t("beach", name(goal)).withStyle(ChatFormatting.GOLD));
             }
         }
@@ -368,7 +396,7 @@ public final class ShipPassage {
         String goal = s.aboard.remove(p.getUUID());
         if (goal == null) return;
         s.setDirty();
-        CarriageService.bring(p, landing(p.server.overworld(), goal), 0);
+        depart(p, goal);
         p.sendSystemMessage(t("meanwhile", name(goal)).withStyle(ChatFormatting.GOLD));
     }
 

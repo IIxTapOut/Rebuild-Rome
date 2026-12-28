@@ -1,6 +1,6 @@
 # Probespiel – Anleitung für Finn
 
-**Paket:** `RebuildRome-0.9.0.mrpack` (die KI baut es mit `./gradlew build && python3 tools/build_mrpack.py` und schickt es im Chat). Nur für den eigenen Gebrauch.
+**Paket:** `RebuildRome-0.9.1.mrpack` (die KI baut es mit `./gradlew build && python3 tools/build_mrpack.py` und schickt es im Chat). Nur für den eigenen Gebrauch.
 
 ## Installieren (Modrinth App)
 1. Datei auf den PC laden. In der App in der Seitenleiste **neue Instanz erstellen → Modpack hochladen** und die `.mrpack` wählen. Die App lädt Minecraft 1.21.1, NeoForge, Java und alle Mods selbst.
@@ -36,6 +36,12 @@ Die ganze Karte braucht niemand auf einmal. Städte und Dörfer entstehen erst, 
 ## Tasten und Befehle
 `G` Stadtplan · `K` Fähigkeiten und Gefolge · `H` Legionsbefehle · `N` Pferd · `O` Leibwache. Alles unter Steuerung → „Rebuild Rome“ änderbar.
 `/senat` · `/rom leute` · `/rom orte` · `/rom ludus` · `/rom denkmal` · `/rom handel` · `/domus`
+
+## Schiffe (neu in 0.9.1, nur in neuen Welten mit „Mare Nostrum“)
+- Nächster Hafen: **Ostia**, gut 450 Blöcke südwestlich von Rom. Am Pier die **Glocke** läuten oder das Schiff anklicken: Ziele, Preis, Wartezeit. „Mitfahren“ (Ostia – Syrakus etwa 14 Minuten) oder „Abkürzen“.
+- An Bord zeigt ein Rechtsklick auf das Schiff die Restzeit. Am Ziel gehst du von selbst an Land.
+- Boote siehst du auf allen großen Flüssen. Schön anzusehen: Nil bei Memphis, Rheinschlucht, Donaubrücken.
+- Zu viel für den PC? Einstellungen → „Schiffe“ aus.
 
 ## Shader und Purescale vergleichen
 Beides liegt bei und ist aus. Am besten in Rom auf der Hauptstraße testen, Bildrate mit `F7` oder `F3`.

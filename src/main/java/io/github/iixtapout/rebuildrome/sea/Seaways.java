@@ -192,6 +192,10 @@ public final class Seaways {
         return false;
     }
 
+    /** Do great ships sail here? They pass under no bridge. */
+    public static boolean lane(int x, int z) { load(); return LANES.contains(key(x >> 4, z >> 4)); }
+
+    private static final java.util.Set<Long> LANES = new java.util.HashSet<>();
     private static final double BERTH = 34;
     private static final Map<Long, List<Jetty>> BERTHS = new java.util.HashMap<>();
     private static long key(int cx, int cz) { return (long) cx << 32 ^ cz & 0xFFFFFFFFL; }
@@ -246,6 +250,10 @@ public final class Seaways {
                 }
                 for (int k = 0; k < track.n; k++) track.along[k + 1] = track.along[k] + (float) Math.hypot(track.x(k + 1) - track.x(k), track.z(k + 1) - track.z(k));
                 out.add(track);
+                if (track.kind.equals("sea")) for (int k = 0; k < track.n; k++) for (double u = 0; u < 1; u += 0.5) {
+                    int cx = (int) Math.floor(track.x(k) + u * (track.x(k + 1) - track.x(k))) >> 4, cz = (int) Math.floor(track.z(k) + u * (track.z(k + 1) - track.z(k))) >> 4;
+                    for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) LANES.add(key(cx + i, cz + j));
+                }
             }
             List<Harbour> h = new ArrayList<>();
             for (JsonElement e : o.getAsJsonArray("harbours")) {

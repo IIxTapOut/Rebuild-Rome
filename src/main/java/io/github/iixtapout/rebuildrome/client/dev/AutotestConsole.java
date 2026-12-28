@@ -96,6 +96,8 @@ final class AutotestConsole {
                 case "village", "link", "walk", "gate", "centre", "grow", "roadpoint", "gallery", "building", "army", "column" -> server.submit(() -> VillageScenes.run(server.overworld(), server.getPlayerList().getPlayers().get(0), s)).join();
                 case "city" -> { if (!server.submit(() -> CityScenes.run(server.overworld(), s.split("\\s+"))).join()) { line--; wait = 20; } }
                 case "chase" -> { chase = arg.equals("off") ? null : arg.split("\\s+"); if (chase != null && !chase(mc) && late++ < 1200) { line--; wait = 1; } else { if (chase != null) wait = 6; late = 0; } }
+                case "bell" -> server.submit(() -> { var p0 = server.getPlayerList().getPlayers().get(0); if (arg.isEmpty() && p0.getVehicle() instanceof io.github.iixtapout.rebuildrome.sea.ShipEntity ship) io.github.iixtapout.rebuildrome.sea.ShipPassage.open(p0, ship); else io.github.iixtapout.rebuildrome.sea.ShipPassage.bell(p0, arg); }).join();
+                case "view" -> mc.options.setCameraType(net.minecraft.client.CameraType.values()[Integer.parseInt(arg)]);
                 case "ships" -> {                                                        // ships on|off: the setting; ships cost: what they take
                     if (!arg.equals("cost")) { io.github.iixtapout.rebuildrome.core.RRConfig.SHIPS.set(arg.equals("on")); break; }
                     int n = 0;
@@ -112,6 +114,8 @@ final class AutotestConsole {
                         }
                         n++;
                     }
+                    for (var e : mc.level.entitiesForRendering()) if (e instanceof io.github.iixtapout.rebuildrome.sea.ShipEntity ship)
+                        RebuildRome.LOGGER.info("[Console] ship {} {} at {} {} pose {} time {} ticks {} server time {}", ship.track() == null ? "moored" : ship.track().name, ship.number(), ship.getX(), ship.getZ(), ship.now(), mc.level.getGameTime(), ship.tickCount, server.overworld().getGameTime());
                     RebuildRome.LOGGER.info("[Console] {} ships in sight, {} ms a frame to draw them, {} fps, server {} ms a tick", n, String.format(java.util.Locale.ROOT, "%.3f", all / 40e6), mc.getFps(), String.format(java.util.Locale.ROOT, "%.4f", io.github.iixtapout.rebuildrome.sea.ShipService.cost()));
                 }
                 case "hour" -> {                                                         // hour <track> <ship> <tick of its round>: turns the clock of the world on until that ship is there
@@ -121,6 +125,7 @@ final class AutotestConsole {
                     server.submit(() -> {
                         long now = server.overworld().getGameTime(), to = now + Math.floorMod(Long.parseLong(g[2]) - (long) t.hour(k, now), (long) t.period());
                         server.getWorldData().overworldData().setGameTime(to);
+                        server.getPlayerList().broadcastAll(new net.minecraft.network.protocol.game.ClientboundSetTimePacket(to, server.overworld().getDayTime(), false));
                         RebuildRome.LOGGER.info("[Console] {} {} at {} {}", g[0], k, t.pose(k, to, java.util.List.of()), t.call(k, to));
                     }).join();
                 }

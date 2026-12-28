@@ -62,10 +62,10 @@ public final class HarbourScreen extends Screen {
         for (int k = 0; k < lines().size(); k++) {
             CompoundTag c = lines().getCompound(k);
             boolean can = rich || data.getInt("denarii") >= c.getInt("fare");
-            Button go = RomanButton.builder(t("board"), b -> send("board " + c.getInt("ship") + " " + c.getString("goal"))).bounds(left + W - 140, top + 50 + k * ROW, 66, 18).build();
+            Button go = RomanButton.builder(t("board"), b -> send("board " + c.getInt("ship") + " " + c.getString("goal"))).bounds(left + W - 134, top + 50 + k * ROW, 63, 18).build();
             go.active = can && c.getBoolean("here");
             go.setTooltip(net.minecraft.client.gui.components.Tooltip.create(t(c.getBoolean("here") ? "board.hint" : "board.wait")));
-            Button fast = RomanButton.builder(t("skip"), b -> send("skip " + data.getString("from") + " " + c.getString("goal"))).bounds(left + W - 72, top + 50 + k * ROW, 66, 18).build();
+            Button fast = RomanButton.builder(t("skip"), b -> send("skip " + data.getString("from") + " " + c.getString("goal"))).bounds(left + W - 69, top + 50 + k * ROW, 63, 18).build();
             fast.active = can;
             fast.setTooltip(net.minecraft.client.gui.components.Tooltip.create(t("skip.hint")));
             addRenderableWidget(go);
@@ -104,7 +104,13 @@ public final class HarbourScreen extends Screen {
             boolean here = c.getBoolean("here");
             int at = top + 49 + k * ROW;
             g.drawString(font, json(c.getString("name")).copy().withStyle(ChatFormatting.BOLD).append(Component.literal("  " + c.getInt("fare") + " D").withStyle(s -> s.withBold(false).withColor(MUTED))), left + 10, at, INK, false);
-            g.drawString(font, t(here ? "leaves" : "comes", t("kind." + c.getString("kind")), span(left(c.getInt("wait")))), left + 10, at + 10, here ? GREEN : MUTED, false);
+            Component when = t(here ? "leaves" : "comes", t("kind." + c.getString("kind")), span(left(c.getInt("wait"))));
+            float fit = Math.min(1, (W - 148f) / font.width(when));                                  // long names in small letters, not under the button
+            g.pose().pushPose();
+            g.pose().translate(left + 10, at + 10 + (1 - fit) * 4, 0);
+            g.pose().scale(fit, fit, 1);
+            g.drawString(font, when, 0, 0, here ? GREEN : MUTED, false);
+            g.pose().popPose();
         }
         if (lines().isEmpty()) g.drawString(font, t("none"), left + 10, top + 52, MUTED, false);
         int men = data.getInt("men");

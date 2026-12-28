@@ -324,6 +324,10 @@ public final class CapitalService {
     static void wonderStands(ServerLevel level, Capital c) {
         CapitalDefinition d = c.definition();
         RebuildRome.LOGGER.info("[Capital] the wonder of {} stands at {}, {} chests", d.name(), c.wonder.toShortString(), CapitalLoot.fillWonder(level, c));
+        // flowers that the building has washed loose, and cattle that has fallen into the basin
+        var around = new net.minecraft.world.phys.AABB(c.wonder).inflate(d.wonder().reach() + 40, 40, d.wonder().reach() + 40);
+        level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, around, i -> i.getOwner() == null).forEach(net.minecraft.world.entity.Entity::discard);
+        level.getEntitiesOfClass(net.minecraft.world.entity.animal.Animal.class, around, a -> a.isInWater() && !a.hasCustomName() && !a.isLeashed() && !a.isVehicle()).forEach(net.minecraft.world.entity.Entity::discard);
         SettlementState s = SettlementManager.get(level).get(c.settlement).orElse(null);
         if (s == null) return;
         CityState.City city = CityState.get(level).of(s.id());

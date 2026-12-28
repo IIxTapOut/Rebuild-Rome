@@ -270,6 +270,12 @@ def bearing(v): return math.atan2(v[1], v[0])
 
 
 def line(name, ship, stops, speed=None):
+    """A ship that begins at anchor lies there as she came in at the end of her round."""
+    tr = line_(name, ship, stops, speed)
+    return tr if isinstance(stops[0][0], Port) else line_(name, ship, stops, speed, tr.h[-1])
+
+
+def line_(name, ship, stops, speed=None, first=0.0):
     """stops: (port, berth) or ("sea", x, z, seconds) = lies at anchor off a coast, or ("by", x, z) = only passes there. Round and round."""
     v = speed or SHIPS[ship][4]
     n = len(stops)
@@ -323,7 +329,7 @@ def line(name, ship, stops, speed=None):
             start, h = path[-1], -np.array(h)                              # where the bow points now
         else:
             start = points[0]
-            tr.p or tr._add(np.array([0.0]), np.array([start]), np.array([a[4] if len(a) > 4 else 0.0]), np.array([False]))
+            tr.p or tr._add(np.array([0.0]), np.array([start]), np.array([first]), np.array([False]))
             tr.wait(a[3], ("road", a[5] if len(a) > 5 else "", 0))
             ahead = points[1] + (b[0].f * 55 if isinstance(b[0], Port) and len(points) == 2 else 0)
             go = resample(sail(start, ahead), 8)                           # she swings round at her anchor until the way is free before her
@@ -674,7 +680,8 @@ def main():
         ("mare_punicum", "gaulos", [P(K, 1), off("melita"), P(Y_, 1), off("lilybaion"), P(O, 1), off("caralis"), off("hippo_regius")], 3),
         ("columnae", "gaulos", [P(K, -1), off("icosium"), off("carthagonova"), off("gades"), off("carthagonova"), off("saguntum"), off("palma"), off("tharros")], 3),
         ("aigaion", "holkas", [P(E_, -1), P(R_, -1), P(A, 1), off("knossos")], 2),
-        ("pontos", "holkas", [P(E_, 1), off("byzantion"), off("tomis"), off("neapolis"), off("byzantion")], 3),
+        ("ionia", "holkas", [P(E_, 1), off("pergamon"), off("ephesos"), off("knossos")], 2),
+        ("pontos", "holkas", [off("tomis"), off("neapolis"), off("sinope"), off("trapezus"), off("sinope")], 3),        # stays beyond the straits: the roads from Europe to Asia have their bridges there
         ("ionion", "holkas", [P(Y_, 1), P(E_, -1), off("brundisium")], 2),
         ("massalia", "corbita", [P(O, 1), off("massalia"), off("tarraco"), off("caralis")], 2),
         ("levante", "gaulos", [P(R_, 1), off("kition"), off("pelusion"), P(A, 1)], 2),

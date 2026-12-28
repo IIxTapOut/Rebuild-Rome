@@ -143,6 +143,8 @@ public final class ShipEntity extends Entity {
     void sail(double time) {
         Seaways.Pose p = pose(time);
         if (p == null) return;
+        // a client that has not heard the right time yet would put her into land it does not have, where nothing moves any more: she waits instead
+        if (level().isClientSide && !level().hasChunk(Mth.floor(p.x()) >> 4, Mth.floor(p.z()) >> 4)) return;
         float before = now == null ? p.yaw() : now.yaw();
         now = p;
         setPos(p.x(), WATER, p.z());
@@ -158,8 +160,9 @@ public final class ShipEntity extends Entity {
         super.baseTick();
         if (!level().isClientSide) return;                                                       // the service moves her
         long world = level().getGameTime();
-        if (Double.isNaN(clock) || Math.abs(world - clock) > 30) clock = world;
-        else { clock += 1; clock += (world - clock) * 0.04; }
+        // the server tells the time once a second, or less often when it is busy: the ship makes up for the difference by sailing a little faster or slower, she never leaps
+        if (Double.isNaN(clock) || Math.abs(world - clock) > 400) clock = world;
+        else clock += 1 + Mth.clamp((world - clock) * 0.04, -0.7, 0.7);
         Vec3 was = position();
         float yaw = getYRot();
         sail(clock);
@@ -203,6 +206,17 @@ public final class ShipEntity extends Entity {
     }
 
     @Override protected boolean canAddPassenger(Entity e) { return e instanceof Player && hull() != null && getPassengers().size() < hull().seats().length; }
+
+    /** Who comes aboard looks towards the bow. */
+    @Override
+    protected void addPassenger(Entity e) {
+        super.addPassenger(e);
+        if (!level().isClientSide) return;
+        e.setYRot(getYRot());
+        e.yRotO = getYRot();
+        e.setYHeadRot(getYRot());
+        e.setXRot(4);
+    }
 
     @Override
     protected void positionRider(Entity rider, MoveFunction move) {

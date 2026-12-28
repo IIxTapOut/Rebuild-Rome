@@ -476,7 +476,7 @@ public final class SettlementBuilder {
                     Footprint fp = new Footprint(FIELD_EDGE, FIELD_EDGE, FIELD_EDGE + r.sizeX() - 1, FIELD_EDGE + r.sizeZ() - 1);
                     int wanted = floor.get();
                     drawn[0] = java.util.concurrent.CompletableFuture.runAsync(() ->
-                            fitted[0] = wanted == Integer.MIN_VALUE ? TerrainFitter.fit(land[0], fp, FIELD) : TerrainFitter.fitWithFloor(land[0], fp, wanted, FIELD));
+                            fitted[0] = (wanted == Integer.MIN_VALUE ? TerrainFitter.fit(land[0], fp, FIELD) : TerrainFitter.fitWithFloor(land[0], fp, wanted, FIELD)).frayed(base.getX(), base.getZ()));
                     return false;
                 }
                 if (!drawn[0].isDone()) return false;

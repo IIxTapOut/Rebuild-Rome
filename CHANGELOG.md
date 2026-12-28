@@ -4,12 +4,12 @@ Neueste Einträge oben. Format: `## JJJJ-MM-TT – Kurztitel` + Stichpunkte.
 
 ## 2026-12-28 – Version 0.9.1: Schiffe, Häfen, schönere Landschaft
 Schiffe und die neue Landschaft gibt es nur in **neuen** Welten mit dem Welttyp „Mare Nostrum“.
-- **Schiffe auf dem Meer:** Kornfrachter, griechische Segler, punische Händler und eine Liburne mit 50 Rudern fahren nach festem Fahrplan zwischen den Häfen. Sie legen wirklich an, laden und legen wieder ab.
-- **Boote auf den Flüssen:** Barken und Papyrusboote auf dem Nil, Lastkähne und Einbäume auf Rhein, Donau und 20 weiteren Flüssen, Fischer vor 86 Dörfern. Dazu 161 Stege.
+- **Schiffe auf dem Meer:** Kornfrachter, griechische Segler, punische Händler und eine Liburne mit 50 Rudern fahren nach festem Fahrplan zwischen den Häfen. Sie legen wirklich an, liegen ein bis drei Minuten am Kai und legen wieder ab.
+- **Boote auf den Flüssen:** Barken und Papyrusboote auf dem Nil, Lastkähne und Einbäume auf Rhein, Donau und 20 weiteren Flüssen, Fischer vor 84 Dörfern. Dazu 159 Stege.
 - **Mitfahren:** Glocke am Kai läuten oder ein Schiff anklicken. Du kannst die ganze Reise an Bord erleben oder sie abkürzen, dann kommen Reittier und Gefolge mit.
-- **Brücken passen zu den Booten:** eine breite Öffnung in der Mitte, wo nötig höher gebaut. Kähne legen vorher den Mast um. Seeschiffe fahren nie unter einer Brücke.
+- **Brücken passen zu den Booten:** eine breite Öffnung in der Mitte, wo nötig höher gebaut. Kähne legen vorher den Mast um. Seeschiffe fahren nie unter einer Brücke, und Straßen überqueren keine Häfen und Seewege mehr.
 - **Neue Häfen:** Ostia mit den Speichern des Portus, Alexandria mit dem Leuchtturm Pharos, Syrakus mit der Kralle und dem Spiegel des Archimedes. Alle sechs Häfen sind 17 Blöcke breit offen zum Meer.
-- **Landschaft:** Die Alpen sind ein durchgehender Bogen mit Tälern und Pässen. Hügel ohne Stufen, Felsen und Geröll, Felswände mit Vorsprüngen, Rissen und Bewuchs. Flüsse mit Schleifen, Sandbänken und Nebenarmen.
+- **Landschaft:** Die Alpen sind ein durchgehender Bogen mit Tälern und Pässen. Hügel ohne Stufen, Felsen und Geröll, Felswände mit Vorsprüngen, Rissen und Bewuchs. Flüsse mit Schleifen, Sandbänken und Nebenarmen. Die Böschungen um Häfen und Wunder sind unregelmäßig statt wie mit dem Lineal gezogen.
 - **Behoben:** Der Jordan endet jetzt wirklich im Toten Meer. In 0.9.0 floss dort noch der Euphrat hinein.
 - Schalter „Schiffe“ in den Einstellungen. `docs/systeme/schiffe.md`.
 

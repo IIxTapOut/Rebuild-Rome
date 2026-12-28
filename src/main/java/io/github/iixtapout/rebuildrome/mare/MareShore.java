@@ -88,6 +88,47 @@ final class MareShore {
         }
     }
 
+    /** Pieces of rock that hang in the air beside steep walls, held by nothing: away with them. What reaches the edge of the chunk may be held next door; only crumbs of it go. */
+    static void crumbs(ChunkAccess chunk) {
+        int x0 = chunk.getPos().getMinBlockX(), z0 = chunk.getPos().getMinBlockZ(), low = MareMap.SEA, high = low;
+        if (!MareWorld.map().steep(x0 + 8, z0 + 8, 24)) return;
+        for (int x = 0; x < 16; x++) for (int z = 0; z < 16; z++) high = Math.max(high, chunk.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x0 + x, z0 + z));
+        int tall = high - low + 2;
+        if (tall < 5) return;
+        byte[] of = new byte[tall * 256];                                       // 0 air, 1 solid, 2 held
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+        for (int y = 0; y < tall; y++) for (int z = 0; z < 16; z++) for (int x = 0; x < 16; x++) {
+            BlockState s = chunk.getBlockState(p.set(x0 + x, low + y, z0 + z));
+            if (!s.isAir() && s.getFluidState().isEmpty()) of[y << 8 | z << 4 | x] = 1;
+        }
+        int[] heap = new int[tall * 256];
+        for (int k = 0; k < 256; k++) if (of[k] == 1) flood(of, heap, k, tall);
+        for (int k = 256; k < of.length; k++) {
+            if (of[k] != 1) continue;
+            int n = flood(of, heap, k, tall);
+            boolean edge = false;
+            for (int i = 0; i < n && !edge; i++) { int x = heap[i] & 15, z = heap[i] >> 4 & 15; edge = x == 0 || x == 15 || z == 0 || z == 15; }
+            if (n <= (edge ? 10 : 400)) for (int i = 0; i < n; i++) chunk.setBlockState(p.set(x0 + (heap[i] & 15), low + (heap[i] >> 8), z0 + (heap[i] >> 4 & 15)), Blocks.AIR.defaultBlockState(), false);
+        }
+    }
+
+    /** Marks everything that hangs together with a block; how many, and which, stands in {@code heap} afterwards. */
+    private static int flood(byte[] of, int[] heap, int from, int tall) {
+        int n = 0;
+        heap[n++] = from;
+        of[from] = 2;
+        for (int i = 0; i < n; i++) {
+            int k = heap[i], x = k & 15, z = k >> 4 & 15, y = k >> 8;
+            if (x > 0 && of[k - 1] == 1) { of[k - 1] = 2; heap[n++] = k - 1; }
+            if (x < 15 && of[k + 1] == 1) { of[k + 1] = 2; heap[n++] = k + 1; }
+            if (z > 0 && of[k - 16] == 1) { of[k - 16] = 2; heap[n++] = k - 16; }
+            if (z < 15 && of[k + 16] == 1) { of[k + 16] = 2; heap[n++] = k + 16; }
+            if (y > 0 && of[k - 256] == 1) { of[k - 256] = 2; heap[n++] = k - 256; }
+            if (y < tall - 1 && of[k + 256] == 1) { of[k + 256] = 2; heap[n++] = k + 256; }
+        }
+        return n;
+    }
+
     private static BlockState[] mix(net.minecraft.world.level.block.Block... of) { return java.util.Arrays.stream(of).map(net.minecraft.world.level.block.Block::defaultBlockState).toArray(BlockState[]::new); }
 
     /** Kinds of rock, each from dark to light, so that neighbouring beds go well together: the cold north, limestone round the sea, the desert, slate on the Rhine, the brown pillars of Meteora. */
