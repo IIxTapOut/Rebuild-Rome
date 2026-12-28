@@ -198,14 +198,16 @@ sailor(6, (222, 176, 140), (120, 80, 46), (128, 92, 60), (70, 50, 36), True, (15
 sailor(7, (202, 150, 112), (90, 90, 90), (180, 150, 96), (100, 70, 44), True, (196, 176, 112))
 y += 32
 
-# ------------------------------------------------------------------ foam: whole pixels, fewer and fewer of them
-for k, dense in enumerate((0.72, 0.52, 0.36, 0.24, 0.15, 0.08)):
+# ------------------------------------------------------------------ foam: whole pixels, fewer and fewer of them. Upper half: a band that is thickest near its inner edge; lower half: what the stern leaves behind, thick in the middle
+for k, dense in enumerate((0.66, 0.50, 0.36, 0.25, 0.15, 0.08)):
     n = rnd.random((32, 32))
-    q = sum(np.roll(np.roll(n, a, 0), b, 1) for a in (-1, 0, 1) for b in (-1, 0, 1)) / 9 * 0.55 + n * 0.45
-    lim = np.quantile(q, 1 - dense)
-    a = rect(k * 32, y, 32, 32, (236, 244, 248), 0.04)
-    a[..., 3] = np.where(q > lim, 255, 0)
-    a[..., :3] *= np.where(q > np.quantile(q, 1 - dense * 0.5), 1.0, 0.88)[..., None]
+    q = sum(np.roll(np.roll(n, a, 0), b, 1) for a in (0, 1) for b in (-2, -1, 0, 1, 2)) / 10 * 0.62 + n * 0.38            # streaks along the way
+    q = (q.argsort(axis=None).argsort() / q.size).reshape(q.shape)
+    v = (np.arange(16) + 0.5) / 16
+    edge = np.concatenate([np.minimum(1, v / 0.10) * np.clip(1.25 * (1 - v) ** 1.1, 0, 1), np.sin(np.pi * v) ** 1.2])[:, None]
+    a = rect(k * 32, y, 32, 32, (238, 246, 250), 0.03)
+    a[..., 3] = np.where(q < dense * edge, 255, 0)
+    a[..., :3] *= np.where(q < dense * edge * 0.55, 1.0, 0.86)[..., None]
     Y[f"foam{k}"] = (k * 32, y, 32, 32)
 y += 32
 assert y <= H, y

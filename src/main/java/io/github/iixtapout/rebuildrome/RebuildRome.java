@@ -78,6 +78,12 @@ public final class RebuildRome {
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.life.LifeService::onJoin);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.rome.desk.DeskService::onUse);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.rome.travel.CarriageService::onServerTick);
+        NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.sea.ShipService::onServerTick);
+        NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.sea.ShipService::onServerStopped);
+        NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.sea.ShipPassage::onUse);
+        NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.sea.ShipPassage::onMount);
+        NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.sea.ShipPassage::onLeave);
+        NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.sea.ShipPassage::onJoin);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.diplomacy.province.ProvinceService::onServerTick);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.rome.places.PlaceService::onServerTick);
         NeoForge.EVENT_BUS.addListener(io.github.iixtapout.rebuildrome.rome.places.PlaceService::onServerStopped);

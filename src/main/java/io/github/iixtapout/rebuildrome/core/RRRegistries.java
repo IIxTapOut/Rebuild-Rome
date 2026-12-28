@@ -120,6 +120,11 @@ public final class RRRegistries {
             ENTITIES.register("carriage", () -> net.minecraft.world.entity.EntityType.Builder.<io.github.iixtapout.rebuildrome.rome.travel.Carriage>of(
                     io.github.iixtapout.rebuildrome.rome.travel.Carriage::new, net.minecraft.world.entity.MobCategory.MISC)
                     .sized(2.4f, 2.3f).clientTrackingRange(10).updateInterval(20).noSave().noSummon().build("carriage"));
+    /** Ships and boats of the drawn world (sea/). They move by the clock, so hardly anything is sent about them. */
+    public static final DeferredHolder<net.minecraft.world.entity.EntityType<?>, net.minecraft.world.entity.EntityType<io.github.iixtapout.rebuildrome.sea.ShipEntity>> SHIP =
+            ENTITIES.register("ship", () -> net.minecraft.world.entity.EntityType.Builder.<io.github.iixtapout.rebuildrome.sea.ShipEntity>of(
+                    io.github.iixtapout.rebuildrome.sea.ShipEntity::new, net.minecraft.world.entity.MobCategory.MISC)
+                    .sized(1, 1).clientTrackingRange(20).updateInterval(1200).setShouldReceiveVelocityUpdates(false).noSave().noSummon().build("ship"));
     /** What they carry; for decoration as well. */
     public static final DeferredItem<Item> AMPHORA = ITEMS.registerSimpleItem("amphora", new Item.Properties().stacksTo(16));
     public static final DeferredItem<Item> BASKET = ITEMS.registerSimpleItem("basket", new Item.Properties().stacksTo(16));

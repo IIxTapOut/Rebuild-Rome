@@ -56,6 +56,8 @@ Wer erst seine Dörfer nimmt, hat es an der Hauptstadt leichter.
 ## Technik
 - `capital/<volk>.json`: Name, Titel, Herrschernamen, Radius, Biome (der erste Tag ist die Heimat, die weiteren zählen nur zu einem Drittel; dazu das Umland, siehe Reiche), Entfernung, Palast, Thron, Weltwunder mit
   Bauteilen und Bodenbelag. Dazu `city_plan/<volk>.json` mit `people` und die Baupläne (`tools/roma/capital_<land>.py`, Weltwunder unter `wonder/`).
+- **Sechs große Häfen in „Mare Nostrum“ (0.9.1):** Ostia (`portus`), Alexandria (`alexandria`, Pharos), Syrakus (`syracuse`, Kralle und Spiegel des Archimedes), alle in `tools/roma/harbours.py`, dazu Karthago, Piräus und Rhodos.
+  Einfahrt überall 17 Blöcke breit ohne Kette, vor den Kaimauern bleibt das Meer, wie es ist (`SettlementBuilder.field(…, quay)`). Pier mit Glocke für die Schiffe (`schiffe.md`). `MareWaterTest` geht vom Pier bis ins offene Meer.
 - **Häfen liegen immer am Meer** (Finn, 23.12. 21:22). `wonder.mouth` macht das Weltwunder zum Hafen (Rhodos, Karthago). Schon die Stadt wird nur dort gegründet, wo ihr Hafen eine Küste
   findet: offenes Wasser auf mindestens 110 Blöcke Tiefe, höchstens 56 Blöcke vor dem Becken. Fehlt im Heimatland eine Küste, zählt jedes Land an der Küste. Gibt es gar keine, entsteht
   die Stadt ohne Hafen, nie ein Hafen im Binnenland. Der Hafen dreht sich zum Wasser, liegt genau auf Meereshöhe, und `HarbourChannel` gräbt die Ausfahrt zwischen zwei Molen.

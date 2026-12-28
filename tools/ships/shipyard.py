@@ -412,7 +412,45 @@ def prahm():
 SHIPS = {k: globals()[k] for k in ("corbita", "holkas", "gaulos", "liburna", "scapha", "baris", "papyrus", "monoxyl", "prahm")}
 
 
+def outline(s, step=0.25):
+    """How high the ship is over the water, for every quarter block away from her middle line, with the sail furled and the mast laid down: what has to pass under a bridge."""
+    import math
+    foot = next((p.pivot[2] for p in s.parts if p.rig and p.name == "mast"), 0)
+    c, d = math.cos(math.radians(-81)), math.sin(math.radians(-81))
+    high = [0.0] * 40
+    for p in s.parts:
+        if p.kind in ("sail", "oar", "sheet"):
+            continue
+        for q in p.quads:
+            pts = []
+            for x, y, z in (v[:3] for v in q):
+                if p.rig and p.kind == "furl":                                 # the yard is turned so that it lies along the boat
+                    e, f = math.cos(math.radians(84)), math.sin(math.radians(84))
+                    x, z = x * e + (z - p.pivot[2]) * f, p.pivot[2] - x * f + (z - p.pivot[2]) * e
+                if p.rig:
+                    y, z = 0.9 + (y - 0.9) * c - (z - foot) * d, z
+                pts.append((abs(float(x)), float(y)))
+            top, a, b = max(y for _, y in pts), min(x for x, _ in pts), max(x for x, _ in pts)
+            for i in range(int(a / step), min(39, int(b / step)) + 1):
+                high[i] = max(high[i], top)
+    while high and high[-1] <= 0.02:
+        high.pop()
+    return [round(h, 2) for h in high]
+
+
+def facts(s):
+    """What the server has to know of a ship: size, where one sits (x, y, z), the deck from stern to bow (z, height, half breadth), whether the mast can be laid down."""
+    if hasattr(s, "deck_"):
+        zs = [s.L * (i / 6 - 0.5) * 0.86 for i in range(7)]
+        deck = [[round(z, 2), round(float(s.deck_(z)), 2), round(float(s.half(z)), 2)] for z in zs]
+    else:
+        deck = [[round(s.L * (i / 2 - 0.5) * 0.7, 2), 0.36, s.B / 2] for i in range(3)]
+    return {"length": s.L, "beam": s.B, "seats": [[round(float(v), 2) for v in q[:3]] for q in s.seats], "deck": deck, "rig": any(p.rig for p in s.parts), **({"outline": outline(s)} if s.L < 20 else {})}
+
+
 if __name__ == "__main__":
+    import json
+    known = {}
     args = sys.argv[1:]
     look = None
     if "--look" in args:
@@ -422,6 +460,7 @@ if __name__ == "__main__":
         if args and name not in args:
             continue
         s = f()
+        known[name] = facts(s)
         light(s)
         n = write(s, OUT)
         print(f"{name:10s} {s.L} x {s.B} blocks, {len(s.parts)} parts, {n} quads, {os.path.getsize(os.path.join(OUT, name + '.ship')) // 1024} kB")
@@ -429,6 +468,9 @@ if __name__ == "__main__":
             r = max(s.L, 9)
             top = 0.22 * r
             pics += picture(s, [(r * 0.75, r * 0.38, r * 0.85, 0, top, 0, 46), (-r * 0.95, r * 0.30, -r * 0.7, 0, top, 0, 46), (r * 1.25, r * 0.16, 0, 0, top, 0, 46), (r * 0.22, r * 0.62, -r * 0.62, 0, top * 0.3, 0, 42)])
+    if len(known) == len(SHIPS):
+        with open(os.path.join(OUT, "..", "..", "..", "data/rebuildrome/rebuildrome/mare/ships.json"), "w") as f:
+            f.write("{" + ",\n".join(json.dumps(k) + ": " + json.dumps(v, separators=(",", ":")) for k, v in known.items()) + "}\n")
     if look:
         import numpy as np
         from PIL import Image

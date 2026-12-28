@@ -482,7 +482,10 @@ public final class RoadService {
             List<BridgeRules.Span> all = new ArrayList<>(road.spans);
             if (a < 0) all.remove(i--);
             else {
-                all.set(i, new BridgeRules.Span(a, b, w, true));
+                int length = b - a + 1;
+                var below = io.github.iixtapout.rebuildrome.sea.ShipService.on(level) ? io.github.iixtapout.rebuildrome.sea.ShipService.below(road.x(a), road.z(a), road.x(b), road.z(b)) : null;
+                double mid = below == null ? length / 2.0 : BridgeRules.opening(length, below.mid());
+                all.set(i, new BridgeRules.Span(a, b, w, true, below == null ? 0 : BridgeRules.lift(length, mid, below.outlines()), mid));
                 if (b - a > 20) RebuildRome.LOGGER.info("[Roads] bridge of {} blocks from {} {} to {} {}", b - a + 1, road.px[a], road.pz[a], road.px[b], road.pz[b]);
             }
             road.spans = all;
@@ -511,7 +514,7 @@ public final class RoadService {
             if (deck == null) { deck = new int[w1 - w0]; java.util.Arrays.fill(deck, Integer.MIN_VALUE); }
             for (int k = Math.max(w0, s.k0()); k <= Math.min(w1 - 1, s.k1()); k++) {
                 deck[k - w0] = BridgeRules.deck(s, k);
-                along[k - w0] = new int[]{k - s.k0(), s.length()};
+                along[k - w0] = new int[]{k - s.k0(), s.length(), (int) (2 * s.mid())};
             }
             for (int side = -1; side <= 1; side += 2) {                          // up to the bridge between walls of stone, not on a heap of earth
                 int end = side < 0 ? s.k0() : s.k1(), top = BridgeRules.deck(s, end);
@@ -522,7 +525,7 @@ public final class RoadService {
                     if (h <= 2 * g + 2 || road.spans.stream().anyMatch(o -> o != s && o.holds(k))) break;
                     if (k < w0 || k >= w1) continue;
                     deck[k - w0] = h;
-                    along[k - w0] = new int[]{side < 0 ? -d : s.length() - 1 + d, s.length()};
+                    along[k - w0] = new int[]{side < 0 ? -d : s.length() - 1 + d, s.length(), (int) (2 * s.mid())};
                 }
             }
         }
@@ -700,7 +703,7 @@ public final class RoadService {
             for (int[] r : rects) if (x >= r[0] && x <= r[2] && z >= r[1] && z <= r[3]) return true;
             for (int[] c : circles) if (Math.hypot(x - c[0], z - c[1]) < c[2]) return true;
             for (var c : cities) if (io.github.iixtapout.rebuildrome.city.CityWalls.within(c, x, z, 12)) return true;
-            return false;
+            return drawn != null && io.github.iixtapout.rebuildrome.sea.Seaways.berth(x, z);              // no bridge where the boats lie
         }
     }
 

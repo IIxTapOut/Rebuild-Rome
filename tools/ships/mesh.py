@@ -16,7 +16,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 
 class Part:
-    """kind: still | sail | furl | rig (what is laid down before a bridge) | oar | rudder | flag | cargo. pivot = the point it moves about."""
+    """kind: still | sail | furl | rig (what is laid down before a bridge) | oar | rudder | flag | cargo | sheet (ropes of the set sail). pivot = the point it moves about."""
     def __init__(self, name, kind="still", pivot=(0, 0, 0), extra=0.0, rig=False):
         self.name, self.kind, self.pivot, self.extra, self.rig, self.quads = name, kind, pivot, extra, rig, []
 
@@ -274,9 +274,10 @@ class Ship:
                     a, b, cc, d = P(u0, v1), P(u1, v1), P(u1, v0), P(u0, v0)
                     s.quad(*(f(p, 0.07) for p in (a, b, cc, d)), uv)
                     s.quad(*(f(p, -0.10) for p in (d, cc, b, a)), (uv[3], uv[2], uv[1], uv[0]))
-        for u in (-1, 1):                                                  # sheets
+        ropes = self.part(name + "_sheets", "sheet", (0, yard, zz), rig=rig)      # only there when the sail is fully set
+        for u in (-1, 1):
             a = P(u, 1)
-            s.tube([a, (a[0] * 0.9, a[1] - 0.05, a[2] - 0.05), (u * (self.width(max(-self.L / 2 + 2, z - 5), 1.0)), self.deck_(z - 5) + 0.5 if not rig else 0.9, z - 5)], 0.035, Y["rope"], 3, False)
+            ropes.tube([a, (a[0] * 0.9, a[1] - 0.05, a[2] - 0.05), (u * (self.width(max(-self.L / 2 + 2, z - 5), 1.0)), self.deck_(z - 5) + 0.5 if not rig else 0.9, z - 5)], 0.035, Y["rope"], 3, False)
         f = self.part(name + "_furled", "furl", (0, yard, zz), rig=rig)
         n = max(4, int(width / 1.4))
         f.tube([(-w * 0.97 + 2 * w * 0.97 * i / n, yard - 0.32 - (0.07 if i % 2 else 0), zz + 0.05) for i in range(n + 1)], [0.20 if i in (0, n) else 0.30 if i % 2 else 0.24 for i in range(n + 1)], (x, ty, tw, th), 6)
@@ -422,7 +423,7 @@ def write(ship, folder):
     k = 0
     for p in ship.parts:
         n = p.name.encode()
-        b += struct.pack(">B", len(n)) + n + struct.pack(">BB", {"still": 0, "sail": 1, "furl": 2, "oar": 3, "rudder": 4, "flag": 5, "cargo": 6}[p.kind], 1 if p.rig else 0) + struct.pack(">ffffI", *p.pivot, p.extra, len(p.quads))
+        b += struct.pack(">B", len(n)) + n + struct.pack(">BB", {"still": 0, "sail": 1, "furl": 2, "oar": 3, "rudder": 4, "flag": 5, "cargo": 6, "sheet": 7}[p.kind], 1 if p.rig else 0) + struct.pack(">ffffI", *p.pivot, p.extra, len(p.quads))
         for q in p.quads:
             for v, l in zip(q, ship.light[k]):
                 b += struct.pack(">fffHHB", v[0], v[1], v[2], int(round(v[3] / 256 * 65535)), int(round(v[4] / 384 * 65535)), int(l * 255))

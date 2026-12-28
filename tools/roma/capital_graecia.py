@@ -1558,6 +1558,7 @@ def harbour(engines=None):
         m.set(tx, y0 + 10, tz, FIRE.replace("signal_fire=false", "signal_fire=true")); m.set(tx, y0 + 12, tz, GOLD); m.set(tx, y0 + 13, tz, STATUE.format("south"))
         for y in range(y0, y0 + 10):
             m.set(tx, y, tz - 1, f"{MC}ladder[facing=south,waterlogged=false]")
+        m.set(tx, y0, tz + 1, f"{MC}chest[facing=north,type=single,waterlogged=false]")          # the watchman's
         m.set(tx, y0 + 9, tz, MARBLE); m.set(tx - s, y0, tz, None)
         for y in (y0, y0 + 1):
             m.set(tx + 2 * s, y, tz, None)

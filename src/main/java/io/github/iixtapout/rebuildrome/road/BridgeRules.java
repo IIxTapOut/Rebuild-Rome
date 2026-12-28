@@ -15,8 +15,12 @@ public final class BridgeRules {
      *
      * @param k0       first and {@code k1} last point over the water, {@code water} = y of its surface
      * @param measured seen on the finished land, not only estimated
+     * @param lift     so many blocks higher than usual, for the boats that pass below
+     * @param mid      where the middle of the wide opening lies, in blocks from the first point: where the boats pass
      */
-    public record Span(int k0, int k1, int water, boolean measured) {
+    public record Span(int k0, int k1, int water, boolean measured, int lift, double mid) {
+        public Span(int k0, int k1, int water, boolean measured) { this(k0, k1, water, measured, 0); }
+        public Span(int k0, int k1, int water, boolean measured, int lift) { this(k0, k1, water, measured, lift, (k1 - k0 + 1) / 2.0); }
         public int length() { return k1 - k0 + 1; }
         public boolean holds(int k) { return k >= k0 && k <= k1; }
     }
@@ -29,15 +33,77 @@ public final class BridgeRules {
     private static final int WORTH = 6;
 
     /** Longest ramp between walls up to a bridge. */
-    static final int RAMP = 14;
+    static final int RAMP = 22;
 
     /** Blocks between the water and the deck at the ends. */
     static int rise(int length) { return length < 12 ? 3 : length < 34 ? 4 : 5; }
 
+    // ------------------------------------------------------------------ room for the boats
+
+    /** What stands under the deck: arches of stone, ribs of bent beams between piers, or straight beams on piles; how wide an opening is, and how far from its middle a pier reaches. */
+    public enum Shape {
+        ARCHES(11.5, 1.3), RIBS(13, 1.8), BEAMS(6, 0.6);
+        final double wide, pier;
+        Shape(double wide, double pier) { this.wide = wide; this.pier = pier; }
+        double wide(int length) { return this == ARCHES && length < 30 ? 9 : wide; }
+    }
+
+    /** Lowest stone of an arch in a column; {@code middle} = −1…1 across the opening, {@code y} = block of the deck there. */
+    static int sole(int y, int water, double middle) { return Math.min(y - 1, (int) Math.ceil(water + (y - 2 - water + 0.6) * Math.sqrt(Math.max(0, 1 - middle * middle)) + 0.3)); }
+
+    /** The bent beam of a rib. */
+    static int rib(int y, int water, double middle) { return (int) Math.round(water + 1.2 + (y - 3 - water) * Math.sqrt(Math.max(0, 1 - middle * middle))); }
+
+    /** Free height over the water below point {@code k}; negative where a pier stands. */
+    static double free(Span s, int k, Shape shape) {
+        if (!s.holds(k)) return -1;
+        Bay bay = bay(k - s.k0, s.length(), shape.wide(s.length()), s.mid);
+        if (bay.pier() < shape.pier || k == s.k0 || k == s.k1) return -1;
+        int y = Math.floorDiv(deck(s, k), 2);
+        double u = Math.abs(bay.middle());
+        int low = switch (shape) {
+            case ARCHES -> sole(y, s.water, u);
+            case RIBS -> Math.min(rib(y, s.water, u), rib(y, s.water, Math.min(1, u + 0.16)) + 1);
+            case BEAMS -> bay.pier() < 1.6 ? y - 2 : y - 1;
+        };
+        return low - s.water - 0.9;
+    }
+
+    /** Does a boat pass, {@code off} blocks beside the middle of the bridge? {@code outline} = its height over the water for every quarter block away from its middle line. */
+    public static boolean passes(Span s, Shape shape, double off, double[] outline) {
+        double middle = s.k0 + s.mid + off;
+        for (int i = 0; i < outline.length; i++) for (int side = -1; side <= 1; side += 2)
+            if (free(s, (int) Math.floor(middle + side * ((i + 1) * 0.25 + 0.3)), shape) < outline[i] + 0.25) return false;
+        return true;
+    }
+
+    /** How far beside the middle a boat may keep to its right so that another one gets by, whatever the bridge is built of; −1 = it does not pass at all. */
+    public static double lane(Span s, double[] outline) {
+        for (double off = 3; off >= 0; off -= 0.5) {
+            boolean all = true;
+            for (Shape shape : Shape.values()) for (int side = -1; side <= 1 && all; side += 2) all = passes(s, shape, side * off, outline);
+            if (all) return off;
+        }
+        return -1;
+    }
+
+    /** How much higher than usual a bridge has to be so that all these boats pass, if possible two abreast. */
+    public static int lift(int length, double mid, List<double[]> outlines) {
+        int one = -1;
+        for (int lift = 0; lift < 5; lift++) {
+            Span s = new Span(0, length - 1, 0, true, lift, mid);
+            double room = 9;
+            for (double[] o : outlines) { double lane = lane(s, o); room = Math.min(room, lane < 0 ? -9 : lane - o.length * 0.125 - 0.2); }
+            if (room >= 0) return lift;
+            if (room > -9) { if (one < 0) one = lift; else return one; }
+        }
+        return Math.max(0, one);
+    }
+
     /** Height of the deck in half blocks over point {@code k}. */
-    static int deck(Span s, int k) {
+    public static int deck(Span s, int k) {
         double camber = s.length() < 14 ? 0 : Math.min(4.5, s.length() / 18.0);
-        return 2 * (s.water + rise(s.length())) + (int) Math.round(2 * camber * Math.sin(Math.PI * (k - s.k0 + 0.5) / s.length()));
+        return 2 * (s.water + rise(s.length()) + s.lift) + (int) Math.round(2 * camber * Math.sin(Math.PI * (k - s.k0 + 0.5) / s.length()));
     }
 
     private static int water(RoadRules.Terrain t, double x, double z) { return t.roughWater((int) Math.floor(x), (int) Math.floor(z)); }
@@ -114,6 +180,7 @@ public final class BridgeRules {
                 for (int k = 4; k <= 16; k += 6) step += Math.max(0, Math.abs(t.roughGround((int) ex - (axis == 0 ? sign * k : 0), (int) ez - (axis == 1 ? sign * k : 0)) - w - 3) - 4)
                         + Math.max(0, Math.abs(t.roughGround((int) fx + (axis == 0 ? sign * k : 0), (int) fz + (axis == 1 ? sign * k : 0)) - w - 3) - 4);
                 double cost = over + 0.35 * Math.abs(shift) + 40 * (1 - along) + 3 * step;
+                for (int k = 0; k <= 8; k++) if (t.blocked((int) Math.floor(ex + (fx - ex) * k / 8), (int) Math.floor(ez + (fz - ez) * k / 8))) cost += 30;
                 if (cost < least) { least = cost; best = new double[]{ex, ez, fx, fz}; }
             }
         }
@@ -158,10 +225,37 @@ public final class BridgeRules {
         return true;
     }
 
+    /** Width of the opening in the middle, which is for the boats: a small bridge has only that one. 0 = no boat passes. */
+    public static double passage(int length) { return length < 8 ? 0 : length < 14 ? length : Math.min(13, 8.6 + length / 10.0); }
+
     /** Which part of an arch a column of a bridge belongs to. {@code pier}: distance to the middle of the nearest pier, {@code middle}: −1…1 across the opening. */
     record Bay(double pier, double middle, int number) {}
 
-    static Bay bay(int s, int length, double wide) {
+    /** Where the wide opening can lie so that there is room for a pier on either side of it; to half a block. */
+    public static double opening(int length, double wanted) {
+        double open = passage(length), least = open / 2 + 2.5;
+        if (length < 14 || length - 2 * least <= 0) return length / 2.0;
+        return Math.round(2 * Math.clamp(wanted, least, length - least)) / 2.0;
+    }
+
+    static Bay bay(int s, int length, double wide) { return bay(s, length, wide, length / 2.0); }
+
+    static Bay bay(int s, int length, double wide, double mid) {
+        double open = passage(length);
+        if (open > 0) {                                                       // the wide one in the middle, as many as fit on either side
+            if (length < 14) return new Bay(Math.min(s + 0.5, length - s - 0.5), (s + 0.5 - length / 2.0) / (length / 2.0), s < length / 2 ? 0 : 1);
+            open = Math.max(open, Math.min(wide, 13));
+            open = Math.min(open, 2 * Math.min(mid, length - mid) - 2);
+            double left = mid - open / 2, right = length - mid - open / 2, at = s + 0.5;
+            int nl = Math.max(1, (int) Math.round(left / wide)), nr = Math.max(1, (int) Math.round(right / wide));
+            if (at >= left && at <= length - right) {
+                double u = at - left;
+                return new Bay(Math.min(u, open - u), (u - open / 2) / (open / 2), nl + (int) Math.round(u / open));
+            }
+            double one = at < left ? left / nl : right / nr, v = at < left ? at : length - at, u = v % one;
+            int k = (int) Math.round(v / one);
+            return new Bay(Math.min(u, one - u), (u - one / 2) / (one / 2), at < left ? k : nl + nr + 1 - k);
+        }
         int n = Math.max(1, (int) Math.round(length / wide));
         double one = length / (double) n, at = s + 0.5, u = at % one;
         double d = Math.min(u, one - u);

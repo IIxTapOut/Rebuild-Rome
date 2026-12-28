@@ -405,7 +405,23 @@ def follow(points):
         c, _ = m.find_costs([(ja - j0, ia - i0)], [(jb - j0, ib - i0)])
         assert np.isfinite(c[jb - j0, ib - i0]), ("the river is cut", a, b)
         out += [place(j + j0, i + i0) for j, i in m.traceback((jb - j0, ib - i0))]
-    return np.array(out, float)
+    return unspur(np.array(out, float))
+
+
+def unspur(p, near=22.0, far=320):
+    """A place to pass by may lie in a side arm: the way would go in and out again. Such a way there and back is left out."""
+    out, i = [], 0
+    while i < len(p):
+        out.append(p[i])
+        q = p[i + 1:i + 1 + far]
+        if len(q) < 8:
+            i += 1; continue
+        d = np.hypot(*(q - p[i]).T)
+        l = np.cumsum(np.hypot(*np.diff(np.concatenate([p[i:i + 1], q]), axis=0).T))
+        k = np.nonzero((d < near) & (l > 2.6 * d + 26))[0]
+        k = [c for c in k if (bilinear(FLOOR, p[i] + (q[c] - p[i]) * np.linspace(0, 1, 6)[:, None]) > 4).all()]
+        i = i + 1 + k[-1] if k else i + 1
+    return np.array(out)
 
 
 def snap(p, far=70):
@@ -483,13 +499,18 @@ def boats(name, river, ship, stops, lane=0.42):
     k0, k1 = stops[0][0], stops[-1][0]
     tr = Track(name, ship, "river")
     side_ = np.minimum(lane * np.maximum(0, river.room - 1), np.maximum(0, np.minimum(river.room - B / 2 - 2.5, 24)))
+    # on the inside of a bend a line beside the middle is tighter than the middle itself, and folds if it lies too far in
+    head = np.unwrap(np.arctan2(river.dir[:, 1], river.dir[:, 0]))
+    kappa = nd.gaussian_filter1d(np.gradient(head), 2) / 2.0
+    inner = nd.minimum_filter1d(np.maximum(0, 1 / np.maximum(1e-4, np.abs(kappa)) - max(10, 0.9 * L)), 11)
+    lanes = {w: nd.gaussian_filter1d(np.where(kappa * w > 0, np.minimum(side_, inner), side_), 5) for w in (1, -1)}
     for way in (1, -1):
         lst = stops if way > 0 else stops[::-1]
         for a, b in zip(lst, lst[1:]):
             ks = np.arange(a[0], b[0] + way, way)
             s = np.abs(ks - a[0]) * 2.0
             whole = s[-1]
-            off = side_[ks] * way                                          # to the right of somebody who goes this way
+            off = lanes[way][ks] * way                                          # to the right of somebody who goes this way
             fa, fb = 1 - smoothstep((s - 6) / 50), 1 - smoothstep((whole - s - 6) / 50)
             quay = lambda c: c[1] * (c[3] - 0.0 - B / 2 + 0.2)
             off = off * (1 - fa) * (1 - fb) + quay(a) * fa * (1 - fb) + quay(b) * fb

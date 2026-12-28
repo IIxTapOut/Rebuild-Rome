@@ -39,6 +39,7 @@ public final class ClientSetup {
         e.registerEntityRenderer(RRRegistries.TOWNSMAN.get(), io.github.iixtapout.rebuildrome.client.life.TownsmanRenderer::new);
         e.registerEntityRenderer(RRRegistries.CHARIOT.get(), io.github.iixtapout.rebuildrome.client.stage.ChariotRenderer::new);
         e.registerEntityRenderer(RRRegistries.CARRIAGE.get(), io.github.iixtapout.rebuildrome.client.stage.CarriageRenderer::new);
+        e.registerEntityRenderer(RRRegistries.SHIP.get(), io.github.iixtapout.rebuildrome.client.stage.ShipRenderer::new);
         e.registerEntityRenderer(RRRegistries.AUDIENCE.get(), io.github.iixtapout.rebuildrome.client.stage.AudienceRenderer::new);
         e.registerEntityRenderer(net.minecraft.world.entity.EntityType.WANDERING_TRADER, io.github.iixtapout.rebuildrome.client.people.MerchantRenderer::new);
         io.github.iixtapout.rebuildrome.integration.recruits.client.SoldierRenderer.register(e);

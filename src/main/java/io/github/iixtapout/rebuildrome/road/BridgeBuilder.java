@@ -100,7 +100,7 @@ public final class BridgeBuilder {
     // ------------------------------------------------------------------ one column
 
     /** What a column needs to know: its cell, the height of the deck, of the water, and which way is outwards and along. */
-    private record At(ServerLevel level, int x, int z, int y, boolean half, int s, int length, int lat, int water, Direction out, Direction.Axis along, boolean square, int r) {
+    private record At(ServerLevel level, int x, int z, int y, boolean half, int s, int length, int lat, int water, Direction out, Direction.Axis along, boolean square, int r, double mid) {
         /** Points from the nearer end. */
         int end() { return Math.min(s, length - 1 - s); }
         boolean great() { return length >= GREAT; }
@@ -114,9 +114,9 @@ public final class BridgeBuilder {
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos(x, y, z);
         if (part != RoadRules.OUTSIDE && !RoadBuilder.natural(level.getBlockState(p))) return 0;
         int water = Integer.MIN_VALUE;
-        for (int yy = y - 1; yy > y - 14; yy--) if (!level.getFluidState(p.set(x, yy, z)).isEmpty()) { water = yy; break; } else if (!level.getBlockState(p).isAir() && !level.getBlockState(p).canBeReplaced()) break;
+        for (int yy = y - 1; yy > y - 18; yy--) if (!level.getFluidState(p.set(x, yy, z)).isEmpty()) { water = yy; break; } else if (!level.getBlockState(p).isAir() && !level.getBlockState(p).canBeReplaced()) break;
         if (water == Integer.MIN_VALUE) water = y - BridgeRules.rise(cell[7]) - (cell[7] < 14 ? 0 : (int) Math.round(Math.min(4.5, cell[7] / 18.0) * Math.sin(Math.PI * (cell[6] + 0.5) / cell[7])));
-        At at = new At(level, x, z, y, (cell[2] & 1) == 1, cell[6], cell[7], Math.abs(cell[8]), water, out, out.getAxis() == Direction.Axis.X ? Direction.Axis.Z : Direction.Axis.X, square, r);
+        At at = new At(level, x, z, y, (cell[2] & 1) == 1, cell[6], cell[7], Math.abs(cell[8]), water, out, out.getAxis() == Direction.Axis.X ? Direction.Axis.Z : Direction.Axis.X, square, r, cell.length > 11 ? cell[11] / 2.0 : cell[7] / 2.0);
         Kind kind = kind(level, style, x, z);
         if (at.end() < 0) return ramp(at, part, kind, style);
         int edits = part == RoadRules.OUTSIDE ? 0 : RoadBuilder.clearAbove(level, x, y + 1, z, y + (at.great() && at.end() < 5 ? 10 : 6)) + RoadBuilder.clearCanopy(level, x, y + 3, z);
@@ -152,7 +152,7 @@ public final class BridgeBuilder {
     // ------------------------------------------------------------------ stone
 
     private static int arches(At a, int part, Kind kind, Stone m, RoadStyle style) {
-        BridgeRules.Bay bay = BridgeRules.bay(a.s, a.length, a.length < 30 ? 9 : 11.5);
+        BridgeRules.Bay bay = BridgeRules.bay(a.s, a.length, a.length < 30 ? 9 : 11.5, a.mid);
         boolean pier = bay.pier() < 1.3;
         int edits = 0;
         if (part == RoadRules.OUTSIDE) {
@@ -215,9 +215,8 @@ public final class BridgeBuilder {
     /** The body below the deck: piers down to the bed, between them round arches whose stones show on the outside. */
     private static int under(At a, BridgeRules.Bay bay, boolean pier, boolean face, Stone m) {
         if (pier || a.end() == 0) return column(a, a.y - 1, m.mason());
-        int crown = a.y - 2, spring = a.water;
         double u = Math.abs(bay.middle());
-        int sole = Math.min(a.y - 1, (int) Math.ceil(spring + (crown - spring + 0.6) * Math.sqrt(Math.max(0, 1 - u * u)) + 0.3));
+        int sole = BridgeRules.sole(a.y, a.water, u);
         for (int y = a.y - 1; y >= sole; y--) put(a, y, face && (y == sole || u > 0.86) ? m.ring().defaultBlockState() : pick(m.mason(), a.r + y).defaultBlockState());
         return a.y - sole;
     }
@@ -261,7 +260,7 @@ public final class BridgeBuilder {
 
     private static int dacian(At a, int part, RoadStyle style) {
         Stone m = stone(Kind.DACIAN);
-        BridgeRules.Bay bay = BridgeRules.bay(a.s, a.length, 13);
+        BridgeRules.Bay bay = BridgeRules.bay(a.s, a.length, 13, a.mid);
         boolean pier = bay.pier() < 1.8 || a.end() == 0;
         if (part == RoadRules.OUTSIDE) {
             if (a.great() && gate(a, part, Kind.ROMAN, m)) return 1;
@@ -291,12 +290,12 @@ public final class BridgeBuilder {
         return 4;
     }
 
-    private static int rib(At a, double u) { return (int) Math.round(a.water + 1.2 + (a.y - 3 - a.water) * Math.sqrt(Math.max(0, 1 - u * u))); }
+    private static int rib(At a, double u) { return BridgeRules.rib(a.y, a.water, u); }
 
     // ------------------------------------------------------------------ trunks and planks
 
     private static int timber(At a, int part) {
-        BridgeRules.Bay bay = BridgeRules.bay(a.s, a.length, 6);
+        BridgeRules.Bay bay = BridgeRules.bay(a.s, a.length, 6, a.mid);
         boolean piles = bay.pier() < 0.6 || a.end() == 0;
         Direction.Axis across = a.along == Direction.Axis.X ? Direction.Axis.Z : Direction.Axis.X;
         Block log = Blocks.SPRUCE_LOG, bare = Blocks.STRIPPED_SPRUCE_LOG;
@@ -338,7 +337,7 @@ public final class BridgeBuilder {
         if (a.half) put(a, up++, plank.defaultBlockState());
         put(a, up, post != null ? post.defaultBlockState() : wall(rail, a));
         if (post != null && a.end() > 2) {
-            BridgeRules.Bay bay = BridgeRules.bay(a.s, a.length, 6);
+            BridgeRules.Bay bay = BridgeRules.bay(a.s, a.length, 6, a.mid);
             put(a, up + 1, bay.number() % 2 == 0 ? Blocks.LANTERN.defaultBlockState() : wall(rail, a));
         } else if (a.end() == 1 && a.length < MIDDLE) put(a, up + 1, Blocks.LANTERN.defaultBlockState());
     }

@@ -74,6 +74,9 @@ public final class RRConfig {
     public static final ModConfigSpec.BooleanValue ROME_CARRIAGE = BUILDER
             .comment("Wagons that take a player from Rome to his cities and back for a fare (docs/systeme/reisewagen.md).")
             .define("rome.carriage", true);
+    public static final ModConfigSpec.BooleanValue SHIPS = BUILDER
+            .comment("Merchantmen between the harbours, boats on the rivers and fishermen before the villages of the drawn world (docs/systeme/schiffe.md).")
+            .define("mare.ships", true);
     public static final ModConfigSpec.BooleanValue PROVINCES = BUILDER
             .comment("Conquered towns are governed: taxes, soldiers, governors, unrest (docs/systeme/provinzen.md). Off: they simply pay their tribute.")
             .define("diplomacy.provinces", true);

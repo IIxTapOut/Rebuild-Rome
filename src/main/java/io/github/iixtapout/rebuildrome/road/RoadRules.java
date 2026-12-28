@@ -353,7 +353,7 @@ public final class RoadRules {
     /** From this length on every bridge is as broad as a Roman road. */
     private static final int BROAD = 14;
 
-    /** @param span for every point of a bridge: how far along it, and its length; else null */
+    /** @param span for every point of a bridge: how far along it, its length, and twice the place of its wide opening; else null */
     public static List<int[]> cells(Terrain t, List<double[]> pts, int[] half, int[] bridge, double pave, double curb, double shoulder, int[][] span) {
         Map<Long, int[]> map = new HashMap<>();
         Map<Long, Double> dist = new HashMap<>();
@@ -400,7 +400,7 @@ public final class RoadRules {
                 }
                 dist.put(key, score);
                 map.put(key, bridge[k] == 0 || span[k] == null ? new int[]{bx, bz, h, part, k, bridge[k]}
-                        : new int[]{bx, bz, h, part, k, 1, span[k][0], span[k][1], (int) Math.round((cx * nx + cz * nz) * 2), (int) Math.round(nx * 100), (int) Math.round(nz * 100)});
+                        : new int[]{bx, bz, h, part, k, 1, span[k][0], span[k][1], (int) Math.round((cx * nx + cz * nz) * 2), (int) Math.round(nx * 100), (int) Math.round(nz * 100), span[k].length > 2 ? span[k][2] : span[k][1]});
             }
         }
         List<int[]> out = new ArrayList<>(map.values());

@@ -45,6 +45,7 @@ public final class RomeScreen extends Screen {
         if (kind.equals("provinces")) { ProvinceScreen.show(data); return; }
         if (kind.equals("experts")) { ExpertScreen.show(data); return; }
         if (kind.equals("arrived")) { TravelScreen.arrived(); return; }
+        if (kind.equals("harbour") || kind.equals("aboard")) { HarbourScreen.show(kind.equals("aboard"), data); return; }
         if (kind.equals("carriage") || kind.equals("ride")) { TravelScreen.show(kind.equals("ride"), data); return; }
         Minecraft mc = Minecraft.getInstance();
         if (mc.screen instanceof RomeScreen s && s.kind.equals(kind)) {

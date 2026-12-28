@@ -121,7 +121,7 @@ public final class RoadState extends SavedData {
             t.putIntArray("fz", r.fz);
             t.putIntArray("ph", r.ph);
             t.putLongArray("built", r.built.toLongArray());
-            t.putIntArray("spans", r.spans.stream().flatMapToInt(s -> java.util.stream.IntStream.of(s.k0(), s.k1(), s.water(), s.measured() ? 1 : 0)).toArray());
+            t.putIntArray("spans", r.spans.stream().flatMapToInt(s -> java.util.stream.IntStream.of(s.k0(), s.k1(), s.water(), (s.measured() ? 1 : 0) | s.lift() << 1 | (int) (2 * s.mid()) << 5)).toArray());
             t.putInt("progress", r.progress);
             t.putBoolean("announced", r.announced);
             t.putLong("planned", r.planned);
@@ -154,7 +154,7 @@ public final class RoadState extends SavedData {
                     BitSet.valueOf(t.getLongArray("built")), t.getInt("progress"), t.getBoolean("announced"), t.getLong("planned"));
             int[] over = t.getIntArray("spans");
             List<BridgeRules.Span> spans = new ArrayList<>();
-            for (int k = 0; k + 3 < over.length; k += 4) spans.add(new BridgeRules.Span(over[k], over[k + 1], over[k + 2], over[k + 3] == 1));
+            for (int k = 0; k + 3 < over.length; k += 4) spans.add(new BridgeRules.Span(over[k], over[k + 1], over[k + 2], (over[k + 3] & 1) == 1, over[k + 3] >> 1 & 15, over[k + 3] >> 5 > 0 ? (over[k + 3] >> 5) / 2.0 : (over[k + 1] - over[k] + 1) / 2.0));
             r.spans = spans;
             s.roads.add(r);
         }

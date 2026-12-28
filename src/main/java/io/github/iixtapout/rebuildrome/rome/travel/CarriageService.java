@@ -262,7 +262,7 @@ public final class CarriageService {
     }
 
     /** Who goes with him: his mount, soldiers near him that follow him (with the horses they sit on), animals he leads by a rope. */
-    private static List<Mob> company(ServerPlayer p) {
+    public static List<Mob> company(ServerPlayer p) {
         List<Mob> out = new ArrayList<>();
         if (p.getRootVehicle() instanceof Mob m) out.add(m);
         for (Mob m : p.serverLevel().getEntitiesOfClass(Mob.class, p.getBoundingBox().inflate(24), m -> m.isAlive() && (m.getLeashHolder() == p || Integrations.units().isOwnedBy(m, p.getUUID()) && Integrations.units().following(m)))) {
@@ -313,10 +313,18 @@ public final class CarriageService {
         BlockPos foot = Duty.surface(level, (int) Math.floor(out.x), (int) Math.floor(out.z));
         if (Math.abs(foot.getY() - at.getY()) > 3) foot = at;
         if (!level.getFluidState(foot).isEmpty()) foot = level.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, foot);
+        int men = bring(p, foot, s == null ? 0 : s.yaw());
+        level.playSound(null, foot, io.github.iixtapout.rebuildrome.core.RRSounds.CHARIOT.get(), net.minecraft.sounds.SoundSource.NEUTRAL, 0.5f, 0.8f);
+        RebuildRome.LOGGER.info("[Travel] {} and {} others have arrived {}", p.getGameProfile().getName(), men, to == ROME ? "in Rome" : "in colony " + to);
+    }
+
+    /** Puts him with his mount and his men at a place, them around him. Returns how many came along. */
+    public static int bring(ServerPlayer p, BlockPos foot, float yaw) {
+        ServerLevel level = p.server.overworld();
         List<Mob> men = company(p);
         Entity mount = p.getRootVehicle() == p ? null : p.getRootVehicle();
         p.stopRiding();
-        p.teleportTo(level, foot.getX() + 0.5, foot.getY(), foot.getZ() + 0.5, s == null ? 0 : s.yaw(), 0);
+        p.teleportTo(level, foot.getX() + 0.5, foot.getY(), foot.getZ() + 0.5, yaw, 0);
         int k = 0;
         for (Mob m : men) {
             double r = 1.8 + k / 6 * 1.2, w = k++ * Math.PI / 3;
@@ -328,8 +336,7 @@ public final class CarriageService {
         }
         if (mount != null && men.contains(mount)) p.startRiding(mount, true);
         p.resetFallDistance();
-        level.playSound(null, foot, io.github.iixtapout.rebuildrome.core.RRSounds.CHARIOT.get(), net.minecraft.sounds.SoundSource.NEUTRAL, 0.5f, 0.8f);
-        RebuildRome.LOGGER.info("[Travel] {} and {} others have arrived {}", p.getGameProfile().getName(), men.size(), to == ROME ? "in Rome" : "in colony " + to);
+        return men.size();
     }
 
     /** Tests and the console: the stand of a place, looked for now. */

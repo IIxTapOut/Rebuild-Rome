@@ -39,7 +39,7 @@ public final class TravelScreen extends Screen {
     public static void show(boolean ride, CompoundTag data) {
         Minecraft mc = Minecraft.getInstance();
         mc.setScreen(new TravelScreen(ride, data));
-        if (ride) mc.getSoundManager().play(SimpleSoundInstance.forUI(RRSounds.CHARIOT.get(), 0.75f, 0.5f));
+        if (ride) mc.getSoundManager().play(data.getBoolean("sea") ? SimpleSoundInstance.forUI(net.minecraft.sounds.SoundEvents.AMBIENT_UNDERWATER_ENTER, 0.6f, 0.6f) : SimpleSoundInstance.forUI(RRSounds.CHARIOT.get(), 0.75f, 0.5f));
     }
 
     /** He stands at the other place now: a moment for the land to appear, then the curtain rises. */
@@ -127,6 +127,7 @@ public final class TravelScreen extends Screen {
         int up = mix(0x2A1E3C, 0x5C7FB0, u), low = mix(0xC8683A, 0xF2D49A, u), base = height * 2 / 3;
         g.fillGradient(0, 0, width, base + 20, veil | up & 0xFFFFFF, veil | low & 0xFFFFFF);
         float moved = at * 0.09f;
+        if (data.getBoolean("sea")) { sea(g, u, veil, alpha, base, moved); return; }
         int[] tone = {mix(0x6A4058, 0x8FA3A8, u), mix(0x432A40, 0x5E7A5C, u), mix(0x231826, 0x33472E, u)};
         for (int k = 0; k < 3; k++) {
             float off = moved * (0.25f + k * 0.45f), size = 14 - k * 2;
@@ -149,6 +150,46 @@ public final class TravelScreen extends Screen {
         g.pose().scale(1.6f, 1.6f, 1);
         if (alpha > 30) g.drawCenteredString(font, c, 0, 0, veil | 0xF6E3A8);
         g.pose().popPose();
+    }
+
+    /** Over the water instead: a distant coast, waves in three rows, the ship as a dark shape between them. */
+    private void sea(GuiGraphics g, float u, int veil, int alpha, int base, float moved) {
+        int coast = mix(0x5A3C54, 0x9DB0B4, u);
+        for (int x = 0; x < width; x += 2) { int y = base - 10 - (int) Math.max(0, ridge(x + moved * 0.12f, 13, 4) + 3); g.fill(x, y, x + 2, base + 4, veil | coast & 0xFFFFFF); }
+        int[] tone = {mix(0x4A3A5C, 0x5F93B4, u), mix(0x33294A, 0x3E769C, u), mix(0x1E1A34, 0x24557A, u)};
+        for (int k = 0; k < 3; k++) {
+            int level = base + k * (height - base) / 4;
+            if (k == 1) {
+                g.pose().pushPose();
+                g.pose().translate(width / 2f, level + 8 + Mth.sin(moved * 0.05f) * 3, 0);
+                g.pose().mulPose(com.mojang.math.Axis.ZP.rotationDegrees(Mth.sin(moved * 0.043f + 1) * 2.4f));
+                g.pose().scale(1.8f, 1.8f, 1);
+                ship(g, veil | 0x140D10, veil | mix(0x5E2430, 0xB65A46, u) & 0xFFFFFF);
+                g.pose().popPose();
+            }
+            for (int x = 0; x < width; x += 2) {
+                float w = x + moved * (0.4f + k * 0.5f);
+                int y = level - (int) (Math.abs(Mth.sin(w / (13f + k * 5) + k * 2)) * (3 + k * 2));
+                g.fill(x, y, x + 2, height, veil | tone[k] & 0xFFFFFF);
+                g.fill(x, y, x + 2, y + 1, veil | mix(tone[k], 0xF2E8D4, 0.35f) & 0xFFFFFF);
+            }
+        }
+        g.pose().pushPose();
+        g.pose().translate(width / 2f, height / 6f, 0);
+        g.pose().scale(1.6f, 1.6f, 1);
+        if (alpha > 30) g.drawCenteredString(font, Component.translatable("rebuildrome.ship.under_way", json(data.getString("to"))), 0, 0, veil | 0xF6E3A8);
+        g.pose().popPose();
+    }
+
+    private static void ship(GuiGraphics g, int c, int cloth) {
+        for (int y = 0; y < 11; y++) { int w = 40 - y * y / 5; g.fill(-w - (11 - y) / 3, y - 11, w - 2, y - 10, c); }                    // hull
+        for (int k = 0; k < 9; k++) g.fill(-43 + k / 4 - (k > 5 ? 1 : 0), -12 - k, -40 + k / 4, -11 - k, c);                              // stern and its neck
+        for (int k = 0; k < 6; k++) g.fill(37 + k / 2, -12 - k, 40 + k / 2, -11 - k, c);
+        g.fill(-32, -18, -18, -11, c); g.fill(-34, -19, -16, -18, c);                                                                  // cabin
+        g.fill(-1, -58, 1, -11, c); g.fill(-22, -53, 24, -52, c);
+        for (int y = 0; y < 30; y++) { int b = (int) (Mth.sin(y / 30f * 3f) * 4); g.fill(-20 + b, -52 + y, 22 + b, -51 + y, cloth); }
+        g.fill(28, -34, 29, -14, c); g.fill(23, -33, 36, -32, c); g.fill(24, -32, 36, -22, cloth);
+        g.fill(1, -61, 9, -59, cloth);
     }
 
     private static void cypress(GuiGraphics g, int x, int y, int high, int colour) {

@@ -876,7 +876,8 @@ public final class ClientAutotest {
         waited++;
         int missing = missingSections(mc, Math.min(radius, mc.options.getEffectiveRenderDistance() - 1));
         readyTicks = missing == 0 && mc.levelRenderer.hasRenderedAllSections() ? readyTicks + 1 : 0;
-        if (readyTicks < 15 && waited < 1500) return false;
+        if (readyTicks < 15 && waited < 9000) return false;
+        RebuildRome.LOGGER.info("[Console] picture ready after {} ticks, {} missing, camera {}", waited, missing, mc.gameRenderer.getMainCamera().getBlockPosition().toShortString());
         readyTicks = 0;
         waited = 0;
         return true;

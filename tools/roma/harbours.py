@@ -135,6 +135,9 @@ def bollards(m, lake, every=9):
             taken.append((x, z)); m.set(x, G + 1, z, MC + "polished_andesite"); m.set(x, G + 2, z, slab("polished_andesite"))
 
 
+CHEST = MC + "chest[facing={},type=single,waterlogged=false]"
+
+
 def horrea(m, x0, z0, x1, z1, front, h=8):
     """Warehouse of brick with an arcade towards the water: stores behind, a loft with shuttered windows, a tiled roof."""
     long_x = front in ("north", "south")
@@ -186,6 +189,9 @@ def horrea(m, x0, z0, x1, z1, front, h=8):
                 if k in (0, 4, 5):
                     put(m, px, G + 2, pz, [SACK, BARREL, POT][(k + e) % 3])
                 put(m, px, G + 6, pz, [BARREL, HAY, SACK][(k + q) % 3])
+        if i == n // 2:                                                    # what the harbour master keeps under lock
+            px, pz = (mid, z0 + 1 if front == "south" else z1 - 1) if long_x else (x0 + 1 if front == "east" else x1 - 1, mid)
+            m.set(px, G + 1, pz, CHEST.format(front)); m.set(px, G + 2, pz, None)
     d.cornice(m, x0, z0, x1, z1, y1, block="sandstone")
     o.hipped(m, x0, z0, x1, z1, y1 + 1, overhang=1)
     m.fill(x0 + 1, y1, z0 + 1, x1 - 1, y1, z1 - 1, SPRUCE)
@@ -573,6 +579,9 @@ def store(m, x0, z0, x1, z1, front):
                 px, pz = (mid - 1 + e, fixed - dz * (2 + q)) if long_x else (fixed - dx * (2 + q), mid - 1 + e)
                 if x0 < px < x1 and z0 < pz < z1:
                     put(m, px, y, pz, [HAY, JAR, SACK, POT, HAY, BARREL][(i * 5 + q * 3 + e) % 6])
+        if i == 1:
+            px, pz = (mid, fixed - dz * 4) if long_x else (fixed - dx * 4, mid)
+            m.set(px, y, pz, CHEST.format(front)); m.set(px, y + 1, pz, None)
         lx, lz = (mid, fixed - dz * 2) if long_x else (fixed - dx * 2, mid)
         m.set(lx, y + H - 2, lz, d.lantern())
 

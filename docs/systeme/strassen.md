@@ -72,6 +72,9 @@ Finn (28.12. 01:50): „Die Brücken sollen bitte … richtig schön und passend
 - **Ufer:** gemauerte Rampen von 14 Punkten, kein Erdwall. Pfützen im Marschland zählen nicht als Fluss, dort liegt ein Damm.
 - **Ansehen:** Konsole im Autotest `road x0 z0 x1 z1 <volk>` (`client/dev/BridgeScenes`). **Test:** `BridgeRulesTest`.
 
+**Durchfahrt für Boote (0.9.1, `schiffe.md`):** Die mittlere Öffnung ist 8,6 + L/10 Blöcke breit (höchstens 13), Brücken bis 13 Blöcke haben nur eine. Fahren dort Boote, prüft `BridgeRules.lift` beim Vermessen ihren Umriss gegen
+Bögen, Rippen und Balken und hebt das Deck um bis zu 4 Blöcke. Rampen dürfen dafür 22 statt 14 Punkte lang sein. Vor Stegen (34 Blöcke) wird keine Brücke geplant.
+
 ## Weitere Verknüpfungen
 - **Karawanen** fahren auf fertigen Straßen (Weg entlang der Mittellinie, ⅓ schneller).
 - **Via Romana** erkennt die Pflasterblöcke als Weg (Namen enthalten polished/basalt/cobble/_slab).

@@ -39,8 +39,29 @@ final class AutotestConsole {
     /** Where the camera has been sent: no picture before it has got there. */
     private static net.minecraft.world.phys.Vec3 seat;
 
+    /** chase <track or moored> <ship> <x> <y> <z> [y looked at]: the camera keeps beside a ship; x to port, z to the bow. */
+    private static String[] chase;
+
+    private static boolean chase(Minecraft mc) {
+        int n = Integer.parseInt(chase[1]);
+        double[] v = new double[chase.length];
+        for (int i = 2; i < v.length; i++) v[i] = Double.parseDouble(chase[i]);
+        for (var e : mc.level.entitiesForRendering()) {
+            if (!(e instanceof io.github.iixtapout.rebuildrome.sea.ShipEntity ship) || ship.now() == null) continue;
+            var t = ship.track();
+            if (chase[0].equals("moored") ? t != null || ship.berth() != n : t == null || !t.name.equals(chase[0]) || ship.number() != n) continue;
+            double a = Math.toRadians(ship.getYRot()), x = ship.getX() + v[2] * Math.cos(a) - v[4] * Math.sin(a), z = ship.getZ() + v[2] * Math.sin(a) + v[4] * Math.cos(a), y = 62.9 + v[3], dx = ship.getX() - x, dy = 62.9 + (v.length > 5 ? v[5] : 4) - y, dz = ship.getZ() - z;
+            mc.player.setPos(x, y - mc.player.getEyeHeight(), z);
+            mc.player.setYRot((float) Math.toDegrees(Math.atan2(-dx, dz)));
+            mc.player.setXRot((float) -Math.toDegrees(Math.atan2(dy, Math.hypot(dx, dz))));
+            return true;
+        }
+        return false;
+    }
+
     /** Returns true when the session is over. */
     static boolean tick(Minecraft mc, MinecraftServer server) {
+        if (chase != null) chase(mc);
         if (wait-- > 0) return false;
         wait = 0;
         Path file = mc.gameDirectory.toPath().resolve("autotest.cmd");
@@ -54,7 +75,7 @@ final class AutotestConsole {
         while (line < lines.size() && wait <= 0) {
             String s = lines.get(line++).trim();
             if (s.isEmpty() || s.startsWith("#")) continue;
-            if (!s.startsWith("ready") && !s.startsWith("busy") && !s.startsWith("city capital") && !s.startsWith("road wait")) RebuildRome.LOGGER.info("[Console] {}", s);
+            if (!s.startsWith("ready") && !s.startsWith("busy") && !s.startsWith("chase") && !s.startsWith("city capital") && !s.startsWith("road wait")) RebuildRome.LOGGER.info("[Console] {}", s);
             String[] p = s.split(" ", 2);
             String arg = p.length > 1 ? p[1].trim() : "";
             try {
@@ -74,6 +95,52 @@ final class AutotestConsole {
                 }
                 case "village", "link", "walk", "gate", "centre", "grow", "roadpoint", "gallery", "building", "army", "column" -> server.submit(() -> VillageScenes.run(server.overworld(), server.getPlayerList().getPlayers().get(0), s)).join();
                 case "city" -> { if (!server.submit(() -> CityScenes.run(server.overworld(), s.split("\\s+"))).join()) { line--; wait = 20; } }
+                case "chase" -> { chase = arg.equals("off") ? null : arg.split("\\s+"); if (chase != null && !chase(mc) && late++ < 1200) { line--; wait = 1; } else { if (chase != null) wait = 6; late = 0; } }
+                case "ships" -> {                                                        // ships on|off: the setting; ships cost: what they take
+                    if (!arg.equals("cost")) { io.github.iixtapout.rebuildrome.core.RRConfig.SHIPS.set(arg.equals("on")); break; }
+                    int n = 0;
+                    long all = 0;
+                    var cam = mc.gameRenderer.getMainCamera().getPosition();
+                    for (var e : mc.level.entitiesForRendering()) if (e instanceof io.github.iixtapout.rebuildrome.sea.ShipEntity ship && ship.now() != null) {
+                        for (int k = 0; k < 60; k++) try (var bytes = new com.mojang.blaze3d.vertex.ByteBufferBuilder(1 << 20)) {
+                            var out = net.minecraft.client.renderer.MultiBufferSource.immediate(bytes);
+                            var pose = new com.mojang.blaze3d.vertex.PoseStack();
+                            pose.translate(ship.getX() - cam.x, ship.getY() - cam.y, ship.getZ() - cam.z);
+                            long t0 = System.nanoTime();
+                            mc.getEntityRenderDispatcher().getRenderer(ship).render(ship, 0, 0.5f, pose, out, 0xF000F0);
+                            if (k >= 20) all += System.nanoTime() - t0;
+                        }
+                        n++;
+                    }
+                    RebuildRome.LOGGER.info("[Console] {} ships in sight, {} ms a frame to draw them, {} fps, server {} ms a tick", n, String.format(java.util.Locale.ROOT, "%.3f", all / 40e6), mc.getFps(), String.format(java.util.Locale.ROOT, "%.4f", io.github.iixtapout.rebuildrome.sea.ShipService.cost()));
+                }
+                case "hour" -> {                                                         // hour <track> <ship> <tick of its round>: turns the clock of the world on until that ship is there
+                    String[] g = arg.split("\\s+");
+                    var t = io.github.iixtapout.rebuildrome.sea.Seaways.tracks().stream().filter(x -> x.name.equals(g[0])).findFirst().orElseThrow();
+                    int k = Integer.parseInt(g[1]);
+                    server.submit(() -> {
+                        long now = server.overworld().getGameTime(), to = now + Math.floorMod(Long.parseLong(g[2]) - (long) t.hour(k, now), (long) t.period());
+                        server.getWorldData().overworldData().setGameTime(to);
+                        RebuildRome.LOGGER.info("[Console] {} {} at {} {}", g[0], k, t.pose(k, to, java.util.List.of()), t.call(k, to));
+                    }).join();
+                }
+                case "shipcam" -> {                                                      // shipcam <track> <ship> <x> <y> <z> [y looked at] [ahead]: beside a ship where she will be in `ahead` ticks; x to port, z to the bow
+                    String[] g = arg.split("\\s+");
+                    double[] v = new double[g.length];
+                    for (int i = 2; i < g.length; i++) v[i] = Double.parseDouble(g[i]);
+                    double px, pz;
+                    float yaw;
+                    if (g[0].equals("moored")) { var m = io.github.iixtapout.rebuildrome.sea.Seaways.moored().get(Integer.parseInt(g[1])); px = m.x(); pz = m.z(); yaw = m.yaw(); }
+                    else {
+                        var t = io.github.iixtapout.rebuildrome.sea.Seaways.tracks().stream().filter(x -> x.name.equals(g[0])).findFirst().orElseThrow();
+                        var q = t.pose(Integer.parseInt(g[1]), server.overworld().getGameTime() + (g.length > 6 ? v[6] : 0), java.util.List.of());
+                        px = q.x(); pz = q.z(); yaw = q.yaw();
+                    }
+                    double a = Math.toRadians(yaw), x = px + v[2] * Math.cos(a) - v[4] * Math.sin(a), z = pz + v[2] * Math.sin(a) + v[4] * Math.cos(a), y = 62.9 + v[3], dx = px - x, dy = 62.9 + (g.length > 5 ? v[5] : 4) - y, dz = pz - z;
+                    seat = new net.minecraft.world.phys.Vec3(x, y, z);
+                    mc.player.connection.sendCommand(String.format(java.util.Locale.ROOT, "tp @s %.2f %.2f %.2f %.1f %.1f", x, y - mc.player.getEyeHeight(), z, Math.toDegrees(Math.atan2(-dx, dz)), -Math.toDegrees(Math.atan2(dy, Math.hypot(dx, dz)))));
+                }
+                case "act" -> { String[] g = arg.split("\\s+"); server.submit(() -> io.github.iixtapout.rebuildrome.rome.life.RomeNetwork.act(server.getPlayerList().getPlayers().get(0), arg)).join(); }
                 case "ground" -> {                                                       // ground <x> <z> <n>: where the finished land is not the drawn one, one letter per column
                     String[] g = arg.split("\\s+");
                     int gx = Integer.parseInt(g[0]), gz = Integer.parseInt(g[1]), n = Integer.parseInt(g[2]);
@@ -135,7 +202,7 @@ final class AutotestConsole {
                 }
                 case "busy" -> { if (server.submit(io.github.iixtapout.rebuildrome.settlement.build.PlacementQueue::pending).join() > 0) { line--; wait = 20; } }
                 case "wait" -> wait = Integer.parseInt(arg);
-                case "ready" -> { if (seat != null && mc.player.getEyePosition().distanceTo(seat) > 3 && late++ < 2400 || !ClientAutotest.pictureReady(mc, arg.isEmpty() ? 6 : Integer.parseInt(arg))) { line--; wait = 1; } else { late = 0; seat = null; } }
+                case "ready" -> { if (seat != null && mc.player.getEyePosition().distanceTo(seat) > 3 && late++ < 7000 || !ClientAutotest.pictureReady(mc, arg.isEmpty() ? 6 : Integer.parseInt(arg))) { line--; wait = 1; } else { late = 0; seat = null; } }
                 case "shot" -> Screenshot.grab(mc.gameDirectory, arg + ".png", mc.getMainRenderTarget(), m -> RebuildRome.LOGGER.info("[Console] {}", m.getString()));
                 case "order" -> PacketDistributor.sendToServer(new TacticsNetwork.Order(arg));
                 case "skill" -> PacketDistributor.sendToServer(new io.github.iixtapout.rebuildrome.skill.SkillNetwork.Request(arg));
