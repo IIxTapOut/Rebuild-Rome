@@ -22,6 +22,16 @@ public final class Avenue {
     private Avenue() {}
 
     static final String FOLDER = "rebuildrome/rome/via/";
+    private static final java.util.Map<String, Boolean> OWN = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** Whose city it is: a drawn city goes by its own name, its streets tell. */
+    private static String culture(String people) { return CityStyle.of(people).road().id(); }
+
+    /** The peoples have their own trees, statues, fires and wells under the same names (tools/roma/via_gentium.py); what one lacks comes from Rome. */
+    static String own(String people, String name) {
+        String own = culture(people) + "/" + name;
+        return OWN.computeIfAbsent(own, k -> BlueprintLocator.exists(FOLDER + k + ".blueprint")) ? own : name;
+    }
 
     /** One of them: middle column of the plan and quarter turns; its front looks at the road. */
     public record Item(String piece, int x, int z, int turns, int level) {}
@@ -38,23 +48,25 @@ public final class Avenue {
     /** Order in which they follow each other, for a wide and for a narrow promenade. */
     private static final Kind[] WIDE = {PINE1, STATUE2, CYPRESS1, BENCH, PINE2, FIRE, CYPRESS1, FOUNTAIN, PINE1, STATUE4, CYPRESS1, BENCH, PINE2, FIRE, CYPRESS1, STATUE1},
             NARROW = {CYPRESS2, FIRE, SLIM, BENCH, CYPRESS2, STATUE3, SLIM, BENCH};
+    /** On the Nile the way to the temples runs between sphinxes. */
+    private static final Kind[] SPHINXES = {PINE1, STATUE2, STATUE1, PINE2, STATUE2, STATUE1, FIRE, PINE1, STATUE2, FOUNTAIN, STATUE1, PINE2, BENCH, STATUE2, STATUE1, STATUE4};
     private static final int EVERY = 7;
 
-    public static List<Item> items(CityPlan p) { return items(p, null); }
+    public static List<Item> items(CityPlan p, String people) { return items(p, people, null); }
 
     /** Where statues, fountains and fires stand. */
     public static List<Place> places(CityPlan p) {
         List<Place> out = new ArrayList<>();
-        items(p, out);
+        items(p, CityCatalog.ROMAN, out);
         return out;
     }
 
-    private static List<Item> items(CityPlan p, List<Place> places) {
+    private static List<Item> items(CityPlan p, String people, List<Place> places) {
         List<Item> out = new ArrayList<>();
         for (Promenade r : p.promenades) {
             int width = (r.alongX() ? r.rect().sizeZ() : r.rect().sizeX()) / 2 - r.road();
             if (width < 3) continue;
-            Kind[] row = width >= 5 ? WIDE : NARROW;
+            Kind[] row = width < 5 ? NARROW : culture(people).equals("egyptian") ? SPHINXES : WIDE;
             int axis = r.alongX() ? r.rect().centerZ() : r.rect().centerX(), from = r.alongX() ? r.rect().minX() : r.rect().minZ(), to = r.alongX() ? r.rect().maxX() : r.rect().maxZ();
             int middle = r.alongX() ? p.cx : p.cz;
             if (middle < from || middle > to) middle = (from + to) / 2;
@@ -96,8 +108,8 @@ public final class Avenue {
     /** Sets them all down; the streets have to be paved, and the houses built, so that no crown is cut in half by a wall. */
     public static PlacementQueue.Job plant(ServerLevel level, CityState.City city) {
         List<PlacementQueue.Job> jobs = new ArrayList<>();
-        for (Item i : items(city.plan)) jobs.add(PlacementQueue.lazy("avenue", () -> {
-            var job = piece(level, i.piece, new BlockPos(city.x0 + i.x, i.level, city.z0 + i.z), i.turns);
+        for (Item i : items(city.plan, city.people)) jobs.add(PlacementQueue.lazy("avenue", () -> {
+            var job = piece(level, own(city.people, i.piece), new BlockPos(city.x0 + i.x, i.level, city.z0 + i.z), i.turns);
             return job == null ? PlacementQueue.noop() : job;
         }));
         return PlacementQueue.sequence(jobs);

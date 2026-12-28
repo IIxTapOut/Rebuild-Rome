@@ -13,6 +13,7 @@
   },
   "mixins": [
     "ChunkMapMixin",
+    "ConfiguredFeatureMixin",
     "HolderHolderMixin"
   ]
 }

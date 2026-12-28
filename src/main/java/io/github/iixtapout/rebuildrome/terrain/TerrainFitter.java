@@ -27,6 +27,28 @@ public final class TerrainFitter {
         return fit(grid, fp, p, floorY);
     }
 
+    /**
+     * Level ground only where something stands ({@code used}, one flag per column of the grid), and from there back to the lie of the land within a few steps:
+     * no terrace with straight edges round a camp or a ruin.
+     *
+     * @param wobble 0…1 for a column, so that the edge does not run even
+     */
+    public static TerrainPlan fitAround(HeightGrid grid, boolean[] used, int floorY, int maxBlend, java.util.function.IntToDoubleFunction wobble) {
+        int w = grid.width(), h = grid.depth();
+        int[] target = new int[w * h];
+        TerrainPlan.Kind[] kinds = new TerrainPlan.Kind[w * h];
+        for (int z = 0; z < h; z++) for (int x = 0; x < w; x++) {
+            int i = z * w + x, orig = grid.get(x, z);
+            double near = maxBlend + 1;
+            for (int dz = Math.max(-maxBlend, -z); dz <= Math.min(maxBlend, h - 1 - z); dz++)
+                for (int dx = Math.max(-maxBlend, -x); dx <= Math.min(maxBlend, w - 1 - x); dx++) if (used[i + dz * w + dx]) near = Math.min(near, Math.sqrt(dx * dx + dz * dz));
+            double blend = Math.min(maxBlend, 2.5 + 2.2 * Math.abs(orig - floorY)), d = near == 0 ? 0 : Math.max(0, near - 1.6 * wobble.applyAsDouble(i));
+            target[i] = d >= blend ? orig : (int) Math.round(floorY + (orig - floorY) * smoothstep(d / blend));
+            kinds[i] = target[i] == orig ? near == 0 ? TerrainPlan.Kind.LEVEL : TerrainPlan.Kind.UNCHANGED : near > 0 ? TerrainPlan.Kind.BLEND : target[i] > orig ? TerrainPlan.Kind.FOUNDATION : TerrainPlan.Kind.CUT;
+        }
+        return new TerrainPlan(grid, target, kinds, floorY, maxBlend, false);
+    }
+
     private static TerrainPlan fit(HeightGrid grid, Footprint fp, Params p, int floorY) {
 
         // Largest height difference at the footprint border decides how wide the slope must be.

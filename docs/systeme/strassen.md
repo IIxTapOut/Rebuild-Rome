@@ -63,6 +63,15 @@ plus Wildpflanzen. Vorher ließ die Straße solche Biome einfach aus (36 unpassi
 Es werden nur **natürliche** Blöcke verändert (Gelände, Pflanzen, ganze Bäume, Wasser) – Gebäude, andere Straßen und
 Spielerbauten bleiben unberührt.
 
+## Brücken (`BridgeRules`, `BridgeBuilder`, 28.12.)
+Finn (28.12. 01:50): „Die Brücken sollen bitte … richtig schön und passend zur Umgebung aussehen, wie von Hand platziert.“
+- **Gerade über den Strom:** Schon bei der Planung wird die Mittellinie über jedem Fluss begradigt und auf eine Himmelsrichtung oder Diagonale gelegt (`straighten`), die Pfeiler stehen in gleichen Abständen (`bay`), das Deck steigt sanft
+  zur Mitte (`deck`). Höchstens 124 Blöcke am Stück, sonst führt die Straße außen herum.
+- **Bauart nach Volk:** römisch und griechisch in Stein mit Bögen, ägyptisch und punisch in Sandstein (Obelisken an den Enden), illyrisch und dakisch Steinpfeiler mit Holzdeck, gallisch, germanisch und skythisch ganz in Holz. Ab 44 Blöcken Länge
+  stehen Tore an beiden Enden.
+- **Ufer:** gemauerte Rampen von 14 Punkten, kein Erdwall. Pfützen im Marschland zählen nicht als Fluss, dort liegt ein Damm.
+- **Ansehen:** Konsole im Autotest `road x0 z0 x1 z1 <volk>` (`client/dev/BridgeScenes`). **Test:** `BridgeRulesTest`.
+
 ## Weitere Verknüpfungen
 - **Karawanen** fahren auf fertigen Straßen (Weg entlang der Mittellinie, ⅓ schneller).
 - **Via Romana** erkennt die Pflasterblöcke als Weg (Namen enthalten polished/basalt/cobble/_slab).

@@ -165,7 +165,7 @@ final class Gardens {
     private void clear(int x, int y, int z) { set(x, y, z, Blocks.AIR.defaultBlockState()); }
 
     private void piece(String name, int x, int y, int z, int turns) {
-        var job = Avenue.piece(level, name, new BlockPos(city.x0 + x, y, city.z0 + z), turns);
+        var job = Avenue.piece(level, Avenue.own(city.people, name), new BlockPos(city.x0 + x, y, city.z0 + z), turns);
         while (job != null && !job.step(level, 4096)) { }
     }
 
@@ -185,7 +185,7 @@ final class Gardens {
                 else set(x, y + 1, z, rnd.nextInt(10) < 6 ? flowers[(x < mx) == (z < mz) ? 0 : 1] : Blocks.SHORT_GRASS.defaultBlockState());
             }
         if (!fountain) { cypress(mx, y + 1, mz); return; }
-        BlockState rim = BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath(io.github.iixtapout.rebuildrome.RebuildRome.MOD_ID, style.palms() ? "smooth_marble" : "marble_bricks")).defaultBlockState();
+        BlockState rim = north() ? Blocks.MOSSY_COBBLESTONE.defaultBlockState() : BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath(io.github.iixtapout.rebuildrome.RebuildRome.MOD_ID, style.palms() ? "smooth_marble" : "marble_bricks")).defaultBlockState();
         for (int dz = -1; dz <= 1; dz++) for (int dx = -1; dx <= 1; dx++) set(mx + dx, y + 1, mz + dz, dx == 0 && dz == 0 ? Blocks.WATER.defaultBlockState() : rim);
         for (int k = 0; k < 4; k++) {                                    // urns with flowers at the corners of the basin
             int x = mx + (k % 2 == 0 ? -1 : 1), z = mz + (k < 2 ? -1 : 1);
@@ -261,9 +261,13 @@ final class Gardens {
         return BuiltInRegistries.BLOCK.getOptional(ResourceLocation.fromNamespaceAndPath("natures_spirit", id)).orElse(otherwise);
     }
 
+    private boolean north() { return java.util.stream.Stream.of(CityStyle.GALLIC, CityStyle.GERMANIC, CityStyle.THRACIAN, CityStyle.SCYTHIAN).anyMatch(s -> s.road() == style.road()); }
+
     private void cypress(int x, int y, int z) {
         if (style.palms()) { palm(x, y, z); return; }
-        BlockState log = of("cypress_log", Blocks.SPRUCE_LOG).defaultBlockState(), leaf = leaf(of("cypress_leaves", Blocks.SPRUCE_LEAVES));
+        boolean steppe = style.road() == CityStyle.SCYTHIAN.road();       // poplars there, firs in the North, cypresses round the sea
+        BlockState log = steppe ? Blocks.BIRCH_LOG.defaultBlockState() : north() ? Blocks.SPRUCE_LOG.defaultBlockState() : of("cypress_log", Blocks.SPRUCE_LOG).defaultBlockState(),
+                leaf = leaf(steppe ? Blocks.BIRCH_LEAVES : north() ? of("fir_leaves", Blocks.SPRUCE_LEAVES) : of("cypress_leaves", Blocks.SPRUCE_LEAVES));
         int h = 6 + rnd.nextInt(3);
         for (int k = 0; k < h; k++) {
             set(x, y + k, z, k < h - 2 ? log : leaf);
@@ -275,7 +279,9 @@ final class Gardens {
 
     private void olive(int x, int y, int z) {
         if (style.palms()) { palm(x, y, z); return; }
-        BlockState log = of("olive_log", Blocks.OAK_LOG).defaultBlockState(), leaf = leaf(of("olive_leaves", Blocks.OAK_LEAVES));
+        boolean birch = north() && rnd.nextInt(3) == 0;
+        BlockState log = birch ? Blocks.BIRCH_LOG.defaultBlockState() : north() ? Blocks.OAK_LOG.defaultBlockState() : of("olive_log", Blocks.OAK_LOG).defaultBlockState(),
+                leaf = leaf(birch ? Blocks.BIRCH_LEAVES : north() ? Blocks.OAK_LEAVES : of("olive_leaves", Blocks.OAK_LEAVES));
         int h = 2 + rnd.nextInt(2);
         for (int k = 0; k <= h; k++) set(x, y + k, z, log);
         for (int dy = -1; dy <= 2; dy++)

@@ -43,8 +43,10 @@ class TownPlansTest {
         for (var e : json("mare/places.json").getAsJsonArray("towns")) {
             var t = e.getAsJsonObject();
             String id = t.get("id").getAsString();
-            if (t.get("rank").getAsInt() < 2 || id.equals("roma") || !id.matches(only)) continue;
-            CityCore core = Program.core(id);
+            if (t.get("rank").getAsInt() < 2 || !id.matches(only)) continue;
+            boolean rome = id.equals("roma");
+            CityCore core = rome ? Program.romeCore() : Program.core(id);
+            var wishes = rome ? Program.rome() : Program.city(id, "/town_sizes.txt");
             int radius = core.radius(), half = radius + 62, w = 2 * half + 1, x0 = t.get("x").getAsInt() - half, z0 = t.get("z").getAsInt() - half;
             int[] ground = new int[w * w], water = new int[w * w];
             for (int z = 0; z < w; z++) for (int x = 0; x < w; x++) {
@@ -52,14 +54,14 @@ class TownPlansTest {
                 water[z * w + x] = ground[z * w + x] < MareMap.SEA - 1 ? MareMap.SEA - 1 : CityMap.DRY;
             }
             CityMap land = new CityMap(new HeightGrid(w, w, ground), water, null);
-            CityPlan p = CityPlanner.plan(land, half, half, Program.city(id, "/town_sizes.txt"), new CityPlanner.Params(radius, true, true, 0, core));
+            CityPlan p = CityPlanner.plan(land, half, half, wishes, new CityPlanner.Params(radius, true, true, 0, core));
             if (p == null) { wrong.add(id + ": no plan"); continue; }
             PlanCheck c = new PlanCheck(land, p);
             Set<String> have = new HashSet<>();
             p.lots.forEach(l -> have.add(l.wish().id()));
             long drawn = core.quarters().stream().flatMap(List::stream).flatMap(s -> s.blocks().stream()).mapToLong(b -> b.lots().size()).sum();
             List<String> missing = core.quarters().stream().flatMap(List::stream).flatMap(s -> s.blocks().stream()).flatMap(b -> b.lots().stream()).map(CityCore.Site::id).distinct().filter(i -> !have.contains(i)).toList();
-            System.out.printf("%-14s %3d of %3d wishes, %2d drawn, %d gates, %s%s%n", id, p.lots.size(), Program.city(id, "/town_sizes.txt").size(), drawn, p.wall.gates().size(), c, missing.isEmpty() ? "" : ", MISSING " + missing);
+            System.out.printf("%-14s %3d of %3d wishes, %2d drawn, %d gates, %s%s%n", id, p.lots.size(), wishes.size(), drawn, p.wall.gates().size(), c, missing.isEmpty() ? "" : ", MISSING " + missing);
             if (out != null) CityBench.draw(p.land(land), p, new File(out, id + ".png"), id + "  " + c);
             if (!missing.isEmpty() || !c.faults.isEmpty() || p.wall.gates().size() < 2) wrong.add(id + ": missing " + missing + ", faults " + c.faults + ", gates " + p.wall.gates().size());
         }

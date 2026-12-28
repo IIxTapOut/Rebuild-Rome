@@ -40,13 +40,16 @@ public final class MareGenerator extends NoiseBasedChunkGenerator {
     public void applyCarvers(net.minecraft.server.level.WorldGenRegion level, long seed, net.minecraft.world.level.levelgen.RandomState random, net.minecraft.world.level.biome.BiomeManager biomes,
                              net.minecraft.world.level.StructureManager structures, net.minecraft.world.level.chunk.ChunkAccess chunk, net.minecraft.world.level.levelgen.GenerationStep.Carving step) {
         if (!MareGround.town(chunk)) super.applyCarvers(level, seed, random, biomes, structures, chunk, step);
-        MareShore.dry(chunk, false);
+        MareShore.dry(chunk);
     }
 
-    @Override
-    public void applyBiomeDecoration(net.minecraft.world.level.WorldGenLevel level, net.minecraft.world.level.chunk.ChunkAccess chunk, net.minecraft.world.level.StructureManager structures) {
-        super.applyBiomeDecoration(level, chunk, structures);
-        MareShore.dry(chunk, true);
+    /** Pools of lava in the meadows, and springs that would run down a wall of rock as a curtain. In the high mountains springs of water stay, there they are waterfalls. */
+    @SuppressWarnings("deprecation")
+    public static boolean unwanted(net.minecraft.world.level.levelgen.feature.ConfiguredFeature<?, ?> f, net.minecraft.core.BlockPos at) {
+        if (at.getY() < MareMap.SEA - 6) return false;
+        if (f.config() instanceof net.minecraft.world.level.levelgen.feature.LakeFeature.Configuration c) return c.fluid().getState(net.minecraft.util.RandomSource.create(0), at).is(net.minecraft.world.level.block.Blocks.LAVA);
+        if (!(f.config() instanceof net.minecraft.world.level.levelgen.feature.configurations.SpringConfiguration c)) return false;
+        return c.state.is(net.minecraft.world.level.material.Fluids.LAVA) || MareWorld.map().steep(at.getX(), at.getZ(), 24) || MareWorld.map().high(at.getX(), at.getZ()) < 70;
     }
 
     /** The settings of the ordinary world under their own name, with the formulas exchanged. */

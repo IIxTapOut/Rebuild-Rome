@@ -184,6 +184,9 @@ public final class BridgeBuilder {
             put(a, a.y + 2, m.mason()[0].defaultBlockState());
             put(a, a.y + 3, m.trim().defaultBlockState());
             put(a, a.y + 4, statue(a, m));
+        } else if (face && a.length < MIDDLE && a.end() == 1) {                      // a light at every corner of a small one
+            put(a, a.y + (a.half ? 2 : 1), m.stand().defaultBlockState());
+            put(a, a.y + (a.half ? 3 : 2), Blocks.LANTERN.defaultBlockState());
         }
         return edits + 3;
     }
@@ -337,7 +340,7 @@ public final class BridgeBuilder {
         if (post != null && a.end() > 2) {
             BridgeRules.Bay bay = BridgeRules.bay(a.s, a.length, 6);
             put(a, up + 1, bay.number() % 2 == 0 ? Blocks.LANTERN.defaultBlockState() : wall(rail, a));
-        }
+        } else if (a.end() == 1 && a.length < MIDDLE) put(a, up + 1, Blocks.LANTERN.defaultBlockState());
     }
 
     // ------------------------------------------------------------------ blocks

@@ -112,4 +112,6 @@ Ein Stadtplan kann mit `core` große Bauten an feste Plätze setzen: vier Vierte
 die beste Kreuzung und Höhe (`CityPlanner.crossingOfCore`), alles andere wächst wie sonst. Format: `CityCatalog`, Erzeuger: `tools/roma/rome_plan.py`. `spread` bei einem Gebäude sagt, wie viel weiter draußen jedes weitere davon stehen will.
 Breite Straßen: `along` und `across` geben den Hauptstraßen je eine Promenade zu beiden Seiten, `street` an einem Block macht die Straße dahinter breit (`CityPlan.promenades`, bepflanzt von `city/Avenue`). Ein Bau, dessen Tür an einer
 Hauptstraße läge, die dort schon zu Ende ist (Steilhang, Wasser), oder der jenseits eines Flusses läge, entfällt (`CityPlanner.beyond`, `waterReach`); die Suche nach der Kreuzung vermeidet das von vornherein.
+**Eigene Alleen je Volk (28.12.):** Was an den Promenaden und in den Gärten steht, gibt es unter denselben Namen je Volk (`tools/roma/via_gentium.py` → `rome/via/<volk>/`): Sphingen, Obelisken und Palmen am Nil, Weihsteine und Granatäpfel in
+Karthago, Eichen, Birken und geschnitzte Götter im Norden, Reitersteine und Trophäen in Thrakien und Illyrien, Steinfiguren, Rossschweife und Pappeln in der Steppe. Was einem Volk fehlt, kommt aus Rom (`Avenue.own`).
 Schluchten bis 14 Blöcke Breite zählen für jede Stadt als ebenes Land und werden gefüllt (`LandSurvey.ravines`).

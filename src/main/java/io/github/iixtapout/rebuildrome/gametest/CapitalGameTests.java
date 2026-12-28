@@ -59,6 +59,23 @@ public final class CapitalGameTests {
     }
 
     /** Before anybody has been anywhere every realm is on the map by name and rough region, and no capital is. */
+    /** Every building a drawn city names is on its list often enough, small cities included. */
+    @GameTest(template = "empty_small", timeoutTicks = 1200)
+    public static void drawn_cities_get_everything_drawn(GameTestHelper helper) {
+        var all = CityCatalog.INSTANCE.buildings();
+        helper.succeedWhen(() -> {
+            helper.assertTrue(all.isDone(), "buildings are being read");
+            int cities = 0;
+            for (String people : CityCatalog.INSTANCE.drawn()) {
+                var core = CityCatalog.INSTANCE.core(people);
+                var missing = core.missing(CityCatalog.wishes(all.join(), 5, java.util.Map.of(), core.radius(), people).stream().map(w -> w.id()).toList());
+                if (!missing.isEmpty()) throw new IllegalStateException(people + " does not get " + missing);
+                cities++;
+            }
+            helper.assertTrue(cities >= 29, "only " + cities + " drawn cities");
+        });
+    }
+
     @GameTest(template = "empty_small", timeoutTicks = 200)
     public static void the_realms_are_on_the_map_from_the_beginning(GameTestHelper helper) {
         var level = helper.getLevel();

@@ -169,39 +169,51 @@ def sunk_temple():
 POT_ = MC + "decorated_pot[cracked=false,facing=south,waterlogged=false]"
 
 
+KING = """....SSSSS....
+..SSSSSSSSS..
+.SSGGGGGGGSS.
+.SSFFFFFFFSS.
+SSSBBBFBBBSSS
+SSSFOOFOOFSSS
+SSSFFFNFFFSSS
+SSSFFFNFFFSSS
+SSSFFLLLFFSSS
+.SSFFFFFFFSS.
+.SS..FDF..SS.
+.SS...D...S..""".split("\n")
+
+
 def fallen_king():
     """Head and foot of a colossal king, the rest is sand."""
-    m = new(19, 13, 15)
-    S = lambda x, y, z: mix([MC + "smooth_sandstone", MC + "smooth_sandstone", MC + "cut_sandstone"], x, y, z)
-    for x in range(3, 11):                                               # head, tilted back a little, looks south
-        for z in range(3, 10):
-            for y in range(0, 10):
-                dx, dy, dz = (x - 6.5) / 3.4, (y - 4.2) / 5.0, (z - 6) / 3.2
-                if dx * dx + dy * dy + dz * dz < 1:
-                    m.set(x, y, z, S(x, y, z))
-    for x in range(1, 13):                                               # headcloth in stripes
-        for y in range(0, 9):
-            for z in range(3, 6):
-                w = 5.4 - 0.12 * y - max(0, y - 6) * 1.2
-                if abs(x - 6.5) < w and (abs(x - 6.5) > 2.6 or y > 7 or z < 4):
-                    m.set(x, y, z, MC + ("blue_terracotta" if y % 2 else "smooth_sandstone"))
-    for x in (5, 8):                                                     # eyes, mouth, nose, beard
-        m.set(x, 5, 9, MC + "black_terracotta"); m.set(x, 6, 9, MC + "cut_sandstone")
-    m.set(6, 4, 9, S(0, 0, 0)); m.set(7, 4, 9, S(0, 0, 1)); m.set(6, 4, 10, sl(MC + "smooth_sandstone")); m.set(7, 5, 10, None)
-    for x in (5, 6, 7, 8):
-        m.set(x, 2, 9, MC + "red_terracotta")
-    for y in (0, 1):
-        m.set(6, y, 10, MC + "blue_terracotta"); m.set(7, y, 10, MC + "blue_terracotta")
-    m.set(6, 9, 6, MC + "chiseled_sandstone"); m.set(6, 10, 6, MC + "gold_block") if False else None
-    for x in range(12, 17):                                              # a foot
-        for z in range(9, 13):
+    m = new(23, 13, 17)
+    S = lambda x, y, z: mix([MC + "smooth_sandstone", MC + "smooth_sandstone", MC + "smooth_sandstone", MC + "cut_sandstone"], x, y, z)
+    front = 11
+    for row, line in enumerate(KING):                                    # looks south
+        y = 11 - row
+        for x, k in enumerate(line):
+            if k == ".":
+                continue
+            cloth = k == "S"
+            deep = int(round(8.5 * math.sqrt(max(0, 1 - ((x - 6) / 6.9) ** 2)) * (1 - (y / 13.5) ** 4)))
+            z1 = front - (1 if cloth or k == "O" else 0) - (1 if y >= 10 else 0)
+            for z in range(front - max(2, deep), z1 + 1):
+                skin = z > z1 - 2 and not cloth
+                m.set(2 + x, y, z, S(x, y, z) if skin or y % 2 == 0 else MC + "cyan_terracotta")
+            if k in "BGLD":
+                m.set(2 + x, y, z1, {"B": MC + "cyan_terracotta", "G": MC + "yellow_terracotta", "L": MC + "cut_sandstone", "D": MC + "cyan_terracotta"}[k])
+            if k == "N":
+                m.set(2 + x, y, z1 + 1, MC + "smooth_sandstone" if y == 4 else st(MC + "smooth_sandstone", "north"))
+    m.set(8, 9, front + 1, MC + "gold_block"); m.set(8, 10, front + 1, MC + "gold_block")
+    for x, y, z in ((13, 11, 7), (14, 8, 10), (14, 7, 10), (14, 7, 9), (13, 9, 10), (14, 3, 10), (13, 0, 10)):    # what time has broken off
+        m.set(x, y, z, None)
+    for x in range(16, 21):                                              # a foot
+        for z in range(9, 14):
             for y in range(0, 3 if z < 11 else 2):
                 m.set(x, y, z, S(x, y, z))
-    for x in range(12, 17):
-        m.set(x, 1, 13, sl(MC + "smooth_sandstone")) if x % 2 == 0 else m.set(x, 1, 13, S(x, 1, 13))
-    blob(m, 12, 4, 4, 2, SAND, 3); blob(m, 2, 10, 2.6, 2, SAND, 6)
-    m.set(10, 1, 11, MC + "dead_bush"); m.set(4, 1, 12, URN)
-    return m, (8, 1, 14)
+        m.set(x, 1, 14, sl(MC + "smooth_sandstone") if x % 2 == 0 else S(x, 1, 14))
+    blob(m, 16, 6, 4, 3, SAND, 3); blob(m, 2, 12, 3, 2, SAND, 6); blob(m, 8, 2, 4, 2, SAND, 8)
+    m.set(14, 1, 14, MC + "dead_bush"); m.set(5, 1, 14, URN)
+    return m, (9, 1, 16)
 
 
 def obelisk():
@@ -261,7 +273,9 @@ def old_bones():
 def rock_arch():
     """An arch the wind has cut out of the rock."""
     m = new(27, 17, 11)
-    R = lambda x, y, z: MC + ("orange_terracotta" if (y + (x + z) // 9) % 5 == 0 else "smooth_red_sandstone" if (y + (x + z) // 9) % 5 == 2 else "cut_sandstone" if (y + x // 9) % 5 == 4 else "sandstone")
+    def R(x, y, z):
+        k = (y + (x + z) // 11 + (x * 3 + z * 5) % 7 // 6) % 9
+        return MC + ("orange_terracotta" if k == 2 else "smooth_red_sandstone" if k == 3 and (x + z) % 3 else "yellow_terracotta" if k == 6 else "smooth_sandstone" if (x * 7 + y * 3 + z) % 4 else "sandstone")
     for x in range(27):
         for z in range(11):
             for y in range(0, 16):
@@ -302,15 +316,15 @@ def small_kurgan():
 
 def nomads():
     """A family of herders: two yurts, a wagon, the fire between them."""
-    m = new(25, 13, 21)
+    m = new(25, 13, 25)
     yurt(m, 6, 7, 5, FINE); yurt(m, 18, 6, 4, FELT)
-    wagon(m, 18, 11, "white")
+    wagon(m, 17, 14, "white")
     m.set(11, 1, 13, FIRE)
     for x, z in ((9, 13), (13, 13), (11, 15)):
         m.set(x, 1, z, MC + "red_carpet")
     rack(m, 2, 15); hitching(m, 7, 17, 4)
     m.set(14, 1, 9, SACK); m.set(13, 1, 9, barrel()); m.set(3, 1, 18, MC + "hay_block[axis=y]"); m.set(4, 1, 18, MC + "hay_block[axis=x]")
-    return m, (12, 1, 20)
+    return m, (12, 1, 24)
 
 
 def stone_men():

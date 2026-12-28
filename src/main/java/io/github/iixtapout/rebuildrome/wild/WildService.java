@@ -127,7 +127,16 @@ public final class WildService {
         if (foreign > 6 || wet > 4) return Optional.empty();
         heights.sort(Integer::compare);
         int y = heights.get(heights.size() / 2);
-        var plan = TerrainFitter.fitWithFloor(grid, fp, y, new TerrainFitter.Params(8, 2, 6, 1, 1.4));
+        boolean[] used = new boolean[grid.width() * grid.depth()];
+        for (int bz = 0; bz < bp.sizeZ(); bz++) for (int bx = 0; bx < bp.sizeX(); bx++)
+            for (int by = 0; by < Math.min(3, bp.sizeY()); by++) {
+                String id = bp.blockId(bx, by, bz);
+                if (id == null || id.startsWith("structurize:") || id.equals("minecraft:air")) continue;
+                int[] r = BlueprintPlacer.rotate(bx, bz, bp, rot);
+                used[(MARGIN + r[1]) * grid.width() + MARGIN + r[0]] = true;
+            }
+        long grain = rnd.nextLong();
+        var plan = TerrainFitter.fitAround(grid, used, y, MARGIN - 1, i -> new Random(grain + i / grid.width() / 3 * 7919L + i % grid.width() / 3).nextDouble());
         BlockPos corner = new BlockPos(x - w / 2, y, z - d / 2);
         WildState.Place place = new WildState.Place(type.id(), new BlockPos(x, y + 1, z));
         long seed = rnd.nextLong();

@@ -142,7 +142,7 @@ public final class CityPlace implements Place {
             if (id.contains("temple") || id.contains("pantheon")) for (int s = -1; s <= 1; s += 2)
                 out.add(new int[]{Spot.Kind.PRAY.ordinal(), city.x0 + l.doorX() + dx * 2 + dz * s, l.level() + 1, city.z0 + l.doorZ() + dz * 2 + dx * s, yaw});
         }
-        for (var i : io.github.iixtapout.rebuildrome.city.Avenue.items(city.plan)) {        // benches, fountains and statues along the broad streets
+        for (var i : io.github.iixtapout.rebuildrome.city.Avenue.items(city.plan, city.people)) {        // benches, fountains and statues along the broad streets
             Spot.Kind k = switch (i.piece()) { case "sedes" -> Spot.Kind.SIT; case "fons" -> Spot.Kind.WATER; case "statua2", "statua4" -> Spot.Kind.VIEW; default -> null; };
             if (k == null) continue;
             int[] f = new int[][]{{0, 1}, {-1, 0}, {0, -1}, {1, 0}}[i.turns() & 3];         // where its front looks

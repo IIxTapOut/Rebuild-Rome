@@ -1,7 +1,6 @@
 # Projekt: Welttyp „Mare Nostrum“
 
-**Stand 27.12.2026:** Der Welttyp läuft im Spiel (`mare/`): Küsten, Höhen, Flüsse, Klima, Biome, Vulkane mit Lavasee, Rom an seinem Platz. Er steht im Tag `extended`, also nur mit Alt in der Weltauswahl, bis er fertig ist.
-Offen: feste Städte je Volk, Landschaftsnamen, Rauch, gezeichnete Grundrisse, Prüfung der ganzen Karte.
+**Stand 28.12.2026: fertig, Version 0.9.0.** Der Welttyp steht in der normalen Weltauswahl. Alles Folgende beschreibt, wie es dazu kam und wie es gebaut ist.
 
 Finn (27.12. 18:22): „… ob du irgendwie eine qualitativ hochwertige Karte zeichnen kannst, wo dann eben die ganzen Städte schon vorgeneriert drin sind und alles durch Straßen verbunden ist … Karthago am Wasser mit Hafen,
 Memphis in irgendeiner Flussmündung in der Wüste … verschiedene Temperaturzonen … dazwischen noch Dörfer, die eben zu den jeweiligen Nationen passen … mehrere tausend Blöcke groß … Vegetation und Höhlen … natürliche Ressourcen,
@@ -31,6 +30,22 @@ Kriegshafen, Palmengärten), Memphis (Tempelallee mit Sphingen, Wasserbecken), G
 
 **Start, Chunky, Shader (27.12. 20:22 bis 20:48):** Start vor dem Südtor von Rom (Rom liegt bei 0/0). Chunky ist im Paket; Tempo messen und Befehl nennen (Umkreis 3.000 Blöcke etwa 140.000 Chunks und 1 GB, ganze Karte 430.000 und
 3 GB). Purescale, Iris und Complementary Reimagined will er im Paket haben („nimm den Mod mal mit rein … und den Shader auch gerne so, wie du es denkst“) → 0.8.1, beides anfangs aus.
+
+**Flüsse, Wüste, Brücken (28.12. 01:32 bis 01:50):** „Sind die großen Flüsse auch dementsprechend beeindruckend? Gerade der Nil mit seinem Delta?“ · „… dass du in die Wüste und andere karge Plätze irgendwie auch was reinbaust …
+Dörfer … an der Oase“ · „… sie müssen dann irgendwie im Meer enden“ · nichts anderes darf kaputtgehen, Städte und Dörfer bleiben an ihren Plätzen, die größten Städte haben immer denselben Grundriss, Häfen führen wirklich ins Meer ·
+Brücken „richtig schön und passend zur Umgebung“, weniger Oasen und nicht rund. → Alles umgesetzt, siehe unten.
+
+## Was auf der Karte liegt
+- **Werkzeuge:** `tools/world/mare_nostrum.py` (Küste, Höhen, Klima, Flüsse, Felsen, Oasen, 261 Orte), `tools/world/landmarks.py` (165 Namen), `tools/world/towns.py` und `town_plans.py` (gezeichnete Grundrisse und feste Plätze der
+  Wunder). Reihenfolge: erst Karte, dann Namen, dann Städte.
+- **Flüsse** haben eine Quelle und führen bis ins tiefe Meer (`river_line`), zur Mündung hin breiter, die großen mit Inseln. `MareWaterTest` geht jeden Fluss ab. Ausnahmen mit Absicht: Der Jordan endet im Toten Meer, der Nil kommt von
+  außerhalb der Karte.
+- **Fester Boden:** Unter Städten, Dörfern und Wundern gilt die gezeichnete Höhe auf den Block genau, ohne Höhlen und Schluchten (`MareGround`). Deshalb ist jeder Grundriss in jeder Welt gleich. Verglichen an zwei Welten mit
+  verschiedenen Seeds: Rom und Memphis sind innerhalb der Mauern Block für Block gleich geplant, nur Felder vor der Stadt können um ein paar Blöcke wandern.
+- **Häfen und Wunder** haben feste Plätze (`places.json`, `wonders`), geprüft in `MareWaterTest`.
+- **Felsen und Schluchten** (`Crag`, `Gorge`): Gibraltar, Abila, Olymp, Meteora, Eisernes Tor, Rheinschlucht. Steile Wände sind Stein (`MareShore.cliffs`), Wasser und Lava laufen nicht heraus (`dry`, `ConfiguredFeatureMixin`).
+- **Namen** (`MareLands`, `MareTravel`, `client/LandBanner`, `integration/journeymap/JourneyMapLands`): auf der großen Karte und beim ersten Betreten. Einstellung `mare.placeNames`.
+- **Rauch** (`client/SmokeColumns`): aus großer Entfernung sichtbar, auch wenn der Berg selbst noch nicht geladen ist.
 
 ## Technik (geprüft, was Tectonic 3.0 bietet)
 Tectonic ist ein Datenpaket aus Dichtefunktionen. Die Geländehöhe steckt in einer einzigen Zahl je Säule (`offset`): Oberfläche ≈ 128 + 128 · offset. Klima und Biome hängen an fünf weiteren (Temperatur, Feuchte, Kontinent, Erosion,

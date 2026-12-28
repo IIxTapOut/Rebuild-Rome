@@ -20,6 +20,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 
 /**
@@ -124,6 +125,9 @@ public final class CityCatalog extends SimpleJsonResourceReloadListener {
     /** The middle laid down beforehand for the city of this people, or null. */
     public CityCore core(String people) { return cores.get(people); }
 
+    /** Whose cities have a drawn middle. */
+    public Set<String> drawn() { return cores.keySet(); }
+
     /** Folder and name of an arch or another piece of the pack, as {@code pack:path}. */
     public String path(String id) {
         int k = id.indexOf(':');
@@ -185,6 +189,9 @@ public final class CityCatalog extends SimpleJsonResourceReloadListener {
         RebuildRome.LOGGER.info("Loaded city plan: {} kinds of buildings", e.size());
     }
 
+    /** The same garden may be wanted inside the walls and outside of them: then the second wish stands under a key of its own, its building is found under the first. */
+    private static void enter(Map<String, Building> out, Building b) { out.put(out.containsKey(b.entry().id()) ? b.entry().id() + "#" + b.entry().where() : b.entry().id(), b); }
+
     /** Measures all buildings once, in the background; reading a few hundred blueprints takes some seconds. */
     public CompletableFuture<Map<String, Building>> buildings() {
         CompletableFuture<Map<String, Building>> m = measured;
@@ -202,7 +209,7 @@ public final class CityCatalog extends SimpleJsonResourceReloadListener {
                 if (pack == null) { RebuildRome.LOGGER.error("City plan: unknown pack {}", e.pack()); continue; }
                 List<Blueprint> levels = new ArrayList<>();
                 String base = pack.path() + "/" + e.path(), same = base + e.leveled() + e.entrance();
-                if (known.containsKey(same)) { out.put(e.id(), new Building(e, pack, known.get(same), whose.get(i))); continue; }
+                if (known.containsKey(same)) { enter(out, new Building(e, pack, known.get(same), whose.get(i))); continue; }
                 if (!e.leveled()) BlueprintLocator.load(base + ".blueprint").ifPresent(levels::add);
                 else for (int l = 1; l <= 5; l++) {
                     if (l > 1 && !BlueprintLocator.exists(base + l + ".blueprint")) break;
@@ -210,7 +217,7 @@ public final class CityCatalog extends SimpleJsonResourceReloadListener {
                 }
                 if (levels.isEmpty()) { RebuildRome.LOGGER.warn("City plan: no blueprint for {}", e.id()); continue; }
                 known.put(same, BuildingShape.measure(levels, e.entrance().filter("south"::equals).isPresent()));
-                out.put(e.id(), new Building(e, pack, known.get(same), whose.get(i)));
+                enter(out, new Building(e, pack, known.get(same), whose.get(i)));
             }
             RebuildRome.LOGGER.info("Measured {} kinds of buildings in {} ms", out.size(), (System.nanoTime() - t) / 1_000_000);
             for (Building b : out.values()) if (b.people().equals(ROMAN) && !b.entry().laid()) {              // counted now, so that the first look at the plan does not stall
@@ -233,11 +240,12 @@ public final class CityCatalog extends SimpleJsonResourceReloadListener {
     public static List<CityWish> wishes(Map<String, Building> buildings, int tier, Map<String, Integer> have, int radius, String people) {
         List<CityWish> out = new ArrayList<>();
         Map<String, Integer> left = new java.util.HashMap<>(have);
+        boolean small = radius < 110 && INSTANCE.core(people) == null;                 // a small town has one square of a kind; a drawn one has what has been drawn
         for (Building b : buildings.values()) {
             BuildingShape s = b.shape();
             int n = 0;
             if (b.entry().room() > radius || !b.people().equals(people)) continue;
-            for (int t : radius < 110 && b.entry().laid() && b.entry().where() == CityWish.Site.TOWN ? b.entry().tiers().subList(0, 1) : b.entry().tiers()) {
+            for (int t : small && b.entry().laid() && b.entry().where() == CityWish.Site.TOWN ? b.entry().tiers().subList(0, 1) : b.entry().tiers()) {
                 String key = b.entry().path();
                 if (left.getOrDefault(key, 0) > 0) { left.merge(key, -1, Integer::sum); continue; }
                 if (t > tier) continue;

@@ -26,11 +26,13 @@ final class JourneyMapRoads {
     private static List<MapMarkers.Road> drawn = List.of();
     /** Half the width of a line in blocks. */
     private static double half = 8;
-    private static double shownHalf;
+    private static double shownHalf, seen;
 
     static void listen() {
         ClientEventRegistry.DISPLAY_UPDATE_EVENT.subscribe(RebuildRome.MOD_ID, e -> {
             if (e.uiState.ui != Context.UI.Fullscreen || !e.uiState.active || e.uiState.blockSize <= 0) return;
+            if (e.uiState.blockSize != seen) RebuildRome.LOGGER.debug("JourneyMap: {} pixels for a block", seen = e.uiState.blockSize);
+            JourneyMapLands.zoomed(e.uiState.blockSize);
             double wide = Math.max(2.5, 2.4 / e.uiState.blockSize);
             if (wide > half * 1.3 || wide < half / 1.3) { half = wide; redraw(MapMarkers.roads()); }
         });

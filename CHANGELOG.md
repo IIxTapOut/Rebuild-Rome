@@ -2,6 +2,20 @@
 
 Neueste Einträge oben. Format: `## JJJJ-MM-TT – Kurztitel` + Stichpunkte.
 
+## 2026-12-28 – Version 0.9.0: „Mare Nostrum“, das echte Mittelmeer
+- **Neuer Welttyp „Mare Nostrum“** (beim Erstellen der Welt unter „Welttyp“): die Küsten, Berge, Flüsse und Klimazonen des Mittelmeers auf 12.300 × 9.000 Blöcken. Höhlen, Erze, Pflanzen und alles andere sind wie gewohnt, die Karte
+  ist im Überleben spielbar. Die zufälligen Welten gibt es weiter. `docs/projekte/mare-nostrum.md`.
+- **261 feste Orte mit echten Namen:** 9 Hauptstädte, 21 Städte und 231 Dörfer, jeder im Land seines Volks. Jede Stadt hat einen von Hand gezeichneten Grundriss, in jeder Welt denselben.
+- **Athen ist die Hauptstadt der Griechen**, mit der Akropolis über der Stadt und dem Hafen Piräus. Pompeji liegt am Vesuv, Alexandria am Meer, Rhodos behält seinen Koloss.
+- **Die Häfen von Karthago, Piräus und Rhodos** führen ins offene Meer.
+- **Landschaften, die man wiedererkennt:** Alpen mit Pässen, der Nil mit Inseln und Delta, Donau, Rhein und Rhone als breite Ströme, Eisernes Tor, Rheinschlucht, Gibraltar, Olymp, Meteora. Alle Flüsse münden im Meer.
+- **Vulkane:** Vesuv, Ätna und Stromboli mit Lavasee. Ihre Rauchsäulen siehst du von Weitem.
+- **Namen auf der Karte:** 165 Meere, Berge, Flüsse und Länder stehen auf der großen Karte und erscheinen kurz, wenn du eine Gegend zum ersten Mal betrittst.
+- **Brücken wie von Hand gebaut:** je Volk eine eigene Bauart aus Stein, Sandstein oder Holz, große Brücken mit Toren, Rampen an beiden Ufern.
+- **Kleine Orte in der Wildnis, in allen Welten:** 23 Arten, vom Karawanenbrunnen über Tempelruinen und Steinkreise bis zur Almhütte. `docs/systeme/unterwegs.md`.
+- **Prachtstraßen je Volk:** Sphingen und Palmen in Memphis, Weihsteine in Karthago, Eichen und geschnitzte Götter bei Galliern und Germanen, Steinfiguren und Pappeln bei den Skythen.
+- **Ganz Rom:** Im neuen Welttyp hat jedes der 21 großen Bauwerke Platz, der Tiber fließt an der Mauer entlang.
+
 ## 2026-12-27 – Version 0.8.1: Gärten auf freien Bauplätzen, Shader und Purescale zum Ausprobieren
 - **Bepflanzte Bauplätze:** Freies Bauland in deiner Stadt trägt jetzt Obstgärten, Gemüsebeete, Weinreben, Blumenwiesen und Koppeln. Kommen die Bautrupps, räumen sie alles bis zum letzten Blatt ab.
 - **Shader liegt bei** (Complementary Reimagined über Iris), anfangs aus: **F10** schaltet ihn an und aus, **F8** öffnet die Auswahl. Eingestellt ist „Mittel“, damit auch in Rom genug Bilder pro Sekunde bleiben.

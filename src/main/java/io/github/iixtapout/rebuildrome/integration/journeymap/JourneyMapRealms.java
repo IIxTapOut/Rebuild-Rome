@@ -27,6 +27,13 @@ final class JourneyMapRealms {
     private static final List<PolygonOverlay> SHOWN = new ArrayList<>();
     private static List<MapMarkers.Realm> drawn = List.of();
 
+    /** Land inside the outline, in blocks. */
+    private static double size(MapMarkers.Realm r) {
+        double a = 0;
+        for (int i = 0, n = r.xs().size(); i < n; i++) a += r.xs().get(i) * (double) r.zs().get((i + 1) % n) - r.xs().get((i + 1) % n) * (double) r.zs().get(i);
+        return Math.abs(a) / 2;
+    }
+
     static void redraw(List<MapMarkers.Realm> realms) {
         var api = RRJourneyMapPlugin.api;
         if (api == null || realms.equals(drawn)) return;
@@ -35,7 +42,9 @@ final class JourneyMapRealms {
         try {
             for (MapMarkers.Realm r : realms) {
                 ResourceKey<net.minecraft.world.level.Level> dim = ResourceKey.create(Registries.DIMENSION, ResourceLocation.parse(r.dim()));
-                String name = I18n.get("rebuildrome.realm." + r.culture());
+                boolean named = true;                                         // a people that lives in many places is named where it has most land, and not on every island
+                for (MapMarkers.Realm o : realms) named &= !o.culture().equals(r.culture()) || size(o) * 0.4 < size(r);
+                String name = named ? I18n.get("rebuildrome.realm." + r.culture()) : "";
                 for (int k = 0; k < LAYERS.length; k++) {
                     List<BlockPos> line = new ArrayList<>();
                     for (int i = 0; i < r.xs().size(); i++)
@@ -44,7 +53,7 @@ final class JourneyMapRealms {
                     PolygonOverlay o = new PolygonOverlay(RebuildRome.MOD_ID, dim, new ShapeProperties().setFillColor(r.color()).setFillOpacity(0.13f)
                             .setStrokeColor(r.color()).setStrokeOpacity(rim ? 0.55f : 0f).setStrokeWidth(rim ? 1.5f : 0.1f), new MapPolygon(line));
                     o.setOverlayGroupName("realms").setActiveUIs(Context.UI.Fullscreen).setDisplayOrder(k);
-                    if (middle) o.setLabel(name).setTextProperties(new TextProperties().setColor(0xFFFFFF).setOpacity(1f).setBackgroundColor(0x101010).setBackgroundOpacity(0.55f)
+                    if (middle && named) o.setLabel(name).setTextProperties(new TextProperties().setColor(0xFFFFFF).setOpacity(1f).setBackgroundColor(0x101010).setBackgroundOpacity(0.55f)
                             .setScale(1.6f).setFontShadow(true).setActiveUIs(Context.UI.Fullscreen));
                     api.show(o);
                     SHOWN.add(o);
