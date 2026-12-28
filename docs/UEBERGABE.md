@@ -1,15 +1,20 @@
 # Übergabe
 
-**Stand:** 2026-12-28 · zuletzt bearbeitet von: Claude (Opus 5.6) · Version 0.9.0
+**Stand:** 2026-12-28 · zuletzt bearbeitet von: Claude (Opus 5.6) · Version 0.9.1
 
 ## Nächste Aufgaben
-1. **Finns Probespiel mit 0.9.0**: Was er zum Mittelmeer, zu den Städten und zur eigenen Stadt sagt, geht vor (`projekte/mare-nostrum.md`, `systeme/stadt.md`).
-2. Ideen für das Mittelmeer: Leuchtturm für Alexandria, Handelsschiffe zwischen den Häfen, mehr Leben an den großen Flüssen.
+1. **Finns Probespiel mit 0.9.1**: Was er zum Mittelmeer, zu den Städten und zur eigenen Stadt sagt, geht vor (`projekte/mare-nostrum.md`, `systeme/stadt.md`).
+2. Ideen für das Wasser: Hafenarbeiter, die sichtbar be- und entladen; Warenpreise, die mit den Schiffen schwanken. Nicht beauftragt.
 3. Noch ungespielt: eine Stadt über viele Stunden bis Caput Imperii (Tempo der Steuern und Preise), Ausbau der Mauer mit der Stadt.
 4. Insula Stufe 3 unterscheidet sich kaum von Stufe 2 (8 Blöcke) → Bauplan verschönern.
 5. **Belagerungen sind zurückgestellt** (Finn, 25.12. 03:00): halb fertig auf dem Branch `projekt/belagerungen`, nicht auf `main`. Stand und offene Fehler: `projekte/belagerungen.md`. Der Branch kennt noch MineColonies.
 
 ## Zuletzt erledigt
+- **28.12. – Version 0.9.1: Landschaft, Häfen, Schiffe** (Finn 10:31, 10:32, 11:36, 12:20; `systeme/schiffe.md`, `projekte/mare-nostrum.md` „0.9.1“). Alles im Client angesehen: neun Schiffsmodelle rundum, alle sechs Häfen mit Ein- und
+  Ausfahrt, Durchfahrten unter Brücken an Donau, Oder und Nil, Mitfahren und Abkürzen, Menüs. Straßennetz: alle Orte auf einem Netz, keine Straße über einen Seeweg.
+  Merken: Nach jeder Änderung der Karte auch `seaways.py` laufen lassen (50 s). Es prüft Tiefe, Kurven, Zusammenstöße und die Häfen selbst. Neue Modelle: `tools/ships/shipyard.py`, Bild ohne Spiel mit `--look`.
+  Konsole: `hour <Linie> <Schiff> <Tick>` stellt die Weltzeit so, dass das Schiff dort ist, `chase <Linie> <Schiff> x y z` hält die Kamera daneben, `chase off`, `ships cost` misst, `bell <Hafen>`, `act <Befehl>`.
+  Neue Bauplätze, Häfen und Seewege sperrt `RoadService.Terrain.blocked` für Straßen, auch bevor etwas gebaut ist: Vorher lief eine Straße durch den Hafen von Alexandria.
 - **28.12. – Welttyp „Mare Nostrum“ fertig, Version 0.9.0** (`projekte/mare-nostrum.md`, `systeme/unterwegs.md`, Brücken in `systeme/strassen.md`). Alle neun Hauptstädte und alle 21 Städte im Spiel angesehen, das Straßennetz aus dem Spiel geprüft (31 von 31 Orten verbunden).
   Merken: Ein Garten, der innerhalb und außerhalb der Mauern gewünscht war, fiel innen weg, weil beide Wünsche denselben Schlüssel hatten (`CityCatalog.enter`). Der GameTest `drawn_cities_get_everything_drawn` passt jetzt darauf auf.
   Gezeichnete Städte heißen im Code nach sich selbst (`people` = „memphis“), ihr Volk steckt im Straßenstil (`CityStyle.of(people).road().id()`). Karte ändern: `mare_nostrum.py` → `landmarks.py` → `towns.py`, danach `TownPlansTest`.

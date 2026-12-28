@@ -22,6 +22,8 @@ public final class BridgeRules {
         public Span(int k0, int k1, int water, boolean measured) { this(k0, k1, water, measured, 0); }
         public Span(int k0, int k1, int water, boolean measured, int lift) { this(k0, k1, water, measured, lift, (k1 - k0 + 1) / 2.0); }
         public int length() { return k1 - k0 + 1; }
+        /** The same bridge on a road that has got more or fewer points before it. */
+        Span moved(int by) { return by == 0 ? this : new Span(k0 + by, k1 + by, water, measured, lift, mid); }
         public boolean holds(int k) { return k >= k0 && k <= k1; }
     }
 

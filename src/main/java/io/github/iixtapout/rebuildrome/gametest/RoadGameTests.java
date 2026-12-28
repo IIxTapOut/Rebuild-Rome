@@ -101,6 +101,31 @@ public final class RoadGameTests {
         helper.succeed();
     }
 
+    /** A place is founded on a road: it leads round it, and its bridge beyond is still known as a bridge, at the right points. */
+    @GameTest(template = "village", timeoutTicks = 400)
+    public static void a_road_keeps_its_bridge_when_it_is_moved(GameTestHelper helper) {
+        var level = helper.getLevel();
+        for (int z = 20; z < 130; z++) for (int x = 0; x < 150; x++) for (int y = 1; y <= 5; y++) {
+            boolean river = x >= 112 && x <= 130;
+            level.setBlock(helper.absolutePos(new BlockPos(x, y, z)), (river ? y == 1 ? Blocks.SAND : Blocks.WATER : y == 5 ? Blocks.GRASS_BLOCK : Blocks.DIRT).defaultBlockState(), 2);
+        }
+        var a = RoadService.pointNode(helper.absolutePos(new BlockPos(6, 5, 75)), "roman");
+        var b = RoadService.pointNode(helper.absolutePos(new BlockPos(146, 5, 75)), "roman");
+        var road = RoadService.planNow(level, a, b, false).orElseThrow(() -> new IllegalStateException("no road planned"));
+        int x0 = helper.absolutePos(BlockPos.ZERO).getX(), z0 = helper.absolutePos(BlockPos.ZERO).getZ(), k0 = 0, k1 = 0;
+        for (int k = 0; k < road.points(); k++) { if (road.px[k] <= x0 + 112) k0 = k; if (road.px[k] <= x0 + 130) k1 = k; }
+        road.spans = java.util.List.of(new io.github.iixtapout.rebuildrome.road.BridgeRules.Span(k0, k1, helper.absolutePos(new BlockPos(0, 5, 0)).getY(), true, 2, 9.5));        // as measured for the boats
+        int moved = RoadService.goRound(level, "s:test", (x, z) -> Math.abs(x - x0 - 62) < 6 && Math.abs(z - z0 - 75) < 12);
+        var now = RoadState.get(level).roads().stream().filter(r -> r.id.equals(road.id)).findFirst().orElseThrow();
+        helper.assertTrue(moved >= 1 && now != road, "the road was not moved");
+        helper.assertTrue(now.spans.size() == 1, "its bridge is gone: " + now.spans);
+        var s = now.spans.getFirst();
+        helper.assertTrue(Math.abs(now.px[s.k0()] - x0 - 112) <= 2 && Math.abs(now.px[s.k1()] - x0 - 130) <= 2, "the bridge lies at " + (now.px[s.k0()] - x0) + " to " + (now.px[s.k1()] - x0));
+        helper.assertTrue(s.measured() && s.lift() == 2 && s.mid() == 9.5, "its measures are lost: " + s);
+        RoadState.get(level).roads().remove(now);
+        helper.succeed();
+    }
+
     /** A village joins a road that leads past: whoever travels takes the road, then the fork. */
     @GameTest(template = "village", timeoutTicks = 200, skyAccess = true)
     public static void a_fork_leads_from_the_road_to_the_village(GameTestHelper helper) {

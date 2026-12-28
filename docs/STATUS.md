@@ -1,6 +1,6 @@
 # Entwicklungsstand
 
-**Letzte Aktualisierung:** 2026-12-28 · **Meilenstein:** M10 Schritte 1–14 ✅, Schritt 15 (Features) läuft · **Mod-Version:** 0.9.0 · 177 GameTests, 369 Unit-Tests
+**Letzte Aktualisierung:** 2026-12-28 · **Meilenstein:** M10 Schritte 1–14 ✅, Schritt 15 (Features) läuft · **Mod-Version:** 0.9.1 · 180 GameTests, 375 Unit-Tests
 
 ## Kurzfassung
 **27.12.: MineColonies ist raus, die eigene Stadt hat ihr eigenes System** (`systeme/stadt.md`, ADR-0013): gründen, anklicken, bauen, in Minuten statt Stunden.
@@ -14,6 +14,8 @@ KI-gegen-KI-Kriege als Hintergrundsimulation (ADR-0005).
 
 **27.12. abends:** Freie Bauplätze sind bepflanzt (`city/LotGreen`), Shader und Purescale liegen im Paket (aus). 
 **28.12.:** Der Welttyp **„Mare Nostrum“** ist fertig (`mare/`, `projekte/mare-nostrum.md`): das echte Mittelmeer mit 261 festen Orten, gezeichneten Städten, Vulkanen, Strömen und Namen auf der Karte.
+
+**28.12. nachmittags, 0.9.1:** Schiffe und Boote fahren (`sea/`, `systeme/schiffe.md`), Häfen für Ostia, Alexandria und Syrakus, neue Landschaft (Alpenbogen, Flüsse, Felswände). Wirkt nur in neuen Welten.
 
 ## Stand je System
 | System | Paket | Stand | Getestet durch |
@@ -57,6 +59,7 @@ KI-gegen-KI-Kriege als Hintergrundsimulation (ADR-0005).
 | **Kriegselefanten** | `military/elephant/`, `client/elephant/`, `tools/elephant_gear.py` | ✅ `docs/systeme/kriegselefanten.md` | Unit `ElephantRulesTest`, GameTests `ElephantGameTests`, `[elephant]` in `TacticsBalanceTests` |
 | **Hauptstädte und Weltwunder** (alle acht Völker) | `capital/`, `city_plan/<volk>.json`, `tools/roma/capital_*.py` | ✅ `docs/systeme/hauptstaedte.md` | Unit `CapitalRulesTest`, `CityPlannerTest`; GameTests `CapitalGameTests`; Bilder im Client |
 | **Rom als Stadt** | `rome/`, `capital/roman.json`, `city_plan/rome.json`, `city/plan/CityCore`, `tools/roma/aeterna_*.py` | ✅ `docs/systeme/rom.md` | GameTest `RomeGameTests`; `-PromeSeeds`; Bilder im Client |
+| **Schiffe, Boote, Stege, Mitfahren** | `sea/`, `client/stage/Ship*`, `client/HarbourScreen`, `tools/ships/`, `tools/world/seaways.py` | ✅ `docs/systeme/schiffe.md` | Unit `SeawaysTest`, `MareWaterTest`; GameTest `ShipGameTests`; Bilder im Client: alle neun Schiffe, sechs Häfen, Durchfahrten |
 | **Welttyp „Mare Nostrum“** (Küsten, Klima, Flüsse, Vulkane, feste Orte, Namen) | `mare/`, `client/{LandBanner,SmokeColumns}`, `tools/world/` | ✅ `docs/projekte/mare-nostrum.md` | Unit `MareMapTest`, `MareClimateTest`, `MareWaterTest`, `TownPlansTest`; `CapitalGameTests`; Bilder im Client |
 | **Kleine Orte in der Wildnis** (23 Arten) | `wild/`, `tools/roma/wild.py` | ✅ `docs/systeme/unterwegs.md` | GameTest `WildGameTests`; Bilder im Client |
 | **Brücken je Volk** | `road/{BridgeRules,BridgeBuilder}` | ✅ `docs/systeme/strassen.md` | Unit `BridgeRulesTest`, `RoadGameTests`; Bilder im Client |

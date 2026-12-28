@@ -230,7 +230,7 @@ public final class RoadService {
             }
             path = new ArrayList<>(path);
             if (out != gate) path.add(0, gate);
-            List<double[]> line = RoadRules.resample(RoadRules.smooth(path, 3), 1.0);
+            List<double[]> line = BridgeRules.straighten(t, RoadRules.resample(RoadRules.smooth(path, 3), 1.0));
             List<int[]> all = new ArrayList<>();                              // {fx, fz, height} from the gate to the far end
             for (double[] q : line) all.add(new int[]{(int) Math.round((q[0] + 0.5) * 8), (int) Math.round((q[1] + 0.5) * 8), Integer.MIN_VALUE});
             for (int i = 1; ; i++) {
@@ -242,12 +242,28 @@ public final class RoadService {
             int m = all.size();
             int[] fx = new int[m], fz = new int[m], ph = new int[m];
             for (int k = 0; k < m; k++) { fx[k] = all.get(k)[0]; fz[k] = all.get(k)[1]; ph[k] = all.get(k)[2]; }
+            int begin = atEnd ? m - line.size() : 0, more = atEnd ? 0 : line.size() - 1 - join, meet = join;
+            List<BridgeRules.Span> spans = new ArrayList<>(r.spans.stream().filter(s -> atEnd ? s.k1() < meet : s.k0() > meet).map(s -> s.moved(more)).toList());
+            spans.addAll(bridges(t, fx, fz, begin, begin + line.size()));
             // laid again from the start: finished stretches are left alone because their paving is already there
             var fresh = new RoadState.Road(r.id, r.a, r.b, r.style, r.player, fx, fz, ph, new BitSet(), r.player ? r.progress : m, r.announced, r.planned);
+            fresh.spans = sorted(spans);
             st.roads().set(st.roads().indexOf(r), fresh);
             st.setDirty();
             RebuildRome.LOGGER.info("Road {} – {} now leads through the gate at {},{}", r.a, r.b, gate[0], gate[1]);
         }
+    }
+
+    /** The bridges of a stretch that has been routed anew; they are measured when it is laid. */
+    private static List<BridgeRules.Span> bridges(RoadRules.Terrain t, int[] fx, int[] fz, int from, int to) {
+        List<double[]> line = new ArrayList<>();
+        for (int k = from; k < to; k++) line.add(new double[]{fx[k] / 8.0, fz[k] / 8.0});
+        return BridgeRules.spans(t, line).stream().map(s -> s.moved(from)).toList();
+    }
+
+    private static List<BridgeRules.Span> sorted(List<BridgeRules.Span> spans) {
+        spans.sort(java.util.Comparator.comparingInt(BridgeRules.Span::k0));
+        return List.copyOf(spans);
     }
 
     /** A piece of land. */
@@ -285,12 +301,18 @@ public final class RoadService {
             }
             List<int[]> all = new ArrayList<>();                              // {fx, fz, height}
             for (int k = 0; k < k0; k++) all.add(new int[]{r.fx[k], r.fz[k], r.ph[k]});
-            for (double[] q : RoadRules.resample(RoadRules.smooth(new ArrayList<>(path), 3), 1.0)) all.add(new int[]{(int) Math.round((q[0] + 0.5) * 8), (int) Math.round((q[1] + 0.5) * 8), Integer.MIN_VALUE});
+            List<double[]> line = BridgeRules.straighten(t, RoadRules.resample(RoadRules.smooth(new ArrayList<>(path), 3), 1.0));
+            for (double[] q : line) all.add(new int[]{(int) Math.round((q[0] + 0.5) * 8), (int) Math.round((q[1] + 0.5) * 8), Integer.MIN_VALUE});
             for (int k = k1 + 1; k < n; k++) all.add(new int[]{r.fx[k], r.fz[k], r.ph[k]});
             int m = all.size();
             int[] fx = new int[m], fz = new int[m], ph = new int[m];
             for (int k = 0; k < m; k++) { fx[k] = all.get(k)[0]; fz[k] = all.get(k)[1]; ph[k] = all.get(k)[2]; }
-            st.roads().set(st.roads().indexOf(r), new RoadState.Road(r.id, r.a, r.b, r.style, r.player, fx, fz, ph, new BitSet(), r.player ? r.progress : m, r.announced, r.planned));
+            var fresh = new RoadState.Road(r.id, r.a, r.b, r.style, r.player, fx, fz, ph, new BitSet(), r.player ? r.progress : m, r.announced, r.planned);
+            List<BridgeRules.Span> spans = new ArrayList<>(r.spans.stream().filter(s -> s.k1() < k0).toList());
+            spans.addAll(r.spans.stream().filter(s -> s.k0() > k1).map(s -> s.moved(k0 + line.size() - 1 - k1)).toList());
+            spans.addAll(bridges(t, fx, fz, k0, k0 + line.size()));
+            fresh.spans = sorted(spans);
+            st.roads().set(st.roads().indexOf(r), fresh);
             st.setDirty();
             moved++;
             RebuildRome.LOGGER.info("Road {} – {} leads round {} now: {} blocks instead of {}", r.a, r.b, key, m, n);

@@ -81,7 +81,7 @@ final class AutotestConsole {
             try {
             switch (p[0]) {
                 case "scene" -> server.submit(() -> TacticsScenes.prepare(server.overworld(), server.getPlayerList().getPlayers().get(0), arg)).join();
-                case "cmd" -> mc.player.connection.sendCommand(arg);
+                case "cmd" -> { if (arg.startsWith("tp ")) seat = null; mc.player.connection.sendCommand(arg); }
                 case "cam" -> {
                     String[] c = arg.split("\\s+");
                     double[] v = new double[6];

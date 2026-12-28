@@ -1,6 +1,6 @@
 # Projekt: Welttyp „Mare Nostrum“
 
-**Stand 28.12.2026: fertig, Version 0.9.0.** Der Welttyp steht in der normalen Weltauswahl. Alles Folgende beschreibt, wie es dazu kam und wie es gebaut ist.
+**Stand 28.12.2026: fertig, Version 0.9.1.** Der Welttyp steht in der normalen Weltauswahl. Alles Folgende beschreibt, wie es dazu kam und wie es gebaut ist.
 
 Finn (27.12. 18:22): „… ob du irgendwie eine qualitativ hochwertige Karte zeichnen kannst, wo dann eben die ganzen Städte schon vorgeneriert drin sind und alles durch Straßen verbunden ist … Karthago am Wasser mit Hafen,
 Memphis in irgendeiner Flussmündung in der Wüste … verschiedene Temperaturzonen … dazwischen noch Dörfer, die eben zu den jeweiligen Nationen passen … mehrere tausend Blöcke groß … Vegetation und Höhlen … natürliche Ressourcen,

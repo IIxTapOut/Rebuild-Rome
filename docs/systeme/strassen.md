@@ -73,7 +73,8 @@ Finn (28.12. 01:50): „Die Brücken sollen bitte … richtig schön und passend
 - **Ansehen:** Konsole im Autotest `road x0 z0 x1 z1 <volk>` (`client/dev/BridgeScenes`). **Test:** `BridgeRulesTest`.
 
 **Durchfahrt für Boote (0.9.1, `schiffe.md`):** Die mittlere Öffnung ist 8,6 + L/10 Blöcke breit (höchstens 13), Brücken bis 13 Blöcke haben nur eine. Fahren dort Boote, prüft `BridgeRules.lift` beim Vermessen ihren Umriss gegen
-Bögen, Rippen und Balken und hebt das Deck um bis zu 4 Blöcke. Rampen dürfen dafür 22 statt 14 Punkte lang sein. Vor Stegen (34 Blöcke) wird keine Brücke geplant.
+Bögen, Rippen und Balken und hebt das Deck um bis zu 4 Blöcke. Rampen dürfen dafür 22 statt 14 Punkte lang sein. Vor Stegen (34 Blöcke) wird keine Brücke geplant. Ebenso keine über Seewege der großen Schiffe (`Seaways.lane`), und keine Straße läuft über den
+Platz eines Hafens oder Wunders, das noch nicht gebaut ist. Wird eine Straße umgelegt (an ein Tor, um einen neuen Ort), behält sie ihre vermessenen Brücken (`Span.moved`); vorher galten sie danach als gewöhnliches Pflaster.
 
 ## Weitere Verknüpfungen
 - **Karawanen** fahren auf fertigen Straßen (Weg entlang der Mittellinie, ⅓ schneller).
