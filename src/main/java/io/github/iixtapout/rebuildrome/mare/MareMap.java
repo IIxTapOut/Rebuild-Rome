@@ -177,8 +177,8 @@ public final class MareMap {
             }
         }
         if (fine && c > 6 && r > 3) {
-            double free = ease((c - 5) / 16) * ease((r - 3) / 16);
-            y += relief(x, z, hi, rough * free) + free * (0.4 + 0.6 * rough) * (0.8 * fbm(x / 8.5, z / 8.5, 2, 217) + 0.6 * fbm(x / 2.6, z / 2.6, 1, 215));      // even the gentle land before a town is no staircase
+            double free = ease((c - 5) / 16) * ease((r - 3) / 16), slope = free < 0.01 ? 0 : slope(x, z);
+            y += relief(x, z, hi, rough * free, slope) + free * (0.4 + 0.6 * rough) * (0.16 + 0.84 * slope) * (0.8 * fbm(x / 8.5, z / 8.5, 2, 217) + 0.6 * fbm(x / 2.6, z / 2.6, 1, 215));      // even the gentle land before a town is no staircase
         }
         for (Crag k : crags) if (Math.abs(x - k.x) < k.rx * 1.3 && Math.abs(z - k.z) < k.rz * 1.3) {
             double up = Math.max(0, rock(k, x, z, y, fine) - y);
@@ -189,11 +189,18 @@ public final class MareMap {
 
     // ------------------------------------------------------------------ what is finer than the generator can follow
 
-    /** How much a column lies above or below the large forms. {@code free}: 0 = level ground for houses, shores and banks, 1 = wild. */
-    private static double relief(double x, double z, double hi, double free) {
+    /** 0 = a plain, 1 = a hillside. Only a hillside needs broken steps; in a plain the same noise would be nothing but holes and humps. */
+    private double slope(double x, double z) {
+        double y = land(x, z, false);
+        return ease((Math.hypot(land(x + 8, z, false) - y, land(x, z + 8, false) - y) / 8 - 0.045) / 0.15);
+    }
+
+    /** How much a column lies above or below the large forms. {@code free}: 0 = level ground for houses, shores and banks, 1 = wild; {@code slope} 0 = plain, 1 = hillside. */
+    private static double relief(double x, double z, double hi, double free, double slope) {
         if (free < 0.01) return 0;
         double up = Math.min(1, hi / 26);
-        double d = fbm(x / 15, z / 15, 3, 211) * (2.1 + 0.5 * up + Math.min(1.8, hi / 80)) + (0.5 + 0.6 * up) * fbm(x / 5.3, z / 5.3, 1, 213);                                    // no slope runs even: its steps break up
+        double d = slope * (fbm(x / 15, z / 15, 3, 211) * (2.1 + 0.5 * up + Math.min(1.8, hi / 80)) + (0.5 + 0.6 * up) * fbm(x / 5.3, z / 5.3, 1, 213));                           // no slope runs even: its steps break up
+        d += (1 - slope) * (1.7 + 0.8 * up) * fbm(x / 46, z / 46, 2, 219) + 2.6 * slope * (1 - slope) * fbm(x / 17, z / 17, 2, 221);      // a plain is calm, with broad swells; where it begins to rise its lines wind
         double g = 1 - Math.min(1, Math.abs(fbm(x / 105, z / 105, 3, 223)) * 4.6);
         d -= g * g * Math.min(8, 0.8 + 0.17 * hi) * up;                                                                         // hollows and dry gullies
         double where = ease((fbm(x / 270, z / 270, 2, 229) + 0.22) / 0.4) * up;

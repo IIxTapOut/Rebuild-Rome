@@ -55,6 +55,17 @@ Brücken „richtig schön und passend zur Umgebung“, weniger Oasen und nicht 
 - **Häfen** Ostia, Alexandria, Syrakus (`systeme/hauptstaedte.md`), **Schiffe, Boote, Stege** (`systeme/schiffe.md`).
 - Reihenfolge nach einer Änderung der Karte: `mare_nostrum.py` → `landmarks.py` → `towns.py` → **`seaways.py`**, danach `TownPlansTest`, `MareWaterTest`, `SeawaysTest`.
 
+### 0.9.2 (28.12., Finn 19:57): Prüfung der Landschaft
+Finn: „Guck mal, ob man landschaftlich noch irgendwas verbessern muss … irgendwelche Landmarke … ob das spielerisch Spaß macht, ob Ressourcen da spawnen, ob es irgendwelche zu großen leeren Flächen gibt … nicht unbedingt immer neue Dörfer.“
+Geprüft: ganze Karte in 16er-Schritten ausgerechnet (Landschaft, Gefälle, Abstand zu Ort, Straße, Fluss), 13 Gegenden im Spiel angesehen, Erze und Tiere gezählt.
+- **Behoben, Namen der Gebirge:** 22 von 23 saßen seit 0.9.1 am falschen Gebirge („Pyrenäen“ am Apennin), weil sie an Listennummern hingen und die Alpen eine zweite Kette bekommen hatten. Jetzt an einem Punkt auf dem Kamm (`landmarks.py`), Test `MareLandsTest`.
+- **Behoben, unruhiger Boden:** Das Ausfransen gegen die Reisterrassen lief auch in der Ebene: 6 % aller Säulen waren einzelne Löcher oder Höcker. Es richtet sich jetzt nach dem Gefälle (`MareMap.slope`), Ebenen bekommen breite Wellen. Test `plainsAreCalm`.
+- **Leer ist nur die Sahara:** Wüste ist ein Viertel des Landes, 58 % davon liegen über 300 Blöcke vom nächsten Ort. Größter Kreis ohne Ort und Straße: 1.200 Blöcke um −3408/5071. Überall sonst höchstens 700, meist unter 500. Die Wüste hat keine Dünen und keine Felsen.
+- **Kleine Orte (`wild`):** an Küsten keine, auf Gipfeln keine, im Gebirge drei Arten, für die es meist zu steil ist.
+- **Erze** wie in einer Zufallswelt (Stichprobe 59 Chunks), aber überall gleich verteilt. **Tiere:** am Nil keine Krokodile und Flusspferde (`nile_valley` steht in keinem Schlagwort von Naturalist), in der Steppe keine Wildpferde in der Stichprobe.
+- **Vorschläge an Finn (28.12. abends, Antwort _offen_):** 1 Wüste mit Dünenmeer, Tafelbergen, Wadis, Salzsee. 2 die vier fehlenden der Sieben Weltwunder (Zeus, Artemis, Mausoleum, Hängende Gärten) und Sagenorte (Labyrinth, Troja, Delphi, Carnac).
+  3 Naturwunder (Kappadokien, Pamukkale, Plitvice, Rheinfall, Dover, Verdon, Blaue Grotte, Weiße Wüste). 4 kleine Orte für Küste und Gebirge, Tiere je Gegend. 5 Bergbau-Gegenden und ein Reisebuch mit Belohnungen.
+
 ## Technik (geprüft, was Tectonic 3.0 bietet)
 Tectonic ist ein Datenpaket aus Dichtefunktionen. Die Geländehöhe steckt in einer einzigen Zahl je Säule (`offset`): Oberfläche ≈ 128 + 128 · offset. Klima und Biome hängen an fünf weiteren (Temperatur, Feuchte, Kontinent, Erosion,
 Grate). Der Welttyp ersetzt genau diese sechs durch unsere Karte und behält den Rest (3D-Rauschen, Höhlen, Erze, Grundwasser, Oberflächenregeln, Biome von Nature's Spirit, Vegetation).

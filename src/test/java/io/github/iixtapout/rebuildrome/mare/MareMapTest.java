@@ -46,6 +46,22 @@ class MareMapTest {
         }
     }
 
+    /** In the desert, in Pannonia, on the steppe, in Etruria: broad calm ground, not holes and humps of a single block. */
+    @Test
+    void plainsAreCalm() {
+        for (int[] at : new int[][]{{-1376, 3599}, {1648, -1489}, {6960, -1617}, {-388, -418}}) {
+            int n = 120, single = 0;
+            int[][] h = new int[n + 2][n + 2];
+            for (int i = 0; i < n + 2; i++) for (int j = 0; j < n + 2; j++) h[i][j] = (int) Math.floor(MAP.ground(at[0] - n / 2 + i + 0.5, at[1] - n / 2 + j + 0.5));
+            for (int i = 1; i <= n; i++) for (int j = 1; j <= n; j++) {
+                int y = h[i][j], up = 0, down = 0;
+                for (int o : new int[]{h[i + 1][j], h[i - 1][j], h[i][j + 1], h[i][j - 1]}) { if (o > y) up++; if (o < y) down++; }
+                if (up >= 3 || down >= 3) single++;
+            }
+            assertTrue(single < 0.03 * n * n, "restless ground at " + at[0] + " " + at[1] + ": " + 100.0 * single / n / n + " %");
+        }
+    }
+
     @Test
     void paint() throws IOException {
         String out = System.getProperty("mare.out");

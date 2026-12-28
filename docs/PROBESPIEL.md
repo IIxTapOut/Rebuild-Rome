@@ -1,13 +1,13 @@
 # Probespiel – Anleitung für Finn
 
-**Paket:** `RebuildRome-0.9.1.mrpack` (die KI baut es mit `./gradlew build && python3 tools/build_mrpack.py` und schickt es im Chat). Nur für den eigenen Gebrauch.
+**Paket:** `RebuildRome-0.9.2.mrpack` (die KI baut es mit `./gradlew build && python3 tools/build_mrpack.py` und schickt es im Chat). Nur für den eigenen Gebrauch.
 
 ## Installieren (Modrinth App)
 1. Datei auf den PC laden. In der App in der Seitenleiste **neue Instanz erstellen → Modpack hochladen** und die `.mrpack` wählen. Die App lädt Minecraft 1.21.1, NeoForge, Java und alle Mods selbst.
 2. Instanz-Einstellungen → **Java und Speicher** → 6 bis 8 GB.
 3. **Spielen.** Der erste Start dauert länger.
 
-Neue Version: neue Datei genauso als eigene Instanz einrichten. **Von 0.7.0 auf 0.8.0 am besten eine neue Welt beginnen:** MineColonies ist weg, alte Städte müssen neu gegründet werden, und Roms neue Bauten entstehen nur in neuen Welten. **Von 0.8.x auf 0.9.0 geht die alte Welt weiter:** den Ordner der Welt aus `saves` der alten Instanz in `saves` der neuen kopieren (Instanz → Ordner öffnen). Das gezeichnete Mittelmeer gibt es nur in einer neuen Welt. **Von 0.9.0 auf 0.9.1:** Zufallswelten gehen weiter. Für „Mare Nostrum“ eine neue Welt beginnen: Die Karte hat sich geändert, in einer Welt aus 0.9.0 gäbe es Kanten zwischen altem und neuem Land, und Schiffe fahren dort nicht.
+Neue Version: neue Datei genauso als eigene Instanz einrichten. **Von 0.7.0 auf 0.8.0 am besten eine neue Welt beginnen:** MineColonies ist weg, alte Städte müssen neu gegründet werden, und Roms neue Bauten entstehen nur in neuen Welten. **Von 0.8.x auf 0.9.0 geht die alte Welt weiter:** den Ordner der Welt aus `saves` der alten Instanz in `saves` der neuen kopieren (Instanz → Ordner öffnen). Das gezeichnete Mittelmeer gibt es nur in einer neuen Welt. **Von 0.9.0 auf 0.9.1:** Zufallswelten gehen weiter. Für „Mare Nostrum“ eine neue Welt beginnen: Die Karte hat sich geändert, in einer Welt aus 0.9.0 gäbe es Kanten zwischen altem und neuem Land, und Schiffe fahren dort nicht. **Von 0.9.1 auf 0.9.2:** Eine Welt aus 0.9.1 läuft weiter, der ruhigere Boden kommt aber nur in neu entdecktem Land.
 
 ## Welt erstellen
 - **Neue Welt**, Reiter „Welt“ → **Welttyp „Mare Nostrum“** (der letzte in der Reihe: mit **Umschalt+Klick** auf den Knopf kommt er sofort). „Standard“ gibt weiter eine zufällige Welt.

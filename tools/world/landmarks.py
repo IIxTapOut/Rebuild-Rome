@@ -58,14 +58,15 @@ RIVERS = dict(nil=("Nilus", "Nil", "Nile", 3), tiber=("Tiberis", "Tiber", "Tiber
               euphrates=("Euphrates", "Euphrat", "Euphrates", 3))
 LAKES = [("lemannus", "Lacus Lemannus", "Genfer See", "Lake Geneva"), ("brigantinus", "Lacus Brigantinus", "Bodensee", "Lake Constance"), ("benacus", "Lacus Benacus", "Gardasee", "Lake Garda"), ("pelso", "Lacus Pelso", "Plattensee", "Lake Balaton"),
          ("volsiniensis", "Lacus Volsiniensis", "Bolsenasee", "Lake Bolsena"), ("lychnitis", "Lacus Lychnitis", "Ohridsee", "Lake Ohrid"), ("mortuum", "Mare Mortuum", "Totes Meer", "Dead Sea"), ("labeatis", "Lacus Labeatis", "Skutarisee", "Lake Skadar")]
+# id, names, a point on its ridge (not a number in the list: ranges are added now and then), reach, weight
 MOUNTAINS = [
-    ("alpes", "Alpes", "Alpen", "Alps", 0, 330, 3), ("apenninus", "Apenninus Mons", "Apennin", "Apennines", 1, 210, 3), ("pyrenaei", "Pyrenaei Montes", "Pyrenäen", "Pyrenees", 2, 240, 3),
-    ("dinarici", "Montes Illyrici", "Illyrische Berge", "Illyrian Mountains", 3, 260, 2), ("olympus", "Olympus", "Olymp", "Mount Olympus", 4, 130, 2), ("haemus", "Haemus Mons", "Haimos", "Haemus Mountains", 5, 220, 2),
-    ("carpates", "Montes Carpatici", "Karpaten", "Carpathians", 6, 300, 3), ("cebenna", "Mons Cebenna", "Cevennen", "Cévennes", 7, 270, 2), ("vosegus", "Vosegus Mons", "Vogesen", "Vosges", 8, 160, 2),
-    ("hercynia", "Hercynia Silva", "Herkynischer Wald", "Hercynian Forest", 9, 230, 2), ("abnoba", "Mons Abnoba", "Schwarzwald", "Black Forest", 10, 190, 2), ("atlas", "Atlas Mons", "Atlas", "Atlas Mountains", 11, 330, 3),
-    ("carpetani", "Montes Carpetani", "Kastilische Berge", "Castilian Mountains", 12, 280, 2), ("solorius", "Mons Solorius", "Sierra Nevada", "Sierra Nevada", 13, 200, 2), ("cantabri", "Montes Cantabrici", "Kantabrische Berge", "Cantabrian Mountains", 14, 230, 2),
-    ("taurus", "Taurus Mons", "Taurus", "Taurus Mountains", 15, 300, 3), ("paryadres", "Paryadres Mons", "Pontische Berge", "Pontic Mountains", 16, 240, 2), ("caucasus", "Caucasus Mons", "Kaukasus", "Caucasus", 17, 300, 3),
-    ("libanus", "Libanus Mons", "Libanon", "Mount Lebanon", 18, 120, 2), ("sinai", "Mons Sinai", "Sinai", "Mount Sinai", 19, 130, 2), ("ida", "Ida Mons", "Ida-Gebirge", "Mount Ida", 23, 90, 1), ("troodos", "Olympus Cyprius", "Troodos", "Troodos", 24, 90, 1), ("taygetus", "Taygetus Mons", "Taygetos", "Taygetus", 26, 90, 2),
+    ("alpes", "Alpes", "Alpen", "Alps", (7.5, 46.0), 330, 3), ("apenninus", "Apenninus Mons", "Apennin", "Apennines", (13.2, 42.7), 210, 3), ("pyrenaei", "Pyrenaei Montes", "Pyrenäen", "Pyrenees", (0.4, 42.7), 240, 3),
+    ("dinarici", "Montes Illyrici", "Illyrische Berge", "Illyrian Mountains", (18.4, 43.2), 260, 2), ("olympus", "Olympus", "Olymp", "Mount Olympus", (22.4, 40.0), 130, 2), ("haemus", "Haemus Mons", "Haimos", "Haemus Mountains", (24.8, 42.75), 220, 2),
+    ("carpates", "Montes Carpatici", "Karpaten", "Carpathians", (24.0, 48.2), 300, 3), ("cebenna", "Mons Cebenna", "Cevennen", "Cévennes", (3.8, 44.4), 270, 2), ("vosegus", "Vosegus Mons", "Vogesen", "Vosges", (6.9, 47.6), 160, 2),
+    ("hercynia", "Hercynia Silva", "Herkynischer Wald", "Hercynian Forest", (13.0, 50.4), 230, 2), ("abnoba", "Mons Abnoba", "Schwarzwald", "Black Forest", (8.2, 48.6), 190, 2), ("atlas", "Atlas Mons", "Atlas", "Atlas Mountains", (3.2, 35.0), 330, 3),
+    ("carpetani", "Montes Carpetani", "Kastilische Berge", "Castilian Mountains", (-3.4, 41.0), 280, 2), ("solorius", "Mons Solorius", "Sierra Nevada", "Sierra Nevada", (-2.4, 37.3), 200, 2), ("cantabri", "Montes Cantabrici", "Kantabrische Berge", "Cantabrian Mountains", (-4.0, 43.1), 230, 2),
+    ("taurus", "Taurus Mons", "Taurus", "Taurus Mountains", (35.0, 37.6), 300, 3), ("paryadres", "Paryadres Mons", "Pontische Berge", "Pontic Mountains", (35.5, 40.9), 240, 2), ("caucasus", "Caucasus Mons", "Kaukasus", "Caucasus", (43.0, 43.0), 300, 3),
+    ("libanus", "Libanus Mons", "Libanon", "Mount Lebanon", (36.2, 34.6), 120, 2), ("sinai", "Mons Sinai", "Sinai", "Mount Sinai", (34.4, 29.4), 130, 2), ("ida", "Ida Mons", "Ida-Gebirge", "Mount Ida", (24.3, 34.75), 90, 1), ("troodos", "Olympus Cyprius", "Troodos", "Troodos", (33.1, 34.85), 90, 1), ("taygetus", "Taygetus Mons", "Taygetos", "Taygetus", (22.35, 36.6), 90, 2),
 ]
 ISLANDS = [("sicilia", "Sicilia", "Sizilien", "Sicily", (14, 37.2), 480), ("sardinia", "Sardinia", "Sardinien", "Sardinia", (9.05, 39.9), 420), ("corsica", "Corsica", "Korsika", "Corsica", (9.1, 42.2), 270), ("creta", "Creta", "Kreta", "Crete", (24.2, 34.75), 380),
            ("cyprus", "Cyprus", "Zypern", "Cyprus", (33.1, 34.95), 330), ("baliares", "Baliares Insulae", "Balearen", "Balearic Islands", (2.95, 39.6), 210), ("melita", "Melita", "Malta", "Malta", (14.4, 35.9), 200), ("rhodus", "Rhodus", "Rhodos", "Rhodes", (27.95, 35.4), 330)]
@@ -128,8 +129,10 @@ def lands():
         add(id_, "river", latin, pts, 130, weight, labels)
     for (id_, latin, _, _), (lon, lat, a, b) in zip(LAKES, m.LAKES):
         add(id_, "lake", latin, [(lon, lat)], max(a, b) + 30, 2)
-    for id_, latin, _, _, k, reach, weight in MOUNTAINS:
-        c = course(m.MOUNTAINS[k][1], 90)
+    for id_, latin, _, _, on, reach, weight in MOUNTAINS:
+        ranges = [ridge for _, ridge in m.MOUNTAINS if on in ridge]
+        assert len(ranges) == 1, id_
+        c = course(ranges[0], 90)
         add(id_, "mountain", latin, c, reach, weight, [len(c) // 2] if len(c) < 20 or weight < 3 else [len(c) // 3, 4 * len(c) // 5])
     for (id_, latin, _, _), v in zip(VOLCANOES, m.VOLCANOES):
         add(id_, "volcano", latin, [(v[1], v[2])], v[4], 2)

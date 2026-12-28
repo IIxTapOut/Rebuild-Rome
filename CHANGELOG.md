@@ -2,6 +2,10 @@
 
 Neueste Einträge oben. Format: `## JJJJ-MM-TT – Kurztitel` + Stichpunkte.
 
+## 2026-12-28 – Version 0.9.2: Ruhigerer Boden, richtige Bergnamen
+- **Behoben:** Im Flachland war der Boden voller einzelner Löcher und Höcker. Ebenen sind jetzt ruhig mit breiten, sanften Wellen, Hänge und Berge bleiben zerklüftet. Gilt für neu erzeugtes Land.
+- **Behoben:** Die Namen von 22 Gebirgen standen am falschen Ort (die Pyrenäen am Apennin). Gilt auch in vorhandenen Welten.
+
 ## 2026-12-28 – Version 0.9.1: Schiffe, Häfen, schönere Landschaft
 Schiffe und die neue Landschaft gibt es nur in **neuen** Welten mit dem Welttyp „Mare Nostrum“.
 - **Schiffe auf dem Meer:** Kornfrachter, griechische Segler, punische Händler und eine Liburne mit 50 Rudern fahren nach festem Fahrplan zwischen den Häfen. Sie legen wirklich an, liegen ein bis drei Minuten am Kai und legen wieder ab.

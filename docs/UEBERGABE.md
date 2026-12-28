@@ -1,15 +1,18 @@
 # Übergabe
 
-**Stand:** 2026-12-28 · zuletzt bearbeitet von: Claude (Opus 5.6) · Version 0.9.1
+**Stand:** 2026-12-28 · zuletzt bearbeitet von: Claude (Opus 5.6) · Version 0.9.2
 
 ## Nächste Aufgaben
-1. **Finns Probespiel mit 0.9.1**: Was er zum Mittelmeer, zu den Städten und zur eigenen Stadt sagt, geht vor (`projekte/mare-nostrum.md`, `systeme/stadt.md`).
-2. Ideen für das Wasser: Hafenarbeiter, die sichtbar be- und entladen; Warenpreise, die mit den Schiffen schwanken. Nicht beauftragt.
-3. Noch ungespielt: eine Stadt über viele Stunden bis Caput Imperii (Tempo der Steuern und Preise), Ausbau der Mauer mit der Stadt.
-4. Insula Stufe 3 unterscheidet sich kaum von Stufe 2 (8 Blöcke) → Bauplan verschönern.
-5. **Belagerungen sind zurückgestellt** (Finn, 25.12. 03:00): halb fertig auf dem Branch `projekt/belagerungen`, nicht auf `main`. Stand und offene Fehler: `projekte/belagerungen.md`. Der Branch kennt noch MineColonies.
+1. **Finns Antwort auf die Vorschläge zur Landschaft** (28.12. abends, `projekte/mare-nostrum.md` „0.9.2“): Wüste, Weltwunder, Naturwunder, Küste und Gebirge, Bergbau und Reisebuch. Erst bauen, wenn er etwas auswählt.
+2. **Finns Probespiel mit 0.9.2**: Was er zum Mittelmeer, zu den Städten und zur eigenen Stadt sagt, geht vor (`projekte/mare-nostrum.md`, `systeme/stadt.md`).
+3. Ideen für das Wasser: Hafenarbeiter, die sichtbar be- und entladen; Warenpreise, die mit den Schiffen schwanken. Nicht beauftragt.
+4. Noch ungespielt: eine Stadt über viele Stunden bis Caput Imperii (Tempo der Steuern und Preise), Ausbau der Mauer mit der Stadt.
+5. Insula Stufe 3 unterscheidet sich kaum von Stufe 2 (8 Blöcke) → Bauplan verschönern.
+6. **Belagerungen sind zurückgestellt** (Finn, 25.12. 03:00): halb fertig auf dem Branch `projekt/belagerungen`, nicht auf `main`. Stand und offene Fehler: `projekte/belagerungen.md`. Der Branch kennt noch MineColonies.
 
 ## Zuletzt erledigt
+- **28.12. abends – Version 0.9.2: Landschaft geprüft** (Finn 19:57, `projekte/mare-nostrum.md` „0.9.2“). Zwei Fehler aus 0.9.1 behoben: Bergnamen verrutscht, Flachland voller Löcher. Nur die Sahara ist wirklich leer.
+  Merken: Bilder aus dem Flachland gehören zu jeder Änderung an `MareMap.relief`. Bisher hatte ich nur Hänge und Berge angesehen.
 - **28.12. – Version 0.9.1: Landschaft, Häfen, Schiffe** (Finn 10:31, 10:32, 11:36, 12:20; `systeme/schiffe.md`, `projekte/mare-nostrum.md` „0.9.1“). Alles im Client angesehen: neun Schiffsmodelle rundum, alle sechs Häfen mit Ein- und
   Ausfahrt, Durchfahrten unter Brücken an Donau, Oder und Nil, Mitfahren und Abkürzen, Menüs. Straßennetz: alle Orte auf einem Netz, keine Straße über einen Seeweg.
   Merken: Nach jeder Änderung der Karte auch `seaways.py` laufen lassen (50 s). Es prüft Tiefe, Kurven, Zusammenstöße und die Häfen selbst. Neue Modelle: `tools/ships/shipyard.py`, Bild ohne Spiel mit `--look`.
@@ -30,6 +33,7 @@
   (`systeme/stadt.md`). Der Durchgang fand: drei Tests mit alten Erwartungen, die alte Geländeangleichung um fertige Häuser hätte neben frei gesetzten Bauten gegraben (entfernt). `CityGameTests.theRest` prüft Markt, Münze,
   Übungsplatz, Palast, Speicher und Arena in einer echten eigenen Stadt. Bilder an Finn: Straßennetz, Entwurf der Weltkarte.
   Merken: Der erste Lauf neuer Welten im Testclient dauert acht Minuten. `roads <name>` schreibt das Netz, `tools/draw_roads.py` malt es.
+- **28.12. 21:15 – Paket 0.9.2 an Finn geschickt**, ersetzt 0.9.1 (neue Welt, Start geprüft) → Feedback _offen_.
 - **28.12. abends – Paket 0.9.1 an Finn geschickt**, wie installiert getestet (neue Welt, Rom und Ostia gebaut, Hafenmenü über die Glocke) → Feedback _offen_.
 - **28.12. – Paket 0.9.0 an Finn geschickt**, wie installiert getestet → Feedback _offen_.
 - **27.12. – Paket 0.8.1 an Finn geschickt** (bepflanzte Bauplätze, Shader und Purescale zum Vergleichen, beide anfangs aus), wie installiert getestet → Feedback _offen_.
