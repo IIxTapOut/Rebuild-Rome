@@ -73,6 +73,7 @@ public final class MareClimate {
         }
         if (c < 0) return sea(c, warm);
         double hi = map.high(x, z), wet = map.wet(x, z) + 0.05 * MareMap.fbm(x / 210, z / 210, 3, 101), n = patch(x, z, warm > 0.7 ? 330 : 210, 103), river = map.river(x, z);
+        hi = Math.min(hi, 12 + 1.7 * Math.max(0, river));                             // down by a river in the mountains there is no eternal snow
         for (MareMap.Volcano v : map.volcanoes()) {
             double t = Math.hypot(x - v.x(), z - v.z()) / v.radius();
             if (t < 0.6 + 0.1 * MareMap.fbm(x / 60, z / 60, 2, 107)) return name("stony_peaks");

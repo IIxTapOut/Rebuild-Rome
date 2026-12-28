@@ -65,6 +65,7 @@ final class AutotestConsole {
                     String[] c = arg.split("\\s+");
                     double[] v = new double[6];
                     for (int i = 0; i < 6; i++) v[i] = Double.parseDouble(c[i]);
+                    for (int i = 1; i < 6; i += 3) if (c[i].startsWith("+")) v[i] += Math.max(63, io.github.iixtapout.rebuildrome.mare.MareWorld.map().ground(v[i - 1], v[i + 1]));      // +n = above the drawn ground
                     var o = TacticsScenes.origin;
                     double x = o.x + v[0], y = o.y + v[1], z = o.z + v[2], dx = v[3] - v[0], dy = v[4] - v[1], dz = v[5] - v[2];
                     seat = new net.minecraft.world.phys.Vec3(x, y, z);
@@ -73,6 +74,23 @@ final class AutotestConsole {
                 }
                 case "village", "link", "walk", "gate", "centre", "grow", "roadpoint", "gallery", "building", "army", "column" -> server.submit(() -> VillageScenes.run(server.overworld(), server.getPlayerList().getPlayers().get(0), s)).join();
                 case "city" -> { if (!server.submit(() -> CityScenes.run(server.overworld(), s.split("\\s+"))).join()) { line--; wait = 20; } }
+                case "ground" -> {                                                       // ground <x> <z> <n>: where the finished land is not the drawn one, one letter per column
+                    String[] g = arg.split("\\s+");
+                    int gx = Integer.parseInt(g[0]), gz = Integer.parseInt(g[1]), n = Integer.parseInt(g[2]);
+                    var map = io.github.iixtapout.rebuildrome.mare.MareWorld.map();
+                    StringBuilder b = new StringBuilder();
+                    for (int z = gz; z < gz + n; z++) {
+                        b.append('\n').append(String.format("%6d ", z));
+                        for (int x = gx; x < gx + n; x++) {
+                            int y = mc.level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, x, z) - 1;
+                            var q = new BlockPos.MutableBlockPos(x, y, z);
+                            while (y > 40 && !(mc.level.getBlockState(q.setY(y)).is(net.minecraft.tags.BlockTags.DIRT) || mc.level.getBlockState(q).is(net.minecraft.tags.BlockTags.BASE_STONE_OVERWORLD) || mc.level.getBlockState(q).is(net.minecraft.world.level.block.Blocks.GRAVEL) || mc.level.getBlockState(q).is(net.minecraft.world.level.block.Blocks.SAND))) y--;
+                            int d = y - (int) Math.floor(map.ground(x + 0.5, z + 0.5));
+                            b.append(d == 0 ? '.' : d > 0 ? (char) ('0' + Math.min(9, d)) : (char) ('a' - 1 + Math.min(20, -d)));
+                        }
+                    }
+                    RebuildRome.LOGGER.info("[Console] ground {}", b);
+                }
                 case "wild" -> {                                                         // wild <kind> <x> <z> [turn]: a small place there, the camera before it
                     String[] w = arg.split("\\s+");
                     int wx = Integer.parseInt(w[1]), wz = Integer.parseInt(w[2]);

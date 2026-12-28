@@ -18,7 +18,7 @@ public final class MareMap {
     /** Sea level: the first block of air above the water is one higher. */
     public static final int SEA = 63;
     /** Highest peaks. */
-    private static final double ROOF = 286;
+    private static final double ROOF = 300;
 
     private final int step, x0, z0, w, h;
     private final short[] coast, high, river;
@@ -145,29 +145,94 @@ public final class MareMap {
 
     // ------------------------------------------------------------------ the land
 
-    /** Height of the topmost block, in fractions; below {@link #SEA} it is covered by water. */
-    public double surface(double x, double z) {
-        double c = coast(x, z), rough = rough(x, z), y;
+    /** Height of the topmost block, in fractions; below {@link #SEA} it is covered by water. The large forms only, as far as the generator's own noise can follow them. */
+    public double surface(double x, double z) { return land(x, z, false); }
+
+    /** The same with everything finer: hollows, scarps, knobs of rock, ledges and cracks in the walls. This is what lies there in the end. */
+    public double ground(double x, double z) { return land(x, z, true); }
+
+    private double land(double x, double z, boolean fine) {
+        double c = coast(x, z), rough = rough(x, z), y, hi = 0, ragged = fine && Math.abs(c) < 140 && rough > 0.3 ? 2.8 * (rough - 0.3) * fbm(x / 12, z / 12, 2, 311) : 0;
+        c += ragged;
         if (c > 0) {
-            double hi = high(x, z), rise = ease(c / 95);
+            hi = high(x, z);
+            double rise = ease(c / 95);
             double hills = fbm(x / 130, z / 130, 4, 31) * (3 + 0.13 * hi) + fbm(x / 34, z / 34, 2, 37) * (0.7 + 0.04 * hi);
             double ridge = hi > 35 ? (0.55 - Math.abs(fbm(x / 210, z / 210, 4, 41)) * 1.6) * Math.min(1, (hi - 35) / 40) * 0.42 * hi : 0;
-            y = SEA + 1.2 + Math.min(c, 14) * 0.13 + rise * Math.max(0, hi + rough * (hills + ridge));
+            y = SEA + (fine ? 0.1 + 1.1 * ease(c / 9) : 1.2) + Math.min(c, 14) * 0.13 + rise * Math.max(0, hi + rough * (hills + ridge));
         } else {
             double d = -c;
             y = SEA - 0.8 - Math.min(d, 9) * 0.26 - Math.min(d, 50) * 0.1 - Math.max(0, Math.min(d - 50, 330)) * 0.075 + Math.min(1, d / 40) * 2.2 * fbm(x / 55, z / 55, 3, 43);
         }
         for (Volcano v : volcanoes) if (Math.hypot(x - v.x, z - v.z) < 1.25 * v.radius) y = cone(v, x, z, y);
+        double r = 1e6;
         if (c > -25) {
-            double r = river(x, z);
+            r = river(x, z) + (fine && rough > 0.3 ? 3.4 * (rough - 0.3) * fbm(x / 14, z / 14, 2, 313) : 0);
             if (r < 0) y = Math.min(y, SEA - 1.2 - Math.min(8.5, -r * 0.42));
-            else if (r < 160) y = Math.min(y, SEA + 1.3 + 0.11 * r + r * r / 60 + Math.max(0, r - 3) * 5 * wall(x, z));
+            else if (r < 160) {
+                double wall = wall(x, z), up = Math.max(0, r - 3);
+                if (fine && wall > 0) up = Math.max(0, up + Math.min(1, up / 3) * (6 * fbm(x / 23, z / 23, 3, 241) - 7 * crack(x / 30, z / 30, 243)));      // buttresses, and clefts between them
+                double high = SEA + (fine ? 0.1 + 1.2 * ease(r / 7) : 1.3) + 0.11 * r + r * r / 60 + up * 5 * wall;
+                y = Math.min(y, fine && wall > 0 ? strata(high, SEA + 2, 27, x, z, 0.7 * wall) : high);
+            }
+        }
+        if (fine && c > 6 && r > 3) {
+            double free = ease((c - 5) / 16) * ease((r - 3) / 16);
+            y += relief(x, z, hi, rough * free) + free * (0.4 + 0.6 * rough) * (0.8 * fbm(x / 8.5, z / 8.5, 2, 217) + 0.6 * fbm(x / 2.6, z / 2.6, 1, 215));      // even the gentle land before a town is no staircase
         }
         for (Crag k : crags) if (Math.abs(x - k.x) < k.rx * 1.3 && Math.abs(z - k.z) < k.rz * 1.3) {
-            double up = Math.max(0, rock(k, x, z, y) - y);
+            double up = Math.max(0, rock(k, x, z, y, fine) - y);
             y += k.kind.equals("mountain") ? up * ease((c + 4) / 45) * ease((river(x, z) - 4) / 40) : up;      // a mountain leaves shore and river free, a rock stands in the sea
         }
         return Math.min(y, ROOF);
+    }
+
+    // ------------------------------------------------------------------ what is finer than the generator can follow
+
+    /** How much a column lies above or below the large forms. {@code free}: 0 = level ground for houses, shores and banks, 1 = wild. */
+    private static double relief(double x, double z, double hi, double free) {
+        if (free < 0.01) return 0;
+        double up = Math.min(1, hi / 26);
+        double d = fbm(x / 15, z / 15, 3, 211) * (2.1 + 0.5 * up + Math.min(1.8, hi / 80)) + (0.5 + 0.6 * up) * fbm(x / 5.3, z / 5.3, 1, 213);                                    // no slope runs even: its steps break up
+        double g = 1 - Math.min(1, Math.abs(fbm(x / 105, z / 105, 3, 223)) * 4.6);
+        d -= g * g * Math.min(8, 0.8 + 0.17 * hi) * up;                                                                         // hollows and dry gullies
+        double where = ease((fbm(x / 270, z / 270, 2, 229) + 0.22) / 0.4) * up;
+        if (where > 0) {
+            double e = fbm(x / 160, z / 160, 4, 227) - 0.03;
+            if (e > 0) d += where * Math.min(13, 3 + 0.2 * hi) * ease(e / 0.045) * (1 - ease((e - 0.05) / 0.5));                // scarps: a wall on one side, a gentle back on the other
+        }
+        double t = fbm(x / 36, z / 36, 3, 233) + 0.35 * fbm(x / 330, z / 330, 2, 239);
+        if (t > 0.56) d += up * (2.5 + 4.5 * ease((t - 0.62) / 0.25)) * ease((t - 0.56) / 0.07);                                // knobs of rock
+        return d * free;
+    }
+
+    /** 1 in the middle of a cleft, 0 elsewhere. */
+    private static double crack(double u, double v, int seed) {
+        double q = 1 - Math.min(1, Math.abs(fbm(u, v, 2, seed)) * 5.5);
+        return q * q;
+    }
+
+    /** Lays a steep wall in ledges: flat for a few steps, then straight up. The layers wander and merge, so that no line goes round the whole rock. */
+    private static double strata(double y, double base, double thick, double x, double z, double much) {
+        double shift = 0.55 * fbm(x / 48, z / 48, 3, 251), k = (y - base) / thick + shift, n = Math.floor(k), f = k - n;
+        double flat = Math.max(0, Math.min(0.88, 0.62 + 0.5 * fbm(x / 34 + n * 7.7, z / 34 - n * 3.1, 2, 257)));
+        double p = f < flat ? 0.10 * f / Math.max(0.01, flat) : 0.10 + 0.90 * ease((f - flat) / (1 - flat));
+        return y + much * ((n + p - k) * thick);
+    }
+
+    /** Grass, rock, loose stones, sand, bare earth. */
+    public static final int GRASS = 0, ROCK = 1, SCREE = 2, DUST = 3, EARTH = 5;
+
+    /** What lies on a column of the wild land; {@code dx}, {@code dz} = how much it falls over two blocks. */
+    public int cover(double x, double z, double y, double dx, double dz) {
+        double s = Math.max(Math.abs(dx), Math.abs(dz)) / 2, grain = fbm(x / 6, z / 6, 2, 163), hi = high(x, z);
+        if (y < SEA + 2.4 && s < 3) return GRASS;                                                     // the beach is laid later
+        double patch = fbm(x / 19, z / 19, 3, 263), bare = 1.25 + Math.min(0.7, hi / 170);                 // on high mountains grass and snow hold on to steeper ground
+        if (s > bare + 0.45 * grain - 0.55 * patch) return ROCK;
+        if (hi > 95 && s < 1.8) return GRASS;                                                         // there it is snow
+        if (hi > 12 && s > 0.75 + 0.3 * grain && patch > 0.12) return patch > 0.34 ? ROCK : SCREE;
+        if (wet(x, z) < 0.16) return DUST;
+        return hi > 12 && hi < 60 && s > 0.6 && patch < -0.45 ? EARTH : GRASS;
     }
 
     /** Is there a gorge or a single rock within so many blocks? */
@@ -175,6 +240,19 @@ public final class MareMap {
         for (Gorge o : gorges) if (Math.hypot(x - o.x, z - o.z) < 1.4 * o.half + near) return true;
         for (Crag k : crags) if (Math.abs(x - k.x) < 1.2 * k.rx + near && Math.abs(z - k.z) < 1.2 * k.rz + near) return true;
         return false;
+    }
+
+    /** How much of the generator's own ups and downs may stay: none in the bed of a river, on its banks and at the shore. */
+    double loose(double x, double z) {
+        double c = coast(x, z);
+        return c < 0 ? ease((-c - 12) / 40) : 0.7 * ease((c - 4) / 40) * ease((river(x, z) - 6) / 45) * Math.min(1, rough(x, z));
+    }
+
+    /** 1 = the ground is exactly what the formula says (walls of gorges, single rocks), 0 = the generator has its own way. */
+    double carved(double x, double z) {
+        double w = ease(2.2 * wall(x, z));
+        for (Crag k : crags) if (Math.abs(x - k.x) < k.rx * 1.35 && Math.abs(z - k.z) < k.rz * 1.35) w = Math.max(w, ease((1.32 - k.at(x, z)) / 0.18));
+        return w;
     }
 
     /** 1 = in a gorge the banks rise like walls, 0 = elsewhere they are gentle. */
@@ -185,13 +263,24 @@ public final class MareMap {
     }
 
     /** Height of a single rock at a column. */
-    private static double rock(Crag k, double x, double z, double land) {
+    private static double rock(Crag k, double x, double z, double land, boolean fine) {
         double a = Math.atan2((z - k.z) / k.rz, (x - k.x) / k.rx), t = k.at(x, z) / (1 + 0.15 * fbm(Math.cos(a) * 1.6 + k.x, Math.sin(a) * 1.6 + k.z, 3, 131));
         if (t >= 1) return land;
         double rough = fbm(x / 26, z / 26, 3, 137);
+        if (fine) {
+            double size = Math.min(k.rx, k.rz), turn = size / 26;                // buttresses and clefts, the same width on a large rock and on a small one
+            t += Math.min(1, 6 * (1 - t)) * (crack(Math.cos(a) * turn + k.x, Math.sin(a) * turn + k.z, 269) * Math.min(0.16, 5 / size) - 3.2 / size * fbm(x / 11, z / 11, 2, 271));
+            if (t >= 1) return land;
+            double y = shape(k, x, z, land, a, Math.max(0, t), rough), much = k.kind.equals("mountain") ? 0.75 * Math.min(1, Math.max(0, y - SEA - 14) / 30) : Math.min(1, Math.max(0, y - SEA - 2) / 6);
+            return Math.max(land, strata(y, SEA + 2, k.kind.equals("tower") ? 19 : 29, x, z, 0.75 * much * ease((t - 0.12) / 0.2)));
+        }
+        return shape(k, x, z, land, a, t, rough);
+    }
+
+    private static double shape(Crag k, double x, double z, double land, double a, double t, double rough) {
         return switch (k.kind) {
-            case "tower" -> Math.max(land, SEA) + k.height * (0.93 * ease((1 - t) / 0.30) + 0.07 * (1 - t)) * (1 + 0.05 * rough) + 1.4 * rough;                     // walls and a flat top
-            case "rock" -> SEA + 1 + k.height * (0.62 * ease((1 - t) / 0.34) + 0.38 * Math.pow(1 - t, 0.9)) * (1 + 0.10 * rough) + 2 * fbm(x / 9, z / 9, 2, 139);
+            case "tower" -> Math.max(land, SEA) + k.height * (0.93 * ease((1 - t) / 0.36) + 0.07 * (1 - t)) * (1 + 0.05 * rough) + 1.4 * rough;                     // walls and a flat top
+            case "rock" -> SEA + 1 + k.height * (0.58 * ease((1 - t) / 0.42) + 0.42 * Math.pow(1 - t, 0.9)) * (1 + 0.10 * rough) + 2 * fbm(x / 9, z / 9, 2, 139);
             default -> {                                                       // ridges run down from the summit, with ravines between them
                 double ridge = 1 - Math.min(1, Math.abs(fbm(Math.cos(a) * 2.2 + k.z, Math.sin(a) * 2.2 + t * 1.2, 3, 149)) * 2.6), up = Math.pow(1 - t, 1.35);
                 yield land * (1 - Math.min(1, 2 * up)) + (SEA + 3) * Math.min(1, 2 * up) + k.height * up * (0.80 + 0.20 * ridge) + 7 * rough * Math.min(1, 3 * (1 - t)) * Math.min(1, 3 * up);

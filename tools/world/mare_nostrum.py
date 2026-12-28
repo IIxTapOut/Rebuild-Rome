@@ -95,7 +95,8 @@ def near(paths, reach):
 
 # (height above the plain, half width in blocks), course
 MOUNTAINS = [
-    ((185, 240), [(6.2, 44.1), (6.9, 45.3), (7.6, 46.0), (9.3, 46.5), (11.2, 46.9), (13.0, 47.0), (14.8, 47.2)]),                                       # Alps
+    ((190, 250), [(6.3, 44.1), (6.75, 44.8), (6.85, 45.5), (7.5, 46.0), (9.3, 46.5), (11.2, 46.9), (13.0, 47.0), (14.8, 47.2)]),                                       # Alps
+    ((150, 120), [(6.6, 46.35), (7.6, 46.75), (8.7, 46.95), (10.2, 47.25), (11.9, 47.4), (13.4, 47.55)]),                                                 # and their northern range
     ((85, 130), [(8.6, 44.4), (10.2, 44.3), (11.8, 43.8), (13.2, 42.7), (13.9, 41.9), (15.2, 40.8), (16.1, 39.6), (16.3, 38.6)]),                       # Apennines
     ((130, 160), [(-1.6, 43.0), (0.4, 42.7), (2.4, 42.4)]),                                                                                         # Pyrenees
     ((100, 180), [(14.6, 45.6), (16.4, 44.3), (18.4, 43.2), (20.0, 42.4), (21.2, 40.8), (21.6, 39.3), (22.3, 37.8)]), ((130, 60), [(22.35, 40.08), (22.4, 40.0)]),   # Dinarides, Pindus, Olympus
@@ -127,10 +128,15 @@ RIVERS = [
     ('drilon', 22, [(21.4, 41.2), (20.9, 41.6), (20.3, 41.35), (19.0, 41.3)]), ('bagradas', 22, [(8.3, 36.2), (9.4, 36.9), (10.4, 37.4)]), ('orontes', 26, [(36.4, 34.2), (36.4, 36.0), (35.6, 36.1)]),
     ('euphrates', 76, [(39.5, 39.0), (38.4, 37.2), (40.5, 35.0), (43.2, 33.0), (44.0, 30.6)]), ('tigris', 60, [(40.4, 38.4), (42.6, 36.8), (43.6, 34.6), (44.1, 32.2), (44.0, 30.6)]),
     ('tagus', 48, [(-2.2, 40.5), (-4.6, 39.7), (-7.4, 39.5), (-9.2, 38.5)]), ('durius', 44, [(-2.7, 41.9), (-5.2, 41.5), (-8.9, 41.1)]), ('arnus', 22, [(11.7, 43.75), (10.9, 43.75), (10.0, 43.6)]), ('axius', 30, [(21.2, 42.2), (22.2, 41.4), (22.75, 40.3)]),
-    ('halys', 46, [(37.6, 39.9), (34.8, 38.9), (33.7, 39.9), (35.4, 41.0), (36.0, 42.0)]), ('maeander', 24, [(30.0, 38.2), (28.6, 37.7), (27.0, 37.4)]), ('iordanes', 18, [(35.7, 33.2), (35.6, 32.3), (35.5, 31.7)]),
+    ('halys', 46, [(37.6, 39.9), (34.8, 38.9), (33.7, 39.9), (35.4, 41.0), (36.0, 42.0)]), ('maeander', 24, [(30.0, 38.2), (28.6, 37.7), (27.0, 37.4)]), ('iordanes', 18, [(35.7, 33.2), (35.6, 32.3), (35.5, 31.5)]),
     ('viadrus', 46, [(17.7, 49.8), (16.4, 51.3), (14.6, 52.6), (14.3, 54.3)]), ('vistula', 58, [(18.9, 49.6), (21.2, 50.9), (20.4, 52.6), (18.9, 53.6), (19.0, 54.7)]), ('tamesis', 38, [(-2.0, 51.7), (-0.8, 51.4), (1.4, 51.5)]),
     ('hypanis', 40, [(28.0, 49.4), (30.4, 48.0), (31.6, 46.4)]), ('phasis', 26, [(43.4, 42.6), (42.3, 42.1), (41.0, 42.1)]), ('tisia', 42, [(23.4, 48.1), (21.0, 47.6), (20.4, 46.0), (20.6, 45.0)]), ('anas', 34, [(-3.4, 39.0), (-6.2, 38.9), (-7.2, 37.0)]),
 ]
+# roads over the mountains have to cross somewhere: valleys carved through the ranges, height of their floor, course
+PASSES = [(58, [(11.35, 47.75), (11.45, 47.2), (11.5, 46.9), (11.3, 46.4), (11.0, 45.9)]), (70, [(8.7, 47.3), (8.6, 46.8), (8.65, 46.45), (8.9, 46.1), (9.1, 45.8)]), (84, [(6.9, 46.4), (7.15, 46.0), (7.3, 45.75), (7.8, 45.5)]),
+          (50, [(6.4, 44.6), (6.8, 44.55), (7.3, 44.4)]), (64, [(13.6, 47.9), (13.5, 47.3), (13.4, 46.9), (13.2, 46.3)]),                        # Brenner, Gotthard, Great Saint Bernard, Maddalena, Radstadt
+          (48, [(2.9, 42.9), (2.85, 42.45), (2.9, 42.1)]), (52, [(-1.2, 43.4), (-1.3, 43.0), (-1.6, 42.6)]), (62, [(44.6, 43.6), (44.55, 42.9), (44.6, 42.2)]), (46, [(25.3, 43.2), (25.35, 42.75), (25.4, 42.4)]),   # Perthus, Roncesvalles, Dariali, Shipka
+          (50, [(34.8, 37.9), (34.75, 37.35), (34.85, 37.0)]), (50, [(24.0, 45.9), (24.25, 45.5), (24.3, 45.0)]), (55, [(-5.0, 33.6), (-4.6, 32.9), (-4.3, 32.0)]), (48, [(22.0, 49.7), (21.7, 49.2), (21.6, 48.7)])]
 # where a stream breaks through mountains: name, river, lon, lat, half length in blocks, height of the walls
 GORGES = [('porta_ferrea', 'danuvius', 21.75, 44.62, 210, 105), ('vallis_rheni', 'rhenus', 7.65, 50.25, 250, 72)]
 # single rocks, drawn block by block: name, lon, lat, height, half axes east and south, kind (mountain, rock, tower)
@@ -219,15 +225,45 @@ def river_line(name, wide, fine, sea, water):
         there = (sea < -45) | (water < -4)
         yy, xx = np.nonzero(there[::2, ::2])
         k = np.hypot(xx * 2 - end[0], yy * 2 - end[1]).argmin()
+        assert np.hypot(xx[k] * 2 - end[0], yy[k] * 2 - end[1]) * FINE < 300, name + ' does not find the sea'
         print(f'  {name}: led on for {np.hypot(xx[k] * 2 - end[0], yy[k] * 2 - end[1]) * FINE:.0f} blocks')
         fine = np.concatenate([fine, np.linspace(end, (xx[k] * 2, yy[k] * 2), 30)[1:]])
     start = fine[0]
     return fine, not (rim(start) or at(water, start) < 6 or at(sea, start) < 0)
 
 
+def bends(name, wide, fine, m, rng):
+    """A river of the plain winds: bends as long as a dozen times its breadth, now wide, now flat, none in the mountains, before a town or in a gorge."""
+    step = np.hypot(*np.diff(fine, axis=0, prepend=fine[:1]).T) * FINE
+    along = np.cumsum(step)
+    long_ = 11 * wide ** 0.93 + 90
+    slow = lambda size, seed: nd.gaussian_filter1d(np.random.default_rng(seed).normal(size=len(fine)), max(1.0, size / max(1.0, step.mean()))) * (2 * np.sqrt(np.pi) * max(1.0, size / max(1.0, step.mean()))) ** 0.5
+    seed = int(rng.integers(1 << 30))
+    phase = 2 * np.pi * along / long_ + 1.5 * slow(1.6 * long_, seed)
+    size = (0.15 if wide >= 50 else 0.115) * long_ * np.clip(0.75 + 0.55 * slow(2.2 * long_, seed + 1), 0.15, 1.6) * (0.3 if name == 'nil' else 1)
+    at = np.clip(np.round(fine / K).astype(int), 0, (W - 1, H - 1))
+    flat = 1 - smooth(m[at[:, 1], at[:, 0]] / 55)
+    side = (np.sin(phase) + 0.25 * np.sin(2 * phase + 1)) * size * nd.gaussian_filter1d(flat, 5) / FINE
+    for _, _, _, tx, tz, rank in TOWNS:
+        if rank > 1:
+            side *= smooth((np.hypot(fine[:, 0] - fx(tx), fine[:, 1] - fz(tz)) * FINE - 250) / 200)
+    for x, z, reach in WONDERS:                                             # nor where a great building stands outside its city
+        side *= smooth((np.hypot(fine[:, 0] * FINE - x - ORIGIN[0], fine[:, 1] * FINE - z - ORIGIN[1]) - reach - 130) / 200)
+    for _, of, lon, lat, half, _ in GORGES:
+        if of == name:
+            side *= smooth((np.hypot(fine[:, 0] - fx(lon), fine[:, 1] - fz(lat)) * FINE - half) / 260)
+    return side
+
+
+def tangent(line, soft):
+    t = np.gradient(nd.gaussian_filter1d(line, soft, axis=0), axis=0)
+    return t / np.maximum(1e-6, np.hypot(t[:, 0], t[:, 1]))[:, None]
+
+
 def build(path):
     raw = land_mask(path)
     n1 = noise(1, 60)
+    n2 = noise(20, 24)
     coast = ((nd.distance_transform_edt(raw) - nd.distance_transform_edt(~raw)) * FINE).astype(np.float32)
     ragged = nd.zoom(noise(70, 34), K, order=1)
     for lon, lat, r in FILL:
@@ -245,28 +281,47 @@ def build(path):
     coast = ((nd.distance_transform_edt(solid) - nd.distance_transform_edt(~solid)) * FINE).astype(np.float32)
     lab, k = nd.label(coast < 0)                                            # bays that are cut off are no sea: a river runs on through them
     size = nd.sum_labels(np.ones_like(lab, np.uint8), lab, np.arange(k + 1)) * FINE * FINE
+    rim = np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))       # what goes on beyond the map is a sea, however little of it is to be seen
+    size[rim[rim > 0]] += 3e6
     sea = np.where((lab > 0) & (size[lab] > 3e6), coast, np.abs(coast) + 1)
     coast = down(coast)
     # rivers and lakes
     im = Image.new('L', SHAPE[::-1], 0)
     dr = ImageDraw.Draw(im)
     river, gorges = np.full(SHAPE, 1e9, np.float32), {}
+    # the mountains first: they decide where a river may wander
+    m = np.zeros((H, W), np.float32)
+    for (height, wide), course in MOUNTAINS:
+        dist = near([course], 6 * wide) * (1 + 0.22 * n1)
+        m = np.maximum(m, height * np.exp(-(dist / wide) ** 2) * (1 + 0.24 * n2 + 0.12 * n1))
+    crest = np.clip(1 - 0.62 * np.abs(noise(80, 21, 5, 0.55)), 0, 1)      # crests, and valleys that run down from them on both sides
+    m *= 1 + (0.72 * crest - 0.36) * smooth((m - 35) / 70)
+    drawn = {}
     for lon, lat, a, b in LAKES:
         q = np.hypot((np.arange(SHAPE[1])[None, :] - fx(lon)) * FINE / a, (np.arange(SHAPE[0])[:, None] - fz(lat)) * FINE / b)
         river = np.minimum(river, ((q - 1) * min(a, b)).astype(np.float32))
     for name, wide, course in RIVERS:
         pts = np.array([(float(fx(a)), float(fz(b))) for a, b in course])
-        fine = np.concatenate([np.linspace(pts[i], pts[i + 1], 60, endpoint=False) for i in range(len(pts) - 1)] + [pts[-1:]])
-        fine = nd.gaussian_filter1d(fine, 20, axis=0, mode='nearest')
+        plain = np.concatenate([np.linspace(pts[i], pts[i + 1], 60, endpoint=False) for i in range(len(pts) - 1)] + [pts[-1:]])
+        cum = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(plain, axis=0).T))])
+        even = np.linspace(0, cum[-1], max(120, int(cum[-1] * FINE / 14)))      # a point every fourteen blocks
+        fine = np.stack([np.interp(even, cum, plain[:, 0]), np.interp(even, cum, plain[:, 1])], 1)
+        fine = nd.gaussian_filter1d(fine, 260 / 14, axis=0, mode='nearest')
+        joints = [(e, line[np.hypot(*(line - fine[e]).T).argmin()]) for e in (0, -1) for bed, line in drawn.get(name, []) if np.hypot(*(bed - fine[e]).T).min() * FINE < 70][:2]
+        bed = fine.copy()
         rng = np.random.default_rng(len(name) * 31 + int(wide * 7 + pts[0, 0]))
-        side = nd.gaussian_filter1d(rng.normal(size=len(fine)), 7) * (52 + 0.65 * wide) / FINE
+        side = nd.gaussian_filter1d(rng.normal(size=len(fine)), 12) * (44 + 0.6 * wide) / FINE
         for _, _, _, tx, tz, rank in TOWNS:                                    # it does not wander into a town
             if rank > 1:
                 side *= smooth((np.hypot(fine[:, 0] - fx(tx), fine[:, 1] - fz(tz)) * FINE - 250) / 160)
-        t = np.gradient(fine, axis=0)
-        t /= np.maximum(1e-6, np.hypot(t[:, 0], t[:, 1]))[:, None]
+        t = tangent(fine, 2)
+        side = side + bends(name, wide, fine, m, rng)
         ends = np.minimum(np.arange(len(fine)), np.arange(len(fine))[::-1])
-        fine = fine + np.stack([-t[:, 1], t[:, 0]], 1) * side[:, None] * np.minimum(1, ends / 24)[:, None]
+        fine = fine + np.stack([-t[:, 1], t[:, 0]], 1) * side[:, None] * np.minimum(1, ends / 30)[:, None]
+        for e, q in joints:                                                    # an arm leaves the stream where the stream is now
+            fade = smooth(1 - np.arange(len(fine)) / 45) if e == 0 else smooth(1 - np.arange(len(fine))[::-1] / 45)
+            fine = fine + (q - fine[e]) * fade[:, None]
+        drawn.setdefault(name, []).append((bed, fine))
         fine, spring = river_line(name, wide, fine, sea, river)
         along = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(fine, axis=0).T))])
         even = np.arange(0, along[-1], 0.5)
@@ -275,6 +330,8 @@ def build(path):
         t /= np.maximum(1e-6, np.hypot(t[:, 0], t[:, 1]))[:, None]
         grown = smooth(even * FINE / min(1500, 0.5 * along[-1] * FINE)) if spring else np.ones(len(even))
         width = np.maximum(min(15, wide), wide * (0.2 + 0.8 * grown))                # a brook where it springs, a stream where it ends
+        breath = nd.gaussian_filter1d(rng.normal(size=len(even)), 3.2 * wide / 2 + 20)
+        width *= 1 + 0.24 * np.clip(breath / max(1e-6, breath.std()), -1.6, 1.6)      # and broad here, narrow there
         mask, broad = np.zeros(SHAPE, bool), np.zeros(SHAPE, np.float32)
         q = np.round(fine).astype(int)
         inside = (q[:, 0] >= 0) & (q[:, 0] < SHAPE[1]) & (q[:, 1] >= 0) & (q[:, 1] < SHAPE[0])
@@ -291,29 +348,69 @@ def build(path):
                     one += 0.2 * wide * smooth(1.25 - np.hypot(np.arange(SHAPE[1])[None, :] - q[0], np.arange(SHAPE[0])[:, None] - q[1]) * FINE / half)
         if wide >= 50:                                                          # long islands, now on this side, now on that
             along = even * FINE
+            turn = nd.gaussian_filter1d(t[:, 0] * np.gradient(t[:, 1]) - t[:, 1] * np.gradient(t[:, 0]), wide / FINE)
+            peak = [j for j in range(20, len(turn) - 20) if abs(turn[j]) > 0.004 and abs(turn[j]) == np.abs(turn[j - 20:j + 21]).max()]
             im = Image.new('L', SHAPE[::-1], 0)
             dr = ImageDraw.Draw(im)
             reach, at_ = 0.115 * wide, (1300 if spring else 160) + 200 * rng.random()
             while at_ < along[-1] - 200:
                 i, k = np.searchsorted(along, at_), np.searchsorted(along, at_ + (70 + 130 * rng.random()) * wide / 80)
                 off = rng.uniform(-0.13, 0.13) * wide / FINE
-                if all(np.hypot(*(fine[i] - q)) * FINE > 330 for q in gorges.values()):
+                if all(np.hypot(*(fine[i] - q)) * FINE > 330 for q in gorges.values()) and not any(i - 1.3 * wide / FINE / 0.5 < j < k + 1.3 * wide / FINE / 0.5 for j in peak):      # the bends have their sandbanks
                     dr.line([tuple(fine[j] + np.array([-t[j, 1], t[j, 0]]) * off) for j in range(i, max(k, i + 2)) if j < len(fine)], fill=255, width=1)
                 at_ += (330 + 420 * rng.random()) * max(1, wide / 70)
             if np.asarray(im).any():
                 one = np.maximum(one, reach - nd.distance_transform_edt(np.asarray(im) == 0).astype(np.float32) * FINE)
+            # sand on the inner side of the bends, quiet arms beside the stream, and bends it has left behind
+            bars, arms, deep = (Image.new('L', SHAPE[::-1], 0) for _ in range(3))
+            db, da, dd = ImageDraw.Draw(bars), ImageDraw.Draw(arms), ImageDraw.Draw(deep)
+            left = np.stack([-t[:, 1], t[:, 0]], 1)
+            for j in peak:
+                reach_ = int(0.75 * width[j] / FINE / 0.5)
+                run = range(max(0, j - reach_), min(len(fine), j + reach_), 3)
+                line = [tuple(fine[u] + left[u] * np.sign(turn[j]) * (0.47 - 0.10 * np.cos((u - j) / max(1, reach_) * np.pi / 2)) * width[u] / FINE) for u in run]
+                if len(line) > 2:
+                    db.line(line, fill=255, width=1)
+                    dd.line([tuple(fine[u] - left[u] * np.sign(turn[j]) * 0.14 * width[u] / FINE) for u in range(max(0, run[0] - 2 * reach_), min(len(fine), run[-1] + 2 * reach_), 3)], fill=255, width=1)
+            wild = lambda q, far: 40 < q[0] < SHAPE[1] - 40 and 40 < q[1] < SHAPE[0] - 40 and m[int(q[1] / K), int(q[0] / K)] < 18 and coast[int(q[1] / K), int(q[0] / K)] > 120 \
+                and all(np.hypot(q[0] - fx(a), q[1] - fz(b)) * FINE > far for _, _, _, a, b, rank in TOWNS if rank > 1) and all(np.hypot(*(q - g)) * FINE > 480 for g in gorges.values())
+            at_ = 900 + 500 * rng.random()
+            while name != 'nil' and at_ < along[-1] - 1400:
+                i = np.searchsorted(along, at_)
+                hand, w_ = rng.choice([-1, 1]), width[i]
+                if wild(fine[i], 520):
+                    if rng.random() < 0.5:                                          # an arm that comes back
+                        k = min(len(fine) - 1, i + int(rng.uniform(7, 11) * w_ / FINE / 0.5))
+                        u = np.linspace(0, 1, 40)
+                        base = fine[np.round(i + u * (k - i)).astype(int)]
+                        line = base + left[(i + k) // 2] * hand * (np.sin(np.pi * u) ** 0.7 * rng.uniform(1.3, 1.9) * w_ / FINE)[:, None]
+                    else:                                                           # an oxbow
+                        r_ = rng.uniform(0.75, 1.15) * w_
+                        mid = fine[i] + left[i] * hand * (0.5 * w_ + 1.35 * r_) / FINE
+                        out = np.arctan2(*(left[i] * hand)[::-1]) + np.linspace(-2.25, 2.25, 30)
+                        line = mid + np.stack([np.cos(out), 0.85 * np.sin(out)], 1) * r_ / FINE
+                    da.line([tuple(q) for q in nd.gaussian_filter1d(line, 1.5, axis=0, mode='nearest')], fill=255, width=1)
+                at_ += rng.uniform(1100, 2100)
+            if np.asarray(bars).any():
+                one = np.maximum(one, np.minimum(2.2, 0.17 * wide - nd.distance_transform_edt(np.asarray(bars) == 0).astype(np.float32) * FINE))
+                one = np.minimum(one, nd.distance_transform_edt(np.asarray(deep) == 0).astype(np.float32) * FINE - 0.2 * wide)        # past every sandbank there is a way for ships
+            if np.asarray(arms).any():
+                one = np.minimum(one, nd.distance_transform_edt(np.asarray(arms) == 0).astype(np.float32) * FINE - (0.13 * wide + 1.5 * nd.zoom(n1, K, order=1)))
         river = np.minimum(river, one)
-    n2 = noise(20, 24)
     river = down(river)
     yy, xx = np.ogrid[:H, :W]
     for lon, lat, a, b in LAKES:
         q = np.hypot(((xx + 0.5) * PX - bx(lon)) / a, ((yy + 0.5) * PX - bz(lat)) / b)
         river = np.minimum(river, (q - 1) * min(a, b) + 6 * n1)
     # heights
-    m = np.zeros((H, W), np.float32)
-    for (height, wide), course in MOUNTAINS:
-        dist = near([course], 6 * wide) * (1 + 0.22 * n1)
-        m = np.maximum(m, height * np.exp(-(dist / wide) ** 2) * (1 + 0.24 * n2 + 0.12 * n1))
+    for floor, course in PASSES:
+        pts = np.array(course)
+        u = np.linspace(0, len(pts) - 1, 40)
+        q = np.stack([np.interp(u, np.arange(len(pts)), pts[:, i]) for i in (0, 1)], 1)
+        way = np.random.default_rng(int(1000 * abs(pts[0, 0]) + 7 * abs(pts[0, 1])))
+        q += nd.gaussian_filter1d(way.normal(size=(40, 2)), 1.8, axis=0) * (0.42, 0.24) * np.sin(np.linspace(0, np.pi, 40))[:, None] ** 0.5       # no road over a mountain runs straight
+        d = near([q], 600) * (1 + 0.24 * n2 + 0.2 * n1)
+        m = np.minimum(m, floor * (1 + 0.10 * n2) + np.maximum(0, d - 14) * (1.05 + 0.3 * n1))
     ravine = np.zeros((H, W), np.float32)
     places = {}
     for id_, _, _, _, half, height in GORGES:
@@ -327,7 +424,10 @@ def build(path):
     m = np.maximum(m, 36 * south * smooth((low - 165 - 14 * n1) / 34) * np.exp(-(np.maximum(0, low - 230) / 330) ** 2) * (1 + 0.12 * n2))
     hills = 4 + 6 * np.clip(n1 + 0.5 * n2, -0.6, 3) + 4 * np.clip(noise(40, 150, 4), 0, 3)
     high = np.maximum(0, hills + m)
-    high = np.minimum(high, 1 + np.maximum(0, river - 10) * 0.16 + np.maximum(0, river - 90) * 0.55 + 400 * ravine)           # its valley
+    gentle, trough = 1 + np.maximum(0, river - 10) * 0.16 + np.maximum(0, river - 90) * 0.55, 2 + np.maximum(0, river - 20) * 1.15        # its valley: broad in the lowland, a trough between mountains
+    e = smooth((m - 45) / 60)
+    high = np.minimum(high, gentle * (1 - e) + np.maximum(gentle, trough) * e + 400 * ravine)
+    high = np.where(high > 140, 140 + 82 * (1 - np.exp(-(high - 140) / 82)), high)     # the sky is not far above: the highest crests are pressed together, not cut off
     rough = np.ones((H, W), np.float32)
     for _, _, _, lon, lat, rank in TOWNS:                                   # level land for the towns
         r = 215 if rank == 3 else 140
@@ -368,6 +468,7 @@ def build(path):
 
 
 ORIGIN = (int(round(float(bx(12.62)))), int(round(float(bz(41.95)))))
+WONDERS = [(4791, 4147, 92), (-2288, -2029, 90), (291, -2856, 60), (3505, -926, 66), (5675, -2748, 68)]     # those of SITES in towns.py that lie inland
 
 
 def store(w, out):
@@ -413,13 +514,13 @@ def settle(coast, river, high, rough):
             taken.append((col, row, 250))
             out.append((name, people, col, row))
             d = np.hypot(xx - col, yy - row) * PX
-            f = smooth((d - 75) / 130)
+            f = smooth((d - 84) / 130)
             level = float(high[row - 7:row + 8, col - 7:col + 8].mean())
             if name in SPRINGS:                                                 # an oasis lies in a hollow
                 level = min(level, 5)
             if coast[row, col] < 190:                                           # by the sea no village stands on a cliff
                 level = min(level, 3 + 0.12 * float(coast[row, col]))
-            high[:] = high * f + (0.9 * level + 0.1 * high) * (1 - f)
+            high[:] = high * f + (0.94 * level + 0.06 * high) * (1 - f)
             rough[:] = np.minimum(rough, 0.25 + 0.75 * f)
     return out
 

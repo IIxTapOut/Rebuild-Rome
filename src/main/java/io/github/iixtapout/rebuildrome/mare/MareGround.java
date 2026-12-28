@@ -31,8 +31,47 @@ final class MareGround {
         return false;
     }
 
+    /** The generator knows one column in four; what is finer is worked into its ground here: hollows, scarps, knobs, and the faces of the great rocks. */
+    static void work(ChunkAccess chunk) {
+        MareMap map = MareWorld.map();
+        int x0 = chunk.getPos().getMinBlockX(), z0 = chunk.getPos().getMinBlockZ();
+        boolean steep = map.steep(x0 + 8, z0 + 8, 24);
+        if (map.coast(x0 + 8, z0 + 8) < -110 && !steep) return;
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+        MareRock rock = steep ? new MareRock(map, x0, z0, 16) : null;
+        double[] lean = new double[3];
+        for (int x = x0; x < x0 + 16; x++) for (int z = z0; z < z0 + 16; z++) {
+            double w = steep ? map.carved(x + 0.5, z + 0.5) : 0, drawn = steep ? rock.height(x, z) : map.ground(x + 0.5, z + 0.5);
+            if (w < 1) {
+                double own = chunk.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, x, z) + 0.5 - map.surface(x + 0.5, z + 0.5), keep = map.loose(x + 0.5, z + 0.5);      // what the generator's noise has added of its own: welcome in the hills, not where it would dam a river
+                double to = drawn + keep * Math.clamp(own, -9, 9);
+                shift(chunk, p, x, z, drawn < MareMap.SEA - 1.5 ? Math.min(to, MareMap.SEA - 1.5) : to);
+            }
+            if (w <= 0) continue;
+            column(chunk, p, x, z, drawn, w);
+            if (w < 0.6) continue;
+            int[] span = rock.span(x, z, lean);
+            for (int y = span[0]; y <= span[1]; y++) {
+                boolean is = !chunk.getBlockState(p.set(x, y, z)).isAir(), shall = rock.solid(x, y, z, lean);
+                if (is != shall) chunk.setBlockState(p, shall ? STONE : AIR, false);
+            }
+        }
+    }
+
+    /** Raises or lowers the ground to a height; caves below stay as they are, but none is left without a roof. */
+    private static void shift(ChunkAccess chunk, BlockPos.MutableBlockPos p, int x, int z, double height) {
+        int now = chunk.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, x, z), top = (int) Math.floor(height), sea = MareMap.SEA - 1;
+        for (int y = now; y > top; y--) chunk.setBlockState(p.set(x, y, z), y > sea ? AIR : WATER, false);
+        for (int y = now + 1; y <= top; y++) chunk.setBlockState(p.set(x, y, z), STONE, false);
+        if (now != top) for (int y = top; y > top - 4; y--) {
+            BlockState s = chunk.getBlockState(p.set(x, y, z));
+            if (s.isAir() || !s.getFluidState().isEmpty()) chunk.setBlockState(p, STONE, false);
+        }
+    }
+
     /** After the noise, before grass and sand are laid. */
     static void level(ChunkAccess chunk) {
+        work(chunk);
         int x0 = chunk.getPos().getMinBlockX(), z0 = chunk.getPos().getMinBlockZ();
         MareMap map = null;
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
